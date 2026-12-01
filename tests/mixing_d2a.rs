@@ -1,7 +1,7 @@
 //! Tests of the second temperature derivative of the mixture parameter.
 
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
-use ricemath_cubic_eos::{Component, Error, Family, Float, Mixture, MIX_WORK, mixture_params};
+use ricemath_cubic_eos::{mixture_params, Component, Error, Family, Float, Mixture, MIX_WORK};
 
 fn data<T: Float>() -> &'static str {
     if T::MANTISSA_DIGITS == 53 {
@@ -23,7 +23,9 @@ fn replay<T: Float>() {
             let cid: usize = fields[2].parse().unwrap();
             let comps = components(cid);
             let mix = Mixture::new(family(fields[1]), &comps, &kij(cid)).unwrap_err();
-            assert!(matches!(mix, Error::InvalidInput { name, .. } if name == fields[4].split(':').nth(1).unwrap()));
+            assert!(
+                matches!(mix, Error::InvalidInput { name, .. } if name == fields[4].split(':').nth(1).unwrap())
+            );
             continue;
         }
         values += 1;
@@ -33,13 +35,26 @@ fn replay<T: Float>() {
         let expected: f64 = fields[4].parse().unwrap();
         let scale: f64 = fields[5].parse().unwrap();
         let k: f64 = fields[6].parse().unwrap();
-        let comps = components(cid);
-        let interactions = kij(cid);
+        let comps = components(cid)
+            .iter()
+            .map(|c| Component {
+                tc: T::from_f64(c.tc),
+                pc: T::from_f64(c.pc),
+                omega: T::from_f64(c.omega),
+            })
+            .collect::<Vec<_>>();
+        let interactions = kij(cid).iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
         let mix = Mixture::new(fam, &comps, &interactions).unwrap();
-        let x = fractions(cid);
+        let x = fractions(cid)
+            .iter()
+            .map(|&v| T::from_f64(v))
+            .collect::<Vec<_>>();
         let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
         let got = mixture_d2a_dt2(&mix, &x, temp, &mut work).unwrap().to_f64();
-        assert!((got - expected).abs() <= k * T::EPSILON.to_f64() * scale, "{line}: {got}");
+        assert!(
+            (got - expected).abs() <= k * T::EPSILON.to_f64() * scale,
+            "{line}: {got}"
+        );
     }
     assert_eq!(values, 160);
     assert_eq!(errors, 5);
@@ -75,10 +90,19 @@ mod common;
 
 #[test]
 fn derivative_is_finite_and_checks_work() {
-    let components = [Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 }];
+    let components = [Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.01142,
+    }];
     let mix = Mixture::new(Family::Pr, &components, &[]).unwrap();
-    assert!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3]).unwrap().is_finite());
-    assert!(matches!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut []), Err(ricemath_cubic_eos::Error::InvalidInput { name: "work", .. })));
+    assert!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3])
+        .unwrap()
+        .is_finite());
+    assert!(matches!(
+        mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut []),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
 }
 
 #[test]
@@ -94,8 +118,16 @@ fn route_o_f32() {
 #[test]
 fn route_x_central_difference_and_properties() {
     let comps = [
-        Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 },
-        Component { tc: 369.89, pc: 4.2512e6, omega: 0.1521 },
+        Component {
+            tc: 190.564_f64,
+            pc: 4.5992e6,
+            omega: 0.01142,
+        },
+        Component {
+            tc: 369.89,
+            pc: 4.2512e6,
+            omega: 0.1521,
+        },
     ];
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let x = [0.4, 0.6];
