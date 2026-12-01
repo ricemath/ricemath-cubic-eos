@@ -1,11 +1,9 @@
 //! Flash replay through routes O, X and P, and equilibrium and balance properties.
 mod common;
-
 use common::{case, family, index};
 use ricemath_cubic_eos::flash::{FLASH_WORK, FlashPhase, pt_flash};
 use ricemath_cubic_eos::fugacity::ln_phi;
 use ricemath_cubic_eos::{Error, Float, MIX_WORK, Mixture};
-
 fn flash_value<T: Float>(a: &[T]) -> Result<T, Error> {
     let c = case(a[1].to_f64());
     let comps = c.comps::<T>();
@@ -31,7 +29,6 @@ fn flash_value<T: Float>(a: &[T]) -> Result<T, Error> {
         i => y[i - 4 - n],
     })
 }
-
 #[test]
 fn replay_f64() {
     assert_eq!(
@@ -39,7 +36,6 @@ fn replay_f64() {
         (293, 13, 233)
     );
 }
-
 #[test]
 fn replay_f32() {
     assert_eq!(
@@ -47,7 +43,6 @@ fn replay_f32() {
         (293, 13, 233)
     );
 }
-
 /// Given each PR fixture state of cases 2, 4 and 8, when flashed, then two phases
 /// have equal fugacities, conserve feed, normalize, and retain V after feed scaling.
 #[test]
@@ -118,7 +113,6 @@ fn equilibrium_balance_and_scale() {
     }
     assert!(checked >= 3);
 }
-
 /// Given feed above its dew point, when flashed, then V = 1 and both outputs are
 /// normalized feed; given short scratch or outputs, then the named input fails.
 #[test]
