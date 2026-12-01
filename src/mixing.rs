@@ -14,8 +14,8 @@
 //! `work[n..2n]` and `sum_j x_j a_ij` (the term of the fugacity coefficient) in
 //! `work[2n..3n]`.
 
-use crate::eos::{check_component, gas, omega_a, omega_b, Component, Family, Reduced};
-use crate::error::{check_finite, check_fractions, check_min_len, check_positive, value, Error};
+use crate::eos::{Component, Family, Reduced, check_component, gas, omega_a, omega_b};
+use crate::error::{Error, check_finite, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 
 /// The work entries per component that [`mixture_params`] needs.
@@ -299,8 +299,8 @@ pub fn mixture_d2a_dt2<T: Float>(
 
 #[cfg(test)]
 mod tests {
-    use super::{mixture_params, Mixture, MIX_WORK};
-    use crate::eos::{pure_a, pure_b, pure_da_dt, Component, Family};
+    use super::{MIX_WORK, Mixture, mixture_params};
+    use crate::eos::{Component, Family, pure_a, pure_b, pure_da_dt};
     use crate::error::Error;
 
     const C: [Component<f64>; 2] = [
