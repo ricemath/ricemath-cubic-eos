@@ -170,21 +170,32 @@ fn single<T: Float>(
 
 /// Solves `ln K_i = ln phi_i(L) - ln phi_i(V)` by successive substitution.
 ///
-/// Feed `z` has exactly `n` finite nonnegative amounts with a finite positive sum.
-/// `t` (K) and `p` (Pa) are finite and positive; work needs `FLASH_WORK * n`
-/// entries and outputs need `n`. Only their first `n` entries are written.
-/// Stops at `max |d ln K| <= 4096 eps`; single phases use the stable feed root.
+/// # Usage
+///
+/// Use this to find phase compositions and vapor fraction at fixed temperature and pressure.
+/// Use [`rachford_rice`] if K values are already known, or [`ln_phi`] for a given phase.
+/// Feed `z` has exactly `n` finite nonnegative amounts with a finite positive sum;
+/// `t` (K) and `p` (Pa) are finite and positive. Work needs `FLASH_WORK * n` entries;
+/// `x` and `y` need `n` each; only their first `n` entries are written.
+/// Each component's alpha root factor must be positive. Use kelvin, not Celsius.
+/// No stability test is performed; [`FlashPhase::Single`] has a NaN vapor fraction.
+/// The stop rule is `4096 eps`: about `5e-4` for `f32`, `9e-13` for `f64`.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for invalid `z`, `t`, `p`, short `work`, `x`, `y`,
-/// checked in that order. Errors from mixture, roots, fugacity, Wilson and
-/// Rachford-Rice pass through. [`Error::NoValue`] for nonfinite results;
-/// [`Error::NoConvergence`] after 500 steps. No stability test is performed.
+///
+/// [`Error::InvalidInput`] for `z` breaking the rules above, nonfinite or nonpositive
+/// `t` or `p`, or short `work`, `x`, or `y`, checked in that order; also for a
+/// nonpositive component alpha root factor (`t`). Errors from [`rachford_rice`],
+/// [`phase_compositions`], [`z_phase`] and [`ln_phi`] pass through if an intermediate
+/// K value, composition, reduced parameter or root violates their input rules.
+/// [`Error::NoValue`] for nonfinite computed results or no admissible cubic root.
+/// [`Error::NoConvergence`] if Rachford-Rice exceeds 200 steps or the flash exceeds
+/// 500 steps; slow convergence can occur near a critical point.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_cubic_eos::{Component, Family, Mixture};
-/// use ricemath_cubic_eos::flash::{FLASH_WORK, FlashPhase, pt_flash};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, FLASH_WORK, FlashPhase, pt_flash};
 /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
 /// let (mut work, mut x, mut y) = ([0.0; FLASH_WORK], [0.0], [0.0]);
@@ -193,6 +204,13 @@ fn single<T: Float>(
 /// assert_eq!(f.v, 1.0);
 /// assert_eq!(x, [1.0]);
 /// ```
+///
+/// # See also
+///
+/// [`rachford_rice`] solves for vapor fraction with supplied K values;
+/// [`phase_compositions`] computes compositions for supplied K values and vapor fraction;
+/// [`ln_phi`] evaluates a phase's fugacity coefficients;
+/// [`wilson_ln_k`] supplies initial log K estimates.
 pub fn pt_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
