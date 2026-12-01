@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: wilson
 module: wilson
-status: planned
+status: implemented
 row: WILSON-K-VALUES
 functions: [wilson_k, wilson_ln_k, wilson_pressure]
 signatures: |
