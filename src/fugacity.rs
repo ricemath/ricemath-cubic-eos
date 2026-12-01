@@ -48,6 +48,9 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 
 /// Writes the logarithms of the mixture fugacity coefficients at any `z > B`.
 ///
+/// Uses the derivative form with `q` and the stable logarithms defined in the module doc;
+/// on a cubic root this equals the classic closed form with `q = Z - 1`.
+///
 /// # Usage
 ///
 /// Use this for dimensionless `ln phi_i` at a specified phase compressibility `z`;
@@ -58,9 +61,6 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 /// entries and `out` needs `n`; only its first `n` entries receive natural logarithms.
 /// Use [`crate::z_phase`] for a root of this same state; do not pass molar volume as `z`.
 /// These are log coefficients, not fugacities or their exponentials.
-///
-/// Uses the derivative form with `q` and the stable logarithms defined in the module doc;
-/// on a cubic root this equals the classic closed form with `q = Z - 1`.
 ///
 /// # Errors
 ///
