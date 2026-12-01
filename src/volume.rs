@@ -52,33 +52,44 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 /// ```
 ///
 /// `a` and `b` are the mixture parameters at `(x, t)`; `(d1, d2)` is
-/// [`crate::Family::deltas`]. The operations stay in that order: near `v = b` the result is a
-/// small difference of two large terms. `x` holds mole fractions or amounts (the parameters
-/// use `x_i / sum(x)`). `work` needs [`MIX_WORK`] `* n` entries.
+/// [`crate::Family::deltas`]. The operations stay in that order.
 ///
-/// Checks, in signature order: `x` by `check_fractions`, then `t` and `v` finite and `> 0`,
-/// then `work` long enough, then the mixture parameters, then `v > b`.
+/// # Usage
+///
+/// Use this to evaluate pressure at a known untranslated molar volume; use [`crate::z_phase`]
+/// to find a phase volume from temperature and pressure via `v = Z R T / P`.
+/// `x` needs `n` finite nonnegative mole fractions or amounts with a finite positive sum.
+/// Supply finite `t > 0` in K, finite `v > b` in m^3/mol, and at least `3 * n` work entries;
+/// component alpha factors must be positive, as required by [`mixture_params`].
+/// Cancellation can reduce accuracy, including in `f32`; prefer `f64` for sensitive pressures.
+/// Do not use a translated volume here or confuse total volume with molar volume.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `x` when it does not have `n` finite entries `>= 0` with a sum
-/// `> 0`; `t` or `v` when it is not finite or not `> 0`; `work` when it is shorter than
-/// [`MIX_WORK`] `* n`; `t` when `1 + m (1 - sqrt(t / tc)) <= 0` for a component; `v` when
-/// `v <= b`. [`Error::NoValue`] when `P` is not finite.
+/// [`Error::InvalidInput`]: `x` when it does not have `n` finite entries `>= 0` with a finite sum
+/// `> 0`; `t` or `v` when nonfinite or nonpositive; `work` when shorter than `3 * n`;
+/// `t` when `1 + m (1 - sqrt(t / tc)) <= 0` for a component; `v` when `v <= b`.
+/// [`Error::NoValue`] when mixture parameters or `P` are not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::volume::pressure;
-/// use ricemath_cubic_eos::{Component, Family, GAS_CONSTANT, MIX_WORK, Mixture};
-/// let c = [Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
-/// let mix = Mixture::new(Family::VanDerWaals, &c, &[]).unwrap();
-/// let mut work = [0.0; MIX_WORK];
-/// let (t, v) = (300.0, 1.0e3);
-/// let p = pressure(&mix, &[1.0], t, v, &mut work).unwrap();
-/// let ideal = GAS_CONSTANT * t / v;
-/// assert!((p - ideal).abs() <= 1.0e-6 * ideal);
+/// use ricemath_cubic_eos::{pressure, mixture_params, z_phase, GAS_CONSTANT};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let mut work = [0.0; 3];
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// let v = z * GAS_CONSTANT * 300.0 / 1e5;
+/// let p = pressure(&mix, &[1.0], 300.0, v, &mut work).unwrap();
+/// assert!((p - 1e5).abs() <= 1048576.0 * f64::EPSILON * 1e5);
 /// ```
+///
+/// # See also
+///
+/// [`crate::z_phase`] selects compressibility at a known pressure;
+/// [`translated_volume`] applies volume shifts; [`mixture_params`] computes `a` and `b`.
 pub fn pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -106,25 +117,35 @@ pub fn pressure<T: Float>(
 
 /// The translated molar volume `v_t = v - sum_i (x_i / sum(x)) c_i`, in m^3/mol.
 ///
-/// `c_i` are the Peneloux volume shifts in m^3/mol, one per component, given by the caller.
 /// The sum of `x` and the sum of `(x_i / sum(x)) c_i` each run in index order from 0.
 ///
-/// Checks, in signature order: `x` by `check_fractions` (the slice is not empty), then `c`
-/// has `x.len()` finite entries, then `v` is finite.
+/// # Usage
+///
+/// Use this to apply caller-supplied constant Peneloux shifts to an untranslated molar volume.
+/// `x` is nonempty, with finite nonnegative mole fractions or amounts and a finite positive sum.
+/// `c` needs one finite shift in m^3/mol per component; `v` is finite and in m^3/mol.
+/// Both signs of `c` and `v` are accepted; the result is not checked for positivity.
+/// Positive shifts reduce volume. Do not apply the correction twice or feed it to [`pressure`].
+/// Use [`ln_phi_shift`] for the corresponding component fugacity correction.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `x` when it is empty or not finite entries `>= 0` with a sum
-/// `> 0`; `c` when its length is not the length of `x` or an entry is not finite; `v` when
-/// it is not finite. [`Error::NoValue`] when `v_t` is not finite.
+/// [`Error::InvalidInput`]: `x` when empty or not finite entries `>= 0` with a finite sum
+/// `> 0`; `c` when its length differs from `x` or an entry is nonfinite; `v` when nonfinite.
+/// [`Error::NoValue`] when the translated volume is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::volume::translated_volume;
+/// use ricemath_cubic_eos::translated_volume;
 /// let v = translated_volume(&[0.2_f64, 0.8], &[0.0, 0.0], 1.5e-4).unwrap();
 /// assert_eq!(v.to_bits(), 1.5e-4_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`ln_phi_shift`] corrects a component's log fugacity coefficient;
+/// [`pressure`] evaluates the untranslated EOS.
 pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
     let s = check_fractions("x", x, x.len())?;
     if c.len() != x.len() {
@@ -146,24 +167,32 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
 
 /// The Peneloux shift of `ln phi_i`: `-(c p) / (R t)`.
 ///
-/// Add it to `ln phi_i` of the untranslated equation. `c` is the volume shift of component
-/// `i` in m^3/mol, `t` is the temperature in K and `p` is the pressure in Pa.
+/// # Usage
 ///
-/// Checks, in signature order: `c` finite, then `t` and `p` finite and `> 0`.
+/// Add this dimensionless correction to a component's untranslated `ln phi_i`.
+/// Supply finite `c` in m^3/mol (either sign), finite `t > 0` in K, and finite `p > 0` in Pa.
+/// Use [`translated_volume`] for the volume correction, or [`crate::ln_phi`] for the base coefficients.
+/// Pass the component's shift, not the composition-weighted mixture shift;
+/// a positive `c` gives a negative correction.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `c` when it is not finite; `t` or `p` when it is not finite or
-/// not `> 0`. [`Error::NoValue`] when the shift is not finite.
+/// [`Error::InvalidInput`]: `c` when nonfinite; `t` or `p` when nonfinite or nonpositive.
+/// [`Error::NoValue`] when the correction is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::volume::ln_phi_shift;
-/// use ricemath_cubic_eos::GAS_CONSTANT;
-/// let shift = ln_phi_shift(-GAS_CONSTANT, 1.0, 1.0).unwrap();
-/// assert_eq!(shift.to_bits(), 1.0_f64.to_bits());
+/// use ricemath_cubic_eos::{ln_phi_shift, GAS_CONSTANT};
+/// let shift = ln_phi_shift(3e-5_f64, 300.0, 1e5).unwrap();
+/// let expected = -3e-5 * 1e5 / (GAS_CONSTANT * 300.0);
+/// assert!((shift - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
 /// ```
+///
+/// # See also
+///
+/// [`translated_volume`] applies the molar volume correction;
+/// [`crate::ln_phi`] computes untranslated log fugacity coefficients.
 pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
     check_finite("c", c)?;
     check_positive("t", t)?;
