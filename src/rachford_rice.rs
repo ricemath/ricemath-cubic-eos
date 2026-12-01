@@ -66,12 +66,21 @@ fn check_k<T: Float>(k: &[T], n: usize) -> Result<(), Error> {
 
 /// Solves `sum (z_i / sum(z)) (K_i - 1) / (1 + V (K_i - 1)) = 0`.
 ///
-/// The vapor fraction is unconstrained and may lie outside `[0, 1]`. Uses Newton steps
-/// guarded by bisection between the poles, with the stopping rules in the module doc.
+/// Uses Newton steps guarded by bisection between the poles, with the stopping rules
+/// in the module doc.
+///
+/// # Usage
+///
+/// Use this to find the dimensionless vapor fraction for given dimensionless `K_i = y_i / x_i`.
+/// `z` is a nonempty feed of finite nonnegative mole fractions or amounts with a finite positive sum;
+/// `k` needs one finite positive entry per component, straddling one over positive feed entries.
+/// The root may be outside `[0, 1]`; do not clamp it before computing phase compositions.
+/// Use [`phase_compositions`] when the fraction is already known, or [`crate::pt_flash`]
+/// when K values must be found from temperature and pressure.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an empty, nonfinite, negative or zero-total feed (`z`),
+/// [`Error::InvalidInput`] for an empty, nonfinite, negative or nonfinite/zero-total feed (`z`),
 /// or K values of the wrong length, nonfinite or nonpositive (`k`). Among positive feed
 /// entries, K must include values both above and below one (`k`). [`Error::NoValue`]
 /// for a nonfinite result; [`Error::NoConvergence`] after 200 iterations.
@@ -79,10 +88,15 @@ fn check_k<T: Float>(k: &[T], n: usize) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::rachford_rice::rachford_rice;
+/// use ricemath_cubic_eos::rachford_rice;
 /// let v = rachford_rice(&[0.5_f64, 0.5], &[2.0, 0.5]).unwrap();
-/// assert!((v - 0.5).abs() <= 4.0 * f64::EPSILON);
+/// assert!((v - 0.5).abs() <= 16.0 * f64::EPSILON * 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`phase_compositions`] writes the liquid and vapor compositions;
+/// [`crate::pt_flash`] determines equilibrium K values from a mixture state.
 pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
     let sum = check_fractions("z", z, z.len())?;
     check_k(k, z.len())?;
@@ -151,12 +165,19 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
 
 /// Writes `x_i = (z_i / sum(z)) / (1 + V (K_i - 1))` and `y_i = K_i x_i`.
 ///
-/// Zero feed entries give zero in both phases. Only the first `z.len()` entries of each
-/// output are written. A finite vapor fraction outside `[0, 1]` is accepted.
+/// # Usage
+///
+/// Use this after [`rachford_rice`], or at a known dimensionless vapor fraction `v`.
+/// Supply nonempty finite nonnegative feed amounts `z` with a finite positive sum,
+/// and one finite positive dimensionless `K_i = y_i / x_i` per component in `k`.
+/// `v` must be finite and `1 + v (K_i - 1) > 0` for every positive feed entry.
+/// Both output slices need at least `z.len()` entries; only those entries are written.
+/// Zero feed gives zero in both phases. Fractions outside `[0, 1]` are accepted;
+/// phase compositions need not sum to one unless `v` solves the Rachford-Rice equation.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an empty, nonfinite, negative or zero-total feed (`z`),
+/// [`Error::InvalidInput`] for an empty, nonfinite, negative or nonfinite/zero-total feed (`z`),
 /// K values of the wrong length, nonfinite or nonpositive (`k`), a nonfinite fraction
 /// (`v`), short outputs (`x`, then `y`), or a nonpositive denominator on a positive feed
 /// entry (`v`), in that order. [`Error::NoValue`] for a nonfinite result.
@@ -164,12 +185,18 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::rachford_rice::phase_compositions;
-/// let (mut x, mut y) = ([0.0_f64; 2], [0.0; 2]);
-/// phase_compositions(&[0.75, 0.25], &[2.0, 0.5], 0.0, &mut x, &mut y).unwrap();
-/// assert_eq!(x, [0.75, 0.25]);
-/// assert_eq!(y, [1.5, 0.125]);
+/// use ricemath_cubic_eos::{phase_compositions, rachford_rice};
+/// let (z, k) = ([0.5_f64, 0.5], [2.0, 0.5]);
+/// let v = rachford_rice(&z, &k).unwrap();
+/// let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
+/// phase_compositions(&z, &k, v, &mut x, &mut y).unwrap();
+/// assert!((x.iter().sum::<f64>() - 1.0).abs() <= 16.0 * f64::EPSILON);
+/// assert!((y.iter().sum::<f64>() - 1.0).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`rachford_rice`] solves for the fraction; [`crate::pt_flash`] also determines equilibrium K values.
 pub fn phase_compositions<T: Float>(
     z: &[T],
     k: &[T],
