@@ -151,3 +151,22 @@ fn split_feed() {
     assert!(tm < 0.0);
     assert!(tangent_plane_distance(&mix, &z, &x, 300.0, 1e6, &mut work).unwrap() < 0.0);
 }
+
+/// Given an oscillating f32 trial, when 500 updates pass, then convergence failure is explicit.
+#[test]
+fn convergence_limit() {
+    let c = common::case(3.0);
+    let comps = c.comps::<f32>();
+    let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+    assert!(matches!(
+        stability_test(
+            &mix,
+            &c.x::<f32>(),
+            150.0,
+            2e7,
+            &mut [0.0; 30],
+            &mut [0.0; 5]
+        ),
+        Err(ricemath_cubic_eos::Error::NoConvergence { .. })
+    ));
+}

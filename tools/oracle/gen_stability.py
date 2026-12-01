@@ -155,8 +155,10 @@ def write(typ: type, date: str) -> None:
             f"# generator: tools/oracle/gen_stability.py 1.0; date {date}; "
             f"Python {platform.python_version()}"
         ),
-        f"# mpmath {mp.__version__}; numpy {np.__version__}; "
-        f"scipy {scipy.__version__}; O: 60 digits",
+        (
+            f"# mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {scipy.__version__}; O: 60 digits"
+        ),
         (
             "# bound: k power of two >= max(16, 4 mirror error / (eps scale)); "
             "scale=abs(o)+sum abs(w*d)"
