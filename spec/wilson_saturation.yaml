@@ -1,0 +1,29 @@
+name: wilson_saturation
+module: wilson
+status: implemented
+row: WILSON-BUBBLE-DEW-ESTIMATES
+functions: [wilson_bubble_pressure, wilson_dew_pressure, wilson_bubble_temperature, wilson_dew_temperature]
+signatures: |
+  pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error>
+  pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error>
+  pub fn wilson_bubble_temperature<T: Float>(comps: &[Component<T>], x: &[T], p: T) -> Result<T, Error>
+  pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error>
+summary: "Wilson estimates of mixture bubble and dew pressure and temperature"
+fixture: ../data/wilson_saturation.tsv wilson_bubble_pressure
+formula: "Pi = pc exp(5.373 (1+omega)(1-tc/t)); bubble P = sum(x Pi); dew P = 1/sum(y/Pi); temperature solves log(sum(x K)) or log(sum(y/K)) with bracketed Newton in 1/T, bisection on a bad step, at most 100 solver steps"
+range_note: "Valid components, normalized nonnegative finite fractions with positive finite sum, finite positive t or p. Empty components are InvalidInput x/y. Zero fractions are ignored. NoValue if no positive finite temperature exists (including constant omega=-1 correlations); bracket expansion at most 100 doublings. Fixtures: six existing cases, 150..600 K, 1e4..1e7 Pa."
+citations:
+  - source: "Wilson (1968), correlation recalled in spec/wilson.yaml; source not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath pressure sums and temperature bisection; numpy per-type mirror sets k; replay_f64 and replay_f32"
+    test: tests/wilson_saturation.rs
+  - route: X
+    what: "numpy pressure sums and scipy brentq in temperature, compared with every value row"
+    test: tests/wilson_saturation.rs
+  - route: P
+    what: "properties_f64 and properties_f32: pure pressure identity, inverse temperature, dew <= bubble, normalization and zero fractions; invalid_inputs covers field order and degenerate correlations"
+    test: tests/wilson_saturation.rs
+types: [f32, f64]
