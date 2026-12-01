@@ -48,11 +48,19 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 
 /// Writes the logarithms of the mixture fugacity coefficients at any `z > B`.
 ///
-/// Uses normalized amounts `x_i / sum(x)` and the derivative form
-/// `ln phi_i = (b_i/b) q - ln(Z - B) - (A/B)(2 sum_j x_j a_ij/a - b_i/b) L`,
-/// with `q` and the stable logarithms defined in the module doc. Temperature `t` is in K,
-/// pressure `p` in Pa. `work` needs at least `MIX_WORK * n` entries and `out` at least
-/// `n`; only the first `n` output entries are written.
+/// # Usage
+///
+/// Use this for dimensionless `ln phi_i` at a specified phase compressibility `z`;
+/// use [`crate::pt_flash`] to solve for equilibrium phases instead.
+/// `x` has exactly `n` finite nonnegative amounts with finite positive sum, normalized here.
+/// `t` (K), `p` (Pa), and dimensionless `z` are finite and positive; `z > B`.
+/// Each component's alpha root factor must be positive. Work needs `MIX_WORK * n`
+/// entries and `out` needs `n`; only its first `n` entries receive natural logarithms.
+/// Use [`crate::z_phase`] for a root of this same state; do not pass molar volume as `z`.
+/// These are log coefficients, not fugacities or their exponentials.
+///
+/// Uses the derivative form with `q` and the stable logarithms defined in the module doc;
+/// on a cubic root this equals the classic closed form with `q = Z - 1`.
 ///
 /// # Errors
 ///
@@ -60,20 +68,29 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 /// finite positive sum; for `t`, `p`, `z` unless finite and positive; for short `work` or
 /// `out` (checked in that order). Errors from [`mixture_params`] pass through, including
 /// an invalid alpha root factor (`t`). Then `z <= B` gives an invalid `z`.
-/// [`Error::NoValue`] when a result is not finite.
+/// [`Error::NoValue`] when a computed mixture parameter or coefficient is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Component, Family, MIX_WORK, Mixture};
-/// use ricemath_cubic_eos::fugacity::ln_phi;
+/// use ricemath_cubic_eos::{Component, Family, MIX_WORK, Mixture, Phase};
+/// use ricemath_cubic_eos::{ln_phi, mixture_params, z_phase};
 /// let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
 /// let mut work = [0.0; MIX_WORK];
 /// let mut out = [0.0_f64];
-/// ln_phi(&mix, &[1.0], 300.0, 1.0, 1.0, &mut work, &mut out).unwrap();
-/// assert!(out[0].abs() < 1e-4); // Ideal-gas limit at low pressure.
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// ln_phi(&mix, &[1.0], 300.0, 1e5, z, &mut work, &mut out).unwrap();
+/// assert!(out[0].is_finite() && out[0] < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::z_phase`] selects a cubic root at the same state;
+/// [`mixture_params`] computes the mixture parameters used here;
+/// [`crate::pt_flash`] solves for equilibrium phase compositions;
+/// [`crate::ln_phi_shift`] gives the additive volume-translation correction.
 pub fn ln_phi<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
