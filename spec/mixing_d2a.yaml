@@ -1,0 +1,27 @@
+# Spec of the mixture second temperature derivative.
+name: mixing_d2a
+module: mixing
+status: implemented
+row: MIXTURE-SECOND-T-DERIVATIVE
+functions: [mixture_d2a_dt2]
+signatures: |
+  pub fn mixture_d2a_dt2<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T]) -> Result<T, Error>
+summary: "second temperature derivative of mixture a for the van der Waals one-fluid mixing rule"
+fixture: ../data/mixing_d2a.tsv mixture_d2a_dt2
+formula: "sum_i sum_j (x_i/s)(x_j/s)(1-kij)(s_i'' s_j + 2 s_i' s_j' + s_i s_j'')"
+range_note: "Same input checks and order as mixture_params; cases 1 to 8 at 100, 200, 300, 500 and 800 K; work >= 3n"
+citations:
+  - source: "The method from the task specification; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits for all four families and cases 1 to 8; invalid component cases"
+    test: tests/mixing_d2a.rs
+  - route: X
+    what: "numpy float64 central difference of da/dT with coarse step"
+    test: tests/mixing_d2a.rs
+  - route: P
+    what: "van der Waals derivative is zero; scaling composition leaves value unchanged"
+    test: tests/mixing_d2a.rs
+types: [f32, f64]
