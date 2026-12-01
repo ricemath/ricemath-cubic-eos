@@ -85,22 +85,35 @@ pub struct Roots<T> {
 /// Solves `Z^3 + c2 Z^2 + c1 Z + c0 = 0` for the real roots `Z > B`.
 ///
 /// Coefficients and the Cardano/trigonometric method are given in the module doc.
-/// Inputs are reduced parameters: finite `a >= 0` and finite `b > 0`, checked in order.
 /// Backward deflation preserves small roots; each candidate receives Newton polishing.
+///
+/// # Usage
+///
+/// Use this to inspect all admissible compressibility roots in ascending order; use
+/// [`z_phase`] when only a liquid, vapor, or stable root is needed.
+/// Inputs are dimensionless reduced parameters `A` (`a`, finite `>= 0`) and `B` (`b`, finite `> 0`),
+/// obtained from [`crate::MixParams::reduced`], not the dimensional mixture parameters.
+/// Only the first `count` entries of the result are roots. Near double roots the root count
+/// is ill-conditioned; these cases are excluded from the fixture accuracy bounds.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `a`, then `b`, for invalid inputs. [`Error::NoValue`]
-/// reports a nonfinite result or no root greater than `b`.
+/// [`Error::InvalidInput`] names `a` when nonfinite or negative, then `b` when nonfinite
+/// or nonpositive. [`Error::NoValue`] reports a nonfinite result or no root greater than `b`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Family, roots::z_roots};
+/// use ricemath_cubic_eos::{Family, z_roots};
 /// let r = z_roots(Family::Pr, 0.0_f64, 0.125).unwrap();
 /// assert_eq!(r.count, 1);
 /// assert!((r.z[0] - 1.125).abs() <= 16.0 * f64::EPSILON * 1.125);
 /// ```
+///
+/// # See also
+///
+/// [`z_phase`] selects one root; [`crate::MixParams::reduced`] forms the dimensionless inputs;
+/// [`crate::pressure`] evaluates pressure from molar volume instead.
 pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error> {
     if !(a.is_finite() && a >= T::ZERO) {
         return Err(Error::InvalidInput {
@@ -206,19 +219,35 @@ fn polish<T: Float>(mut z: T, c2: T, c1: T, c0: T) -> T {
 /// Selects the liquid (smallest), vapor (largest), or stable root `Z > B`.
 ///
 /// Stable minimizes `g = (Z - 1) - ln(Z - B) - (A / B) L`, using the stable logarithms
-/// of [`Reduced`]; the smallest root wins a tie. Inputs must be finite `a >= 0`, `b > 0`.
+/// of [`Reduced`]; the smallest root wins a tie.
+///
+/// # Usage
+///
+/// Use this to select a phase compressibility, or [`z_roots`] to inspect every admissible root.
+/// Supply dimensionless reduced `A` (`a`, finite `>= 0`) and `B` (`b`, finite `> 0`),
+/// using the same EOS `family` as the mixture. [`crate::MixParams::reduced`] converts SI parameters.
+/// `Liquid` and `Vapor` select the smallest and largest roots, even when only one exists.
+/// Near double roots or Gibbs ties, selection is ill-conditioned and fixture bounds do not apply.
+/// Do not interpret the chosen root as a molar volume: `v = Z R T / P`.
 ///
 /// # Errors
 ///
-/// As [`z_roots`]; [`Error::NoValue`] also reports nonfinite Gibbs energy.
+/// [`Error::InvalidInput`] for nonfinite or negative `a`, or nonfinite or nonpositive `b`.
+/// [`Error::NoValue`] for a nonfinite root, no root greater than `b`, or nonfinite Gibbs energy
+/// when selecting the stable root.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Family, Phase, roots::z_phase};
+/// use ricemath_cubic_eos::{Family, Phase, z_phase};
 /// let z = z_phase(Family::Pr, 0.0_f64, 0.125, Phase::Stable).unwrap();
 /// assert!((z - 1.125).abs() <= 16.0 * f64::EPSILON * 1.125);
 /// ```
+///
+/// # See also
+///
+/// [`z_roots`] returns all roots; [`crate::residual_gibbs`] evaluates the dimensional Gibbs departure;
+/// [`crate::MixParams::reduced`] converts mixture parameters.
 pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error> {
     let roots = z_roots(family, a, b)?;
     let mut kept = roots.z.iter().take(roots.count).copied();
