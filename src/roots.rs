@@ -129,7 +129,7 @@ pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error> 
         let other = if qq == T::ZERO { T::ZERO } else { e0 / qq };
         candidates = [z1, polish(qq, c2, c1, c0), polish(other, c2, c1, c0)];
     }
-    candidates.sort_by(|x, y| x.partial_cmp(y).unwrap_or(core::cmp::Ordering::Equal));
+    candidates.sort_unstable_by(|x, y| x.partial_cmp(y).unwrap_or(core::cmp::Ordering::Equal));
     let mut roots = Roots {
         count: 0,
         z: [T::ZERO; 3],
