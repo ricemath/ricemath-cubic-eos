@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mixing
+module: mixing
+status: implemented
+row: seed
+functions: [mixture_params]
+signatures: |
+  pub fn mixture_params<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T]) -> Result<MixParams<T>, Error>
+summary: "the van der Waals one-fluid mixing rules: a, b and da/dT of a mixture with binary interaction parameters kij, and sum_j x_j a_ij in the work slice"
+fixture: values.tsv mixture_params
+formula: "a = sum_i sum_j x_i x_j (1 - kij) sqrt(a_i a_j), b = sum x_i b_i, da/dT = 2 sum_i x_i dsqrt(a_i)/dT sum_j x_j (1 - kij) sqrt(a_j); output codes 0 a, 1 b, 2 da/dT, 3 + i work[2n + i]"
+range_note: "Mixture::new: components valid, kij empty or n*n, finite, < 1, symmetric, 0 on the diagonal; x n entries >= 0 with sum > 0; t > 0; work >= 3 n; fixtures: cases 1 to 8 (1 to 5 components, with and without kij) at 200, 300, 500 K"
+citations:
+  - source: "The van der Waals one-fluid mixing rules with a geometric mean and kij (textbook thermodynamics); no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form; route S at 80 digits (the double sum with the route S constants, da/dT by mpmath.diff) agrees; the error rows of the cases 30 to 34"
+    test: tests/mixing.rs
+  - route: X
+    what: "numpy matrix products in float64, the x column, where within 1e-9 of the oracle"
+    test: tests/mixing.rs
+  - route: P
+    what: "one component gives the pure parameters; a component split in two equal parts changes nothing; a scale of x changes nothing"
+    test: tests/mixing.rs
+types: [f32, f64]

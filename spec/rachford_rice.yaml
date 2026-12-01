@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rachford_rice
+module: rachford_rice
+status: planned
+row: RACHFORD-RICE
+functions: [rachford_rice, phase_compositions]
+signatures: |
+  pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error>
+  pub fn phase_compositions<T: Float>(z: &[T], k: &[T], v: T, x: &mut [T], y: &mut [T]) -> Result<(), Error>
+summary: "the vapor fraction of a feed with given K values (unconstrained, negative flash), and the liquid and vapor compositions at a vapor fraction"
+fixture: values.tsv rachford_rice
+formula: "sum z_i (K_i - 1) / (1 + V (K_i - 1)) = 0 in (1/(1 - K_max), 1/(1 - K_min)), Newton with a bisection guard; x_i = z_i / (1 + V (K_i - 1)), y_i = K_i x_i (module doc of src/rachford_rice.rs)"
+range_note: "z not empty, >= 0, sum > 0; K finite > 0, one K > 1 and one < 1 over z_i > 0; fixtures: cases 20 to 26 (K within 1e-6 of 1, K from 1e-8 to 1e5, roots near 0 and 1, a negative root, 8 components)"
+citations:
+  - source: "Rachford, H. H. and Rice, J. D. (1952), Procedure for use of electronic digital computers in calculating flash vaporization hydrocarbon equilibrium, J. Pet. Technol.; the equation as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath bisection and findroot at 60 digits; route S (findroot of (V - V_min)(V_max - V) g(V) at 80 digits) agrees; the error rows of the cases 27 to 29"
+    test: tests/rachford_rice.rs
+  - route: X
+    what: "scipy brentq in float64, the x column, where within 1e-9 of the oracle"
+    test: tests/rachford_rice.rs
+  - route: P
+    what: "the material balance (1 - V) x_i + V y_i = z_i; sum x = sum y = 1 at the root; a swap of the K values about 1 maps V to 1 - V"
+    test: tests/rachford_rice.rs
+types: [f32, f64]

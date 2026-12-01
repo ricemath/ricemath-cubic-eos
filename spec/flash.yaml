@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flash
+module: flash
+status: planned
+row: PT-FLASH-SUCCESSIVE-SUBSTITUTION
+functions: [pt_flash]
+signatures: |
+  pub fn pt_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut [T], x: &mut [T], y: &mut [T]) -> Result<Flash<T>, Error>
+summary: "the isothermal two-phase flash at (T, P) by successive substitution from Wilson K values, with the phase compositions, the vapor fraction and the roots of both phases"
+fixture: values.tsv pt_flash
+formula: "ln K_i = ln phi_i(L) - ln phi_i(V) to a fixed point; Rachford-Rice for V at each step (module doc of src/flash.rs)"
+range_note: "z, t, p valid; no stability test (later release); fixtures: 25 two-phase states of the cases 2, 3, 4, 5, 8 in four families and two single-phase states"
+citations:
+  - source: "Successive substitution for the PT flash (textbook thermodynamics); Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models (named by the plan row); book not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "Newton on ln K at 60 digits from the float result; route S (Newton on (x, y, V) with the route S fugacities at 80 digits) agrees; the error rows"
+    test: tests/flash.rs
+  - route: X
+    what: "scipy.optimize.root on ln K in float64, the x column, where within 1e-9 of the oracle"
+    test: tests/flash.rs
+  - route: P
+    what: "equal fugacities x_i phi_i(L) = y_i phi_i(V); the material balance; sum x = sum y = 1"
+    test: tests/flash.rs
+types: [f32, f64]

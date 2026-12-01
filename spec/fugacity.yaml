@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fugacity
+module: fugacity
+status: planned
+row: FUGACITY-COEFFICIENTS
+functions: [ln_phi]
+signatures: |
+  pub fn ln_phi<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T], out: &mut [T]) -> Result<(), Error>
+summary: "the logarithms of the fugacity coefficients of the components of a mixture at a given compressibility factor Z"
+fixture: values.tsv ln_phi
+formula: "ln phi_i = (b_i/b)(B/(Z - B) - A Z/((Z + d1 B)(Z + d2 B))) - ln(Z - B) - (A/B)(2 sum_j x_j a_ij / a - b_i/b) L (module doc of src/fugacity.rs)"
+range_note: "x, t, p, z as in the module doc; z > B; fixtures: 12 states of the cases 1 to 8 (1e3 Pa to 5e7 Pa), both roots where there are two"
+citations:
+  - source: "The fugacity coefficient of a cubic equation of state from the residual Helmholtz energy (textbook thermodynamics); Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models: Fundamentals and Computational Aspects (named by the plan row); book not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form; route S (d(A_res/RT)/dn_i at constant T, V by mpmath.diff, minus ln Z, at 80 digits) agrees; the error rows"
+    test: tests/fugacity.rs
+  - route: X
+    what: "the classic closed form with (Z - 1) in numpy float64, the x column, where within 1e-9 of the oracle (dropped near the ideal gas)"
+    test: tests/fugacity.rs
+  - route: P
+    what: "sum x_i ln phi_i equals residual_gibbs / (R T) on a root; ln phi_i tends to 0 at low pressure; the plain logarithms are rejected (tests/replay_guard.rs header count)"
+    test: tests/fugacity.rs
+types: [f32, f64]

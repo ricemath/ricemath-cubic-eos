@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: volume
+module: volume
+status: planned
+row: PRESSURE-AND-VOLUME-TRANSLATION
+functions: [pressure, translated_volume, ln_phi_shift]
+signatures: |
+  pub fn pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, v: T, work: &mut [T]) -> Result<T, Error>
+  pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error>
+  pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error>
+summary: "the pressure from the molar volume, and the volume translation of Peneloux form: the translated volume and the shift of ln phi_i"
+fixture: values.tsv pressure
+formula: "P = R T / (v - b) - a / ((v + d1 b)(v + d2 b)); v_t = v - sum x_i c_i; ln phi_i shift = -c_i P / (R T) (module doc of src/volume.rs)"
+range_note: "v > b; c given by the caller (no table in the crate); fixtures: the volumes of the 12 states and 1.0001, 2, 100 times b"
+citations:
+  - source: "Peneloux, A., Rauzy, E. and Freze, R. (1982), A consistent correction for Redlich-Kwong-Soave volumes, Fluid Phase Equilib.; the volume shift as recalled by the seed author; paper not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form; route S (P = R T / v - dA_res/dV by mpmath.diff at 80 digits) agrees; the error rows"
+    test: tests/volume.rs
+  - route: X
+    what: "numpy float64 plain forms, the x column, where within 1e-9 of the oracle"
+    test: tests/volume.rs
+  - route: P
+    what: "pressure at v = Z R T / P of a root gives P back; c = 0 changes nothing"
+    test: tests/volume.rs
+types: [f32, f64]

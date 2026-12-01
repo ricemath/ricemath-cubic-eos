@@ -1,0 +1,72 @@
+//! Cubic equations of state for `f32` and `f64`.
+//!
+//! Release 0.1 holds the van der Waals, Soave-Redlich-Kwong (SRK), Peng-Robinson (PR) and
+//! Peng-Robinson 1978 (PR78) equations, the van der Waals one-fluid mixing rules with binary
+//! interaction parameters, the stable roots of the cubic in `Z` with the choice of the
+//! liquid, vapor or stable root, the fugacity coefficients, the residual enthalpy, entropy
+//! and Gibbs energy, the pressure from the volume and the volume translation (Peneloux
+//! form), the Wilson K values, the Rachford-Rice equation and a PT flash by successive
+//! substitution. Every function is generic over the sealed trait [`Float`] and returns a
+//! value or an [`Error`].
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`eos`] and [`mixing`] are written. Each other module holds the
+//! description of the functions that a row writes; functions are called by their module
+//! path, for example `ricemath_cubic_eos::roots::z_roots`.
+//!
+//! Units: SI. `T` in K, `P` in Pa, molar volume in m^3/mol, `a` in Pa m^6/mol^2, `b` in
+//! m^3/mol, energies in J/mol, entropy in J/(mol K); the gas constant is
+//! [`GAS_CONSTANT`]. Mole fractions are given as slices; a function uses `x_i / sum(x)`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing: a function
+//! that needs scratch space takes a caller `work` slice. All transcendental math goes through
+//! `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_cubic_eos::{Component, Family, Mixture, mixture_params, MIX_WORK};
+//! let comps = [
+//!     Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 },
+//!     Component { tc: 425.125, pc: 3.796e6, omega: 0.201 },
+//! ];
+//! let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+//! let mut work = [0.0; 2 * MIX_WORK];
+//! let p = mixture_params(&mix, &[0.4, 0.6], 300.0, &mut work).unwrap();
+//! let r = p.reduced(300.0, 5e6); // A and B of the cubic in Z
+//! assert!(r.a > 0.0 && r.b > 0.0 && p.da_dt < 0.0);
+//! ```
+#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod error;
+mod float;
+
+pub mod eos;
+pub mod flash;
+pub mod fugacity;
+pub mod mixing;
+pub mod rachford_rice;
+pub mod residual;
+pub mod roots;
+pub mod volume;
+pub mod wilson;
+
+pub use eos::{Component, Family, GAS_CONSTANT, Phase, Reduced};
+pub use error::Error;
+pub use float::Float;
+pub use mixing::{MIX_WORK, MixParams, Mixture};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use eos::{alpha, m_factor, omega_a, omega_b, pure_a, pure_b, pure_da_dt};
+pub use mixing::mixture_params;
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}
