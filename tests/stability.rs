@@ -170,3 +170,33 @@ fn convergence_limit() {
         Err(ricemath_cubic_eos::Error::NoConvergence { .. })
     ));
 }
+
+/// Given several bad inputs, when checked, then signature order chooses the error name.
+#[test]
+fn validation_order() {
+    use ricemath_cubic_eos::Error;
+    let c = common::case(2.0);
+    let comps = c.comps::<f64>();
+    let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+    let z = c.x::<f64>();
+    assert!(matches!(
+        tangent_plane_distance(&mix, &[], &[], f64::NAN, 0.0, &mut []),
+        Err(Error::InvalidInput { name: "z", .. })
+    ));
+    assert!(matches!(
+        tangent_plane_distance(&mix, &z, &[f64::NAN, 1.0], f64::NAN, 0.0, &mut []),
+        Err(Error::InvalidInput { name: "w", .. })
+    ));
+    assert!(matches!(
+        stability_test(&mix, &z, f64::NAN, 0.0, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    assert!(matches!(
+        stability_test(&mix, &z, 300.0, f64::INFINITY, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        stability_test(&mix, &z, 300.0, 1e6, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+}
