@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: volume
 module: volume
-status: planned
+status: implemented
 row: PRESSURE-AND-VOLUME-TRANSLATION
 functions: [pressure, translated_volume, ln_phi_shift]
 signatures: |
