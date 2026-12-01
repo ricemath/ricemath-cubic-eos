@@ -45,29 +45,36 @@ fn exponent<T: Float>(comp: &Component<T>, t: T) -> T {
 
 /// The Wilson K value, `(pc / p) exp(e)` with `e = 5.373 (1 + omega) (1 - tc / t)`.
 ///
-/// `t` is the temperature in K and `p` is the pressure in Pa. The factor
-/// `5.373 (1 + omega)` is multiplied by `(1 - tc / t)`, then `K` is `(pc / p)` times
-/// `exp(e)`.
+/// # Usage
 ///
-/// The component is checked first (`tc` and `pc` finite and greater than 0, `omega` finite
-/// and in `[-1, 3]`), then `t` and `p`, each finite and greater than 0.
+/// Use this dimensionless estimate to initialize vapor/liquid equilibrium K values.
+/// Use [`wilson_ln_k`] for logarithmic calculations, or [`wilson_pressure`] for the
+/// pressure at which K is 1. Supply finite `t` and `comp.tc` in K and `p` and `comp.pc`
+/// in Pa, all greater than 0; `comp.omega` is dimensionless, finite and in `[-1, 3]`.
+/// Do not supply Celsius or bar. Model validity ranges are not checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`tc`, `pc`, `omega`, then `t`, then `p`) when a field of the
-/// component or an argument is not valid; [`Error::NoValue`] when `K` is not finite.
+/// [`Error::InvalidInput`] if `tc`, `pc`, `t` or `p` is nonfinite or not greater than 0,
+/// or if `omega` is nonfinite or outside `[-1, 3]`. Checks run in the order `tc`, `pc`,
+/// `omega`, `t`, `p`. [`Error::NoValue`] if the computed K is not finite, including
+/// overflow in the pressure ratio or exponential.
 ///
 /// # Examples
 ///
 /// At `t = tc` the exponent is 0, so `K = pc / p` exactly.
 ///
 /// ```
-/// use ricemath_cubic_eos::Component;
-/// use ricemath_cubic_eos::wilson::wilson_k;
+/// use ricemath_cubic_eos::{Component, wilson_k};
 /// let c = Component { tc: 300.0_f64, pc: 4.0e6, omega: 0.1 };
 /// let k = wilson_k(&c, c.tc, 1.0e6).unwrap();
 /// assert_eq!(k.to_bits(), (c.pc / 1.0e6).to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`wilson_ln_k`] returns the natural logarithm without exponentiating.
+/// - [`wilson_pressure`] estimates the pressure at which K is 1.
 pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -78,28 +85,35 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
 
 /// The natural logarithm of the Wilson K value, `ln(pc / p) + e`.
 ///
-/// `e` is the same exponent as in [`wilson_k`]. `t` is the temperature in K and `p` is the
-/// pressure in Pa. The logarithm is `ln(pc / p)`, then `e` is added.
+/// # Usage
 ///
-/// The input rules are the same as for [`wilson_k`].
+/// Use this dimensionless log estimate for calculations in ln K, without exponentiating
+/// the Wilson exponent. Use [`wilson_k`] when the K value itself is needed.
+/// Supply finite `t` and `comp.tc` in K and `p` and `comp.pc` in Pa, all greater than 0;
+/// `comp.omega` is dimensionless, finite and in `[-1, 3]`.
+/// Do not supply Celsius or bar. The ratio `pc / p` can still overflow or underflow.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`tc`, `pc`, `omega`, then `t`, then `p`) when a field of the
-/// component or an argument is not valid; [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] if `tc`, `pc`, `t` or `p` is nonfinite or not greater than 0,
+/// or if `omega` is nonfinite or outside `[-1, 3]`. Checks run in the order `tc`, `pc`,
+/// `omega`, `t`, `p`. [`Error::NoValue`] if the result is not finite, including when
+/// `pc / p` overflows or underflows to 0, or the exponent is not finite.
 ///
 /// # Examples
 ///
-/// At `t = tc` the exponent is 0, so the result is `ln(pc / p)` within 16 eps.
+/// At the critical temperature and pressure, K is 1 and its logarithm is exactly 0.
 ///
 /// ```
-/// use ricemath_cubic_eos::Component;
-/// use ricemath_cubic_eos::wilson::wilson_ln_k;
+/// use ricemath_cubic_eos::{Component, wilson_ln_k};
 /// let c = Component { tc: 300.0_f64, pc: 4.0e6, omega: 0.1 };
-/// let ln_k = wilson_ln_k(&c, c.tc, 1.0e6).unwrap();
-/// let plain = (c.pc / 1.0e6).ln();
-/// assert!((ln_k - plain).abs() <= 16.0 * f64::EPSILON * plain.abs());
+/// assert_eq!(wilson_ln_k(&c, c.tc, c.pc).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`wilson_k`] returns K rather than its natural logarithm.
+/// - [`wilson_pressure`] estimates the pressure at which ln K is 0.
 pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -110,26 +124,36 @@ pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error
 
 /// The pressure in Pa at which the Wilson K value is 1, `pc exp(e)`.
 ///
-/// `e` is the same exponent as in [`wilson_k`]. `t` is the temperature in K. This is an
-/// estimate of the vapor pressure: [`wilson_k`] at this pressure is 1.
+/// # Usage
 ///
-/// The component is checked first, then `t` (finite and greater than 0).
+/// Use this vapor-pressure estimate to find the pressure at which Wilson K is 1.
+/// Use [`wilson_k`] or [`wilson_ln_k`] for an estimate at a supplied pressure.
+/// Supply finite `t` and `comp.tc` in K and `comp.pc` in Pa, all greater than 0;
+/// `comp.omega` is dimensionless, finite and in `[-1, 3]`.
+/// Do not supply Celsius or interpret the output as bar. Model validity ranges are
+/// not checked; exponential underflow can return 0 Pa without an error.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`tc`, `pc`, `omega`, then `t`) when a field of the component or
-/// the temperature is not valid; [`Error::NoValue`] when the pressure is not finite.
+/// [`Error::InvalidInput`] if `tc`, `pc` or `t` is nonfinite or not greater than 0,
+/// or if `omega` is nonfinite or outside `[-1, 3]`. Checks run in the order `tc`, `pc`,
+/// `omega`, `t`. [`Error::NoValue`] if the pressure is not finite, including overflow
+/// in the exponential or its product with `pc`.
 ///
 /// # Examples
 ///
 /// At `t = tc` the exponent is 0, so the pressure is `pc` exactly.
 ///
 /// ```
-/// use ricemath_cubic_eos::Component;
-/// use ricemath_cubic_eos::wilson::wilson_pressure;
+/// use ricemath_cubic_eos::{Component, wilson_pressure};
 /// let c = Component { tc: 300.0_f64, pc: 4.0e6, omega: 0.1 };
 /// assert_eq!(wilson_pressure(&c, c.tc).unwrap().to_bits(), c.pc.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`wilson_k`] estimates K at a supplied pressure.
+/// - [`wilson_ln_k`] estimates ln K at a supplied pressure.
 pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
