@@ -1,5 +1,4 @@
-# Worker notes: demand-202253e321ca40eba24ffedace33c781
-
-- 2026-12-01T07:42:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T07:43:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-202253e321ca40eba24ffedace33c781.md.
-- 2026-12-01T07:44:41Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-202253e321ca40eba24ffedace33c781.md.
+Implement residual phase enthalpy, entropy, and Gibbs energy from the module formulas.
+First add Rust replay and property tests and confirm the missing API fails compilation.
+Keep changes within the residual module, its tests and spec, plus this required work record.
+Use stable Reduced logarithms and caller scratch storage; run focused tests and the project gate.
