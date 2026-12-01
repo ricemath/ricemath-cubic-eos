@@ -21,10 +21,28 @@ fn replay<T: Float>() {
         if fields[0] == "error" {
             errors += 1;
             let cid: usize = fields[2].parse().unwrap();
-            let comps = components(cid);
-            let mix = Mixture::new(family(fields[1]), &comps, &kij(cid)).unwrap_err();
+            let comps = components(cid)
+                .iter()
+                .map(|c| Component {
+                    tc: T::from_f64(c.tc),
+                    pc: T::from_f64(c.pc),
+                    omega: T::from_f64(c.omega),
+                })
+                .collect::<Vec<_>>();
+            let interactions = kij(cid).iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+            let result = match Mixture::new(family(fields[1]), &comps, &interactions) {
+                Err(error) => Err(error),
+                Ok(mix) => {
+                    let x = fractions(cid)
+                        .iter()
+                        .map(|&v| T::from_f64(v))
+                        .collect::<Vec<_>>();
+                    let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
+                    mixture_d2a_dt2(&mix, &x, T::from_f64(fields[3].parse().unwrap()), &mut work)
+                }
+            };
             assert!(
-                matches!(mix, Error::InvalidInput { name, .. } if name == fields[4].split(':').nth(1).unwrap())
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[4].split(':').nth(1).unwrap())
             );
             continue;
         }
