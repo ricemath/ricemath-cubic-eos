@@ -359,6 +359,16 @@ pub fn mixture_params<T: Float>(
 /// Returns [`Error::InvalidInput`] for invalid `x`, `t`, or `work`, and when a component
 /// alpha factor is not positive. Returns [`Error::NoValue`] when the result is not finite.
 ///
+/// # Usage
+///
+/// Build a [`Mixture`], pass mole fractions `x`, a temperature `t` in K, and a scratch slice
+/// `work` of at least [`MIX_WORK`] `* n` entries. The call does not allocate.
+///
+/// # See also
+///
+/// [`mixture_params`] gives `a`, `b` and the first derivative; [`Mixture::new`] validates
+/// component inputs.
+///
 /// # Examples
 ///
 /// ```
