@@ -34,12 +34,18 @@ fn flash_value<T: Float>(a: &[T]) -> Result<T, Error> {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(common::replay::<f64, _>("pt_flash", flash_value).counts(), (293, 13, 233));
+    assert_eq!(
+        common::replay::<f64, _>("pt_flash", flash_value).counts(),
+        (293, 13, 233)
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(common::replay::<f32, _>("pt_flash", flash_value).counts(), (293, 13, 233));
+    assert_eq!(
+        common::replay::<f32, _>("pt_flash", flash_value).counts(),
+        (293, 13, 233)
+    );
 }
 
 /// Given each PR fixture state of cases 2, 4 and 8, when flashed, then two phases
@@ -48,8 +54,10 @@ fn replay_f32() {
 fn equilibrium_balance_and_scale() {
     let mut checked = 0;
     for row in common::rows::<f64>().into_iter().filter(|r| {
-        r.function == "pt_flash" && r.error.is_none()
-            && index(r.args[0]) == 2 && [2, 4, 8].contains(&index(r.args[1]))
+        r.function == "pt_flash"
+            && r.error.is_none()
+            && index(r.args[0]) == 2
+            && [2, 4, 8].contains(&index(r.args[1]))
             && index(r.args[4]) == 0
     }) {
         let c = case(row.args[1]);
@@ -63,21 +71,43 @@ fn equilibrium_balance_and_scale() {
         let mut x = vec![0.0; n];
         let mut y = vec![0.0; n];
         let f = pt_flash(&mix, &z, t, p, &mut work, &mut x, &mut y).unwrap();
-        if f.phase != FlashPhase::TwoPhase { continue; }
+        if f.phase != FlashPhase::TwoPhase {
+            continue;
+        }
         checked += 1;
         assert!((1..=500).contains(&f.iterations));
         let mut lpl = vec![0.0; n];
         let mut lpv = vec![0.0; n];
-        ln_phi(&mix, &x, t, p, f.z_liquid, &mut work[..MIX_WORK * n], &mut lpl).unwrap();
-        ln_phi(&mix, &y, t, p, f.z_vapor, &mut work[..MIX_WORK * n], &mut lpv).unwrap();
+        ln_phi(
+            &mix,
+            &x,
+            t,
+            p,
+            f.z_liquid,
+            &mut work[..MIX_WORK * n],
+            &mut lpl,
+        )
+        .unwrap();
+        ln_phi(
+            &mix,
+            &y,
+            t,
+            p,
+            f.z_vapor,
+            &mut work[..MIX_WORK * n],
+            &mut lpv,
+        )
+        .unwrap();
         let sum: f64 = z.iter().sum();
         for i in 0..n {
             if z[i] > 0.0 {
                 assert!((x[i].ln() + lpl[i] - y[i].ln() - lpv[i]).abs() <= 1e-8);
             }
             let expected = z[i] / sum;
-            assert!(((1.0 - f.v) * x[i] + f.v * y[i] - expected).abs()
-                <= 64.0 * f64::EPSILON * expected.abs());
+            assert!(
+                ((1.0 - f.v) * x[i] + f.v * y[i] - expected).abs()
+                    <= 64.0 * f64::EPSILON * expected.abs()
+            );
         }
         assert!((x.iter().sum::<f64>() - 1.0).abs() <= 64.0 * f64::EPSILON);
         assert!((y.iter().sum::<f64>() - 1.0).abs() <= 64.0 * f64::EPSILON);
@@ -112,10 +142,24 @@ fn vapor_and_slice_checks() {
     }
     assert_eq!(x[n].to_bits(), (-1.0_f64).to_bits());
     assert_eq!(y[n].to_bits(), (-1.0_f64).to_bits());
-    assert!(matches!(pt_flash(&mix, &z, 450.0, 1e5, &mut work[..FLASH_WORK*n-1], &mut x, &mut y),
-        Err(Error::InvalidInput { name: "work", .. })));
-    assert!(matches!(pt_flash(&mix, &z, 450.0, 1e5, &mut work, &mut x[..n-1], &mut y),
-        Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(pt_flash(&mix, &z, 450.0, 1e5, &mut work, &mut x, &mut y[..n-1]),
-        Err(Error::InvalidInput { name: "y", .. })));
+    assert!(matches!(
+        pt_flash(
+            &mix,
+            &z,
+            450.0,
+            1e5,
+            &mut work[..FLASH_WORK * n - 1],
+            &mut x,
+            &mut y
+        ),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+    assert!(matches!(
+        pt_flash(&mix, &z, 450.0, 1e5, &mut work, &mut x[..n - 1], &mut y),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        pt_flash(&mix, &z, 450.0, 1e5, &mut work, &mut x, &mut y[..n - 1]),
+        Err(Error::InvalidInput { name: "y", .. })
+    ));
 }
