@@ -19,12 +19,18 @@ fn coefficients<T: Float>(a: &[T]) -> Result<T, Error> {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(common::replay::<f64, _>("ln_phi", coefficients).counts(), (159, 21, 138));
+    assert_eq!(
+        common::replay::<f64, _>("ln_phi", coefficients).counts(),
+        (159, 21, 138)
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(common::replay::<f32, _>("ln_phi", coefficients).counts(), (159, 21, 9));
+    assert_eq!(
+        common::replay::<f32, _>("ln_phi", coefficients).counts(),
+        (159, 21, 9)
+    );
 }
 
 fn close(a: f64, b: f64, k: f64) -> bool {
@@ -54,8 +60,7 @@ fn weighted_sum_at_arbitrary_z() {
                 let total: f64 = x.iter().sum();
                 let sum: f64 = x.iter().zip(&out).map(|(xi, phi)| xi / total * phi).sum();
                 let q = r.b / (z - r.b) - (r.a * z) / ((z + d1 * r.b) * (z + d2 * r.b));
-                let expected = q - r.ln_z_minus_b(z)
-                    - (r.a / r.b) * r.log_term(f, z);
+                let expected = q - r.ln_z_minus_b(z) - (r.a / r.b) * r.log_term(f, z);
                 assert!(close(sum, expected, 64.0), "family={f:?}, case={id}, z={z}");
             }
         }
@@ -115,19 +120,41 @@ fn invalid_inputs_and_check_order() {
     let n = comps.len();
     let mut work = vec![0.0; MIX_WORK * n];
     let mut out = vec![0.0; n];
-    let r = mixture_params(&mix, &x, 300.0, &mut work).unwrap().reduced(300.0, 5e6);
+    let r = mixture_params(&mix, &x, 300.0, &mut work)
+        .unwrap()
+        .reduced(300.0, 5e6);
     for z in [r.b, r.b * 0.5, 0.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(ln_phi(&mix, &x, 300.0, 5e6, z, &mut work, &mut out),
-            Err(Error::InvalidInput { name: "z", .. })));
+        assert!(matches!(
+            ln_phi(&mix, &x, 300.0, 5e6, z, &mut work, &mut out),
+            Err(Error::InvalidInput { name: "z", .. })
+        ));
     }
-    assert!(matches!(ln_phi(&mix, &x, 300.0, 5e6, r.b, &mut work, &mut out[..n - 1]),
-        Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(ln_phi(&mix, &x, 300.0, 5e6, 0.9, &mut work[..MIX_WORK * n - 1], &mut []),
-        Err(Error::InvalidInput { name: "work", .. })));
-    assert!(matches!(ln_phi(&mix, &[], f64::NAN, 0.0, 0.0, &mut [], &mut []),
-        Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(ln_phi(&mix, &x, f64::NAN, 0.0, 0.0, &mut [], &mut []),
-        Err(Error::InvalidInput { name: "t", .. })));
-    assert!(matches!(ln_phi(&mix, &x, 300.0, 0.0, 0.0, &mut [], &mut []),
-        Err(Error::InvalidInput { name: "p", .. })));
+    assert!(matches!(
+        ln_phi(&mix, &x, 300.0, 5e6, r.b, &mut work, &mut out[..n - 1]),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        ln_phi(
+            &mix,
+            &x,
+            300.0,
+            5e6,
+            0.9,
+            &mut work[..MIX_WORK * n - 1],
+            &mut []
+        ),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+    assert!(matches!(
+        ln_phi(&mix, &[], f64::NAN, 0.0, 0.0, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        ln_phi(&mix, &x, f64::NAN, 0.0, 0.0, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    assert!(matches!(
+        ln_phi(&mix, &x, 300.0, 0.0, 0.0, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
 }
