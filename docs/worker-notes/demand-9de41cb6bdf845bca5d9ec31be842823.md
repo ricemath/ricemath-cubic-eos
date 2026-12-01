@@ -3,3 +3,4 @@ Read the repository scope, provenance, and lint rules before changing code.
 Prove rejection and acceptance behavior with Rust integration tests, then run the full gate.
 Keep fixture data and unrelated implementation files unchanged.
 Rust integration tests failed as expected before the checker existed; implementation now detects six undocumented additions. Existing cargo doc gate already denies warnings.
+All four focused Rust tests pass in under one second; added six missing Usage/See also sections and wired the checker into the gate. Formatting the script before full validation.
