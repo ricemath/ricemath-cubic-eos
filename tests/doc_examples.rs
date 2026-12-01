@@ -92,6 +92,35 @@ fn quoted_values(line: &str) -> Vec<&str> {
 }
 
 #[test]
+fn guides_have_task_sections_and_tested_blocks() -> std::io::Result<()> {
+    // Given the four guides, when read, then each has units, errors, accuracy and a tested block.
+    let source = include_str!("doc_examples.rs");
+    let compact_source: String = source.chars().filter(|c| !c.is_whitespace()).collect();
+    for page in [
+        "compute-pure-and-mixture-eos-parameters",
+        "compute-compressibility-factors-and-fugacity",
+        "compute-residual-properties",
+        "compute-pressure-and-translated-volume",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path)?;
+        assert!(guide.lines().count() <= 70, "{page}");
+        for section in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(section), "{page}: {section}");
+        }
+        let mut count = 0;
+        for fenced in guide.split("```rust\n").skip(1) {
+            let body = fenced.split("```").next().unwrap_or_default();
+            let compact: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+            assert!(!compact.is_empty() && compact_source.contains(&compact), "{page}");
+            count += 1;
+        }
+        assert_eq!(count, 1, "{page}: one example per page");
+    }
+    Ok(())
+}
+
+#[test]
 fn package_and_repository_metadata_obey_limits() {
     // Given the metadata, when read, then descriptions and search lists obey their limits.
     let cargo = include_str!("../Cargo.toml");
