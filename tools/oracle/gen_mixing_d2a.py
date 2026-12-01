@@ -33,6 +33,11 @@ F = load("formulas")
 M = load("mirror")
 
 
+def math_isclose(left: float, right: float) -> bool:
+    """Check the deliberately coarse finite-difference route."""
+    return abs(left - right) <= 1e-7 * max(abs(right), 1e-300)
+
+
 def family(code: int):
     """Map oracle family code to crate enum name."""
     return ("VanDerWaals", "Srk", "Pr", "Pr78")[code]
