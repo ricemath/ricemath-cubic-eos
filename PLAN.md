@@ -1,9 +1,7 @@
 # PLAN: ricemath-cubic-eos
 
-Status: seeded. The seed holds the shared API, the four equation-of-state families with the pure-component
-parameters, the mixing rules, the oracle fixtures of every planned function, the specs, the stubs and the
-gate. The SkyBuild factory writes the other modules row by row (section "Rows"). Nothing is published; the
-crate has `publish = false`.
+Status: all rows of release 0.1 are done. Version 0.1.0 is ready for the owner, who does the first
+publish. Nothing is published; the crate keeps `publish = false`. See `docs/release-checklist-0.1.md`.
 
 Plan row: THERMO-4 (`ricemathplan/domains/thermo-thermo-chem.md`): "PR, SRK, PR78, volume translation, mixing
 rules, fugacity, stability test, PT/PH flash (Michelsen)", source `thermo` (MIT) and Michelsen & Mollerup,
@@ -124,7 +122,35 @@ Mole fractions are slices; every function uses `x_i / sum(x)`.
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Largest route O errors and largest fixture bounds `k`, copied at the report precision from
+`docs/validation-report.json`. Errors use units of `eps * scale`, where `scale = |oracle|`;
+each fixture bound is `k * eps * scale`. These measurements cover the fixtures, not every valid input.
+
+| Function | f64 worst | f32 worst | k f64 | k f32 |
+|---|---:|---:|---:|---:|
+| `omega_a` | 0.000e0 | 2.532e-1 | 1.600e1 | 1.600e1 |
+| `omega_b` | 0.000e0 | 2.303e-1 | 1.600e1 | 1.600e1 |
+| `m_factor` | 5.830e0 | 2.161e1 | 3.200e1 | 1.280e2 |
+| `alpha` | 2.263e1 | 2.915e1 | 1.280e2 | 1.280e2 |
+| `pure_a` | 2.766e0 | 2.367e0 | 1.600e1 | 1.600e1 |
+| `pure_da_dt` | 2.716e0 | 2.332e0 | 1.600e1 | 1.600e1 |
+| `pure_b` | 9.738e-1 | 5.475e-1 | 1.600e1 | 1.600e1 |
+| `mixture_params` | 3.554e0 | 3.153e0 | 1.600e1 | 1.600e1 |
+| `z_roots` | 2.395e0 | 5.197e0 | 1.600e1 | 3.200e1 |
+| `z_phase` | 2.059e0 | 2.332e0 | 1.600e1 | 1.600e1 |
+| `ln_phi` | 1.064e2 | 1.053e2 | 5.120e2 | 5.120e2 |
+| `residual_enthalpy` | 1.766e0 | 2.387e0 | 1.600e1 | 1.600e1 |
+| `residual_entropy` | 1.607e0 | 2.352e0 | 1.600e1 | 1.600e1 |
+| `residual_gibbs` | 8.756e3 | 2.356e3 | 6.554e4 | 1.638e4 |
+| `pressure` | 1.527e5 | 6.189e4 | 1.049e6 | 2.621e5 |
+| `translated_volume` | 0.000e0 | 2.870e-1 | 1.600e1 | 1.600e1 |
+| `ln_phi_shift` | 7.795e-1 | 3.000e-1 | 1.600e1 | 1.600e1 |
+| `rachford_rice` | 9.921e1 | 2.273e1 | 5.120e2 | 1.280e2 |
+| `phase_compositions` | 9.811e-1 | 1.084e0 | 1.600e1 | 1.600e1 |
+| `wilson_k` | 4.559e0 | 4.038e0 | 3.200e1 | 3.200e1 |
+| `wilson_ln_k` | 4.902e1 | 1.906e1 | 2.560e2 | 2.560e2 |
+| `wilson_pressure` | 4.108e0 | 3.966e0 | 3.200e1 | 3.200e1 |
+| `pt_flash` | 1.354e3 | 2.109e3 | 8.192e3 | 8.192e3 |
 
 ## Fixture rule for the rows
 
