@@ -136,49 +136,6 @@ pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error> 
     value(comp.pc * exponent(comp, t).exp())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::exponent;
-    use crate::eos::Component;
-    use crate::float::Float;
-
-    #[test]
-    fn exponent_is_zero_at_the_critical_temperature() {
-        let c = Component {
-            tc: 200.0_f64,
-            pc: 3.0e6,
-            omega: 0.25,
-        };
-        assert_eq!(exponent(&c, c.tc).to_bits(), 0);
-        let c32 = Component {
-            tc: 200.0_f32,
-            pc: 3.0e6,
-            omega: 0.25,
-        };
-        assert_eq!(exponent(&c32, c32.tc).to_bits(), 0);
-    }
-
-    #[test]
-    fn exponent_uses_the_stated_product() {
-        let c = Component {
-            tc: 200.0_f64,
-            pc: 3.0e6,
-            omega: 0.25,
-        };
-        let t = 250.0_f64;
-        let want = f64::from_f64(5.373) * (f64::ONE + c.omega) * (f64::ONE - c.tc / t);
-        assert_eq!(exponent(&c, t).to_bits(), want.to_bits());
-        let c32 = Component {
-            tc: 200.0_f32,
-            pc: 3.0e6,
-            omega: 0.25,
-        };
-        let t32 = 250.0_f32;
-        let want32 = f32::from_f64(5.373) * (f32::ONE + c32.omega) * (f32::ONE - c32.tc / t32);
-        assert_eq!(exponent(&c32, t32).to_bits(), want32.to_bits());
-    }
-}
-
 fn saturation_inputs<T: Float>(comps: &[Component<T>], f: &[T], dew: bool) -> Result<T, Error> {
     for comp in comps {
         check_component(comp)?;
@@ -377,4 +334,47 @@ pub fn wilson_bubble_temperature<T: Float>(
 /// ```
 pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error> {
     saturation_temperature(comps, y, p, true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::exponent;
+    use crate::eos::Component;
+    use crate::float::Float;
+
+    #[test]
+    fn exponent_is_zero_at_the_critical_temperature() {
+        let c = Component {
+            tc: 200.0_f64,
+            pc: 3.0e6,
+            omega: 0.25,
+        };
+        assert_eq!(exponent(&c, c.tc).to_bits(), 0);
+        let c32 = Component {
+            tc: 200.0_f32,
+            pc: 3.0e6,
+            omega: 0.25,
+        };
+        assert_eq!(exponent(&c32, c32.tc).to_bits(), 0);
+    }
+
+    #[test]
+    fn exponent_uses_the_stated_product() {
+        let c = Component {
+            tc: 200.0_f64,
+            pc: 3.0e6,
+            omega: 0.25,
+        };
+        let t = 250.0_f64;
+        let want = f64::from_f64(5.373) * (f64::ONE + c.omega) * (f64::ONE - c.tc / t);
+        assert_eq!(exponent(&c, t).to_bits(), want.to_bits());
+        let c32 = Component {
+            tc: 200.0_f32,
+            pc: 3.0e6,
+            omega: 0.25,
+        };
+        let t32 = 250.0_f32;
+        let want32 = f32::from_f64(5.373) * (f32::ONE + c32.omega) * (f32::ONE - c32.tc / t32);
+        assert_eq!(exponent(&c32, t32).to_bits(), want32.to_bits());
+    }
 }
