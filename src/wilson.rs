@@ -178,3 +178,203 @@ mod tests {
         assert_eq!(exponent(&c32, t32).to_bits(), want32.to_bits());
     }
 }
+
+fn saturation_inputs<T: Float>(comps: &[Component<T>], f: &[T], dew: bool) -> Result<T, Error> {
+    for comp in comps {
+        check_component(comp)?;
+    }
+    crate::error::check_fractions(if dew { "y" } else { "x" }, f, comps.len())
+}
+
+fn saturation_pressure<T: Float>(
+    comps: &[Component<T>],
+    f: &[T],
+    t: T,
+    dew: bool,
+) -> Result<T, Error> {
+    let total = saturation_inputs(comps, f, dew)?;
+    check_positive("t", t)?;
+    let mut sum = T::ZERO;
+    for (comp, &amount) in comps.iter().zip(f) {
+        if amount > T::ZERO {
+            let p = wilson_pressure(comp, t)?;
+            sum = sum
+                + if dew {
+                    (amount / total) / p
+                } else {
+                    (amount / total) * p
+                };
+        }
+    }
+    value(if dew { T::ONE / sum } else { sum })
+}
+
+// Log-sum-exp and its derivative in inverse temperature; zero fractions contribute nothing.
+fn saturation_residual<T: Float>(
+    comps: &[Component<T>],
+    f: &[T],
+    total: T,
+    p: T,
+    u: T,
+    dew: bool,
+) -> (T, T) {
+    let sign = if dew { -T::ONE } else { T::ONE };
+    let term = |c: &Component<T>, amount: T| {
+        let b = T::from_f64(5.373) * (T::ONE + c.omega);
+        (
+            (amount / total).ln() + sign * (c.pc.ln() - p.ln() + b * (T::ONE - c.tc * u)),
+            -sign * b * c.tc,
+        )
+    };
+    let mut peak = -T::MAX;
+    for (c, &amount) in comps.iter().zip(f) {
+        if amount > T::ZERO {
+            let (z, _) = term(c, amount);
+            if z > peak {
+                peak = z;
+            }
+        }
+    }
+    let (mut sum, mut derivative) = (T::ZERO, T::ZERO);
+    for (c, &amount) in comps.iter().zip(f) {
+        if amount > T::ZERO {
+            let (z, d) = term(c, amount);
+            let w = (z - peak).exp();
+            sum = sum + w;
+            derivative = derivative + w * d;
+        }
+    }
+    (peak + sum.ln(), derivative / sum)
+}
+
+fn saturation_temperature<T: Float>(
+    comps: &[Component<T>],
+    f: &[T],
+    p: T,
+    dew: bool,
+) -> Result<T, Error> {
+    let total = saturation_inputs(comps, f, dew)?;
+    check_positive("p", p)?;
+    let oriented = |u| {
+        let (r, d) = saturation_residual(comps, f, total, p, u, dew);
+        if dew { (-r, -d) } else { (r, d) }
+    };
+    let missing = Error::NoValue {
+        reason: "no finite positive Wilson saturation temperature",
+    };
+    if oriented(T::ZERO).0 <= T::ZERO {
+        return Err(missing);
+    }
+    let mut hi = T::ZERO;
+    for (c, &amount) in comps.iter().zip(f) {
+        if amount > T::ZERO && c.omega > -T::ONE {
+            let u = T::ONE / c.tc;
+            if u > hi {
+                hi = u;
+            }
+        }
+    }
+    if hi <= T::ZERO {
+        return Err(missing);
+    }
+    let mut bracketed = false;
+    for _ in 0..100 {
+        if oriented(hi).0 <= T::ZERO {
+            bracketed = true;
+            break;
+        }
+        hi = hi * T::TWO;
+        if !hi.is_finite() {
+            return Err(missing);
+        }
+    }
+    if !bracketed {
+        return Err(missing);
+    }
+    let mut lo = T::ZERO;
+    let mut u = hi * T::HALF;
+    for _ in 0..100 {
+        let (r, d) = oriented(u);
+        if r > T::ZERO {
+            lo = u;
+        } else {
+            hi = u;
+        }
+        let next = u - r / d;
+        if r.abs() <= T::EPSILON || (hi - lo) <= T::from_f64(4.0) * T::EPSILON * u {
+            return value(T::ONE / u);
+        }
+        u = if next.is_finite() && next > lo && next < hi {
+            next
+        } else {
+            lo + (hi - lo) * T::HALF
+        };
+    }
+    Err(Error::NoConvergence {
+        reason: "Wilson saturation temperature: 100 steps",
+    })
+}
+
+/// Wilson bubble pressure in Pa: the mole-fraction weighted arithmetic mean of pure estimates.
+/// Fractions are normalized. Components are checked before `x`, then `t` (K, finite and positive).
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid components, `x` or `t`, and [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_bubble_pressure};
+/// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
+/// assert_eq!(wilson_bubble_pressure(&[c], &[2.0], 300.0).unwrap(), 4e6);
+/// ```
+pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error> {
+    saturation_pressure(comps, x, t, false)
+}
+
+/// Wilson dew pressure in Pa: the mole-fraction weighted harmonic mean of pure estimates.
+/// Fractions are normalized. Components are checked before `y`, then `t` (K, finite and positive).
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid components, `y` or `t`, and [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_dew_pressure};
+/// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
+/// assert_eq!(wilson_dew_pressure(&[c], &[2.0], 300.0).unwrap(), 4e6);
+/// ```
+pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error> {
+    saturation_pressure(comps, y, t, true)
+}
+
+/// Wilson bubble temperature in K at `p` Pa, solving `ln(sum(x K)) = 0`.
+/// Uses bracketed Newton steps in inverse temperature, with bisection for a bad step.
+/// Components are checked before normalized `x`, then finite positive `p`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] if no finite positive
+/// temperature exists, and [`Error::NoConvergence`] after 100 solver steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_bubble_temperature};
+/// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
+/// assert!((wilson_bubble_temperature(&[c], &[1.0], 4e6).unwrap() - 300.0).abs() < 1e-10);
+/// ```
+pub fn wilson_bubble_temperature<T: Float>(
+    comps: &[Component<T>],
+    x: &[T],
+    p: T,
+) -> Result<T, Error> {
+    saturation_temperature(comps, x, p, false)
+}
+
+/// Wilson dew temperature in K at `p` Pa, solving `ln(sum(y / K)) = 0`.
+/// Uses bracketed Newton steps in inverse temperature, with bisection for a bad step.
+/// Components are checked before normalized `y`, then finite positive `p`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] if no finite positive
+/// temperature exists, and [`Error::NoConvergence`] after 100 solver steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_dew_temperature};
+/// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
+/// assert!((wilson_dew_temperature(&[c], &[1.0], 4e6).unwrap() - 300.0).abs() < 1e-10);
+/// ```
+pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error> {
+    saturation_temperature(comps, y, p, true)
+}
