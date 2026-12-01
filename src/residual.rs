@@ -102,7 +102,8 @@ fn terms<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{residual_enthalpy, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{residual_enthalpy, residual_gibbs, residual_entropy};
+/// use ricemath_cubic_eos::{mixture_params, z_phase};
 /// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
@@ -110,7 +111,10 @@ fn terms<T: Float>(
 /// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
 /// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
 /// let departure = residual_enthalpy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
-/// assert!(departure.is_finite() && departure < 0.0);
+/// let g = residual_gibbs(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let s = residual_entropy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let expected = g + 300.0 * s; // h_res = g_res + T s_res
+/// assert!((departure - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
@@ -150,7 +154,8 @@ pub fn residual_enthalpy<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{residual_entropy, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{residual_entropy, residual_enthalpy, residual_gibbs};
+/// use ricemath_cubic_eos::{mixture_params, z_phase};
 /// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
@@ -158,7 +163,10 @@ pub fn residual_enthalpy<T: Float>(
 /// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
 /// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
 /// let departure = residual_entropy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
-/// assert!(departure.is_finite() && departure < 0.0);
+/// let h = residual_enthalpy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let g = residual_gibbs(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let expected = (h - g) / 300.0; // h_res = g_res + T s_res
+/// assert!((departure - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
@@ -198,7 +206,8 @@ pub fn residual_entropy<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{residual_gibbs, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{residual_gibbs, residual_enthalpy, residual_entropy};
+/// use ricemath_cubic_eos::{mixture_params, z_phase};
 /// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
@@ -206,7 +215,10 @@ pub fn residual_entropy<T: Float>(
 /// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
 /// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
 /// let departure = residual_gibbs(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
-/// assert!(departure.is_finite() && departure < 0.0);
+/// let h = residual_enthalpy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let s = residual_entropy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// let expected = h - 300.0 * s; // h_res = g_res + T s_res
+/// assert!((departure - expected).abs() <= 65536.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
