@@ -1,6 +1,6 @@
 //! The isothermal flash at `(T, P)` by successive substitution of the K values.
 //!
-//! Status: planned. Row `PT-FLASH-SUCCESSIVE-SUBSTITUTION` writes this module and its test
+//! Status: implemented. Row `PT-FLASH-SUCCESSIVE-SUBSTITUTION` writes this module and its test
 //! file `tests/flash.rs`, and sets `status: implemented` in the spec file named below.
 //! Nothing else is in this file yet. It needs the functions of the modules `roots`,
 //! `fugacity`, `rachford_rice` and `wilson`.
@@ -54,3 +54,231 @@
 //!
 //! No stability test in release 0.1: the phase of a single-phase result comes from the
 //! signs of the K values (step a), from the vapor fraction (step e), or is `Single` (step f).
+
+use crate::eos::{Phase, Reduced};
+use crate::error::{Error, check_fractions, check_min_len, check_positive, value};
+use crate::float::Float;
+use crate::fugacity::ln_phi;
+use crate::mixing::{MIX_WORK, Mixture, mixture_params};
+use crate::rachford_rice::{phase_compositions, rachford_rice};
+use crate::roots::z_phase;
+use crate::wilson::wilson_ln_k;
+
+/// The work entries per component: `work.len() >= FLASH_WORK * n`.
+///
+/// # Errors
+/// Short work gives [`Error::InvalidInput`] from [`pt_flash`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_cubic_eos::flash::FLASH_WORK, 6);
+/// ```
+pub const FLASH_WORK: usize = 6;
+
+/// Phase classification from K signs, V, or the trivial fixed point (module doc).
+///
+/// # Errors
+/// Classification requires a successful [`pt_flash`]; no stability test is performed.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::flash::FlashPhase;
+/// assert_ne!(FlashPhase::Liquid, FlashPhase::Vapor);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum FlashPhase {
+    /// Liquid only, `V = 0`.
+    Liquid,
+    /// Vapor only, `V = 1`.
+    Vapor,
+    /// Liquid and vapor, `0 < V < 1`.
+    TwoPhase,
+    /// Trivial solution, `V = NaN`.
+    Single,
+}
+
+/// Flash result for normalized feed: `z_i = (1 - V) x_i + V y_i`.
+///
+/// # Errors
+/// Produced only on success of [`pt_flash`], under its input rules.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::flash::{Flash, FlashPhase};
+/// let f = Flash { phase: FlashPhase::Vapor, v: 1.0_f64,
+///                 z_liquid: 1.0, z_vapor: 1.0, iterations: 1 };
+/// assert_eq!(f.v, 1.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flash<T> {
+    /// Phase classification.
+    pub phase: FlashPhase,
+    /// Vapor fraction; NaN for the trivial solution.
+    pub v: T,
+    /// Liquid root, or the stable feed root for a single phase.
+    pub z_liquid: T,
+    /// Vapor root, or the stable feed root for a single phase.
+    pub z_vapor: T,
+    /// Successive substitution steps, from 1 to 500.
+    pub iterations: u32,
+}
+
+fn state<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+    k: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<(T, T, T), Error> {
+    for ki in k.iter_mut() {
+        *ki = value(ki.exp())?;
+    }
+    let v = rachford_rice(z, k)?;
+    phase_compositions(z, k, v, x, y)?;
+    let rl = mixture_params(mix, x, t, work)?.reduced(t, p);
+    let zl = z_phase(mix.family(), rl.a, rl.b, Phase::Liquid)?;
+    let rv = mixture_params(mix, y, t, work)?.reduced(t, p);
+    let zv = z_phase(mix.family(), rv.a, rv.b, Phase::Vapor)?;
+    Ok((v, zl, zv))
+}
+
+fn single<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    feed: Reduced<T>,
+    phase: FlashPhase,
+    v: T,
+    iterations: u32,
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<Flash<T>, Error> {
+    let root = z_phase(mix.family(), feed.a, feed.b, Phase::Stable)?;
+    let sum = z.iter().fold(T::ZERO, |s, &zi| s + zi);
+    for ((&zi, xi), yi) in z.iter().zip(x).zip(y) {
+        *xi = zi / sum;
+        *yi = *xi;
+    }
+    Ok(Flash {
+        phase,
+        v,
+        z_liquid: root,
+        z_vapor: root,
+        iterations,
+    })
+}
+
+/// Solves `ln K_i = ln phi_i(L) - ln phi_i(V)` by successive substitution.
+///
+/// Feed `z` has exactly `n` finite nonnegative amounts with a finite positive sum.
+/// `t` (K) and `p` (Pa) are finite and positive; work needs `FLASH_WORK * n`
+/// entries and outputs need `n`. Only their first `n` entries are written.
+/// Stops at `max |d ln K| <= 4096 eps`; single phases use the stable feed root.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `z`, `t`, `p`, short `work`, `x`, `y`,
+/// checked in that order. Errors from mixture, roots, fugacity, Wilson and
+/// Rachford-Rice pass through. [`Error::NoValue`] for nonfinite results;
+/// [`Error::NoConvergence`] after 500 steps. No stability test is performed.
+///
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::flash::{FLASH_WORK, FlashPhase, pt_flash};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let (mut work, mut x, mut y) = ([0.0; FLASH_WORK], [0.0], [0.0]);
+/// let f = pt_flash(&mix, &[2.0], 450.0, 1e5, &mut work, &mut x, &mut y).unwrap();
+/// assert_eq!(f.phase, FlashPhase::Vapor);
+/// assert_eq!(f.v, 1.0);
+/// assert_eq!(x, [1.0]);
+/// ```
+pub fn pt_flash<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<Flash<T>, Error> {
+    let n = mix.count();
+    check_fractions("z", z, n)?;
+    check_positive("t", t)?;
+    check_positive("p", p)?;
+    check_min_len("work", work.len(), FLASH_WORK * n)?;
+    check_min_len("x", x.len(), n)?;
+    check_min_len("y", y.len(), n)?;
+    let (x, _) = x.split_at_mut(n);
+    let (y, _) = y.split_at_mut(n);
+    let (mw, rest) = work.split_at_mut(MIX_WORK * n);
+    let (lk, rest) = rest.split_at_mut(n);
+    let (lpl, rest) = rest.split_at_mut(n);
+    let (lpv, _) = rest.split_at_mut(n);
+    let feed = mixture_params(mix, z, t, mw)?.reduced(t, p);
+    for (dest, comp) in lk.iter_mut().zip(mix.components()) {
+        *dest = wilson_ln_k(comp, t, p)?;
+    }
+    for iterations in 1..=500 {
+        let active = || z.iter().zip(lk.iter()).filter(|(zi, _)| **zi > T::ZERO);
+        let phase = if active().all(|(_, &ki)| ki >= T::ZERO) {
+            Some((FlashPhase::Vapor, T::ONE))
+        } else if active().all(|(_, &ki)| ki <= T::ZERO) {
+            Some((FlashPhase::Liquid, T::ZERO))
+        } else {
+            None
+        };
+        if let Some((phase, v)) = phase {
+            return single(mix, z, feed, phase, v, iterations, x, y);
+        }
+        lpl.copy_from_slice(lk);
+        let (_, zl, zv) = state(mix, z, t, p, mw, lpl, x, y)?;
+        ln_phi(mix, x, t, p, zl, mw, lpl)?;
+        ln_phi(mix, y, t, p, zv, mw, lpv)?;
+        let mut delta = T::ZERO;
+        let mut magnitude = T::ZERO;
+        for ((ki, &pl), &pv) in lk.iter_mut().zip(lpl.iter()).zip(lpv.iter()) {
+            let new = value(pl - pv)?;
+            let change = (new - *ki).abs();
+            if change > delta {
+                delta = change;
+            }
+            if new.abs() > magnitude {
+                magnitude = new.abs();
+            }
+            *ki = new;
+        }
+        if delta <= T::from_f64(4096.0) * T::EPSILON {
+            lpl.copy_from_slice(lk);
+            let (v, zl, zv) = state(mix, z, t, p, mw, lpl, x, y)?;
+            if v <= T::ZERO {
+                return single(mix, z, feed, FlashPhase::Liquid, T::ZERO, iterations, x, y);
+            }
+            if v >= T::ONE {
+                return single(mix, z, feed, FlashPhase::Vapor, T::ONE, iterations, x, y);
+            }
+            return Ok(Flash {
+                phase: FlashPhase::TwoPhase,
+                v,
+                z_liquid: zl,
+                z_vapor: zv,
+                iterations,
+            });
+        }
+        if magnitude < T::from_f64(1e-4) {
+            return single(
+                mix,
+                z,
+                feed,
+                FlashPhase::Single,
+                T::from_f64(f64::NAN),
+                iterations,
+                x,
+                y,
+            );
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "PT flash exceeded 500 steps",
+    })
+}
