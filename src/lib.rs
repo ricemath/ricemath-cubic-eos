@@ -9,10 +9,18 @@
 //! substitution. Every function is generic over the sealed trait [`Float`] and returns a
 //! value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`eos`] and [`mixing`] are written. Each other module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_cubic_eos::roots::z_roots`.
+//! All release 0.1 functions are available at the crate root and through their modules.
+//! `PLAN.md` in the repository describes the scope and validation routes.
+//!
+//! Crate-root imports cover the phase and flash APIs:
+//!
+//! ```
+//! use ricemath_cubic_eos::{
+//!     z_roots, z_phase, Roots, ln_phi, residual_gibbs, pressure, translated_volume,
+//!     rachford_rice, phase_compositions, wilson_k, pt_flash, Flash, FlashPhase, FLASH_WORK,
+//! };
+//! assert_eq!(FLASH_WORK, 6);
+//! ```
 //!
 //! Units: SI. `T` in K, `P` in Pa, molar volume in m^3/mol, `a` in Pa m^6/mol^2, `b` in
 //! m^3/mol, energies in J/mol, entropy in J/(mol K); the gas constant is
@@ -55,10 +63,16 @@ pub use error::Error;
 pub use float::Float;
 pub use mixing::{MIX_WORK, MixParams, Mixture};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the release 0.1 functions and result types.
 pub use eos::{alpha, m_factor, omega_a, omega_b, pure_a, pure_b, pure_da_dt};
+pub use flash::{FLASH_WORK, Flash, FlashPhase, pt_flash};
+pub use fugacity::ln_phi;
 pub use mixing::mixture_params;
+pub use rachford_rice::{phase_compositions, rachford_rice};
+pub use residual::{residual_enthalpy, residual_entropy, residual_gibbs};
+pub use roots::{Roots, z_phase, z_roots};
+pub use volume::{ln_phi_shift, pressure, translated_volume};
+pub use wilson::{wilson_k, wilson_ln_k, wilson_pressure};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
