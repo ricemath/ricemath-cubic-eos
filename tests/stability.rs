@@ -11,6 +11,9 @@ fn feed_identity() {
     let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
     let mut work = [0.0; 12];
     let z = c.x::<f64>();
-    assert_eq!(tangent_plane_distance(&mix, &z, &z, 300.0, 1e6, &mut work).unwrap(), 0.0);
+    assert_eq!(
+        tangent_plane_distance(&mix, &z, &z, 300.0, 1e6, &mut work).unwrap(),
+        0.0
+    );
     assert!(stability_test(&mix, &z, 300.0, 1e6, &mut work, &mut [0.0; 2]).unwrap() < 0.0);
 }
