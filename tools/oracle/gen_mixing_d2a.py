@@ -177,7 +177,7 @@ def main() -> None:
         ]
         # Error rows carry a named case and expected Error variant.
         body += [
-            f"error\t{fam}\t{cid}\t{temp!r}\tInvalidInput:{name}\t-\t-"
+            f"mixture_d2a_dt2\t{fam}\t{cid}\t{temp!r}\tInvalidInput:{name}\t-\t-"
             for fam, cid, temp, name in errs
         ]
         lines_by_type[f"mixing_d2a{suffix}.tsv"] = "\n".join(header + body) + "\n"

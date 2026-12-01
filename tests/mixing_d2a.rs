@@ -18,7 +18,7 @@ fn replay<T: Float>() {
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 7);
-        if fields[0] == "error" {
+        if fields[4].starts_with("InvalidInput:") {
             errors += 1;
             let cid: usize = fields[2].parse().unwrap();
             let case = case_data(cid);
