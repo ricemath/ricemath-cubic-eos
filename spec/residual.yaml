@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: residual
 module: residual
-status: planned
+status: implemented
 row: RESIDUAL-ENTHALPY-ENTROPY-GIBBS
 functions: [residual_enthalpy, residual_entropy, residual_gibbs]
 signatures: |
