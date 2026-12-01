@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rachford_rice
 module: rachford_rice
-status: planned
+status: implemented
 row: RACHFORD-RICE
 functions: [rachford_rice, phase_compositions]
 signatures: |
