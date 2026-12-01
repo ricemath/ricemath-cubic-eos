@@ -14,6 +14,16 @@
 //! description of the functions that a row writes; functions are called by their module
 //! path, for example `ricemath_cubic_eos::roots::z_roots`.
 //!
+//! Crate-root imports cover the phase and flash APIs:
+//!
+//! ```
+//! use ricemath_cubic_eos::{
+//!     z_roots, z_phase, Roots, ln_phi, residual_gibbs, pressure, translated_volume,
+//!     rachford_rice, phase_compositions, wilson_k, pt_flash, Flash, FlashPhase, FLASH_WORK,
+//! };
+//! assert_eq!(FLASH_WORK, 6);
+//! ```
+//!
 //! Units: SI. `T` in K, `P` in Pa, molar volume in m^3/mol, `a` in Pa m^6/mol^2, `b` in
 //! m^3/mol, energies in J/mol, entropy in J/(mol K); the gas constant is
 //! [`GAS_CONSTANT`]. Mole fractions are given as slices; a function uses `x_i / sum(x)`.
