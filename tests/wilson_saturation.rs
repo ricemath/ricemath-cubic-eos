@@ -42,8 +42,8 @@ fn replay<T: Float>(text: &str) {
         (54, 18, 36)
     );
     let mut counts = [[0; 3]; 4];
-    for line in text.lines().filter(|s| !s.starts_with("#")).skip(1) {
-        let v: Vec<_> = line.split("\t").collect();
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let v: Vec<_> = line.split('\t').collect();
         assert_eq!(v.len(), 8);
         let i = NAMES.iter().position(|&n| n == v[0]).unwrap();
         let case = common::case(v[1].parse().unwrap());
@@ -69,7 +69,7 @@ fn replay<T: Float>(text: &str) {
         } else {
             match result.unwrap_err() {
                 Error::InvalidInput { name, .. } => {
-                    assert_eq!(v[3], format!("InvalidInput:{name}"))
+                    assert_eq!(v[3], format!("InvalidInput:{name}"));
                 }
                 Error::NoValue { .. } => assert_eq!(v[3], "NoValue"),
                 other => panic!("unexpected error {other}"),
