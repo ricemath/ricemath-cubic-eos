@@ -1,3 +1,5 @@
 Implement Wilson bubble/dew pressure and temperature estimates in the authorized file set.
 Start with failing Rust tests, generate independent high-precision references, then implement bracketed inverse-temperature Newton.
 Preserve existing fixtures and APIs; run focused tests and the declared gate.
+Failing test confirmed: all four new module functions are absent. Oracle environment path is unavailable; seeking offline installed packages.
+Four functions implemented; initial pure-component round trip passes and focused clippy passes. Checking offline numerical package availability before generating reference rows.
