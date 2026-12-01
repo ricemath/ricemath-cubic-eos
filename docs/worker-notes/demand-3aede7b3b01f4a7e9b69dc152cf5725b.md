@@ -1,0 +1,1 @@
+Example written; cargo is denied in this session (approval required), so report not generated and gate not run. Added gate step and lint baseline line (2). Next owner/run: cargo run example, commit docs/validation-report.json, corruption trial.
