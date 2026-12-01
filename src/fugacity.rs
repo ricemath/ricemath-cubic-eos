@@ -157,6 +157,13 @@ fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
 /// Both phases use the root with least residual Gibbs energy. Zero trial fractions
 /// contribute zero; a positive trial fraction absent from the feed gives `NoValue`.
 /// Temperature is in K, pressure in Pa. Scratch needs `5 * n` entries.
+///
+/// # Usage
+///
+/// Evaluate a chosen trial composition against a feed at fixed temperature and pressure.
+/// Supply nonnegative feed and trial amounts; both are normalized internally.
+/// Provide at least five scratch entries per component.
+///
 /// # Errors
 /// `InvalidInput` names invalid `z`, `w`, `t`, `p`, or short `work`, in that order.
 /// Mixture errors pass through. `NoValue` reports a nonfinite distance or missing root.
@@ -169,6 +176,10 @@ fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
 /// assert_eq!(tangent_plane_distance(&m, &[1.0], &[2.0], 300.0, 1e5,
 ///     &mut [0.0; 5]).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`stability_test`] searches Wilson trials; [`ln_phi`] evaluates fugacity coefficients.
 pub fn tangent_plane_distance<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -268,6 +279,13 @@ fn stability_trial<T: Float>(
 /// A feed fixed point has squared log-ratio norm below `1e-6` and returns zero.
 /// Negative results indicate instability. `out` receives its normalized trial, or
 /// normalized feed for a trivial trial. Scratch needs `6 * n` entries, output `n`.
+///
+/// # Usage
+///
+/// Screen a feed at fixed temperature and pressure for a negative trial distance.
+/// Supply nonnegative feed amounts, six scratch entries per component, and an
+/// output slice with one entry per component for the selected normalized trial.
+///
 /// # Errors
 /// `InvalidInput` names invalid `z`, `t`, `p`, short `work`, or short `out`, in order.
 /// Mixture errors pass through; `NoValue` reports nonfinite or underflowed amounts
@@ -281,6 +299,11 @@ fn stability_trial<T: Float>(
 /// assert_eq!(stability_test(&m, &[1.0], 300.0, 1e5,
 ///     &mut [0.0; 6], &mut [0.0]).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`tangent_plane_distance`] evaluates a specified trial;
+/// [`crate::flash::pt_flash`] computes a phase split.
 pub fn stability_test<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
