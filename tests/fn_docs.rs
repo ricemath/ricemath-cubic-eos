@@ -55,6 +55,10 @@ fn result_requires_errors_and_attributes_preserve_docs() {
             .status
             .success()
     );
+    let generic = "pub fn generic<F: Fn() -> ()>(f: F) -> Result<(), ()> { Ok(()) }";
+    assert_eq!(check(&format!("{DOCS}{generic}")).status.code(), Some(1));
+    let callback = "pub fn callback(f: fn() -> Result<(), ()>) -> usize { 0 }";
+    assert!(check(&format!("{DOCS}{callback}")).status.success());
     assert!(
         check(&format!(
             "impl Example {{\n{DOCS}pub fn method(&self) {{}}\n}}"

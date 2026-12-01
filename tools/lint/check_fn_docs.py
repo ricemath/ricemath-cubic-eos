@@ -84,7 +84,12 @@ def sections_above(lines: list[str], docs: dict[int, str], line: int) -> set[str
 def returns_result(signature: str) -> bool:
     """Check the outer return type after the balanced function argument list."""
     depth = 0
+    generic = 0
     for index, char in enumerate(signature):
+        if depth == 0:
+            generic += (char == "<") - (char == ">" and signature[index - 1] != "-")
+        if generic:
+            continue
         depth += (char == "(") - (char == ")")
         if char == ")" and depth == 0:
             return bool(re.match(r"\s*->\s*(?:\w+\s*::\s*)*Result\s*<", signature[index + 1 :]))

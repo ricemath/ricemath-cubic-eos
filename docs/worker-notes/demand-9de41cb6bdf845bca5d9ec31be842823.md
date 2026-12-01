@@ -4,3 +4,4 @@ Prove rejection and acceptance behavior with Rust integration tests, then run th
 Keep fixture data and unrelated implementation files unchanged.
 Rust integration tests failed as expected before the checker existed; implementation now detects six undocumented additions. Existing cargo doc gate already denies warnings.
 All four focused Rust tests pass in under one second; added six missing Usage/See also sections and wired the checker into the gate. Formatting the script before full validation.
+An added edge case caught Result detection stopping at parentheses in a generic Fn bound. Fixed generic scanning; focused tests pass, rerunning the gate against the final implementation.
