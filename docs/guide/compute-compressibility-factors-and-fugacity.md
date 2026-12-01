@@ -1,7 +1,6 @@
 # Compute compressibility factors and fugacity
 
-Compute the dimensionless compressibility factor `Z` and fugacity coefficients `phi` with Peng-Robinson or SRK using `z_roots`, `z_phase` and `ln_phi`.
-The cubic solver uses Cardano/trigonometric forms; `ln_phi` returns natural logarithms, not fugacity in Pa.
+Compute the dimensionless compressibility factor `Z` and fugacity coefficients `phi` with Peng-Robinson or SRK using `z_roots`, `z_phase` and `ln_phi`. The cubic solver uses Cardano/trigonometric forms; `ln_phi` returns natural logarithms, not fugacity in Pa.
 
 ## Compute a vapor root and component coefficients
 
@@ -34,14 +33,11 @@ Ok::<(), eos::Error>(())
 | `z` for fugacity | 1 | Finite and > B; `InvalidInput` otherwise |
 | `out` | 1 | At least n entries; `InvalidInput` otherwise |
 
-`MixParams::reduced` computes A = aP/(RT)² and B = bP/(RT); it does not validate T or P.
-`Phase::Liquid` chooses the smallest admissible root, `Vapor` the largest, `Stable` the least residual Gibbs energy (first root on a tie).
+`MixParams::reduced` computes A = aP/(RT)² and B = bP/(RT); it does not validate T or P. `Phase::Liquid` chooses the smallest admissible root, `Vapor` the largest, `Stable` the least residual Gibbs energy (first root on a tie).
 
 ## Handle errors
 
-Use `?` to propagate errors. Correct the named argument for `InvalidInput`; resize work/output slices when needed.
-`NoValue` means no admissible root or a nonfinite result. Check the state and numeric scale before retrying.
-Keep a fallback arm when matching the non-exhaustive `Error` enum.
+Use `?` to propagate errors. Correct the named argument for `InvalidInput`; resize work/output slices when needed. `NoValue` means no admissible root or a nonfinite result. Check the state and numeric scale before retrying. Keep a fallback arm when matching the non-exhaustive `Error` enum.
 
 ## Accuracy on the validation fixtures
 
@@ -57,12 +53,8 @@ These measurements are not global guarantees. [Root fixtures](../../spec/roots.y
 
 ## Pitfalls when selecting a phase
 
-Pass reduced A and B to the root solver, not dimensional a and b. Keep T, P and composition consistent for every call.
-Use `phi = exp(ln_phi)` and component fugacity `f_i = x_i phi_i P` with normalized fractions.
-Selecting a root is not a mixture stability test. Near-double roots and Gibbs ties are ill-conditioned.
-Small liquid roots and near-ideal logarithms need care in `f32`; retain the crate's computed roots and logarithms.
+Pass reduced A and B to the root solver, not dimensional a and b. Keep T, P and composition consistent for every call. Use `phi = exp(ln_phi)` and component fugacity `f_i = x_i phi_i P` with normalized fractions. Selecting a root is not a mixture stability test. Near-double roots and Gibbs ties are ill-conditioned. Small liquid roots and near-ideal logarithms need care in `f32`; retain the crate's computed roots and logarithms.
 
 ## Related calculations
 
-[EOS parameters](compute-pure-and-mixture-eos-parameters.md) provide A and B; [residual Gibbs energy](compute-residual-properties.md) checks `sum x_i ln_phi_i = g_res/(RT)` on a root.
-[Pressure and translated volume](compute-pressure-and-translated-volume.md) use `v = ZRT/P` and `ln_phi_shift`.
+[EOS parameters](compute-pure-and-mixture-eos-parameters.md) provide A and B; [residual Gibbs energy](compute-residual-properties.md) checks `sum x_i ln_phi_i = g_res/(RT)` on a root. [Pressure and translated volume](compute-pressure-and-translated-volume.md) use `v = ZRT/P` and `ln_phi_shift`.

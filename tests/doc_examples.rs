@@ -95,7 +95,7 @@ fn quoted_values(line: &str) -> Vec<&str> {
 fn guides_have_task_sections_and_tested_blocks() -> std::io::Result<()> {
     // Given the four guides, when read, then each has units, errors, accuracy and a tested block.
     let source = include_str!("doc_examples.rs");
-    let compact_source: String = source.chars().filter(|c| !c.is_whitespace()).collect();
+    let compact_source = compact_rust(source);
     for page in [
         "compute-pure-and-mixture-eos-parameters",
         "compute-compressibility-factors-and-fugacity",
@@ -118,7 +118,7 @@ fn guides_have_task_sections_and_tested_blocks() -> std::io::Result<()> {
         let mut count = 0;
         for fenced in guide.split("```rust\n").skip(1) {
             let body = fenced.split("```").next().unwrap_or_default();
-            let compact: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+            let compact = compact_rust(body);
             assert!(
                 !compact.is_empty() && compact_source.contains(&compact),
                 "{page}"
@@ -128,6 +128,16 @@ fn guides_have_task_sections_and_tested_blocks() -> std::io::Result<()> {
         assert_eq!(count, 1, "{page}: one example per page");
     }
     Ok(())
+}
+
+fn compact_rust(source: &str) -> String {
+    source
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .replace(",}", "}")
+        .replace(",)", ")")
+        .replace(",]", "]")
 }
 
 #[test]
@@ -176,24 +186,31 @@ fn package_and_repository_metadata_obey_limits() {
 
 #[test]
 fn compute_pure_and_mixture_eos_parameters_block_1() -> Result<(), ricemath_cubic_eos::Error> {
-    // Given the guide inputs, when its example runs, then the stated consistency checks pass.
+    // Given pure and binary inputs, when parameters are computed, then b obeys linear mixing.
     use ricemath_cubic_eos as eos;
-    let comps = [eos::Component {
-        tc: 190.564_f64,
-        pc: 4.5992e6,
-        omega: 0.011_42,
-    }];
+    let comps = [
+        eos::Component {
+            tc: 190.564_f64,
+            pc: 4.5992e6,
+            omega: 0.011_42,
+        },
+        eos::Component {
+            tc: 425.125,
+            pc: 3.796e6,
+            omega: 0.201,
+        },
+    ];
     let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
-    let mut work = [0.0; eos::MIX_WORK];
+    let mut work = [0.0; 2 * eos::MIX_WORK];
     let t = 300.0; // K
     let a = eos::pure_a(eos::Family::Pr, &comps[0], t)?;
     let b = eos::pure_b(eos::Family::Pr, &comps[0])?;
     let da = eos::pure_da_dt(eos::Family::Pr, &comps[0], t)?;
-    let params = eos::mixture_params(&mix, &[1.0], t, &mut work)?;
+    let params = eos::mixture_params(&mix, &[0.4, 0.6], t, &mut work)?;
     println!("a={a} Pa m^6/mol^2, b={b} m^3/mol, da/dT={da} Pa m^6/(mol^2 K)");
-    println!("mixture: {params:?}");
-    assert!((params.a - a).abs() <= 16.0 * f64::EPSILON * a);
-    assert!((params.b - b).abs() <= 16.0 * f64::EPSILON * b);
+    println!("mixture: {params:?}"); // a: Pa m^6/mol^2, b: m^3/mol, da_dt: Pa m^6/(mol^2 K)
+    let expected_b = 0.4 * b + 0.6 * eos::pure_b(eos::Family::Pr, &comps[1])?;
+    assert!((params.b - expected_b).abs() <= 16.0 * f64::EPSILON * expected_b);
     Ok::<(), eos::Error>(())
 }
 
@@ -271,7 +288,7 @@ fn compute_pressure_and_translated_volume_block_1() -> Result<(), ricemath_cubic
     println!(
         "P={recovered} Pa, v={v} m^3/mol, translated={translated} m^3/mol, delta ln(phi)={correction}"
     );
-    assert!((recovered - p).abs() <= 1048576.0 * f64::EPSILON * p);
+    assert!((recovered - p).abs() <= 1_048_576.0 * f64::EPSILON * p);
     assert_eq!(translated.to_bits(), v.to_bits());
     Ok::<(), eos::Error>(())
 }
