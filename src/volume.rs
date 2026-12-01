@@ -74,11 +74,16 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{pressure, Component, Family, Mixture};
+/// use ricemath_cubic_eos::{pressure, mixture_params, z_phase, GAS_CONSTANT};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// let p = pressure(&mix, &[1.0], 300.0, 1e-3, &mut [0.0; 3]).unwrap();
-/// assert!(p.is_finite() && p > 0.0);
+/// let mut work = [0.0; 3];
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// let v = z * GAS_CONSTANT * 300.0 / 1e5;
+/// let p = pressure(&mix, &[1.0], 300.0, v, &mut work).unwrap();
+/// assert!((p - 1e5).abs() <= 1048576.0 * f64::EPSILON * 1e5);
 /// ```
 ///
 /// # See also
@@ -178,9 +183,10 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::ln_phi_shift;
+/// use ricemath_cubic_eos::{ln_phi_shift, GAS_CONSTANT};
 /// let shift = ln_phi_shift(3e-5_f64, 300.0, 1e5).unwrap();
-/// assert!(shift.is_finite() && shift < 0.0);
+/// let expected = -3e-5 * 1e5 / (GAS_CONSTANT * 300.0);
+/// assert!((shift - expected).abs() <= 16.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
