@@ -121,7 +121,10 @@ def generate(date: str) -> None:
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
             f"# generator: tools/oracle/gen_wilson_saturation.py 1.0; date {date}",
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+            (
+                f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"numpy {np.__version__}; scipy {scipy.__version__}"
+            ),
             "# bound: |y-o| <= k eps |o|; k power of two >= 4x numpy mirror error, >= 16",
             "function\tcase\targ\terror\to\tscale\tk\tx",
         ]
