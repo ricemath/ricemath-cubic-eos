@@ -1,5 +1,0 @@
-CUBICEOS-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: guide pages for K values and PT flash, guide index
-
-All README task groups now have a page; no pages still to write.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
