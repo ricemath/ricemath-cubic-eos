@@ -51,10 +51,24 @@ pub enum Family {
 impl Family {
     /// `(d1, d2)` of the denominator `(v + d1 b)(v + d2 b)`.
     ///
+    /// # Usage
+    ///
+    /// Use these dimensionless constants to form a family's pressure denominator.
+    /// Use [`omega_a`] or [`omega_b`] for critical parameter constants instead.
+    /// The only input is the family; the return type selects `f32` or `f64`.
+    /// PR and PR78 share these constants but have different alpha correlations.
+    ///
+    /// # Examples
+    ///
     /// ```
     /// use ricemath_cubic_eos::Family;
     /// assert_eq!(Family::Srk.deltas::<f64>(), (1.0, 0.0));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`omega_a`] gives the attraction constant; [`omega_b`] gives the co-volume constant.
+    /// [`Reduced::log_term`] evaluates the logarithm using these denominator constants.
     #[must_use]
     pub fn deltas<T: Float>(self) -> (T, T) {
         match self {
@@ -124,10 +138,24 @@ fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
 
 /// `Omega_a` of the family: `a(Tc) = Omega_a (R Tc)^2 / Pc`.
 ///
+/// # Usage
+///
+/// Use this dimensionless constant when forming the attraction parameter yourself.
+/// Use [`pure_a`] to include component data and return a value in Pa m^6/mol^2.
+/// The only input is the family; select `f32` or `f64` with the type parameter.
+/// Do not use the constant itself as a dimensional parameter.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_cubic_eos::{Family, omega_a};
 /// assert_eq!(omega_a::<f64>(Family::VanDerWaals), 27.0 / 64.0);
 /// ```
+///
+/// # See also
+///
+/// [`pure_a`] computes the dimensional attraction parameter; [`omega_b`] gives the other
+/// critical parameter constant; [`Family::deltas`] gives the denominator constants.
 #[must_use]
 pub fn omega_a<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -139,10 +167,24 @@ pub fn omega_a<T: Float>(family: Family) -> T {
 
 /// `Omega_b` of the family: `b = Omega_b R Tc / Pc`.
 ///
+/// # Usage
+///
+/// Use this dimensionless constant when forming the co-volume yourself.
+/// Use [`pure_b`] to include component data and return a value in m^3/mol.
+/// The only input is the family; select `f32` or `f64` with the type parameter.
+/// Do not use the constant itself as a dimensional parameter.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_cubic_eos::{Family, omega_b};
 /// assert_eq!(omega_b::<f32>(Family::VanDerWaals), 0.125);
 /// ```
+///
+/// # See also
+///
+/// [`pure_b`] computes the dimensional co-volume; [`omega_a`] gives the other
+/// critical parameter constant; [`Family::deltas`] gives the denominator constants.
 #[must_use]
 pub fn omega_b<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -157,6 +199,14 @@ pub fn omega_b<T: Float>(family: Family) -> T {
 /// Method: the polynomial of the table in the module doc, by Horner. PR78 takes the cubic
 /// polynomial when `omega > 0.491`.
 ///
+/// # Usage
+///
+/// Use this dimensionless factor to inspect the family's alpha correlation.
+/// Use [`alpha`] for its temperature-dependent multiplier instead.
+/// The dimensionless acentric factor `omega` must be finite and in `[-1, 3]`.
+/// PR78 switches polynomials only above `omega = 0.491`; do not assume PR and PR78
+/// agree for heavier components. The range is checked even for van der Waals.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`omega`) when `omega` is not finite or not in `[-1, 3]`.
@@ -168,6 +218,10 @@ pub fn omega_b<T: Float>(family: Family) -> T {
 /// assert_eq!(m_factor(Family::Pr, 0.0_f64), Ok(0.37464));
 /// assert_eq!(m_factor(Family::VanDerWaals, 0.3_f32), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`alpha`] applies temperature scaling; [`pure_a`] includes critical constants.
 pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error> {
     check_omega(omega)?;
     Ok(m_of(family, omega))
@@ -208,6 +262,14 @@ fn root_factor<T: Float>(
 
 /// The alpha function `(1 + m (1 - sqrt(tr)))^2` at the reduced temperature `tr = T / Tc`.
 ///
+/// # Usage
+///
+/// Use this dimensionless multiplier for temperature scaling of attraction.
+/// Use [`pure_a`] when you need the dimensional attraction parameter instead.
+/// `omega` is finite in `[-1, 3]`; `tr = T / Tc` is finite and positive.
+/// Supply a temperature ratio, not kelvin. The root factor
+/// `1 + m (1 - sqrt(tr))` must stay positive, even far above the critical point.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`omega`, then `tr`) when `omega` is not finite or not in
@@ -221,6 +283,10 @@ fn root_factor<T: Float>(
 /// assert_eq!(alpha(Family::Pr, 0.2_f64, 1.0), Ok(1.0));
 /// assert_eq!(alpha(Family::VanDerWaals, 0.2_f64, 3.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`m_factor`] gives the correlation factor; [`pure_a`] gives dimensional attraction.
 pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
     check_omega(omega)?;
     check_positive("tr", tr)?;
@@ -233,11 +299,21 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
 /// Method: `ac = Omega_a (R Tc)(R Tc) / Pc` (in this order), `a = ac (s s)` with
 /// `s = 1 + m (1 - sqrt(T / Tc))`.
 ///
+/// # Usage
+///
+/// Use this for a pure component's attraction parameter; use
+/// [`crate::mixture_params`] for a mixture, or [`alpha`] for just the multiplier.
+/// `comp.tc` and `t` are finite positive kelvin, `comp.pc` finite positive pascals,
+/// and dimensionless `comp.omega` finite in `[-1, 3]`.
+/// The root factor `1 + m (1 - sqrt(t / tc))` must be positive.
+/// Use kelvin and pascals, not Celsius and bar.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`tc`, `pc`, `omega`, then `t`) when a field of the component or
-/// the temperature is not valid, and (`t`) when `s <= 0`; [`Error::NoValue`] when the result
-/// is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `tc`, `pc`, or `t`, for
+/// nonfinite `omega` or `omega` outside `[-1, 3]`, or for a nonpositive alpha root
+/// factor (`t`). Checks run in the order `tc`, `pc`, `omega`, `t`, then the root factor.
+/// [`Error::NoValue`] when the computed attraction parameter is not finite.
 ///
 /// # Examples
 ///
@@ -246,8 +322,13 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
 /// let c = Component { tc: 300.0_f64, pc: 5e6, omega: 0.1 };
 /// let a = pure_a(Family::Pr, &c, 300.0).unwrap();
 /// let ac = omega_a::<f64>(Family::Pr) * (GAS_CONSTANT * 300.0).powi(2) / 5e6;
-/// assert!((a - ac).abs() <= 1e-15 * ac);
+/// assert!((a - ac).abs() <= 16.0 * f64::EPSILON * ac);
 /// ```
+///
+/// # See also
+///
+/// [`pure_da_dt`] gives its temperature derivative; [`pure_b`] gives the co-volume.
+/// [`crate::mixture_params`] combines components at a composition.
 pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -266,9 +347,21 @@ fn critical_a<T: Float>(family: Family, comp: &Component<T>) -> T {
 /// Method: `da/dT = -(ac m s) / (Tc sqrt(T / Tc))` (in this order), with `ac`, `s` as in
 /// [`pure_a`]. It is 0 for van der Waals.
 ///
+/// # Usage
+///
+/// Use this derivative for temperature-dependent residual properties; use
+/// [`pure_a`] for attraction itself or [`crate::mixture_params`] for a mixture.
+/// `comp.tc` and `t` are finite positive kelvin, `comp.pc` finite positive pascals,
+/// and dimensionless `comp.omega` finite in `[-1, 3]`.
+/// The root factor `1 + m (1 - sqrt(t / tc))` must be positive.
+/// The result is per kelvin; supply absolute temperature, not Celsius.
+///
 /// # Errors
 ///
-/// As [`pure_a`].
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `tc`, `pc`, or `t`, for
+/// nonfinite `omega` or `omega` outside `[-1, 3]`, or for a nonpositive alpha root
+/// factor (`t`). Checks run in the order `tc`, `pc`, `omega`, `t`, then the root factor.
+/// [`Error::NoValue`] when the computed derivative is not finite.
 ///
 /// # Examples
 ///
@@ -278,6 +371,10 @@ fn critical_a<T: Float>(family: Family, comp: &Component<T>) -> T {
 /// assert!(pure_da_dt(Family::Srk, &c, 250.0).unwrap() < 0.0);
 /// assert_eq!(pure_da_dt(Family::VanDerWaals, &c, 250.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`pure_a`] gives attraction itself; [`crate::residual_enthalpy`] uses its derivative.
 pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -287,10 +384,20 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 
 /// The co-volume `b = Omega_b R Tc / Pc` of a pure component, in m^3/mol.
 ///
+/// # Usage
+///
+/// Use this temperature-independent pure co-volume; use
+/// [`crate::mixture_params`] for a mixture or [`pure_a`] for attraction.
+/// `comp.tc` is finite positive kelvin, `comp.pc` finite positive pascals,
+/// and dimensionless `comp.omega` finite in `[-1, 3]`.
+/// The acentric factor is validated even though the formula does not use it.
+/// Supply pascals, not bar; the result is a molar volume, not a mass-specific volume.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`tc`, `pc`, `omega`) when a field of the component is not
-/// valid; [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `tc` or `pc`, or for nonfinite
+/// `omega` or `omega` outside `[-1, 3]`, checked in that order.
+/// [`Error::NoValue`] when the computed co-volume is not finite.
 ///
 /// # Examples
 ///
@@ -299,6 +406,11 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 /// let c = Component { tc: 400.0_f64, pc: 4e6, omega: 0.2 };
 /// assert_eq!(pure_b(Family::VanDerWaals, &c), Ok(0.125 * GAS_CONSTANT * 400.0 / 4e6));
 /// ```
+///
+/// # See also
+///
+/// [`pure_a`] gives attraction; [`omega_b`] gives just the dimensionless constant.
+/// [`crate::mixture_params`] computes the mixture co-volume.
 pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error> {
     check_component(comp)?;
     value(omega_b::<T>(family) * gas::<T>() * comp.tc / comp.pc)
@@ -320,12 +432,26 @@ impl<T: Float> Reduced<T> {
     /// Method: `ln_1p(((d1 - d2) B) / (Z + d2 B)) / (d1 - d2)` (in this order), so that `L`
     /// keeps its relative accuracy when `B / Z` is small (low pressure). `Z > B >= 0`.
     ///
+    /// # Usage
+    ///
+    /// Use this stable, dimensionless attraction logarithm for residual properties.
+    /// Use [`Self::ln_z_minus_b`] for the repulsive logarithm instead.
+    /// Supply finite dimensionless `z > self.b >= 0` and the matching family;
+    /// `self.a` is unused. Inputs are unchecked: do not pass molar volume as `z`.
+    ///
+    /// # Examples
+    ///
     /// ```
     /// use ricemath_cubic_eos::{Family, Reduced};
     /// let r = Reduced { a: 0.0_f64, b: 0.25 };
     /// assert_eq!(r.log_term(Family::VanDerWaals, 0.5), 0.5);
     /// assert_eq!(r.log_term(Family::Srk, 0.5), libm::log1p(0.5));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::ln_z_minus_b`] evaluates the other stable logarithm;
+    /// [`crate::ln_phi`] combines both for fugacity coefficients.
     #[must_use]
     pub fn log_term(&self, family: Family, z: T) -> T {
         if family == Family::VanDerWaals {
@@ -341,12 +467,26 @@ impl<T: Float> Reduced<T> {
     /// Near the ideal gas (`Z` near 1, `B` small) the first form keeps the relative accuracy
     /// of the small result. `Z > B`.
     ///
+    /// # Usage
+    ///
+    /// Use this stable, dimensionless repulsive logarithm near the ideal-gas limit.
+    /// Use [`Self::log_term`] for the attraction logarithm instead.
+    /// Supply finite dimensionless `z > self.b >= 0`; `self.a` is unused.
+    /// Inputs are unchecked: `z == self.b` is a logarithmic singularity.
+    ///
+    /// # Examples
+    ///
     /// ```
     /// use ricemath_cubic_eos::Reduced;
     /// let r = Reduced { a: 0.0_f64, b: 0.5 };
     /// assert_eq!(r.ln_z_minus_b(1.5), 0.0);
     /// assert_eq!(r.ln_z_minus_b(3.5), libm::log(3.0));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::log_term`] evaluates the attraction logarithm;
+    /// [`crate::ln_phi`] combines both for fugacity coefficients.
     #[must_use]
     pub fn ln_z_minus_b(&self, z: T) -> T {
         let w = (z - T::ONE) - self.b;
