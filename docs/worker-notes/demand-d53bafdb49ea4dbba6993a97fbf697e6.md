@@ -3,3 +3,4 @@ Start with failing Rust tests, generate independent high-precision references, t
 Preserve existing fixtures and APIs; run focused tests and the declared gate.
 Failing test confirmed: all four new module functions are absent. Oracle environment path is unavailable; seeking offline installed packages.
 Four functions implemented; initial pure-component round trip passes and focused clippy passes. Checking offline numerical package availability before generating reference rows.
+Generated both reference files offline with installed mpmath/numpy/scipy; all route X values agree with the 60-digit oracle. Adding full replay and input edge cases.
