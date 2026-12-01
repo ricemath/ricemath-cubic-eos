@@ -263,13 +263,13 @@ pub fn mixture_d2a_dt2<T: Float>(
     check_min_len("work", work.len(), MIX_WORK * n)?;
     let (sq, rest) = work.split_at_mut(n);
     let (dsq, rest) = rest.split_at_mut(n);
-    let (d2sq, _) = rest.split_at_mut(n);
+    let (d2_sqrt_a, _) = rest.split_at_mut(n);
     let r = gas::<T>();
     let oa = omega_a::<T>(mix.family);
     for (c, ((sq_i, dsq_i), d2sq_i)) in mix
         .comps
         .iter()
-        .zip(sq.iter_mut().zip(dsq.iter_mut()).zip(d2sq.iter_mut()))
+        .zip(sq.iter_mut().zip(dsq.iter_mut()).zip(d2_sqrt_a.iter_mut()))
     {
         let rtc = r * c.tc;
         let root = (oa * rtc * rtc / c.pc).sqrt();
@@ -286,10 +286,18 @@ pub fn mixture_d2a_dt2<T: Float>(
         *d2sq_i = (root * m) / (T::from_f64(4.0) * t * c.tc * st);
     }
     let mut result = T::ZERO;
-    for (i, &xi) in x.iter().enumerate() {
+    for (i, (&xi, ((&sq_i, &dsq_i), &d2sq_i))) in x
+        .iter()
+        .zip(sq.iter().zip(dsq.iter()).zip(d2_sqrt_a.iter()))
+        .enumerate()
+    {
         let mut row = T::ZERO;
-        for (j, &xj) in x.iter().enumerate() {
-            let term = d2sq[i] * sq[j] + T::TWO * dsq[i] * dsq[j] + sq[i] * d2sq[j];
+        for (j, (&xj, ((&sq_j, &dsq_j), &d2sq_j))) in x
+            .iter()
+            .zip(sq.iter().zip(dsq.iter()).zip(d2_sqrt_a.iter()))
+            .enumerate()
+        {
+            let term = d2sq_i * sq_j + T::TWO * dsq_i * dsq_j + sq_i * d2sq_j;
             row = row + (xj / total) * (T::ONE - mix.kij(i, j)) * term;
         }
         result = result + (xi / total) * row;
