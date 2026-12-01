@@ -57,7 +57,9 @@ fn phase_identities_and_composition_scale() {
         for f in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
             let mix = Mixture::new(f, &comps, &kij).unwrap();
             for (t, p) in [(250.0, 2e6), (400.0, 1e7)] {
-                let r = mixture_params(&mix, &x, t, &mut work).unwrap().reduced(t, p);
+                let r = mixture_params(&mix, &x, t, &mut work)
+                    .unwrap()
+                    .reduced(t, p);
                 for z in [0.2, 0.8, 1.5] {
                     if z <= r.b {
                         continue;
@@ -65,8 +67,9 @@ fn phase_identities_and_composition_scale() {
                     let h = residual_enthalpy(&mix, &x, t, p, z, &mut work).unwrap();
                     let s = residual_entropy(&mix, &x, t, p, z, &mut work).unwrap();
                     let g = residual_gibbs(&mix, &x, t, p, z, &mut work).unwrap();
-                    assert!((g - (h - t * s)).abs()
-                        <= 64.0 * f64::EPSILON * h.abs().max((t * s).abs()));
+                    assert!(
+                        (g - (h - t * s)).abs() <= 64.0 * f64::EPSILON * h.abs().max((t * s).abs())
+                    );
                     if f == Family::VanDerWaals {
                         assert!(close(s, GAS_CONSTANT * libm::log(z - r.b), 16.0));
                     }
@@ -111,15 +114,21 @@ fn input_checks_and_order() {
     let x = c.x::<f64>();
     let mut work = vec![0.0; MIX_WORK * comps.len()];
     let b = mixture_params(&mix, &x, 250.0, &mut work)
-        .unwrap().reduced(250.0, 2e6).b;
+        .unwrap()
+        .reduced(250.0, 2e6)
+        .b;
     for (_, function) in functions::<f64>() {
         for z in [0.0, b * 0.5, b, f64::NAN, f64::INFINITY] {
-            assert!(matches!(function(&mix, &x, 250.0, 2e6, z, &mut work),
-                Err(Error::InvalidInput { name: "z", .. })));
+            assert!(matches!(
+                function(&mix, &x, 250.0, 2e6, z, &mut work),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
         }
         for t in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-            assert!(matches!(function(&mix, &x, t, 2e6, 1.0, &mut work),
-                Err(Error::InvalidInput { name: "t", .. })));
+            assert!(matches!(
+                function(&mix, &x, t, 2e6, 1.0, &mut work),
+                Err(Error::InvalidInput { name: "t", .. })
+            ));
         }
         for (fractions, t, p, z, name) in [
             (&[][..], 0.0, 0.0, 0.0, "x"),
