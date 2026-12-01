@@ -54,8 +54,8 @@ fn weighted_sum_at_arbitrary_z() {
                 let total: f64 = x.iter().sum();
                 let sum: f64 = x.iter().zip(&out).map(|(xi, phi)| xi / total * phi).sum();
                 let q = r.b / (z - r.b) - (r.a * z) / ((z + d1 * r.b) * (z + d2 * r.b));
-                let expected = q - r.ln_z_minus_b(z).unwrap()
-                    - (r.a / r.b) * r.log_term(f, z).unwrap();
+                let expected = q - r.ln_z_minus_b(z)
+                    - (r.a / r.b) * r.log_term(f, z);
                 assert!(close(sum, expected, 64.0), "family={f:?}, case={id}, z={z}");
             }
         }
