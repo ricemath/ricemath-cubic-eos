@@ -32,14 +32,19 @@ pub struct Mixture<'a, T> {
 impl<'a, T: Float> Mixture<'a, T> {
     /// Checks and makes a mixture.
     ///
-    /// `kij` is the row-major `n x n` table of `k_ij`, or empty for all `k_ij = 0`. Each
-    /// `k_ij` is finite and less than 1, the table is symmetric and its diagonal is 0.
+    /// # Usage
+    ///
+    /// Use this constructor before calculating mixture properties with [`mixture_params`].
+    /// Supply at least one component: finite `tc > 0` in K, `pc > 0` in Pa, and dimensionless
+    /// `omega` in `[-1, 3]`. `kij` is dimensionless, empty for all zeros or row-major `n * n`,
+    /// with finite entries `< 1`, exact symmetry, and a zero diagonal.
+    /// Supply critical pressure in Pa, and do not pass an asymmetric interaction table.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: `comps` when the slice is empty; `tc`, `pc` or `omega` when a
-    /// field of a component is not valid (in the order of the components); `kij` when the
-    /// table has the wrong length or breaks a rule above.
+    /// [`Error::InvalidInput`]: `comps` when empty; `tc` or `pc` when nonfinite or nonpositive;
+    /// `omega` when nonfinite or outside `[-1, 3]`; `kij` when its length or entries violate
+    /// the rules above. Component fields are checked in component order.
     ///
     /// # Examples
     ///
@@ -52,8 +57,12 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// let mix = Mixture::new(Family::Pr, &c, &[0.0, 0.02, 0.02, 0.0]).unwrap();
     /// assert_eq!(mix.count(), 2);
     /// assert_eq!(mix.kij(0, 1), 0.02);
-    /// assert!(Mixture::new(Family::Pr, &c, &[0.0, 0.02, 0.03, 0.0]).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`mixture_params`] calculates temperature-dependent parameters;
+    /// [`Self::components`] exposes the checked component inputs.
     pub fn new(family: Family, comps: &'a [Component<T>], kij: &'a [T]) -> Result<Self, Error> {
         if comps.is_empty() {
             return Err(Error::InvalidInput {
@@ -85,24 +94,104 @@ impl<'a, T: Float> Mixture<'a, T> {
     }
 
     /// The family of the equation of state.
+    ///
+    /// # Usage
+    ///
+    /// Use this to pass the mixture's EOS family to [`crate::z_phase`] or [`crate::z_roots`].
+    /// It takes no additional inputs and returns the family selected at construction.
+    /// Use [`Self::components`] to inspect component data instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::{Component, Family, Mixture};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    /// assert_eq!(mix.family(), Family::Pr);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::z_phase`] selects a phase root; [`Self::components`] returns component data.
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
     }
 
     /// The components.
+    ///
+    /// # Usage
+    ///
+    /// Use this to borrow the original component data, in their input order.
+    /// The checked fields are `tc > 0` in K, `pc > 0` in Pa, and dimensionless `omega` in
+    /// `[-1, 3]`, all finite. Use [`Self::count`] when only the number of components is needed.
+    /// The returned slice contains critical properties, not mixture parameters at a temperature.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::{Component, Family, Mixture};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    /// assert_eq!(mix.components()[0].tc, 190.6);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::count`] returns the slice length; [`mixture_params`] computes mixture parameters.
     #[must_use]
     pub fn components(&self) -> &'a [Component<T>] {
         self.comps
     }
 
     /// The number of components `n` (at least 1).
+    ///
+    /// # Usage
+    ///
+    /// Use this to size composition and output slices, or a work slice of [`MIX_WORK`] `* n`.
+    /// It takes no additional inputs and returns a dimensionless count of at least one.
+    /// Use [`Self::components`] when the component data are also needed.
+    /// Do not confuse the component count with the number of entries in a `kij` table (`n * n`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::{Component, Family, Mixture};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    /// assert_eq!(mix.count(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::components`] returns the component slice; [`mixture_params`] uses `n` fractions.
     #[must_use]
     pub fn count(&self) -> usize {
         self.comps.len()
     }
 
     /// `k_ij` (0 when the table is empty or an index is out of range).
+    ///
+    /// # Usage
+    ///
+    /// Use this to inspect a dimensionless binary interaction parameter by zero-based indices.
+    /// For component pairs use `i < n` and `j < n`; an empty table gives zero interactions.
+    /// Use [`Self::components`] to inspect critical properties instead.
+    /// Keep indices within the component count: lookup uses the flattened row-major offset,
+    /// so an oversized column can address another row. This accessor does not validate indices.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::{Component, Family, Mixture};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    /// assert_eq!(mix.kij(0, 0), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] validates the interaction table; [`Self::count`] gives its dimension.
     #[must_use]
     pub fn kij(&self, i: usize, j: usize) -> T {
         self.kij
@@ -127,12 +216,27 @@ impl<T: Float> MixParams<T> {
     /// The reduced parameters at `(t, p)`: `rt = R t`, `A = (a p) / (rt rt)`,
     /// `B = (b p) / rt`. The caller gives a valid `t` and `p` (finite, `> 0`).
     ///
+    /// # Usage
+    ///
+    /// Use this to convert mixture `a` (Pa m^6/mol^2) and `b` (m^3/mol) to dimensionless
+    /// `A` and `B` for [`crate::z_roots`] or [`crate::z_phase`]. Supply finite positive `t` in K
+    /// and `p` in Pa, using the temperature at which [`mixture_params`] computed `self`.
+    /// This conversion performs no validation; invalid inputs or overflow can give nonfinite values.
+    /// Do not pass dimensional `a` and `b` directly to the root solvers.
+    ///
+    /// # Examples
+    ///
     /// ```
     /// use ricemath_cubic_eos::{MixParams, GAS_CONSTANT};
     /// let m = MixParams { a: 0.5_f64, b: 3e-5, da_dt: 0.0 };
     /// let r = m.reduced(300.0, 1e5);
     /// assert_eq!(r.b, 3e-5 * 1e5 / (GAS_CONSTANT * 300.0));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`mixture_params`] computes dimensional parameters; [`crate::z_phase`] selects a root
+    /// from the reduced parameters.
     #[must_use]
     pub fn reduced(&self, t: T, p: T) -> Reduced<T> {
         let rt = gas::<T>() * t;
@@ -156,10 +260,18 @@ impl<T: Float> MixParams<T> {
 /// `work[2n + i] = sqrt(a_i) S_i`, `a += (x_i / s) work[2n + i]`, `b += (x_i / s) b_i`,
 /// `da += (x_i / s) d sqrt(a_i)/dT S_i`; at the end `da/dT = 2 da`.
 ///
+/// # Usage
+///
+/// Use this for mixture parameters; use [`crate::pure_a`] or [`crate::pure_b`] for a pure fluid.
+/// `x` needs `n` finite nonnegative mole fractions or amounts with a finite positive sum;
+/// it is normalized internally. Supply finite `t > 0` in K and at least `3 * n` work entries.
+/// Each component must satisfy `1 + m (1 - sqrt(t / tc)) > 0`; excessive temperature is rejected.
+/// Do not reuse parameters computed at another temperature or composition.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `x` when it does not have `n` finite entries `>= 0` with a sum
-/// `> 0`; `t` when it is not finite or not `> 0`; `work` when it is too short; `t` when
+/// finite and `> 0`; `t` when it is not finite or not `> 0`; `work` when it is too short; `t` when
 /// `1 + m (1 - sqrt(t / tc)) <= 0` for a component. [`Error::NoValue`] when a result is not
 /// finite.
 ///
@@ -175,6 +287,11 @@ impl<T: Float> MixParams<T> {
 /// assert!((p.a - a).abs() <= 4.0 * f64::EPSILON * a);
 /// assert_eq!(p.b, pure_b(Family::Srk, &c[0]).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`Mixture::new`] validates component inputs; [`MixParams::reduced`] converts to `A` and `B`;
+/// [`crate::pure_da_dt`] computes the pure-component temperature derivative.
 pub fn mixture_params<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

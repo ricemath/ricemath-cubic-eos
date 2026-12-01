@@ -83,27 +83,40 @@ fn terms<T: Float>(
 
 /// Residual molar enthalpy in J/mol: `R T (Z - 1) + ((T da/dT - a) L) / b`.
 ///
-/// `x` has one finite, nonnegative amount per component and a finite positive sum;
-/// amounts are normalized. `t` (K), `p` (Pa), and `z` must be finite and positive,
-/// with `z > B`. `work` needs at least [`MIX_WORK`] `* mix.count()` entries.
-/// Uses the stable logarithms and operation order in the module doc.
+/// # Usage
+///
+/// Use this for the enthalpy departure from an ideal gas at the same temperature and pressure.
+/// For other departures use the related residual functions below; ideal-gas contributions are separate.
+/// `x` needs one finite nonnegative mole fraction or amount per component with a finite positive sum.
+/// Supply finite positive `t` (K), `p` (Pa), dimensionless `z > B`, and at least `3 * n` work entries.
+/// The component alpha factors must remain positive, as required by [`mixture_params`].
+/// Use a phase root from [`crate::z_phase`]; do not confuse `z` with molar volume.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// Errors from [`mixture_params`] pass through; `z <= B` is then rejected as `z`.
-/// [`Error::NoValue`] reports a nonfinite result.
+/// [`Error::InvalidInput`] for invalid `x` entries, length or sum; nonfinite or nonpositive
+/// `t`, `p` or `z`; or short `work`, checked in signature order. Then [`mixture_params`]
+/// can reject `t` for a nonpositive alpha root factor, and `z <= B` is rejected as `z`.
+/// [`Error::NoValue`] reports nonfinite mixture parameters or a nonfinite departure.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Component, Family, Mixture};
-/// use ricemath_cubic_eos::residual::residual_enthalpy;
-/// let c = [Component { tc: 300.0_f64, pc: 5e6, omega: 0.1 }];
+/// use ricemath_cubic_eos::{residual_enthalpy, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// let v = residual_enthalpy(&mix, &[1.0], 300.0, 1.0, 1.0, &mut [0.0; 3]).unwrap();
-/// assert!(v.abs() < 1e-3); // Low-pressure departure below 1e-3 J/mol.
+/// let mut work = [0.0; 3];
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// let departure = residual_enthalpy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// assert!(departure.is_finite() && departure < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::residual_entropy`] gives the entropy departure; [`crate::residual_gibbs`] gives
+/// the Gibbs departure; [`crate::z_phase`] selects the phase compressibility.
 pub fn residual_enthalpy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -118,27 +131,40 @@ pub fn residual_enthalpy<T: Float>(
 
 /// Residual molar entropy in J/(mol K): `R ln(Z - B) + ((da/dT) L) / b`.
 ///
-/// `x` has one finite, nonnegative amount per component and a finite positive sum;
-/// amounts are normalized. `t` (K), `p` (Pa), and `z` must be finite and positive,
-/// with `z > B`. `work` needs at least [`MIX_WORK`] `* mix.count()` entries.
-/// Uses the stable logarithms and operation order in the module doc.
+/// # Usage
+///
+/// Use this for the entropy departure from an ideal gas at the same temperature and pressure.
+/// For other departures use the related residual functions below; ideal-gas contributions are separate.
+/// `x` needs one finite nonnegative mole fraction or amount per component with a finite positive sum.
+/// Supply finite positive `t` (K), `p` (Pa), dimensionless `z > B`, and at least `3 * n` work entries.
+/// The component alpha factors must remain positive, as required by [`mixture_params`].
+/// Use a phase root from [`crate::z_phase`]; do not confuse `z` with molar volume.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// Errors from [`mixture_params`] pass through; `z <= B` is then rejected as `z`.
-/// [`Error::NoValue`] reports a nonfinite result.
+/// [`Error::InvalidInput`] for invalid `x` entries, length or sum; nonfinite or nonpositive
+/// `t`, `p` or `z`; or short `work`, checked in signature order. Then [`mixture_params`]
+/// can reject `t` for a nonpositive alpha root factor, and `z <= B` is rejected as `z`.
+/// [`Error::NoValue`] reports nonfinite mixture parameters or a nonfinite departure.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Component, Family, Mixture};
-/// use ricemath_cubic_eos::residual::residual_entropy;
-/// let c = [Component { tc: 300.0_f64, pc: 5e6, omega: 0.1 }];
+/// use ricemath_cubic_eos::{residual_entropy, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// let v = residual_entropy(&mix, &[1.0], 300.0, 1.0, 1.0, &mut [0.0; 3]).unwrap();
-/// assert!(v.abs() < 1e-3); // Low-pressure departure below 1e-3 J/(mol K).
+/// let mut work = [0.0; 3];
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// let departure = residual_entropy(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// assert!(departure.is_finite() && departure < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::residual_enthalpy`] gives the enthalpy departure; [`crate::residual_gibbs`] gives
+/// `h_res - t * s_res`; [`crate::z_phase`] selects the phase compressibility.
 pub fn residual_entropy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -153,27 +179,40 @@ pub fn residual_entropy<T: Float>(
 
 /// Residual molar Gibbs energy in J/mol: `(R T (Z - 1) - (a L) / b) - R T ln(Z - B)`.
 ///
-/// `x` has one finite, nonnegative amount per component and a finite positive sum;
-/// amounts are normalized. `t` (K), `p` (Pa), and `z` must be finite and positive,
-/// with `z > B`. `work` needs at least [`MIX_WORK`] `* mix.count()` entries.
-/// Uses the stable logarithms and operation order in the module doc.
+/// # Usage
+///
+/// Use this for the Gibbs departure from an ideal gas at the same temperature and pressure.
+/// For other departures use the related residual functions below; ideal-gas contributions are separate.
+/// `x` needs one finite nonnegative mole fraction or amount per component with a finite positive sum.
+/// Supply finite positive `t` (K), `p` (Pa), dimensionless `z > B`, and at least `3 * n` work entries.
+/// The component alpha factors must remain positive, as required by [`mixture_params`].
+/// Use a phase root from [`crate::z_phase`]; do not confuse `z` with molar volume.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// Errors from [`mixture_params`] pass through; `z <= B` is then rejected as `z`.
-/// [`Error::NoValue`] reports a nonfinite result.
+/// [`Error::InvalidInput`] for invalid `x` entries, length or sum; nonfinite or nonpositive
+/// `t`, `p` or `z`; or short `work`, checked in signature order. Then [`mixture_params`]
+/// can reject `t` for a nonpositive alpha root factor, and `z <= B` is rejected as `z`.
+/// [`Error::NoValue`] reports nonfinite mixture parameters or a nonfinite departure.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_cubic_eos::{Component, Family, Mixture};
-/// use ricemath_cubic_eos::residual::residual_gibbs;
-/// let c = [Component { tc: 300.0_f64, pc: 5e6, omega: 0.1 }];
+/// use ricemath_cubic_eos::{residual_gibbs, mixture_params, z_phase};
+/// use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// let v = residual_gibbs(&mix, &[1.0], 300.0, 1.0, 1.0, &mut [0.0; 3]).unwrap();
-/// assert!(v.abs() < 1e-3); // Low-pressure departure below 1e-3 J/mol.
+/// let mut work = [0.0; 3];
+/// let r = mixture_params(&mix, &[1.0], 300.0, &mut work).unwrap().reduced(300.0, 1e5);
+/// let z = z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+/// let departure = residual_gibbs(&mix, &[1.0], 300.0, 1e5, z, &mut work).unwrap();
+/// assert!(departure.is_finite() && departure < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::residual_enthalpy`] and [`crate::residual_entropy`] give `h_res` and `s_res`;
+/// [`crate::ln_phi`] gives component fugacity coefficients; [`crate::z_phase`] selects a root.
 pub fn residual_gibbs<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
