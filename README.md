@@ -16,7 +16,7 @@ Peng-Robinson (PR) and Peng-Robinson 1978 (PR78) methods.
 - [Estimate Wilson K values and solve Rachford-Rice](docs/guide/estimate-k-values-and-solve-rachford-rice.md).
 - [Compute a PT flash](docs/guide/compute-pt-flash.md) by successive substitution.
 
-These guide paths are reserved for the next documentation rows; their pages are not present yet.
+The [guide index](docs/guide/index.md) maps questions and synonyms to these pages.
 The function index below covers the current API.
 
 ## Install and compute a compressibility factor
