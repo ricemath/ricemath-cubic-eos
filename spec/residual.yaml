@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: residual
+module: residual
+status: planned
+row: RESIDUAL-ENTHALPY-ENTROPY-GIBBS
+functions: [residual_enthalpy, residual_entropy, residual_gibbs]
+signatures: |
+  pub fn residual_enthalpy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+  pub fn residual_entropy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+  pub fn residual_gibbs<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+summary: "the residual (departure) enthalpy, entropy and Gibbs energy of a phase at (T, P) and a given Z"
+fixture: values.tsv residual_enthalpy
+formula: "h_res = R T (Z - 1) + (T da/dT - a) L / b, s_res = R ln(Z - B) + (da/dT) L / b, g_res = R T (Z - 1) - a L / b - R T ln(Z - B) (module doc of src/residual.rs)"
+range_note: "as ln_phi; fixtures: the same 12 states"
+citations:
+  - source: "Departure functions of a cubic equation of state from the residual Helmholtz energy (textbook thermodynamics); no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form; route S (temperature derivative of A_res at constant V by mpmath.diff, at 80 digits) agrees; the error rows"
+    test: tests/residual.rs
+  - route: X
+    what: "numpy float64 plain forms, the x column, where within 1e-9 of the oracle"
+    test: tests/residual.rs
+  - route: P
+    what: "g_res = h_res - T s_res; g_res / (R T) = sum x_i ln phi_i on a root; all three tend to 0 at low pressure"
+    test: tests/residual.rs
+types: [f32, f64]

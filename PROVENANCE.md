@@ -1,0 +1,24 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods (tolerance factors) and route X (`numpy.roots`, matrix products) |
+| scipy | 1.18.1 | BSD-3-Clause | documentation | route X (`optimize.brentq`, `optimize.root`), called only |
+| thermo (Caleb Bell) | - | MIT | not read | named by the plan row as the source; not installed in the oracle environment, so not called and not read (route X uses numpy and scipy instead) |
+| feos, Clapeyron.jl | - | - | not read | named only in the overlap check of `PLAN.md`; not read, not called |
+| Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models: Fundamentals and Computational Aspects | any edition | copyright | not read | named by the plan row; the flash and Rachford-Rice methods as recalled (`read: none`) |
+| Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978, GPA RR-28); Peneloux, Rauzy and Freze (1982); Wilson (1968); Rachford and Rice (1952) | as published | copyright | not read | the forms and constants as the seed author recalls them (`read: none`) |
+
+Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4) were installed in the oracle environment
+of the owner. The generator calls these packages for values. Their source code was not read.
+
+The Rust code is written new from the formulas in the stub docs and the specs. No upstream code is ported.
+The test components of `tests/fixtures/cases.tsv` (values near methane, ethane, propane, n-butane, n-decane,
+n-hexadecane, CO2, N2 and water) are recalled test inputs, not property data, and no table was copied.
+
+Statement: the authors did not read, translate or run the source or tests of thermo, feos, Clapeyron.jl or
+of any GPL or LGPL library while writing this repository, and did not read the books and papers above.
+Nothing was downloaded.

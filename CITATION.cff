@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-cubic-eos"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Cubic equations of state (van der Waals, SRK, PR, PR78) with mixing rules, fugacity coefficients, residual properties, Rachford-Rice and a PT flash for f32 and f64, no_std."

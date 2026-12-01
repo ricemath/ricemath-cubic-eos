@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: roots
+module: roots
+status: planned
+row: CUBIC-ROOTS-AND-PHASE-SELECTION
+functions: [z_roots, z_phase]
+signatures: |
+  pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error>
+  pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error>
+summary: "the real roots Z > B of the cubic in the compressibility factor, and the root of the liquid, the vapor or the stable phase (least residual Gibbs energy)"
+fixture: values.tsv z_roots
+formula: "Z^3 + c2 Z^2 + c1 Z + c0 = 0 with c2 = (u - 1) B - 1, c1 = A + w B^2 - u B (B + 1), c0 = -(A B + w B^2 (B + 1)), u = d1 + d2, w = d1 d2; trigonometric or Cardano form, Newton polish, backward deflation (module doc of src/roots.rs)"
+range_note: "a finite >= 0, b finite > 0; fixtures: B from 1e-6 to 0.1, A from 0 to 2, four families; rows near a double root or a Gibbs tie are left out"
+citations:
+  - source: "The roots of a cubic (trigonometric and Cardano forms) and deflation (textbook numerical analysis); no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath polyroots at 60 digits; route S (findroot of 1 = 1/(Z - B) - A/((Z + d1 B)(Z + d2 B)) at 80 digits) agrees; values.tsv and its _f32 twin; the error rows"
+    test: tests/roots.rs
+  - route: X
+    what: "numpy.roots in float64, the x column, where within 1e-9 of the oracle"
+    test: tests/roots.rs
+  - route: P
+    what: "each root satisfies the cubic; Z tends to 1 as A and B tend to 0; Liquid <= Stable <= Vapor"
+    test: tests/roots.rs
+types: [f32, f64]

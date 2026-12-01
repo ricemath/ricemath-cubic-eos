@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wilson
+module: wilson
+status: planned
+row: WILSON-K-VALUES
+functions: [wilson_k, wilson_ln_k, wilson_pressure]
+signatures: |
+  pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
+  pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
+  pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error>
+summary: "the Wilson K value estimate, its logarithm, and the pressure at which it is 1"
+fixture: values.tsv wilson_k
+formula: "ln K = ln(pc/p) + 5.373 (1 + omega)(1 - tc/t) (module doc of src/wilson.rs)"
+range_note: "component valid; t, p finite > 0; fixtures: nine test components at T/Tc 0.6, 1, 2 and p 1e3, 1e5, 5e6 Pa"
+citations:
+  - source: "Wilson, G. M. (1968), the K-value correlation as recalled by the seed author; source not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form; route S (the logarithm form at 80 digits) agrees; the error rows"
+    test: tests/wilson.rs
+  - route: X
+    what: "numpy float64 plain form, the x column, where within 1e-9 of the oracle"
+    test: tests/wilson.rs
+  - route: P
+    what: "K = 1 at p = wilson_pressure; ln of wilson_k is wilson_ln_k; wilson_pressure rises with t (the mono column)"
+    test: tests/wilson.rs
+types: [f32, f64]
