@@ -18,7 +18,12 @@ fn check(source: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait_with_output().unwrap()
 }
 
@@ -45,9 +50,18 @@ fn result_requires_errors_and_attributes_preserve_docs() {
     let diagnostic = String::from_utf8(output.stdout).unwrap();
     assert!(diagnostic.contains("# Errors"), "{diagnostic}");
     assert!(!diagnostic.contains("# Usage"), "{diagnostic}");
-    assert!(check(&format!("{DOCS}/// # Errors\n/// On failure.\n{signature}")).status.success());
-    assert!(check(&format!("impl Example {{\n{DOCS}pub fn method(&self) {{}}\n}}"))
-        .status.success());
+    assert!(
+        check(&format!("{DOCS}/// # Errors\n/// On failure.\n{signature}"))
+            .status
+            .success()
+    );
+    assert!(
+        check(&format!(
+            "impl Example {{\n{DOCS}pub fn method(&self) {{}}\n}}"
+        ))
+        .status
+        .success()
+    );
 }
 
 /// Given examples and private items, when checked, then only real public functions count.
@@ -78,7 +92,12 @@ fn crate_passes_and_gate_enforces_docs() {
         .current_dir(root)
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
     let gate = std::fs::read_to_string(root.join("tools/gate.sh")).unwrap();
     assert!(gate.contains("python3 -I tools/lint/check_fn_docs.py"));
     assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc"));
