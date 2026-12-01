@@ -7,7 +7,10 @@ import importlib.util
 import platform
 import sys
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 import mpmath
 import numpy as np
@@ -38,7 +41,7 @@ def math_isclose(left: float, right: float) -> bool:
     return abs(left - right) <= 1e-7 * max(abs(right), 1e-300)
 
 
-def family(code: int):
+def family(code: int) -> str:
     """Map oracle family code to crate enum name."""
     return ("VanDerWaals", "Srk", "Pr", "Pr78")[code]
 
@@ -74,7 +77,7 @@ def mirror(t: type, fam: int, case: dict, temp: float) -> float:
     oa = M.c(t, M.OMEGA_A[min(fam, 2)])
     sq, d1, d2 = [], [], []
     tt = t(temp)
-    for tc0, pc0, om0 in zip(case["tc"], case["pc"], case["omega"]):
+    for tc0, pc0, om0 in zip(case["tc"], case["pc"], case["omega"], strict=True):
         tc, pc, om = t(tc0), t(pc0), t(om0)
         root = np.sqrt(oa * (r * tc) * (r * tc) / pc)
         mm = M.m_factor(t, fam, om)
@@ -106,6 +109,7 @@ def route_x(fam: int, case: dict, temp: float) -> float:
 
 
 def main() -> None:
+    """Generate f64 and f32 route O fixture tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -144,7 +148,8 @@ def main() -> None:
                         scale = abs(o) + float(mpmath.fsum(terms))
                     worst = max(worst, abs(y - o) / (eps * scale) if scale else 0.0)
                     if not math_isclose(x, o):
-                        raise RuntimeError(f"route X disagrees: {fam}, {cid}, {temp}: {x} {o}")
+                        message = f"route X disagrees: {fam}, {cid}, {temp}: {x} {o}"
+                        raise RuntimeError(message)
                     rows.append((fam, cid, temp, o, scale))
         k = 16
         while k < 4 * worst:
@@ -152,16 +157,27 @@ def main() -> None:
         for cid, name in ((30, "kij"), (31, "x"), (32, "x"), (33, "pc"), (34, "kij")):
             errs.append((2, cid, 300.0, name))
         header = [
-            f"# generator: tools/oracle/gen_mixing_d2a.py 1.0; date {date}; python {platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-            f"# type: {typ.__name__}; route O: mpmath 60 digits; route X: numpy float64 central difference of da/dT",
-            f"# bound: |y-o| <= {k} eps scale; scale = |o| + sum(abs(terms)); eps = {np.finfo(typ).eps}",
-            "# columns: function family case t oracle scale k; generated rows include cases 1 to 8 at 100, 200, 300, 500, 800 K",
+            f"# generator: tools/oracle/gen_mixing_d2a.py 1.0; date {date}; "
+            f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}",
+            f"# type: {typ.__name__}; route O: mpmath 60 digits; "
+            "route X: numpy float64 central difference of da/dT",
+            f"# bound: |y-o| <= {k} eps scale; scale = |o| + sum(abs(terms)); "
+            f"eps = {np.finfo(typ).eps}",
+            "# columns: function family case t oracle scale k; cases 1 to 8, "
+            "temperatures 100, 200, 300, 500, 800 K",
             f"# k: {k}",
             "function\tfamily\tcase\tt\to\tscale\tk",
         ]
-        body = [f"mixture_d2a_dt2\t{fam}\t{cid}\t{temp!r}\t{o!r}\t{scale!r}\t{k}" for fam, cid, temp, o, scale in rows]
+        body = [
+            f"mixture_d2a_dt2\t{fam}\t{cid}\t{temp!r}\t{o!r}\t{scale!r}\t{k}"
+            for fam, cid, temp, o, scale in rows
+        ]
         # Error rows carry a named case and expected Error variant.
-        body += [f"error\t{fam}\t{cid}\t{temp!r}\tInvalidInput:{name}\t-\t-" for fam, cid, temp, name in errs]
+        body += [
+            f"error\t{fam}\t{cid}\t{temp!r}\tInvalidInput:{name}\t-\t-"
+            for fam, cid, temp, name in errs
+        ]
         lines_by_type[f"mixing_d2a{suffix}.tsv"] = "\n".join(header + body) + "\n"
     DATA.mkdir(parents=True, exist_ok=True)
     for name, content in lines_by_type.items():
