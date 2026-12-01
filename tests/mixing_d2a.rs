@@ -23,7 +23,7 @@ fn replay<T: Float>() {
             let cid: usize = fields[2].parse().unwrap();
             let case = case_data(cid);
             let comps = case
-                .0
+                .comps
                 .iter()
                 .map(|&(tc, pc, omega)| Component {
                     tc: T::from_f64(tc),
@@ -31,11 +31,11 @@ fn replay<T: Float>() {
                     omega: T::from_f64(omega),
                 })
                 .collect::<Vec<_>>();
-            let interactions = case.2.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+            let interactions = case.kij.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
             let result = match Mixture::new(family(fields[1]), &comps, &interactions) {
                 Err(error) => Err(error),
                 Ok(mix) => {
-                    let x = case.1.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+                    let x = case.x.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
                     let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
                     mixture_d2a_dt2(&mix, &x, T::from_f64(fields[3].parse().unwrap()), &mut work)
                 }
@@ -54,7 +54,7 @@ fn replay<T: Float>() {
         let k: f64 = fields[6].parse().unwrap();
         let case = case_data(cid);
         let comps = case
-            .0
+            .comps
             .iter()
             .map(|&(tc, pc, omega)| Component {
                 tc: T::from_f64(tc),
@@ -62,9 +62,9 @@ fn replay<T: Float>() {
                 omega: T::from_f64(omega),
             })
             .collect::<Vec<_>>();
-        let interactions = case.2.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+        let interactions = case.kij.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
         let mix = Mixture::new(fam, &comps, &interactions).unwrap();
-        let x = case.1.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+        let x = case.x.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
         let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
         let got = mixture_d2a_dt2(&mix, &x, temp, &mut work).unwrap().to_f64();
         assert!(
@@ -86,7 +86,13 @@ fn family(code: &str) -> Family {
     }
 }
 
-fn case_data(code: usize) -> (Vec<(f64, f64, f64)>, Vec<f64>, Vec<f64>) {
+struct CaseData {
+    comps: Vec<(f64, f64, f64)>,
+    x: Vec<f64>,
+    kij: Vec<f64>,
+}
+
+fn case_data(code: usize) -> CaseData {
     let mut tc = Vec::new();
     let mut pc = Vec::new();
     let mut omega = Vec::new();
@@ -123,7 +129,7 @@ fn case_data(code: usize) -> (Vec<(f64, f64, f64)>, Vec<f64>, Vec<f64>) {
         .zip(omega)
         .map(|((tc, pc), omega)| (tc, pc, omega))
         .collect();
-    (comps, x, kij)
+    CaseData { comps, x, kij }
 }
 
 #[test]
