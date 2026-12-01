@@ -1,9 +1,9 @@
 //! The Rachford-Rice equation: the vapor fraction of a feed with given K values, and the
 //! phase compositions.
 //!
-//! Status: planned. Row `RACHFORD-RICE` writes this module and its test file
+//! Status: implemented. Row `RACHFORD-RICE` writes this module and its test file
 //! `tests/rachford_rice.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
+//! The functions below follow the method and input rules of this module doc.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). `z` the feed (used as `z_i / sum(z)`), `k` the
@@ -47,3 +47,156 @@
 //!   then Error::NoConvergence
 //! phase_compositions:  x_i = zs_i / den_i (0 when z_i = 0);  y_i = K_i x_i
 //! ```
+
+use crate::error::{Error, check_finite, check_fractions, check_min_len, check_positive, value};
+use crate::float::Float;
+
+fn check_k<T: Float>(k: &[T], n: usize) -> Result<(), Error> {
+    if k.len() != n {
+        return Err(Error::InvalidInput {
+            name: "k",
+            reason: "needs one K value per component",
+        });
+    }
+    for &ki in k {
+        check_positive("k", ki)?;
+    }
+    Ok(())
+}
+
+/// Solves `sum (z_i / sum(z)) (K_i - 1) / (1 + V (K_i - 1)) = 0`.
+///
+/// The vapor fraction is unconstrained and may lie outside `[0, 1]`. Uses Newton steps
+/// guarded by bisection between the poles, with the stopping rules in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an empty, nonfinite, negative or zero-total feed (`z`),
+/// or K values of the wrong length, nonfinite or nonpositive (`k`). Among positive feed
+/// entries, K must include values both above and below one (`k`). [`Error::NoValue`]
+/// for a nonfinite result; [`Error::NoConvergence`] after 200 iterations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::rachford_rice::rachford_rice;
+/// let v = rachford_rice(&[0.5_f64, 0.5], &[2.0, 0.5]).unwrap();
+/// assert!((v - 0.5).abs() <= 4.0 * f64::EPSILON);
+/// ```
+pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
+    let sum = check_fractions("z", z, z.len())?;
+    check_k(k, z.len())?;
+    let mut k_min = T::ONE;
+    let mut k_max = T::ONE;
+    for (&zi, &ki) in z.iter().zip(k) {
+        if zi > T::ZERO {
+            if ki < k_min {
+                k_min = ki;
+            }
+            if ki > k_max {
+                k_max = ki;
+            }
+        }
+    }
+    if !(k_min < T::ONE && k_max > T::ONE) {
+        return Err(Error::InvalidInput {
+            name: "k",
+            reason: "positive feed entries need K values both above and below 1",
+        });
+    }
+    let mut lo = T::ONE / (T::ONE - k_max);
+    let mut hi = T::ONE / (T::ONE - k_min);
+    let mut v = T::HALF;
+    let tol = T::from_f64(4.0) * T::EPSILON;
+    for _ in 0..200 {
+        let mut g = T::ZERO;
+        let mut gp = T::ZERO;
+        for (&zi, &ki) in z.iter().zip(k) {
+            if zi > T::ZERO {
+                let delta = ki - T::ONE;
+                let den = delta.mul_add(v, T::ONE);
+                let term = (zi / sum) * delta / den;
+                g = g + term;
+                gp = gp - (term * delta) / den;
+            }
+        }
+        if g > T::ZERO {
+            lo = v;
+        } else if g < T::ZERO {
+            hi = v;
+        } else {
+            return value(v);
+        }
+        let mut vn = v - g / gp;
+        if !(vn > lo && vn < hi) {
+            vn = (lo + hi) / T::TWO;
+        }
+        if (vn - v).abs() <= tol * vn.abs() {
+            return value(vn);
+        }
+        let scale = if lo.abs() > hi.abs() {
+            lo.abs()
+        } else {
+            hi.abs()
+        };
+        if hi - lo <= tol * scale {
+            return value(vn);
+        }
+        v = vn;
+    }
+    Err(Error::NoConvergence {
+        reason: "Rachford-Rice exceeded 200 iterations",
+    })
+}
+
+/// Writes `x_i = (z_i / sum(z)) / (1 + V (K_i - 1))` and `y_i = K_i x_i`.
+///
+/// Zero feed entries give zero in both phases. Only the first `z.len()` entries of each
+/// output are written. A finite vapor fraction outside `[0, 1]` is accepted.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an empty, nonfinite, negative or zero-total feed (`z`),
+/// K values of the wrong length, nonfinite or nonpositive (`k`), a nonfinite fraction
+/// (`v`), short outputs (`x`, then `y`), or a nonpositive denominator on a positive feed
+/// entry (`v`), in that order. [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::rachford_rice::phase_compositions;
+/// let (mut x, mut y) = ([0.0_f64; 2], [0.0; 2]);
+/// phase_compositions(&[0.75, 0.25], &[2.0, 0.5], 0.0, &mut x, &mut y).unwrap();
+/// assert_eq!(x, [0.75, 0.25]);
+/// assert_eq!(y, [1.5, 0.125]);
+/// ```
+pub fn phase_compositions<T: Float>(
+    z: &[T],
+    k: &[T],
+    v: T,
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<(), Error> {
+    let sum = check_fractions("z", z, z.len())?;
+    check_k(k, z.len())?;
+    check_finite("v", v)?;
+    check_min_len("x", x.len(), z.len())?;
+    check_min_len("y", y.len(), z.len())?;
+    for (&zi, &ki) in z.iter().zip(k) {
+        if zi > T::ZERO && (ki - T::ONE).mul_add(v, T::ONE) <= T::ZERO {
+            return Err(Error::InvalidInput {
+                name: "v",
+                reason: "1 + V (K - 1) must be positive for positive feed entries",
+            });
+        }
+    }
+    for ((&zi, &ki), (xi, yi)) in z.iter().zip(k).zip(x.iter_mut().zip(y.iter_mut())) {
+        *xi = value(if zi > T::ZERO {
+            (zi / sum) / (ki - T::ONE).mul_add(v, T::ONE)
+        } else {
+            T::ZERO
+        })?;
+        *yi = value(ki * *xi)?;
+    }
+    Ok(())
+}

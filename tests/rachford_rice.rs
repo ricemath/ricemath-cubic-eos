@@ -49,8 +49,7 @@ fn material_balance_and_phase_sums() {
         let total: f64 = z.iter().sum();
         let mut sum_bound = 0.0;
         for i in 0..z.len() {
-            assert!(((1.0 - v) * x[i] + v * y[i] - z[i] / total).abs()
-                <= 64.0 * f64::EPSILON);
+            assert!(((1.0 - v) * x[i] + v * y[i] - z[i] / total).abs() <= 64.0 * f64::EPSILON);
             sum_bound += 64.0 * f64::EPSILON;
         }
         assert!((x.iter().sum::<f64>() - 1.0).abs() <= sum_bound);
@@ -80,4 +79,69 @@ fn input_checks() {
         phase_compositions(&[0.5_f64, 0.5], &[2.0, 0.5], 0.5, &mut [0.0; 2], &mut [0.0]),
         Err(Error::InvalidInput { name: "y", .. })
     ));
+}
+
+/// Input errors follow signature order, including denominator checks after output lengths.
+#[test]
+fn invalid_inputs_and_precedence() {
+    for z in [
+        &[][..],
+        &[0.0, 0.0],
+        &[-1.0, 2.0],
+        &[f64::NAN, 1.0],
+        &[f64::MAX, f64::MAX],
+    ] {
+        assert!(matches!(
+            rachford_rice(z, &[]),
+            Err(Error::InvalidInput { name: "z", .. })
+        ));
+    }
+    let z = [0.5_f64, 0.5];
+    for k in [
+        &[2.0][..],
+        &[2.0, 0.0],
+        &[2.0, f64::INFINITY],
+        &[f64::NAN, 0.5],
+        &[1.0, 1.0],
+        &[0.2, 0.5],
+    ] {
+        assert!(matches!(
+            rachford_rice(&z, k),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+    }
+    assert!(matches!(
+        rachford_rice(&[1.0, 0.0], &[2.0, 0.5]),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+    let k = [2.0, 0.5];
+    for (v, nx, ny, name) in [
+        (f64::NAN, 0, 0, "v"),
+        (2.0, 1, 0, "x"),
+        (2.0, 2, 1, "y"),
+        (2.0, 2, 2, "v"),
+        (-1.0, 2, 2, "v"),
+    ] {
+        assert!(matches!(
+            phase_compositions(&z, &k, v, &mut vec![0.0; nx], &mut vec![0.0; ny]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name
+        ));
+    }
+}
+
+/// Route P: zero feed entries do not create poles, feed scaling preserves the phases,
+/// and output entries beyond the component count remain untouched.
+#[test]
+fn zero_feed_scaling_and_output_tails() {
+    let k = [2.0_f64, 0.5, 3.0];
+    let v = rachford_rice(&[0.5, 0.5, 0.0], &k).unwrap();
+    let scaled_v = rachford_rice(&[2.0, 2.0, 0.0], &k).unwrap();
+    assert_eq!(v.to_bits(), scaled_v.to_bits());
+    let (mut x, mut y) = ([7.0; 4], [7.0; 4]);
+    phase_compositions(&[0.5, 0.5, 0.0], &k, -0.5, &mut x, &mut y).unwrap();
+    assert_eq!(x[2].to_bits(), 0.0_f64.to_bits());
+    assert_eq!(y[2].to_bits(), 0.0_f64.to_bits());
+    assert_eq!(x[3].to_bits(), 7.0_f64.to_bits());
+    assert_eq!(y[3].to_bits(), 7.0_f64.to_bits());
+    assert!(rachford_rice(&[0.5, 0.5], &[1.0 / 1.2, 10.0]).unwrap() > 1.0);
 }
