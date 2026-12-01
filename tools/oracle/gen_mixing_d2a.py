@@ -122,7 +122,26 @@ def main() -> None:
                     y = mirror(typ, fam, case, temp)
                     x = route_x(fam, case, temp)
                     eps = float(np.finfo(typ).eps)
-                    scale = abs(o)
+                    with mpmath.mp.workdps(60):
+                        xs = F.fractions(case["x"])
+                        tt = F.m(temp)
+                        rr = F.gas()
+                        oa, _ = F.omegas_o(fam)
+                        sq, one, two = [], [], []
+                        for tc, pc, om in F.comps(case):
+                            root = mpmath.sqrt(oa * (rr * tc) ** 2 / pc)
+                            mm = F.m_o(fam, om)
+                            st = mpmath.sqrt(tt / tc)
+                            sq.append(root * (1 + mm * (1 - st)))
+                            one.append(-root * mm / (2 * tc * st))
+                            two.append(root * mm / (4 * tt * tc * st))
+                        n = len(xs)
+                        terms = (
+                            abs(xs[i] * xs[j] * (1 - F.kij_of(case, i, j))
+                                * (two[i] * sq[j] + 2 * one[i] * one[j] + sq[i] * two[j]))
+                            for i in range(n) for j in range(n)
+                        )
+                        scale = abs(o) + float(mpmath.fsum(terms))
                     worst = max(worst, abs(y - o) / (eps * scale) if scale else 0.0)
                     if not math_isclose(x, o):
                         raise RuntimeError(f"route X disagrees: {fam}, {cid}, {temp}: {x} {o}")
