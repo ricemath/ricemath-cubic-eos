@@ -35,7 +35,7 @@ Run the body in a function returning `Result<(), eos::Error>`:
 
 ```rust
 use ricemath_cubic_eos as eos;
-let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42, };
 let comps = [comp];
 let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
 let mut work = [0.0; eos::MIX_WORK];
