@@ -1,7 +1,7 @@
 //! Tests of the second temperature derivative of the mixture parameter.
 
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
-use ricemath_cubic_eos::{mixture_params, Component, Error, Family, Float, Mixture, MIX_WORK};
+use ricemath_cubic_eos::{Component, Error, Family, Float, MIX_WORK, Mixture, mixture_params};
 
 fn data<T: Float>() -> &'static str {
     if T::MANTISSA_DIGITS == 53 {
@@ -114,9 +114,11 @@ fn derivative_is_finite_and_checks_work() {
         omega: 0.01142,
     }];
     let mix = Mixture::new(Family::Pr, &components, &[]).unwrap();
-    assert!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3])
-        .unwrap()
-        .is_finite());
+    assert!(
+        mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3])
+            .unwrap()
+            .is_finite()
+    );
     assert!(matches!(
         mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut []),
         Err(Error::InvalidInput { name: "work", .. })
