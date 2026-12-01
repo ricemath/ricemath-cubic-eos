@@ -1,6 +1,6 @@
 //! The isothermal flash at `(T, P)` by successive substitution of the K values.
 //!
-//! Status: planned. Row `PT-FLASH-SUCCESSIVE-SUBSTITUTION` writes this module and its test
+//! Status: implemented. Row `PT-FLASH-SUCCESSIVE-SUBSTITUTION` writes this module and its test
 //! file `tests/flash.rs`, and sets `status: implemented` in the spec file named below.
 //! Nothing else is in this file yet. It needs the functions of the modules `roots`,
 //! `fugacity`, `rachford_rice` and `wilson`.
