@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_mixing_d2a.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # type: float32; route O: mpmath 60 digits; route X: numpy float64 central difference of da/dT
 # bound: |y-o| <= 16 eps scale; scale = |o| + sum(abs(terms)); eps = 1.1920928955078125e-07
-# columns: function family case t oracle scale k; generated rows include cases 1 to 8 at 100, 200, 300, 500, 800 K
+# columns: function family case t oracle scale k; cases 1 to 8, temperatures 100, 200, 300, 500, 800 K
 # k: 16
 function	family	case	t	o	scale	k
 mixture_d2a_dt2	0	1	100.0	0.0	0.0	16
@@ -164,8 +164,8 @@ mixture_d2a_dt2	3	8	200.0	4.6421686138572725e-06	9.284337227714545e-06	16
 mixture_d2a_dt2	3	8	300.0	2.5268765342029763e-06	5.053753068405953e-06	16
 mixture_d2a_dt2	3	8	500.0	1.1743860881868532e-06	2.3487721763737064e-06	16
 mixture_d2a_dt2	3	8	800.0	5.802710767321591e-07	1.1605421534643181e-06	16
-error	2	30	300.0	InvalidInput:kij	-	-
-error	2	31	300.0	InvalidInput:x	-	-
-error	2	32	300.0	InvalidInput:x	-	-
-error	2	33	300.0	InvalidInput:pc	-	-
-error	2	34	300.0	InvalidInput:kij	-	-
+mixture_d2a_dt2	2	30	300.0	InvalidInput:kij	-	-
+mixture_d2a_dt2	2	31	300.0	InvalidInput:x	-	-
+mixture_d2a_dt2	2	32	300.0	InvalidInput:x	-	-
+mixture_d2a_dt2	2	33	300.0	InvalidInput:pc	-	-
+mixture_d2a_dt2	2	34	300.0	InvalidInput:kij	-	-
