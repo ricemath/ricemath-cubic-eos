@@ -92,6 +92,14 @@ def mirror(t: type, fam: int, case: dict, temp: float) -> float:
     return float(out)
 
 
+def route_x(fam: int, case: dict, temp: float) -> float:
+    """Return central difference of an independent float64 da/dT route."""
+    h = 0.01
+    left = F.mix_s(fam, case, temp - h)[2]
+    right = F.mix_s(fam, case, temp + h)[2]
+    return float((right - left) / (2 * h))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
@@ -107,9 +115,12 @@ def main() -> None:
                 for temp in (100.0, 200.0, 300.0, 500.0, 800.0):
                     o = float(d2_o(fam, case, temp))
                     y = mirror(typ, fam, case, temp)
+                    x = route_x(fam, case, temp)
                     eps = float(np.finfo(typ).eps)
                     scale = abs(o)
                     worst = max(worst, abs(y - o) / (eps * scale) if scale else 0.0)
+                    if not math_isclose(x, o):
+                        raise RuntimeError(f"route X disagrees: {fam}, {cid}, {temp}: {x} {o}")
                     rows.append((fam, cid, temp, o, scale))
         k = 16
         while k < 4 * worst:
