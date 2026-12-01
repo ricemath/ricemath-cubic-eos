@@ -157,15 +157,15 @@ def main() -> None:
         for cid, name in ((30, "kij"), (31, "x"), (32, "x"), (33, "pc"), (34, "kij")):
             errs.append((2, cid, 300.0, name))
         header = [
-            f"# generator: tools/oracle/gen_mixing_d2a.py 1.0; date {date}; "
+            (f"# generator: tools/oracle/gen_mixing_d2a.py 1.0; date {date}; "
             f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}",
-            f"# type: {typ.__name__}; route O: mpmath 60 digits; "
-            "route X: numpy float64 central difference of da/dT",
-            f"# bound: |y-o| <= {k} eps scale; scale = |o| + sum(abs(terms)); "
-            f"eps = {np.finfo(typ).eps}",
-            "# columns: function family case t oracle scale k; cases 1 to 8, "
-            "temperatures 100, 200, 300, 500, 800 K",
+            f"numpy {np.__version__}; scipy {scipy.__version__}"),
+            (f"# type: {typ.__name__}; route O: mpmath 60 digits; "
+             "route X: numpy float64 central difference of da/dT"),
+            (f"# bound: |y-o| <= {k} eps scale; scale = |o| + sum(abs(terms)); "
+             f"eps = {np.finfo(typ).eps}"),
+            ("# columns: function family case t oracle scale k; cases 1 to 8, "
+             "temperatures 100, 200, 300, 500, 800 K"),
             f"# k: {k}",
             "function\tfamily\tcase\tt\to\tscale\tk",
         ]
