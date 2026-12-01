@@ -52,7 +52,7 @@ fn readme_rust_blocks_match_executable_tests() {
     for fenced in readme.split("```rust\n").skip(1) {
         let body = fenced.split("```").next().unwrap_or_default();
         let compact_body: String = body.chars().filter(|c| !c.is_whitespace()).collect();
-        assert!(!compact_body.is_empty());
+        assert_ne!(compact_body, "");
         assert!(compact_source.contains(&compact_body));
         count += 1;
     }

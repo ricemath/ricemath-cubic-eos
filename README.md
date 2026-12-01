@@ -113,7 +113,7 @@ Components require finite tc > 0, pc > 0 and omega in [−1, 3]. Temperatures an
 must be finite and positive. Composition slices need one finite nonnegative entry per component
 and a finite positive sum; the functions normalize them. The crate supplies no component data.
 `kij` is empty for zero interactions, or a symmetric row-major n × n matrix with zero diagonal;
-see [mixing input rules](src/mixing.rs) for symmetry tolerance and bounds.
+each entry must be finite and less than one, and symmetry is checked exactly.
 Pure and mixture attraction functions reject a nonpositive alpha root factor.
 Fugacity and residual functions need Z > B; pressure needs v > b. Rachford-Rice needs positive
 finite K values with values on both sides of one among active feed components.
