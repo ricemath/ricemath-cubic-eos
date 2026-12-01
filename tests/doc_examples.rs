@@ -292,3 +292,96 @@ fn compute_pressure_and_translated_volume_block_1() -> Result<(), ricemath_cubic
     assert_eq!(translated.to_bits(), v.to_bits());
     Ok::<(), eos::Error>(())
 }
+
+#[test]
+fn estimate_k_values_and_solve_rachford_rice_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    use ricemath_cubic_eos as eos;
+    let comp = eos::Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    };
+    let k = eos::wilson_k(&comp, 150.0, 1e5)?; // K, Pa
+    let ln_k = eos::wilson_ln_k(&comp, 150.0, 1e5)?;
+    assert!(k > 1.0);
+    assert!((ln_k - k.ln()).abs() < 1e-9);
+    // pressure (Pa) where the Wilson K value is one
+    let p_sat = eos::wilson_pressure(&comp, 150.0)?;
+    assert!(p_sat > 1e5);
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn estimate_k_values_and_solve_rachford_rice_block_2() -> Result<(), ricemath_cubic_eos::Error> {
+    use ricemath_cubic_eos as eos;
+    let z = [0.5_f64, 0.5];
+    let k = [2.0, 0.5];
+    let v = eos::rachford_rice(&z, &k)?;
+    assert!((v - 0.5).abs() < 1e-12);
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn estimate_k_values_and_solve_rachford_rice_block_3() -> Result<(), ricemath_cubic_eos::Error> {
+    use ricemath_cubic_eos as eos;
+    let z = [0.5_f64, 0.5];
+    let k = [2.0, 0.5];
+    let v = eos::rachford_rice(&z, &k)?;
+    let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
+    eos::phase_compositions(&z, &k, v, &mut x, &mut y)?;
+    assert!((x[0] + x[1] - 1.0).abs() < 1e-12);
+    assert!((y[0] - k[0] * x[0]).abs() < 1e-12);
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn compute_pt_flash_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    use ricemath_cubic_eos as eos;
+    let comps = [
+        eos::Component {
+            tc: 190.564_f64,
+            pc: 4.5992e6,
+            omega: 0.011_42,
+        },
+        eos::Component {
+            tc: 425.12,
+            pc: 3.796e6,
+            omega: 0.2,
+        },
+    ];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let z = [0.5, 0.5];
+    let mut work = [0.0; eos::FLASH_WORK * 2];
+    let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
+    let f = eos::pt_flash(&mix, &z, 300.0, 2e6, &mut work, &mut x, &mut y)?; // K, Pa
+    assert!(f.iterations >= 1 && f.iterations <= 500);
+    match f.phase {
+        eos::FlashPhase::TwoPhase => assert!(f.v > 0.0 && f.v < 1.0),
+        eos::FlashPhase::Single => assert!(f.v.is_nan()),
+        _ => {}
+    }
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn guide_pages_and_readme_links_resolve() -> std::io::Result<()> {
+    // Given README.md and every guide page, when links are read, then each target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        files.push(entry?.path());
+    }
+    for file in files {
+        let text = std::fs::read_to_string(&file)?;
+        let base = file.parent().unwrap_or(root);
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or_default();
+            if target.starts_with("http") || target.is_empty() {
+                continue;
+            }
+            let path = target.split('#').next().unwrap_or_default();
+            assert!(base.join(path).exists(), "{}: {target}", file.display());
+        }
+    }
+    Ok(())
+}
