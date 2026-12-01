@@ -17,7 +17,7 @@ use std::fmt::Write as _;
 
 use common::{Report, case, family, index, phase};
 use ricemath_cubic_eos::{
-    Component, Error, Family, FlashPhase, Float, FLASH_WORK, MIX_WORK, Mixture, alpha, ln_phi,
+    Component, Error, FLASH_WORK, Family, FlashPhase, Float, MIX_WORK, Mixture, alpha, ln_phi,
     ln_phi_shift, m_factor, mixture_params, omega_a, omega_b, phase_compositions, pressure,
     pt_flash, pure_a, pure_b, pure_da_dt, rachford_rice, residual_enthalpy, residual_entropy,
     residual_gibbs, translated_volume, wilson_k, wilson_ln_k, wilson_pressure, z_phase, z_roots,
@@ -149,7 +149,10 @@ fn all<T: Float>() -> Vec<Entry> {
         ("m_factor", r("m_factor", |a| m_factor(fam(a), a[1]))),
         ("alpha", r("alpha", |a| alpha(fam(a), a[1], a[2]))),
         ("pure_a", r("pure_a", |a| pure_a(fam(a), &comp(a), a[4]))),
-        ("pure_da_dt", r("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), a[4]))),
+        (
+            "pure_da_dt",
+            r("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), a[4])),
+        ),
         ("pure_b", r("pure_b", |a| pure_b(fam(a), &comp(a)))),
         ("mixture_params", r("mixture_params", params)),
         ("z_roots", r("z_roots", roots_row)),
@@ -162,11 +165,15 @@ fn all<T: Float>() -> Vec<Entry> {
         ("ln_phi", r("ln_phi", coefficients)),
         (
             "residual_enthalpy",
-            r("residual_enthalpy", |a| residual_row(residual_enthalpy::<T>, a)),
+            r("residual_enthalpy", |a| {
+                residual_row(residual_enthalpy::<T>, a)
+            }),
         ),
         (
             "residual_entropy",
-            r("residual_entropy", |a| residual_row(residual_entropy::<T>, a)),
+            r("residual_entropy", |a| {
+                residual_row(residual_entropy::<T>, a)
+            }),
         ),
         (
             "residual_gibbs",
@@ -174,7 +181,10 @@ fn all<T: Float>() -> Vec<Entry> {
         ),
         ("pressure", r("pressure", pressure_row)),
         ("translated_volume", r("translated_volume", translated_row)),
-        ("ln_phi_shift", r("ln_phi_shift", |a| ln_phi_shift(a[0], a[1], a[2]))),
+        (
+            "ln_phi_shift",
+            r("ln_phi_shift", |a| ln_phi_shift(a[0], a[1], a[2])),
+        ),
         (
             "rachford_rice",
             r("rachford_rice", |a| {
@@ -182,10 +192,19 @@ fn all<T: Float>() -> Vec<Entry> {
                 rachford_rice(&c.x::<T>(), &c.k::<T>())
             }),
         ),
-        ("phase_compositions", r("phase_compositions", compositions_row)),
+        (
+            "phase_compositions",
+            r("phase_compositions", compositions_row),
+        ),
         ("wilson_k", r("wilson_k", |a| wilson_k(&w(a), a[3], a[4]))),
-        ("wilson_ln_k", r("wilson_ln_k", |a| wilson_ln_k(&w(a), a[3], a[4]))),
-        ("wilson_pressure", r("wilson_pressure", |a| wilson_pressure(&w(a), a[3]))),
+        (
+            "wilson_ln_k",
+            r("wilson_ln_k", |a| wilson_ln_k(&w(a), a[3], a[4])),
+        ),
+        (
+            "wilson_pressure",
+            r("wilson_pressure", |a| wilson_pressure(&w(a), a[3])),
+        ),
         ("pt_flash", r("pt_flash", flash_value)),
     ]
 }
