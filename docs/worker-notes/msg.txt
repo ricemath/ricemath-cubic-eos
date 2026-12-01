@@ -1,3 +1,0 @@
-CUBICEOS-FN-DOCS-LINT-CHECK: worker notes for the docs lint fix
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
