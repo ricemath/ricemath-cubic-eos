@@ -8,10 +8,7 @@ import importlib.util
 import platform
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from types import ModuleType
+from types import ModuleType
 
 import numpy as np
 
@@ -48,7 +45,7 @@ def family(code: int) -> str:
     return ("VanDerWaals", "Srk", "Pr", "Pr78")[code]
 
 
-def d2_o(fam: int, case: dict, temp: float) -> mpmath.mpf:
+def d2_o(fam: int, case: dict, temp: float) -> object:
     """Evaluate requested second derivative at 60 digits."""
     with mpmath.mp.workdps(60):
         xs = F.fractions(case["x"])
