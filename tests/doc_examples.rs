@@ -105,14 +105,24 @@ fn guides_have_task_sections_and_tested_blocks() -> std::io::Result<()> {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path)?;
         assert!(guide.lines().count() <= 70, "{page}");
-        for section in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for section in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(guide.contains(section), "{page}: {section}");
         }
         let mut count = 0;
         for fenced in guide.split("```rust\n").skip(1) {
             let body = fenced.split("```").next().unwrap_or_default();
             let compact: String = body.chars().filter(|c| !c.is_whitespace()).collect();
-            assert!(!compact.is_empty() && compact_source.contains(&compact), "{page}");
+            assert!(
+                !compact.is_empty() && compact_source.contains(&compact),
+                "{page}"
+            );
             count += 1;
         }
         assert_eq!(count, 1, "{page}: one example per page");
@@ -162,4 +172,106 @@ fn package_and_repository_metadata_obey_limits() {
         quoted_values(categories),
         ["science", "mathematics", "no-std"]
     );
+}
+
+#[test]
+fn compute_pure_and_mixture_eos_parameters_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    // Given the guide inputs, when its example runs, then the stated consistency checks pass.
+    use ricemath_cubic_eos as eos;
+    let comps = [eos::Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    }];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let mut work = [0.0; eos::MIX_WORK];
+    let t = 300.0; // K
+    let a = eos::pure_a(eos::Family::Pr, &comps[0], t)?;
+    let b = eos::pure_b(eos::Family::Pr, &comps[0])?;
+    let da = eos::pure_da_dt(eos::Family::Pr, &comps[0], t)?;
+    let params = eos::mixture_params(&mix, &[1.0], t, &mut work)?;
+    println!("a={a} Pa m^6/mol^2, b={b} m^3/mol, da/dT={da} Pa m^6/(mol^2 K)");
+    println!("mixture: {params:?}");
+    assert!((params.a - a).abs() <= 16.0 * f64::EPSILON * a);
+    assert!((params.b - b).abs() <= 16.0 * f64::EPSILON * b);
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn compute_compressibility_factors_and_fugacity_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    // Given the guide inputs, when its example runs, then the stated consistency checks pass.
+    use ricemath_cubic_eos as eos;
+    let comps = [eos::Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    }];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let mut work = [0.0; eos::MIX_WORK];
+    let (t, p) = (300.0, 5e6); // K, Pa
+    let params = eos::mixture_params(&mix, &[1.0], t, &mut work)?;
+    let r = params.reduced(t, p);
+    let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+    let roots = eos::z_roots(eos::Family::Pr, r.a, r.b)?;
+    let mut ln_phi = [0.0];
+    eos::ln_phi(&mix, &[1.0], t, p, z, &mut work, &mut ln_phi)?;
+    println!(
+        "Z={z}, roots={}, ln(phi)={}, phi={}",
+        roots.count,
+        ln_phi[0],
+        ln_phi[0].exp()
+    );
+    assert!(z > r.b && ln_phi[0].is_finite());
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn compute_residual_properties_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    // Given the guide inputs, when its example runs, then the stated consistency checks pass.
+    use ricemath_cubic_eos as eos;
+    let comps = [eos::Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    }];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let mut work = [0.0; eos::MIX_WORK];
+    let (t, p) = (300.0, 5e6); // K, Pa
+    let params = eos::mixture_params(&mix, &[1.0], t, &mut work)?;
+    let r = params.reduced(t, p);
+    let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+    let h = eos::residual_enthalpy(&mix, &[1.0], t, p, z, &mut work)?;
+    let s = eos::residual_entropy(&mix, &[1.0], t, p, z, &mut work)?;
+    let g = eos::residual_gibbs(&mix, &[1.0], t, p, z, &mut work)?;
+    println!("h_res={h} J/mol, s_res={s} J/(mol K), g_res={g} J/mol");
+    assert!((g - (h - t * s)).abs() <= 65536.0 * f64::EPSILON * g.abs());
+    Ok::<(), eos::Error>(())
+}
+
+#[test]
+fn compute_pressure_and_translated_volume_block_1() -> Result<(), ricemath_cubic_eos::Error> {
+    // Given the guide inputs, when its example runs, then the stated consistency checks pass.
+    use ricemath_cubic_eos as eos;
+    let comps = [eos::Component {
+        tc: 190.564_f64,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    }];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let mut work = [0.0; eos::MIX_WORK];
+    let (t, p) = (300.0, 5e6); // K, Pa
+    let params = eos::mixture_params(&mix, &[1.0], t, &mut work)?;
+    let r = params.reduced(t, p);
+    let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+    let v = z * eos::GAS_CONSTANT * t / p; // untranslated m^3/mol
+    let recovered = eos::pressure(&mix, &[1.0], t, v, &mut work)?;
+    let shifts = [0.0]; // caller-supplied m^3/mol; zero demonstrates the identity
+    let translated = eos::translated_volume(&[1.0], &shifts, v)?;
+    let correction = eos::ln_phi_shift(shifts[0], t, p)?;
+    println!(
+        "P={recovered} Pa, v={v} m^3/mol, translated={translated} m^3/mol, delta ln(phi)={correction}"
+    );
+    assert!((recovered - p).abs() <= 1048576.0 * f64::EPSILON * p);
+    assert_eq!(translated.to_bits(), v.to_bits());
+    Ok::<(), eos::Error>(())
 }
