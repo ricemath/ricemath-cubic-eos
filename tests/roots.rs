@@ -50,7 +50,10 @@ fn cubic_residual_and_order() {
             for &z in &r.z[..r.count] {
                 let residual = ((z + c2) * z + c1) * z + c0;
                 let scale = z.abs().powi(3) + c2.abs() * z * z + c1.abs() * z.abs() + c0.abs();
-                assert!(residual.abs() <= 64.0 * f64::EPSILON * scale, "{f:?} {a} {b} {z}");
+                assert!(
+                    residual.abs() <= 64.0 * f64::EPSILON * scale,
+                    "{f:?} {a} {b} {z}"
+                );
                 assert!(z > previous);
                 previous = z;
             }
@@ -93,7 +96,11 @@ fn phase_order_and_stability() {
             assert!(liquid <= stable && stable <= vapor);
             assert_eq!(liquid.to_bits(), r.z[0].to_bits());
             assert_eq!(vapor.to_bits(), r.z[r.count - 1].to_bits());
-            assert!(r.z[..r.count].iter().any(|z| z.to_bits() == stable.to_bits()));
+            assert!(
+                r.z[..r.count]
+                    .iter()
+                    .any(|z| z.to_bits() == stable.to_bits())
+            );
             let (d1, d2) = f.deltas::<f64>();
             let gibbs = |z: f64| {
                 let term = if f == Family::VanDerWaals {
@@ -129,13 +136,21 @@ fn small_liquid_roots_f32() {
 #[test]
 fn input_checks() {
     for (a, b, name) in [
-        (-1.0, 0.01, "a"), (-1.0, 0.0, "a"), (0.5, 0.0, "b"),
-        (f64::NAN, 0.01, "a"), (0.5, f64::NAN, "b"),
-        (f64::INFINITY, 0.01, "a"), (0.5, f64::INFINITY, "b"),
+        (-1.0, 0.01, "a"),
+        (-1.0, 0.0, "a"),
+        (0.5, 0.0, "b"),
+        (f64::NAN, 0.01, "a"),
+        (0.5, f64::NAN, "b"),
+        (f64::INFINITY, 0.01, "a"),
+        (0.5, f64::INFINITY, "b"),
     ] {
-        assert!(matches!(z_roots(Family::Pr, a, b), Err(Error::InvalidInput { name: n, .. }) if n == name));
+        assert!(
+            matches!(z_roots(Family::Pr, a, b), Err(Error::InvalidInput { name: n, .. }) if n == name)
+        );
         for p in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
-            assert!(matches!(z_phase(Family::Pr, a, b, p), Err(Error::InvalidInput { name: n, .. }) if n == name));
+            assert!(
+                matches!(z_phase(Family::Pr, a, b, p), Err(Error::InvalidInput { name: n, .. }) if n == name)
+            );
         }
     }
 }
