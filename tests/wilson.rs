@@ -126,10 +126,9 @@ fn pressure_rises_with_temperature() {
     }
 }
 
-/// `t = 0` is `InvalidInput` `t`; `omega = 4` is `InvalidInput` `omega`. A bad `tc` is named
-/// before `t`, and `t` before `p`. A result that overflows is `NoValue`.
+/// `t = 0` is `InvalidInput` `t`.
 #[test]
-fn input_and_overflow() {
+fn zero_temperature_is_invalid() {
     let c = COMPS[0];
     assert!(matches!(
         wilson_k(&c, 0.0, 1e5),
@@ -143,19 +142,33 @@ fn input_and_overflow() {
         wilson_pressure(&c, 0.0),
         Err(Error::InvalidInput { name: "t", .. })
     ));
-    let wide = Component { omega: 4.0, ..c };
+}
+
+/// `omega = 4` is `InvalidInput` `omega`.
+#[test]
+fn omega_above_three_is_invalid() {
+    let wide = Component {
+        omega: 4.0,
+        ..COMPS[0]
+    };
     assert!(matches!(
-        wilson_k(&wide, c.tc, 1e5),
+        wilson_k(&wide, wide.tc, 1e5),
         Err(Error::InvalidInput { name: "omega", .. })
     ));
     assert!(matches!(
-        wilson_ln_k(&wide, c.tc, 1e5),
+        wilson_ln_k(&wide, wide.tc, 1e5),
         Err(Error::InvalidInput { name: "omega", .. })
     ));
     assert!(matches!(
-        wilson_pressure(&wide, c.tc),
+        wilson_pressure(&wide, wide.tc),
         Err(Error::InvalidInput { name: "omega", .. })
     ));
+}
+
+/// A bad `tc` is named before `t`, and `t` before `p`.
+#[test]
+fn checks_follow_the_signature_order() {
+    let c = COMPS[0];
     let zero_tc = Component { tc: 0.0, ..c };
     assert!(matches!(
         wilson_k(&zero_tc, 0.0, 0.0),
@@ -165,6 +178,12 @@ fn input_and_overflow() {
         wilson_k(&c, 0.0, 0.0),
         Err(Error::InvalidInput { name: "t", .. })
     ));
+}
+
+/// A result that overflows is `NoValue`.
+#[test]
+fn overflow_is_no_value() {
+    let c = COMPS[0];
     assert!(matches!(
         wilson_k(&c, c.tc, 1e-306),
         Err(Error::NoValue { .. })
