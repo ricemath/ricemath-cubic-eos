@@ -154,10 +154,7 @@ fn input_and_overflow() {
     ));
     assert!(matches!(
         wilson_pressure(&wide, c.tc),
-        Err(Error::InvalidInput {
-            name: "omega",
-            ..
-        })
+        Err(Error::InvalidInput { name: "omega", .. })
     ));
     let zero_tc = Component { tc: 0.0, ..c };
     assert!(matches!(
@@ -172,10 +169,7 @@ fn input_and_overflow() {
         wilson_k(&c, c.tc, 1e-306),
         Err(Error::NoValue { .. })
     ));
-    let huge = Component {
-        pc: 1.0e308,
-        ..c
-    };
+    let huge = Component { pc: 1.0e308, ..c };
     assert!(matches!(
         wilson_pressure(&huge, 2.0 * c.tc),
         Err(Error::NoValue { .. })

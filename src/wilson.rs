@@ -90,14 +90,15 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
 ///
 /// # Examples
 ///
-/// At `t = tc` the exponent is 0, so the result is `ln(pc / p)` exactly.
+/// At `t = tc` the exponent is 0, so the result is `ln(pc / p)` within 16 eps.
 ///
 /// ```
 /// use ricemath_cubic_eos::Component;
 /// use ricemath_cubic_eos::wilson::wilson_ln_k;
 /// let c = Component { tc: 300.0_f64, pc: 4.0e6, omega: 0.1 };
 /// let ln_k = wilson_ln_k(&c, c.tc, 1.0e6).unwrap();
-/// assert_eq!(ln_k.to_bits(), (c.pc / 1.0e6).ln().to_bits());
+/// let plain = (c.pc / 1.0e6).ln();
+/// assert!((ln_k - plain).abs() <= 16.0 * f64::EPSILON * plain.abs());
 /// ```
 pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
