@@ -349,6 +349,79 @@ pub fn mixture_params<T: Float>(
     })
 }
 
+/// The second temperature derivative of mixture `a` at constant composition.
+///
+/// `work` needs at least [`MIX_WORK`] `* n` entries. The function uses the same component
+/// checks, normalized composition, and component order as [`mixture_params`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `t`, or `work`, and when a component
+/// alpha factor is not positive. Returns [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::VanDerWaals, &c, &[]).unwrap();
+/// assert_eq!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3]).unwrap(), 0.0);
+/// ```
+pub fn mixture_d2a_dt2<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: T,
+    work: &mut [T],
+) -> Result<T, Error> {
+    let n = mix.count();
+    let total = check_fractions("x", x, n)?;
+    check_positive("t", t)?;
+    check_min_len("work", work.len(), MIX_WORK * n)?;
+    let (sq, rest) = work.split_at_mut(n);
+    let (dsq, rest) = rest.split_at_mut(n);
+    let (d2_sqrt_a, _) = rest.split_at_mut(n);
+    let r = gas::<T>();
+    let oa = omega_a::<T>(mix.family);
+    for (c, ((sq_i, dsq_i), d2sq_i)) in mix
+        .comps
+        .iter()
+        .zip(sq.iter_mut().zip(dsq.iter_mut()).zip(d2_sqrt_a.iter_mut()))
+    {
+        let rtc = r * c.tc;
+        let root = (oa * rtc * rtc / c.pc).sqrt();
+        let m = crate::eos::m_factor(mix.family, c.omega)?;
+        let st = (t / c.tc).sqrt();
+        if T::ONE + m * (T::ONE - st) <= T::ZERO {
+            return Err(Error::InvalidInput {
+                name: "t",
+                reason: "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)",
+            });
+        }
+        *sq_i = root * (T::ONE + m * (T::ONE - st));
+        *dsq_i = -(root * m) / (T::TWO * c.tc * st);
+        *d2sq_i = (root * m) / (T::from_f64(4.0) * t * c.tc * st);
+    }
+    let mut result = T::ZERO;
+    for (i, (&xi, ((&sq_i, &dsq_i), &d2sq_i))) in x
+        .iter()
+        .zip(sq.iter().zip(dsq.iter()).zip(d2_sqrt_a.iter()))
+        .enumerate()
+    {
+        let mut row = T::ZERO;
+        for (j, (&xj, ((&sq_j, &dsq_j), &d2sq_j))) in x
+            .iter()
+            .zip(sq.iter().zip(dsq.iter()).zip(d2_sqrt_a.iter()))
+            .enumerate()
+        {
+            let term = d2sq_i * sq_j + T::TWO * dsq_i * dsq_j + sq_i * d2sq_j;
+            row = row + (xj / total) * (T::ONE - mix.kij(i, j)) * term;
+        }
+        result = result + (xi / total) * row;
+    }
+    value(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{MIX_WORK, Mixture, mixture_params};
