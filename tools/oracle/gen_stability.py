@@ -1,4 +1,5 @@
 """Generate stability references from mpmath, numpy mirrors, and scipy minimization."""
+
 from __future__ import annotations
 
 import argparse
@@ -64,15 +65,18 @@ class State:
 
     def tpd(self, xs: list) -> object:
         """Compute normalized tangent-plane distance."""
-        return sum((v * (self.log(v) + lp - d)
-                    for v, lp, d in zip(xs, self.phi(xs), self.d, strict=True)), self.typ(0))
+        return sum(
+            (v * (self.log(v) + lp - d) for v, lp, d in zip(xs, self.phi(xs), self.d, strict=True)),
+            self.typ(0),
+        )
 
-    def trial(self, vapor: bool) -> tuple:
+    def trial(self, *, vapor: bool) -> tuple:
         """Iterate an unnormalized Wilson start to the specified stop rule."""
         q = self.typ
-        ks = [q(pc) / self.pressure * self.exp(q(5.373) * (q(1) + q(om)) *
-              (q(1) - q(tc) / self.temp)) for tc, pc, om in
-              zip(self.cs["tc"], self.cs["pc"], self.cs["omega"], strict=True)]
+        ks = [
+            q(pc) / self.pressure * self.exp(q(5.373) * (q(1) + q(om)) * (q(1) - q(tc) / self.temp))
+            for tc, pc, om in zip(self.cs["tc"], self.cs["pc"], self.cs["omega"], strict=True)
+        ]
         ws = [v * k if vapor else v / k for v, k in zip(self.z, ks, strict=True)]
         tol = mp.mpf("1e-45") if q is mp.mpf else q(1e-10 if q is np.float64 else 1e-5)
         for _ in range(500):
@@ -81,12 +85,20 @@ class State:
             ws = [self.exp(v) for v in logs]
             if delta <= tol:
                 xs = self.norm(ws)
-                if sum((self.log(w / z) ** 2 for w, z in zip(ws, self.z, strict=True)), q(0)) < q(1e-6):
+                if sum((self.log(w / z) ** 2 for w, z in zip(ws, self.z, strict=True)), q(0)) < q(
+                    1e-6
+                ):
                     return q(0), self.z
-                result = q(1) + sum((w * (self.log(w) + lp - d - q(1)) for w, lp, d in
-                                    zip(ws, self.phi(xs), self.d, strict=True)), q(0))
+                result = q(1) + sum(
+                    (
+                        w * (self.log(w) + lp - d - q(1))
+                        for w, lp, d in zip(ws, self.phi(xs), self.d, strict=True)
+                    ),
+                    q(0),
+                )
                 return result, xs
-        raise ArithmeticError("stability trial exceeded 500 steps")
+        msg = "stability trial exceeded 500 steps"
+        raise ArithmeticError(msg)
 
 
 def cases() -> dict:
@@ -96,14 +108,16 @@ def cases() -> dict:
         if line.startswith(("#", "case")):
             continue
         cid, field, values = line.split("\t")
-        result.setdefault(int(cid), {})[field] = [] if values == "-" else list(map(float, values.split(",")))
+        result.setdefault(int(cid), {})[field] = (
+            [] if values == "-" else list(map(float, values.split(",")))
+        )
     return result
 
 
 CASES = cases()
 
 
-def route_x(args: tuple, start: list, stability: bool) -> float:
+def route_x(args: tuple, start: list, *, stability: bool) -> float:
     """Minimize normalized TPD with scipy and independent numpy roots/fugacities."""
     f, cid, t, p = args
     cs = CASES[cid]
@@ -121,9 +135,14 @@ def route_x(args: tuple, start: list, stability: bool) -> float:
 
     if not stability:
         return objective(np.array(start))
-    res = minimize(objective, start, method="SLSQP", bounds=[(1e-12, 1)] * len(z),
-                   constraints={"type": "eq", "fun": lambda w: sum(w) - 1},
-                   options={"ftol": 1e-12, "maxiter": 200})
+    res = minimize(
+        objective,
+        start,
+        method="SLSQP",
+        bounds=[(1e-12, 1)] * len(z),
+        constraints={"type": "eq", "fun": lambda w: sum(w) - 1},
+        options={"ftol": 1e-12, "maxiter": 200},
+    )
     if not res.success:
         raise ArithmeticError(res.message)
     return -math.expm1(-res.fun)
@@ -131,10 +150,19 @@ def route_x(args: tuple, start: list, stability: bool) -> float:
 
 def write(typ: type, date: str) -> None:
     """Generate both functions, per-row bounds, outputs, and invalid input rows."""
-    lines = [f"# generator: tools/oracle/gen_stability.py 1.0; date {date}; Python {platform.python_version()}",
-             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; O: 60 digits",
-             "# bound: k power of two >= max(16, 4 mirror error / (eps scale)); scale=abs(o)+sum abs(w*d)",
-             "function\tfamily\tcase\tt\tp\terror\to\tscale\tk\tx\tw"]
+    lines = [
+        (
+            f"# generator: tools/oracle/gen_stability.py 1.0; date {date}; "
+            f"Python {platform.python_version()}"
+        ),
+        f"# mpmath {mp.__version__}; numpy {np.__version__}; "
+        f"scipy {scipy.__version__}; O: 60 digits",
+        (
+            "# bound: k power of two >= max(16, 4 mirror error / (eps scale)); "
+            "scale=abs(o)+sum abs(w*d)"
+        ),
+        "function\tfamily\tcase\tt\tp\terror\to\tscale\tk\tx\tw",
+    ]
     for stability, ids in [(False, [1, 2, 3, 4, 8]), (True, [1, 2, 8])]:
         name = "stability_test" if stability else "tangent_plane_distance"
         for f in [1, 2]:
@@ -143,20 +171,50 @@ def write(typ: type, date: str) -> None:
                     args = f, cid, temp, pressure
                     oracle, mirror = State(args, mp.mpf), State(args, typ)
                     if stability:
-                        o, w = min((oracle.trial(v) for v in [True, False]), key=lambda r: r[0])
-                        y, _ = min((mirror.trial(v) for v in [True, False]), key=lambda r: r[0])
+                        o, w = min(
+                            (oracle.trial(vapor=v) for v in [True, False]), key=lambda r: r[0]
+                        )
+                        y, _ = min(
+                            (mirror.trial(vapor=v) for v in [True, False]), key=lambda r: r[0]
+                        )
                     else:
                         w = list(reversed(oracle.z))
                         o, y = oracle.tpd(w), mirror.tpd(list(reversed(mirror.z)))
-                    scale = float(abs(o) + sum(abs(v * d) for v, d in zip(w, oracle.d, strict=True)))
-                    error = abs(float(y) - float(o)) / (float(np.finfo(typ).eps) * scale) if scale else 0
+                    scale = float(
+                        abs(o) + sum(abs(v * d) for v, d in zip(w, oracle.d, strict=True))
+                    )
+                    error = (
+                        abs(float(y) - float(o)) / (float(np.finfo(typ).eps) * scale)
+                        if scale
+                        else 0
+                    )
                     k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-                    x = route_x(args, list(map(float, w)), stability)
+                    x = route_x(args, list(map(float, w)), stability=stability)
                     assert abs(x - float(o)) < 1e-7 * max(1, scale), (args, x, o)
-                    lines.append("\t".join(map(str, [name, *args, "-", float(o), scale, k, x,
-                                                   ",".join(str(float(v)) for v in w)])))
-        for err in (["z", "w", "t", "p", "work"] if not stability else ["z", "t", "p", "work", "out"]):
-            lines.append("\t".join(map(str, [name, 2, 2, 300, 1e6, "InvalidInput:" + err, "-", "-", "-", "-", "-"])))
+                    lines.append(
+                        "\t".join(
+                            map(
+                                str,
+                                [
+                                    name,
+                                    *args,
+                                    "-",
+                                    float(o),
+                                    scale,
+                                    k,
+                                    x,
+                                    ",".join(str(float(v)) for v in w),
+                                ],
+                            )
+                        )
+                    )
+        errors = ["z", "t", "p", "work", "out"] if stability else ["z", "w", "t", "p", "work"]
+        lines.extend(
+            "\t".join(
+                map(str, [name, 2, 2, 300, 1e6, "InvalidInput:" + err, "-", "-", "-", "-", "-"])
+            )
+            for err in errors
+        )
     path = ROOT / "tests/data" / ("stability.tsv" if typ is np.float64 else "stability_f32.tsv")
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
