@@ -30,6 +30,10 @@ fn at<T: Float>(a: &[T], i: usize) -> T {
 
 type Entry = (&'static str, Report);
 
+fn r<T: Float, F: Fn(&[T]) -> Result<T, Error>>(name: &'static str, f: F) -> Entry {
+    (name, replay::<T, _>(name, f))
+}
+
 fn comp<T: Float>(a: &[T]) -> Component<T> {
     Component {
         tc: at(a, 1),
@@ -158,35 +162,14 @@ fn flash_value<T: Float>(a: &[T]) -> Result<T, Error> {
 
 fn seed_entries<T: Float>() -> Vec<Entry> {
     vec![
-        (
-            "omega_a",
-            replay::<T, _>("omega_a", |a| Ok(omega_a::<T>(fam(a)))),
-        ),
-        (
-            "omega_b",
-            replay::<T, _>("omega_b", |a| Ok(omega_b::<T>(fam(a)))),
-        ),
-        (
-            "m_factor",
-            replay::<T, _>("m_factor", |a| m_factor(fam(a), at(a, 1))),
-        ),
-        (
-            "alpha",
-            replay::<T, _>("alpha", |a| alpha(fam(a), at(a, 1), at(a, 2))),
-        ),
-        (
-            "pure_a",
-            replay::<T, _>("pure_a", |a| pure_a(fam(a), &comp(a), at(a, 4))),
-        ),
-        (
-            "pure_da_dt",
-            replay::<T, _>("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), at(a, 4))),
-        ),
-        (
-            "pure_b",
-            replay::<T, _>("pure_b", |a| pure_b(fam(a), &comp(a))),
-        ),
-        ("mixture_params", replay::<T, _>("mixture_params", params)),
+        r::<T, _>("omega_a", |a| Ok(omega_a::<T>(fam(a)))),
+        r::<T, _>("omega_b", |a| Ok(omega_b::<T>(fam(a)))),
+        r::<T, _>("m_factor", |a| m_factor(fam(a), at(a, 1))),
+        r::<T, _>("alpha", |a| alpha(fam(a), at(a, 1), at(a, 2))),
+        r::<T, _>("pure_a", |a| pure_a(fam(a), &comp(a), at(a, 4))),
+        r::<T, _>("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), at(a, 4))),
+        r::<T, _>("pure_b", |a| pure_b(fam(a), &comp(a))),
+        r::<T, _>("mixture_params", params),
     ]
 }
 
@@ -199,70 +182,37 @@ fn all<T: Float>() -> Vec<Entry> {
     };
     let mut entries = seed_entries::<T>();
     entries.extend([
-        ("z_roots", replay::<T, _>("z_roots", roots_row)),
-        (
-            "z_phase",
-            replay::<T, _>("z_phase", |a| {
-                z_phase(
-                    family(at(a, 0).to_f64()),
-                    at(a, 1),
-                    at(a, 2),
-                    phase(at(a, 3).to_f64()),
-                )
-            }),
-        ),
-        ("ln_phi", replay::<T, _>("ln_phi", coefficients)),
-        (
-            "residual_enthalpy",
-            replay::<T, _>("residual_enthalpy", |a| {
-                residual_row(residual_enthalpy::<T>, a)
-            }),
-        ),
-        (
-            "residual_entropy",
-            replay::<T, _>("residual_entropy", |a| {
-                residual_row(residual_entropy::<T>, a)
-            }),
-        ),
-        (
-            "residual_gibbs",
-            replay::<T, _>("residual_gibbs", |a| residual_row(residual_gibbs::<T>, a)),
-        ),
-        ("pressure", replay::<T, _>("pressure", pressure_row)),
-        (
-            "translated_volume",
-            replay::<T, _>("translated_volume", translated_row),
-        ),
-        (
-            "ln_phi_shift",
-            replay::<T, _>("ln_phi_shift", |a| {
-                ln_phi_shift(at(a, 0), at(a, 1), at(a, 2))
-            }),
-        ),
-        (
-            "rachford_rice",
-            replay::<T, _>("rachford_rice", |a| {
-                let c = case(at(a, 0).to_f64());
-                rachford_rice(&c.x::<T>(), &c.k::<T>())
-            }),
-        ),
-        (
-            "phase_compositions",
-            replay::<T, _>("phase_compositions", compositions_row),
-        ),
-        (
-            "wilson_k",
-            replay::<T, _>("wilson_k", |a| wilson_k(&w(a), at(a, 3), at(a, 4))),
-        ),
-        (
-            "wilson_ln_k",
-            replay::<T, _>("wilson_ln_k", |a| wilson_ln_k(&w(a), at(a, 3), at(a, 4))),
-        ),
-        (
-            "wilson_pressure",
-            replay::<T, _>("wilson_pressure", |a| wilson_pressure(&w(a), at(a, 3))),
-        ),
-        ("pt_flash", replay::<T, _>("pt_flash", flash_value)),
+        r::<T, _>("z_roots", roots_row),
+        r::<T, _>("z_phase", |a| {
+            z_phase(
+                family(at(a, 0).to_f64()),
+                at(a, 1),
+                at(a, 2),
+                phase(at(a, 3).to_f64()),
+            )
+        }),
+        r::<T, _>("ln_phi", coefficients),
+        r::<T, _>("residual_enthalpy", |a| {
+            residual_row(residual_enthalpy::<T>, a)
+        }),
+        r::<T, _>("residual_entropy", |a| {
+            residual_row(residual_entropy::<T>, a)
+        }),
+        r::<T, _>("residual_gibbs", |a| residual_row(residual_gibbs::<T>, a)),
+        r::<T, _>("pressure", pressure_row),
+        r::<T, _>("translated_volume", translated_row),
+        r::<T, _>("ln_phi_shift", |a| {
+            ln_phi_shift(at(a, 0), at(a, 1), at(a, 2))
+        }),
+        r::<T, _>("rachford_rice", |a| {
+            let c = case(at(a, 0).to_f64());
+            rachford_rice(&c.x::<T>(), &c.k::<T>())
+        }),
+        r::<T, _>("phase_compositions", compositions_row),
+        r::<T, _>("wilson_k", |a| wilson_k(&w(a), at(a, 3), at(a, 4))),
+        r::<T, _>("wilson_ln_k", |a| wilson_ln_k(&w(a), at(a, 3), at(a, 4))),
+        r::<T, _>("wilson_pressure", |a| wilson_pressure(&w(a), at(a, 3))),
+        r::<T, _>("pt_flash", flash_value),
     ]);
     entries
 }
