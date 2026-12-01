@@ -219,6 +219,17 @@ fn saturation_temperature<T: Float>(
     let missing = Error::NoValue {
         reason: "no finite positive Wilson saturation temperature",
     };
+    // Constant correlations set a bubble-pressure floor, attained only at T = 0.
+    let floor = comps.iter().zip(f).fold(T::ZERO, |sum, (c, &amount)| {
+        if c.omega <= -T::ONE {
+            sum + (amount / total) * c.pc
+        } else {
+            sum
+        }
+    });
+    if !dew && p <= floor {
+        return Err(missing);
+    }
     if oriented(T::ZERO).0 <= T::ZERO {
         return Err(missing);
     }
