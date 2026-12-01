@@ -65,9 +65,9 @@ pub use mixing::{MIX_WORK, MixParams, Mixture};
 
 // Root-level re-exports of the release 0.1 functions and result types.
 pub use eos::{alpha, m_factor, omega_a, omega_b, pure_a, pure_b, pure_da_dt};
-pub use mixing::mixture_params;
 pub use flash::{FLASH_WORK, Flash, FlashPhase, pt_flash};
 pub use fugacity::ln_phi;
+pub use mixing::mixture_params;
 pub use rachford_rice::{phase_compositions, rachford_rice};
 pub use residual::{residual_enthalpy, residual_entropy, residual_gibbs};
 pub use roots::{Roots, z_phase, z_roots};
