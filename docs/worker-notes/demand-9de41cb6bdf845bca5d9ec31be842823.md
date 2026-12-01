@@ -6,3 +6,4 @@ Rust integration tests failed as expected before the checker existed; implementa
 All four focused Rust tests pass in under one second; added six missing Usage/See also sections and wired the checker into the gate. Formatting the script before full validation.
 An added edge case caught Result detection stopping at parentheses in a generic Fn bound. Fixed generic scanning; focused tests pass, rerunning the gate against the final implementation.
 Full gate passed lint, default-feature integration tests, all 44 doctests, and validation-report comparison; waiting for no_std tests and warning-denied documentation generation.
+Complete: tools/gate.sh ended GATE GREEN, including default/no_std tests, 44 doctests in each mode, warning-denied cargo doc, and the microcontroller build. No lint exceptions added.
