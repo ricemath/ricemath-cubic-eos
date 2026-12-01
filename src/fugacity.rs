@@ -111,3 +111,195 @@ pub fn ln_phi<T: Float>(
     }
     Ok(())
 }
+
+fn stable_phi<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    let r = mixture_params(mix, x, t, work)?.reduced(t, p);
+    let root = crate::roots::z_phase(mix.family(), r.a, r.b, crate::eos::Phase::Stable)?;
+    ln_phi(mix, x, t, p, root, work, out)
+}
+
+fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
+    for (&zi, di) in z.iter().zip(d) {
+        *di = if zi > T::ZERO {
+            (zi / sum).ln() + *di
+        } else {
+            T::ZERO
+        };
+    }
+}
+
+/// Returns the tangent-plane distance of normalized trial `w` from normalized feed `z`.
+///
+/// Both phases use the root with least residual Gibbs energy. Zero trial fractions
+/// contribute zero; a positive trial fraction absent from the feed gives `NoValue`.
+/// Temperature is in K, pressure in Pa. Scratch needs `5 * n` entries.
+/// # Errors
+/// `InvalidInput` names invalid `z`, `w`, `t`, `p`, or short `work`, in that order.
+/// Mixture errors pass through. `NoValue` reports a nonfinite distance or missing root.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::fugacity::tangent_plane_distance;
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// assert_eq!(tangent_plane_distance(&m, &[1.0], &[2.0], 300.0, 1e5,
+///     &mut [0.0; 5]).unwrap(), 0.0);
+/// ```
+pub fn tangent_plane_distance<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    w: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+) -> Result<T, Error> {
+    let n = mix.count();
+    let sz = check_fractions("z", z, n)?;
+    let sw = check_fractions("w", w, n)?;
+    check_positive("t", t)?;
+    check_positive("p", p)?;
+    check_min_len("work", work.len(), 5 * n)?;
+    let (scratch, rest) = work.split_at_mut(3 * n);
+    let (d, phi) = rest.split_at_mut(n);
+    stable_phi(mix, z, t, p, scratch, d)?;
+    feed_potential(z, sz, d);
+    stable_phi(mix, w, t, p, scratch, phi)?;
+    let mut distance = T::ZERO;
+    for (((&wi, &zi), &di), &lp) in w.iter().zip(z).zip(d.iter()).zip(phi.iter()) {
+        if wi > T::ZERO {
+            if zi <= T::ZERO {
+                return Err(Error::NoValue {
+                    reason: "trial outside feed support",
+                });
+            }
+            let x = wi / sw;
+            distance = distance + x * (x.ln() + lp - di);
+        }
+    }
+    value(distance)
+}
+
+fn stability_trial<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    d: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+) -> Result<T, Error> {
+    let n = mix.count();
+    let (scratch, rest) = work.split_at_mut(3 * n);
+    let (amount, phi) = rest.split_at_mut(n);
+    let tol = T::from_f64(if T::MANTISSA_DIGITS == 53 {
+        1e-10
+    } else {
+        1e-5
+    });
+    for _ in 0..500 {
+        stable_phi(mix, amount, t, p, scratch, phi)?;
+        let mut delta = T::ZERO;
+        for (((wi, &di), &lp), &zi) in amount.iter_mut().zip(d).zip(phi.iter()).zip(z) {
+            if zi > T::ZERO {
+                let next = di - lp;
+                let change = (next - wi.ln()).abs();
+                if change > delta {
+                    delta = change;
+                }
+                *wi = value(next.exp())?;
+                if *wi <= T::ZERO {
+                    return Err(Error::NoValue {
+                        reason: "trial amount underflow",
+                    });
+                }
+            }
+        }
+        if delta <= tol {
+            stable_phi(mix, amount, t, p, scratch, phi)?;
+            let sz = z.iter().fold(T::ZERO, |s, &v| s + v);
+            let mut trivial = T::ZERO;
+            let mut tm = T::ONE;
+            for (((&wi, &zi), &di), &lp) in amount.iter().zip(z).zip(d).zip(phi.iter()) {
+                if zi > T::ZERO {
+                    let ratio = (wi / (zi / sz)).ln();
+                    trivial = trivial + ratio * ratio;
+                    tm = tm + wi * (wi.ln() + lp - di - T::ONE);
+                }
+            }
+            return if trivial < T::from_f64(1e-6) {
+                Ok(T::ZERO)
+            } else {
+                value(tm)
+            };
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "stability trial exceeded 500 steps",
+    })
+}
+
+/// Returns the smaller modified tangent-plane distance from two Wilson trials.
+///
+/// Trials start at `z K` and `z / K`; substitution updates `ln W = d - ln phi`.
+/// Stops at maximum log change `1e-10` (f64) or `1e-5` (f32), within 500 steps.
+/// A feed fixed point has squared log-ratio norm below `1e-6` and returns zero.
+/// Negative results indicate instability. `out` receives its normalized trial, or
+/// normalized feed for a trivial trial. Scratch needs `6 * n` entries, output `n`.
+/// # Errors
+/// `InvalidInput` names invalid `z`, `t`, `p`, short `work`, or short `out`, in order.
+/// Mixture errors pass through; `NoValue` reports nonfinite or underflowed amounts
+/// or missing roots; `NoConvergence` reports a trial exceeding 500 steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::fugacity::stability_test;
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// assert_eq!(stability_test(&m, &[1.0], 300.0, 1e5,
+///     &mut [0.0; 6], &mut [0.0]).unwrap(), 0.0);
+/// ```
+pub fn stability_test<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+    out: &mut [T],
+) -> Result<T, Error> {
+    let n = mix.count();
+    let sz = check_fractions("z", z, n)?;
+    check_positive("t", t)?;
+    check_positive("p", p)?;
+    check_min_len("work", work.len(), 6 * n)?;
+    check_min_len("out", out.len(), n)?;
+    let (d, trial) = work.split_at_mut(n);
+    let (scratch, _) = trial.split_at_mut(3 * n);
+    stable_phi(mix, z, t, p, scratch, d)?;
+    feed_potential(z, sz, d);
+    let mut best = T::MAX;
+    for vapor in [true, false] {
+        let (_, rest) = trial.split_at_mut(3 * n);
+        let (amount, _) = rest.split_at_mut(n);
+        for ((wi, &zi), comp) in amount.iter_mut().zip(z).zip(mix.components()) {
+            let k = crate::wilson::wilson_k(comp, t, p)?;
+            *wi = value(if vapor { (zi / sz) * k } else { (zi / sz) / k })?;
+        }
+        let tm = stability_trial(mix, z, d, t, p, trial)?;
+        if tm < best {
+            best = tm;
+            let (_, rest) = trial.split_at_mut(3 * n);
+            let (amount, _) = rest.split_at_mut(n);
+            let sum = amount.iter().fold(T::ZERO, |s, &v| s + v);
+            for ((dest, &wi), &zi) in out.iter_mut().zip(amount.iter()).zip(z) {
+                *dest = if tm == T::ZERO { zi / sz } else { wi / sum };
+            }
+        }
+    }
+    Ok(best)
+}

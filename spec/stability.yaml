@@ -1,0 +1,27 @@
+name: stability
+module: fugacity
+status: implemented
+row: STABILITY-TEST-TPD
+functions: [tangent_plane_distance, stability_test]
+signatures: |
+  pub fn tangent_plane_distance<T: Float>(mix: &Mixture<'_, T>, z: &[T], w: &[T], t: T, p: T, work: &mut [T]) -> Result<T, Error>
+  pub fn stability_test<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut [T], out: &mut [T]) -> Result<T, Error>
+summary: "Tangent-plane distance and Michelsen stability from two Wilson trials"
+fixture: ../data/stability.tsv tangent_plane_distance
+formula: "d=ln(z)+ln(phi(z)); TPD=sum(w*(ln(w)+ln(phi(w))-d)); ln(W)=d-ln(phi(W/sum(W))); tm=1+sum(W*(ln(W)+ln(phi(w))-d-1))"
+range_note: "Normalized finite nonnegative amounts; positive finite T and P; stable roots; work 5n for TPD, 6n for stability; output n; zero trial fractions contribute zero, positive trial outside feed support gives NoValue. 500 steps, log change <= 1e-10 f64 or 1e-5 f32; squared log ratio < 1e-6 gives zero and normalized feed."
+citations:
+  - source: "Michelsen and Mollerup, Thermodynamic Models: Fundamentals and Computational Aspects; recalled method"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath; per-type numpy mirror sets k; references tests 40 TPD, 24 stability and 10 error rows per type"
+    test: tests/stability.rs
+  - route: X
+    what: "scipy SLSQP minimization with independent numpy roots and classic fugacity; references test checks x column"
+    test: tests/stability.rs
+  - route: P
+    what: "feed_identity, pure_and_zero_support, split_feed: zero self TPD, pure fluid zero, absent feed support, two-phase flash has negative tm"
+    test: tests/stability.rs
+types: [f32, f64]
