@@ -1,10 +1,8 @@
 # Compute compressibility factors and fugacity
 
-Compute the dimensionless compressibility factor `Z` and fugacity coefficients `phi` with Peng-Robinson or SRK using `z_roots`, `z_phase` and `ln_phi`. The cubic solver uses Cardano/trigonometric forms; `ln_phi` returns natural logarithms, not fugacity in Pa.
+Compute the dimensionless compressibility factor `Z` and fugacity coefficients `phi` with Peng-Robinson or SRK using `z_roots`, `z_phase` and `ln_phi`. The cubic solver uses Cardano/trigonometric forms; `ln_phi` returns natural logarithms, not fugacity in Pa. These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ## Compute a vapor root and component coefficients
-
-These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ```rust
 use ricemath_cubic_eos as eos;

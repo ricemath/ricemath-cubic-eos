@@ -1,10 +1,8 @@
 # Compute residual enthalpy, entropy and Gibbs energy
 
-Compute residual (departure) enthalpy and Gibbs energy in J/mol and entropy in J/(mol K) with the cubic EOS functions `residual_enthalpy`, `residual_entropy` and `residual_gibbs`. They measure departure from an ideal gas at the same temperature and pressure.
+Compute residual (departure) enthalpy and Gibbs energy in J/mol and entropy in J/(mol K) with the cubic EOS functions `residual_enthalpy`, `residual_entropy` and `residual_gibbs`. They measure departure from an ideal gas at the same temperature and pressure. These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ## Compute departures on a Peng-Robinson vapor root
-
-These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ```rust
 use ricemath_cubic_eos as eos;
@@ -30,8 +28,6 @@ Ok::<(), eos::Error>(())
 | `mix`, `x`, `work` | —, 1, — | [Parameter guide rules](compute-pure-and-mixture-eos-parameters.md#inputs-with-units-and-checked-ranges); `InvalidInput` otherwise |
 | `t`, `p` | K, Pa | Finite and positive; positive component alpha root factors; `InvalidInput` otherwise |
 | `z` | 1 | Finite and > B = bP/(RT); `InvalidInput` otherwise |
-
-All three functions take the same state and need at least `MIX_WORK × n` work entries.
 
 ## Handle errors
 

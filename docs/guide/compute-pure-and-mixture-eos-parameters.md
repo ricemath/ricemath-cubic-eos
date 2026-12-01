@@ -1,10 +1,8 @@
 # Compute pure and mixture EOS parameters
 
-Compute Peng-Robinson attraction `a` (Pa m⁶/mol²), covolume `b` (m³/mol) and `da/dT` with `pure_a`, `pure_b`, `pure_da_dt` and `mixture_params` using van der Waals one-fluid mixing. The same API supports van der Waals, Soave-Redlich-Kwong (Soave, 1972), PR (Peng and Robinson, 1976) and PR78 (Robinson and Peng, 1978).
+Compute Peng-Robinson attraction `a` (Pa m⁶/mol²), covolume `b` (m³/mol) and `da/dT` with `pure_a`, `pure_b`, `pure_da_dt` and `mixture_params` using van der Waals one-fluid mixing. The same API supports van der Waals, Soave-Redlich-Kwong (Soave, 1972), PR (Peng and Robinson, 1976) and PR78 (Robinson and Peng, 1978). Example component inputs come from the crate's rustdoc, not a property database. Run this body in a function returning `Result<(), eos::Error>`.
 
 ## Compute parameters at a temperature
-
-Example component inputs come from the crate's rustdoc, not a property database. Run this body in a function returning `Result<(), eos::Error>`.
 
 ```rust
 use ricemath_cubic_eos as eos;

@@ -1,10 +1,8 @@
 # Compute pressure and translated molar volume
 
-Compute cubic EOS pressure in Pa from molar volume in m³/mol with `pressure`, then apply the Peneloux volume translation with `translated_volume` and `ln_phi_shift`. The constant-shift method is attributed to Peneloux, Rauzy and Freze (1982) in the crate's [spec](../../spec/volume.yaml).
+Compute cubic EOS pressure in Pa from molar volume in m³/mol with `pressure`, then apply the Peneloux volume translation with `translated_volume` and `ln_phi_shift`. The constant-shift method is attributed to Peneloux, Rauzy and Freze (1982) in the crate's [spec](../../spec/volume.yaml). These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ## Compute pressure and apply caller-supplied shifts
-
-These are rustdoc example component inputs. Run the body in a function returning `Result<(), eos::Error>`.
 
 ```rust
 use ricemath_cubic_eos as eos;
