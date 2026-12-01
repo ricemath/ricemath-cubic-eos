@@ -209,3 +209,31 @@ fn invalid_inputs() {
         }
     }
 }
+
+#[test]
+fn bubble_temperature_rejects_constant_pressure_floor() {
+    fn check<T: Float>() {
+        for pc in [1.0, 2.0, 10.0, 100.0, 4e6].map(T::from_f64) {
+            let comps = [
+                Component {
+                    tc: T::from_f64(300.0),
+                    pc,
+                    omega: -T::ONE,
+                },
+                Component {
+                    tc: T::from_f64(300.0),
+                    pc,
+                    omega: T::from_f64(0.1),
+                },
+            ];
+            for p in [pc / T::from_f64(4.0), pc / T::TWO] {
+                assert!(matches!(
+                    wilson_bubble_temperature(&comps, &[T::ONE, T::ONE], p),
+                    Err(Error::NoValue { .. })
+                ));
+            }
+        }
+    }
+    check::<f32>();
+    check::<f64>();
+}
