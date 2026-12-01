@@ -21,22 +21,21 @@ fn replay<T: Float>() {
         if fields[0] == "error" {
             errors += 1;
             let cid: usize = fields[2].parse().unwrap();
-            let comps = components(cid)
+            let case = case_data(cid);
+            let comps = case
+                .0
                 .iter()
-                .map(|c| Component {
-                    tc: T::from_f64(c.tc),
-                    pc: T::from_f64(c.pc),
-                    omega: T::from_f64(c.omega),
+                .map(|&(tc, pc, omega)| Component {
+                    tc: T::from_f64(tc),
+                    pc: T::from_f64(pc),
+                    omega: T::from_f64(omega),
                 })
                 .collect::<Vec<_>>();
-            let interactions = kij(cid).iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+            let interactions = case.2.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
             let result = match Mixture::new(family(fields[1]), &comps, &interactions) {
                 Err(error) => Err(error),
                 Ok(mix) => {
-                    let x = fractions(cid)
-                        .iter()
-                        .map(|&v| T::from_f64(v))
-                        .collect::<Vec<_>>();
+                    let x = case.1.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
                     let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
                     mixture_d2a_dt2(&mix, &x, T::from_f64(fields[3].parse().unwrap()), &mut work)
                 }
@@ -53,20 +52,19 @@ fn replay<T: Float>() {
         let expected: f64 = fields[4].parse().unwrap();
         let scale: f64 = fields[5].parse().unwrap();
         let k: f64 = fields[6].parse().unwrap();
-        let comps = components(cid)
+        let case = case_data(cid);
+        let comps = case
+            .0
             .iter()
-            .map(|c| Component {
-                tc: T::from_f64(c.tc),
-                pc: T::from_f64(c.pc),
-                omega: T::from_f64(c.omega),
+            .map(|&(tc, pc, omega)| Component {
+                tc: T::from_f64(tc),
+                pc: T::from_f64(pc),
+                omega: T::from_f64(omega),
             })
             .collect::<Vec<_>>();
-        let interactions = kij(cid).iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
+        let interactions = case.2.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
         let mix = Mixture::new(fam, &comps, &interactions).unwrap();
-        let x = fractions(cid)
-            .iter()
-            .map(|&v| T::from_f64(v))
-            .collect::<Vec<_>>();
+        let x = case.1.iter().map(|&v| T::from_f64(v)).collect::<Vec<_>>();
         let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
         let got = mixture_d2a_dt2(&mix, &x, temp, &mut work).unwrap().to_f64();
         assert!(
@@ -84,27 +82,49 @@ fn family(code: &str) -> Family {
         1 => Family::Srk,
         2 => Family::Pr,
         3 => Family::Pr78,
-        _ => unreachable!(),
+        _ => panic!("unknown family code {code}"),
     }
 }
 
-fn components(code: usize) -> Vec<Component<f64>> {
-    use crate::common::case;
-    let c = case(code as f64);
-    c.comps()
+fn case_data(code: usize) -> (Vec<(f64, f64, f64)>, Vec<f64>, Vec<f64>) {
+    let mut tc = Vec::new();
+    let mut pc = Vec::new();
+    let mut omega = Vec::new();
+    let mut x = Vec::new();
+    let mut kij = Vec::new();
+    for line in include_str!("fixtures/cases.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1)
+    {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields[0].parse::<usize>().unwrap() == code {
+            let values = if fields[2] == "-" {
+                Vec::new()
+            } else {
+                fields[2]
+                    .split(',')
+                    .map(|v| v.parse::<f64>().unwrap())
+                    .collect()
+            };
+            match fields[1] {
+                "tc" => tc = values,
+                "pc" => pc = values,
+                "omega" => omega = values,
+                "x" => x = values,
+                "kij" => kij = values,
+                _ => {}
+            }
+        }
+    }
+    let comps = tc
+        .into_iter()
+        .zip(pc)
+        .zip(omega)
+        .map(|((tc, pc), omega)| (tc, pc, omega))
+        .collect();
+    (comps, x, kij)
 }
-
-fn fractions(code: usize) -> Vec<f64> {
-    use crate::common::case;
-    case(code as f64).x()
-}
-
-fn kij(code: usize) -> Vec<f64> {
-    use crate::common::case;
-    case(code as f64).kij()
-}
-
-mod common;
 
 #[test]
 fn derivative_is_finite_and_checks_work() {
