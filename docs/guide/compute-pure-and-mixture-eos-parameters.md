@@ -44,7 +44,7 @@ Propagate errors with `?`. For `InvalidInput { name, reason }`, correct the name
 
 ## Accuracy on the validation fixtures
 
-From [the report](../validation-report.json): `worst` is error / (eps × |oracle|); `k` is the largest fixture bound in those units.
+From [the report](../validation-report.json): `eps` is machine epsilon for the float type; `worst` is error / (eps × |oracle|); `k` is the largest fixture bound in those units.
 
 | Function | worst f64 / f32 | k f64 / f32 |
 |---|---|---|
