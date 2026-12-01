@@ -15,7 +15,7 @@ mod common;
 
 use std::fmt::Write as _;
 
-use common::{Report, case, family, index, phase};
+use common::{Report, case, family, index, phase, replay};
 use ricemath_cubic_eos::{
     Component, Error, FLASH_WORK, Family, FlashPhase, Float, MIX_WORK, Mixture, alpha, ln_phi,
     ln_phi_shift, m_factor, mixture_params, omega_a, omega_b, phase_compositions, pressure,
@@ -142,70 +142,93 @@ fn all<T: Float>() -> Vec<Entry> {
         pc: a[1],
         omega: a[2],
     };
-    let r = common::replay::<T, _>;
     vec![
-        ("omega_a", r("omega_a", |a| Ok(omega_a::<T>(fam(a))))),
-        ("omega_b", r("omega_b", |a| Ok(omega_b::<T>(fam(a))))),
-        ("m_factor", r("m_factor", |a| m_factor(fam(a), a[1]))),
-        ("alpha", r("alpha", |a| alpha(fam(a), a[1], a[2]))),
-        ("pure_a", r("pure_a", |a| pure_a(fam(a), &comp(a), a[4]))),
+        (
+            "omega_a",
+            replay::<T, _>("omega_a", |a| Ok(omega_a::<T>(fam(a)))),
+        ),
+        (
+            "omega_b",
+            replay::<T, _>("omega_b", |a| Ok(omega_b::<T>(fam(a)))),
+        ),
+        (
+            "m_factor",
+            replay::<T, _>("m_factor", |a| m_factor(fam(a), a[1])),
+        ),
+        (
+            "alpha",
+            replay::<T, _>("alpha", |a| alpha(fam(a), a[1], a[2])),
+        ),
+        (
+            "pure_a",
+            replay::<T, _>("pure_a", |a| pure_a(fam(a), &comp(a), a[4])),
+        ),
         (
             "pure_da_dt",
-            r("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), a[4])),
+            replay::<T, _>("pure_da_dt", |a| pure_da_dt(fam(a), &comp(a), a[4])),
         ),
-        ("pure_b", r("pure_b", |a| pure_b(fam(a), &comp(a)))),
-        ("mixture_params", r("mixture_params", params)),
-        ("z_roots", r("z_roots", roots_row)),
+        (
+            "pure_b",
+            replay::<T, _>("pure_b", |a| pure_b(fam(a), &comp(a))),
+        ),
+        ("mixture_params", replay::<T, _>("mixture_params", params)),
+        ("z_roots", replay::<T, _>("z_roots", roots_row)),
         (
             "z_phase",
-            r("z_phase", |a| {
+            replay::<T, _>("z_phase", |a| {
                 z_phase(family(a[0].to_f64()), a[1], a[2], phase(a[3].to_f64()))
             }),
         ),
-        ("ln_phi", r("ln_phi", coefficients)),
+        ("ln_phi", replay::<T, _>("ln_phi", coefficients)),
         (
             "residual_enthalpy",
-            r("residual_enthalpy", |a| {
+            replay::<T, _>("residual_enthalpy", |a| {
                 residual_row(residual_enthalpy::<T>, a)
             }),
         ),
         (
             "residual_entropy",
-            r("residual_entropy", |a| {
+            replay::<T, _>("residual_entropy", |a| {
                 residual_row(residual_entropy::<T>, a)
             }),
         ),
         (
             "residual_gibbs",
-            r("residual_gibbs", |a| residual_row(residual_gibbs::<T>, a)),
+            replay::<T, _>("residual_gibbs", |a| residual_row(residual_gibbs::<T>, a)),
         ),
-        ("pressure", r("pressure", pressure_row)),
-        ("translated_volume", r("translated_volume", translated_row)),
+        ("pressure", replay::<T, _>("pressure", pressure_row)),
+        (
+            "translated_volume",
+            replay::<T, _>("translated_volume", translated_row),
+        ),
         (
             "ln_phi_shift",
-            r("ln_phi_shift", |a| ln_phi_shift(a[0], a[1], a[2])),
+            replay::<T, _>("ln_phi_shift", |a| ln_phi_shift(a[0], a[1], a[2])),
         ),
         (
             "rachford_rice",
-            r("rachford_rice", |a| {
+            replay::<T, _>("rachford_rice", |a| {
                 let c = case(a[0].to_f64());
                 rachford_rice(&c.x::<T>(), &c.k::<T>())
             }),
         ),
         (
             "phase_compositions",
-            r("phase_compositions", compositions_row),
+            replay::<T, _>("phase_compositions", compositions_row),
         ),
-        ("wilson_k", r("wilson_k", |a| wilson_k(&w(a), a[3], a[4]))),
+        (
+            "wilson_k",
+            replay::<T, _>("wilson_k", |a| wilson_k(&w(a), a[3], a[4])),
+        ),
         (
             "wilson_ln_k",
-            r("wilson_ln_k", |a| wilson_ln_k(&w(a), a[3], a[4])),
+            replay::<T, _>("wilson_ln_k", |a| wilson_ln_k(&w(a), a[3], a[4])),
         ),
         (
             "wilson_pressure",
-            r("wilson_pressure", |a| wilson_pressure(&w(a), a[3])),
+            replay::<T, _>("wilson_pressure", |a| wilson_pressure(&w(a), a[3])),
         ),
-        ("pt_flash", r("pt_flash", flash_value)),
+        ("pt_flash", replay::<T, _>("pt_flash", flash_value)),
     ]
 }
 
@@ -225,11 +248,12 @@ fn line(
     k: f64,
     last: bool,
 ) -> Result<(), std::fmt::Error> {
+    let (rows, error_rows, x_rows) = r.counts();
     let comma = if last { "" } else { "," };
     writeln!(
         out,
-        "  {{\"function\":\"{name}\",\"type\":\"{ty}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e},\"k\":{k:.3e}}}{comma}",
-        r.rows, r.error_rows, r.x_rows, r.worst
+        "  {{\"function\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{:.3e},\"k\":{k:.3e}}}{comma}",
+        r.worst
     )
 }
 
