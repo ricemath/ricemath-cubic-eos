@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: roots
 module: roots
-status: planned
+status: implemented
 row: CUBIC-ROOTS-AND-PHASE-SELECTION
 functions: [z_roots, z_phase]
 signatures: |
