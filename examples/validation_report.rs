@@ -307,3 +307,18 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     std::fs::write(path, out)?;
     Ok(())
 }
+
+/// Given both float types, when replayed, then every function has rows within its bound.
+#[test]
+fn report_covers_both_types_within_bounds() {
+    let (a, b) = (all::<f64>(), all::<f32>());
+    assert_eq!((a.len(), b.len()), (23, 23));
+    for ((name, r64), (other, r32)) in a.iter().zip(&b) {
+        assert_eq!(name, other);
+        for (report, k) in [(r64, max_k::<f64>(name)), (r32, max_k::<f32>(name))] {
+            assert!(report.rows > report.error_rows);
+            assert!(report.x_rows > 0);
+            assert!(report.worst.is_finite() && report.worst <= k);
+        }
+    }
+}
