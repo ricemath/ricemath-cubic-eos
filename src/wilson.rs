@@ -309,6 +309,12 @@ fn saturation_temperature<T: Float>(
 
 /// Wilson bubble pressure in Pa: the mole-fraction weighted arithmetic mean of pure estimates.
 /// Fractions are normalized. Components are checked before `x`, then `t` (K, finite and positive).
+///
+/// # Usage
+///
+/// Estimate bubble pressure from liquid composition `x` and temperature `t` in K.
+/// Supply one nonnegative amount per component; the amounts are normalized.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid components, `x` or `t`, and [`Error::NoValue`] on overflow.
 /// # Examples
@@ -317,12 +323,23 @@ fn saturation_temperature<T: Float>(
 /// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
 /// assert_eq!(wilson_bubble_pressure(&[c], &[2.0], 300.0).unwrap(), 4e6);
 /// ```
+///
+/// # See also
+///
+/// [`wilson_dew_pressure`] uses vapor composition;
+/// [`wilson_bubble_temperature`] solves for temperature at fixed pressure.
 pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, x, t, false)
 }
 
 /// Wilson dew pressure in Pa: the mole-fraction weighted harmonic mean of pure estimates.
 /// Fractions are normalized. Components are checked before `y`, then `t` (K, finite and positive).
+///
+/// # Usage
+///
+/// Estimate dew pressure from vapor composition `y` and temperature `t` in K.
+/// Supply one nonnegative amount per component; the amounts are normalized.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid components, `y` or `t`, and [`Error::NoValue`] on overflow.
 /// # Examples
@@ -331,6 +348,11 @@ pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -
 /// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
 /// assert_eq!(wilson_dew_pressure(&[c], &[2.0], 300.0).unwrap(), 4e6);
 /// ```
+///
+/// # See also
+///
+/// [`wilson_bubble_pressure`] uses liquid composition;
+/// [`wilson_dew_temperature`] solves for temperature at fixed pressure.
 pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, y, t, true)
 }
@@ -338,6 +360,12 @@ pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> R
 /// Wilson bubble temperature in K at `p` Pa, solving `ln(sum(x K)) = 0`.
 /// Uses bracketed Newton steps in inverse temperature, with bisection for a bad step.
 /// Components are checked before normalized `x`, then finite positive `p`.
+///
+/// # Usage
+///
+/// Estimate bubble temperature from liquid composition `x` and pressure `p` in Pa.
+/// Supply one nonnegative amount per component; the amounts are normalized.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] if no finite positive
 /// temperature exists, and [`Error::NoConvergence`] after 100 solver steps.
@@ -347,6 +375,11 @@ pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> R
 /// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
 /// assert!((wilson_bubble_temperature(&[c], &[1.0], 4e6).unwrap() - 300.0).abs() < 1e-10);
 /// ```
+///
+/// # See also
+///
+/// [`wilson_bubble_pressure`] solves for pressure at fixed temperature;
+/// [`wilson_dew_temperature`] uses vapor composition.
 pub fn wilson_bubble_temperature<T: Float>(
     comps: &[Component<T>],
     x: &[T],
@@ -358,6 +391,12 @@ pub fn wilson_bubble_temperature<T: Float>(
 /// Wilson dew temperature in K at `p` Pa, solving `ln(sum(y / K)) = 0`.
 /// Uses bracketed Newton steps in inverse temperature, with bisection for a bad step.
 /// Components are checked before normalized `y`, then finite positive `p`.
+///
+/// # Usage
+///
+/// Estimate dew temperature from vapor composition `y` and pressure `p` in Pa.
+/// Supply one nonnegative amount per component; the amounts are normalized.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] if no finite positive
 /// temperature exists, and [`Error::NoConvergence`] after 100 solver steps.
@@ -367,6 +406,11 @@ pub fn wilson_bubble_temperature<T: Float>(
 /// let c = Component { tc: 300.0_f64, pc: 4e6, omega: 0.1 };
 /// assert!((wilson_dew_temperature(&[c], &[1.0], 4e6).unwrap() - 300.0).abs() < 1e-10);
 /// ```
+///
+/// # See also
+///
+/// [`wilson_dew_pressure`] solves for pressure at fixed temperature;
+/// [`wilson_bubble_temperature`] uses liquid composition.
 pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error> {
     saturation_temperature(comps, y, p, true)
 }
