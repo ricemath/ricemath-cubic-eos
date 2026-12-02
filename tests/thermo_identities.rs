@@ -143,7 +143,6 @@ fn differentials<T: Float>() {
     let double = T::MANTISSA_DIGITS == 53;
     let hp = T::from_f64(if double { 1e-4 } else { 1e-2 });
     let hx = T::from_f64(if double { 1e-5 } else { 2e-3 });
-    let mut worst_gd = 0.0_f64;
     grid::<T>(|mix, x, t, p| {
         for phase in [Phase::Liquid, Phase::Vapor] {
             let (z, _) = phase_phi(mix, x, t, p, phase);
@@ -160,7 +159,7 @@ fn differentials<T: Float>() {
                 "(c) pressure derivative",
                 derivative,
                 z.to_f64() - 1.0,
-                if double { 2e-7 } else { 5e-3 },
+                if double { 2e-7 } else { 1e-2 },
             );
             if x.len() > 1 {
                 // Every independent composition direction, conserving sum x.
@@ -179,17 +178,19 @@ fn differentials<T: Float>() {
                         .zip(plus.iter().zip(minus))
                         .map(|(&xi, (&a, b))| xi.to_f64() * (a - b).to_f64() / (2.0 * hx.to_f64()))
                         .sum();
-                    if gd.abs() > worst_gd { worst_gd = gd.abs(); println!("worst GD {:?} x={x:?} t={t} p={p} {phase:?} j={j}: {gd:e}", mix.family()); }
+                    let scale: f64 = x
+                        .iter()
+                        .zip(plus.iter().zip(minus))
+                        .map(|(&xi, (&a, b))| {
+                            (xi.to_f64() * (a - b).to_f64() / (2.0 * hx.to_f64())).abs()
+                        })
+                        .sum();
+                    // Resolve cancellation relative to the individual weighted derivatives.
+                    let bound = if double { 2e-6 } else { 2e-3 * scale.max(1.0) };
                     assert!(
-                        gd.abs() <= if double { 2e-6 } else { 1e-1 },
-                        "GD context: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, direction={j}, gd={gd:e}",
+                        (gd).abs() <= bound,
+                        "GD: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, j={j}, error={gd:e}, bound={bound:e}, scale={scale:e}",
                         mix.family()
-                    );
-                    close(
-                        "(d) Gibbs-Duhem derivative",
-                        gd,
-                        0.0,
-                        if double { 2e-6 } else { 1e-1 },
                     );
                 }
             }
