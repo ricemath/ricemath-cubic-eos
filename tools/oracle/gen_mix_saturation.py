@@ -1,0 +1,112 @@
+"""Generate mixture saturation references without calling the crate."""
+
+import argparse
+import math
+import platform
+import runpy
+from pathlib import Path
+
+import numpy as np
+
+B = runpy.run_path(str(Path(__file__).with_name("gen_stability.py")))
+F, M, X, mp = (B[k] for k in ("F", "M", "X", "mp"))
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def phi(state: tuple, xs: list, p: object, phase: int) -> list:
+    """Select a phase with the independent O, mirror, or X backend."""
+    f, c, t, q = state
+    if q is mp.mpf:
+        a, b, *_ = F.mix_o(f, c, t, xs)
+        z = F.phase_root_o(f, a * p / (F.gas() * t) ** 2, b * p / (F.gas() * t), phase)
+        return F.ln_phi_o(f, c, t, p, z, xs)
+    if q is float:
+        a, b, *_ = X.mix(f, c, xs, t)
+        z = X.phase_root(f, a * p / (X.R * t) ** 2, b * p / (X.R * t), phase)
+        return X.ln_phi(f, c, xs, t, p, z)
+    a, b, *_ = M.mixture_params(q, f, c, xs, t)
+    aa, bb = M.reduced(q, a, b, t, p)
+    return M.ln_phi(q, f, c, xs, t, p, M.z_phase(q, f, aa, bb, phase))
+
+
+def mirror(state: tuple, dew: bool) -> list:
+    """Mirror Wilson initialization and 500 successive substitutions in numpy."""
+    _, c, t, q = state
+    w = [q(v) for v in c["x"]]
+    w = [v / sum(w, q(0)) for v in w]
+    ps = [q(p) * np.exp(q(5.373) * (q(1) + q(o)) * (q(1) - q(tc) / t))
+          for tc, p, o in zip(c["tc"], c["pc"], c["omega"], strict=True)]
+    p = q(1) / sum((v / s for v, s in zip(w, ps, strict=True)), q(0)) if dew else sum(
+        (v * s for v, s in zip(w, ps, strict=True)), q(0))
+    ks = [s / p for s in ps]
+    for _ in range(500):
+        u = [v / k if dew else v * k for v, k in zip(w, ks, strict=True)]
+        u = [v / sum(u, q(0)) for v in u]
+        x, y = (u, w) if dew else (w, u)
+        logs = [l - v for l, v in zip(phi(state, x, p, 0), phi(state, y, p, 1), strict=True)]
+        change = max(abs(l - np.log(k)) for l, k in zip(logs, ks, strict=True))
+        ks = [np.exp(l) for l in logs]
+        s = sum((v / k if dew else v * k for v, k in zip(w, ks, strict=True)), q(0))
+        if abs(s - q(1)) <= q(64) * np.finfo(q).eps and change <= q(64) * np.finfo(q).eps:
+            assert max(abs(l) for l in logs) >= 1e-4
+            return [p, *u]
+        p = p / s if dew else p * s
+    msg = f"mirror failed: {state}, {dew}"
+    raise ArithmeticError(msg)
+
+
+def reference(state: tuple, start: list, dew: bool) -> list:
+    """Solve n fugacity equations and normalization using mpmath or scipy fsolve."""
+    _, c, _, q = state
+    log = mp.log if q is mp.mpf else np.log
+    exp = mp.exp if q is mp.mpf else np.exp
+    w = [q(v) / sum(q(v) for v in c["x"]) for v in c["x"]]
+
+    def equations(*args: object) -> list:
+        p, u = exp(args[0]), list(args[1:])
+        x, y = (u, w) if dew else (w, u)
+        return [log(yi) + v - log(xi) - l for xi, yi, l, v in zip(
+            x, y, phi(state, x, p, 0), phi(state, y, p, 1), strict=True)] + [sum(u) - 1]
+
+    initial = [log(q(start[0])), *map(q, start[1:])]
+    sol = mp.findroot(equations, initial, tol=mp.mpf("1e-45")) if q is mp.mpf else B[
+        "X"].optimize.fsolve(lambda a: equations(*a), initial, xtol=1e-11)
+    assert max(abs(v) for v in equations(*sol)) < q("1e-40" if q is mp.mpf else 1e-8)
+    return [exp(sol[0]), *sol[1:]]
+
+
+def generate(date: str) -> None:
+    """Write both types with measured bounds, phase vectors and five error rows."""
+    mp.mp.dps = 50
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
+                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {B['scipy'].__version__}",
+                 "# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; k: power of two >= 4 mirror error, >= 16; bound k eps |O|",
+                 "function\tfamily\tcase\tt\tfield\terror\to\tk\tx"]
+        for dew in (False, True):
+            name = "dew_pressure" if dew else "bubble_pressure"
+            for j, cid in enumerate((2, 8, 2, 3)):
+                c = {k: list(v) for k, v in B["CASES"][cid].items()}
+                if j == 2:
+                    c["x"] = [0.8, 0.2]
+                if j == 3:
+                    c = {k: v[:3] for k, v in c.items()}
+                for temp in (160, 180, 200):
+                    f = 1 + j % 2
+                    m = mirror((f, c, dtype(temp), dtype), dew)
+                    o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew)
+                    x = reference((f, c, float(temp), float), m, dew)
+                    for field in ([0, 1] if temp == 180 else [0]):
+                        assert abs(x[field] / float(o[field]) - 1) < 1e-8
+                        err = abs(float(m[field]) / float(o[field]) - 1) / np.finfo(dtype).eps
+                        k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
+                        lines.append(f"{name}\t{f}\t{j}\t{temp}\t{field}\t-\t{float(o[field]):.17g}\t{k}\t{x[field]:.17g}")
+        lines.extend(f"bubble_pressure\t2\t0\t180\t0\t{e}\t0\t16\t0" for e in
+                     ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work", "InvalidInput:y", "NoValue"))
+        (ROOT / f"tests/data/mix_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    generate(parser.parse_args().date)
