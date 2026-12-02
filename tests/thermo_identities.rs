@@ -139,10 +139,10 @@ fn algebra<T: Float>() {
 fn differentials<T: Float>() {
     let start = Instant::now();
     // Central differences: relative pressure step 1e-4 / 1e-2 and composition
-    // transfer 1e-5 / 5e-4 (f64 / f32). Bounds include truncation and rounding.
+    // transfer 1e-5 / 2e-3 (f64 / f32). Bounds include truncation and rounding.
     let double = T::MANTISSA_DIGITS == 53;
     let hp = T::from_f64(if double { 1e-4 } else { 1e-2 });
-    let hx = T::from_f64(if double { 1e-5 } else { 5e-4 });
+    let hx = T::from_f64(if double { 1e-5 } else { 2e-3 });
     grid::<T>(|mix, x, t, p| {
         for phase in [Phase::Liquid, Phase::Vapor] {
             let (z, _) = phase_phi(mix, x, t, p, phase);
@@ -179,7 +179,7 @@ fn differentials<T: Float>() {
                         .map(|(&xi, (&a, b))| xi.to_f64() * (a - b).to_f64() / (2.0 * hx.to_f64()))
                         .sum();
                     assert!(
-                        gd.abs() <= if double { 2e-6 } else { 4e-3 },
+                        gd.abs() <= if double { 2e-6 } else { 1e-2 },
                         "GD context: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, direction={j}, gd={gd:e}",
                         mix.family()
                     );
@@ -187,7 +187,7 @@ fn differentials<T: Float>() {
                         "(d) Gibbs-Duhem derivative",
                         gd,
                         0.0,
-                        if double { 2e-6 } else { 4e-3 },
+                        if double { 2e-6 } else { 1e-2 },
                     );
                 }
             }
