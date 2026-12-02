@@ -9,3 +9,4 @@ Confirmed the tests fail without the new APIs; focused race tests and Go lint ar
 Go lint reports zero issues. The six Go files total 554 lines, leaving room for additional overflow and check-order edge cases; the full project gate has started.
 All 1,313 fixture rows per precision and every requested Rust property-test port pass under the race detector. Added edge cases for mixture error propagation, overflow, signed translations, and signature-order checks; no property ports were omitted.
 The expanded focused race suite passes, including overflow and mixture failures; the six Go files are 624 lines. Final gate is running with visible output to confirm its GATE GREEN ending.
+The gate reached Go staticcheck after passing the Rust/C checks, then stopped on its read-only default cache directory. Rerun with XDG and golangci-lint caches under /tmp; no code or gate changes needed.
