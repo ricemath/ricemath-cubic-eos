@@ -1,0 +1,27 @@
+name: wilson_flash
+module: wilson
+status: implemented
+row: CUBICEOS-WILSON-FLASH-ESTIMATE
+functions: [wilson_vapor_fraction, wilson_flash]
+signatures: |
+  pub fn wilson_vapor_fraction<T: Float>(comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T]) -> Result<T, Error>
+  pub fn wilson_flash<T: Float>(comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T], x: &mut [T], y: &mut [T]) -> Result<T, Error>
+summary: "Wilson K-value vapor fraction and phase composition estimate"
+fixture: ../data/wilson_flash.tsv wilson_vapor_fraction
+formula: "k_i = wilson_k(comp_i,t,p); v solves sum((z_i/sum(z))(k_i-1)/(1+v(k_i-1)))=0; x_i=(z_i/sum(z))/(1+v(k_i-1)); y_i=k_i x_i"
+range_note: "Nonempty components; fractions validated against component count; finite positive t and p; outputs need component count entries. The fraction can lie outside [0,1]."
+citations:
+  - source: "Wilson (1968) and Rachford and Rice (1952), formulas recalled; source not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 50-digit Wilson K and bracketed Rachford-Rice root; per-type numpy mirror sets tolerance"
+    test: tests/wilson_flash.rs
+  - route: X
+    what: "scipy brentq on the Rachford-Rice equation"
+    test: tests/wilson_flash.rs
+  - route: P
+    what: "Bubble/dew endpoint identities, monotonic pressure, normalized compositions and y_i=k_i x_i"
+    test: tests/wilson_flash.rs
+types: [f32, f64]
