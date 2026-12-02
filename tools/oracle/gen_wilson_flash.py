@@ -73,7 +73,12 @@ def generate(date: str) -> None:
         for key, case in entries:
             for temp, pressure in ((150, 1e5), (250, 5e5), (400, 1e6), (600, 5e6)):
                 v, ks, xs, ys = evaluate(case, mp.mpf(temp), mp.mpf(pressure), mp_mode=True)
-                row = f"{key}\t{temp}\t{pressure}\t{v:.17g}\t{','.join(f'{q:.17g}' for q in ks)}\t{','.join(f'{q:.17g}' for q in xs)}\t{','.join(f'{q:.17g}' for q in ys)}"
+                row = (
+                    f"{key}\t{temp}\t{pressure}\t{v:.17g}\t"
+                    + ",".join(f"{q:.17g}" for q in ks)
+                    + "\t" + ",".join(f"{q:.17g}" for q in xs)
+                    + "\t" + ",".join(f"{q:.17g}" for q in ys)
+                )
                 lines.extend((
                     "wilson_vapor_fraction\t" + row,
                     "wilson_flash\t" + row,
