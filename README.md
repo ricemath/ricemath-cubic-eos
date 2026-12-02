@@ -140,6 +140,12 @@ route X uses numpy/scipy float64 forms, while route P checks properties and mate
 `worst` measures error in units of eps × |oracle|; `k` is the fixture bound in those units.
 These are fixture measurements, not global accuracy guarantees; near-double roots and Gibbs ties are excluded.
 
+## C library
+
+The C library `capi/` gives C callers the functions with the results of the Rust crate; see
+[docs/c-api.md](docs/c-api.md). It uses `unsafe` only at the C boundary, the Rust crate has no
+unsafe code, and the C library is not published.
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
