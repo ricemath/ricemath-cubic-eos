@@ -9,8 +9,8 @@ func residualFunctions[T Float]() []func(*Mixture[T], []T, T, T, T, []T) (T, err
 	return []func(*Mixture[T], []T, T, T, T, []T) (T, error){ResidualEnthalpy[T], ResidualEntropy[T], ResidualGibbs[T]}
 }
 
-func TestResidualReplayF64(t *testing.T) { replayResidual[float64](t) }
-func TestResidualReplayF32(t *testing.T) { replayResidual[float32](t) }
+func TestResidualEnthalpyEntropyGibbsReplayF64(t *testing.T) { replayResidual[float64](t) }
+func TestResidualEnthalpyEntropyGibbsReplayF32(t *testing.T) { replayResidual[float32](t) }
 func replayResidual[T Float](t *testing.T) {
 	t.Helper()
 	for i, name := range []string{"residual_enthalpy", "residual_entropy", "residual_gibbs"} {
@@ -31,7 +31,7 @@ func phaseCase(code float64, f Family) (*Mixture[float64], []float64, []float64)
 }
 
 // Given invalid arguments, when each departure runs, then errors.As identifies the first argument.
-func TestResidualInputChecksAndOrder(t *testing.T) {
+func TestResidualEnthalpyEntropyGibbsInputChecksAndOrder(t *testing.T) {
 	mix, x, w := phaseCase(2, FamilyPr)
 	b := must(MixtureParams(mix, x, 250, w)).Reduced(250, 2e6).B
 	for _, fn := range residualFunctions[float64]() {
