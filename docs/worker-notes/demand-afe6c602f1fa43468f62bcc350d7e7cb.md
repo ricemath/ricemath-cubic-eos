@@ -7,3 +7,4 @@ Read the Rust methods and all three Rust test files; wrote replay and property t
 Implemented the eight Go functions and Roots with shared departure terms, Rust arithmetic ordering, and the same input names and errors; next check fixture replay and lint.
 Confirmed the tests fail without the new APIs; focused race tests and Go lint are running against the implementation.
 Go lint reports zero issues. The six Go files total 554 lines, leaving room for additional overflow and check-order edge cases; the full project gate has started.
+All 1,313 fixture rows per precision and every requested Rust property-test port pass under the race detector. Added edge cases for mixture error propagation, overflow, signed translations, and signature-order checks; no property ports were omitted.

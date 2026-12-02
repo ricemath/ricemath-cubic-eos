@@ -110,3 +110,22 @@ func TestResidualInputChecksAndOrder(t *testing.T) {
 		}
 	}
 }
+
+// Given extreme temperatures, when departures run, then mixture errors pass through for both precisions.
+func TestResidualMixtureErrors(t *testing.T) {
+	residualMixtureErrors[float64](t)
+	residualMixtureErrors[float32](t)
+}
+
+func residualMixtureErrors[T Float](t *testing.T) {
+	t.Helper()
+	mix := must(caseMixture[T](FamilyPr, caseOf(2)))
+	x, w := caseSlice[T](caseOf(2), "x"), make([]T, 3*mix.Count())
+	tiny := T(choose(is32[T](), float64(math.SmallestNonzeroFloat32), math.SmallestNonzeroFloat64))
+	for _, fn := range residualFunctions[T]() {
+		_, err := fn(mix, x, T(1e6), T(2e6), T(1), w)
+		require(t, errorMatches("InvalidInput:t", err), err)
+		_, err = fn(mix, x, tiny, T(2e6), T(1), w)
+		require(t, errorMatches("NoValue", err), err)
+	}
+}
