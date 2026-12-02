@@ -46,10 +46,7 @@ func checkFractions[T Float](name string, x []T, n int) (T, error) {
 }
 
 func value[T Float](v T) (T, error) {
-	if isFinite(v) {
-		return v, nil
-	}
-	return 0, &NoValueError{"the result is not a finite value of the type"}
+	return choose(isFinite(v), v, 0), choose[error](isFinite(v), nil, &NoValueError{"the result is not a finite value of the type"})
 }
 
 func firstError(errs ...error) error {

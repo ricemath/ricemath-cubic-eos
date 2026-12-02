@@ -75,7 +75,7 @@ func mOf[T Float](f Family, w T) T {
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
 	m, st := mOf(f, w), sqrt(tr)
 	s := 1 + T(m*(1-st))
-	return s, st, m, badInput(s <= 0 || !isFinite(s), name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)")
+	return s, st, m, choose[error](s > 0, nil, &InvalidInputError{name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)"})
 }
 
 // Alpha returns (1+m(1-sqrt(tr)))^2, dimensionless; checks omega, positive tr, then root factor (tr).

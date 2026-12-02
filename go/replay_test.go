@@ -58,22 +58,6 @@ func caseOf(code float64) fixtureCase {
 	return out
 }
 
-func convert[T Float](v []float64) []T {
-	out := make([]T, len(v))
-	for i, x := range v {
-		out[i] = fromF64[T](x)
-	}
-	return out
-}
-
-func components[T Float](c fixtureCase) []Component[T] {
-	out := make([]Component[T], len(c["tc"]))
-	for i := range out {
-		out[i] = Component[T]{fromF64[T](c["tc"][i]), fromF64[T](c["pc"][i]), fromF64[T](c["omega"][i])}
-	}
-	return out
-}
-
 func errorMatches(want string, err error) bool {
 	var bad *InvalidInputError
 	if strings.HasPrefix(want, "InvalidInput:") {
@@ -158,5 +142,5 @@ func TestReplayGuards(t *testing.T) {
 	require(t, len(c.messages) == 1, "missing function accepted")
 	require(t, !(family(3) != FamilyPr78 || phase(2) != PhaseStable), "codes")
 	v := caseOf(3)
-	require(t, !(len(components[float32](v)) != len(convert[float32](v["x"])) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5), "case")
+	require(t, !(len(v["tc"]) != len(v["x"]) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5), "case")
 }
