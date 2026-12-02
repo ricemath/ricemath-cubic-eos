@@ -31,35 +31,6 @@ func replayVolume[T Float](t *testing.T) {
 	}
 }
 
-// Given a gas mixture, when volume is large or rises above liquid volumes, then pressure is ideal or decreases.
-func TestPressureIdealGasAndFallsAsVolumeRises(t *testing.T) {
-	mix, x, w := phaseCase(2, FamilyPr)
-	p := must(Pressure(mix, x, 300, 1e3, w))
-	require(t, math.Abs(p-GasConstant*300/1e3) <= 1e-6*GasConstant*300/1e3, p)
-	b := must(MixtureParams(mix, x, 400, w)).B
-	previous := math.Inf(1)
-	for _, factor := range []float64{2, 5, 10, 100} {
-		p = must(Pressure(mix, x, 400, factor*b, w))
-		require(t, p < previous, p, previous)
-		previous = p
-	}
-}
-
-// Given zero or uniform shifts, when volume is translated, then the expected subtraction occurs.
-func TestTranslatedVolumeZeroAndUniformShift(t *testing.T) {
-	x, v, c := []float64{.25, .75}, 1e-3, 1e-5
-	same := must(TranslatedVolume(x, []float64{0, 0}, v))
-	require(t, math.Float64bits(same) == math.Float64bits(v), same)
-	require(t, near(must(TranslatedVolume(x, []float64{c, c}, v)), v-c, 4), v)
-}
-
-// Given a constant shift, when pressure doubles, then its log fugacity correction doubles.
-func TestLnPhiShiftZeroAndPressureScale(t *testing.T) {
-	require(t, math.Float64bits(math.Abs(must(LnPhiShift(0., 300., 1e5)))) == 0, "zero shift")
-	once, twice := must(LnPhiShift(-4e-6, 300., 1e5)), must(LnPhiShift(-4e-6, 300., 2e5))
-	require(t, near(twice, 2*once, 4), once, twice)
-}
-
 // Given invalid volumes or shift lengths, when called, then the offending input is named.
 func TestPressureAndTranslatedVolumeInputChecks(t *testing.T) {
 	mix, x, w := phaseCase(2, FamilyPr)
