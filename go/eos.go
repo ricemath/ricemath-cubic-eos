@@ -5,10 +5,11 @@ const GasConstant = 8.31446261815324
 
 // Component holds Tc (K), Pc (Pa), and dimensionless Omega. Functions reject
 // nonpositive/nonfinite Tc or Pc, then nonfinite Omega or Omega outside [-1,3].
-type Component[T Float] struct{ Tc, Pc, Omega T }
-
-// Family selects P = RT/(v-b) - a/((v+d1 b)(v+d2 b)), in Pa.
-type Family int
+type (
+	Component[T Float] struct{ Tc, Pc, Omega T }
+	// Family selects P = RT/(v-b) - a/((v+d1 b)(v+d2 b)), in Pa.
+	Family int
+)
 
 // Families use dimensionless denominator constants and alpha correlations.
 const (

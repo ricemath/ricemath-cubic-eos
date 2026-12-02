@@ -222,7 +222,7 @@ func replayCoVolume[T Float](t reporter, n string, f func(Family, *Component[T])
 
 type capture struct{ messages []string }
 
-func (*capture) Helper()                     {}
+func (*capture) Helper() {}
 func (c *capture) Errorf(f string, a ...any) { c.messages = append(c.messages, fmt.Sprintf(f, a...)) }
 
 func TestReplayGuards(t *testing.T) {

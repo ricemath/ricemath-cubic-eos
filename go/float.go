@@ -21,13 +21,10 @@ func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
 func cbrt[T Float](x T) T          { return T(math.Cbrt(float64(x))) }
 func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-
-func ln1p[T Float](x T) T { return T(math.Log1p(float64(x))) }
-func cos[T Float](x T) T  { return T(math.Cos(float64(x))) }
-func acos[T Float](x T) T { return T(math.Acos(float64(x))) }
-
-func mulAdd[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
-
+func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
+func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
+func acos[T Float](x T) T          { return T(math.Acos(float64(x))) }
+func mulAdd[T Float](x, a, b T) T  { return T(math.FMA(float64(x), float64(a), float64(b))) }
 func invalidWhen(bad bool, name, reason string) error {
 	if bad {
 		return &InvalidInputError{name, reason}

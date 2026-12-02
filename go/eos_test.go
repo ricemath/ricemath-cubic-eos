@@ -94,13 +94,18 @@ func TestAlphaFloatHelpers(t *testing.T) {
 func TestComponentHelperChecks(t *testing.T) {
 	require(t, !(checkPositive("x", 0.0) == nil || checkPositive("x", math.NaN()) == nil || checkPositive("x", math.Inf(1)) == nil || checkFinite("x", math.Inf(-1)) == nil || checkFinite("x", -3.0) != nil || checkMinLen("work", 5, 6) == nil || checkMinLen("work", 6, 6) != nil), "checks")
 	for _, v := range [][]float64{{.5}, {.5, -.1}, {0, 0}, {math.NaN(), 1}, {math.MaxFloat64, math.MaxFloat64}} {
-		require(t, !(_, err := checkFractions("x", v, 2); err == nil), v)
+		_, err := checkFractions("x", v, 2)
+		require(t, err != nil, v)
 	}
-	require(t, !(sum, err := checkFractions("x", []float32{0, 2}, 2); err != nil || sum != 2), sum, err)
-	require(t, !(_, err := value(math.Inf(1)); !errorMatches("NoValue", err)), err)
+	sum, err := checkFractions("x", []float32{0, 2}, 2)
+	require(t, err == nil && sum == 2, sum, err)
+	_, err = value(math.Inf(1))
+	require(t, errorMatches("NoValue", err), err)
 }
 
 func require(t *testing.T, ok bool, details ...any) {
- t.Helper()
- if !ok { t.Fatal(details...) }
+	t.Helper()
+	if !ok {
+		t.Fatal(details...)
+	}
 }
