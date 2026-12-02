@@ -13,8 +13,8 @@ func replayEOS[T Float](t *testing.T) {
 	reports := []report{replayFamily(t, names[0], OmegaA[T]), replayFamily(t, names[1], OmegaB[T]), replayFamily1(t, names[2], MFactor[T]), replayFamily2(t, names[3], Alpha[T]), replayComponent(t, names[4], PureA[T]), replayComponent(t, names[5], PureDaDt[T]), replayCoVolume(t, names[6], PureB[T])}
 	wants := [][3]int{{4, 0, 4}, {4, 0, 4}, {43, 3, 40}, {104, 20, 84}, {126, 18, 108}, {126, 18, 108}, {49, 13, 36}}
 	for i, r := range reports {
-		t.Logf("%s: %+v", names[i], r)
-		require(t, !([3]int{r.Rows, r.ErrorRows, r.XRows} != wants[i]), "%s: %+v", names[i], r)
+		t.Logf(names[i], r)
+		require(t, !([3]int{r.Rows, r.ErrorRows, r.XRows} != wants[i]), names[i], r)
 	}
 }
 

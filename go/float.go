@@ -68,3 +68,12 @@ func value[T Float](v T) (T, error) {
 	}
 	return 0, &NoValueError{"the result is not a finite value of the type"}
 }
+
+func firstError(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

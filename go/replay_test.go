@@ -203,7 +203,7 @@ func TestReplayGuards(t *testing.T) {
 	for _, f := range []func([]float64) (float64, error){func(a []float64) (float64, error) { return OmegaA[float64](family(a[0])) * (1 + 1e-6), nil }, func([]float64) (float64, error) { return math.NaN(), nil }, func([]float64) (float64, error) { return 0, &InvalidInputError{"wrong", "test"} }} {
 		c := &capture{}
 		replay(c, "omega_a", f)
-		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "guard: %v", c.messages)
+		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "guard", c.messages)
 	}
 	c := &capture{}
 	replay(c, "absent", func([]float64) (float64, error) { return 0, nil })
