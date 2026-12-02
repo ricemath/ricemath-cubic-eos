@@ -7,29 +7,29 @@ use std::collections::BTreeMap;
 
 type Positions = &'static [(&'static str, i32)];
 #[rustfmt::skip]
-const FUNCTIONS: &[(&str, usize, Positions)] = &[
-    ("alpha",104,&[("family",0),("omega",1),("tr",2)]),
-    ("ln_phi",159,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5),("out",6)]),
-    ("ln_phi_shift",25,&[("c",0),("t",1),("p",2)]),
-    ("m_factor",43,&[("family",0),("omega",1)]),
-    ("mixture_params",515,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("work",4)]),
-    ("omega_a",4,&[("family",0)]), ("omega_b",4,&[("family",0)]),
-    ("phase_compositions",145,&[("z",0),("k",2),("v",4),("x",5),("y",6)]),
-    ("pressure",200,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("v",4)]),
-    ("pt_flash",293,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("z",1),("t",3),("p",4),("x",5),("y",6)]),
-    ("pure_a",126,&[("family",0),("tc",1),("pc",1),("omega",1),("t",2)]),
-    ("pure_b",49,&[("family",0),("tc",1),("pc",1),("omega",1)]),
-    ("pure_da_dt",126,&[("family",0),("tc",1),("pc",1),("omega",1),("t",2)]),
-    ("rachford_rice",10,&[("z",0),("k",2)]),
-    ("residual_enthalpy",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)]),
-    ("residual_entropy",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)]),
-    ("residual_gibbs",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)]),
-    ("translated_volume",13,&[("x",0),("c",2),("v",4)]),
-    ("wilson_k",104,&[("tc",0),("pc",0),("omega",0),("t",1),("p",2)]),
-    ("wilson_ln_k",104,&[("tc",0),("pc",0),("omega",0),("t",1),("p",2)]),
-    ("wilson_pressure",54,&[("tc",0),("pc",0),("omega",0),("t",1)]),
-    ("z_phase",462,&[("family",0),("a",1),("b",2),("phase",3)]),
-    ("z_roots",358,&[("family",0),("a",1),("b",2)]),
+const FUNCTIONS: &[(&str, usize, Positions, &[&str])] = &[
+    ("alpha",104,&[("family",0),("omega",1),("tr",2)],&["family","omega","tr","out"]),
+    ("ln_phi",159,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5),("out",6)],&["mixture","x","x_len","t","p","z","out","out_len"]),
+    ("ln_phi_shift",25,&[("c",0),("t",1),("p",2)],&["c","t","p","out"]),
+    ("m_factor",43,&[("family",0),("omega",1)],&["family","omega","out"]),
+    ("mixture_params",515,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("work",4)],&["mixture","x","x_len","t","work","work_len","out"]),
+    ("omega_a",4,&[("family",0)],&["family","out"]), ("omega_b",4,&[("family",0)],&["family","out"]),
+    ("phase_compositions",145,&[("z",0),("k",2),("v",4),("x",5),("y",6)],&["z","z_len","k","k_len","v","x","y","xy_len"]),
+    ("pressure",200,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("v",4)],&["mixture","x","x_len","t","v","out"]),
+    ("pt_flash",293,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("z",1),("t",3),("p",4),("x",5),("y",6)],&["mixture","z","z_len","t","p","x","y","xy_len","out"]),
+    ("pure_a",126,&[("family",0),("tc",1),("pc",1),("omega",1),("t",2)],&["family","comp","t","out"]),
+    ("pure_b",49,&[("family",0),("tc",1),("pc",1),("omega",1)],&["family","comp","out"]),
+    ("pure_da_dt",126,&[("family",0),("tc",1),("pc",1),("omega",1),("t",2)],&["family","comp","t","out"]),
+    ("rachford_rice",10,&[("z",0),("k",2)],&["z","z_len","k","k_len","out"]),
+    ("residual_enthalpy",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)],&["mixture","x","x_len","t","p","z","out"]),
+    ("residual_entropy",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)],&["mixture","x","x_len","t","p","z","out"]),
+    ("residual_gibbs",85,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5)],&["mixture","x","x_len","t","p","z","out"]),
+    ("translated_volume",13,&[("x",0),("c",2),("v",4)],&["x","x_len","c","c_len","v","out"]),
+    ("wilson_k",104,&[("tc",0),("pc",0),("omega",0),("t",1),("p",2)],&["comp","t","p","out"]),
+    ("wilson_ln_k",104,&[("tc",0),("pc",0),("omega",0),("t",1),("p",2)],&["comp","t","p","out"]),
+    ("wilson_pressure",54,&[("tc",0),("pc",0),("omega",0),("t",1)],&["comp","t","out"]),
+    ("z_phase",462,&[("family",0),("a",1),("b",2),("phase",3)],&["family","a","b","phase","out"]),
+    ("z_roots",358,&[("family",0),("a",1),("b",2)],&["family","a","b","out"]),
 ];
 #[rustfmt::skip]
 fn expected_code(error: &Error, positions: Positions) -> Result<i32, String> {
@@ -81,17 +81,28 @@ impl Bits for f32 { #[rustfmt::skip]
 fn bits(self) -> u64 { u64::from(self.to_bits()) } }
 #[rustfmt::skip]
 fn bits<T: Bits>(v: &[T]) -> Vec<u64> { v.iter().map(|v| v.bits()).collect() }
+fn zero_detail() -> c::RmCubiceosErrorDetail {
+    // SAFETY: all zero bytes are a valid value of this plain struct.
+    unsafe { core::mem::zeroed() }
+}
+fn dirty() -> c::RmCubiceosErrorDetail {
+    // SAFETY: the struct holds only integers, floats and char arrays, so every byte pattern is valid.
+    unsafe { core::mem::transmute([0xA5_u8; size_of::<c::RmCubiceosErrorDetail>()]) }
+}
 #[derive(Debug)]
 #[rustfmt::skip]
-struct Check { want: Result<Vec<u64>, Error>, code: i32, got: Vec<u64>, markers: Vec<u64> }
+struct Check { want: Result<Vec<u64>, Error>, code: i32, detail: c::RmCubiceosErrorDetail, again: i32, got: Vec<u64>, markers: Vec<u64> }
 #[rustfmt::skip]
 impl Check {
-    fn verify(&self, positions: Positions, error: &str) -> Result<(), String> {
+    fn verify(&self, positions: Positions, names: &[&str], error: &str) -> Result<(), String> {
         let (code, want) = match &self.want {
-            Ok(v) => { if error != "-" { return Err(format!("expected {error}, core succeeded")); } (0, v) }
+            Ok(v) => { if error != "-" { return Err(format!("expected {error}, core succeeded")); } if self.detail != zero_detail() { return Err(format!("detail not zero {:?}", self.detail)); } (0, v) }
             Err(e) => {
                 let matches = match e { Error::InvalidInput { name, .. } => error == format!("InvalidInput:{name}"), Error::NoValue { .. } => error == "NoValue", Error::NoConvergence { .. } => error == "NoConvergence", _ => false };
                 if !matches { return Err(format!("fixture {error}, core {e:?}")); }
+                let want = c::fault_of(e, names).detail();
+                if self.detail != want || self.detail.code != self.code { return Err(format!("detail {:?} != {want:?}", self.detail)); }
+                if self.again != self.code { return Err(format!("null detail code {} != {}", self.again, self.code)); }
                 (expected_code(e, positions)?, &self.markers)
             }
         };
@@ -101,22 +112,25 @@ impl Check {
 }
 #[rustfmt::skip]
 macro_rules! call {
-    (f64, $f64:ident, $f32:ident, $($arg:expr),*) => {{
-        // SAFETY: pointers borrow live, nonoverlapping local storage of the stated lengths; detail is null.
-        unsafe { c::$f64($($arg,)* null_mut()) }
-    }};
-    (f32, $f64:ident, $f32:ident, $($arg:expr),*) => {{
-        // SAFETY: pointers borrow live, nonoverlapping local storage of the stated lengths; detail is null.
-        unsafe { c::$f32($($arg,)* null_mut()) }
+    ($ty:ident, $f64:ident, $f32:ident, $($arg:expr),*) => {{
+        let mut d = dirty();
+        // SAFETY: pointers borrow live, nonoverlapping local storage of the stated lengths; detail is a live struct.
+        let code = unsafe { call_fn!($ty, $f64, $f32)($($arg,)* &raw mut d) };
+        // An error leaves the outputs at their markers, so the same arguments are fresh outputs.
+        // SAFETY: as above; detail is null.
+        let again = if code == 0 { 0 } else { unsafe { call_fn!($ty, $f64, $f32)($($arg,)* null_mut()) } };
+        (code, d, again)
     }};
 }
+#[rustfmt::skip]
+macro_rules! call_fn { (f64, $f64:ident, $f32:ident) => { c::$f64 }; (f32, $f64:ident, $f32:ident) => { c::$f32 }; }
 #[rustfmt::skip]
 macro_rules! scalar {
     ($ty:ident, $core:expr, $c64:ident, $c32:ident, $($arg:expr),*) => {{
         let mut out: $ty = 7.0;
         let want = $core.map(|v: $ty| vec![v.bits()]);
-        let code = call!($ty, $c64, $c32, $($arg,)* &raw mut out);
-        Check { want, code, got: vec![out.bits()], markers: vec![<$ty>::bits(7.0)] }
+        let (code,detail,again) = call!($ty, $c64, $c32, $($arg,)* &raw mut out);
+        Check { want, code,detail,again, got: vec![out.bits()], markers: vec![<$ty>::bits(7.0)] }
     }};
 }
 // Each scalar argument shape supplies its own core and C argument ordering.
@@ -185,8 +199,8 @@ macro_rules! replay_type {
                     let pack = |count: usize,z: &[T]| { let mut v = vec![u64::try_from(count).unwrap()]; v.extend(bits(z)); v };
                     let markers = pack(out.count,&out.z);
                     let want = e::z_roots(family(a[0]),a[1],a[2]).map(|r| pack(r.count,&r.z));
-                    let code = call!($ty,rm_cubiceos_z_roots,rm_cubiceos_z_roots_f32,integer(a[0]),a[1],a[2],&raw mut out);
-                    return Check { want,code,got:pack(out.count,&out.z),markers };
+                    let (code,detail,again) = call!($ty,rm_cubiceos_z_roots,rm_cubiceos_z_roots_f32,integer(a[0]),a[1],a[2],&raw mut out);
+                    return Check { want,code,detail,again,got:pack(out.count,&out.z),markers };
                 }
                 let x = &case["x"]; let n = x.len();
                 let (mut ox,mut oy) = (vec![7.0;n],vec![8.0;n]);
@@ -195,8 +209,8 @@ macro_rules! replay_type {
                     let k = &case["k"];
                     let want = e::phase_compositions(x,k,a[1],&mut ox,&mut oy).map(|()| [bits(&ox),bits(&oy)].concat());
                     ox.fill(7.0); oy.fill(8.0);
-                    let code = call!($ty,rm_cubiceos_phase_compositions,rm_cubiceos_phase_compositions_f32,x.as_ptr(),n,k.as_ptr(),k.len(),a[1],ox.as_mut_ptr(),oy.as_mut_ptr(),n);
-                    return Check { want,code,got:[bits(&ox),bits(&oy)].concat(),markers };
+                    let (code,detail,again) = call!($ty,rm_cubiceos_phase_compositions,rm_cubiceos_phase_compositions_f32,x.as_ptr(),n,k.as_ptr(),k.len(),a[1],ox.as_mut_ptr(),oy.as_mut_ptr(),n);
+                    return Check { want,code,detail,again,got:[bits(&ox),bits(&oy)].concat(),markers };
                 }
                 mixture(name,a,case,empty_null)
             }
@@ -214,15 +228,15 @@ macro_rules! replay_type {
                         let markers = pack(&out,&work);
                         let want = mix.and_then(|m| e::mixture_params(&m,x,a[2],&mut work)).map(|p| pack(&c::RmCubiceosMixParams {a:p.a,b:p.b,da_dt:p.da_dt},&work));
                         work.fill(7.0);
-                        let code = call!($ty,rm_cubiceos_mixture_params,rm_cubiceos_mixture_params_f32,&raw const cm,x.as_ptr(),x.len(),a[2],work.as_mut_ptr(),work.len(),&raw mut out);
-                        Check {want,code,got:pack(&out,&work),markers}
+                        let (code,detail,again) = call!($ty,rm_cubiceos_mixture_params,rm_cubiceos_mixture_params_f32,&raw const cm,x.as_ptr(),x.len(),a[2],work.as_mut_ptr(),work.len(),&raw mut out);
+                        Check {want,code,detail,again,got:pack(&out,&work),markers}
                     }
                     "ln_phi" => {
                         let mut out = vec![7.0;n]; let markers = bits(&out);
                         let want = mix.and_then(|m| e::ln_phi(&m,x,a[2],a[3],a[4],&mut work,&mut out)).map(|()| bits(&out));
                         out.fill(7.0);
-                        let code = call!($ty,rm_cubiceos_ln_phi,rm_cubiceos_ln_phi_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4],out.as_mut_ptr(),n);
-                        Check {want,code,got:bits(&out),markers}
+                        let (code,detail,again) = call!($ty,rm_cubiceos_ln_phi,rm_cubiceos_ln_phi_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4],out.as_mut_ptr(),n);
+                        Check {want,code,detail,again,got:bits(&out),markers}
                     }
                     "pressure" => residual_call!($ty,e::pressure,rm_cubiceos_pressure,rm_cubiceos_pressure_f32,mix,&raw const cm,x,&mut work,a[2],a[3]),
                     "residual_enthalpy" => residual_call!($ty,e::residual_enthalpy,rm_cubiceos_residual_enthalpy,rm_cubiceos_residual_enthalpy_f32,mix,&raw const cm,x,&mut work,a[2],a[3],a[4]),
@@ -235,8 +249,8 @@ macro_rules! replay_type {
                         let markers = pack(&out,&ox,&oy); let mut fw = vec![7.0;e::FLASH_WORK*n];
                         let want = mix.and_then(|m| e::pt_flash(&m,x,a[2],a[3],&mut fw,&mut ox,&mut oy)).map(|p| pack(&c::RmCubiceosFlash {v:p.v,z_liquid:p.z_liquid,z_vapor:p.z_vapor,phase:c::flash_phase_code(p.phase),iterations:p.iterations},&ox,&oy));
                         ox.fill(7.0); oy.fill(8.0);
-                        let code = call!($ty,rm_cubiceos_pt_flash,rm_cubiceos_pt_flash_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],ox.as_mut_ptr(),oy.as_mut_ptr(),n,&raw mut out);
-                        Check {want,code,got:pack(&out,&ox,&oy),markers}
+                        let (code,detail,again) = call!($ty,rm_cubiceos_pt_flash,rm_cubiceos_pt_flash_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],ox.as_mut_ptr(),oy.as_mut_ptr(),n,&raw mut out);
+                        Check {want,code,detail,again,got:pack(&out,&ox,&oy),markers}
                     }
                 }
             }
@@ -250,7 +264,7 @@ macro_rules! replay_type {
                 let mut counts = BTreeMap::<&str,(usize,usize)>::new(); let mut failures = Vec::new();
                 for row in table($text)? {
                     let name = field(&row,"function")?;
-                    let Some((_,_,positions)) = FUNCTIONS.iter().find(|(n,_,_)| *n == name) else {continue};
+                    let Some((_,_,positions,names)) = FUNCTIONS.iter().find(|(n,..)| *n == name) else {continue};
                     let mut a = vec![0.0;7];
                     for (i,v) in a.iter_mut().enumerate() { let text = field(&row,&format!("a{}",i+1))?; if text != "-" { *v = numbers::<T>(text)?[0]; } }
                     let case_pos = match name {"translated_volume"|"rachford_rice"|"phase_compositions" => Some(0),"mixture_params"|"ln_phi"|"pressure"|"pt_flash"|"residual_enthalpy"|"residual_entropy"|"residual_gibbs" => Some(1),_ => None};
@@ -259,10 +273,10 @@ macro_rules! replay_type {
                     for empty_null in [true,false] {
                         let check = if matches!(name,"z_roots"|"phase_compositions"|"mixture_params"|"ln_phi"|"pressure"|"pt_flash"|"residual_enthalpy"|"residual_entropy"|"residual_gibbs") {vectors(name,&a,case,empty_null)} else {simple(name,&a,case)};
                         if empty_null { let count = counts.entry(name).or_default(); count.0 += 1; count.1 += usize::from(check.want.is_err()); }
-                        if let Err(err) = check.verify(positions,field(&row,"error")?) { if failures.len()<20 {failures.push(format!("{file} {name} {a:?}: {err}"));} }
+                        if let Err(err) = check.verify(positions,names,field(&row,"error")?) { if failures.len()<20 {failures.push(format!("{file} {name} {a:?}: {err}"));} }
                     }
                 }
-                for &(name,want,_) in FUNCTIONS { let got = counts.get(name).ok_or_else(|| format!("no rows of {name}"))?; println!("{} {name}: {} rows, {} errors",stringify!($ty),got.0,got.1); assert_eq!(got.0,want,"{name}"); }
+                for &(name,want,..) in FUNCTIONS { let got = counts.get(name).ok_or_else(|| format!("no rows of {name}"))?; println!("{} {name}: {} rows, {} errors",stringify!($ty),got.0,got.1); assert_eq!(got.0,want,"{name}"); }
                 let totals = counts.values().fold((0,0),|a,b| (a.0+b.0,a.1+b.1));
                 println!("{}: {} rows, {} error rows",stringify!($ty),totals.0,totals.1);
                 assert_eq!(totals,(3153,291));
