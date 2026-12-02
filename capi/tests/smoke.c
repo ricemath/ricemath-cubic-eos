@@ -108,7 +108,7 @@ static void detail_checks(void)
     const rm_cubiceos_component comp = {190.564, 4.5992e6, 0.01142};
     E d;
     unsigned char bytes[sizeof(E)];
-    unsigned char zero[sizeof(E)] = {0};
+    const unsigned char zero[sizeof(E)] = {0};
     double o = 7;
     CHECK(sizeof(E) == 208);
     OFFSET(E, code, 0); OFFSET(E, set, 4); OFFSET(E, expected, 8); OFFSET(E, found, 16);
