@@ -48,6 +48,101 @@ pub struct RmCubiceosComponent<T> {
     /// The acentric factor.
     pub omega: T,
 }
+/// The expected integer is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_EXPECTED: u32 = 1;
+/// The found integer is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_FOUND: u32 = 2;
+/// The index is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_INDEX: u32 = 4;
+/// The expected real value is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found real value is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error detail shared by f64 and f32 calls. Numbers are valid only when
+/// their corresponding `set` bit is present; otherwise they are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCubiceosErrorDetail {
+    /// The return code of the call, including its C argument position.
+    pub code: i32,
+    /// The mask of valid numeric fields (currently always zero).
+    pub set: u32,
+    /// The expected integer, if present.
+    pub expected: u64,
+    /// The found integer, if present.
+    pub found: u64,
+    /// The index, if present.
+    pub index: u64,
+    /// The expected real value, if present.
+    pub expected_value: f64,
+    /// The found real value, if present.
+    pub found_value: f64,
+    /// The original core field name, as a null-terminated UTF-8 string.
+    pub field: [c_char; 32],
+    /// The reason, as a null-terminated UTF-8 string.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmCubiceosErrorDetail = RmCubiceosErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// A small internal description of a failed C call, without allocation.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+impl Fault {
+    /// Makes a fully initialized detail with null-terminated UTF-8 text.
+    #[must_use]
+    pub fn detail(&self) -> RmCubiceosErrorDetail {
+        let mut d = EMPTY_DETAIL;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+fn copy_text(dst: &mut [c_char], src: &str) {
+    let mut end = src.len().min(dst.len().saturating_sub(1));
+    while !src.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (d, b) in dst.iter_mut().zip(src.bytes().take(end)) {
+        *d = c_char::from_ne_bytes([b]);
+    }
+}
+/// Maps a core error to its C argument code and original core field and reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+// Only exports call this with a nullable, valid, nonoverlapping caller-owned pointer.
+fn finish(result: Result<(), Fault>, detail: *mut RmCubiceosErrorDetail) -> i32 {
+    let d = result.map_or_else(|f| f.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: the export contract guarantees validity and exclusive access for this write.
+        unsafe { detail.write(d) };
+    }
+    d.code
+}
 /// The family of a C code (0 to 3), or `None`.
 #[must_use]
 #[rustfmt::skip]
@@ -100,7 +195,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 /// Why an adapter gave no value: a core error, or a kind at the C parameter of this name.
 enum Fail {
     Core(Error),
-    At(i32, &'static str),
+    At(i32, &'static str, &'static str),
 }
 
 impl From<Error> for Fail {
@@ -109,22 +204,34 @@ impl From<Error> for Fail {
     }
 }
 
-fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> i32 {
+fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(done) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_CUBICEOS_PANIC;
+        return Err(Fault {
+            code: RM_CUBICEOS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let done = f();
     match done {
-        Ok(()) => RM_CUBICEOS_OK,
-        Err(Fail::Core(e)) => error_code(&e, names),
-        Err(Fail::At(kind, name)) => pack(kind, position(names, name)),
+        Ok(()) => Ok(()),
+        Err(Fail::Core(e)) => Err(fault_of(&e, names)),
+        Err(Fail::At(kind, name, reason)) => {
+            let mut f = fault_of(&Error::InvalidInput { name, reason }, names);
+            f.code += kind - RM_CUBICEOS_INVALID_INPUT;
+            Err(f)
+        }
     }
 }
 
 fn fam(code: i32) -> Result<Family, Fail> {
-    family(code).ok_or(Fail::At(RM_CUBICEOS_INVALID_INPUT, "family"))
+    family(code).ok_or(Fail::At(
+        RM_CUBICEOS_INVALID_INPUT,
+        "family",
+        "the code is not 0, 1, 2 or 3",
+    ))
 }
 #[rustfmt::skip]
 macro_rules! ty {
@@ -155,16 +262,21 @@ macro_rules! export {
         ///
         /// Each pointer is null or valid for the read or write of its type; a slice pointer is
         /// valid for the length that follows it. A null pointer gives `null_pointer`.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not
+        /// overlap another argument (not checked); each call in progress uses its own struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: ty!($k, $t)),*) -> i32 {
+        pub unsafe extern "C" fn $name($($a: ty!($k, $t),)* detail: *mut RmCubiceosErrorDetail) -> i32 {
             let names: &[&str] = &[$(stringify!($a)),*];
-            $(
-                if is_null!($k, $a) {
-                    return pack(RM_CUBICEOS_NULL_POINTER, position(names, stringify!($a)));
-                }
-            )*
-            // SAFETY: each pointer is non-null here; the caller guarantees its validity.
-            run(names, || unsafe { $ad::<$t>($($a),*) })
+            let result = run(names, || {
+                $(
+                    if is_null!($k, $a) {
+                        return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, stringify!($a), "the pointer is null"));
+                    }
+                )*
+                // SAFETY: each pointer is non-null here; the caller guarantees its validity.
+                unsafe { $ad::<$t>($($a),*) }
+            });
+            finish(result, detail)
         }
     };
 }
@@ -282,14 +394,39 @@ mod tests {
         ($f:ident($($a:expr),*), $want:expr) => {{
             let want = $want;
             let mut o = want + 1.0;
-            assert_eq!(s!($f($($a,)* &raw mut o)), 0);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), 0);
             assert_eq!(o.to_bits(), want.to_bits());
         }};
     }
     macro_rules! code {
         ($code:expr, $f:ident($($a:expr),*)) => {{
             let mut o = 7.0;
-            assert_eq!(s!($f($($a,)* &raw mut o)), $code);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), $code);
+            assert_eq!(o, 7.0);
+        }};
+    }
+    fn dirty() -> RmCubiceosErrorDetail {
+        RmCubiceosErrorDetail { code: 99, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [65; 32], reason: [66; 128] }
+    }
+    fn text<const N: usize>(got: &[c_char; N], want: &str) {
+        let bytes = got.map(|b| b.to_ne_bytes()[0]);
+        assert!(core::str::from_utf8(&bytes).is_ok());
+        assert!(bytes.iter().copied().eq(want.bytes().chain(core::iter::repeat(0)).take(N)));
+    }
+    fn detail_is(d: &RmCubiceosErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        text(&d.field, field); text(&d.reason, reason);
+    }
+    macro_rules! detail_case {
+        ($code:expr, $field:expr, $reason:expr, $f:ident($($a:expr),*)) => {{
+            let mut d = dirty(); let mut o = 7.0;
+            assert_eq!(s!($f($($a,)* &raw mut o, &raw mut d)), $code);
+            detail_is(&d, $code, $field, $reason);
+            assert_eq!(o, 7.0);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), $code);
             assert_eq!(o, 7.0);
         }};
     }
@@ -300,6 +437,46 @@ mod tests {
                 use crate::{$al, $lp, $mf, $oa, $ob, $pa, $pb, $pd, $tv, $wk, $wl, $wp};
                 type T = $T;
                 fn comp(tc: T, pc: T, omega: T) -> RmCubiceosComponent<T> { RmCubiceosComponent { tc, pc, omega } }
+                #[test]
+                fn error_details_and_clearing() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    let bad = comp(0.0, c.pc, c.omega);
+                    let big = comp($big, $small, 0.0);
+                    let positive = "must be finite and greater than 0";
+                    detail_case!(769, "t", positive, $pa(2, &raw const c, -1.0));
+                    detail_case!(513, "tc", positive, $pa(2, &raw const bad, 300.0));
+                    detail_case!(513, "omega", "must be finite and in [-1, 3]", $mf(2, 4.0));
+                    detail_case!(257, "family", "the code is not 0, 1, 2 or 3", $oa(4));
+                    detail_case!(2, "", "the result is not a finite value of the type", $pa(0, &raw const big, $big));
+                    let mut d = dirty();
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut(), &raw mut d)), 1028);
+                    detail_is(&d, 1028, "out", "the pointer is null");
+                    assert_eq!(s!($oa(0, core::ptr::null_mut(), &raw mut d)), 516);
+                    detail_is(&d, 516, "out", "the pointer is null");
+                    let mut o: T = 7.0;
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, &raw mut o, &raw mut d)), 0);
+                    detail_is(&d, 0, "", "");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    let jobs = [0, 1, 2, 3].map(|which| std::thread::spawn(move || {
+                        let c = comp(190.564, 4.5992e6, 0.011_42);
+                        let mut d = dirty(); let mut o: T = 7.0;
+                        let code = match which {
+                            0 => s!($pa(2, &raw const c, -1.0, &raw mut o, &raw mut d)),
+                            1 => s!($mf(2, 4.0, &raw mut o, &raw mut d)),
+                            2 => s!($wk(&raw const c, 300.0, 0.0, &raw mut o, &raw mut d)),
+                            _ => s!($lp(1e-6, 0.0, 5e6, &raw mut o, &raw mut d)),
+                        };
+                        assert_eq!(o, 7.0);
+                        (code, d)
+                    }));
+                    for (job, (code, field)) in jobs.into_iter().zip([(769, "t"), (513, "omega"), (769, "p"), (513, "t")]) {
+                        let (got, d) = job.join().unwrap();
+                        assert_eq!(got, code); assert_eq!(d.code, code); text(&d.field, field);
+                    }
+                }
                 #[test]
                 fn bits_of_the_core() {
                     let c = comp(190.564, 4.5992e6, 0.011_42);
@@ -356,10 +533,10 @@ mod tests {
                 fn null_pointers() {
                     let c = comp(190.564, 4.5992e6, 0.011_42);
                     let mut o: T = 7.0;
-                    assert_eq!(s!($pa(9, core::ptr::null(), 300.0, core::ptr::null_mut())), 516);
-                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut())), 1028);
-                    assert_eq!(s!($oa(0, core::ptr::null_mut())), 516);
-                    assert_eq!(s!($pa(2, core::ptr::null(), 300.0, &raw mut o)), 516);
+                    assert_eq!(s!($pa(9, core::ptr::null(), 300.0, core::ptr::null_mut(), core::ptr::null_mut())), 516);
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut(), core::ptr::null_mut())), 1028);
+                    assert_eq!(s!($oa(0, core::ptr::null_mut(), core::ptr::null_mut())), 516);
+                    assert_eq!(s!($pa(2, core::ptr::null(), 300.0, &raw mut o, core::ptr::null_mut())), 516);
                     assert_eq!(o, 7.0);
                 }
             }
@@ -367,6 +544,49 @@ mod tests {
     }
     suite!(f64_tests, f64, 1e300, 1e-300, [rm_cubiceos_omega_a, rm_cubiceos_omega_b, rm_cubiceos_m_factor, rm_cubiceos_alpha, rm_cubiceos_pure_a, rm_cubiceos_pure_da_dt, rm_cubiceos_pure_b, rm_cubiceos_wilson_k, rm_cubiceos_wilson_ln_k, rm_cubiceos_wilson_pressure, rm_cubiceos_translated_volume, rm_cubiceos_ln_phi_shift]);
     suite!(f32_tests, f32, 1e30, 1e-30, [rm_cubiceos_omega_a_f32, rm_cubiceos_omega_b_f32, rm_cubiceos_m_factor_f32, rm_cubiceos_alpha_f32, rm_cubiceos_pure_a_f32, rm_cubiceos_pure_da_dt_f32, rm_cubiceos_pure_b_f32, rm_cubiceos_wilson_k_f32, rm_cubiceos_wilson_ln_k_f32, rm_cubiceos_wilson_pressure_f32, rm_cubiceos_translated_volume_f32, rm_cubiceos_ln_phi_shift_f32]);
+    #[test]
+    fn detail_layout() {
+        type D = RmCubiceosErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!([offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason)],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_CUBICEOS_DETAIL_EXPECTED, RM_CUBICEOS_DETAIL_FOUND, RM_CUBICEOS_DETAIL_INDEX,
+            RM_CUBICEOS_DETAIL_EXPECTED_VALUE, RM_CUBICEOS_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn fault_mapping_and_text() {
+        for (inputs, code) in [(&["family", "comp", "t", "out"][..], 513), (&["mixture", "x"][..], 257), (&["x", "out"][..], 1)] {
+            detail_is(&fault_of(&Error::InvalidInput { name: "pc", reason: "r" }, inputs).detail(), code, "pc", "r");
+        }
+        for (e, code) in [(Error::NoValue { reason: "nv" }, 2), (Error::NoConvergence { reason: "nc" }, 3)] {
+            let reason = match e { Error::NoValue { reason } | Error::NoConvergence { reason } => reason, _ => "" };
+            detail_is(&fault_of(&e, &[]).detail(), code, "", reason);
+        }
+        let a31 = "1234567890123456789012345678901";
+        let a32 = "12345678901234567890123456789012";
+        let a40 = "1234567890123456789012345678901234567890";
+        let unicode = "123456789012345678901234567890é";
+        for (src, want) in [(a31, a31), (a32, a31), (a40, a31), (unicode, "123456789012345678901234567890")] {
+            let d = Fault { code: 1, field: src, reason: src }.detail();
+            detail_is(&d, 1, want, src);
+        }
+        #[cfg(feature = "std")]
+        for (src, length) in [("a".repeat(127), 127), ("a".repeat(128), 127), (format!("{}é", "a".repeat(126)), 126)] {
+            let mut buf = [0; 128]; copy_text(&mut buf, &src); text(&buf, &src[..length]);
+        }
+        let mapped = run(&["family", "comp"], || Err(Fail::At(4, "tc", "r")));
+        detail_is(&mapped.unwrap_err().detail(), 516, "tc", "r");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_details() {
+        let result = run(&[], || std::panic::resume_unwind(Box::new(())));
+        let mut d = dirty();
+        assert_eq!(finish(result, &raw mut d), 5);
+        detail_is(&d, 5, "", "the library had an internal error");
+    }
     #[test]
     fn error_code_rules() {
         let inv = |name| Error::InvalidInput { name, reason: "r" };
