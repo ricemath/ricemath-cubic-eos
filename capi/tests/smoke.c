@@ -102,10 +102,36 @@ static void run##S(void) \
 SUITE(double, , DBL_EPSILON, 1e-12)
 SUITE(float, _f32, FLT_EPSILON, 1e-5)
 
+static void detail_checks(void)
+{
+    typedef rm_cubiceos_error_detail E;
+    const rm_cubiceos_component comp = {190.564, 4.5992e6, 0.01142};
+    E d;
+    unsigned char bytes[sizeof(E)];
+    const unsigned char zero[sizeof(E)] = {0};
+    double o = 7;
+    CHECK(sizeof(E) == 208);
+    OFFSET(E, code, 0); OFFSET(E, set, 4); OFFSET(E, expected, 8); OFFSET(E, found, 16);
+    OFFSET(E, index, 24); OFFSET(E, expected_value, 32); OFFSET(E, found_value, 40);
+    OFFSET(E, field, 48); OFFSET(E, reason, 80);
+    memset(&d, 0xA5, sizeof d);
+    CHECK(rm_cubiceos_pure_a(2, &comp, -1, &o, &d) == 769);
+    CHECK(d.code == 769 && d.set == 0 && strcmp(d.field, "t") == 0);
+    CHECK(strcmp(d.reason, "must be finite and greater than 0") == 0);
+    memset(&d, 0xA5, sizeof d);
+    CHECK(rm_cubiceos_pure_a(2, &comp, 300, NULL, &d) == 1028);
+    CHECK(d.code == 1028 && d.set == 0 && strcmp(d.field, "out") == 0);
+    CHECK(strcmp(d.reason, "the pointer is null") == 0);
+    CHECK(rm_cubiceos_pure_a(2, &comp, 300, NULL, NULL) == 1028);
+    CHECK(rm_cubiceos_pure_a(2, &comp, 300, &o, &d) == 0);
+    memcpy(bytes, &d, sizeof bytes);
+    CHECK(memcmp(bytes, zero, sizeof bytes) == 0);
+}
+
 int main(void)
 {
     const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
-    run(); run_f32();
+    run(); run_f32(); detail_checks();
     CHECK(rm_cubiceos_error_kind(1 + 256 * 3) == 1);
     for (size_t i = 0; i < 7; ++i) { CHECK(strcmp(rm_cubiceos_error_kind_name((int32_t)i), names[i]) == 0); }
     CHECK(strcmp(rm_cubiceos_error_kind_name(769), "invalid_input") == 0);
