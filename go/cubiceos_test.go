@@ -116,32 +116,18 @@ func TestFixtureReadErrors(t *testing.T) {
 }
 
 func TestFixtureNumbers(t *testing.T) {
-	for _, field := range []string{"1.25", "-2", "nan", "inf", "-inf"} {
-		value, ok, err := fixture.Float(field)
+	for _, tc := range []struct {
+		field string
+		want  float64
+	}{
+		{"1.25", 1.25}, {"-2", -2}, {"nan", math.NaN()}, {"inf", math.Inf(1)}, {"-inf", math.Inf(-1)},
+	} {
+		value, ok, err := fixture.Float(tc.field)
 		if err != nil || !ok {
-			t.Fatalf("parse %q: %v", field, err)
+			t.Fatalf("parse %q: %v", tc.field, err)
 		}
-		switch field {
-		case "nan":
-			if !math.IsNaN(value) {
-				t.Fatal("expected NaN")
-			}
-		case "inf":
-			if !math.IsInf(value, 1) {
-				t.Fatal("expected positive infinity")
-			}
-		case "-inf":
-			if !math.IsInf(value, -1) {
-				t.Fatal("expected negative infinity")
-			}
-		case "1.25":
-			if value != 1.25 {
-				t.Fatal(value)
-			}
-		case "-2":
-			if value != -2 {
-				t.Fatal(value)
-			}
+		if value != tc.want && !(math.IsNaN(value) && math.IsNaN(tc.want)) {
+			t.Fatalf("parse %q: got %v, want %v", tc.field, value, tc.want)
 		}
 	}
 	if _, ok, err := fixture.Float("-"); ok || err != nil {
@@ -161,5 +147,18 @@ func TestFixtureNumbers(t *testing.T) {
 		if _, err := fixture.Floats(field, ","); err == nil {
 			t.Fatalf("invalid list %q accepted", field)
 		}
+	}
+}
+
+func TestModule(t *testing.T) {
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "module github.com/ricemath/ricemath-cubic-eos-rust/go\n\ngo 1.24\n" {
+		t.Fatalf("unexpected module: %s", data)
+	}
+	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("go.sum must be absent: %v", err)
 	}
 }
