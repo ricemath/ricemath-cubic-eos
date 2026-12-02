@@ -34,6 +34,7 @@ func replayRR[T Float](t *testing.T) {
 		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [][3]int{{10, 3, 7}, {145, 7, 138}}[i], r)
 	}
 }
+
 func TestRachfordRiceMaterialBalanceAndPhaseSums(t *testing.T) {
 	for code := 20; code <= 26; code++ {
 		c := caseOf(float64(code))
@@ -53,6 +54,7 @@ func TestRachfordRiceMaterialBalanceAndPhaseSums(t *testing.T) {
 		require(t, abs(sx-1) <= float64(len(z))*64*epsilon[float64]() && abs(sy-1) <= float64(len(z))*64*epsilon[float64](), code, sx, sy)
 	}
 }
+
 func TestRachfordRiceReciprocalKAndNegativeFlash(t *testing.T) {
 	z := []float64{.5, .5}
 	for _, k := range [][]float64{{2, .5}, {10, .1}, {1.5, .2}} {
@@ -62,6 +64,7 @@ func TestRachfordRiceReciprocalKAndNegativeFlash(t *testing.T) {
 	}
 	require(t, must(RachfordRice(z, []float64{1.2, .1})) < 0, "negative flash")
 }
+
 func TestRachfordRiceInvalidInputsAndPrecedence(t *testing.T) {
 	for _, z := range [][]float64{nil, {0, 0}, {-.1, 1}, {math.NaN(), 1}, {math.Inf(1), 1}, {math.MaxFloat64, math.MaxFloat64}} {
 		_, err := RachfordRice(z, []float64{0})
@@ -86,6 +89,7 @@ func TestRachfordRiceInvalidInputsAndPrecedence(t *testing.T) {
 		require(t, errorMatches("InvalidInput:"+a.name, err), a, err)
 	}
 }
+
 func TestPhaseCompositionsZeroFeedScalingAndOutputTails(t *testing.T) {
 	k := []float64{2, .5, 3}
 	v := must(RachfordRice([]float64{.5, .5, 0}, k))
