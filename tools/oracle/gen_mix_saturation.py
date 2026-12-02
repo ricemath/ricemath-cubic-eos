@@ -56,19 +56,19 @@ def reference(state: tuple, start: list, *, dew: bool) -> list:
     log = mp.log if q is mp.mpf else np.log
     exp = mp.exp if q is mp.mpf else np.exp
     w = [q(v) / sum(q(v) for v in c["x"]) for v in c["x"]]
-    def equations(*args: object) -> list:
+    def equations(first: float | np.ndarray, *rest: float) -> list:
+        args = first if isinstance(first, np.ndarray) else (first, *rest)
         p, u = exp(args[0]), list(args[1:])
         x, y = (u, w) if dew else (w, u)
         return [log(yi) + v - log(xi) - lp for xi, yi, lp, v in zip(
             x, y, phi(state, x, p, 0), phi(state, y, p, 1), strict=True)] + [sum(u) - 1]
     initial = [log(q(float(start[0]))), *(q(float(v)) for v in start[1:])]
     sol = mp.findroot(equations, initial, tol=mp.mpf("1e-45")) if q is mp.mpf else B[
-        "X"].optimize.fsolve(lambda a: equations(*a), initial, xtol=1e-11)
+        "X"].optimize.fsolve(equations, initial, xtol=1e-11)
     assert max(abs(v) for v in equations(*sol)) < q("1e-40" if q is mp.mpf else 1e-8)
     return [exp(sol[0]), *sol[1:]]
 def generate(date: str) -> None:
     """Write both types with measured bounds, phase vectors and five error rows."""
-    mp.mp.dps = 50
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
                  (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -109,4 +109,5 @@ def generate(date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)
+    with mp.workdps(50):
+        generate(parser.parse_args().date)
