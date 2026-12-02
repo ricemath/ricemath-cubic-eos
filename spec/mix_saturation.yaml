@@ -22,6 +22,6 @@ validation:
     what: "replay_f64/f32: scipy fsolve n+1 equations with independent numpy roots/fugacity, residual < 1e-8"
     test: tests/mix_saturation.rs
   - route: P
-    what: "pure_f64/f32 and replay_f64/f32: pure limit, dew <= bubble and equal fugacities within 64 eps"
+    what: "replay_f64/f32: pure limit, dew <= bubble and equal fugacities within 64 eps"
     test: tests/mix_saturation.rs
 types: [f32, f64]

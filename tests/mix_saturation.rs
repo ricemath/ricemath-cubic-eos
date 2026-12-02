@@ -2,13 +2,14 @@
 use ricemath_cubic_eos::fugacity::{
     SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure,
 };
-use ricemath_cubic_eos::{Component, Family, Float, Mixture};
+use ricemath_cubic_eos::{Family, Float, Mixture};
 
 mod common;
 fn replay<T: Float>(text: &str) {
-    common::replay::<T, _>("omega_b", |a| {
+    let report = common::replay::<T, _>("omega_b", |a| {
         Ok(ricemath_cubic_eos::omega_b(common::family(a[0].to_f64())))
     });
+    assert!(report.counts().0 > 0);
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let v: Vec<_> = line.split('\t').collect();
@@ -23,7 +24,7 @@ fn replay<T: Float>(text: &str) {
         let mut work = vec![T::ZERO; SATURATION_WORK * n];
         let mut out = vec![T::ZERO; n];
         let mut t = T::from_f64(v[3].parse().unwrap());
-        match v[5] {
+        match v[4] {
             "InvalidInput:x" => feed[0] = -T::ONE,
             "InvalidInput:t" => t = T::ZERO,
             "InvalidInput:work" => work.truncate(work.len() - 1),
@@ -34,31 +35,32 @@ fn replay<T: Float>(text: &str) {
         let dew = v[0] == "dew_pressure";
         let solve = if dew { dew_pressure } else { bubble_pressure };
         let result = solve(&mix, &feed, t, &mut work, &mut out);
-        if v[5] != "-" {
+        if v[4] != "-" {
             counts[2] += 1;
             match result.unwrap_err() {
                 ricemath_cubic_eos::Error::InvalidInput { name, .. } => {
-                    assert_eq!(v[5], format!("InvalidInput:{name}"));
+                    assert_eq!(v[4], format!("InvalidInput:{name}"));
                 }
-                ricemath_cubic_eos::Error::NoValue { .. } => assert_eq!(v[5], "NoValue"),
+                ricemath_cubic_eos::Error::NoValue { .. } => assert_eq!(v[4], "NoValue"),
                 other => panic!("{line}: {other}"),
             }
             continue;
         }
         counts[usize::from(dew)] += 1;
         let p = result.unwrap_or_else(|e| panic!("{line}: {e}"));
-        let field: usize = v[4].parse().unwrap();
-        let got = if field == 0 { p } else { out[field - 1] }.to_f64();
-        let (o, k, x): (f64, f64, f64) = (
-            v[6].parse().unwrap(),
-            v[7].parse().unwrap(),
-            v[8].parse().unwrap(),
-        );
-        let bound = k * T::EPSILON.to_f64() * o.abs();
+        let k: f64 = v[6].parse().unwrap();
         assert!(k >= 16.0 && k.log2().fract() == 0.0);
-        assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
-        assert!((x - o).abs() <= 1e-8 * o.abs());
-        assert!((got - x).abs() <= bound + (x - o).abs());
+        for ((got, o), x) in std::iter::once(&p)
+            .chain(&out)
+            .zip(v[5].split(','))
+            .zip(v[7].split(','))
+        {
+            let (o, x): (f64, f64) = (o.parse().unwrap(), x.parse().unwrap());
+            let bound = k * T::EPSILON.to_f64() * o.abs();
+            assert!((got.to_f64() - o).abs() <= bound, "{line}: {got}");
+            assert!((x - o).abs() <= 1e-8 * o.abs());
+            assert!((got.to_f64() - x).abs() <= bound + (x - o).abs());
+        }
         equilibrium(&mix, &feed, t, p, &out, dew, &mut work);
         let other = if dew { bubble_pressure } else { dew_pressure };
         let back = other(&mix, &feed, t, &mut work, &mut out)
@@ -79,7 +81,7 @@ fn replay<T: Float>(text: &str) {
         };
         assert!((p / pure - T::ONE).abs() <= bound);
     }
-    assert_eq!(counts, [16, 16, 5]);
+    assert_eq!(counts, [12, 12, 5]);
 }
 fn equilibrium<T: Float>(
     mix: &Mixture<'_, T>,
@@ -98,26 +100,25 @@ fn equilibrium<T: Float>(
     } else {
         (&normalized[..], out)
     };
-    let mut phis = Vec::new();
-    for (f, phase) in [
-        (liquid, ricemath_cubic_eos::Phase::Liquid),
-        (vapor, ricemath_cubic_eos::Phase::Vapor),
-    ] {
+    let mut potential = |f: &[T], phase| {
         let r = ricemath_cubic_eos::mixture_params(mix, f, t, work)
             .unwrap()
             .reduced(t, p);
         let z = ricemath_cubic_eos::z_phase(mix.family(), r.a, r.b, phase).unwrap();
         let mut phi = vec![T::ZERO; n];
         ricemath_cubic_eos::ln_phi(mix, f, t, p, z, work, &mut phi).unwrap();
-        phis.push(phi);
-    }
-    for i in 0..n {
-        assert!(
-            ((liquid[i].ln() + phis[0][i]) - (vapor[i].ln() + phis[1][i])).abs()
-                <= T::from_f64(64.0) * T::EPSILON,
-            "component {i}"
-        );
-    }
+        f.iter()
+            .zip(phi)
+            .map(|(&f, lp)| f.ln() + lp)
+            .collect::<Vec<_>>()
+    };
+    let l = potential(liquid, ricemath_cubic_eos::Phase::Liquid);
+    let v = potential(vapor, ricemath_cubic_eos::Phase::Vapor);
+    assert!(
+        l.iter()
+            .zip(v)
+            .all(|(&l, v)| (l - v).abs() <= T::from_f64(64.0) * T::EPSILON)
+    );
 }
 #[test]
 fn replay_f64() {
