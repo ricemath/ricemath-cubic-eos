@@ -344,13 +344,28 @@ pub fn stability_test<T: Float>(
     Ok(best)
 }
 
-// Single roots are classified by molar volume relative to the critical volume.
-// In the three-root region, the fugacity difference decreases with ln pressure.
-fn pure_saturation<T: Float>(
+/// Returns pure-component saturation pressure in Pa from equal liquid and vapor fugacities.
+///
+/// # Usage
+/// Supply a component and a finite positive subcritical temperature in K.
+/// Newton steps in ln pressure use derivative `Z_L - Z_V`, with a bisection guard.
+/// # Errors
+/// `InvalidInput` names invalid `tc`, `pc`, `omega`, then `t`.
+/// `NoValue` reports `t >= tc` or unrepresentable parameters; `NoConvergence`
+/// reports failure to find distinct phases and converge within 100 steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, fugacity::saturation_pressure};
+/// let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+/// assert!(saturation_pressure(Family::Pr, &c, 140.0).unwrap() < c.pc);
+/// ```
+/// # See also
+/// [`saturation_temperature`] inverts pressure; [`saturation_z`] gives both phase roots.
+pub fn saturation_pressure<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
     t: T,
-) -> Result<(T, [T; 2]), Error> {
+) -> Result<T, Error> {
     use crate::eos::{Reduced, gas, omega_b, pure_a};
     crate::eos::check_component(comp)?;
     check_positive("t", t)?;
@@ -399,7 +414,7 @@ fn pure_saturation<T: Float>(
             let step = g / (zl - zv);
             let next = lp - step;
             if step.abs() <= T::from_f64(4.0) * T::EPSILON || next == lp {
-                return Ok((p, [zl, zv]));
+                return Ok(p);
             }
             if g > T::ZERO {
                 lo = lp;
@@ -412,7 +427,7 @@ fn pure_saturation<T: Float>(
                 (lo + hi) * T::HALF
             };
             if guarded == lp {
-                return Ok((p, [zl, zv]));
+                return Ok(p);
             }
             lp = guarded;
         } else {
@@ -427,31 +442,6 @@ fn pure_saturation<T: Float>(
     Err(Error::NoConvergence {
         reason: "saturation pressure exceeded 100 steps",
     })
-}
-
-/// Returns pure-component saturation pressure in Pa from equal liquid and vapor fugacities.
-///
-/// # Usage
-/// Supply a component and a finite positive subcritical temperature in K.
-/// Newton steps in ln pressure use derivative `Z_L - Z_V`, with a bisection guard.
-/// # Errors
-/// `InvalidInput` names invalid `tc`, `pc`, `omega`, then `t`.
-/// `NoValue` reports `t >= tc` or unrepresentable parameters; `NoConvergence`
-/// reports failure to find distinct phases and converge within 100 steps.
-/// # Examples
-/// ```
-/// use ricemath_cubic_eos::{Component, Family, fugacity::saturation_pressure};
-/// let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
-/// assert!(saturation_pressure(Family::Pr, &c, 140.0).unwrap() < c.pc);
-/// ```
-/// # See also
-/// [`saturation_temperature`] inverts pressure; [`saturation_z`] gives both phase roots.
-pub fn saturation_pressure<T: Float>(
-    family: crate::eos::Family,
-    comp: &crate::eos::Component<T>,
-    t: T,
-) -> Result<T, Error> {
-    pure_saturation(family, comp, t).map(|(p, _)| p)
 }
 
 /// Returns `[Z_L, Z_V]` at the pure-component saturation pressure for temperature `t` in K.
@@ -474,7 +464,19 @@ pub fn saturation_z<T: Float>(
     comp: &crate::eos::Component<T>,
     t: T,
 ) -> Result<[T; 2], Error> {
-    pure_saturation(family, comp, t).map(|(_, z)| z)
+    use crate::eos::{gas, pure_a};
+    let p = saturation_pressure(family, comp, t)?;
+    let rt = gas::<T>() * t;
+    let roots = crate::roots::z_roots(
+        family,
+        pure_a(family, comp, t)? * p / (rt * rt),
+        pure_b(family, comp)? * p / rt,
+    )?;
+    let mut phases = roots.z.iter().take(roots.count).copied();
+    let liquid = phases.next().ok_or(Error::NoValue {
+        reason: "missing liquid root",
+    })?;
+    Ok([liquid, phases.next_back().unwrap_or(liquid)])
 }
 
 /// Returns pure-component saturation temperature in K at pressure `p` in Pa.
@@ -516,7 +518,8 @@ pub fn saturation_temperature<T: Float>(
         t = hi * T::HALF;
     }
     for _ in 0..100 {
-        let (ps, [zl, zv]) = pure_saturation(family, comp, t)?;
+        let ps = saturation_pressure(family, comp, t)?;
+        let [zl, zv] = saturation_z(family, comp, t)?;
         let b = pure_b(family, comp)?;
         let rt = gas::<T>() * t;
         let r = Reduced {
