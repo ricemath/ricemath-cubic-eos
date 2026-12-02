@@ -45,6 +45,7 @@ func wilsonSaturationInputs[T Float](comps []Component[T], f []T, dew bool) (T, 
 	}
 	return checkFractions(choose(dew, "y", "x"), f, len(comps))
 }
+
 func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
 	if err = firstError(err, checkPositive("t", t)); err != nil {
@@ -60,7 +61,7 @@ func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew boo
 			if dew {
 				sum += (f[i] / total) / p
 			} else {
-				sum += (f[i] / total) * p
+				sum += T((f[i] / total) * p)
 			}
 		}
 	}
@@ -74,6 +75,7 @@ func wilsonSaturationTerm[T Float](c *Component[T], amount, total, p, u, sign T)
 	b := fromF64[T](5.373) * (1 + c.Omega)
 	return ln(amount/total) + T(sign*(ln(c.Pc)-ln(p)+T(b*(1-T(c.Tc*u))))), -sign * b * c.Tc
 }
+
 func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u T, dew bool) (T, T) {
 	sign := choose(dew, T(-1), T(1))
 	peak := -fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
@@ -100,6 +102,7 @@ func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u 
 	}
 	return r, d
 }
+
 func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, dew bool) (T, error) {
 	missing := &NoValueError{"no finite positive Wilson saturation temperature"}
 	var floor, hi T
@@ -127,6 +130,7 @@ func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, 
 	}
 	return 0, missing
 }
+
 func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
 	if err = firstError(err, checkPositive("p", p)); err != nil {

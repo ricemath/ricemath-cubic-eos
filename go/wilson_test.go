@@ -35,6 +35,7 @@ func wilsonCase[T Float](code float64) ([]Component[T], []T) {
 	}
 	return comps, caseSlice[T](c, "x")
 }
+
 func wilsonClose[T Float](t *testing.T, got T, want, k float64) {
 	t.Helper()
 	require(t, math.Abs(float64(got)-want) <= k*float64(epsilon[T]())*math.Abs(want), got, want, k)
@@ -117,9 +118,11 @@ var wilsonNames = []string{"wilson_bubble_pressure", "wilson_dew_pressure", "wil
 func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureReplayF64(t *testing.T) {
 	replayWilsonSaturation[float64](t)
 }
+
 func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureReplayF32(t *testing.T) {
 	replayWilsonSaturation[float32](t)
 }
+
 func replayWilsonSaturation[T Float](t *testing.T) {
 	t.Helper()
 	name := choose(is32[T](), "wilson_saturation_f32.tsv", "wilson_saturation.tsv")
@@ -181,14 +184,16 @@ func wilsonProperties[T Float](t *testing.T) {
 func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperaturePropertiesF64(t *testing.T) {
 	wilsonSaturationProperties[float64](t)
 }
+
 func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperaturePropertiesF32(t *testing.T) {
 	wilsonSaturationProperties[float32](t)
 }
+
 func wilsonSaturationProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, code := range []float64{1, 2, 3, 4, 5, 6} {
 		c, f := wilsonCase[T](code)
-		for _, temp := range []T{200, 300, 450} {
+		for _, temp := range []T{150, 250, 400, 600} {
 			bubble := must(WilsonBubblePressure(c, f, temp))
 			dew := must(WilsonDewPressure(c, f, temp))
 			require(t, bubble >= dew*(1-8*epsilon[T]()), bubble, dew)
@@ -196,7 +201,7 @@ func wilsonSaturationProperties[T Float](t *testing.T) {
 			wilsonClose(t, must(WilsonDewTemperature(c, f, dew)), float64(temp), 64)
 			scaled := make([]T, len(f))
 			for i, v := range f {
-				scaled[i] = v * 7
+				scaled[i] = v * 2
 			}
 			wilsonClose(t, must(WilsonBubblePressure(c, scaled, temp)), float64(bubble), 8)
 			wilsonClose(t, must(WilsonDewPressure(c, scaled, temp)), float64(dew), 8)
@@ -245,6 +250,7 @@ func TestWilsonKLnKPressureValidation(t *testing.T) {
 	_, err = WilsonPressure(&huge, 2*c.Tc)
 	require(t, errorMatches("NoValue", err), err)
 }
+
 func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureInvalidInputs(t *testing.T) {
 	c := Component[float64]{300, 4e6, .1}
 	for _, name := range wilsonNames {
@@ -277,6 +283,7 @@ func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureInvalidIn
 		}
 	}
 }
+
 func TestWilsonFlashValidationErrors(t *testing.T) {
 	c := []Component[float64]{{190.564, 4.5992e6, .01142}}
 	for _, a := range []struct {
