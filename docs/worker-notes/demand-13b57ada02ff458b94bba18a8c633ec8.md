@@ -6,3 +6,4 @@ Consolidated the three scalar estimates and generic test entry points; retained 
 - 2026-12-02T20:11:25Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-13b57ada02ff458b94bba18a8c633ec8.md, go/wilson.go, go/wilson_test.go.
 The first focused test build failed because /tmp lacked space; retrying with temporary files in target/wilson-tmp. Shared replay and validation setup now reduces the Go files to 400 lines; optional scalar identity/monotonicity and saturation property ports are omitted.
 Focused race tests passed for all 864 fixture rows across both float types; the gate is running. Applied gofumpt and condensed API documentation while retaining formulas, units, and error order.
+The first gate reached Go formatting and stopped; corrected gofumpt spacing and kept the two Go files at exactly 400 lines. Rerunning the complete gate after the final formatting and exponent simplification.
