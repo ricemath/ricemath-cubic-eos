@@ -65,9 +65,9 @@ func mOf[T Float](f Family, w T) T {
 	}
 	coeff := [4][3]float64{{0, 0, 0}, {-.176, 1.574, .480}, {-.26992, 1.54226, .37464}, {-.26992, 1.54226, .37464}}[f]
 	if f == FamilyPr78 && w > c(.491) {
-		return T(T(T(c(.016666)*w+c(-.164423))*w+c(1.48503))*w) + c(.379642)
+		return T(T(T(T(T(c(.016666)*w)+c(-.164423))*w)+c(1.48503))*w) + c(.379642)
 	}
-	return T(T(c(coeff[0])*w+c(coeff[1]))*w) + c(coeff[2])
+	return T(T(T(c(coeff[0])*w)+c(coeff[1]))*w) + c(coeff[2])
 }
 
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
