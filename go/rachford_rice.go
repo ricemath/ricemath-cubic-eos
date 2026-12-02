@@ -20,7 +20,7 @@ func rrBounds[T Float](z, k []T) (T, T, error) {
 			kmax = max(kmax, k[i])
 		}
 	}
-	if !(kmin < 1 && kmax > 1) {
+	if kmin >= 1 || kmax <= 1 {
 		return 0, 0, &InvalidInputError{"k", "positive feed entries need K values both above and below 1"}
 	}
 	return 1 / (1 - kmax), 1 / (1 - kmin), nil
@@ -60,15 +60,17 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 	v, tol := T(.5), 4*epsilon[T]()
 	for range 200 {
 		g, gp := rrTerms(z, k, sum, v)
-		if g > 0 {
+		switch {
+		case g > 0:
 			lo = v
-		} else if g < 0 {
+		case g < 0:
 			hi = v
-		} else {
+		default:
 			return value(v)
 		}
 		vn := v - g/gp
-		if !(vn > lo && vn < hi) {
+		inside := vn > lo && vn < hi
+		if !inside {
 			vn = (lo + hi) / 2
 		}
 		if abs(vn-v) <= tol*abs(vn) {
