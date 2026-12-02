@@ -44,6 +44,10 @@ func TestPureAProperties(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestPureAVanDerWaalsAndCoVolume(t *testing.T) {
+	c := Component[float64]{369.89, 4.2512e6, 0.1521}
 	for _, temp := range []float64{100, 369.89, 2000} {
 		a, e1 := PureA(FamilyVanDerWaals, &c, temp)
 		b, e2 := PureA(FamilyVanDerWaals, &c, 1)
@@ -120,6 +124,9 @@ func TestAlphaFloatHelpers(t *testing.T) {
 	if !is32[single]() || is32[float64]() || fromF64[single](.1) != single(.1) || epsilon[float64]() != 0x1p-52 || abs(math.Copysign(0, -1)) != 0 || sqrt(float32(4)) != 2 || exp(0.0) != 1 || cbrt(float32(-27)) != -3 || cos(0.0) != 1 || acos(1.0) != 0 || mul_add(float32(.5), 4, -2) != 0 {
 		t.Fatal("float helpers")
 	}
+}
+
+func TestComponentHelperChecks(t *testing.T) {
 	if checkPositive("x", 0.0) == nil || checkPositive("x", math.NaN()) == nil || checkPositive("x", math.Inf(1)) == nil || checkFinite("x", math.Inf(-1)) == nil || checkFinite("x", -3.0) != nil || checkMinLen("work", 5, 6) == nil || checkMinLen("work", 6, 6) != nil {
 		t.Fatal("checks")
 	}

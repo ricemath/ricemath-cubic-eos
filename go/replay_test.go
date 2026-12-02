@@ -172,17 +172,8 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 				failures = append(failures, at+": route X")
 			}
 		}
-		if v[13] != "-" {
-			if prev, ok := last[v[14]]; ok {
-				step := y - prev[0]
-				if v[13] != "up" {
-					step = -step
-				}
-				if !(-step <= 2*math.Max(bound, prev[1])) {
-					failures = append(failures, at+": route P")
-				}
-			}
-			last[v[14]] = [2]float64{y, bound}
+		if !monotonic(last, v, y, bound) {
+			failures = append(failures, at+": route P")
 		}
 	}
 	if r.Rows == 0 {
@@ -192,6 +183,22 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		t.Errorf("failed rows: %s %s\n%s", fileOf[T](), name, strings.Join(failures, "\n"))
 	}
 	return r
+}
+
+func monotonic(last map[string][2]float64, v []string, y, bound float64) bool {
+	if v[13] == "-" {
+		return true
+	}
+	prev, ok := last[v[14]]
+	last[v[14]] = [2]float64{y, bound}
+	if !ok {
+		return true
+	}
+	step := y - prev[0]
+	if v[13] != "up" {
+		step = -step
+	}
+	return -step <= 2*math.Max(bound, prev[1])
 }
 
 type capture struct{ messages []string }
