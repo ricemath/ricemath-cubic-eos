@@ -896,4 +896,125 @@ mod tests {
         assert_eq!((size_of::<C8>(), offset_of!(C8, pc), offset_of!(C8, omega)), (24, 8, 16));
         assert_eq!((size_of::<C4>(), offset_of!(C4, pc), offset_of!(C4, omega)), (12, 4, 8));
     }
+    macro_rules! thermo_suite {
+        ($m:ident, $T:ty, [$lp:ident, $rh:ident, $rs:ident, $rg:ident, $pr:ident, $pc:ident, $tp:ident, $st:ident, $fl:ident]) => {
+            mod $m {
+                use super::*;
+                type T = $T;
+                fn comps() -> [RmCubiceosComponent<T>; 2] {
+                    [(190.564_f32, 4.5992e6_f32, 0.011_42_f32), (425.125_f32, 3.796e6_f32, 0.201_f32)]
+                        .map(|(tc, pc, omega)| RmCubiceosComponent { tc: T::from(tc), pc: T::from(pc), omega: T::from(omega) })
+                }
+                fn mixture(c: &[RmCubiceosComponent<T>]) -> RmCubiceosMixture<T> {
+                    RmCubiceosMixture { comps: c.as_ptr(), comps_len: c.len(), kij: core::ptr::null(), kij_len: 0, family: 2 }
+                }
+                fn marker() -> RmCubiceosFlash<T> { RmCubiceosFlash { v: 7.0, z_liquid: 8.0, z_vapor: 9.0, phase: -9, iterations: 99 } }
+                #[test]
+                fn coefficients_residuals_and_pressure_match_core_bits() {
+                    let c = comps(); let m = mixture(&c); let cc = c.map(|v| component(&v));
+                    let cm = Mixture::new(Family::Pr, &cc, &[]).unwrap(); let x = [0.4, 0.6]; let mut w = [0.0; 6];
+                    let r = mixing::mixture_params(&cm, &x, 300.0, &mut w).unwrap().reduced(300.0, 5e6);
+                    let z = roots::z_phase(Family::Pr, r.a, r.b, Phase::Vapor).unwrap();
+                    let mut o = [7.0; 3]; let mut want = [0.0; 2];
+                    core_eos::ln_phi(&cm, &x, 300.0, 5e6, z, &mut w, &mut want).unwrap();
+                    assert_eq!(call!($lp(&raw const m, x.as_ptr(), 2, 300.0, 5e6, z, o.as_mut_ptr(), 3)), 0);
+                    assert_eq!(o.map(T::to_bits), [want[0], want[1], 7.0].map(T::to_bits));
+                    chk!($rh(&raw const m, x.as_ptr(), 2, 300.0, 5e6, z), core_eos::residual_enthalpy(&cm, &x, 300.0, 5e6, z, &mut w).unwrap());
+                    chk!($rs(&raw const m, x.as_ptr(), 2, 300.0, 5e6, z), core_eos::residual_entropy(&cm, &x, 300.0, 5e6, z, &mut w).unwrap());
+                    chk!($rg(&raw const m, x.as_ptr(), 2, 300.0, 5e6, z), core_eos::residual_gibbs(&cm, &x, 300.0, 5e6, z, &mut w).unwrap());
+                    chk!($pr(&raw const m, x.as_ptr(), 2, 300.0, 1e-3), core_eos::pressure(&cm, &x, 300.0, 1e-3, &mut w).unwrap());
+                }
+                #[test]
+                fn phase_compositions_match_core_and_endpoint() {
+                    let z = [0.75, 0.25]; let k = [2.0, 0.5];
+                    for v in [0.0, 0.5] {
+                        let (mut x, mut y, mut cx, mut cy) = ([7.0; 3], [8.0; 3], [0.0; 2], [0.0; 2]);
+                        core_eos::phase_compositions(&z, &k, v, &mut cx, &mut cy).unwrap();
+                        assert_eq!(call!($pc(z.as_ptr(), 2, k.as_ptr(), 2, v, x.as_mut_ptr(), y.as_mut_ptr(), 3)), 0);
+                        assert_eq!(x.map(T::to_bits), [cx[0], cx[1], 7.0].map(T::to_bits));
+                        assert_eq!(y.map(T::to_bits), [cy[0], cy[1], 8.0].map(T::to_bits));
+                        if v == 0.0 { assert_eq!(cx, [0.75, 0.25]); assert_eq!(cy, [1.5, 0.125]); }
+                    }
+                }
+                #[test]
+                fn stability_and_flash_match_core_bits() {
+                    let c = comps(); let m = mixture(&c); let cc = c.map(|v| component(&v));
+                    let cm = Mixture::new(Family::Pr, &cc, &[]).unwrap(); let z = [0.4, 0.6]; let trial = [0.6, 0.4];
+                    for (t, p) in [(250.0, 3e6), (300.0, 1e6)] {
+                        let mut work = [0.0; 12]; let mut o: T = 7.0; let mut out = [8.0; 3]; let mut want = [0.0; 2];
+                        let expected = core_eos::fugacity::tangent_plane_distance(&cm, &z, &trial, t, p, &mut work);
+                        let code = call!($tp(&raw const m, z.as_ptr(), 2, trial.as_ptr(), 2, t, p, &raw mut o));
+                        match expected { Ok(v) => { assert_eq!(code, 0); assert_eq!(o.to_bits(), v.to_bits()); }, Err(e) => { assert_eq!(code, error_code(&e, &["mixture", "z", "z_len", "w", "w_len", "t", "p", "out"])); assert_eq!(o, 7.0); } }
+                        let expected = core_eos::fugacity::stability_test(&cm, &z, t, p, &mut work, &mut want); o = 7.0;
+                        let code = call!($st(&raw const m, z.as_ptr(), 2, t, p, out.as_mut_ptr(), 3, &raw mut o));
+                        match expected { Ok(v) => { assert_eq!(code, 0); assert_eq!(o.to_bits(), v.to_bits()); assert_eq!(out.map(T::to_bits), [want[0], want[1], 8.0].map(T::to_bits)); }, Err(e) => { assert_eq!(code, error_code(&e, &["mixture", "z", "z_len", "t", "p", "out", "out_len", "tm"])); assert_eq!(out, [8.0; 3]); assert_eq!(o, 7.0); } }
+                    }
+                    for (t, p) in [(250.0, 3e6), (300.0, 5e6)] {
+                        let (mut x, mut y, mut cx, mut cy) = ([7.0; 3], [8.0; 3], [0.0; 2], [0.0; 2]); let mut work = [0.0; 12]; let mut o = marker();
+                        let want = core_eos::pt_flash(&cm, &z, t, p, &mut work, &mut cx, &mut cy).unwrap();
+                        assert_eq!(call!($fl(&raw const m, z.as_ptr(), 2, t, p, x.as_mut_ptr(), y.as_mut_ptr(), 3, &raw mut o)), 0);
+                        assert_eq!([o.v, o.z_liquid, o.z_vapor].map(T::to_bits), [want.v, want.z_liquid, want.z_vapor].map(T::to_bits));
+                        assert_eq!((o.phase, o.iterations), (flash_phase_code(want.phase), want.iterations));
+                        assert_eq!(x.map(T::to_bits), [cx[0], cx[1], 7.0].map(T::to_bits)); assert_eq!(y.map(T::to_bits), [cy[0], cy[1], 8.0].map(T::to_bits));
+                        if t == 250.0 { assert_eq!(o.phase, RM_CUBICEOS_FLASH_TWO_PHASE); }
+                    }
+                    let mut tm = 7.0; let mut out = [8.0; 2]; let pure = [2.0, 0.0];
+                    chk!($tp(&raw const m, z.as_ptr(), 2, z.as_ptr(), 2, 300.0, 1e6), 0.0);
+                    assert_eq!(call!($st(&raw const m, pure.as_ptr(), 2, 300.0, 1e6, out.as_mut_ptr(), 2, &raw mut tm)), 0);
+                    assert_eq!(tm, 0.0); assert_eq!(out, [1.0, 0.0]);
+                }
+                #[test]
+                fn errors_preserve_every_output() {
+                    let c = comps(); let m = mixture(&c); let z = [0.4, 0.6]; let zero = [0.0; 2]; let k = [2.0, 0.5];
+                    let mut out = [7.0; 2]; let mut y = [8.0; 2]; let mut tm = 9.0; let mut f = marker();
+                    for (root, len, code) in [(1e-12, 2, 1537), (1.0, 1, 1793)] { assert_eq!(call!($lp(&raw const m, z.as_ptr(), 2, 300.0, 5e6, root, out.as_mut_ptr(), len)), code); assert_eq!(out, [7.0; 2]); }
+                    code!(1281, $rg(&raw const m, z.as_ptr(), 2, 300.0, 0.0, 1.0));
+                    code!(1281, $pr(&raw const m, z.as_ptr(), 2, 300.0, 1e-6));
+                    for (feed, trial, t, p, code) in [(&zero, &z, 300.0, 1e6, 513), (&z, &zero, 300.0, 1e6, 1025), (&z, &z, 0.0, 1e6, 1537), (&z, &z, 300.0, 0.0, 1793), (&[1.0, 0.0], &[1.0, 1.0], 300.0, 1e6, 2)] {
+                        assert_eq!(call!($tp(&raw const m, feed.as_ptr(), 2, trial.as_ptr(), 2, t, p, &raw mut tm)), code); assert_eq!(tm, 9.0);
+                    }
+                    for (zl, t, p, len, code) in [(1, 300.0, 1e6, 2, 513), (2, 0.0, 1e6, 2, 1025), (2, 300.0, 0.0, 2, 1281), (2, 300.0, 1e6, 1, 1537)] {
+                        assert_eq!(call!($st(&raw const m, z.as_ptr(), zl, t, p, out.as_mut_ptr(), len, &raw mut tm)), code); assert_eq!(out, [7.0; 2]); assert_eq!(tm, 9.0);
+                    }
+                    let large = [1.0; 65];
+                    for (feed, v, len, code) in [(&z[..], 2.0, 2, 1281), (&z[..], 0.0, 1, 1537), (&large[..], 0.0, 2, 257)] {
+                        assert_eq!(call!($pc(feed.as_ptr(), feed.len(), k.as_ptr(), 2, v, out.as_mut_ptr(), y.as_mut_ptr(), len)), code); assert_eq!(out, [7.0; 2]); assert_eq!(y, [8.0; 2]);
+                    }
+                    for (zl, p, len, code) in [(2, 0.0, 2, 1281), (1, 5e6, 2, 513), (2, 5e6, 1, 1537)] {
+                        assert_eq!(call!($fl(&raw const m, z.as_ptr(), zl, 300.0, p, out.as_mut_ptr(), y.as_mut_ptr(), len, &raw mut f)), code); assert_eq!(out, [7.0; 2]); assert_eq!(y, [8.0; 2]); assert_eq!(f, marker());
+                    }
+                    let kij = [0.0, 0.02, 0.03, 0.0]; let bad = RmCubiceosMixture { kij: kij.as_ptr(), kij_len: 4, ..m };
+                    assert_eq!(call!($fl(&raw const bad, z.as_ptr(), 2, 300.0, 5e6, out.as_mut_ptr(), y.as_mut_ptr(), 2, &raw mut f)), 257);
+                    assert_eq!(out, [7.0; 2]); assert_eq!(y, [8.0; 2]); assert_eq!(f, marker());
+                }
+                #[test]
+                fn nulls_and_error_detail() {
+                    let c = comps(); let m = mixture(&c); let z = [0.4, 0.6]; let k = [2.0, 0.5]; let mut out = [7.0; 2]; let mut y = [8.0; 2];
+                    for len in [0, 2] { assert_eq!(call!($lp(&raw const m, z.as_ptr(), 2, 300.0, 5e6, 1.0, core::ptr::null_mut(), len)), 1796); }
+                    assert_eq!(call!($rh(&raw const m, z.as_ptr(), 2, 300.0, 5e6, 1.0, core::ptr::null_mut())), 1796);
+                    assert_eq!(call!($pc(z.as_ptr(), 2, k.as_ptr(), 2, 0.0, out.as_mut_ptr(), core::ptr::null_mut(), 2)), 1796);
+                    assert_eq!(call!($fl(&raw const m, z.as_ptr(), 2, 300.0, 5e6, out.as_mut_ptr(), y.as_mut_ptr(), 2, core::ptr::null_mut())), 2308);
+                    let mut tm = 9.0;
+                    assert_eq!(call!($tp(&raw const m, z.as_ptr(), 2, core::ptr::null(), 2, 300.0, 1e6, &raw mut tm)), 1028);
+                    assert_eq!(call!($st(&raw const m, z.as_ptr(), 2, 300.0, 1e6, out.as_mut_ptr(), 2, core::ptr::null_mut())), 2052);
+                    let mut d = dirty();
+                    assert_eq!(s!($lp(&raw const m, z.as_ptr(), 2, 300.0, 5e6, 1e-12, out.as_mut_ptr(), 2, &raw mut d)), 1537);
+                    detail_is(&d, 1537, "z", "must be greater than B");
+                    assert_eq!(call!($lp(&raw const m, z.as_ptr(), 2, 300.0, 5e6, 1e-12, out.as_mut_ptr(), 2)), 1537);
+                    assert_eq!(out, [7.0; 2]); assert_eq!(y, [8.0; 2]); assert_eq!(tm, 9.0);
+                }
+                #[test]
+                fn flash_layout_and_phase_codes() {
+                    type F = RmCubiceosFlash<T>;
+                    let n = size_of::<T>();
+                    assert_eq!((size_of::<F>(), offset_of!(F, v), offset_of!(F, z_liquid), offset_of!(F, z_vapor), offset_of!(F, phase), offset_of!(F, iterations)), (3 * n + 8, 0, n, 2 * n, 3 * n, 3 * n + 4));
+                    assert_eq!([FlashPhase::Liquid, FlashPhase::Vapor, FlashPhase::TwoPhase, FlashPhase::Single].map(flash_phase_code), [RM_CUBICEOS_FLASH_LIQUID, RM_CUBICEOS_FLASH_VAPOR, RM_CUBICEOS_FLASH_TWO_PHASE, RM_CUBICEOS_FLASH_SINGLE]);
+                    assert_eq!(RM_CUBICEOS_FLASH_UNKNOWN, -1);
+                }
+            }
+        };
+    }
+    thermo_suite!(thermo_f64, f64, [rm_cubiceos_ln_phi, rm_cubiceos_residual_enthalpy, rm_cubiceos_residual_entropy, rm_cubiceos_residual_gibbs, rm_cubiceos_pressure, rm_cubiceos_phase_compositions, rm_cubiceos_tangent_plane_distance, rm_cubiceos_stability_test, rm_cubiceos_pt_flash]);
+    thermo_suite!(thermo_f32, f32, [rm_cubiceos_ln_phi_f32, rm_cubiceos_residual_enthalpy_f32, rm_cubiceos_residual_entropy_f32, rm_cubiceos_residual_gibbs_f32, rm_cubiceos_pressure_f32, rm_cubiceos_phase_compositions_f32, rm_cubiceos_tangent_plane_distance_f32, rm_cubiceos_stability_test_f32, rm_cubiceos_pt_flash_f32]);
+
 }
