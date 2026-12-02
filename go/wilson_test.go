@@ -73,15 +73,7 @@ func replayWilsonFlash[T Float](t *testing.T) {
 		}
 		require(t, err == nil, row, err)
 		wilsonClose(t, v, number(row[4]), 32*math.Max(1, 1/math.Abs(number(row[4]))))
-		for col, out := range [][]T{k, x, y} {
-			if col > 0 && row[0] != "wilson_flash" {
-				continue
-			}
-			for i, s := range strings.Split(row[5+col], ",") {
-				want := number(s)
-				wilsonClose(t, out[i], want, 64*math.Max(1, 1/math.Abs(want)))
-			}
-		}
+		checkWilsonFlashOutputs(t, row, k, x, y)
 		require(t, k[n] == 7 && x[n] == 7 && y[n] == 7, "output tails")
 		if row[0] == "wilson_flash" {
 			var sx, sy T
@@ -98,6 +90,19 @@ func replayWilsonFlash[T Float](t *testing.T) {
 	}
 	t.Logf("%s: rows=%d rejected=%d", name, count, rejected)
 	require(t, count == 32, count)
+}
+
+func checkWilsonFlashOutputs[T Float](t *testing.T, row []string, k, x, y []T) {
+	t.Helper()
+	for col, out := range [][]T{k, x, y} {
+		if col > 0 && row[0] != "wilson_flash" {
+			continue
+		}
+		for i, s := range strings.Split(row[5+col], ",") {
+			want := number(s)
+			wilsonClose(t, out[i], want, 64*math.Max(1, 1/math.Abs(want)))
+		}
+	}
 }
 
 func wilsonSaturation[T Float](name string, c []Component[T], f []T, arg T) (T, error) {
