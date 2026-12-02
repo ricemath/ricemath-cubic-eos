@@ -119,6 +119,27 @@ macro_rules! scalar {
         Check { want, code, got: vec![out.bits()], markers: vec![<$ty>::bits(7.0)] }
     }};
 }
+// Each scalar argument shape supplies its own core and C argument ordering.
+#[rustfmt::skip]
+macro_rules! family_value { ($t:ident,$core:path,$c64:ident,$c32:ident,$f:expr) => { scalar!($t,Ok($core(family($f))),$c64,$c32,integer($f)) }; }
+#[rustfmt::skip]
+macro_rules! family_real { ($t:ident,$core:path,$c64:ident,$c32:ident,$f:expr,$v:expr) => { scalar!($t,$core(family($f),$v),$c64,$c32,integer($f),$v) }; }
+#[rustfmt::skip]
+macro_rules! family_reals { ($t:ident,$core:path,$c64:ident,$c32:ident,$f:expr,$v:expr,$w:expr) => { scalar!($t,$core(family($f),$v,$w),$c64,$c32,integer($f),$v,$w) }; }
+#[rustfmt::skip]
+macro_rules! family_phase { ($t:ident,$core:path,$c64:ident,$c32:ident,$f:expr,$a:expr,$b:expr,$p:expr) => { scalar!($t,$core(family($f),$a,$b,phase($p)),$c64,$c32,integer($f),$a,$b,integer($p)) }; }
+#[rustfmt::skip]
+macro_rules! pure_call { ($t:ident,$core:path,$c64:ident,$c32:ident,$f:expr,$comp:expr,$cc:expr $(,$temp:expr)?) => { scalar!($t,$core(family($f),$comp $(,$temp)?),$c64,$c32,integer($f),$cc $(,$temp)?) }; }
+#[rustfmt::skip]
+macro_rules! wilson_call { ($t:ident,$core:path,$c64:ident,$c32:ident,$comp:expr,$cc:expr,$temp:expr $(,$p:expr)?) => { scalar!($t,$core($comp,$temp $(,$p)?),$c64,$c32,$cc,$temp $(,$p)?) }; }
+#[rustfmt::skip]
+macro_rules! three_reals { ($t:ident,$core:path,$c64:ident,$c32:ident,$a:expr,$b:expr,$d:expr) => { scalar!($t,$core($a,$b,$d),$c64,$c32,$a,$b,$d) }; }
+#[rustfmt::skip]
+macro_rules! translated_call { ($t:ident,$core:path,$c64:ident,$c32:ident,$x:expr,$c:expr,$v:expr) => { scalar!($t,$core($x,$c,$v),$c64,$c32,$x.as_ptr(),$x.len(),$c.as_ptr(),$c.len(),$v) }; }
+#[rustfmt::skip]
+macro_rules! rr_call { ($t:ident,$core:path,$c64:ident,$c32:ident,$x:expr,$k:expr) => { scalar!($t,$core($x,$k),$c64,$c32,$x.as_ptr(),$x.len(),$k.as_ptr(),$k.len()) }; }
+#[rustfmt::skip]
+macro_rules! residual_call { ($t:ident,$core:path,$c64:ident,$c32:ident,$mix:expr,$cm:expr,$x:expr,$w:expr,$temp:expr,$p:expr $(,$z:expr)?) => { scalar!($t,$mix.and_then(|m| $core(&m,$x,$temp,$p $(,$z)?,$w)),$c64,$c32,$cm,$x.as_ptr(),$x.len(),$temp,$p $(,$z)?) }; }
 #[rustfmt::skip]
 macro_rules! replay_type {
     ($module:ident, $ty:ident, $text:expr) => {
@@ -126,33 +147,33 @@ macro_rules! replay_type {
             use super::*;
             type T = $ty;
             fn pure(name: &str, a: &[T]) -> Check {
-                let (f, fc) = (family(a[0]), integer(a[0]));
+                
                 let cc = c::RmCubiceosComponent { tc: a[1], pc: a[2], omega: a[3] };
                 let comp = e::Component { tc: cc.tc, pc: cc.pc, omega: cc.omega };
                 match name {
-                    "pure_a" => scalar!($ty, e::pure_a(f,&comp,a[4]), rm_cubiceos_pure_a,rm_cubiceos_pure_a_f32,fc,&raw const cc,a[4]),
-                    "pure_da_dt" => scalar!($ty, e::pure_da_dt(f,&comp,a[4]),rm_cubiceos_pure_da_dt,rm_cubiceos_pure_da_dt_f32,fc,&raw const cc,a[4]),
-                    _ => scalar!($ty,e::pure_b(f,&comp),rm_cubiceos_pure_b,rm_cubiceos_pure_b_f32,fc,&raw const cc),
+                    "pure_a" => pure_call!($ty,e::pure_a,rm_cubiceos_pure_a,rm_cubiceos_pure_a_f32,a[0],&comp,&raw const cc,a[4]),
+                    "pure_da_dt" => pure_call!($ty,e::pure_da_dt,rm_cubiceos_pure_da_dt,rm_cubiceos_pure_da_dt_f32,a[0],&comp,&raw const cc,a[4]),
+                    _ => pure_call!($ty,e::pure_b,rm_cubiceos_pure_b,rm_cubiceos_pure_b_f32,a[0],&comp,&raw const cc),
                 }
             }
             fn simple(name: &str, a: &[T], case: &BTreeMap<String,Vec<T>>) -> Check {
                 match name {
-                    "omega_a" => scalar!($ty,Ok(e::omega_a::<T>(family(a[0]))),rm_cubiceos_omega_a,rm_cubiceos_omega_a_f32,integer(a[0])),
-                    "omega_b" => scalar!($ty,Ok(e::omega_b::<T>(family(a[0]))),rm_cubiceos_omega_b,rm_cubiceos_omega_b_f32,integer(a[0])),
-                    "m_factor" => scalar!($ty,e::m_factor(family(a[0]),a[1]),rm_cubiceos_m_factor,rm_cubiceos_m_factor_f32,integer(a[0]),a[1]),
-                    "alpha" => scalar!($ty,e::alpha(family(a[0]),a[1],a[2]),rm_cubiceos_alpha,rm_cubiceos_alpha_f32,integer(a[0]),a[1],a[2]),
-                    "z_phase" => scalar!($ty,e::z_phase(family(a[0]),a[1],a[2],phase(a[3])),rm_cubiceos_z_phase,rm_cubiceos_z_phase_f32,integer(a[0]),a[1],a[2],integer(a[3])),
-                    "ln_phi_shift" => scalar!($ty,e::ln_phi_shift(a[0],a[1],a[2]),rm_cubiceos_ln_phi_shift,rm_cubiceos_ln_phi_shift_f32,a[0],a[1],a[2]),
-                    "translated_volume" => { let (x, shifts) = (&case["x"], &case["c"]); scalar!($ty,e::translated_volume(x,shifts,a[1]),rm_cubiceos_translated_volume,rm_cubiceos_translated_volume_f32,x.as_ptr(),x.len(),shifts.as_ptr(),shifts.len(),a[1]) }
-                    "rachford_rice" => { let (x,k) = (&case["x"],&case["k"]); scalar!($ty,e::rachford_rice(x,k),rm_cubiceos_rachford_rice,rm_cubiceos_rachford_rice_f32,x.as_ptr(),x.len(),k.as_ptr(),k.len()) }
+                    "omega_a" => family_value!($ty,e::omega_a::<T>,rm_cubiceos_omega_a,rm_cubiceos_omega_a_f32,a[0]),
+                    "omega_b" => family_value!($ty,e::omega_b::<T>,rm_cubiceos_omega_b,rm_cubiceos_omega_b_f32,a[0]),
+                    "m_factor" => family_real!($ty,e::m_factor,rm_cubiceos_m_factor,rm_cubiceos_m_factor_f32,a[0],a[1]),
+                    "alpha" => family_reals!($ty,e::alpha,rm_cubiceos_alpha,rm_cubiceos_alpha_f32,a[0],a[1],a[2]),
+                    "z_phase" => family_phase!($ty,e::z_phase,rm_cubiceos_z_phase,rm_cubiceos_z_phase_f32,a[0],a[1],a[2],a[3]),
+                    "ln_phi_shift" => three_reals!($ty,e::ln_phi_shift,rm_cubiceos_ln_phi_shift,rm_cubiceos_ln_phi_shift_f32,a[0],a[1],a[2]),
+                    "translated_volume" => { let (x, shifts) = (&case["x"], &case["c"]); translated_call!($ty,e::translated_volume,rm_cubiceos_translated_volume,rm_cubiceos_translated_volume_f32,x,shifts,a[1]) }
+                    "rachford_rice" => { let (x,k) = (&case["x"],&case["k"]); rr_call!($ty,e::rachford_rice,rm_cubiceos_rachford_rice,rm_cubiceos_rachford_rice_f32,x,k) }
                     "pure_a" | "pure_b" | "pure_da_dt" => pure(name,a),
                     _ => {
                         let cc = c::RmCubiceosComponent { tc:a[0],pc:a[1],omega:a[2] };
                         let comp = e::Component { tc:cc.tc,pc:cc.pc,omega:cc.omega };
                         match name {
-                            "wilson_k" => scalar!($ty,e::wilson_k(&comp,a[3],a[4]),rm_cubiceos_wilson_k,rm_cubiceos_wilson_k_f32,&raw const cc,a[3],a[4]),
-                            "wilson_ln_k" => scalar!($ty,e::wilson_ln_k(&comp,a[3],a[4]),rm_cubiceos_wilson_ln_k,rm_cubiceos_wilson_ln_k_f32,&raw const cc,a[3],a[4]),
-                            "wilson_pressure" => scalar!($ty,e::wilson_pressure(&comp,a[3]),rm_cubiceos_wilson_pressure,rm_cubiceos_wilson_pressure_f32,&raw const cc,a[3]),
+                            "wilson_k" => wilson_call!($ty,e::wilson_k,rm_cubiceos_wilson_k,rm_cubiceos_wilson_k_f32,&comp,&raw const cc,a[3],a[4]),
+                            "wilson_ln_k" => wilson_call!($ty,e::wilson_ln_k,rm_cubiceos_wilson_ln_k,rm_cubiceos_wilson_ln_k_f32,&comp,&raw const cc,a[3],a[4]),
+                            "wilson_pressure" => wilson_call!($ty,e::wilson_pressure,rm_cubiceos_wilson_pressure,rm_cubiceos_wilson_pressure_f32,&comp,&raw const cc,a[3]),
                             _ => panic!("unexpected function {name}"),
                         }
                     }
@@ -203,10 +224,10 @@ macro_rules! replay_type {
                         let code = call!($ty,rm_cubiceos_ln_phi,rm_cubiceos_ln_phi_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4],out.as_mut_ptr(),n);
                         Check {want,code,got:bits(&out),markers}
                     }
-                    "pressure" => scalar!($ty,mix.and_then(|m| e::pressure(&m,x,a[2],a[3],&mut work)),rm_cubiceos_pressure,rm_cubiceos_pressure_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3]),
-                    "residual_enthalpy" => scalar!($ty,mix.and_then(|m| e::residual_enthalpy(&m,x,a[2],a[3],a[4],&mut work)),rm_cubiceos_residual_enthalpy,rm_cubiceos_residual_enthalpy_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4]),
-                    "residual_entropy" => scalar!($ty,mix.and_then(|m| e::residual_entropy(&m,x,a[2],a[3],a[4],&mut work)),rm_cubiceos_residual_entropy,rm_cubiceos_residual_entropy_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4]),
-                    "residual_gibbs" => scalar!($ty,mix.and_then(|m| e::residual_gibbs(&m,x,a[2],a[3],a[4],&mut work)),rm_cubiceos_residual_gibbs,rm_cubiceos_residual_gibbs_f32,&raw const cm,x.as_ptr(),x.len(),a[2],a[3],a[4]),
+                    "pressure" => residual_call!($ty,e::pressure,rm_cubiceos_pressure,rm_cubiceos_pressure_f32,mix,&raw const cm,x,&mut work,a[2],a[3]),
+                    "residual_enthalpy" => residual_call!($ty,e::residual_enthalpy,rm_cubiceos_residual_enthalpy,rm_cubiceos_residual_enthalpy_f32,mix,&raw const cm,x,&mut work,a[2],a[3],a[4]),
+                    "residual_entropy" => residual_call!($ty,e::residual_entropy,rm_cubiceos_residual_entropy,rm_cubiceos_residual_entropy_f32,mix,&raw const cm,x,&mut work,a[2],a[3],a[4]),
+                    "residual_gibbs" => residual_call!($ty,e::residual_gibbs,rm_cubiceos_residual_gibbs,rm_cubiceos_residual_gibbs_f32,mix,&raw const cm,x,&mut work,a[2],a[3],a[4]),
                     _ => {
                         let mut out = c::RmCubiceosFlash {v:7.0,z_liquid:8.0,z_vapor:9.0,phase:-9,iterations:99};
                         let (mut ox,mut oy) = (vec![7.0;n],vec![8.0;n]);
@@ -221,6 +242,7 @@ macro_rules! replay_type {
             }
             #[test]
             fn replay() -> Result<(),String> {
+                let file = if T::MANTISSA_DIGITS == 53 {"values.tsv"} else {"values_f32.tsv"};
                 let cases = table(include_str!("../../tests/fixtures/cases.tsv"))?;
                 let mut case_map: BTreeMap<i32,BTreeMap<String,Vec<T>>> = BTreeMap::new();
                 for row in cases { let key = field(&row,"case")?.parse::<i32>().map_err(|e| e.to_string())?; case_map.entry(key).or_default().insert(field(&row,"field")?.to_string(),numbers(field(&row,"values")?)?); }
@@ -237,7 +259,7 @@ macro_rules! replay_type {
                     for empty_null in [true,false] {
                         let check = if matches!(name,"z_roots"|"phase_compositions"|"mixture_params"|"ln_phi"|"pressure"|"pt_flash"|"residual_enthalpy"|"residual_entropy"|"residual_gibbs") {vectors(name,&a,case,empty_null)} else {simple(name,&a,case)};
                         if empty_null { let count = counts.entry(name).or_default(); count.0 += 1; count.1 += usize::from(check.want.is_err()); }
-                        if let Err(err) = check.verify(positions,field(&row,"error")?) { if failures.len()<20 {failures.push(format!("{} {name} {a:?}: {err}",stringify!($ty)));} }
+                        if let Err(err) = check.verify(positions,field(&row,"error")?) { if failures.len()<20 {failures.push(format!("{file} {name} {a:?}: {err}"));} }
                     }
                 }
                 for &(name,want,_) in FUNCTIONS { let got = counts.get(name).ok_or_else(|| format!("no rows of {name}"))?; println!("{} {name}: {} rows, {} errors",stringify!($ty),got.0,got.1); assert_eq!(got.0,want,"{name}"); }
