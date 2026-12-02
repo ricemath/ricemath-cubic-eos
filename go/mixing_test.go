@@ -12,6 +12,7 @@ func caseSlice[T Float](c fixtureCase, key string) []T {
 	}
 	return out
 }
+
 func caseMixture[T Float](f Family, c fixtureCase) (*Mixture[T], error) {
 	comps := make([]Component[T], len(c["tc"]))
 	for i := range comps {
@@ -19,6 +20,7 @@ func caseMixture[T Float](f Family, c fixtureCase) (*Mixture[T], error) {
 	}
 	return NewMixture(f, comps, caseSlice[T](c, "kij"))
 }
+
 func mixtureReplay[T Float](a []T) (T, error) {
 	c := caseOf(float64(a[1]))
 	mix, err := caseMixture[T](family(float64(a[0])), c)
@@ -84,6 +86,7 @@ func TestMixtureCompositionScaleAndSum(t *testing.T) {
 	q := must(MixtureParams(mix, x, 250, w))
 	require(t, nearMix(p.A, q.A, 4) && nearMix(p.B, q.B, 4) && nearMix(sum, p.A, 8), p, q, sum)
 }
+
 func TestMixtureKijAndOrder(t *testing.T) {
 	c := caseOf(8)
 	mix := must(caseMixture[float64](FamilySrk, c))
@@ -95,6 +98,7 @@ func TestMixtureKijAndOrder(t *testing.T) {
 	r := must(MixtureParams(rev, []float64{.7, .3}, 300, w))
 	require(t, p.A < q.A && nearMix(p.A, r.A, 8) && nearMix(p.B, r.B, 8) && nearMix(p.DaDt, r.DaDt, 8), p, q, r)
 }
+
 func TestMixtureKijRules(t *testing.T) {
 	comps := []Component[float64]{{190.6, 4.6e6, .011}, {425.1, 3.8e6, .2}}
 	for _, k := range [][]float64{{0, .1, .2, 0}, {.1, 0, 0, 0}, {0, 1, 1, 0}, {0, math.NaN(), math.NaN(), 0}, {0, .1, .1}} {
@@ -113,6 +117,7 @@ func TestMixtureKijRules(t *testing.T) {
 		require(t, errorMatches("InvalidInput:"+name, err), name, err)
 	}
 }
+
 func TestMixturePureLimitsAndMixParamsReduced(t *testing.T) {
 	c := Component[float64]{425.1, 3.8e6, .2}
 	for _, comps := range [][]Component[float64]{{c}, {c, c}} {
@@ -125,6 +130,7 @@ func TestMixturePureLimitsAndMixParamsReduced(t *testing.T) {
 		require(t, r.A == p.A*1e5/(rt*rt) && r.B == p.B*1e5/rt, r)
 	}
 }
+
 func TestMixtureParamsInputChecks(t *testing.T) {
 	mix := must(NewMixture(FamilySrk, []Component[float64]{{190.6, 4.6e6, .011}, {425.1, 3.8e6, .2}}, nil))
 	for _, a := range []struct {
@@ -133,10 +139,17 @@ func TestMixtureParamsInputChecks(t *testing.T) {
 		work int
 		name string
 	}{
-		{nil, math.NaN(), 0, "x"}, {[]float64{.5}, 300, 6, "x"}, {[]float64{.5, -.5}, 300, 6, "x"},
-		{[]float64{0, 0}, 300, 6, "x"}, {[]float64{math.Inf(1), 1}, 300, 6, "x"}, {[]float64{math.NaN(), 1}, 300, 6, "x"},
-		{[]float64{math.MaxFloat64, math.MaxFloat64}, 300, 6, "x"}, {[]float64{.5, .5}, math.NaN(), 0, "t"},
-		{[]float64{.5, .5}, 0, 6, "t"}, {[]float64{.5, .5}, 1e6, 6, "t"}, {[]float64{.5, .5}, 300, 5, "work"},
+		{nil, math.NaN(), 0, "x"},
+		{[]float64{.5}, 300, 6, "x"},
+		{[]float64{.5, -.5}, 300, 6, "x"},
+		{[]float64{0, 0}, 300, 6, "x"},
+		{[]float64{math.Inf(1), 1}, 300, 6, "x"},
+		{[]float64{math.NaN(), 1}, 300, 6, "x"},
+		{[]float64{math.MaxFloat64, math.MaxFloat64}, 300, 6, "x"},
+		{[]float64{.5, .5}, math.NaN(), 0, "t"},
+		{[]float64{.5, .5}, 0, 6, "t"},
+		{[]float64{.5, .5}, 1e6, 6, "t"},
+		{[]float64{.5, .5}, 300, 5, "work"},
 		{[]float64{.5, .5}, 1e6, 0, "work"},
 	} {
 		_, err := MixtureParams(mix, a.x, a.temp, make([]float64, a.work))
@@ -145,6 +158,7 @@ func TestMixtureParamsInputChecks(t *testing.T) {
 		require(t, errorMatches("InvalidInput:"+a.name, err), a, err)
 	}
 }
+
 func TestMixtureD2aDt2CentralDifferenceAndProperties(t *testing.T) {
 	comps := []Component[float64]{{190.564, 4.5992e6, .01142}, {369.89, 4.2512e6, .1521}}
 	mix := must(NewMixture(FamilyPr, comps, nil))
