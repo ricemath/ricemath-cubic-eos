@@ -57,17 +57,10 @@ func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew boo
 			if e != nil {
 				return 0, e
 			}
-			if dew {
-				sum += (f[i] / total) / p
-			} else {
-				sum += T((f[i] / total) * p)
-			}
+			sum += choose(dew, (f[i]/total)/p, T((f[i]/total)*p))
 		}
 	}
-	if dew {
-		return value(1 / sum)
-	}
-	return value(sum)
+	return value(choose(dew, 1/sum, sum))
 }
 
 func wilsonSaturationTerm[T Float](c *Component[T], amount, total, p, u, sign T) (T, T) {
@@ -81,9 +74,7 @@ func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u 
 	for i, c := range comps {
 		if f[i] > 0 {
 			z, _ := wilsonSaturationTerm(&c, f[i], total, p, u, sign)
-			if z > peak {
-				peak = z
-			}
+			peak = max(peak, z)
 		}
 	}
 	var sum, derivative T
@@ -96,10 +87,7 @@ func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u 
 		}
 	}
 	r, d := peak+ln(sum), derivative/sum
-	if dew {
-		return -r, -d
-	}
-	return r, d
+	return choose(dew, -r, r), choose(dew, -d, d)
 }
 
 func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, dew bool) (T, error) {
@@ -151,11 +139,7 @@ func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew 
 		if abs(r) <= epsilon[T]() || (hi-lo) <= 4*epsilon[T]()*u {
 			return value(1 / u)
 		}
-		if isFinite(next) && next > lo && next < hi {
-			u = next
-		} else {
-			u = T((hi-lo)*T(.5)) + lo
-		}
+		u = choose(isFinite(next) && next > lo && next < hi, next, T((hi-lo)*T(.5))+lo)
 	}
 	return 0, &NoConvergenceError{"Wilson saturation temperature: 100 steps"}
 }
