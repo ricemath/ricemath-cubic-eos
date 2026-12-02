@@ -56,6 +56,7 @@ macro_rules! suite {
                 assert!(v.iter().all(|&e| e == 7.0), "outputs keep their marker");
             }
             #[test]
+            #[rustfmt::skip]
             fn errors_fill_detail() {
                 let cs = comps();
                 let m = mix(&cs, &[]);
@@ -63,144 +64,13 @@ macro_rules! suite {
                 let mk = mix(&cs, &bad_kij);
                 let big = [0.5; 65];
                 // SAFETY (all calls below): pointers are null or borrow live locals of the stated lengths.
-                let case1 = |d: *mut D| {
-                    let mut out = [7.0; 2];
-                    let r = unsafe {
-                        c::$ln_phi(
-                            &raw const m,
-                            X.as_ptr(),
-                            2,
-                            300.0,
-                            5e6,
-                            1.0,
-                            out.as_mut_ptr(),
-                            1,
-                            d,
-                        )
-                    };
-                    untouched(&out);
-                    r
-                };
-                let case2 = |d: *mut D| {
-                    let mut out = 7.0;
-                    let r = unsafe {
-                        c::$gibbs(
-                            &raw const m,
-                            X.as_ptr(),
-                            2,
-                            300.0,
-                            0.0,
-                            1.0,
-                            &raw mut out,
-                            d,
-                        )
-                    };
-                    untouched(&[out]);
-                    r
-                };
-                let case3 = |d: *mut D| {
-                    let mut out = 7.0;
-                    let r = unsafe {
-                        c::$tpd(
-                            &raw const m,
-                            [1.0, 0.0].as_ptr(),
-                            2,
-                            [1.0, 1.0].as_ptr(),
-                            2,
-                            300.0,
-                            1e6,
-                            &raw mut out,
-                            d,
-                        )
-                    };
-                    untouched(&[out]);
-                    r
-                };
-                let case4 = |d: *mut D| {
-                    let (mut x, mut y) = ([7.0; 65], [7.0; 65]);
-                    let r = unsafe {
-                        c::$comp(
-                            big.as_ptr(),
-                            65,
-                            big.as_ptr(),
-                            65,
-                            0.5,
-                            x.as_mut_ptr(),
-                            y.as_mut_ptr(),
-                            65,
-                            d,
-                        )
-                    };
-                    untouched(&x);
-                    untouched(&y);
-                    r
-                };
-                let case5 = |d: *mut D| {
-                    let (mut x, mut y) = ([7.0; 2], [7.0; 2]);
-                    let r = unsafe {
-                        c::$pflash(
-                            &raw const m,
-                            X.as_ptr(),
-                            2,
-                            250.0,
-                            3e6,
-                            x.as_mut_ptr(),
-                            y.as_mut_ptr(),
-                            2,
-                            null_mut(),
-                            d,
-                        )
-                    };
-                    untouched(&x);
-                    untouched(&y);
-                    r
-                };
-                let case6 = |d: *mut D| {
-                    let (mut x, mut y) = ([7.0; 2], [7.0; 2]);
-                    let mut o = c::RmCubiceosFlash {
-                        v: 7.0,
-                        z_liquid: 7.0,
-                        z_vapor: 7.0,
-                        phase: -9,
-                        iterations: 99,
-                    };
-                    let r = unsafe {
-                        c::$pflash(
-                            &raw const mk,
-                            X.as_ptr(),
-                            2,
-                            250.0,
-                            3e6,
-                            x.as_mut_ptr(),
-                            y.as_mut_ptr(),
-                            2,
-                            &raw mut o,
-                            d,
-                        )
-                    };
-                    untouched(&x);
-                    untouched(&y);
-                    assert_eq!((o.phase, o.iterations), (-9, 99));
-                    r
-                };
-                let case7 = |d: *mut D| {
-                    let mut out = [7.0; 2];
-                    let r = unsafe {
-                        c::$stab(
-                            &raw const m,
-                            [2.0, 0.0].as_ptr(),
-                            2,
-                            300.0,
-                            1e6,
-                            out.as_mut_ptr(),
-                            2,
-                            null_mut(),
-                            d,
-                        )
-                    };
-                    untouched(&out);
-                    r
-                };
+                let case1 = |d: *mut D| { let mut out = [7.0; 2]; let r = unsafe { c::$ln_phi(&raw const m, X.as_ptr(), 2, 300.0, 5e6, 1.0, out.as_mut_ptr(), 1, d) }; untouched(&out); r };
+                let case2 = |d: *mut D| { let mut out = 7.0; let r = unsafe { c::$gibbs(&raw const m, X.as_ptr(), 2, 300.0, 0.0, 1.0, &raw mut out, d) }; untouched(&[out]); r };
+                let case3 = |d: *mut D| { let mut out = 7.0; let r = unsafe { c::$tpd(&raw const m, [1.0, 0.0].as_ptr(), 2, [1.0, 1.0].as_ptr(), 2, 300.0, 1e6, &raw mut out, d) }; untouched(&[out]); r };
+                let case4 = |d: *mut D| { let (mut x, mut y) = ([7.0; 65], [7.0; 65]); let r = unsafe { c::$comp(big.as_ptr(), 65, big.as_ptr(), 65, 0.5, x.as_mut_ptr(), y.as_mut_ptr(), 65, d) }; untouched(&x); untouched(&y); r };
+                let case5 = |d: *mut D| { let (mut x, mut y) = ([7.0; 2], [7.0; 2]); let r = unsafe { c::$pflash(&raw const m, X.as_ptr(), 2, 250.0, 3e6, x.as_mut_ptr(), y.as_mut_ptr(), 2, null_mut(), d) }; untouched(&x); untouched(&y); r };
+                let case6 = |d: *mut D| { let (mut x, mut y) = ([7.0; 2], [7.0; 2]); let mut o = c::RmCubiceosFlash { v: 7.0, z_liquid: 7.0, z_vapor: 7.0, phase: -9, iterations: 99, }; let r = unsafe { c::$pflash(&raw const mk, X.as_ptr(), 2, 250.0, 3e6, x.as_mut_ptr(), y.as_mut_ptr(), 2, &raw mut o, d) }; untouched(&x); untouched(&y); assert_eq!((o.phase, o.iterations), (-9, 99)); r };
+                let case7 = |d: *mut D| { let mut out = [7.0; 2]; let r = unsafe { c::$stab(&raw const m, [2.0, 0.0].as_ptr(), 2, 300.0, 1e6, out.as_mut_ptr(), 2, null_mut(), d) }; untouched(&out); r };
                 run(&[
                     (&case1, 1793, "out", "the slice is too short"),
                     (&case2, 1281, "p", "must be finite and greater than 0"),
