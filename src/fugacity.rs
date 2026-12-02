@@ -355,7 +355,9 @@ fn pure_saturation<T: Float>(
     crate::eos::check_component(comp)?;
     check_positive("t", t)?;
     if t >= comp.tc {
-        return Err(Error::NoValue { reason: "saturation requires t < tc" });
+        return Err(Error::NoValue {
+            reason: "saturation requires t < tc",
+        });
     }
     let a = pure_a(family, comp, t)?;
     let b = pure_b(family, comp)?;
@@ -371,13 +373,26 @@ fn pure_saturation<T: Float>(
     }
     for _ in 0..100 {
         let p = lp.exp();
-        let r = Reduced { a: a * p / (rt * rt), b: b * p / rt };
+        let r = Reduced {
+            a: a * p / (rt * rt),
+            b: b * p / rt,
+        };
         if !(r.a.is_finite() && r.b.is_finite() && r.b > T::ZERO) {
-            return Err(Error::NoValue { reason: "saturation parameters not representable" });
+            return Err(Error::NoValue {
+                reason: "saturation parameters not representable",
+            });
         }
         let roots = crate::roots::z_roots(family, r.a, r.b)?;
-        let zl = roots.z.first().copied().ok_or(Error::NoValue { reason: "missing liquid root" })?;
-        let zv = roots.z.iter().take(roots.count).next_back().copied().unwrap_or(zl);
+        let zl = roots.z.first().copied().ok_or(Error::NoValue {
+            reason: "missing liquid root",
+        })?;
+        let zv = roots
+            .z
+            .iter()
+            .take(roots.count)
+            .next_back()
+            .copied()
+            .unwrap_or(zl);
         if roots.count > 1 && zv > zl {
             let phi = |z| ((z - T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
             let g = value(phi(zl) - phi(zv))?;
@@ -386,16 +401,32 @@ fn pure_saturation<T: Float>(
             if step.abs() <= T::from_f64(4.0) * T::EPSILON || next == lp {
                 return Ok((p, [zl, zv]));
             }
-            if g > T::ZERO { lo = lp; } else { hi = lp; }
-            let guarded = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
-            if guarded == lp { return Ok((p, [zl, zv])); }
+            if g > T::ZERO {
+                lo = lp;
+            } else {
+                hi = lp;
+            }
+            let guarded = if next > lo && next < hi {
+                next
+            } else {
+                (lo + hi) * T::HALF
+            };
+            if guarded == lp {
+                return Ok((p, [zl, zv]));
+            }
             lp = guarded;
         } else {
-            if zl / r.b > xc { lo = lp; } else { hi = lp; }
+            if zl / r.b > xc {
+                lo = lp;
+            } else {
+                hi = lp;
+            }
             lp = (lo + hi) * T::HALF;
         }
     }
-    Err(Error::NoConvergence { reason: "saturation pressure exceeded 100 steps" })
+    Err(Error::NoConvergence {
+        reason: "saturation pressure exceeded 100 steps",
+    })
 }
 
 /// Returns pure-component saturation pressure in Pa from equal liquid and vapor fugacities.
@@ -472,26 +503,46 @@ pub fn saturation_temperature<T: Float>(
     crate::eos::check_component(comp)?;
     check_positive("p", p)?;
     if p >= comp.pc {
-        return Err(Error::NoValue { reason: "saturation requires p < pc" });
+        return Err(Error::NoValue {
+            reason: "saturation requires p < pc",
+        });
     }
     let target = p.ln();
     let mut lo = T::ZERO;
     let mut hi = comp.tc;
-    let mut t = comp.tc / (T::ONE - (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
-    if !(t > lo && t < hi) { t = hi * T::HALF; }
+    let mut t =
+        comp.tc / (T::ONE - (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
+    if !(t > lo && t < hi) {
+        t = hi * T::HALF;
+    }
     for _ in 0..100 {
         let (ps, [zl, zv]) = pure_saturation(family, comp, t)?;
         let b = pure_b(family, comp)?;
         let rt = gas::<T>() * t;
-        let r = Reduced { a: pure_a(family, comp, t)? * ps / (rt * rt), b: b * ps / rt };
+        let r = Reduced {
+            a: pure_a(family, comp, t)? * ps / (rt * rt),
+            b: b * ps / rt,
+        };
         let attraction = (t * pure_da_dt(family, comp, t)? - pure_a(family, comp, t)?) / b;
         let dh = rt * (zv - zl) + attraction * (r.log_term(family, zv) - r.log_term(family, zl));
         let residual = ps.ln() - target;
         let step = residual * rt * t * (zv - zl) / dh;
         let next = t - step;
-        if step.abs() <= T::from_f64(4.0) * T::EPSILON * t || next == t { return value(t); }
-        if residual > T::ZERO { hi = t; } else { lo = t; }
-        t = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
+        if step.abs() <= T::from_f64(4.0) * T::EPSILON * t || next == t {
+            return value(t);
+        }
+        if residual > T::ZERO {
+            hi = t;
+        } else {
+            lo = t;
+        }
+        t = if next > lo && next < hi {
+            next
+        } else {
+            (lo + hi) * T::HALF
+        };
     }
-    Err(Error::NoConvergence { reason: "saturation temperature exceeded 100 steps" })
+    Err(Error::NoConvergence {
+        reason: "saturation temperature exceeded 100 steps",
+    })
 }
