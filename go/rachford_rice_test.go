@@ -100,3 +100,13 @@ func TestPhaseCompositionsZeroFeedScalingAndOutputTails(t *testing.T) {
 	require(t, math.Float64bits(x[2]) == 0 && math.Float64bits(y[2]) == 0 && x[3] == 7 && y[3] == 7, x, y)
 	require(t, must(RachfordRice([]float64{.5, .5}, []float64{1 / 1.2, 10})) > 1, "v>1")
 }
+
+func TestPhaseCompositionsChecksBeforeWriting(t *testing.T) {
+	x, y := []float64{7, 7}, []float64{7, 7}
+	err := PhaseCompositions([]float64{.5, .5}, []float64{2, .5}, 2, x, y)
+	require(t, errorMatches("InvalidInput:v", err) && x[0] == 7 && x[1] == 7 && y[0] == 7 && y[1] == 7, x, y, err)
+	for _, k := range [][]float64{{2}, {2, 0}, {math.NaN(), .5}, {2, math.Inf(1)}} {
+		err = PhaseCompositions([]float64{.5, .5}, k, math.NaN(), nil, nil)
+		require(t, errorMatches("InvalidInput:k", err), k, err)
+	}
+}
