@@ -519,13 +519,18 @@ pub fn saturation_temperature<T: Float>(
     }
     for _ in 0..100 {
         let ps = saturation_pressure(family, comp, t)?;
-        let [zl, zv] = saturation_z(family, comp, t)?;
         let b = pure_b(family, comp)?;
         let rt = gas::<T>() * t;
         let r = Reduced {
             a: pure_a(family, comp, t)? * ps / (rt * rt),
             b: b * ps / rt,
         };
+        let roots = crate::roots::z_roots(family, r.a, r.b)?;
+        let mut phases = roots.z.iter().take(roots.count).copied();
+        let zl = phases.next().ok_or(Error::NoValue {
+            reason: "missing liquid root",
+        })?;
+        let zv = phases.next_back().unwrap_or(zl);
         let attraction = (t * pure_da_dt(family, comp, t)? - pure_a(family, comp, t)?) / b;
         let dh = rt * (zv - zl) + attraction * (r.log_term(family, zv) - r.log_term(family, zl));
         let residual = ps.ln() - target;
