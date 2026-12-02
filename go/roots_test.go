@@ -27,7 +27,6 @@ func replayRoots[T Float](t *testing.T) {
 	require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [3]int{462, 9, 453}, r)
 }
 
-// Given invalid inputs, when roots or any phase are requested, then the first argument is named.
 func TestRootsZPhaseInputChecks(t *testing.T) {
 	for _, a := range []struct {
 		a, b float64

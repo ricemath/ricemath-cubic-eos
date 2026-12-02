@@ -5,10 +5,8 @@ import (
 	"testing"
 )
 
-type residualFunc[T Float] func(*Mixture[T], []T, T, T, T, []T) (T, error)
-
-func residualFunctions[T Float]() []residualFunc[T] {
-	return []residualFunc[T]{ResidualEnthalpy[T], ResidualEntropy[T], ResidualGibbs[T]}
+func residualFunctions[T Float]() []func(*Mixture[T], []T, T, T, T, []T) (T, error) {
+	return []func(*Mixture[T], []T, T, T, T, []T) (T, error){ResidualEnthalpy[T], ResidualEntropy[T], ResidualGibbs[T]}
 }
 
 func TestResidualReplayF64(t *testing.T) { replayResidual[float64](t) }
