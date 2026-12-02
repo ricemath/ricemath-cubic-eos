@@ -1,0 +1,134 @@
+package cubiceos
+
+// Mixture holds a family, components (Tc in K, Pc in Pa), and dimensionless kij.
+// Input slices are borrowed and must remain unchanged while the mixture is used.
+type Mixture[T Float] struct {
+	family Family
+	comps  []Component[T]
+	kij    []T
+}
+
+// NewMixture checks a_ij=(1-kij)sqrt(ai)sqrt(aj); InvalidInputError checks comps, tc, pc, omega, then finite symmetric kij<1, diagonal=0.
+func NewMixture[T Float](f Family, comps []Component[T], kij []T) (*Mixture[T], error) {
+	if err := badInput(len(comps) == 0, "comps", "needs at least one component"); err != nil {
+		return nil, err
+	}
+	for i := range comps {
+		if err := checkComponent(&comps[i]); err != nil {
+			return nil, err
+		}
+	}
+	n := len(comps)
+	bad := &InvalidInputError{"kij", "needs n * n finite entries < 1, symmetric, 0 on the diagonal (or none)"}
+	if len(kij) != 0 && len(kij) != n*n {
+		return nil, bad
+	}
+	for idx, k := range kij {
+		i, j := idx/n, idx%n
+		if err := firstError(checkFinite("kij", k), choose[error](k >= 1 || k != kij[j*n+i] || (i == j && k != 0), bad, nil)); err != nil {
+			return nil, err
+		}
+	}
+	return &Mixture[T]{f, comps, kij}, nil
+}
+
+// Family returns the selected EOS family; no units or errors.
+func (m *Mixture[T]) Family() Family { return m.family }
+
+// Components returns borrowed Tc (K), Pc (Pa), Omega (dimensionless); unchecked, immutable.
+func (m *Mixture[T]) Components() []Component[T] { return m.comps }
+
+// Count returns n=len(components), dimensionless, without errors.
+func (m *Mixture[T]) Count() int { return len(m.comps) }
+
+// Kij returns dimensionless k_ij at offset i*n+j, or zero outside the table; no errors.
+func (m *Mixture[T]) Kij(i, j int) T {
+	if i < 0 || j < 0 || j >= len(m.kij) || i > (len(m.kij)-1-j)/m.Count() {
+		return 0
+	}
+	return m.kij[i*m.Count()+j]
+}
+
+// MixParams holds a=sum(xi*xj*aij), b=sum(xi*bi), and da/dT at fixed composition.
+// A: Pa m^6/mol^2; B: m^3/mol; DaDt: Pa m^6/(mol^2 K). No construction errors.
+type MixParams[T Float] struct{ A, B, DaDt T }
+
+// Reduced returns dimensionless A=a*p/(R*t)^2, B=b*p/(R*t); unchecked t (K), p (Pa)>0.
+func (m MixParams[T]) Reduced(t, p T) Reduced[T] {
+	rt := fromF64[T](GasConstant) * t
+	return Reduced[T]{m.A * p / (rt * rt), m.B * p / rt}
+}
+
+func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T, second bool) (T, error) {
+	total, err := checkFractions("x", x, mix.Count())
+	if err = firstError(err, checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
+		return 0, err
+	}
+	n := mix.Count()
+	for i, c := range mix.comps {
+		rtc := fromF64[T](GasConstant) * c.Tc
+		root := sqrt(OmegaA[T](mix.family) * rtc * rtc / c.Pc)
+		s, st, m, err := rootFactor("t", mix.family, c.Omega, t/c.Tc)
+		if err != nil && s <= 0 {
+			return 0, err
+		}
+		work[i] = root * s
+		work[n+i] = -(root * m) / (2 * c.Tc * st)
+		if second {
+			work[2*n+i] = (root * m) / (4 * t * c.Tc * st)
+		}
+	}
+	return total, nil
+}
+
+// MixtureParams returns a=sum(xi*xj*(1-kij)*sqrt(ai)*sqrt(aj)), b=sum(xi*bi),
+// and da/dT, with normalized x. Units are Pa m^6/mol^2, m^3/mol, Pa m^6/(mol^2 K).
+// InvalidInputError checks x, positive t (K), work>=3*n, then root factors (t).
+// NoValueError: nonfinite result. Work holds sqrt(ai), d(sqrt(ai))/dT, sum_j xj*aij.
+func MixtureParams[T Float](mix *Mixture[T], x []T, t T, work []T) (MixParams[T], error) {
+	total, err := mixingWork(mix, x, t, work, false)
+	if err != nil {
+		return MixParams[T]{}, err
+	}
+	n := mix.Count()
+	sq, dsq, sxa := work[:n], work[n:2*n], work[2*n:3*n]
+	var a, b, da T
+	ob, r := OmegaB[T](mix.family), fromF64[T](GasConstant)
+	for i, xi := range x {
+		var s T
+		for j, xj := range x {
+			s = T(s) + T(xj/total*(1-mix.Kij(i, j))*sq[j])
+		}
+		sxa[i] = sq[i] * s
+		xs, c := xi/total, mix.comps[i]
+		a = T(a) + T(xs*sxa[i])
+		b = T(b) + T(xs*(ob*r*c.Tc/c.Pc))
+		da = T(da) + T(xs*dsq[i]*s)
+	}
+	a, ea := value(a)
+	b, eb := value(b)
+	da, ed := value(2 * da)
+	return MixParams[T]{a, b, da}, firstError(ea, eb, ed)
+}
+
+// MixtureD2aDt2 returns sum_ij xi*xj*(1-kij)*(s”i*sj+2*s'i*s'j+si*s”j),
+// where si=sqrt(ai), in Pa m^6/(mol^2 K^2), normalizing x by its sum.
+// Checks as MixtureParams; NoValueError: nonfinite result. Work holds si, s'i, s”i.
+func MixtureD2aDt2[T Float](mix *Mixture[T], x []T, t T, work []T) (T, error) {
+	total, err := mixingWork(mix, x, t, work, true)
+	if err != nil {
+		return 0, err
+	}
+	n := mix.Count()
+	sq, dsq, d2 := work[:n], work[n:2*n], work[2*n:3*n]
+	var result T
+	for i, xi := range x {
+		var row T
+		for j, xj := range x {
+			term := T(T(d2[i]*sq[j])+T(2*dsq[i]*dsq[j])) + T(sq[i]*d2[j])
+			row = T(row) + T((xj/total)*(1-mix.Kij(i, j))*term)
+		}
+		result = T(result) + T((xi/total)*row)
+	}
+	return value(result)
+}
