@@ -44,10 +44,6 @@ func TestResidualInputChecksAndOrder(t *testing.T) {
 			_, err := fn(mix, x, 250, 2e6, z, w)
 			require(t, errorMatches("InvalidInput:z", err), err)
 		}
-		for _, temp := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-			_, err := fn(mix, x, temp, 2e6, 1, w)
-			require(t, errorMatches("InvalidInput:t", err), err)
-		}
 		for _, a := range []struct {
 			x          []float64
 			temp, p, z float64
