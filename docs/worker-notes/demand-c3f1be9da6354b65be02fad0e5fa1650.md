@@ -3,3 +3,4 @@ Start with tests that fail against the base, then preserve Rust checks and opera
 Validate both precisions, saturation identities, deliberate mutation detection, and the project gate.
 Keep fixture and seed files unchanged; the launcher owns commits.
 Read Rust EOS, float, error, replay and saturation sources; CodeGraph index has zero files, so used direct reads. Saturation APIs are outside this row; test EOS identities using supplied saturation references.
+Tests failed on missing base APIs before implementation. Implemented float checks, EOS operations, and O/X/P replay; all 456 rows pass in each precision with exact Rust error counts and worst errors. Adding property and guard coverage next.
