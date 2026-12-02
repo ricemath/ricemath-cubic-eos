@@ -9,3 +9,4 @@ At 447 lines before final formatting cleanup; started the full gate. EOS fixture
 Four Go files total 400 lines. Full gate passed with GATE GREEN using writable temporary lint caches.
 Commit-message evidence: OmegaA multiplied by (1 + 2^-40) made TestReplayF64 fail with failed rows; restored the implementation.
 Final review made each Horner product rounding explicit before addition, as required for Go. Re-running the gate on this final source.
+Restored explicit tests for validation order with multiple invalid arguments; kept the four Go files at 400 lines. Final gate verification follows.
