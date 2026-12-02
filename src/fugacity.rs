@@ -387,7 +387,9 @@ fn pure_saturation<T: Float>(
                 return Ok((p, [zl, zv]));
             }
             if g > T::ZERO { lo = lp; } else { hi = lp; }
-            lp = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
+            let guarded = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
+            if guarded == lp { return Ok((p, [zl, zv])); }
+            lp = guarded;
         } else {
             if zl / r.b > xc { lo = lp; } else { hi = lp; }
             lp = (lo + hi) * T::HALF;
