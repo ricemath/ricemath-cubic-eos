@@ -187,7 +187,18 @@ fn differentials<T: Float>() {
                         .sum();
                     // f32 endpoint rounding is amplified by 1/h. Scale it with the
                     // weighted log-coefficients; include O(h^2) truncation separately.
-                    let bound = if double { 2e-6 } else { 2e-3 * scale.max(1.0) };
+                    let phi_scale: f64 = x
+                        .iter()
+                        .zip(plus.iter().zip(minus))
+                        .map(|(&xi, (&a, b))| xi.to_f64() * a.to_f64().abs().max(b.to_f64().abs()))
+                        .sum();
+                    let step = hx.to_f64();
+                    let bound = if double {
+                        2e-6
+                    } else {
+                        32.0 * T::EPSILON.to_f64() / step * (1.0 + phi_scale)
+                            + 64.0 * step * step * scale.max(1.0)
+                    };
                     assert!(
                         gd.abs() <= bound,
                         "GD: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, j={j}, error={gd:e}, bound={bound:e}, scale={scale:e}",
