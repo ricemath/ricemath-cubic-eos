@@ -176,6 +176,7 @@ Key prefix `CUBICEOS-`.
 | PT-FLASH-SUCCESSIVE-SUBSTITUTION | `flash`: `pt_flash` and its types | roots, fugacity, Rachford-Rice and Wilson rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -8 | C library `capi/`: 25 core functions in f64 and f32 with stateless error codes and error details, generated header, no_std build, fixture replay (not the stability data), thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six
 rows without a dependency run in parallel on disjoint files. Only the seed and the report row edit
@@ -186,7 +187,7 @@ rows without a dependency run in parallel on disjoint files. Only the seed and t
 
 The stability test and the PH (and PS) flash; acceleration of the successive substitution and a Newton
 stage; saturation pressure and phase envelopes; other alpha functions and families; excess-Gibbs mixing
-rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package, the C ABI,
+rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 
 ## Not measured or not done in the seed
