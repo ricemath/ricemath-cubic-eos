@@ -7,3 +7,4 @@ Consolidated the three scalar estimates and generic test entry points; retained 
 The first focused test build failed because /tmp lacked space; retrying with temporary files in target/wilson-tmp. Shared replay and validation setup now reduces the Go files to 400 lines; optional scalar identity/monotonicity and saturation property ports are omitted.
 Focused race tests passed for all 864 fixture rows across both float types; the gate is running. Applied gofumpt and condensed API documentation while retaining formulas, units, and error order.
 The first gate reached Go formatting and stopped; corrected gofumpt spacing and kept the two Go files at exactly 400 lines. Rerunning the complete gate after the final formatting and exponent simplification.
+The second gate passed formatting and Rust/C checks, then staticcheck could not write its read-only default cache. Retrying with tool caches under target/wilson-cache; no source change needed.
