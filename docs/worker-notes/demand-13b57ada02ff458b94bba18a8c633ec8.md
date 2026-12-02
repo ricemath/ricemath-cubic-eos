@@ -13,3 +13,4 @@ Full gate remains in progress; focused race tests and Go lint are green, and fix
 The full gate passed workspace tests and validation-report comparison; it has advanced to no_std tests and the remaining documentation, C, and Go checks.
 Full gate reached Go lint after passing Rust/no_std/doc/C checks, then staticcheck failed to write its read-only default cache. Rerun the unchanged gate with writable temporary lint caches while preserving the existing Go build cache.
 - 2026-12-02T20:06:49Z launcher: no commit for 60 s; 562 s elapsed. Files changed so far: docs/worker-notes/demand-13b57ada02ff458b94bba18a8c633ec8.md, go/wilson.go, go/wilson_test.go.
+The gate retry uses temporary writable lint caches; source and fixture files are unchanged while verification completes.
