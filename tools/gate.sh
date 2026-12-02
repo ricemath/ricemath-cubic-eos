@@ -72,4 +72,41 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+mkdir -p target/capi
+
+step "C library: header is valid C99 and C++11"
+if command -v cc >/dev/null 2>&1; then
+  printf '#include "ricemath_cubiceos.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+else
+  echo "SKIPPED: cc is not installed; C99 header check"
+fi
+if command -v c++ >/dev/null 2>&1; then
+  printf '#include "ricemath_cubiceos.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+else
+  echo "SKIPPED: c++ is not installed; C++11 header check"
+fi
+
+step "C library: no_std static library for thumbv7em-none-eabihf"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-cubic-eos-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_cubic_eos_capi.a
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
+fi
+
+step "C library: header names equal the exported symbols"
+sed -nE 's/^(int32_t |size_t |const char \*)(rm_cubiceos_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_cubiceos.h | LC_ALL=C sort > target/capi/header-names.txt
+test "$(wc -l < target/capi/header-names.txt)" -eq 57
+if command -v nm >/dev/null 2>&1; then
+  nm -g --defined-only target/release/libricemath_cubic_eos_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_cubiceos_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
+  diff -u target/capi/header-names.txt target/capi/symbols.txt
+else
+  echo "SKIPPED: nm is not installed; C library symbol check"
+fi
+
 printf '\nGATE GREEN\n'
