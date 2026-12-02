@@ -12,7 +12,8 @@ from scipy.optimize import brentq
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def cases():
+def cases() -> dict[int, dict[str, list[float]]]:
+    """Read recalled component inputs."""
     result = {}
     for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
         if line.startswith(("#", "case")):
@@ -22,7 +23,8 @@ def cases():
     return {key: case for key, case in result.items() if case.get("tc") and case.get("x")}
 
 
-def evaluate(case, temp, pressure, mp_mode=False):
+def evaluate(case: dict[str, list[float]], temp: float | mp.mpf, pressure: float | mp.mpf, *, mp_mode: bool = False) -> tuple[float, list[float], list[float], list[float]]:
+    """Compute one flash with the selected scalar precision."""
     scalar = mp.mpf if mp_mode else float
     tc, pc, omega, z = ([scalar(v) for v in case[k]] for k in ("tc", "pc", "omega", "x"))
     total = sum(z)
@@ -30,7 +32,8 @@ def evaluate(case, temp, pressure, mp_mode=False):
     ks = [(p / pressure) * mp.exp(mp.mpf("5.373") * (1 + w) * (1 - c / temp)) if mp_mode
           else (p / pressure) * math.exp(5.373 * (1 + w) * (1 - c / temp))
           for c, p, w in zip(tc, pc, omega, strict=True)]
-    fn = lambda v: sum(a * (k - 1) / (1 + v * (k - 1)) for a, k in zip(zs, ks, strict=True))
+    def fn(v):
+        return sum(a * (k - 1) / (1 + v * (k - 1)) for a, k in zip(zs, ks, strict=True))
     if min(ks) < 1 < max(ks):
         if mp_mode:
             lo, hi = mp.mpf(1) / (1 - max(ks)), mp.mpf(1) / (1 - min(ks))
@@ -50,10 +53,11 @@ def evaluate(case, temp, pressure, mp_mode=False):
     return float(root), ks, xs, ys
 
 
-def generate(date):
+def generate(date: str) -> None:
+    """Write f64 and f32 Wilson flash fixtures."""
     mp.mp.dps = 50
     entries = [(key, case) for key, case in cases().items() if len(case["tc"]) >= 2][:4]
-    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+    for suffix in ("", "_f32"):
         lines = [f"# generator: tools/oracle/gen_wilson_flash.py 1.0; date {date}",
                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
                  "# bound: |y-o| <= k eps |o|; k >= 16", "function\tcase\tt\tp\tv\tk\tx\ty"]
