@@ -139,10 +139,10 @@ fn algebra<T: Float>() {
 fn differentials<T: Float>() {
     let start = Instant::now();
     // Central differences: relative pressure step 1e-4 / 1e-2 and composition
-    // transfer 1e-4 / 2e-3 (f64 / f32). Bounds include truncation and rounding.
+    // transfer 1e-5 / 5e-4 (f64 / f32). Bounds include truncation and rounding.
     let double = T::MANTISSA_DIGITS == 53;
     let hp = T::from_f64(if double { 1e-4 } else { 1e-2 });
-    let hx = T::from_f64(if double { 1e-4 } else { 2e-3 });
+    let hx = T::from_f64(if double { 1e-5 } else { 5e-4 });
     grid::<T>(|mix, x, t, p| {
         for phase in [Phase::Liquid, Phase::Vapor] {
             let (z, _) = phase_phi(mix, x, t, p, phase);
@@ -178,6 +178,11 @@ fn differentials<T: Float>() {
                         .zip(plus.iter().zip(minus))
                         .map(|(&xi, (&a, b))| xi.to_f64() * (a - b).to_f64() / (2.0 * hx.to_f64()))
                         .sum();
+                    assert!(
+                        gd.abs() <= if double { 2e-6 } else { 4e-3 },
+                        "GD context: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, direction={j}, gd={gd:e}",
+                        mix.family()
+                    );
                     close(
                         "(d) Gibbs-Duhem derivative",
                         gd,
@@ -242,16 +247,14 @@ fn flash<T: Float>() {
                     }
                 }
                 let mix = Mixture::new(family, &comps[..n], &kij[..n * n]).unwrap();
-                let mut feed = [T::from_f64(0.125); 4];
-                feed[0] = T::ONE
-                    - T::from_f64(0.125)
-                        * T::from_f64(match n {
-                            2 => 1.0,
-                            3 => 2.0,
-                            _ => 3.0,
-                        });
+                let feed = match n {
+                    2 => [0.5, 0.5, 0.0, 0.0],
+                    3 => [0.5, 0.25, 0.25, 0.0],
+                    _ => [0.5, 0.125, 0.125, 0.25],
+                }
+                .map(T::from_f64);
                 let mut two_phase = 0;
-                for temp in [220.0, 300.0, 400.0] {
+                for temp in [180.0, 250.0, 350.0] {
                     let (t, p) = (T::from_f64(temp), T::from_f64(1e6));
                     let mut work = [T::ZERO; 24];
                     let (mut x, mut y) = ([T::ZERO; 4], [T::ZERO; 4]);
