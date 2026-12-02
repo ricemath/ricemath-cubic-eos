@@ -27,6 +27,10 @@ func replayEOS[T Float](t *testing.T) {
 }
 
 func TestPureAProperties(t *testing.T) {
+	for i, a := range [][4]float64{{0, 0, 4, -1}, {300, -1, 4, -1}, {300, 5e6, 3.5, -1}, {300, 5e6, .15, -1}, {300, 5e6, .15, 1e9}} {
+		_, err := PureA(FamilyPr, &Component[float64]{a[0], a[1], a[2]}, a[3])
+		require(t, errorMatches("InvalidInput:"+[]string{"tc", "pc", "omega", "t", "t"}[i], err), a)
+	}
 	c := Component[float64]{369.89, 4.2512e6, 0.1521}
 	for f := FamilyVanDerWaals; f <= FamilyPr78; f++ {
 		rtc := GasConstant * c.Tc
@@ -35,9 +39,7 @@ func TestPureAProperties(t *testing.T) {
 			d := must(PureDaDt(f, &c, temp))
 			fd := (must(PureA(f, &c, temp+1e-3)) - must(PureA(f, &c, temp-1e-3))) / 2e-3
 			require(t, abs(d-fd) <= 1e-7*abs(d), "derivative", f, temp)
-			if f == FamilyVanDerWaals {
-				require(t, d == 0 && must(PureA(f, &c, temp)) == must(PureA(f, &c, 1)), "VdW")
-			}
+			require(t, f != FamilyVanDerWaals || d == 0 && must(PureA(f, &c, temp)) == must(PureA(f, &c, 1)), "VdW")
 		}
 	}
 	b := must(PureB(FamilyPr, &c))

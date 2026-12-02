@@ -66,8 +66,7 @@ func errorMatches(want string, err error) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-// replay checks O: |y-o|<=k eps scale; X adds |x-o| to that bound; P permits
-// reversal by at most twice the larger adjacent bound. NaN always fails.
+// replay: O bounds |y-o| by k eps scale; X adds |x-o|; P allows reversal by twice the larger adjacent bound. NaN fails.
 // Error rows match both kind and argument name. Missing functions fail.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	r, failures, last := report{}, []string{}, map[string][2]float64{}

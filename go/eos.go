@@ -32,7 +32,6 @@ const (
 
 func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}[p] }
 
-// Dimensionless critical constants, d1, d2, and their separately rounded difference.
 var familyData = [3][5]float64{{0.421875, 0.125, 0, 0, 0}, {0.4274802335403414, 0.08664034996495772, 1, 0, 1}, {0.4572355289213822, 0.07779607390388846, 2.414213562373095, -0.41421356237309505, 2.82842712474619}}
 
 func coefficient[T Float](f Family, i int) T { return fromF64[T](familyData[min(f, FamilyPr)][i]) }
