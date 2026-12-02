@@ -554,3 +554,106 @@ pub fn saturation_temperature<T: Float>(
         reason: "saturation temperature exceeded 100 steps",
     })
 }
+
+/// Scratch entries per component for mixture saturation pressures.
+pub const SATURATION_WORK: usize = MIX_WORK + 3;
+
+/// Returns bubble pressure in Pa and writes the normalized incipient vapor into `y`.
+///
+/// # Usage
+/// Supply liquid amounts `x`, temperature `t` in K, `SATURATION_WORK * n` scratch
+/// entries and at least `n` output entries. Uses Wilson K followed by successive
+/// substitution, stopping when the sum residual and change in ln K are at most 64 eps.
+/// # Errors
+/// `InvalidInput` names invalid `x`, `t`, short `work`, or short `y`, in that order.
+/// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
+/// for mixtures; `NoConvergence` reports failure after 500 steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::fugacity::{bubble_pressure, SATURATION_WORK};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// assert!(bubble_pressure(&m, &[1.0], 140.0,
+///     &mut [0.0; SATURATION_WORK], &mut [0.0]).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`dew_pressure`], [`ln_phi`] and [`saturation_pressure`].
+pub fn bubble_pressure<T: Float>(
+    mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T], y: &mut [T],
+) -> Result<T, Error> {
+    mix_pressure(mix, x, t, work, y, false)
+}
+
+/// Returns dew pressure in Pa and writes the normalized incipient liquid into `x`.
+///
+/// # Usage
+/// Supply vapor amounts `y`, temperature `t` in K, `SATURATION_WORK * n` scratch
+/// entries and at least `n` output entries. Mirrors [`bubble_pressure`] using 1/K.
+/// # Errors
+/// `InvalidInput` names invalid `y`, `t`, short `work`, or short `x`, in that order.
+/// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
+/// for mixtures; `NoConvergence` reports failure after 500 steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::fugacity::{dew_pressure, SATURATION_WORK};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// assert!(dew_pressure(&m, &[1.0], 140.0,
+///     &mut [0.0; SATURATION_WORK], &mut [0.0]).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`bubble_pressure`], [`ln_phi`] and [`saturation_pressure`].
+pub fn dew_pressure<T: Float>(
+    mix: &Mixture<'_, T>, y: &[T], t: T, work: &mut [T], x: &mut [T],
+) -> Result<T, Error> {
+    mix_pressure(mix, y, t, work, x, true)
+}
+
+fn mix_pressure<T: Float>(
+    mix: &Mixture<'_, T>, feed: &[T], t: T, work: &mut [T], out: &mut [T], dew: bool,
+) -> Result<T, Error> {
+    let n = mix.count();
+    let total = check_fractions(if dew { "y" } else { "x" }, feed, n)?;
+    check_positive("t", t)?;
+    check_min_len("work", work.len(), SATURATION_WORK * n)?;
+    check_min_len(if dew { "x" } else { "y" }, out.len(), n)?;
+    let (scratch, rest) = work.split_at_mut(MIX_WORK * n);
+    let (ks, rest) = rest.split_at_mut(n);
+    let (fl, rest) = rest.split_at_mut(n);
+    let (fv, _) = rest.split_at_mut(n);
+    let (out, _) = out.split_at_mut(n);
+    let comps = mix.components();
+    let mut p = if dew { crate::wilson::wilson_dew_pressure(comps, feed, t)? }
+        else { crate::wilson::wilson_bubble_pressure(comps, feed, t)? };
+    for (k, c) in ks.iter_mut().zip(comps) { *k = crate::wilson::wilson_k(c, t, p)?; }
+    let tol = T::from_f64(64.0) * T::EPSILON;
+    for _ in 0..500 {
+        let mut sum = T::ZERO;
+        for ((dest, &f), &k) in out.iter_mut().zip(feed).zip(ks.iter()) {
+            *dest = if dew { (f / total) / k } else { (f / total) * k };
+            sum = sum + *dest;
+        }
+        for dest in out.iter_mut() { *dest = value(*dest / sum)?; }
+        let (x, y) = if dew { (&*out, feed) } else { (feed, &*out) };
+        for (fractions, phase, phi) in [(x, crate::eos::Phase::Liquid, &mut *fl), (y, crate::eos::Phase::Vapor, &mut *fv)] {
+            let r = mixture_params(mix, fractions, t, scratch)?.reduced(t, p);
+            let z = crate::roots::z_phase(mix.family(), r.a, r.b, phase)?;
+            ln_phi(mix, fractions, t, p, z, scratch, phi)?;
+        }
+        let (mut sum, mut change, mut trivial) = (T::ZERO, T::ZERO, true);
+        for (((k, &l), &v), &f) in ks.iter_mut().zip(fl.iter()).zip(fv.iter()).zip(feed) {
+            let log = value(l - v)?;
+            let delta = (log - k.ln()).abs();
+            if delta > change { change = delta; }
+            trivial &= log.abs() < T::from_f64(1e-4);
+            *k = value(log.exp())?;
+            sum = sum + if dew { (f / total) / *k } else { (f / total) * *k };
+        }
+        if n >= 2 && trivial { return Err(Error::NoValue { reason: "trivial saturation solution" }); }
+        if (sum - T::ONE).abs() <= tol && change <= tol { return value(p); }
+        p = value(if dew { p / sum } else { p * sum })?;
+    }
+    Err(Error::NoConvergence { reason: "mixture saturation pressure exceeded 500 steps" })
+}
