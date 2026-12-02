@@ -3,8 +3,7 @@ package cubiceos
 // GasConstant is R = NA k in J/(mol K), exact in the 2019 SI.
 const GasConstant = 8.31446261815324
 
-// Component holds Tc (K), Pc (Pa), and dimensionless Omega. Functions reject
-// nonpositive/nonfinite Tc or Pc, then nonfinite Omega or Omega outside [-1,3].
+// Component holds positive finite Tc (K), Pc (Pa), and finite dimensionless Omega in [-1,3].
 type (
 	Component[T Float] struct{ Tc, Pc, Omega T }
 	// Family selects P = RT/(v-b) - a/((v+d1 b)(v+d2 b)), in Pa.
@@ -49,13 +48,7 @@ func checkComponent[T Float](c *Component[T]) error {
 	if c == nil {
 		return &InvalidInputError{"comp", "must not be nil"}
 	}
-	if err := checkPositive("tc", c.Tc); err != nil {
-		return err
-	}
-	if err := checkPositive("pc", c.Pc); err != nil {
-		return err
-	}
-	return checkOmega(c.Omega)
+	return firstError(checkPositive("tc", c.Tc), checkPositive("pc", c.Pc), checkOmega(c.Omega))
 }
 
 // OmegaA returns dimensionless Omega_a, a(Tc)=Omega_a (R Tc)^2/Pc; no errors.
@@ -68,14 +61,8 @@ func OmegaB[T Float](f Family) T {
 	return fromF64[T]([4]float64{0.125, 0.08664034996495772, 0.07779607390388846, 0.07779607390388846}[f])
 }
 
-// MFactor returns dimensionless m(omega) by Horner evaluation; InvalidInputError
-// names omega when nonfinite or outside [-1,3], even for van der Waals.
-func MFactor[T Float](f Family, w T) (T, error) {
-	if err := checkOmega(w); err != nil {
-		return 0, err
-	}
-	return mOf(f, w), nil
-}
+// MFactor returns dimensionless m(omega); InvalidInputError names nonfinite omega or omega outside [-1,3].
+func MFactor[T Float](f Family, w T) (T, error) { return mOf(f, w), checkOmega(w) }
 
 func mOf[T Float](f Family, w T) T {
 	c := fromF64[T]
@@ -94,23 +81,13 @@ func mOf[T Float](f Family, w T) T {
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
 	m, st := mOf(f, w), sqrt(tr)
 	s := 1 + T(m*(1-st))
-	if s > 0 {
-		return s, st, m, nil
-	}
-	return 0, 0, 0, &InvalidInputError{name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)"}
+	return s, st, m, invalidWhen(!(s > 0), name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)")
 }
 
-// Alpha returns (1+m(1-sqrt(tr)))^2, dimensionless. InvalidInputError checks
-// omega, then positive finite tr, then a positive root factor, naming tr.
+// Alpha returns (1+m(1-sqrt(tr)))^2, dimensionless; checks omega, positive tr, then root factor (tr).
 func Alpha[T Float](f Family, w, tr T) (T, error) {
-	if err := checkOmega(w); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("tr", tr); err != nil {
-		return 0, err
-	}
 	s, _, _, err := rootFactor("tr", f, w, tr)
-	return s * s, err
+	return s * s, firstError(checkOmega(w), checkPositive("tr", tr), err)
 }
 
 func criticalA[T Float](f Family, c *Component[T]) T {
@@ -118,23 +95,14 @@ func criticalA[T Float](f Family, c *Component[T]) T {
 	return OmegaA[T](f) * rtc * rtc / c.Pc
 }
 
-func componentAt[T Float](c *Component[T], t T) error {
-	if err := checkComponent(c); err != nil {
-		return err
-	}
-	return checkPositive("t", t)
-}
-
-// PureA returns Omega_a (R Tc)^2/Pc * alpha, in Pa m^6/mol^2. Checks tc, pc,
-// omega, t, then the root factor (t); overflow returns NoValueError.
+// PureA returns Omega_a (R Tc)^2/Pc * alpha (Pa m^6/mol^2); checks comp, tc, pc, omega, t, root factor; overflow is NoValueError.
 func PureA[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, false) }
 
-// PureDaDt returns -(ac m s)/(Tc sqrt(t/Tc)), in Pa m^6/(mol^2 K).
-// Checks tc, pc, omega, t, then the root factor (t); overflow is NoValueError.
+// PureDaDt returns -(ac m s)/(Tc sqrt(t/Tc)) (Pa m^6/(mol^2 K)); checks as PureA; overflow is NoValueError.
 func PureDaDt[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, true) }
 
 func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
-	if err := componentAt(c, t); err != nil {
+	if err := firstError(checkComponent(c), checkPositive("t", t)); err != nil {
 		return 0, err
 	}
 	s, st, m, err := rootFactor("t", f, c.Omega, t/c.Tc)
@@ -147,8 +115,7 @@ func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
 	return value(criticalA(f, c) * (s * s))
 }
 
-// PureB returns Omega_b R Tc/Pc in m^3/mol. InvalidInputError checks tc, pc,
-// then omega; overflow returns NoValueError. A nil component names comp.
+// PureB returns Omega_b R Tc/Pc (m^3/mol); checks comp, tc, pc, omega; overflow is NoValueError.
 func PureB[T Float](f Family, c *Component[T]) (T, error) {
 	if err := checkComponent(c); err != nil {
 		return 0, err
@@ -159,8 +126,7 @@ func PureB[T Float](f Family, c *Component[T]) (T, error) {
 // Reduced holds dimensionless A=aP/(RT)^2 and B=bP/(RT); methods are unchecked.
 type Reduced[T Float] struct{ A, B T }
 
-// LogTerm returns ln((z+d1 B)/(z+d2 B))/(d1-d2), or B/z for van der Waals.
-// Inputs are dimensionless, finite z>B>=0; no errors are returned.
+// LogTerm returns ln((z+d1 B)/(z+d2 B))/(d1-d2), or B/z for VdW; dimensionless z>B>=0; unchecked.
 func (r Reduced[T]) LogTerm(f Family, z T) T {
 	if f == FamilyVanDerWaals {
 		return r.B / z
@@ -170,8 +136,7 @@ func (r Reduced[T]) LogTerm(f Family, z T) T {
 	return ln1p(d*r.B/(z+T(d2*r.B))) / d
 }
 
-// LnZMinusB returns ln(z-B), using log1p near unity; inputs are dimensionless
-// with finite z>B>=0. Unchecked invalid inputs can produce NaN or infinity.
+// LnZMinusB returns ln(z-B), using log1p near unity; dimensionless z>B>=0; unchecked (may give NaN/Inf).
 func (r Reduced[T]) LnZMinusB(z T) T {
 	w := (z - 1) - r.B
 	if abs(w) < 0.5 {
