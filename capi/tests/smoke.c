@@ -20,10 +20,10 @@ static void check(int ok, const char *name)
 #define CALL(s, n, ...) CHECK(API(n, s)(__VA_ARGS__, NULL) == 0)
 #define SCALAR(s, n, ...) do { o = (T)NAN; CALL(s, n, __VA_ARGS__, &o); CHECK(isfinite(o)); } while (0)
 #define OFFSET(t, f, n) CHECK(offsetof(t, f) == (n))
-#define SUITE(T, S, EPS, TOL) \
+#define SUITE(Real, S, EPS, TOL) \
 static void run##S(void) \
 { \
-    typedef TYPE(component, S) C; typedef TYPE(mixture, S) M; \
+    typedef Real T; typedef TYPE(component, S) C; typedef TYPE(mixture, S) M; \
     typedef TYPE(mix_params, S) P; typedef TYPE(reduced_values, S) R; \
     typedef TYPE(roots, S) Z; typedef TYPE(flash, S) F; \
     const C comps[2] = {{(T)190.564, (T)4.5992e6, (T)0.01142}, \
