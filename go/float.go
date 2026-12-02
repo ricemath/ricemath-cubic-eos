@@ -3,8 +3,7 @@ package cubiceos
 import "math"
 
 // Abs and finite checks are exact; sqrt is correctly rounded (also to float32).
-// Other math wrappers use Go algorithms rather than Rust libm; float32 inputs
-// are evaluated in float64 then rounded, with agreement checked by fixtures.
+// Other wrappers use Go algorithms (float32 via float64), checked within fixture bounds.
 // FMA rounds once in float64, then converts to T (float32 may double round).
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 

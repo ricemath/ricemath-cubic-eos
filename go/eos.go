@@ -100,10 +100,7 @@ func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
 	}
 	rtc := fromF64[T](GasConstant) * c.Tc
 	ac := OmegaA[T](f) * rtc * rtc / c.Pc
-	if derivative {
-		return value(-(ac * m * s) / (c.Tc * st))
-	}
-	return value(ac * (s * s))
+	return value(choose(derivative, -(ac*m*s)/(c.Tc*st), ac*(s*s)))
 }
 
 // PureB returns Omega_b R Tc/Pc (m^3/mol); checks comp, tc, pc, omega; overflow is NoValueError.
@@ -119,19 +116,13 @@ type Reduced[T Float] struct{ A, B T }
 
 // LogTerm returns ln((z+d1 B)/(z+d2 B))/(d1-d2), or B/z for VdW; dimensionless z>B>=0; unchecked.
 func (r Reduced[T]) LogTerm(f Family, z T) T {
-	if f == FamilyVanDerWaals {
-		return r.B / z
-	}
 	d := deltaDiff[T](f)
 	_, d2 := deltas[T](f)
-	return ln1p(d*r.B/(z+T(d2*r.B))) / d
+	return choose(f == FamilyVanDerWaals, r.B/z, ln1p(d*r.B/(z+T(d2*r.B)))/d)
 }
 
 // LnZMinusB returns ln(z-B), using log1p near unity; dimensionless z>B>=0; unchecked (may give NaN/Inf).
 func (r Reduced[T]) LnZMinusB(z T) T {
 	w := (z - 1) - r.B
-	if abs(w) < 0.5 {
-		return ln1p(w)
-	}
-	return ln(z - r.B)
+	return choose(abs(w) < 0.5, ln1p(w), ln(z-r.B))
 }
