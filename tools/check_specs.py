@@ -47,6 +47,10 @@ def keys_of(fixture_file: str) -> set[str] | None:
     """Return the function names of a fixture file, or None when it is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
+        path = ROOT / "tests" / fixture_file
+    if not path.is_file():
+        path = ROOT / fixture_file
+    if not path.is_file():
         return None
     lines = path.read_text(encoding="utf-8").splitlines()
     return {line.split("\t", 1)[0] for line in lines if not line.startswith("#")}

@@ -415,6 +415,121 @@ pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -
     saturation_temperature(comps, y, p, true)
 }
 
+/// Estimate the vapor fraction from Wilson K values at a feed temperature and pressure.
+///
+/// # Usage
+///
+/// Use as a quick two-phase estimate before an equation-of-state flash. `z` is a finite,
+/// nonnegative feed; `t` is in K and `p` in Pa. The returned fraction may be outside
+/// `[0, 1]`, which is the negative flash result. `k` receives one Wilson K per component.
+///
+/// # Errors
+///
+/// Returns input errors in signature order, then errors from [`wilson_k`] or
+/// [`crate::rachford_rice::rachford_rice`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_vapor_fraction};
+/// let c = Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 };
+/// let d = Component { tc: 425.125, pc: 3.796e6, omega: 0.201 };
+/// let mut k = [0.0; 2];
+/// let v = wilson_vapor_fraction(&[c, d], &[0.4, 0.6], 250.0, 5e5, &mut k).unwrap();
+/// assert!(v > 0.0 && v < 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`wilson_flash`] also computes phase compositions.
+pub fn wilson_vapor_fraction<T: Float>(
+    comps: &[Component<T>],
+    z: &[T],
+    t: T,
+    p: T,
+    k: &mut [T],
+) -> Result<T, Error> {
+    use crate::error::{check_fractions, check_min_len};
+    if comps.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "comps",
+            reason: "must not be empty",
+        });
+    }
+    check_fractions("z", z, comps.len())?;
+    check_positive("t", t)?;
+    check_positive("p", p)?;
+    check_min_len("k", k.len(), comps.len())?;
+    for (comp, ki) in comps.iter().zip(k.iter_mut()) {
+        *ki = wilson_k(comp, t, p)?;
+    }
+    let values = k.get(..comps.len()).ok_or(Error::InvalidInput {
+        name: "k",
+        reason: "needs one K value per component",
+    })?;
+    crate::rachford_rice::rachford_rice(z, values)
+}
+
+/// Estimate vapor fraction and phase compositions using Wilson K values.
+///
+/// # Usage
+///
+/// `z` is a finite, nonnegative feed; `t` is in K and `p` in Pa. Fractions outside
+/// `[0, 1]` are returned as negative flash estimates. Output slices need one entry per
+/// component.
+///
+/// # Errors
+///
+/// Input errors are returned in signature order, followed by errors from the Wilson and
+/// Rachford-Rice calculations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_flash};
+/// let c = Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 };
+/// let d = Component { tc: 425.125, pc: 3.796e6, omega: 0.201 };
+/// let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+/// let v = wilson_flash(&[c, d], &[0.4, 0.6], 250.0, 5e5, &mut k, &mut x, &mut y).unwrap();
+/// assert!(v > 0.0 && v < 1.0);
+/// assert!((x[0] + x[1] - 1.0).abs() < 1e-12);
+/// assert!((y[0] + y[1] - 1.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`wilson_vapor_fraction`] returns only the fraction.
+pub fn wilson_flash<T: Float>(
+    comps: &[Component<T>],
+    z: &[T],
+    t: T,
+    p: T,
+    k: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<T, Error> {
+    use crate::error::check_min_len;
+    if comps.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "comps",
+            reason: "must not be empty",
+        });
+    }
+    crate::error::check_fractions("z", z, comps.len())?;
+    check_positive("t", t)?;
+    check_positive("p", p)?;
+    check_min_len("k", k.len(), comps.len())?;
+    check_min_len("x", x.len(), comps.len())?;
+    check_min_len("y", y.len(), comps.len())?;
+    let v = wilson_vapor_fraction(comps, z, t, p, k)?;
+    let values = k.get(..comps.len()).ok_or(Error::InvalidInput {
+        name: "k",
+        reason: "needs one K value per component",
+    })?;
+    crate::rachford_rice::phase_compositions(z, values, v, x, y)?;
+    Ok(v)
+}
+
 #[cfg(test)]
 mod tests {
     use super::exponent;
