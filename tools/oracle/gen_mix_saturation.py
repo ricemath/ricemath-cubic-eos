@@ -49,7 +49,7 @@ def mirror(state: tuple, *, dew: bool) -> list:
         s = sum((v / k if dew else v * k for v, k in zip(w, ks, strict=True)), q(0))
         residual = max(abs(np.log(xi) + lp - np.log(yi) - vp) for xi, yi, lp, vp in zip(
             x, y, phi(state, x, p, 0), phi(state, y, p, 1), strict=True))
-        if residual <= q(64) * np.finfo(q).eps and abs(s - q(1)) <= q(64) * np.finfo(q).eps and change <= q(64) * np.finfo(q).eps:
+        if max(residual, abs(s - q(1)), change) <= q(64) * np.finfo(q).eps:
             assert max(abs(lp) for lp in logs) >= 1e-4
             return [p, *u]
         p = p / s if dew else p * s
@@ -92,8 +92,9 @@ def generate(date: str) -> None:
             for j in range(4):
                 lo, hi = ((0, 2), (1, 3), (2, 4), (1, 4))[j]
                 c = {k: v[lo:hi] for k, v in B["CASES"][3].items()}
+                c["x"] = [1.0] * (hi - lo)
                 for step in range(3):
-                    temp = int(c["tc"][0] * (0.65 + 0.05 * step))
+                    temp = int(c["tc"][0] * (0.8 + 0.05 * step))
                     f = 1 + j % 2
                     m = mirror((f, c, dtype(temp), dtype), dew=dew)
                     o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
