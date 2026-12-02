@@ -26,11 +26,8 @@ func NewMixture[T Float](f Family, comps []Component[T], kij []T) (*Mixture[T], 
 	}
 	for idx, k := range kij {
 		i, j := idx/n, idx%n
-		if err := checkFinite("kij", k); err != nil {
+		if err := firstError(checkFinite("kij", k), choose[error](k >= 1 || k != kij[j*n+i] || (i == j && k != 0), bad, nil)); err != nil {
 			return nil, err
-		}
-		if k >= 1 || k != kij[j*n+i] || (i == j && k != 0) {
-			return nil, bad
 		}
 	}
 	return &Mixture[T]{f, comps, kij}, nil
@@ -49,14 +46,10 @@ func (m *Mixture[T]) Count() int { return len(m.comps) }
 // Kij returns dimensionless k_ij at flattened offset i*n+j, or zero outside the table.
 // It does not validate component indices and returns no error.
 func (m *Mixture[T]) Kij(i, j int) T {
-	if i < 0 || j < 0 || i > int(^uint(0)>>1)/m.Count() {
+	if i < 0 || j < 0 || j >= len(m.kij) || i > (len(m.kij)-1-j)/m.Count() {
 		return 0
 	}
-	offset := i * m.Count()
-	if j >= len(m.kij) || offset >= len(m.kij)-j {
-		return 0
-	}
-	return m.kij[offset+j]
+	return m.kij[i*m.Count()+j]
 }
 
 // MixParams holds a=sum(xi*xj*aij), b=sum(xi*bi), and da/dT at fixed composition.
@@ -80,7 +73,7 @@ func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T, second bool) (T,
 		rtc := fromF64[T](GasConstant) * c.Tc
 		root := sqrt(OmegaA[T](mix.family) * rtc * rtc / c.Pc)
 		s, st, m, err := rootFactor("t", mix.family, c.Omega, t/c.Tc)
-		if err != nil {
+		if err != nil && s <= 0 {
 			return 0, err
 		}
 		work[i] = root * s
