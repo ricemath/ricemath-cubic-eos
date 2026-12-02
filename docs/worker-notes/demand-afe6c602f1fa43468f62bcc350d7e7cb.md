@@ -11,3 +11,4 @@ All 1,313 fixture rows per precision and every requested Rust property-test port
 The expanded focused race suite passes, including overflow and mixture failures; the six Go files are 624 lines. Final gate is running with visible output to confirm its GATE GREEN ending.
 The gate reached Go staticcheck after passing the Rust/C checks, then stopped on its read-only default cache directory. Rerun with XDG and golangci-lint caches under /tmp; no code or gate changes needed.
 The cache-adjusted gate has passed all Rust and C stages and reached Go lint. Scope review shows only the six assigned Go files plus this required worker note, with no fixture or dependency changes.
+Go formatting, vet, staticcheck, golangci-lint (zero issues), the full race suite, and benchmark invocation pass. Cross-platform builds are still running with fresh writable caches.
