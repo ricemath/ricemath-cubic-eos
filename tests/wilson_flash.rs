@@ -32,6 +32,7 @@ fn replay<T: Float>(text: &str) {
         let mut k = vec![T::ZERO; comps.len()];
         let mut x = vec![T::ZERO; comps.len()];
         let mut y = vec![T::ZERO; comps.len()];
+        let want = parse(fields[4]);
         let expected_k: Vec<f64> = fields[5].split(',').map(parse).collect();
         if !expected_k.iter().any(|value| *value < 1.0)
             || !expected_k.iter().any(|value| *value > 1.0)
@@ -39,7 +40,6 @@ fn replay<T: Float>(text: &str) {
             continue;
         }
         let v = wilson_flash(&comps, &z, t, p, &mut k, &mut x, &mut y).unwrap();
-        let want = parse(fields[4]);
         assert!((v.to_f64() - want).abs() <= 32.0 * T::EPSILON.to_f64() * want.abs().max(1.0));
         let expected_x: Vec<f64> = fields[6].split(',').map(parse).collect();
         let expected_y: Vec<f64> = fields[7].split(',').map(parse).collect();
