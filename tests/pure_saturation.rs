@@ -28,26 +28,3 @@ fn properties<T: Float>() {
 fn equilibrium_f64() { properties::<f64>(); }
 #[test]
 fn equilibrium_f32() { properties::<f32>(); }
-#[test]
-fn diagnostic() {
- let family=Family::VanDerWaals;
- let c = Component {tc:190.6_f64, pc:4.6e6,omega:0.011};
- let t=c.tc*0.6;
- let (a,b)=(pure_a(family,&c,t).unwrap(),pure_b(family,&c).unwrap());
- let rt=GAS_CONSTANT*t;
- let (mut lo,mut hi)=(c.pc.ln()-f64::MAX.ln()/2.0,c.pc.ln());
- let mut lp=ricemath_cubic_eos::wilson::wilson_pressure(&c,t).unwrap().ln();
- for i in 0..100 {
- let p=lp.exp(); let r=Reduced{a:a*p/(rt*rt),b:b*p/rt};
- let roots=ricemath_cubic_eos::z_roots(family,r.a,r.b).unwrap();
- let zl=roots.z[0]; let zv=roots.z[roots.count-1];
- let phi=|z| ((z-1.0)-r.ln_z_minus_b(z))-r.a/r.b*r.log_term(family,z);
- let g=phi(zl)-phi(zv); let step=g/(zl-zv); let next=lp-step;
- eprintln!("{i} lp {lp} roots {:?} g {g} step {step} lo {lo} hi {hi}",roots.z);
- if roots.count>1 && zv>zl {
- if step.abs()<=4.0*f64::EPSILON || next==lp {break;}
- if g>0.0 {lo=lp;}else{hi=lp;}
- lp=if next>lo && next<hi {next}else{(lo+hi)/2.0};
- }else{if zl/r.b>3.0 {lo=lp;}else{hi=lp;}lp=(lo+hi)/2.0;}
- }
-}
