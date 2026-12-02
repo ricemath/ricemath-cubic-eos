@@ -669,6 +669,14 @@ fn mix_pressure<T: Float>(
             let z = crate::roots::z_phase(mix.family(), r.a, r.b, phase)?;
             ln_phi(mix, fractions, t, p, z, scratch, phi)?;
         }
+        let mut residual = T::ZERO;
+        for (((&xi, &yi), &l), &v) in x.iter().zip(y).zip(fl.iter()).zip(fv.iter()) {
+            if xi > T::ZERO && yi > T::ZERO {
+                let norm = if dew { total.ln() } else { -total.ln() };
+                let error = ((xi.ln() + l) - (yi.ln() + v) + norm).abs();
+                if error > residual { residual = error; }
+            }
+        }
         let (mut sum, mut change, mut trivial) = (T::ZERO, T::ZERO, true);
         for (((k, &l), &v), &f) in ks.iter_mut().zip(fl.iter()).zip(fv.iter()).zip(feed) {
             let log = value(l - v)?;
@@ -690,7 +698,7 @@ fn mix_pressure<T: Float>(
                 reason: "trivial saturation solution",
             });
         }
-        if (sum - T::ONE).abs() <= tol && change <= tol {
+        if (sum - T::ONE).abs() <= tol && change <= tol && residual <= tol {
             return value(p);
         }
         p = value(if dew { p / sum } else { p * sum })?;

@@ -40,11 +40,12 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let v: Vec<_> = line.split('\t').collect();
         let j: usize = v[2].parse().unwrap();
-        let c = common::case([2.0, 8.0, 2.0, 3.0][j]);
-        let mut comps = c.comps::<T>();
+        let mut c = common::case(3.0);
+        let (lo, hi) = [(0, 2), (1, 3), (2, 4), (1, 4)][j];
+        c.tc = c.tc[lo..hi].to_vec(); c.pc = c.pc[lo..hi].to_vec();
+        c.omega = c.omega[lo..hi].to_vec(); c.x = c.x[lo..hi].to_vec();
+        let comps = c.comps::<T>();
         let mut feed = c.x::<T>();
-        if j == 2 { feed = vec![T::from_f64(0.8), T::from_f64(0.2)]; }
-        if j == 3 { comps.truncate(3); feed.truncate(3); }
         let kij = c.kij::<T>();
         let mix = Mixture::new(common::family(v[1].parse().unwrap()), &comps, &kij).unwrap();
         let n = comps.len();
@@ -81,23 +82,27 @@ fn replay<T: Float>(text: &str) {
         assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
         assert!((x - o).abs() <= 1e-8 * o.abs());
         assert!((got - x).abs() <= bound + (x - o).abs());
-        let total = feed.iter().copied().fold(T::ZERO, |a, b| a + b);
-        let normalized: Vec<_> = feed.iter().map(|&f| f / total).collect();
-        let (liquid, vapor) = if dew { (&out, &normalized) } else { (&normalized, &out) };
-        let mut phis = Vec::new();
-        for (f, phase) in [(liquid, ricemath_cubic_eos::Phase::Liquid), (vapor, ricemath_cubic_eos::Phase::Vapor)] {
-            let r = ricemath_cubic_eos::mixture_params(&mix, f, t, &mut work).unwrap().reduced(t, p);
-            let z = ricemath_cubic_eos::z_phase(mix.family(), r.a, r.b, phase).unwrap();
-            let mut phi = vec![T::ZERO; n];
-            ricemath_cubic_eos::ln_phi(&mix, f, t, p, z, &mut work, &mut phi).unwrap();
-            phis.push(phi);
-        }
-        for i in 0..n { assert!(((liquid[i].ln() + phis[0][i]) - (vapor[i].ln() + phis[1][i])).abs() <= T::from_f64(64.0) * T::EPSILON, "{line}: component {i}"); }
+        equilibrium(&mix, &feed, t, p, &out, dew, &mut work);
         let other = if dew { bubble_pressure } else { dew_pressure };
         let back = other(&mix, &feed, t, &mut work, &mut out).unwrap_or_else(|e| panic!("opposite {line}: {e}"));
         assert!(if dew { p <= back } else { back <= p });
     }
     assert_eq!(counts, [16, 16, 5]);
+}
+fn equilibrium<T: Float>(mix: &Mixture<'_, T>, feed: &[T], t: T, p: T, out: &[T], dew: bool, work: &mut [T]) {
+    let n = feed.len();
+        let total = feed.iter().copied().fold(T::ZERO, |a, b| a + b);
+        let normalized: Vec<_> = feed.iter().map(|&f| f / total).collect();
+        let (liquid, vapor) = if dew { (out, &normalized[..]) } else { (&normalized[..], out) };
+        let mut phis = Vec::new();
+        for (f, phase) in [(liquid, ricemath_cubic_eos::Phase::Liquid), (vapor, ricemath_cubic_eos::Phase::Vapor)] {
+            let r = ricemath_cubic_eos::mixture_params(mix, f, t, work).unwrap().reduced(t, p);
+            let z = ricemath_cubic_eos::z_phase(mix.family(), r.a, r.b, phase).unwrap();
+            let mut phi = vec![T::ZERO; n];
+            ricemath_cubic_eos::ln_phi(mix, f, t, p, z, work, &mut phi).unwrap();
+            phis.push(phi);
+        }
+        for i in 0..n { assert!(((liquid[i].ln() + phis[0][i]) - (vapor[i].ln() + phis[1][i])).abs() <= T::from_f64(64.0) * T::EPSILON, "component {i}"); }
 }
 #[test]
 fn replay_f64() { replay::<f64>(include_str!("data/mix_saturation.tsv")); }
