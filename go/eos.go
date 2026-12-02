@@ -196,7 +196,7 @@ func (r Reduced[T]) LogTerm(f Family, z T) T {
 	}
 	d := deltaDiff[T](f)
 	_, d2 := deltas[T](f)
-	return ln_1p(d*r.B/(z+T(d2*r.B))) / d
+	return ln1p(d*r.B/(z+T(d2*r.B))) / d
 }
 
 // LnZMinusB returns ln(z-B), using log1p near unity; inputs are dimensionless
@@ -204,7 +204,7 @@ func (r Reduced[T]) LogTerm(f Family, z T) T {
 func (r Reduced[T]) LnZMinusB(z T) T {
 	w := (z - 1) - r.B
 	if abs(w) < 0.5 {
-		return ln_1p(w)
+		return ln1p(w)
 	}
 	return ln(z - r.B)
 }

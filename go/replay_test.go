@@ -129,9 +129,7 @@ func errorMatches(want string, err error) bool {
 // Error rows match both kind and argument name. Missing functions fail.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	t.Helper()
-	r := report{}
-	failures := make([]string, 0)
-	last := map[string][2]float64{}
+	r, failures, last := report{}, make([]string, 0), map[string][2]float64{}
 	for _, v := range rows[T]() {
 		if v[0] != name {
 			continue
