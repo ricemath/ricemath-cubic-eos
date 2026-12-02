@@ -10,3 +10,5 @@ Go lint now reports zero issues; formatting is clean and the final replay-helper
 Final focused race run passed after the helper split; all new tests complete well below one minute. The full gate is still building the Rust workspace tests; no further source changes are needed.
 Final source review confirms validation order, caller slice tails, and explicit rounding of products feeding sums. Only the two Go files and this required worker record are task changes; waiting for the full gate.
 Full gate remains in progress; focused race tests and Go lint are green, and fixtures remain unchanged.
+The full gate passed workspace tests and validation-report comparison; it has advanced to no_std tests and the remaining documentation, C, and Go checks.
+Full gate reached Go lint after passing Rust/no_std/doc/C checks, then staticcheck failed to write its read-only default cache. Rerun the unchanged gate with writable temporary lint caches while preserving the existing Go build cache.
