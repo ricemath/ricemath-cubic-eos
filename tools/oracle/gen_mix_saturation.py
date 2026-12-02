@@ -4,7 +4,9 @@ import math
 import platform
 import runpy
 from pathlib import Path
+
 import numpy as np
+
 B = runpy.run_path(str(Path(__file__).with_name("gen_stability.py")))
 F, M, X, mp = (B[k] for k in ("F", "M", "X", "mp"))
 ROOT = Path(__file__).resolve().parents[2]
