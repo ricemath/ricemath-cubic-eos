@@ -1,32 +1,26 @@
 """Generate pure saturation references; no crate calls or component data tables."""
 
 import argparse
-import importlib.util
+from importlib import import_module
 import math
 import platform
-import sys
+import runpy
+from types import ModuleType
+from typing import cast
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load(name: str) -> object:
-    """Load an existing reference backend without changing it."""
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
-    if spec is None or spec.loader is None:
-        raise ImportError(name)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-F, M = (load(name) for name in ("formulas", "mirror"))
+# Optional oracle packages are resolved at runtime by the designated oracle interpreter.
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+optimize = import_module("scipy.optimize")
+# Reuse the existing backend loader, including its isolated-interpreter path handling.
+BACKENDS = runpy.run_path(str(Path(__file__).with_name("gen_stability.py")))
+F, M, X = (cast(ModuleType, BACKENDS[name]) for name in ("F", "M", "X"))
 
 
 class Mirror:
@@ -97,11 +91,21 @@ class Mirror:
         raise ArithmeticError(msg)
 
 
-def oracle(family: int, comp: tuple, temp: float, start: float, *, inverse: bool = False) -> tuple:
-    """Route O: 50-digit equal-fugacity findroot at fixed temperature or pressure."""
+def reference(
+    family: int, comp: tuple, temp: float, start: float, *, coarse: bool = False, inverse: bool = False
+) -> tuple:
+    """Solve equal fugacity with mpmath (O) or independent scipy/numpy helpers (X)."""
+    number, exp, log = (float, math.exp, math.log) if coarse else (mp.mpf, mp.exp, mp.log)
 
-    def phases(arg: mp.mpf) -> tuple:
-        t, p = (arg, mp.mpf(start)) if inverse else (mp.mpf(temp), mp.exp(arg))
+    def phases(arg: float) -> tuple:
+        t, p = (arg, number(start)) if inverse else (number(temp), exp(arg))
+        if coarse:
+            a, _, b = X.pure(family, *comp, t)
+            aa, bb = a * p / (X.R * t) ** 2, b * p / (X.R * t)
+            zs = X.roots(family, aa, bb)
+            assert len(zs) == 3
+            phi = [z - 1 - math.log(z - bb) - aa / bb * X.ell(family, z, bb) for z in zs]
+            return phi[0] - phi[-1], zs
         a, _, b = F.pure_o(family, *map(mp.mpf, comp), t)
         rt = F.gas() * t
         aa, bb = a * p / rt**2, b * p / rt
@@ -109,42 +113,18 @@ def oracle(family: int, comp: tuple, temp: float, start: float, *, inverse: bool
         assert len(zs) == 3
         return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(family, aa, bb, zs[-1]), zs
 
-    seed = mp.mpf(temp) if inverse else mp.log(start)
-    root = mp.findroot(lambda arg: phases(arg)[0], (seed, seed + mp.mpf("1e-12")))
+    def residual(arg: float) -> float:
+        """Expose the scalar residual to either independent root solver."""
+        return phases(arg)[0]
+
+    seed = number(temp) if inverse else log(start)
+    if coarse:
+        width = temp * 1e-7 if inverse else 0.01 * (1 - temp / comp[0]) ** 1.5
+        root = optimize.brentq(residual, seed - width, seed + width, xtol=1e-13)
+    else:
+        root = mp.findroot(residual, (seed, seed + mp.mpf("1e-12")))
     _, zs = phases(root)
-    return (root if inverse else mp.exp(root)), zs[0], zs[-1]
-
-
-def route_x(family: int, comp: tuple, temp: float, start: float, *, inverse: bool = False) -> tuple:
-    """Route X: numpy polynomial roots, plain logarithms, scipy brentq."""
-    d1, d2 = float(M.DELTA1[M.kind(family)]), float(M.DELTA2[M.kind(family)])
-    u, w = d1 + d2, d1 * d2
-
-    def phases(arg: float) -> tuple:
-        t, p = (arg, start) if inverse else (temp, math.exp(arg))
-        a, _, b = M.pure(np.float64, family, *map(np.float64, comp), np.float64(t))
-        rt = float(M.R) * t
-        aa, bb = a * p / rt**2, b * p / rt
-        zs = np.sort(
-            np.roots(
-                [
-                    1,
-                    (u - 1) * bb - 1,
-                    aa + w * bb**2 - u * bb * (bb + 1),
-                    -(aa * bb + w * bb**2 * (bb + 1)),
-                ]
-            )
-        )
-        assert np.isreal(zs).all()
-        ell = bb / zs if family == 0 else np.log((zs + d1 * bb) / (zs + d2 * bb)) / (d1 - d2)
-        phi = zs - 1 - np.log(zs - bb) - aa / bb * ell
-        return phi[0] - phi[-1], zs
-
-    center = temp if inverse else math.log(start)
-    width = temp * 1e-7 if inverse else 0.01 * (1 - temp / comp[0]) ** 1.5
-    root = brentq(lambda arg: phases(arg)[0], center - width, center + width, xtol=1e-13)
-    _, zs = phases(root)
-    return (root if inverse else math.exp(root)), float(zs[0]), float(zs[-1])
+    return (root if inverse else exp(root)), zs[0], zs[-1]
 
 
 def reference_rows(dtype: type) -> list:
@@ -157,8 +137,8 @@ def reference_rows(dtype: type) -> list:
             for tr in (0.35, 0.45, 0.55, 0.65, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995):
                 t = float(dtype(comp[0] * tr))
                 seed = Mirror(family, comp, np.float64).pressure(t)[0]
-                o = oracle(family, comp, t, seed)
-                x = route_x(family, comp, t, seed)
+                o = reference(family, comp, t, seed)
+                x = reference(family, comp, t, seed, coarse=True)
                 measured = mirror.pressure(t)
                 gap = float(o[2] - o[1])
                 for index, (want, coarse, got) in enumerate(zip(o, x, measured, strict=True)):
@@ -178,8 +158,8 @@ def reference_rows(dtype: type) -> list:
                     )
                 p = float(dtype(o[0]))
                 # Invert independently, retaining the exact rounded pressure as the input.
-                ot = oracle(family, comp, t, p, inverse=True)[0]
-                xt = route_x(family, comp, t, p, inverse=True)[0]
+                ot = reference(family, comp, t, p, inverse=True)[0]
+                xt = reference(family, comp, t, p, coarse=True, inverse=True)[0]
                 rows.append(
                     (
                         "saturation_temperature",
@@ -189,7 +169,7 @@ def reference_rows(dtype: type) -> list:
                         0,
                         float(ot),
                         xt,
-                        float(mirror.temperature(p)),
+                        mirror.temperature(p),
                         gap,
                     )
                 )
@@ -198,7 +178,6 @@ def reference_rows(dtype: type) -> list:
 
 def generate(date: str) -> None:
     """Write references and error rows with measured, conditioning-scaled bounds."""
-    mp.mp.dps = 50
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = reference_rows(dtype)
         lines = [
@@ -253,4 +232,5 @@ def generate(date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)
+    with mp.workdps(50):
+        generate(parser.parse_args().date)
