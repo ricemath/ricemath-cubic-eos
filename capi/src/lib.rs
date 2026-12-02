@@ -400,13 +400,12 @@ pub extern "C" fn rm_cubiceos_error_kind_name(code: i32) -> *const c_char {
 
 static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
     let mut a = [0_u8; ricemath_cubic_eos::VERSION.len() + 1];
-    let src = ricemath_cubic_eos::VERSION.as_bytes();
-    let mut i = 0;
-    while i < src.len() {
-        if let (Some(d), Some(b)) = (a.get_mut(i), src.get(i)) {
-            *d = *b;
-        }
-        i += 1;
+    let mut dst: &mut [u8] = &mut a;
+    let mut src = ricemath_cubic_eos::VERSION.as_bytes();
+    while let (Some((d, dt)), Some((b, st))) = (dst.split_first_mut(), src.split_first()) {
+        *d = *b;
+        dst = dt;
+        src = st;
     }
     a
 };
