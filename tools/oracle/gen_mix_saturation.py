@@ -67,47 +67,45 @@ def reference(state: tuple, start: list, *, dew: bool) -> list:
         "X"].optimize.fsolve(equations, initial, xtol=1e-11)
     assert max(abs(v) for v in equations(*sol)) < q("1e-40" if q is mp.mpf else 1e-8)
     return [exp(sol[0]), *sol[1:]]
-def generate(date: str) -> None:
-    """Write both types with measured bounds, phase vectors and five error rows."""
-    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
-                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {B['scipy'].__version__}"),
-                 ("# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; "
-                 "k: power of two >= 4 mirror error, >= 16; bound k eps |O|"),
-                 "function\tfamily\tcase\tt\terror\to\tk\tx"]
-        for dew in (False, True):
-            name = "dew_pressure" if dew else "bubble_pressure"
-            for j in range(4):
-                lo, hi = ((0, 2), (1, 3), (2, 4), (1, 4))[j]
-                c = {k: v[lo:hi] for k, v in B["CASES"][3].items()}
-                c["x"] = [1.0] * (hi - lo)
-                for step in range(3):
-                    temp = int(c["tc"][0] * (0.8 + 0.05 * step))
-                    f = 1 + j % 2
-                    m = mirror((f, c, dtype(temp), dtype), dew=dew)
-                    o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
-                    x = reference((f, c, float(temp), float), m, dew=dew)
-                    fields = range(len(o)) if step == 1 else range(1)
-                    err = max(abs(float(m[i]) / float(o[i]) - 1) for i in fields)
-                    k = 2 ** math.ceil(math.log2(max(16, 4 * err / np.finfo(dtype).eps)))
-                    oo = ",".join(f"{float(o[i]):.17g}" for i in fields)
-                    xx = ",".join(f"{x[i]:.17g}" for i in fields)
-                    assert all(abs(x[i] / float(o[i]) - 1) < 1e-8 for i in fields)
-                    lines.append(f"{name}\t{f}\t{j}\t{temp}\t-\t{oo}\t{k}\t{xx}")
-        for name in ("bubble_pressure", "dew_pressure"):
-            indices = [i for i, line in enumerate(lines) if line.startswith(name)]
-            bound = max(int(lines[i].split("\t")[6]) for i in indices)
-            for i in indices:
-                cells = lines[i].split("\t")
-                cells[6] = str(bound)
-                lines[i] = "\t".join(cells)
-        lines.extend(f"bubble_pressure\t2\t0\t180\t{e}\t0\t16\t0" for e in
-                     ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work",
-                      "InvalidInput:y", "NoValue"))
-        (ROOT / f"tests/data/mix_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     with mp.workdps(50):
-        generate(parser.parse_args().date)
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
+                     (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                     f"numpy {np.__version__}; scipy {B['scipy'].__version__}"),
+                     ("# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; "
+                     "k: power of two >= 4 mirror error, >= 16; bound k eps |O|"),
+                     "function\tfamily\tcase\tt\terror\to\tk\tx"]
+            for dew in (False, True):
+                name = "dew_pressure" if dew else "bubble_pressure"
+                for j in range(4):
+                    lo, hi = ((0, 2), (1, 3), (2, 4), (1, 4))[j]
+                    c = {k: v[lo:hi] for k, v in B["CASES"][3].items()}
+                    c["x"] = [1.0] * (hi - lo)
+                    for step in range(3):
+                        temp = int(c["tc"][0] * (0.8 + 0.05 * step))
+                        f = 1 + j % 2
+                        m = mirror((f, c, dtype(temp), dtype), dew=dew)
+                        o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
+                        x = reference((f, c, float(temp), float), m, dew=dew)
+                        fields = range(len(o)) if step == 1 else range(1)
+                        err = max(abs(float(m[i]) / float(o[i]) - 1) for i in fields)
+                        k = 2 ** math.ceil(math.log2(max(16, 4 * err / np.finfo(dtype).eps)))
+                        oo = ",".join(f"{float(o[i]):.17g}" for i in fields)
+                        xx = ",".join(f"{x[i]:.17g}" for i in fields)
+                        assert all(abs(x[i] / float(o[i]) - 1) < 1e-8 for i in fields)
+                        lines.append(f"{name}\t{f}\t{j}\t{temp}\t-\t{oo}\t{k}\t{xx}")
+            for name in ("bubble_pressure", "dew_pressure"):
+                indices = [i for i, line in enumerate(lines) if line.startswith(name)]
+                bound = max(int(lines[i].split("\t")[6]) for i in indices)
+                for i in indices:
+                    cells = lines[i].split("\t")
+                    cells[6] = str(bound)
+                    lines[i] = "\t".join(cells)
+            lines.extend(f"bubble_pressure\t2\t0\t180\t{e}\t0\t16\t0" for e in
+                         ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work",
+                          "InvalidInput:y", "NoValue"))
+            (ROOT / f"tests/data/mix_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
