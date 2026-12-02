@@ -1,0 +1,4 @@
+Implement the Go float helpers, EOS API, and reusable fixture replay in four Go files.
+Start with tests that fail against the base, then preserve Rust checks and operation order.
+Validate both precisions, saturation identities, deliberate mutation detection, and the project gate.
+Keep fixture and seed files unchanged; the launcher owns commits.
