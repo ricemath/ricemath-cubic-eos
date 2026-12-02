@@ -1,9 +1,23 @@
 //! Tests for Wilson flash values and property identities.
 mod common;
 use ricemath_cubic_eos::wilson::{wilson_flash, wilson_vapor_fraction};
-use ricemath_cubic_eos::{Error, Float};
+use ricemath_cubic_eos::{Component, Error, Float};
 
 fn replay<T: Float>(text: &str) {
+    assert_eq!(
+        common::replay::<T, _>("wilson_pressure", |a| {
+            ricemath_cubic_eos::wilson::wilson_pressure(
+                &Component {
+                    tc: a[0],
+                    pc: a[1],
+                    omega: a[2],
+                },
+                a[3],
+            )
+        })
+        .counts(),
+        (54, 18, 36),
+    );
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         if fields[0] != "wilson_flash" {
@@ -67,7 +81,7 @@ fn replay_f32() {
 }
 #[test]
 fn validation_errors() {
-    let c = ricemath_cubic_eos::Component {
+    let c = Component {
         tc: 190.564_f64,
         pc: 4.5992e6,
         omega: 0.01142,
