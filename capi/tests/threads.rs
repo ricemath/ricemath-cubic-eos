@@ -66,7 +66,6 @@ const CALLS: &[Call] = &[
 #[test]
 fn independent_threads() {
     let reference = std::thread::spawn(|| {
-        let mut d = dirty();
         CALLS
             .iter()
             .map(|(expected, field, call)| {
@@ -86,7 +85,6 @@ fn independent_threads() {
         for start in 0..4 {
             let reference = &reference;
             scope.spawn(move || {
-                let mut d = dirty();
                 for _ in 0..3 {
                     for offset in 0..CALLS.len() {
                         let i = (start + offset) % CALLS.len();

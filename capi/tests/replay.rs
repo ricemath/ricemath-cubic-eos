@@ -96,7 +96,8 @@ struct Check { want: Result<Vec<u64>, Error>, code: i32, detail: c::RmCubiceosEr
 impl Check {
     fn verify(&self, positions: Positions, names: &[&str], error: &str) -> Result<(), String> {
         let (code, want) = match &self.want {
-            Ok(v) => { if error != "-" { return Err(format!("expected {error}, core succeeded")); } if self.detail != zero_detail() { return Err(format!("detail not zero {:?}", self.detail)); } (0, v) }
+            Ok(v) => { if error != "-" { return Err(format!("expected {error}, core succeeded")); }
+ if self.detail != zero_detail() { return Err(format!("detail not zero {:?}", self.detail)); } (0, v) }
             Err(e) => {
                 let matches = match e { Error::InvalidInput { name, .. } => error == format!("InvalidInput:{name}"), Error::NoValue { .. } => error == "NoValue", Error::NoConvergence { .. } => error == "NoConvergence", _ => false };
                 if !matches { return Err(format!("fixture {error}, core {e:?}")); }
