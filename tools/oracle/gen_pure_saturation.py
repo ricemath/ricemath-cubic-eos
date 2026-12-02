@@ -1,12 +1,14 @@
 """Generate pure saturation references; no crate calls or component data tables."""
 
+from __future__ import annotations
+
 import argparse
 import math
 import platform
 import runpy
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -22,7 +24,9 @@ scipy = import_module("scipy")
 optimize = import_module("scipy.optimize")
 # Reuse the existing backend loader, including its isolated-interpreter path handling.
 BACKENDS = runpy.run_path(str(Path(__file__).with_name("gen_stability.py")))
-F, M, X = (cast("ModuleType", BACKENDS[name]) for name in ("F", "M", "X"))
+F: ModuleType = BACKENDS["F"]
+M: ModuleType = BACKENDS["M"]
+X: ModuleType = BACKENDS["X"]
 
 
 class Mirror:
