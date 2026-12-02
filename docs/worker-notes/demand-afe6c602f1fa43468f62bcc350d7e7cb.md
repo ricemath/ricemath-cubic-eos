@@ -2,3 +2,4 @@ Port the residual, roots, and volume APIs into the six assigned Go files.
 Read the plan, provenance, Rust formulas, and existing Go helpers before implementation.
 Write failing Go tests first, then preserve Rust input checks and arithmetic ordering.
 Replay both fixture precisions and run the focused tests and tools/gate.sh.
+- 2026-12-02T19:19:44Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-afe6c602f1fa43468f62bcc350d7e7cb.md.
