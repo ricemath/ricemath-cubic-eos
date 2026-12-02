@@ -14,10 +14,7 @@ type Roots[T Float] struct {
 // nonfinite roots or no root greater than B. Backward deflation preserves small roots.
 func ZRoots[T Float](family Family, a, b T) (Roots[T], error) {
 	var roots Roots[T]
-	if err := badInput(!isFinite(a) || a < 0, "a", "must be finite and at least 0"); err != nil {
-		return roots, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := firstError(badInput(!isFinite(a) || a < 0, "a", "must be finite and at least 0"), checkPositive("b", b)); err != nil {
 		return roots, err
 	}
 	d1, d2 := deltas[T](family)
@@ -38,9 +35,7 @@ func ZRoots[T Float](family Family, a, b T) (Roots[T], error) {
 	d := T(e1*e1) - T(4*e0)
 	if d >= 0 {
 		sd := sqrt(d)
-		if e1 < 0 {
-			sd = -sd
-		}
+		sd = choose(e1 < 0, -sd, sd)
 		qq := -(e1 + sd) / 2
 		var other T
 		if qq != 0 {
@@ -74,10 +69,7 @@ func largestRoot[T Float](c2, c1, c0 T) T {
 	var t T
 	if disc > 0 {
 		sd := sqrt(disc)
-		w3 := cbrt(-h + sd)
-		if h >= 0 {
-			w3 = cbrt(-h - sd)
-		}
+		w3 := cbrt(choose(h >= 0, -h-sd, -h+sd))
 		if w3 != 0 {
 			t = w3 - p3/w3
 		}

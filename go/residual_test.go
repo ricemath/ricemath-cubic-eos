@@ -17,12 +17,9 @@ func replayResidual[T Float](t *testing.T) {
 	t.Helper()
 	for i, name := range []string{"residual_enthalpy", "residual_entropy", "residual_gibbs"} {
 		r := replay(t, name, func(a []T) (T, error) {
-			c := caseOf(float64(a[1]))
-			mix, err := caseMixture[T](family(float64(a[0])), c)
-			if err != nil {
-				return 0, err
-			}
-			return residualFunctions[T]()[i](mix, caseSlice[T](c, "x"), a[2], a[3], a[4], make([]T, 3*mix.Count()))
+			return mixtureRow(a, func(m *Mixture[T], x, w []T) (T, error) {
+				return residualFunctions[T]()[i](m, x, a[2], a[3], a[4], w)
+			})
 		})
 		t.Logf("%s: %+v", name, r)
 		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [3]int{85, 17, 68}, r)
@@ -57,3 +54,11 @@ func TestResidualInputChecksAndOrder(t *testing.T) {
 	}
 }
 
+func mixtureRow[T Float](a []T, f func(*Mixture[T], []T, []T) (T, error)) (T, error) {
+	c := caseOf(float64(a[1]))
+	mix, err := caseMixture[T](family(float64(a[0])), c)
+	if err != nil {
+		return 0, err
+	}
+	return f(mix, caseSlice[T](c, "x"), make([]T, 3*mix.Count()))
+}

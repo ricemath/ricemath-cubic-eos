@@ -15,12 +15,9 @@ func replayVolume[T Float](t *testing.T) {
 				c := caseOf(float64(a[0]))
 				return TranslatedVolume(caseSlice[T](c, "x"), caseSlice[T](c, "c"), a[1])
 			default:
-				c := caseOf(float64(a[1]))
-				mix, err := caseMixture[T](family(float64(a[0])), c)
-				if err != nil {
-					return 0, err
-				}
-				return Pressure(mix, caseSlice[T](c, "x"), a[2], a[3], make([]T, 3*mix.Count()))
+				return mixtureRow(a, func(m *Mixture[T], x, w []T) (T, error) {
+					return Pressure(m, x, a[2], a[3], w)
+				})
 			}
 		})
 		t.Logf("%s: %+v", name, r)
