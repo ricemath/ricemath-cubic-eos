@@ -108,6 +108,8 @@ def structure(lines: Iterator[str]) -> list[str]:
         line = next(iterator)
     match = require(r"pub struct RmCubiceos(\w+)(<T>)? \{", line)
     name, generic = match.groups()
+    if name not in STRUCTS:
+        raise ParseError(line)
     fields = []
     for line in iterator:
         if line == "}":
@@ -115,6 +117,10 @@ def structure(lines: Iterator[str]) -> list[str]:
         if line.strip().startswith("///"):
             continue
         field = require(r"    pub (\w+): (.+),", line)
+        try:
+            declaration(field[1], field[2], "double")
+        except (KeyError, ParseError) as error:
+            raise ParseError(line) from error
         fields.append(field.groups())
     else:
         raise ParseError(line)
