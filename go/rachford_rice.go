@@ -20,10 +20,7 @@ func rrBounds[T Float](z, k []T) (T, T, error) {
 			kmax = max(kmax, k[i])
 		}
 	}
-	if kmin >= 1 || kmax <= 1 {
-		return 0, 0, &InvalidInputError{"k", "positive feed entries need K values both above and below 1"}
-	}
-	return 1 / (1 - kmax), 1 / (1 - kmin), nil
+	return 1 / (1 - kmax), 1 / (1 - kmin), badInput(kmin >= 1 || kmax <= 1, "k", "positive feed entries need K values both above and below 1")
 }
 
 func rrTerms[T Float](z, k []T, sum, v T) (T, T) {
@@ -73,11 +70,7 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 		if !inside {
 			vn = (lo + hi) / 2
 		}
-		if abs(vn-v) <= tol*abs(vn) {
-			return value(vn)
-		}
-		scale := max(abs(lo), abs(hi))
-		if hi-lo <= tol*scale {
+		if abs(vn-v) <= tol*abs(vn) || hi-lo <= tol*max(abs(lo), abs(hi)) {
 			return value(vn)
 		}
 		v = vn
@@ -115,11 +108,11 @@ func PhaseCompositions[T Float](z, k []T, v T, x, y []T) error {
 		if err != nil {
 			return err
 		}
-		var ey error
-		y[i], ey = value(k[i] * x[i])
+		yi, ey := value(k[i] * x[i])
 		if ey != nil {
 			return ey
 		}
+		y[i] = yi
 	}
 	return nil
 }
