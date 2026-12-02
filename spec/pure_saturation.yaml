@@ -1,0 +1,28 @@
+name: pure_saturation
+module: fugacity
+status: implemented
+row: CUBICEOS-PURE-SATURATION-PRESSURE
+functions: [saturation_pressure, saturation_temperature, saturation_z]
+signatures: |
+  pub fn saturation_pressure<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error>
+  pub fn saturation_temperature<T: Float>(family: Family, comp: &Component<T>, p: T) -> Result<T, Error>
+  pub fn saturation_z<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<[T; 2], Error>
+summary: "Pure-component saturation pressure, temperature and liquid/vapor compressibilities"
+fixture: ../data/pure_saturation.tsv saturation_pressure
+formula: "g=ln_phi_L-ln_phi_V; d g/d ln p=Z_L-Z_V; d ln ps/dT=(h_V-h_L)/(R T^2 (Z_V-Z_L))"
+range_note: "Component fields validated first, then finite positive T or P; T >= Tc or P >= Pc gives NoValue. Pressure Newton starts at Wilson, guards with root classification and bisection, stops at step <= 4 eps or a rounded zero guarded step, at most 100 steps. Temperature Newton uses Clapeyron and a (0,Tc) bracket; tolerance 4 eps T, at most 100 steps. No allocation. Roots returned in liquid, vapor order."
+citations:
+  - source: "Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978); recalled cubic fugacity and Clapeyron relation"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "replay_f64 and replay_f32: 50-digit mpmath findroot, numpy float mirrors, 120 states per function and both Z roots; generated invalid and critical input rows"
+    test: tests/pure_saturation.rs
+  - route: X
+    what: "replay_f64 and replay_f32: scipy brentq with independent numpy polynomial roots and plain fugacity, checked against O within 1e-9 relative"
+    test: tests/pure_saturation.rs
+  - route: P
+    what: "equilibrium_f64 and equilibrium_f32: distinct phase roots, equal fugacity, temperature/pressure inverse and SRK/PR acentric estimate at Tr=0.7"
+    test: tests/pure_saturation.rs
+types: [f32, f64]

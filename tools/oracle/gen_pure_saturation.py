@@ -102,7 +102,7 @@ class Mirror:
 def oracle(family: int, comp: tuple, temp: float, start: float) -> tuple:
     """Route O: 50-digit findroot of equal fugacity using mpmath polynomial roots."""
     t = mp.mpf(temp)
-    a, b, _ = F.pure_o(family, *map(mp.mpf, comp), t)
+    a, _, b = F.pure_o(family, *map(mp.mpf, comp), t)
     rt = F.gas() * t
 
     def phases(lp: mp.mpf) -> tuple:
@@ -191,13 +191,13 @@ def reference_rows(dtype: type) -> list:
                 p = float(dtype(o[0]))
                 # Invert independently, retaining the exact rounded pressure as the input.
                 ot = mp.findroot(
-                    lambda tt, f=family, c=comp, seed=seed, p=p: mp.log(
+                    lambda tt, *, f=family, c=comp, seed=seed, p=p: mp.log(
                         oracle(f, c, tt, seed)[0] / p
                     ),
                     (mp.mpf(t), mp.mpf(t) * (1 + mp.mpf("1e-12"))),
                 )
                 xt = brentq(
-                    lambda tt, f=family, c=comp, seed=seed, p=p: math.log(
+                    lambda tt, *, f=family, c=comp, seed=seed, p=p: math.log(
                         route_x(f, c, tt, seed)[0] / p
                     ),
                     t * (1 - 1e-7),
