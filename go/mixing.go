@@ -36,15 +36,13 @@ func NewMixture[T Float](f Family, comps []Component[T], kij []T) (*Mixture[T], 
 // Family returns the selected EOS family; no units or errors.
 func (m *Mixture[T]) Family() Family { return m.family }
 
-// Components returns the borrowed components: Tc (K), Pc (Pa), Omega (dimensionless).
-// Unchecked; callers must not mutate the slice.
+// Components returns borrowed Tc (K), Pc (Pa), Omega (dimensionless); unchecked, immutable.
 func (m *Mixture[T]) Components() []Component[T] { return m.comps }
 
 // Count returns n=len(components), dimensionless, without errors.
 func (m *Mixture[T]) Count() int { return len(m.comps) }
 
-// Kij returns dimensionless k_ij at flattened offset i*n+j, or zero outside the table.
-// It does not validate component indices and returns no error.
+// Kij returns dimensionless k_ij at offset i*n+j, or zero outside the table; no errors.
 func (m *Mixture[T]) Kij(i, j int) T {
 	if i < 0 || j < 0 || j >= len(m.kij) || i > (len(m.kij)-1-j)/m.Count() {
 		return 0
@@ -56,8 +54,7 @@ func (m *Mixture[T]) Kij(i, j int) T {
 // A: Pa m^6/mol^2; B: m^3/mol; DaDt: Pa m^6/(mol^2 K). No construction errors.
 type MixParams[T Float] struct{ A, B, DaDt T }
 
-// Reduced returns dimensionless A=a*p/(R*t)^2 and B=b*p/(R*t).
-// Inputs t (K), p (Pa) must be finite and positive; no validation or errors.
+// Reduced returns dimensionless A=a*p/(R*t)^2, B=b*p/(R*t); unchecked t (K), p (Pa)>0.
 func (m MixParams[T]) Reduced(t, p T) Reduced[T] {
 	rt := fromF64[T](GasConstant) * t
 	return Reduced[T]{m.A * p / (rt * rt), m.B * p / rt}
