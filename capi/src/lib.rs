@@ -6,8 +6,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_cubic_eos::{
-    Component, Error, Family, Flash, FlashPhase, Float, MixParams, Mixture, Phase, Reduced, Roots, eos, mixing, roots,
-    volume, wilson,
+    Component, Error, Family, Flash, FlashPhase, Float, MixParams, Mixture, Phase, Reduced, Roots,
+    eos, mixing, roots, volume, wilson,
 };
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -450,7 +450,7 @@ export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cub
 mod adapters {
     use super::{Component, Error, Fail, Float, Mixture, RmCubiceosComponent, RmCubiceosMixture, RmCubiceosMixParams, RmCubiceosReducedValues, RmCubiceosRoots, RM_CUBICEOS_MAX_COMPONENTS, RM_CUBICEOS_MIX_WORK, component, eos, fam, phase, mix_params_of, mix_params_from, reduced_of, roots_of, mixing, roots, volume, wilson};
     use super::{RmCubiceosFlash, flash_of};
-    use ricemath_cubic_eos::{fugacity, residual, flash, rachford_rice};
+    use ricemath_cubic_eos::{fugacity, residual, flash};
     type Comp<T> = *const RmCubiceosComponent<T>;
     /// Writes a core result through `out`, which is valid for a write.
     unsafe fn put<T>(out: *mut T, r: Result<T, Error>) -> Result<(), Fail> {
@@ -508,7 +508,7 @@ mod adapters {
     pub(super) unsafe fn a_phase_compositions<T: Float>(z: *const T, z_len: usize, k: *const T, k_len: usize, v: T, x: *mut T, y: *mut T, xy_len: usize) -> Result<(), Fail> {
         if z_len > 64 { return Err(Fail::At(1, "z", "has more than 64 entries")); }
         let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
-        sf!(rachford_rice::phase_compositions(core::slice::from_raw_parts(z, z_len), core::slice::from_raw_parts(k, k_len), v, output(&mut xs, xy_len), output(&mut ys, xy_len)))?;
+        sf!(ricemath_cubic_eos::rachford_rice::phase_compositions(core::slice::from_raw_parts(z, z_len), core::slice::from_raw_parts(k, k_len), v, output(&mut xs, xy_len), output(&mut ys, xy_len)))?;
         sf!(core::ptr::copy_nonoverlapping(xs.as_ptr(), x, z_len)); sf!(core::ptr::copy_nonoverlapping(ys.as_ptr(), y, z_len)); Ok(())
     }
     pub(super) unsafe fn a_tangent_plane_distance<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, w: *const T, w_len: usize, t: T, p: T, out: *mut T) -> Result<(), Fail> {
@@ -583,10 +583,11 @@ mod adapters {
     }
 }
 use adapters::{
-    a_ln_phi, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs, a_pressure, a_phase_compositions, a_tangent_plane_distance, a_stability_test, a_pt_flash,
-    a_alpha, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_params, a_omega_a, a_omega_b,
-    a_pure_a, a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_translated_volume, a_wilson_k,
-    a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
+    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_params, a_omega_a,
+    a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
+    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
+    a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k, a_wilson_ln_k,
+    a_wilson_pressure, a_z_phase, a_z_roots,
 };
 
 /// The kind of a code.
@@ -1045,14 +1046,14 @@ mod tests {
                         let code = call!($st(&raw const m, z.as_ptr(), 2, t, p, out.as_mut_ptr(), 3, &raw mut o));
                         match expected { Ok(v) => { assert_eq!(code, 0); assert_eq!(o.to_bits(), v.to_bits()); assert_eq!(out.map(T::to_bits), [want[0], want[1], 8.0].map(T::to_bits)); }, Err(e) => { assert_eq!(code, error_code(&e, &["mixture", "z", "z_len", "t", "p", "out", "out_len", "tm"])); assert_eq!(out, [8.0; 3]); assert_eq!(o, 7.0); } }
                     }
-                    for (t, p) in [(250.0, 3e6), (300.0, 5e6)] {
+                    for (t, p, two_phase) in [(250.0, 3e6, true), (300.0, 5e6, false)] {
                         let (mut x, mut y, mut cx, mut cy) = ([7.0; 3], [8.0; 3], [0.0; 2], [0.0; 2]); let mut work = [0.0; 12]; let mut o = marker();
                         let want = core_eos::pt_flash(&cm, &z, t, p, &mut work, &mut cx, &mut cy).unwrap();
                         assert_eq!(call!($fl(&raw const m, z.as_ptr(), 2, t, p, x.as_mut_ptr(), y.as_mut_ptr(), 3, &raw mut o)), 0);
                         assert_eq!([o.v, o.z_liquid, o.z_vapor].map(T::to_bits), [want.v, want.z_liquid, want.z_vapor].map(T::to_bits));
                         assert_eq!((o.phase, o.iterations), (flash_phase_code(want.phase), want.iterations));
                         assert_eq!(x.map(T::to_bits), [cx[0], cx[1], 7.0].map(T::to_bits)); assert_eq!(y.map(T::to_bits), [cy[0], cy[1], 8.0].map(T::to_bits));
-                        if t == 250.0 { assert_eq!(o.phase, RM_CUBICEOS_FLASH_TWO_PHASE); }
+                        if two_phase { assert_eq!(o.phase, RM_CUBICEOS_FLASH_TWO_PHASE); }
                     }
                     let mut tm = 7.0; let mut out = [8.0; 2]; let pure = [2.0, 0.0];
                     chk!($tp(&raw const m, z.as_ptr(), 2, z.as_ptr(), 2, 300.0, 1e6), 0.0);
