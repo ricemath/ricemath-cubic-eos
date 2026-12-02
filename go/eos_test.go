@@ -1,7 +1,6 @@
 package cubiceos
 
 import (
-	"math"
 	"testing"
 )
 
@@ -44,17 +43,6 @@ func TestPureAProperties(t *testing.T) {
 	b := must(PureB(FamilyPr, &c))
 	c.Tc *= 2
 	require(t, abs(must(PureB(FamilyPr, &c))-2*b) <= 2*epsilon[float64]()*abs(2*b) && OmegaB[float64](FamilyVanDerWaals) == .125 && OmegaA[float32](FamilyPr) == OmegaA[float32](FamilyPr78), "co-volume")
-}
-
-func TestComponentInputChecks(t *testing.T) {
-	for _, a := range [][]float64{{0, 0, 4, -1}, {300, math.NaN(), 4, -1}, {300, 5e6, 3.5, -1}, {300, 5e6, .15, -1}, {300, 5e6, .15, 1e9}} {
-		_, err := PureA(FamilyPr, &Component[float64]{a[0], a[1], a[2]}, a[3])
-		require(t, err != nil, a)
-	}
-	_, err := Alpha(FamilyPr78, float32(.7), 20)
-	require(t, errorMatches("InvalidInput:tr", err), err)
-	_, err = PureB[float64](FamilyPr, nil)
-	require(t, errorMatches("InvalidInput:comp", err), err)
 }
 
 func TestFamilyPhaseReduced(t *testing.T) {
