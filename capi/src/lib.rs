@@ -544,6 +544,129 @@ mod tests {
     }
     suite!(f64_tests, f64, 1e300, 1e-300, [rm_cubiceos_omega_a, rm_cubiceos_omega_b, rm_cubiceos_m_factor, rm_cubiceos_alpha, rm_cubiceos_pure_a, rm_cubiceos_pure_da_dt, rm_cubiceos_pure_b, rm_cubiceos_wilson_k, rm_cubiceos_wilson_ln_k, rm_cubiceos_wilson_pressure, rm_cubiceos_translated_volume, rm_cubiceos_ln_phi_shift]);
     suite!(f32_tests, f32, 1e30, 1e-30, [rm_cubiceos_omega_a_f32, rm_cubiceos_omega_b_f32, rm_cubiceos_m_factor_f32, rm_cubiceos_alpha_f32, rm_cubiceos_pure_a_f32, rm_cubiceos_pure_da_dt_f32, rm_cubiceos_pure_b_f32, rm_cubiceos_wilson_k_f32, rm_cubiceos_wilson_ln_k_f32, rm_cubiceos_wilson_pressure_f32, rm_cubiceos_translated_volume_f32, rm_cubiceos_ln_phi_shift_f32]);
+    macro_rules! call {
+        ($f:ident($($a:expr),*)) => { s!($f($($a,)* core::ptr::null_mut())) };
+    }
+    macro_rules! mixture_suite {
+        ($m:ident, $T:ty, [$mc:ident, $mp:ident, $rd:ident, $zr:ident, $zp:ident, $rr:ident]) => {
+            mod $m {
+                use super::*;
+                type T = $T;
+                fn comps() -> [RmCubiceosComponent<T>; 2] {
+                    [RmCubiceosComponent { tc: 190.564, pc: 4.5992e6, omega: 0.011_42 },
+                     RmCubiceosComponent { tc: 425.125, pc: 3.796e6, omega: 0.201 }]
+                }
+                fn mixture(c: &[RmCubiceosComponent<T>]) -> RmCubiceosMixture<T> {
+                    RmCubiceosMixture { comps: c.as_ptr(), comps_len: c.len(), kij: core::ptr::null(), kij_len: 0, family: 2 }
+                }
+                fn marker() -> RmCubiceosMixParams<T> { RmCubiceosMixParams { a: 7.0, b: 8.0, da_dt: 9.0 } }
+                #[test]
+                fn mixture_bits_of_the_core() {
+                    let c = comps(); let m = mixture(&c); let cc = c.map(|v| component(&v));
+                    let cm = core_eos::Mixture::new(Family::Pr, &cc, &[]).unwrap();
+                    let x = [0.4, 0.6];
+                    assert_eq!(call!($mc(&raw const m)), 0);
+                    for t in [250.0, 300.0] {
+                        let mut o = marker(); let mut w = [7.0; 8]; let mut cw = [0.0; 6];
+                        let want = core_eos::mixture_params(&cm, &x, t, &mut cw).unwrap();
+                        assert_eq!(call!($mp(&raw const m, x.as_ptr(), 2, t, w.as_mut_ptr(), 8, &raw mut o)), 0);
+                        assert_eq!([o.a, o.b, o.da_dt].map(T::to_bits), [want.a, want.b, want.da_dt].map(T::to_bits));
+                        for (got, want) in w.iter().zip(cw) { assert_eq!(got.to_bits(), want.to_bits()); }
+                        assert_eq!(&w[6..], &[7.0; 2]);
+                        let mut r = RmCubiceosReducedValues { a: 7.0, b: 8.0 };
+                        assert_eq!(call!($rd(&raw const o, 300.0, 5e6, &raw mut r)), 0);
+                        let cr = want.reduced(300.0, 5e6);
+                        assert_eq!([r.a, r.b].map(T::to_bits), [cr.a, cr.b].map(T::to_bits));
+                        for f in 0..4 {
+                            for (a, b) in [(0.0, 0.01), (r.a, r.b)] {
+                                let mut roots = RmCubiceosRoots { count: 99, z: [7.0; 3] };
+                                let expected = core_eos::z_roots(family(f).unwrap(), a, b).unwrap();
+                                assert_eq!(call!($zr(f, a, b, &raw mut roots)), 0);
+                                assert_eq!(roots.count, expected.count);
+                                assert_eq!(roots.z.map(T::to_bits), expected.z.map(T::to_bits));
+                                for ph in 0..3 { chk!($zp(f, a, b, ph), core_eos::z_phase(family(f).unwrap(), a, b, phase(ph).unwrap()).unwrap()); }
+                            }
+                        }
+                    }
+                    let z = [0.75, 0.25]; let k = [2.0, 0.5];
+                    chk!($rr(z.as_ptr(), 2, k.as_ptr(), 2), core_eos::rachford_rice(&z, &k).unwrap());
+                    let z = [1.0; 65]; let k = core::array::from_fn::<_, 65, _>(|i| if i == 0 { 0.5 } else { 2.0 });
+                    chk!($rr(z.as_ptr(), 65, k.as_ptr(), 65), core_eos::rachford_rice(&z, &k).unwrap());
+                }
+                #[test]
+                fn mixture_fields_and_details() {
+                    let c = comps(); let mut m = mixture(&c); let kij = [0.0, 0.02, 0.03, 0.0];
+                    for (code, field, reason, bad) in [
+                        (257, "kij", "needs n * n finite entries < 1, symmetric, 0 on the diagonal (or none)", RmCubiceosMixture { kij: kij.as_ptr(), kij_len: 4, ..m }),
+                        (260, "comps", "the pointer is null", RmCubiceosMixture { comps: core::ptr::null(), ..m }),
+                    ] {
+                        let mut d = dirty();
+                        assert_eq!(s!($mc(&raw const bad, &raw mut d)), code);
+                        detail_is(&d, code, field, reason);
+                        assert_eq!(call!($mc(&raw const bad)), code);
+                    }
+                    for (len, code) in [(0, 257), (65, 257)] {
+                        m.comps_len = len; assert_eq!(call!($mc(&raw const m)), code);
+                    }
+                    m = mixture(&c); m.family = 7; assert_eq!(call!($mc(&raw const m)), 257);
+                    let mut bad = c; bad[0].tc = 0.0; m = mixture(&bad);
+                    assert_eq!(call!($mc(&raw const m)), 257);
+                    assert_eq!(call!($mc(core::ptr::null())), 260);
+                    for len in [0, 2] {
+                        m = mixture(&c); m.comps = core::ptr::null(); m.comps_len = len;
+                        assert_eq!(call!($mc(&raw const m)), 260);
+                    }
+                    m = mixture(&c); m.kij_len = 4; assert_eq!(call!($mc(&raw const m)), 260);
+                    detail_case!(513, "a", "must be finite and at least 0", $zp(2, -1.0, 0.01, 0));
+                    let mut roots = RmCubiceosRoots { count: 99, z: [7.0; 3] }; let mut d = dirty();
+                    assert_eq!(s!($zr(2, -1.0, 0.01, &raw mut roots, &raw mut d)), 513);
+                    detail_is(&d, 513, "a", "must be finite and at least 0");
+                    assert_eq!(call!($zr(2, -1.0, 0.01, &raw mut roots)), 513);
+                    assert_eq!(roots, RmCubiceosRoots { count: 99, z: [7.0; 3] });
+                }
+                #[test]
+                fn mixture_errors_preserve_outputs() {
+                    let c = comps(); let m = mixture(&c); let x = [0.4, 0.6];
+                    let mut w = [7.0; 6]; let mut o = marker();
+                    for (len, t, wl, code) in [(1, 300.0, 6, 513), (2, 0.0, 6, 1025), (2, 300.0, 5, 1281), (2, 1e6, 6, 1025)] {
+                        assert_eq!(call!($mp(&raw const m, x.as_ptr(), len, t, w.as_mut_ptr(), wl, &raw mut o)), code);
+                        assert_eq!(o, marker()); assert_eq!(w, [7.0; 6]);
+                    }
+                    assert_eq!(call!($mp(&raw const m, core::ptr::null(), 2, 300.0, w.as_mut_ptr(), 6, &raw mut o)), 516);
+                    for len in [0, 6] { assert_eq!(call!($mp(&raw const m, x.as_ptr(), 2, 300.0, core::ptr::null_mut(), len, &raw mut o)), 1284); }
+                    assert_eq!(call!($mp(&raw const m, x.as_ptr(), 2, 300.0, w.as_mut_ptr(), 6, core::ptr::null_mut())), 1796);
+                    assert_eq!(o, marker()); assert_eq!(w, [7.0; 6]);
+                    for (a, b, code) in [(-1.0, 0.01, 513), (0.0, 0.0, 769)] {
+                        let mut r = RmCubiceosRoots { count: 99, z: [7.0; 3] };
+                        assert_eq!(call!($zr(2, a, b, &raw mut r)), code);
+                        assert_eq!(r, RmCubiceosRoots { count: 99, z: [7.0; 3] });
+                    }
+                    code!(1025, $zp(2, -1.0, 0.0, 3));
+                    assert_eq!(call!($zp(2, 0.0, 0.01, 0, core::ptr::null_mut())), 1284);
+                    let k = [2.0, 3.0]; code!(769, $rr(x.as_ptr(), 2, k.as_ptr(), 2));
+                    code!(257, $rr(x.as_ptr(), 0, k.as_ptr(), 0));
+                    let mut r = RmCubiceosReducedValues { a: 7.0, b: 8.0 };
+                    assert_eq!(call!($rd(core::ptr::null(), 300.0, 5e6, &raw mut r)), 260);
+                    assert_eq!(r, RmCubiceosReducedValues { a: 7.0, b: 8.0 });
+                    assert_eq!(call!($rd(&raw const o, 300.0, 5e6, core::ptr::null_mut())), 1028);
+                }
+                #[test]
+                fn mixture_layout() {
+                    type M = RmCubiceosMixParams<T>; type R = RmCubiceosReducedValues<T>;
+                    assert_eq!((size_of::<M>(), offset_of!(M, a), offset_of!(M, b), offset_of!(M, da_dt)), (3 * size_of::<T>(), 0, size_of::<T>(), 2 * size_of::<T>()));
+                    assert_eq!((size_of::<R>(), offset_of!(R, a), offset_of!(R, b)), (2 * size_of::<T>(), 0, size_of::<T>()));
+                    #[cfg(target_pointer_width = "64")]
+                    {
+                        type Mix = RmCubiceosMixture<T>; type Roots = RmCubiceosRoots<T>;
+                        assert_eq!((size_of::<Mix>(), offset_of!(Mix, comps), offset_of!(Mix, comps_len), offset_of!(Mix, kij), offset_of!(Mix, kij_len), offset_of!(Mix, family)), (40, 0, 8, 16, 24, 32));
+                        assert_eq!((size_of::<Roots>(), offset_of!(Roots, count), offset_of!(Roots, z)), (if size_of::<T>() == 8 { 32 } else { 24 }, 0, 8));
+                    }
+                }
+            }
+        };
+    }
+    mixture_suite!(mixture_f64, f64, [rm_cubiceos_mixture_check, rm_cubiceos_mixture_params, rm_cubiceos_reduced, rm_cubiceos_z_roots, rm_cubiceos_z_phase, rm_cubiceos_rachford_rice]);
+    mixture_suite!(mixture_f32, f32, [rm_cubiceos_mixture_check_f32, rm_cubiceos_mixture_params_f32, rm_cubiceos_reduced_f32, rm_cubiceos_z_roots_f32, rm_cubiceos_z_phase_f32, rm_cubiceos_rachford_rice_f32]);
     #[test]
     fn detail_layout() {
         type D = RmCubiceosErrorDetail;
