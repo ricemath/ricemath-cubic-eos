@@ -10,10 +10,11 @@ func TestReplayF32(t *testing.T) { replayEOS[float32](t) }
 func replayEOS[T Float](t *testing.T) {
 	t.Helper()
 	names := []string{"omega_a", "omega_b", "m_factor", "alpha", "pure_a", "pure_da_dt", "pure_b"}
-	reports := []report{replayFamily(t, names[0], OmegaA[T]), replayFamily(t, names[1], OmegaB[T]), replayFamily1(t, names[2], MFactor[T]), replayFamily2(t, names[3], Alpha[T]), replayComponent(t, names[4], PureA[T]), replayComponent(t, names[5], PureDaDt[T]), replayCoVolume(t, names[6], PureB[T])}
+	functions := []any{OmegaA[T], OmegaB[T], MFactor[T], Alpha[T], PureA[T], PureDaDt[T], PureB[T]}
 	wants := [][3]int{{4, 0, 4}, {4, 0, 4}, {43, 3, 40}, {104, 20, 84}, {126, 18, 108}, {126, 18, 108}, {49, 13, 36}}
-	for i, r := range reports {
-		t.Logf(names[i], r)
+	for i, f := range functions {
+		r := replay(t, names[i], func(a []T) (T, error) { return callEOS(f, a) })
+		t.Logf("%s: %+v", names[i], r)
 		require(t, !([3]int{r.Rows, r.ErrorRows, r.XRows} != wants[i]), names[i], r)
 	}
 }
@@ -21,17 +22,17 @@ func replayEOS[T Float](t *testing.T) {
 func TestPureAProperties(t *testing.T) {
 	c := Component[float64]{369.89, 4.2512e6, 0.1521}
 	for _, f := range []Family{FamilySrk, FamilyPr, FamilyPr78} {
-		a, err := Alpha(f, 0.3, 1.0)
-		require(t, !(err != nil || a != 1), a, err)
-		got, err := PureA(f, &c, c.Tc)
+		a := must(Alpha(f, 0.3, 1.0))
+		require(t, a == 1, a)
+		got := must(PureA(f, &c, c.Tc))
 		rtc := GasConstant * c.Tc
 		want := OmegaA[float64](f) * rtc * rtc / c.Pc
-		require(t, !(err != nil || abs(got-want) > 2*epsilon[float64]()*abs(want)), got, err)
+		require(t, !(abs(got-want) > 2*epsilon[float64]()*abs(want)), got)
 		for _, temp := range []float64{200, 369.89, 600} {
-			hi, e1 := PureA(f, &c, temp+1e-3)
-			lo, e2 := PureA(f, &c, temp-1e-3)
-			d, e3 := PureDaDt(f, &c, temp)
-			require(t, !(e1 != nil || e2 != nil || e3 != nil || abs(d-(hi-lo)/2e-3) > 1e-7*abs(d)), "derivative", f, temp)
+			hi := must(PureA(f, &c, temp+1e-3))
+			lo := must(PureA(f, &c, temp-1e-3))
+			d := must(PureDaDt(f, &c, temp))
+			require(t, !(abs(d-(hi-lo)/2e-3) > 1e-7*abs(d)), "derivative", f, temp)
 		}
 	}
 }
@@ -39,15 +40,15 @@ func TestPureAProperties(t *testing.T) {
 func TestPureAVanDerWaalsAndCoVolume(t *testing.T) {
 	c := Component[float64]{369.89, 4.2512e6, 0.1521}
 	for _, temp := range []float64{100, 369.89, 2000} {
-		a, e1 := PureA(FamilyVanDerWaals, &c, temp)
-		b, e2 := PureA(FamilyVanDerWaals, &c, 1)
-		d, e3 := PureDaDt(FamilyVanDerWaals, &c, temp)
-		require(t, !(e1 != nil || e2 != nil || e3 != nil || a != b || d != 0), "van der Waals")
+		a := must(PureA(FamilyVanDerWaals, &c, temp))
+		b := must(PureA(FamilyVanDerWaals, &c, 1))
+		d := must(PureDaDt(FamilyVanDerWaals, &c, temp))
+		require(t, !(a != b || d != 0), "van der Waals")
 	}
-	b, err := PureB(FamilyPr, &c)
+	b := must(PureB(FamilyPr, &c))
 	c.Tc *= 2
-	twice, e2 := PureB(FamilyPr, &c)
-	require(t, !(err != nil || e2 != nil || abs(twice-2*b) > 2*epsilon[float64]()*abs(2*b) || OmegaB[float64](FamilyVanDerWaals) != 0.125 || OmegaA[float32](FamilyPr) != OmegaA[float32](FamilyPr78)), "co-volume")
+	twice := must(PureB(FamilyPr, &c))
+	require(t, !(abs(twice-2*b) > 2*epsilon[float64]()*abs(2*b) || OmegaB[float64](FamilyVanDerWaals) != 0.125 || OmegaA[float32](FamilyPr) != OmegaA[float32](FamilyPr78)), "co-volume")
 }
 
 func TestComponentInputChecks(t *testing.T) {
@@ -56,15 +57,15 @@ func TestComponentInputChecks(t *testing.T) {
 		temp float64
 		name string
 	}{{Component[float64]{0, 0, 4}, -1, "tc"}, {Component[float64]{300, math.NaN(), 4}, -1, "pc"}, {Component[float64]{300, 5e6, 3.5}, -1, "omega"}, {Component[float64]{300, 5e6, .15}, -1, "t"}, {Component[float64]{300, 5e6, .15}, 1e9, "t"}} {
-		_, err := PureA(FamilyPr, &v.c, v.temp)
-		require(t, errorMatches("InvalidInput:"+v.name, err), v, err)
+		_ := must(PureA(FamilyPr, &v.c, v.temp))
+		require(t, errorMatches("InvalidInput:"+v.name, err), v)
 	}
-	_, err := Alpha(FamilyPr78, float32(.7), 20)
-	require(t, !(!errorMatches("InvalidInput:tr", err)), err)
+	_ := must(Alpha(FamilyPr78, float32(.7), 20))
+	require(t, !(!errorMatches("InvalidInput:tr", err)))
 	_, err = MFactor(FamilySrk, math.Inf(1))
-	require(t, !(!errorMatches("InvalidInput:omega", err)), err)
+	require(t, !(!errorMatches("InvalidInput:omega", err)))
 	_, err = PureB[float64](FamilyPr, nil)
-	require(t, !(!errorMatches("InvalidInput:comp", err)), err)
+	require(t, !(!errorMatches("InvalidInput:comp", err)))
 }
 
 func TestFamilyPhaseReduced(t *testing.T) {
@@ -98,9 +99,9 @@ func TestComponentHelperChecks(t *testing.T) {
 		require(t, err != nil, v)
 	}
 	sum, err := checkFractions("x", []float32{0, 2}, 2)
-	require(t, err == nil && sum == 2, sum, err)
+	require(t, err == nil && sum == 2, sum)
 	_, err = value(math.Inf(1))
-	require(t, errorMatches("NoValue", err), err)
+	require(t, errorMatches("NoValue", err))
 }
 
 func require(t *testing.T, ok bool, details ...any) {
