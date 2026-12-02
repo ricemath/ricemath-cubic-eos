@@ -25,7 +25,6 @@ func replayVolume[T Float](t *testing.T) {
 	}
 }
 
-// Given invalid volumes or shift lengths, when called, then the offending input is named.
 func TestPressureAndTranslatedVolumeInputChecks(t *testing.T) {
 	mix, x, w := phaseCase(2, FamilyPr)
 	b := must(MixtureParams(mix, x, 300, w)).B
