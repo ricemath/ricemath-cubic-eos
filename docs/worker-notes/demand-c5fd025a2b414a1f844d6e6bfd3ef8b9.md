@@ -3,3 +3,4 @@ Read the plan and C boundary conventions; add f64/f32 tests before implementatio
 Keep changes within the two task files plus this required work record.
 Run focused C API tests and the declared gate; leave changes on disk for the launcher.
 - 2026-12-02T09:25:21Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-c5fd025a2b414a1f844d6e6bfd3ef8b9.md.
+Added all f64/f32 test groups first; confirmed missing C functions and flash types fail compilation. Implemented adapters using existing export and error conventions; running focused tests next.

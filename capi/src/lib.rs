@@ -6,7 +6,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_cubic_eos::{
-    Component, Error, Family, Float, MixParams, Mixture, Phase, Reduced, Roots, eos, mixing, roots,
+    Component, Error, Family, Flash, FlashPhase, Float, MixParams, Mixture, Phase, Reduced, Roots, eos, mixing, roots,
     volume, wilson,
 };
 
@@ -107,6 +107,41 @@ pub struct RmCubiceosRoots<T> {
     /// Three root slots.
     pub z: [T; 3],
 }
+/// Liquid flash result.
+pub const RM_CUBICEOS_FLASH_LIQUID: i32 = 0;
+/// Vapor flash result.
+pub const RM_CUBICEOS_FLASH_VAPOR: i32 = 1;
+/// Two-phase flash result.
+pub const RM_CUBICEOS_FLASH_TWO_PHASE: i32 = 2;
+/// Trivial single-phase flash result.
+pub const RM_CUBICEOS_FLASH_SINGLE: i32 = 3;
+/// A flash phase unknown to this interface.
+pub const RM_CUBICEOS_FLASH_UNKNOWN: i32 = -1;
+/// Flash result with dimensionless vapor fraction and compressibility factors.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCubiceosFlash<T> {
+    /// Vapor fraction; NaN for a trivial solution.
+    pub v: T,
+    /// Liquid root, or stable feed root for a single phase.
+    pub z_liquid: T,
+    /// Vapor root, or stable feed root for a single phase.
+    pub z_vapor: T,
+    /// Flash classification code.
+    pub phase: i32,
+    /// Number of substitution steps.
+    pub iterations: u32,
+}
+/// Converts a core flash classification to its C code.
+#[must_use]
+#[rustfmt::skip]
+pub fn flash_phase_code(p: FlashPhase) -> i32 {
+    match p { FlashPhase::Liquid => RM_CUBICEOS_FLASH_LIQUID, FlashPhase::Vapor => RM_CUBICEOS_FLASH_VAPOR, FlashPhase::TwoPhase => RM_CUBICEOS_FLASH_TWO_PHASE, FlashPhase::Single => RM_CUBICEOS_FLASH_SINGLE, _ => RM_CUBICEOS_FLASH_UNKNOWN }
+}
+/// Copies a core flash result to its C representation.
+#[must_use]
+#[rustfmt::skip]
+pub fn flash_of<T: Float>(f: &Flash<T>) -> RmCubiceosFlash<T> { RmCubiceosFlash { v: f.v, z_liquid: f.z_liquid, z_vapor: f.z_vapor, phase: flash_phase_code(f.phase), iterations: f.iterations } }
 /// The expected integer is present in an error detail.
 pub const RM_CUBICEOS_DETAIL_EXPECTED: u32 = 1;
 /// The found integer is present in an error detail.
@@ -327,6 +362,7 @@ macro_rules! ty {
     (in_mix_params, $t:ty) => { *const RmCubiceosMixParams<$t> };
     (out_mix_params, $t:ty) => { *mut RmCubiceosMixParams<$t> };
     (out_reduced, $t:ty) => { *mut RmCubiceosReducedValues<$t> };
+    (out_flash, $t:ty) => { *mut RmCubiceosFlash<$t> };
     (out_roots, $t:ty) => { *mut RmCubiceosRoots<$t> };
 }
 #[rustfmt::skip]
@@ -338,6 +374,7 @@ macro_rules! is_null {
     (in_mix_params, $a:ident) => { $a.is_null() };
     (out_mix_params, $a:ident) => { $a.is_null() };
     (out_reduced, $a:ident) => { $a.is_null() };
+    (out_flash, $a:ident) => { $a.is_null() };
     (out_roots, $a:ident) => { $a.is_null() };
     ($k:ident, $a:ident) => { false };
 }
@@ -375,6 +412,17 @@ macro_rules! export {
     };
 }
 
+// C group: fugacity, stability, residual properties and flash
+export!("Writes the core `ln_phi` result on success.", rm_cubiceos_ln_phi, rm_cubiceos_ln_phi_f32, a_ln_phi, (mixture: in_mixture, x: in_real, x_len: size, t: real, p: real, z: real, out: out_real, out_len: size));
+export!("Writes the core `residual_enthalpy` result on success.", rm_cubiceos_residual_enthalpy, rm_cubiceos_residual_enthalpy_f32, a_residual_enthalpy, (mixture: in_mixture, x: in_real, x_len: size, t: real, p: real, z: real, out: out_real));
+export!("Writes the core `residual_entropy` result on success.", rm_cubiceos_residual_entropy, rm_cubiceos_residual_entropy_f32, a_residual_entropy, (mixture: in_mixture, x: in_real, x_len: size, t: real, p: real, z: real, out: out_real));
+export!("Writes the core `residual_gibbs` result on success.", rm_cubiceos_residual_gibbs, rm_cubiceos_residual_gibbs_f32, a_residual_gibbs, (mixture: in_mixture, x: in_real, x_len: size, t: real, p: real, z: real, out: out_real));
+export!("Writes the core `pressure` result on success.", rm_cubiceos_pressure, rm_cubiceos_pressure_f32, a_pressure, (mixture: in_mixture, x: in_real, x_len: size, t: real, v: real, out: out_real));
+export!("Writes the core `phase_compositions` result on success.", rm_cubiceos_phase_compositions, rm_cubiceos_phase_compositions_f32, a_phase_compositions, (z: in_real, z_len: size, k: in_real, k_len: size, v: real, x: out_real, y: out_real, xy_len: size));
+export!("Writes the core `tangent_plane_distance` result on success.", rm_cubiceos_tangent_plane_distance, rm_cubiceos_tangent_plane_distance_f32, a_tangent_plane_distance, (mixture: in_mixture, z: in_real, z_len: size, w: in_real, w_len: size, t: real, p: real, out: out_real));
+export!("Writes the core `stability_test` result on success.", rm_cubiceos_stability_test, rm_cubiceos_stability_test_f32, a_stability_test, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, out: out_real, out_len: size, tm: out_real));
+export!("Writes the core `pt_flash` result on success.", rm_cubiceos_pt_flash, rm_cubiceos_pt_flash_f32, a_pt_flash, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, x: out_real, y: out_real, xy_len: size, out: out_flash));
+
 // C group: mixture parameters, roots and vapor fraction
 export!("Checks the mixture inputs.", rm_cubiceos_mixture_check, rm_cubiceos_mixture_check_f32, a_mixture_check, (mixture: in_mixture));
 export!("Writes mixture parameters and scratch entries on success.", rm_cubiceos_mixture_params, rm_cubiceos_mixture_params_f32, a_mixture_params, (mixture: in_mixture, x: in_real, x_len: size, t: real, work: out_real, work_len: size, out: out_mix_params));
@@ -401,6 +449,8 @@ export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cub
 #[rustfmt::skip]
 mod adapters {
     use super::{Component, Error, Fail, Float, Mixture, RmCubiceosComponent, RmCubiceosMixture, RmCubiceosMixParams, RmCubiceosReducedValues, RmCubiceosRoots, RM_CUBICEOS_MAX_COMPONENTS, RM_CUBICEOS_MIX_WORK, component, eos, fam, phase, mix_params_of, mix_params_from, reduced_of, roots_of, mixing, roots, volume, wilson};
+    use super::{RmCubiceosFlash, flash_of};
+    use ricemath_cubic_eos::{fugacity, residual, flash, rachford_rice};
     type Comp<T> = *const RmCubiceosComponent<T>;
     /// Writes a core result through `out`, which is valid for a write.
     unsafe fn put<T>(out: *mut T, r: Result<T, Error>) -> Result<(), Fail> {
@@ -433,6 +483,51 @@ mod adapters {
         for (dst, src) in comps.iter_mut().zip(sf!(core::slice::from_raw_parts(m.comps, m.comps_len))) { *dst = component(src); }
         let kij = if m.kij_len == 0 { &[] } else { sf!(core::slice::from_raw_parts(m.kij, m.kij_len)) };
         f(&Mixture::new(family, comps, kij)?)
+    }
+    // Temporary output slices preserve caller outputs even if a core iteration fails.
+    fn output<T: Float>(storage: &mut [T; 64], len: usize) -> &mut [T] { storage.split_at_mut(len.min(64)).0 }
+    pub(super) unsafe fn a_ln_phi<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, p: T, z: T, out: *mut T, out_len: usize) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let mut work = [T::ZERO; RM_CUBICEOS_MIX_WORK * 64]; let mut storage = [T::ZERO; 64];
+            fugacity::ln_phi(m, core::slice::from_raw_parts(x, x_len), t, p, z, &mut work, output(&mut storage, out_len))?;
+            core::ptr::copy_nonoverlapping(storage.as_ptr(), out, m.count()); Ok(())
+        }))
+    }
+    pub(super) unsafe fn a_residual_enthalpy<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, p: T, z: T, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| put(out, residual::residual_enthalpy(m, core::slice::from_raw_parts(x, x_len), t, p, z, &mut [T::ZERO; RM_CUBICEOS_MIX_WORK * 64]))))
+    }
+    pub(super) unsafe fn a_residual_entropy<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, p: T, z: T, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| put(out, residual::residual_entropy(m, core::slice::from_raw_parts(x, x_len), t, p, z, &mut [T::ZERO; RM_CUBICEOS_MIX_WORK * 64]))))
+    }
+    pub(super) unsafe fn a_residual_gibbs<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, p: T, z: T, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| put(out, residual::residual_gibbs(m, core::slice::from_raw_parts(x, x_len), t, p, z, &mut [T::ZERO; RM_CUBICEOS_MIX_WORK * 64]))))
+    }
+    pub(super) unsafe fn a_pressure<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, v: T, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| put(out, volume::pressure(m, core::slice::from_raw_parts(x, x_len), t, v, &mut [T::ZERO; RM_CUBICEOS_MIX_WORK * 64]))))
+    }
+    pub(super) unsafe fn a_phase_compositions<T: Float>(z: *const T, z_len: usize, k: *const T, k_len: usize, v: T, x: *mut T, y: *mut T, xy_len: usize) -> Result<(), Fail> {
+        if z_len > 64 { return Err(Fail::At(1, "z", "has more than 64 entries")); }
+        let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
+        sf!(rachford_rice::phase_compositions(core::slice::from_raw_parts(z, z_len), core::slice::from_raw_parts(k, k_len), v, output(&mut xs, xy_len), output(&mut ys, xy_len)))?;
+        sf!(core::ptr::copy_nonoverlapping(xs.as_ptr(), x, z_len)); sf!(core::ptr::copy_nonoverlapping(ys.as_ptr(), y, z_len)); Ok(())
+    }
+    pub(super) unsafe fn a_tangent_plane_distance<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, w: *const T, w_len: usize, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| put(out, fugacity::tangent_plane_distance(m, core::slice::from_raw_parts(z, z_len), core::slice::from_raw_parts(w, w_len), t, p, &mut [T::ZERO; 6 * 64]))))
+    }
+    pub(super) unsafe fn a_stability_test<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, t: T, p: T, out: *mut T, out_len: usize, tm: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let mut storage = [T::ZERO; 64];
+            let distance = fugacity::stability_test(m, core::slice::from_raw_parts(z, z_len), t, p, &mut [T::ZERO; 6 * 64], output(&mut storage, out_len))?;
+            core::ptr::copy_nonoverlapping(storage.as_ptr(), out, m.count()); tm.write(distance); Ok(())
+        }))
+    }
+    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
+    pub(super) unsafe fn a_pt_flash<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, t: T, p: T, x: *mut T, y: *mut T, xy_len: usize, out: *mut RmCubiceosFlash<T>) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
+            let f = flash::pt_flash(m, core::slice::from_raw_parts(z, z_len), t, p, &mut [T::ZERO; ricemath_cubic_eos::FLASH_WORK * 64], output(&mut xs, xy_len), output(&mut ys, xy_len))?;
+            core::ptr::copy_nonoverlapping(xs.as_ptr(), x, m.count()); core::ptr::copy_nonoverlapping(ys.as_ptr(), y, m.count()); out.write(flash_of(&f)); Ok(())
+        }))
     }
     pub(super) unsafe fn a_mixture_check<T: Float>(mixture: *const RmCubiceosMixture<T>) -> Result<(), Fail> {
         sf!(with_mixture(mixture, |_| Ok(())))
@@ -488,6 +583,7 @@ mod adapters {
     }
 }
 use adapters::{
+    a_ln_phi, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs, a_pressure, a_phase_compositions, a_tangent_plane_distance, a_stability_test, a_pt_flash,
     a_alpha, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_params, a_omega_a, a_omega_b,
     a_pure_a, a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_translated_volume, a_wilson_k,
     a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
