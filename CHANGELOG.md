@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_cubiceos.h`, 25 core functions in f64 and f32, stateless error codes and caller-owned error details, not published).
+
 ## 0.1.0 (not yet published)
 
 - Cubic EOS for f32 and f64: van der Waals, SRK, PR and PR78; no_std, no allocation,
