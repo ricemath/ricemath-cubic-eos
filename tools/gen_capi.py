@@ -155,8 +155,10 @@ def function(line: str) -> list[str]:
     name, params, ret = match.groups()
     if name not in FIXED and not params.endswith("detail: *mut RmCubiceosErrorDetail"):
         raise ParseError(line)
-    args = [declaration(*require(r"(\w+): (.+)", p).groups(), "double")
-            for p in params.split(", ") if p]
+    args = []
+    for param in filter(None, params.split(", ")):
+        argument = require(r"(\w+): (.+)", param)
+        args.append(declaration(argument[1], argument[2], "double"))
     typ = ctype(ret, "double")
     return [typ + ("" if typ.endswith("*") else " ") + name + f"({', '.join(args) or 'void'});"]
 
