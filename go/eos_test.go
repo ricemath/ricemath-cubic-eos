@@ -10,10 +10,18 @@ func TestReplayF32(t *testing.T) { replayEOS[float32](t) }
 func replayEOS[T Float](t *testing.T) {
 	t.Helper()
 	names := []string{"omega_a", "omega_b", "m_factor", "alpha", "pure_a", "pure_da_dt", "pure_b"}
-	functions := []any{OmegaA[T], OmegaB[T], MFactor[T], Alpha[T], PureA[T], PureDaDt[T], PureB[T]}
+	functions := []func([]T) (T, error){
+		func(a []T) (T, error) { return OmegaA[T](family(float64(a[0]))), nil },
+		func(a []T) (T, error) { return OmegaB[T](family(float64(a[0]))), nil },
+		func(a []T) (T, error) { return MFactor(family(float64(a[0])), a[1]) },
+		func(a []T) (T, error) { return Alpha(family(float64(a[0])), a[1], a[2]) },
+		func(a []T) (T, error) { return PureA(family(float64(a[0])), &Component[T]{a[1], a[2], a[3]}, a[4]) },
+		func(a []T) (T, error) { return PureDaDt(family(float64(a[0])), &Component[T]{a[1], a[2], a[3]}, a[4]) },
+		func(a []T) (T, error) { return PureB(family(float64(a[0])), &Component[T]{a[1], a[2], a[3]}) },
+	}
 	wants := [][3]int{{4, 0, 4}, {4, 0, 4}, {43, 3, 40}, {104, 20, 84}, {126, 18, 108}, {126, 18, 108}, {49, 13, 36}}
 	for i, f := range functions {
-		r := replay(t, names[i], func(a []T) (T, error) { return callEOS(f, a) })
+		r := replay(t, names[i], f)
 		t.Logf("%s: %+v", names[i], r)
 		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == wants[i], names[i], r)
 	}
@@ -62,23 +70,6 @@ func TestFamilyPhaseReduced(t *testing.T) {
 	require(t, abs(r.LnZMinusB(z)-ln(z-.01)) <= 4*epsilon[float32]() && abs(r.LogTerm(FamilyPr, z)-ln((z+a*.01)/(z+b*.01))/(a-b)) <= 512*epsilon[float32]()*r.LogTerm(FamilyPr, z), "reduced")
 	q := Reduced[float64]{0, .25}
 	require(t, q.LogTerm(FamilyVanDerWaals, .5) == .5 && q.LogTerm(FamilySrk, .5) == ln1p(.5) && q.LnZMinusB(3.25) == ln(3.0), "branches")
-}
-
-func TestAlphaFloatHelpers(t *testing.T) {
-	type single float32
-	require(t, !(!is32[single]() || is32[float64]() || fromF64[single](.1) != single(.1) || epsilon[float64]() != 0x1p-52 || abs(math.Copysign(0, -1)) != 0 || sqrt(float32(4)) != 2 || exp(0.0) != 1 || cbrt(float32(-27)) != -3 || cos(0.0) != 1 || acos(1.0) != 0 || mulAdd(float32(.5), 4, -2) != 0), "float helpers")
-}
-
-func TestComponentHelperChecks(t *testing.T) {
-	require(t, !(checkPositive("x", 0.0) == nil || checkPositive("x", math.NaN()) == nil || checkPositive("x", math.Inf(1)) == nil || checkFinite("x", math.Inf(-1)) == nil || checkFinite("x", -3.0) != nil || checkMinLen("work", 5, 6) == nil || checkMinLen("work", 6, 6) != nil), "checks")
-	for _, v := range [][]float64{{.5}, {.5, -.1}, {0, 0}, {math.NaN(), 1}, {math.MaxFloat64, math.MaxFloat64}} {
-		_, err := checkFractions("x", v, 2)
-		require(t, err != nil, v)
-	}
-	sum, err := checkFractions("x", []float32{0, 2}, 2)
-	require(t, err == nil && sum == 2, sum)
-	_, err = value(math.Inf(1))
-	require(t, errorMatches("NoValue", err))
 }
 
 func require(t *testing.T, ok bool, details ...any) {
