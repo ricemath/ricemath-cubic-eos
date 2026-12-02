@@ -282,14 +282,39 @@ mod tests {
         ($f:ident($($a:expr),*), $want:expr) => {{
             let want = $want;
             let mut o = want + 1.0;
-            assert_eq!(s!($f($($a,)* &raw mut o)), 0);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), 0);
             assert_eq!(o.to_bits(), want.to_bits());
         }};
     }
     macro_rules! code {
         ($code:expr, $f:ident($($a:expr),*)) => {{
             let mut o = 7.0;
-            assert_eq!(s!($f($($a,)* &raw mut o)), $code);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), $code);
+            assert_eq!(o, 7.0);
+        }};
+    }
+    fn dirty() -> RmCubiceosErrorDetail {
+        RmCubiceosErrorDetail { code: 99, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [65; 32], reason: [66; 128] }
+    }
+    fn text<const N: usize>(got: &[c_char; N], want: &str) {
+        let bytes = got.map(|b| b.to_ne_bytes()[0]);
+        assert!(core::str::from_utf8(&bytes).is_ok());
+        assert!(bytes.iter().copied().eq(want.bytes().chain(core::iter::repeat(0)).take(N)));
+    }
+    fn detail_is(d: &RmCubiceosErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        text(&d.field, field); text(&d.reason, reason);
+    }
+    macro_rules! detail_case {
+        ($code:expr, $field:expr, $reason:expr, $f:ident($($a:expr),*)) => {{
+            let mut d = dirty(); let mut o = 7.0;
+            assert_eq!(s!($f($($a,)* &raw mut o, &raw mut d)), $code);
+            detail_is(&d, $code, $field, $reason);
+            assert_eq!(o, 7.0);
+            assert_eq!(s!($f($($a,)* &raw mut o, core::ptr::null_mut())), $code);
             assert_eq!(o, 7.0);
         }};
     }
@@ -300,6 +325,46 @@ mod tests {
                 use crate::{$al, $lp, $mf, $oa, $ob, $pa, $pb, $pd, $tv, $wk, $wl, $wp};
                 type T = $T;
                 fn comp(tc: T, pc: T, omega: T) -> RmCubiceosComponent<T> { RmCubiceosComponent { tc, pc, omega } }
+                #[test]
+                fn error_details_and_clearing() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    let bad = comp(0.0, c.pc, c.omega);
+                    let big = comp($big, $small, 0.0);
+                    let positive = "must be finite and greater than 0";
+                    detail_case!(769, "t", positive, $pa(2, &raw const c, -1.0));
+                    detail_case!(513, "tc", positive, $pa(2, &raw const bad, 300.0));
+                    detail_case!(513, "omega", "must be finite and in [-1, 3]", $mf(2, 4.0));
+                    detail_case!(257, "family", "the code is not 0, 1, 2 or 3", $oa(4));
+                    detail_case!(2, "", "the result is not a finite value of the type", $pa(0, &raw const big, $big));
+                    let mut d = dirty();
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut(), &raw mut d)), 1028);
+                    detail_is(&d, 1028, "out", "the pointer is null");
+                    assert_eq!(s!($oa(0, core::ptr::null_mut(), &raw mut d)), 516);
+                    detail_is(&d, 516, "out", "the pointer is null");
+                    let mut o: T = 7.0;
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, &raw mut o, &raw mut d)), 0);
+                    detail_is(&d, 0, "", "");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    let jobs = [0, 1, 2, 3].map(|which| std::thread::spawn(move || {
+                        let c = comp(190.564, 4.5992e6, 0.011_42);
+                        let mut d = dirty(); let mut o: T = 7.0;
+                        let code = match which {
+                            0 => s!($pa(2, &raw const c, -1.0, &raw mut o, &raw mut d)),
+                            1 => s!($mf(2, 4.0, &raw mut o, &raw mut d)),
+                            2 => s!($wk(&raw const c, 300.0, 0.0, &raw mut o, &raw mut d)),
+                            _ => s!($lp(1e-6, 0.0, 5e6, &raw mut o, &raw mut d)),
+                        };
+                        assert_eq!(o, 7.0);
+                        (code, d)
+                    }));
+                    for (job, (code, field)) in jobs.into_iter().zip([(769, "t"), (513, "omega"), (769, "p"), (513, "t")]) {
+                        let (got, d) = job.join().unwrap();
+                        assert_eq!(got, code); assert_eq!(d.code, code); text(&d.field, field);
+                    }
+                }
                 #[test]
                 fn bits_of_the_core() {
                     let c = comp(190.564, 4.5992e6, 0.011_42);
@@ -356,10 +421,10 @@ mod tests {
                 fn null_pointers() {
                     let c = comp(190.564, 4.5992e6, 0.011_42);
                     let mut o: T = 7.0;
-                    assert_eq!(s!($pa(9, core::ptr::null(), 300.0, core::ptr::null_mut())), 516);
-                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut())), 1028);
-                    assert_eq!(s!($oa(0, core::ptr::null_mut())), 516);
-                    assert_eq!(s!($pa(2, core::ptr::null(), 300.0, &raw mut o)), 516);
+                    assert_eq!(s!($pa(9, core::ptr::null(), 300.0, core::ptr::null_mut(), core::ptr::null_mut())), 516);
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut(), core::ptr::null_mut())), 1028);
+                    assert_eq!(s!($oa(0, core::ptr::null_mut(), core::ptr::null_mut())), 516);
+                    assert_eq!(s!($pa(2, core::ptr::null(), 300.0, &raw mut o, core::ptr::null_mut())), 516);
                     assert_eq!(o, 7.0);
                 }
             }
@@ -367,6 +432,49 @@ mod tests {
     }
     suite!(f64_tests, f64, 1e300, 1e-300, [rm_cubiceos_omega_a, rm_cubiceos_omega_b, rm_cubiceos_m_factor, rm_cubiceos_alpha, rm_cubiceos_pure_a, rm_cubiceos_pure_da_dt, rm_cubiceos_pure_b, rm_cubiceos_wilson_k, rm_cubiceos_wilson_ln_k, rm_cubiceos_wilson_pressure, rm_cubiceos_translated_volume, rm_cubiceos_ln_phi_shift]);
     suite!(f32_tests, f32, 1e30, 1e-30, [rm_cubiceos_omega_a_f32, rm_cubiceos_omega_b_f32, rm_cubiceos_m_factor_f32, rm_cubiceos_alpha_f32, rm_cubiceos_pure_a_f32, rm_cubiceos_pure_da_dt_f32, rm_cubiceos_pure_b_f32, rm_cubiceos_wilson_k_f32, rm_cubiceos_wilson_ln_k_f32, rm_cubiceos_wilson_pressure_f32, rm_cubiceos_translated_volume_f32, rm_cubiceos_ln_phi_shift_f32]);
+    #[test]
+    fn detail_layout() {
+        type D = RmCubiceosErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!([offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason)],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_CUBICEOS_DETAIL_EXPECTED, RM_CUBICEOS_DETAIL_FOUND, RM_CUBICEOS_DETAIL_INDEX,
+            RM_CUBICEOS_DETAIL_EXPECTED_VALUE, RM_CUBICEOS_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn fault_mapping_and_text() {
+        for (inputs, code) in [(&["family", "comp", "t", "out"][..], 513), (&["mixture", "x"][..], 257), (&["x", "out"][..], 1)] {
+            detail_is(&fault_of(&Error::InvalidInput { name: "pc", reason: "r" }, inputs).detail(), code, "pc", "r");
+        }
+        for (e, code) in [(Error::NoValue { reason: "nv" }, 2), (Error::NoConvergence { reason: "nc" }, 3)] {
+            let reason = match e { Error::NoValue { reason } | Error::NoConvergence { reason } => reason, _ => "" };
+            detail_is(&fault_of(&e, &[]).detail(), code, "", reason);
+        }
+        let a31 = "1234567890123456789012345678901";
+        let a32 = "12345678901234567890123456789012";
+        let a40 = "1234567890123456789012345678901234567890";
+        let unicode = "123456789012345678901234567890é";
+        for (src, want) in [(a31, a31), (a32, a31), (a40, a31), (unicode, "123456789012345678901234567890")] {
+            let d = Fault { code: 1, field: src, reason: src }.detail();
+            detail_is(&d, 1, want, src);
+        }
+        #[cfg(feature = "std")]
+        for (src, length) in [("a".repeat(127), 127), ("a".repeat(128), 127), (format!("{}é", "a".repeat(126)), 126)] {
+            let mut buf = [0; 128]; copy_text(&mut buf, &src); text(&buf, &src[..length]);
+        }
+        let mapped = run(&["family", "comp"], || Err(Fail::At(4, "tc", "r")));
+        detail_is(&mapped.unwrap_err().detail(), 516, "tc", "r");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_details() {
+        let result = run(&[], || std::panic::resume_unwind(std::boxed::Box::new(())));
+        let mut d = dirty();
+        assert_eq!(finish(result, &raw mut d), 5);
+        detail_is(&d, 5, "", "the library had an internal error");
+    }
     #[test]
     fn error_code_rules() {
         let inv = |name| Error::InvalidInput { name, reason: "r" };
