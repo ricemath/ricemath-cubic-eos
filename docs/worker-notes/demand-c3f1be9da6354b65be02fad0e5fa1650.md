@@ -10,3 +10,5 @@ Four Go files total 400 lines. Full gate passed with GATE GREEN using writable t
 Commit-message evidence: OmegaA multiplied by (1 + 2^-40) made TestReplayF64 fail with failed rows; restored the implementation.
 Final review made each Horner product rounding explicit before addition, as required for Go. Re-running the gate on this final source.
 Restored explicit tests for validation order with multiple invalid arguments; kept the four Go files at 400 lines. Final gate verification follows.
+Finished: four Go files reduced from 676 to 400 lines; final gate exited 0 with GATE GREEN; validation-order checks and mutation rejection pass.
+Remaining original-packet scope: saturation equilibrium and saturation fixture replay tests need Go saturation APIs, which are absent; generic replay remains numeric-closure based.
