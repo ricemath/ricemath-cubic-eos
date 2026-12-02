@@ -4,7 +4,6 @@
 //! the 0-based place of the argument in the C parameter list, or the kind alone when no
 //! argument applies. Outputs change only on success.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_cubic_eos::{Component, Error, Family, Float, eos, volume, wilson};
 
@@ -16,7 +15,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// No error.
 pub const RM_CUBICEOS_OK: i32 = 0;
 /// An argument is not valid.
@@ -39,7 +37,6 @@ pub const RM_CUBICEOS_FAMILY_SRK: i32 = 1;
 pub const RM_CUBICEOS_FAMILY_PR: i32 = 2;
 /// Family code of Peng-Robinson 1978.
 pub const RM_CUBICEOS_FAMILY_PR78: i32 = 3;
-
 /// A pure component: the fields and units of the core `Component`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,7 +48,6 @@ pub struct RmCubiceosComponent<T> {
     /// The acentric factor.
     pub omega: T,
 }
-
 /// The family of a C code (0 to 3), or `None`.
 #[must_use]
 #[rustfmt::skip]
@@ -61,7 +57,6 @@ pub fn family(code: i32) -> Option<Family> {
         RM_CUBICEOS_FAMILY_PR => Some(Family::Pr), RM_CUBICEOS_FAMILY_PR78 => Some(Family::Pr78), _ => None,
     }
 }
-
 /// The core component of a C component (the core functions check the fields).
 #[must_use]
 pub fn component<T: Float>(c: &RmCubiceosComponent<T>) -> Component<T> {
@@ -81,7 +76,6 @@ fn pack(kind: i32, position: Option<usize>) -> i32 {
 fn position(inputs: &[&str], name: &str) -> Option<usize> {
     inputs.iter().position(|i| *i == name)
 }
-
 /// The code of a core error; `inputs` are the C parameter names.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -103,7 +97,6 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     });
     pack(kind, place)
 }
-
 /// Why an adapter gave no value: a core error, or a kind at the C parameter of this name.
 enum Fail {
     Core(Error),
@@ -133,7 +126,6 @@ fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> i32 {
 fn fam(code: i32) -> Result<Family, Fail> {
     family(code).ok_or(Fail::At(RM_CUBICEOS_INVALID_INPUT, "family"))
 }
-
 #[rustfmt::skip]
 macro_rules! ty {
     (size, $t:ty) => { usize };
@@ -143,7 +135,6 @@ macro_rules! ty {
     (out_real, $t:ty) => { *mut $t };
     (in_component, $t:ty) => { *const RmCubiceosComponent<$t> };
 }
-
 #[rustfmt::skip]
 macro_rules! is_null {
     (in_real, $a:ident) => { $a.is_null() };
@@ -211,17 +202,22 @@ mod adapters {
         // SAFETY: the caller guarantees that `out` is valid for a write.
         unsafe { put(out, f(&c)) }
     }
-    // SAFETY (all adapters): the pointers are non-null and valid by the contract of the export.
-    pub(super) unsafe fn a_omega_a<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { put(out, Ok(eos::omega_a::<T>(fam(family)?))) } }
-    pub(super) unsafe fn a_omega_b<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { put(out, Ok(eos::omega_b::<T>(fam(family)?))) } }
-    pub(super) unsafe fn a_m_factor<T: Float>(family: i32, omega: T, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { put(out, eos::m_factor(fam(family)?, omega)) } }
-    pub(super) unsafe fn a_alpha<T: Float>(family: i32, omega: T, tr: T, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { put(out, eos::alpha(fam(family)?, omega, tr)) } }
-    pub(super) unsafe fn a_pure_a<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| eos::pure_a(f, c, t)) } }
-    pub(super) unsafe fn a_pure_da_dt<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| eos::pure_da_dt(f, c, t)) } }
-    pub(super) unsafe fn a_pure_b<T: Float>(family: i32, comp: Comp<T>, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| eos::pure_b(f, c)) } }
-    pub(super) unsafe fn a_wilson_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| wilson::wilson_k(c, t, p)) } }
-    pub(super) unsafe fn a_wilson_ln_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| wilson::wilson_ln_k(c, t, p)) } }
-    pub(super) unsafe fn a_wilson_pressure<T: Float>(comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { /* SAFETY: see above. */ unsafe { with_comp(comp, out, |c| wilson::wilson_pressure(c, t)) } }
+    macro_rules! sf {
+        ($e:expr) => {
+            // SAFETY: the pointers are non-null and valid by the contract of the export.
+            unsafe { $e }
+        };
+    }
+    pub(super) unsafe fn a_omega_a<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> { sf!(put(out, Ok(eos::omega_a::<T>(fam(family)?)))) }
+    pub(super) unsafe fn a_omega_b<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> { sf!(put(out, Ok(eos::omega_b::<T>(fam(family)?)))) }
+    pub(super) unsafe fn a_m_factor<T: Float>(family: i32, omega: T, out: *mut T) -> Result<(), Fail> { sf!(put(out, eos::m_factor(fam(family)?, omega))) }
+    pub(super) unsafe fn a_alpha<T: Float>(family: i32, omega: T, tr: T, out: *mut T) -> Result<(), Fail> { sf!(put(out, eos::alpha(fam(family)?, omega, tr))) }
+    pub(super) unsafe fn a_pure_a<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; sf!(with_comp(comp, out, |c| eos::pure_a(f, c, t))) }
+    pub(super) unsafe fn a_pure_da_dt<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; sf!(with_comp(comp, out, |c| eos::pure_da_dt(f, c, t))) }
+    pub(super) unsafe fn a_pure_b<T: Float>(family: i32, comp: Comp<T>, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; sf!(with_comp(comp, out, |c| eos::pure_b(f, c))) }
+    pub(super) unsafe fn a_wilson_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_k(c, t, p))) }
+    pub(super) unsafe fn a_wilson_ln_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_ln_k(c, t, p))) }
+    pub(super) unsafe fn a_wilson_pressure<T: Float>(comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_pressure(c, t))) }
     pub(super) unsafe fn a_translated_volume<T: Float>(x: *const T, x_len: usize, c: *const T, c_len: usize, v: T, out: *mut T) -> Result<(), Fail> {
         // SAFETY: `x` is valid for `x_len` reads by the contract of the export.
         let xs = unsafe { core::slice::from_raw_parts(x, x_len) };
@@ -256,7 +252,6 @@ pub extern "C" fn rm_cubiceos_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 #[rustfmt::skip]
 static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
     let mut a = [0_u8; ricemath_cubic_eos::VERSION.len() + 1];
@@ -271,14 +266,18 @@ static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
 pub extern "C" fn rm_cubiceos_version() -> *const c_char {
     VERSION_C.as_ptr().cast::<c_char>()
 }
-
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use ricemath_cubic_eos as core_eos;
-    macro_rules! s { ($e:expr) => { /* SAFETY: every pointer of a test call is made from a live local with `&raw`. */ unsafe { $e } }; }
+    macro_rules! s {
+        ($e:expr) => {
+            // SAFETY: every pointer of a test call is made from a live local with `&raw`.
+            unsafe { $e }
+        };
+    }
     macro_rules! chk {
         ($f:ident($($a:expr),*), $want:expr) => {{
             let want = $want;
@@ -328,12 +327,9 @@ mod tests {
                 #[test]
                 fn exact_values() {
                     let c = comp(190.564, 4.5992e6, 0.011_42);
-                    chk!($oa(0), 0.421_875);
-                    chk!($ob(0), 0.125);
-                    chk!($mf(2, 0.0), 0.37464);
-                    chk!($al(2, 0.2, 1.0), 1.0);
-                    chk!($wk(&raw const c, 190.564, 4.5992e6), 1.0);
-                    chk!($wp(&raw const c, 190.564), 4.5992e6);
+                    chk!($oa(0), 0.421_875); chk!($ob(0), 0.125);
+                    chk!($mf(2, 0.0), 0.37464); chk!($al(2, 0.2, 1.0), 1.0);
+                    chk!($wk(&raw const c, 190.564, 4.5992e6), 1.0); chk!($wp(&raw const c, 190.564), 4.5992e6);
                 }
                 #[test]
                 fn error_codes() {
