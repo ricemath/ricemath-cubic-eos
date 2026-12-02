@@ -12,19 +12,6 @@ from scipy.optimize import brentq
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def cases() -> dict[int, dict[str, list[float]]]:
-    """Read recalled component inputs."""
-    result = {}
-    for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
-        if line.startswith(("#", "case")):
-            continue
-        key, field, values = line.split("\t")
-        result.setdefault(int(key), {})[field] = (
-            [float(v) for v in values.split(",")] if values != "-" else []
-        )
-    return {key: case for key, case in result.items() if case.get("tc") and case.get("x")}
-
-
 def evaluate(
     case: dict[str, list[float]],
     temp: float | mp.mpf,
@@ -64,7 +51,15 @@ def evaluate(
 def generate(date: str) -> None:
     """Write f64 and f32 Wilson flash fixtures."""
     mp.mp.dps = 50
-    entries = [(key, case) for key, case in cases().items() if len(case["tc"]) >= 2][:4]
+    inputs = {}
+    for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
+        if line.startswith(("#", "case")):
+            continue
+        key, field, values = line.split("\t")
+        inputs.setdefault(int(key), {})[field] = (
+            [float(v) for v in values.split(",")] if values != "-" else []
+        )
+    entries = [(key, case) for key, case in inputs.items() if len(case.get("tc", [])) >= 2][:4]
     for suffix in ("", "_f32"):
         lines = [f"# generator: tools/oracle/gen_wilson_flash.py 1.0; date {date}",
                  (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
