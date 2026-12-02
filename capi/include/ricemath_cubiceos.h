@@ -63,7 +63,7 @@ typedef struct rm_cubiceos_roots_f32 { size_t count; float z[3]; } rm_cubiceos_r
 #define RM_CUBICEOS_FLASH_VAPOR 1
 #define RM_CUBICEOS_FLASH_TWO_PHASE 2
 #define RM_CUBICEOS_FLASH_SINGLE 3
-#define RM_CUBICEOS_FLASH_UNKNOWN -1
+#define RM_CUBICEOS_FLASH_UNKNOWN (-1)
 typedef struct rm_cubiceos_flash { double v; double z_liquid; double z_vapor; int32_t phase; uint32_t iterations; } rm_cubiceos_flash;
 typedef struct rm_cubiceos_flash_f32 { float v; float z_liquid; float z_vapor; int32_t phase; uint32_t iterations; } rm_cubiceos_flash_f32;
 #define RM_CUBICEOS_DETAIL_EXPECTED 1
