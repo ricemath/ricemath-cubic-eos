@@ -10,25 +10,16 @@ type (
 	Family int
 )
 
-// Families use dimensionless denominator constants and alpha correlations.
-const (
-	FamilyVanDerWaals Family = iota // d1=d2=0, alpha=1.
-	FamilySrk                       // d1=1, d2=0.
-	FamilyPr                        // d1=1+sqrt(2), d2=1-sqrt(2).
-	FamilyPr78                      // PR with a different m above omega=0.491.
-)
+// Families select van der Waals, SRK, PR, and PR78 correlations, respectively.
+const FamilyVanDerWaals, FamilySrk, FamilyPr, FamilyPr78 Family = 0, 1, 2, 3
 
 func (f Family) String() string { return [...]string{"VanDerWaals", "Srk", "Pr", "Pr78"}[f] }
 
 // Phase selects the liquid (smallest), vapor (largest), or stable (least Gibbs) root.
 type Phase int
 
-// Phase selectors are dimensionless and do not validate a state.
-const (
-	PhaseLiquid Phase = iota
-	PhaseVapor
-	PhaseStable
-)
+// Phase selectors choose liquid, vapor, and stable roots, respectively.
+const PhaseLiquid, PhaseVapor, PhaseStable Phase = 0, 1, 2
 
 func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}[p] }
 func deltas[T Float](f Family) (T, T) {
