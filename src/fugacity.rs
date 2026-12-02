@@ -674,7 +674,9 @@ fn mix_pressure<T: Float>(
             if xi > T::ZERO && yi > T::ZERO {
                 let norm = if dew { total.ln() } else { -total.ln() };
                 let error = ((xi.ln() + l) - (yi.ln() + v) + norm).abs();
-                if error > residual { residual = error; }
+                if error > residual {
+                    residual = error;
+                }
             }
         }
         let (mut sum, mut change, mut trivial) = (T::ZERO, T::ZERO, true);
