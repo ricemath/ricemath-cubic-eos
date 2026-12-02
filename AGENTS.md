@@ -46,7 +46,7 @@
    crate-internal helpers of those files and the functions of the modules that its row depends on.
 2. The stub module doc gives the signatures, the input rules and the method. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/` (a function that
    needs scratch space takes a caller `work` slice). Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
