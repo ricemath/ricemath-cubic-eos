@@ -16,7 +16,10 @@ func testWilson[T Float](t *testing.T) {
 	for i, name := range []string{"wilson_k", "wilson_ln_k", "wilson_pressure"} {
 		r := replay(t, name, func(a []T) (T, error) {
 			c := Component[T]{a[0], a[1], a[2]}
-			return wilsonEstimate(&c, a[3], choose(i == 2, T(1), a[len(a)-1]), i)
+			if i == 2 {
+				return WilsonPressure(&c, a[3])
+			}
+			return []func(*Component[T], T, T) (T, error){WilsonK[T], WilsonLnK[T]}[i](&c, a[3], a[4])
 		})
 		t.Logf("%s: %+v", name, r)
 		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [][3]int{{104, 23, 81}, {104, 23, 81}, {54, 18, 36}}[i], r)

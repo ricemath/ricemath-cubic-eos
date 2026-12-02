@@ -4,3 +4,4 @@ I will preserve behavior and fixture coverage through shared helpers and table-d
 I will run the focused Go tests and the declared project gate, recording results here.
 Consolidated the three scalar estimates and generic test entry points; retained fixture replay paths and constant-floor regression, omitted optional saturation property ports to meet the budget.
 - 2026-12-02T20:11:25Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-13b57ada02ff458b94bba18a8c633ec8.md, go/wilson.go, go/wilson_test.go.
+The first focused test build failed because /tmp lacked space; retrying with temporary files in target/wilson-tmp. Shared replay and validation setup now reduces the Go files to 400 lines; optional scalar identity/monotonicity and saturation property ports are omitted.

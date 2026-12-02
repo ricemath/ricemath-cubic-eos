@@ -145,29 +145,25 @@ func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew 
 }
 
 // WilsonBubblePressure returns sum (xi/sum(x)) Pi(t) in Pa, with t in K.
-// InvalidInputError checks components, x, t in order; NoValueError marks overflow.
-// Pi is WilsonPressure; zero fractions do not contribute.
+// Pi is WilsonPressure; InvalidInputError checks components, x, t; NoValueError marks overflow.
 func WilsonBubblePressure[T Float](comps []Component[T], x []T, t T) (T, error) {
 	return wilsonSaturationPressure(comps, x, t, false)
 }
 
 // WilsonDewPressure returns 1/sum((yi/sum(y))/Pi(t)) in Pa, with t in K.
-// InvalidInputError checks components, y, t in order; NoValueError marks nonfinite
-// results. Pi is WilsonPressure; zero fractions do not contribute.
+// Pi is WilsonPressure; InvalidInputError checks components, y, t; NoValueError marks nonfinite results.
 func WilsonDewPressure[T Float](comps []Component[T], y []T, t T) (T, error) {
 	return wilsonSaturationPressure(comps, y, t, true)
 }
 
 // WilsonBubbleTemperature solves sum (xi/sum(x)) Pi(t)=p for t in K, p in Pa.
-// InvalidInputError checks components, x, p; NoValueError means no finite positive
-// temperature; NoConvergenceError follows 100 guarded inverse-temperature steps.
+// InvalidInputError checks components, x, p; NoValueError means no positive root; NoConvergenceError follows 100 steps.
 func WilsonBubbleTemperature[T Float](comps []Component[T], x []T, p T) (T, error) {
 	return wilsonSaturationTemperature(comps, x, p, false)
 }
 
 // WilsonDewTemperature solves sum (yi/sum(y)) p/Pi(t)=1 for t in K, p in Pa.
-// InvalidInputError checks components, y, p; NoValueError means no finite positive
-// temperature; NoConvergenceError follows 100 guarded inverse-temperature steps.
+// InvalidInputError checks components, y, p; NoValueError means no positive root; NoConvergenceError follows 100 steps.
 func WilsonDewTemperature[T Float](comps []Component[T], y []T, p T) (T, error) {
 	return wilsonSaturationTemperature(comps, y, p, true)
 }
