@@ -207,8 +207,10 @@ def generate(date: str) -> None:
                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                 f"numpy {np.__version__}; scipy {scipy.__version__}"
             ),
-            "# bound: function-wide k power of two >= 4x worst numpy mirror error, >= 16; "
-            "scale=|o|/|ZL-ZV|",
+            (
+                "# bound: function-wide k power of two >= 4x worst numpy mirror error, >= 16; "
+                "scale=|o|/|ZL-ZV|"
+            ),
             "function\tfamily\ttc\tpc\tomega\targ\tindex\terror\to\tscale\tk\tx",
         ]
         bounds = {}
