@@ -172,6 +172,8 @@ def generate(source: str) -> str:
             if line.startswith("pub const RM_"):
                 m = require(r"pub const (RM_CUBICEOS_\w+): (i32|u32|usize|f64) = (.+);", line)
                 value = m[3] if re.fullmatch(r"-?\d+(?:\.\d+)?", m[3]) else VALUES[m[1][12:]]
+                if value.startswith("-"):
+                    value = f"({value})"
                 result.append(f"#define {m[1]} {value}")
             elif line == "#[repr(C)]":
                 result.extend(structure(lines))
