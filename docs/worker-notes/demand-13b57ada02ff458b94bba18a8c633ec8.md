@@ -7,3 +7,4 @@ Confirmed the tests fail on missing Wilson functions, then implemented all nine 
 The first lint run found one replay helper above its statement limit; split its assertions into helpers. Started the full gate; use writable temporary caches for lint tools.
 Focused race tests passed for both float types: 262 main rows, 32 flash rows (8 expected rejections), and 138 saturation rows each. No Rust property-test ports were omitted.
 Go lint now reports zero issues; formatting is clean and the final replay-helper refactor is being retested. Full gate passed its initial Rust, manifest, documentation, and lint checks and is running Rust tests.
+Final focused race run passed after the helper split; all new tests complete well below one minute. The full gate is still building the Rust workspace tests; no further source changes are needed.
