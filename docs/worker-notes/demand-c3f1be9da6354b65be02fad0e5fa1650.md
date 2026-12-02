@@ -3,3 +3,4 @@ Reuse existing helpers and remove duplication without widening fixture tolerance
 Run focused Go tests and the configured gate; record the mutation check and final status.
 Baseline focused race tests pass. CodeGraph has no symbols; reducing duplicate checks and assertions.
 Focused race tests pass after sharing validation and pure-parameter evaluation. At 550 lines; consolidating replay dispatch and property setup next.
+- 2026-12-02T17:48:12Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: docs/worker-notes/demand-c3f1be9da6354b65be02fad0e5fa1650.md, go/eos.go, go/eos_test.go, go/float.go, go/replay_test.go.
