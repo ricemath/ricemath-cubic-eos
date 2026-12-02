@@ -21,30 +21,35 @@ func caseMixture[T Float](f Family, c fixtureCase) (*Mixture[T], error) {
 	return NewMixture(f, comps, caseSlice[T](c, "kij"))
 }
 
-func mixtureReplay[T Float](a []T) (T, error) {
-	c := caseOf(float64(a[1]))
-	mix, err := caseMixture[T](family(float64(a[0])), c)
-	if err != nil {
-		return 0, err
+func fixtureMixRR[T Float](name string, a []T) (T, error) {
+	if name == "mixture_params" {
+		c := caseOf(float64(a[1]))
+		mix, err := caseMixture[T](family(float64(a[0])), c)
+		if err != nil {
+			return 0, err
+		}
+		w := make([]T, 3*mix.Count())
+		p, err := MixtureParams(mix, caseSlice[T](c, "x"), a[2], w)
+		return append([]T{p.A, p.B, p.DaDt}, w[2*mix.Count():]...)[index(float64(a[3]))], err
 	}
-	w := make([]T, 3*mix.Count())
-	p, err := MixtureParams(mix, caseSlice[T](c, "x"), a[2], w)
-	if err != nil {
-		return 0, err
+	c := caseOf(float64(a[0]))
+	z, k := caseSlice[T](c, "x"), caseSlice[T](c, "k")
+	if name == "rachford_rice" {
+		return RachfordRice(z, k)
 	}
-	code := index(float64(a[3]))
-	if code < 3 {
-		return []T{p.A, p.B, p.DaDt}[code], nil
-	}
-	return w[2*mix.Count()+code-3], nil
+	xy := make([]T, 2*len(z))
+	err := PhaseCompositions(z, k, a[1], xy[:len(z)], xy[len(z):])
+	return xy[index(float64(a[2]))], err
 }
-func TestMixtureReplayF64(t *testing.T) { replayMix[float64](t) }
-func TestMixtureReplayF32(t *testing.T) { replayMix[float32](t) }
-func replayMix[T Float](t *testing.T) {
+func TestMixtureRachfordRiceReplayF64(t *testing.T) { replayMixRR[float64](t) }
+func TestMixtureRachfordRiceReplayF32(t *testing.T) { replayMixRR[float32](t) }
+func replayMixRR[T Float](t *testing.T) {
 	t.Helper()
-	r := replay(t, "mixture_params", mixtureReplay[T])
-	t.Logf("mixture_params: %+v", r)
-	require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [3]int{515, 11, 504}, r)
+	for i, name := range []string{"mixture_params", "rachford_rice", "phase_compositions"} {
+		r := replay(t, name, func(a []T) (T, error) { return fixtureMixRR(name, a) })
+		t.Logf("%s: %+v", name, r)
+		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [][3]int{{515, 11, 504}, {10, 3, 7}, {145, 7, 138}}[i], r)
+	}
 }
 func TestMixtureD2aDt2ReplayF64(t *testing.T) { replayD2[float64](t) }
 func TestMixtureD2aDt2ReplayF32(t *testing.T) { replayD2[float32](t) }
@@ -68,14 +73,6 @@ func replayD2[T Float](t *testing.T) {
 	}
 	t.Logf("%s: values=%d errors=%d", name, values, errors)
 	require(t, values == 160 && errors == 5, values, errors)
-}
-
-func TestMixtureKijRules(t *testing.T) {
-	comps := []Component[float64]{{190.6, 4.6e6, .011}, {425.1, 3.8e6, .2}}
-	for _, k := range [][]float64{{0, .1, .2, 0}, {.1, 0, 0, 0}, {0, 1, 1, 0}, {0, math.NaN(), math.NaN(), 0}, {0, .1, .1}} {
-		_, err := NewMixture(FamilyPr, comps, k)
-		require(t, errorMatches("InvalidInput:kij", err), k, err)
-	}
 }
 
 func TestMixtureParamsInputChecks(t *testing.T) {

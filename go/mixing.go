@@ -60,11 +60,8 @@ func (m *Mixture[T]) Kij(i, j int) T {
 }
 
 // MixParams holds a=sum(xi*xj*aij), b=sum(xi*bi), and da/dT at fixed composition.
-type MixParams[T Float] struct {
-	A    T // A is a in Pa m^6/mol^2.
-	B    T // B is b in m^3/mol.
-	DaDt T // DaDt is da/dT in Pa m^6/(mol^2 K).
-}
+// A: Pa m^6/mol^2; B: m^3/mol; DaDt: Pa m^6/(mol^2 K). No construction errors.
+type MixParams[T Float] struct{ A, B, DaDt T }
 
 // Reduced returns dimensionless A=a*p/(R*t)^2 and B=b*p/(R*t).
 // Inputs t (K), p (Pa) must be finite and positive; no validation or errors.
@@ -73,29 +70,26 @@ func (m MixParams[T]) Reduced(t, p T) Reduced[T] {
 	return Reduced[T]{m.A * p / (rt * rt), m.B * p / rt}
 }
 
-func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T) (T, error) {
+func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T, second bool) (T, error) {
 	total, err := checkFractions("x", x, mix.Count())
-	if err != nil {
+	if err = firstError(err, checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
 		return 0, err
 	}
-	return total, firstError(checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count()))
-}
-
-func mixingRoots[T Float](mix *Mixture[T], t T, sq, dsq, d2 []T) error {
+	n := mix.Count()
 	for i, c := range mix.comps {
 		rtc := fromF64[T](GasConstant) * c.Tc
 		root := sqrt(OmegaA[T](mix.family) * rtc * rtc / c.Pc)
 		s, st, m, err := rootFactor("t", mix.family, c.Omega, t/c.Tc)
 		if err != nil {
-			return err
+			return 0, err
 		}
-		sq[i] = root * s
-		dsq[i] = -(root * m) / (2 * c.Tc * st)
-		if d2 != nil {
-			d2[i] = (root * m) / (4 * t * c.Tc * st)
+		work[i] = root * s
+		work[n+i] = -(root * m) / (2 * c.Tc * st)
+		if second {
+			work[2*n+i] = (root * m) / (4 * t * c.Tc * st)
 		}
 	}
-	return nil
+	return total, nil
 }
 
 // MixtureParams returns a=sum(xi*xj*(1-kij)*sqrt(ai)*sqrt(aj)), b=sum(xi*bi),
@@ -103,15 +97,12 @@ func mixingRoots[T Float](mix *Mixture[T], t T, sq, dsq, d2 []T) error {
 // InvalidInputError checks x, positive t (K), work>=3*n, then root factors (t).
 // NoValueError: nonfinite result. Work holds sqrt(ai), d(sqrt(ai))/dT, sum_j xj*aij.
 func MixtureParams[T Float](mix *Mixture[T], x []T, t T, work []T) (MixParams[T], error) {
-	total, err := mixingWork(mix, x, t, work)
+	total, err := mixingWork(mix, x, t, work, false)
 	if err != nil {
 		return MixParams[T]{}, err
 	}
 	n := mix.Count()
 	sq, dsq, sxa := work[:n], work[n:2*n], work[2*n:3*n]
-	if err = mixingRoots(mix, t, sq, dsq, nil); err != nil {
-		return MixParams[T]{}, err
-	}
 	var a, b, da T
 	ob, r := OmegaB[T](mix.family), fromF64[T](GasConstant)
 	for i, xi := range x {
@@ -135,15 +126,12 @@ func MixtureParams[T Float](mix *Mixture[T], x []T, t T, work []T) (MixParams[T]
 // where si=sqrt(ai), in Pa m^6/(mol^2 K^2), normalizing x by its sum.
 // Checks as MixtureParams; NoValueError: nonfinite result. Work holds si, s'i, s”i.
 func MixtureD2aDt2[T Float](mix *Mixture[T], x []T, t T, work []T) (T, error) {
-	total, err := mixingWork(mix, x, t, work)
+	total, err := mixingWork(mix, x, t, work, true)
 	if err != nil {
 		return 0, err
 	}
 	n := mix.Count()
 	sq, dsq, d2 := work[:n], work[n:2*n], work[2*n:3*n]
-	if err = mixingRoots(mix, t, sq, dsq, d2); err != nil {
-		return 0, err
-	}
 	var result T
 	for i, xi := range x {
 		var row T
