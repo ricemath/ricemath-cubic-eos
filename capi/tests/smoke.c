@@ -18,7 +18,7 @@ static void check(int ok, const char *name)
 #define TYPE(n, s) rm_cubiceos_##n##s
 #define API(n, s) rm_cubiceos_##n##s
 #define CALL(s, n, ...) CHECK(API(n, s)(__VA_ARGS__, NULL) == 0)
-#define SCALAR(s, n, ...) do { o = (T)NAN; CALL(s, n, __VA_ARGS__, &o); CHECK(isfinite(o)); } while (0)
+#define SCALAR(s, n, ...) (o = (T)NAN, CALL(s, n, __VA_ARGS__, &o), CHECK(isfinite(o)))
 #define OFFSET(t, f, n) CHECK(offsetof(t, f) == (n))
 #define SUITE(Real, S, EPS, TOL) \
 static void run##S(void) \
@@ -29,10 +29,10 @@ static void run##S(void) \
     const C comps[2] = {{(T)190.564, (T)4.5992e6, (T)0.01142}, \
                         {(T)425.125, (T)3.796e6, (T)0.201}}; \
     M m = {comps, 2, NULL, 0, 2}; C bad = comps[0]; \
-    const T feed[2] = {(T)0.4, (T)0.6}, pure[2] = {(T)2, (T)0}; \
-    const T endpoint[2] = {(T)0.75, (T)0.25}, k[2] = {(T)2, (T)0.5}; \
+    const T feed[2] = {(T)0.4, (T)0.6}; const T pure[2] = {(T)2, (T)0}; \
+    const T endpoint[2] = {(T)0.75, (T)0.25}; const T k[2] = {(T)2, (T)0.5}; \
     const T shifts[2] = {(T)1e-6, (T)2e-6}; \
-    T o = (T)7, x[2] = {(T)7, (T)8}, y[2] = {(T)9, (T)10}, work[6], root; \
+    T o = (T)7; T x[2] = {(T)7, (T)8}; T y[2] = {(T)9, (T)10}; T work[6]; T root; \
     P params = {0}; R reduced = {0}; Z roots = {0}; F flash = {0}; \
     CHECK(sizeof(C) == 3 * sizeof(T)); OFFSET(C, tc, 0); \
     OFFSET(C, pc, sizeof(T)); OFFSET(C, omega, 2 * sizeof(T)); \
