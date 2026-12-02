@@ -32,30 +32,16 @@ const (
 
 func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}[p] }
 func deltas[T Float](f Family) (T, T) {
-	if f == FamilyVanDerWaals {
-		return 0, 0
-	}
-	if f == FamilySrk {
-		return 1, 0
-	}
-	return fromF64[T](2.414213562373095), fromF64[T](-0.41421356237309505)
+	d := [4][2]float64{{0, 0}, {1, 0}, {2.414213562373095, -0.41421356237309505}, {2.414213562373095, -0.41421356237309505}}[f]
+	return fromF64[T](d[0]), fromF64[T](d[1])
 }
 
 func deltaDiff[T Float](f Family) T {
-	if f == FamilyVanDerWaals {
-		return 0
-	}
-	if f == FamilySrk {
-		return 1
-	}
-	return fromF64[T](2.82842712474619)
+	return fromF64[T]([4]float64{0, 1, 2.82842712474619, 2.82842712474619}[f])
 }
 
 func checkOmega[T Float](w T) error {
-	if isFinite(w) && w >= -1 && w <= 3 {
-		return nil
-	}
-	return &InvalidInputError{"omega", "must be finite and in [-1, 3]"}
+	return invalidWhen(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
 }
 
 func checkComponent[T Float](c *Component[T]) error {
@@ -73,24 +59,12 @@ func checkComponent[T Float](c *Component[T]) error {
 
 // OmegaA returns dimensionless Omega_a, a(Tc)=Omega_a (R Tc)^2/Pc; no errors.
 func OmegaA[T Float](f Family) T {
-	if f == FamilyVanDerWaals {
-		return fromF64[T](0.421875)
-	}
-	if f == FamilySrk {
-		return fromF64[T](0.4274802335403414)
-	}
-	return fromF64[T](0.4572355289213822)
+	return fromF64[T]([4]float64{0.421875, 0.4274802335403414, 0.4572355289213822, 0.4572355289213822}[f])
 }
 
 // OmegaB returns dimensionless Omega_b, b=Omega_b R Tc/Pc; no errors.
 func OmegaB[T Float](f Family) T {
-	if f == FamilyVanDerWaals {
-		return fromF64[T](0.125)
-	}
-	if f == FamilySrk {
-		return fromF64[T](0.08664034996495772)
-	}
-	return fromF64[T](0.07779607390388846)
+	return fromF64[T]([4]float64{0.125, 0.08664034996495772, 0.07779607390388846, 0.07779607390388846}[f])
 }
 
 // MFactor returns dimensionless m(omega) by Horner evaluation; InvalidInputError
@@ -152,20 +126,13 @@ func componentAt[T Float](c *Component[T], t T) error {
 
 // PureA returns Omega_a (R Tc)^2/Pc * alpha, in Pa m^6/mol^2. Checks tc, pc,
 // omega, t, then the root factor (t); overflow returns NoValueError.
-func PureA[T Float](f Family, c *Component[T], t T) (T, error) {
-	if err := componentAt(c, t); err != nil {
-		return 0, err
-	}
-	s, _, _, err := rootFactor("t", f, c.Omega, t/c.Tc)
-	if err != nil {
-		return 0, err
-	}
-	return value(criticalA(f, c) * (s * s))
-}
+func PureA[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, false) }
 
 // PureDaDt returns -(ac m s)/(Tc sqrt(t/Tc)), in Pa m^6/(mol^2 K).
 // Checks tc, pc, omega, t, then the root factor (t); overflow is NoValueError.
-func PureDaDt[T Float](f Family, c *Component[T], t T) (T, error) {
+func PureDaDt[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, true) }
+
+func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
 	if err := componentAt(c, t); err != nil {
 		return 0, err
 	}
@@ -173,7 +140,10 @@ func PureDaDt[T Float](f Family, c *Component[T], t T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return value(-(criticalA(f, c) * m * s) / (c.Tc * st))
+	if derivative {
+		return value(-(criticalA(f, c) * m * s) / (c.Tc * st))
+	}
+	return value(criticalA(f, c) * (s * s))
 }
 
 // PureB returns Omega_b R Tc/Pc in m^3/mol. InvalidInputError checks tc, pc,
