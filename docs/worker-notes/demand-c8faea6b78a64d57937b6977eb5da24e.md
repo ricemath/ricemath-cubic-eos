@@ -4,3 +4,4 @@ Will exercise drift, parse-error and symbol-mismatch cases, restoring each chang
 Will run the project gate and record validation results and any limits here.
 Initial --check failed because the generator did not exist. Implemented parsing and detail signatures; corrected a Rust/C type-table mismatch found on the first run. Ruff now passes.
 Node assertions passed for header drift (exit 1 and path), unknown export kind (exit 2 and exact line), malformed macro detail (exit 2), and invalid CLI input; all temporary mutations restored. Focused gate steps now build the libraries and compare symbols.
+Focused gate passed: C99/C++11 headers compile, thumbv7em no_std static library builds, and all 57 host symbols match. Removing pure_a made the count fail (56) and diff exit 1; restored header matches again. Full gate is running.
