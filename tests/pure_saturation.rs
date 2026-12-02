@@ -10,7 +10,7 @@ fn properties<T: Float>() {
         omega: T::from_f64(0.011),
     };
     for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
-        for tr in [0.35, 0.7, 0.95, 0.995] {
+        for (index, tr) in [0.35, 0.7, 0.95, 0.995].into_iter().enumerate() {
             let t = c.tc * T::from_f64(tr);
             let p = saturation_pressure(family, &c, t).unwrap();
             let [zl, zv] = saturation_z(family, &c, t).unwrap();
@@ -25,7 +25,7 @@ fn properties<T: Float>() {
             let back = saturation_temperature(family, &c, p)
                 .unwrap_or_else(|e| panic!("{family:?} tr={tr} p={p}: {e}"));
             assert!((back - t).abs() <= T::from_f64(128.0) * T::EPSILON * t);
-            if tr == 0.7 && matches!(family, Family::Srk | Family::Pr) {
+            if index == 1 && matches!(family, Family::Srk | Family::Pr) {
                 let estimate = c.pc.to_f64() * 10.0_f64.powf(-1.0 - c.omega.to_f64());
                 assert!((p.to_f64() / estimate - 1.0).abs() < 0.1);
             }
@@ -78,15 +78,7 @@ fn replay<T: Float>(text: &str) {
             other => panic!("unknown function {other}"),
         };
         count[i] += 1;
-        if v[7] != "-" {
-            match result.unwrap_err() {
-                ricemath_cubic_eos::Error::InvalidInput { name, .. } => {
-                    assert_eq!(v[7], format!("InvalidInput:{name}"))
-                }
-                ricemath_cubic_eos::Error::NoValue { .. } => assert_eq!(v[7], "NoValue"),
-                other => panic!("unexpected {other}"),
-            }
-        } else {
+        if v[7] == "-" {
             let got = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             let o: f64 = v[8].parse().unwrap();
             let scale: f64 = v[9].parse().unwrap();
@@ -97,6 +89,14 @@ fn replay<T: Float>(text: &str) {
             assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
             assert!((x - o).abs() <= 1e-9 * o.abs());
             assert!((got - x).abs() <= bound + (x - o).abs());
+        } else {
+            match result.unwrap_err() {
+                ricemath_cubic_eos::Error::InvalidInput { name, .. } => {
+                    assert_eq!(v[7], format!("InvalidInput:{name}"));
+                }
+                ricemath_cubic_eos::Error::NoValue { .. } => assert_eq!(v[7], "NoValue"),
+                other => panic!("unexpected {other}"),
+            }
         }
     }
     assert_eq!(count, [133, 133, 253]);
