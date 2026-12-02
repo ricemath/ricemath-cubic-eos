@@ -123,9 +123,8 @@ impl From<Error> for Fail {
 
 fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> i32 {
     #[cfg(feature = "std")]
-    let done = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(done) => done,
-        Err(_) => return RM_CUBICEOS_PANIC,
+    let Ok(done) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_CUBICEOS_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let done = f();
@@ -177,12 +176,24 @@ macro_rules! ty {
 }
 
 macro_rules! is_null {
-    (size, $a:ident) => { false };
-    (code, $a:ident) => { false };
-    (real, $a:ident) => { false };
-    (in_real, $a:ident) => { $a.is_null() };
-    (out_real, $a:ident) => { $a.is_null() };
-    (in_component, $a:ident) => { $a.is_null() };
+    (size, $a:ident) => {
+        false
+    };
+    (code, $a:ident) => {
+        false
+    };
+    (real, $a:ident) => {
+        false
+    };
+    (in_real, $a:ident) => {
+        $a.is_null()
+    };
+    (out_real, $a:ident) => {
+        $a.is_null()
+    };
+    (in_component, $a:ident) => {
+        $a.is_null()
+    };
 }
 
 macro_rules! export {
@@ -255,7 +266,12 @@ unsafe fn a_alpha<T: Float>(family: i32, omega: T, tr: T, out: *mut T) -> Result
     Ok(())
 }
 
-unsafe fn a_pure_a<T: Float>(family: i32, comp: *const RmCubiceosComponent<T>, t: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_pure_a<T: Float>(
+    family: i32,
+    comp: *const RmCubiceosComponent<T>,
+    t: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     let f = fam(family)?;
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
@@ -265,7 +281,12 @@ unsafe fn a_pure_a<T: Float>(family: i32, comp: *const RmCubiceosComponent<T>, t
     Ok(())
 }
 
-unsafe fn a_pure_da_dt<T: Float>(family: i32, comp: *const RmCubiceosComponent<T>, t: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_pure_da_dt<T: Float>(
+    family: i32,
+    comp: *const RmCubiceosComponent<T>,
+    t: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     let f = fam(family)?;
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
@@ -275,7 +296,11 @@ unsafe fn a_pure_da_dt<T: Float>(family: i32, comp: *const RmCubiceosComponent<T
     Ok(())
 }
 
-unsafe fn a_pure_b<T: Float>(family: i32, comp: *const RmCubiceosComponent<T>, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_pure_b<T: Float>(
+    family: i32,
+    comp: *const RmCubiceosComponent<T>,
+    out: *mut T,
+) -> Result<(), Fail> {
     let f = fam(family)?;
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
@@ -285,7 +310,12 @@ unsafe fn a_pure_b<T: Float>(family: i32, comp: *const RmCubiceosComponent<T>, o
     Ok(())
 }
 
-unsafe fn a_wilson_k<T: Float>(comp: *const RmCubiceosComponent<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_wilson_k<T: Float>(
+    comp: *const RmCubiceosComponent<T>,
+    t: T,
+    p: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
     let v = wilson::wilson_k(&c, t, p)?;
@@ -294,7 +324,12 @@ unsafe fn a_wilson_k<T: Float>(comp: *const RmCubiceosComponent<T>, t: T, p: T, 
     Ok(())
 }
 
-unsafe fn a_wilson_ln_k<T: Float>(comp: *const RmCubiceosComponent<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_wilson_ln_k<T: Float>(
+    comp: *const RmCubiceosComponent<T>,
+    t: T,
+    p: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
     let v = wilson::wilson_ln_k(&c, t, p)?;
@@ -303,7 +338,11 @@ unsafe fn a_wilson_ln_k<T: Float>(comp: *const RmCubiceosComponent<T>, t: T, p: 
     Ok(())
 }
 
-unsafe fn a_wilson_pressure<T: Float>(comp: *const RmCubiceosComponent<T>, t: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_wilson_pressure<T: Float>(
+    comp: *const RmCubiceosComponent<T>,
+    t: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: `comp` is non-null and valid by the contract of the export.
     let c = component(unsafe { get(comp) });
     let v = wilson::wilson_pressure(&c, t)?;
@@ -312,7 +351,14 @@ unsafe fn a_wilson_pressure<T: Float>(comp: *const RmCubiceosComponent<T>, t: T,
     Ok(())
 }
 
-unsafe fn a_translated_volume<T: Float>(x: *const T, x_len: usize, c: *const T, c_len: usize, v: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn a_translated_volume<T: Float>(
+    x: *const T,
+    x_len: usize,
+    c: *const T,
+    c_len: usize,
+    v: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: `x` is non-null and valid for `x_len` reads by the contract of the export.
     let xs = unsafe { slice(x, x_len) };
     // SAFETY: `c` is non-null and valid for `c_len` reads by the contract of the export.
@@ -331,10 +377,14 @@ unsafe fn a_ln_phi_shift<T: Float>(c: T, t: T, p: T, out: *mut T) -> Result<(), 
 }
 
 /// The kind of a code.
-#[unsafe(no_mangle)] pub extern "C" fn rm_cubiceos_error_kind(code: i32) -> i32 { code & 255 }
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_error_kind(code: i32) -> i32 {
+    code & 255
+}
 
 /// The name of the kind of a code, as a static C string.
-#[unsafe(no_mangle)] pub extern "C" fn rm_cubiceos_error_kind_name(code: i32) -> *const c_char {
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_error_kind_name(code: i32) -> *const c_char {
     match code & 255 {
         RM_CUBICEOS_OK => c"ok",
         RM_CUBICEOS_INVALID_INPUT => c"invalid_input",
@@ -350,10 +400,283 @@ unsafe fn a_ln_phi_shift<T: Float>(c: T, t: T, p: T, out: *mut T) -> Result<(), 
 
 static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
     let mut a = [0_u8; ricemath_cubic_eos::VERSION.len() + 1];
-    let (head, _) = a.split_at_mut(ricemath_cubic_eos::VERSION.len());
-    head.copy_from_slice(ricemath_cubic_eos::VERSION.as_bytes());
+    let src = ricemath_cubic_eos::VERSION.as_bytes();
+    let mut i = 0;
+    while i < src.len() {
+        if let (Some(d), Some(b)) = (a.get_mut(i), src.get(i)) {
+            *d = *b;
+        }
+        i += 1;
+    }
     a
 };
 
 /// The version of the library, as a static C string.
-#[unsafe(no_mangle)] pub extern "C" fn rm_cubiceos_version() -> *const c_char { VERSION_C.as_ptr().cast::<c_char>() }
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_version() -> *const c_char {
+    VERSION_C.as_ptr().cast::<c_char>()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::mem::{offset_of, size_of};
+    use ricemath_cubic_eos as core_eos;
+
+    macro_rules! s {
+        ($e:expr) => {
+            // SAFETY: every pointer of a test call is made from a live local with `&raw`.
+            unsafe { $e }
+        };
+    }
+
+    macro_rules! chk {
+        ($f:ident($($a:expr),*), $want:expr) => {{
+            let want = $want;
+            let mut o = want + 1.0;
+            assert_eq!(s!($f($($a,)* &raw mut o)), 0);
+            assert_eq!(o.to_bits(), want.to_bits());
+        }};
+    }
+
+    macro_rules! code {
+        ($code:expr, $f:ident($($a:expr),*)) => {{
+            let mut o = 7.0;
+            assert_eq!(s!($f($($a,)* &raw mut o)), $code);
+            assert_eq!(o, 7.0);
+        }};
+    }
+
+    macro_rules! suite {
+        ($m:ident, $T:ty, $big:expr, $small:expr, [$oa:ident, $ob:ident, $mf:ident, $al:ident, $pa:ident, $pd:ident, $pb:ident, $wk:ident, $wl:ident, $wp:ident, $tv:ident, $lp:ident]) => {
+            mod $m {
+                use super::*;
+                use crate::{$al, $lp, $mf, $oa, $ob, $pa, $pb, $pd, $tv, $wk, $wl, $wp};
+                type T = $T;
+                const FAMS: [(i32, Family); 4] = [
+                    (0, Family::VanDerWaals),
+                    (1, Family::Srk),
+                    (2, Family::Pr),
+                    (3, Family::Pr78),
+                ];
+                fn comp(tc: T, pc: T, omega: T) -> RmCubiceosComponent<T> {
+                    RmCubiceosComponent { tc, pc, omega }
+                }
+
+                #[test]
+                fn bits_of_the_core() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    let cc = component(&c);
+                    for (code, fam) in FAMS {
+                        chk!($oa(code), core_eos::omega_a::<T>(fam));
+                        chk!($ob(code), core_eos::omega_b::<T>(fam));
+                        for w in [0.2, 0.6] {
+                            chk!($mf(code, w), eos::m_factor(fam, w).unwrap());
+                        }
+                        for tr in [0.5, 1.5] {
+                            chk!($al(code, 0.2, tr), eos::alpha(fam, 0.2, tr).unwrap());
+                        }
+                        for t in [150.0, 300.0] {
+                            chk!(
+                                $pa(code, &raw const c, t),
+                                eos::pure_a(fam, &cc, t).unwrap()
+                            );
+                            chk!(
+                                $pd(code, &raw const c, t),
+                                eos::pure_da_dt(fam, &cc, t).unwrap()
+                            );
+                        }
+                        chk!($pb(code, &raw const c), eos::pure_b(fam, &cc).unwrap());
+                    }
+                    for (t, p) in [(150.0, 1e5), (300.0, 5e6)] {
+                        chk!(
+                            $wk(&raw const c, t, p),
+                            wilson::wilson_k(&cc, t, p).unwrap()
+                        );
+                        chk!(
+                            $wl(&raw const c, t, p),
+                            wilson::wilson_ln_k(&cc, t, p).unwrap()
+                        );
+                    }
+                    for t in [150.0, 300.0] {
+                        chk!(
+                            $wp(&raw const c, t),
+                            wilson::wilson_pressure(&cc, t).unwrap()
+                        );
+                    }
+                    let (x, sh): ([T; 2], [T; 2]) = ([0.4, 0.6], [-5e-6, 1e-6]);
+                    chk!(
+                        $tv(x.as_ptr(), 2, sh.as_ptr(), 2, 1e-4),
+                        volume::translated_volume(&x, &sh, 1e-4).unwrap()
+                    );
+                    chk!(
+                        $lp(1e-6, 300.0, 5e6),
+                        volume::ln_phi_shift::<T>(1e-6, 300.0, 5e6).unwrap()
+                    );
+                }
+
+                #[test]
+                fn exact_values() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    chk!($oa(0), 0.421_875);
+                    chk!($ob(0), 0.125);
+                    chk!($mf(2, 0.0), 0.37464);
+                    chk!($al(2, 0.2, 1.0), 1.0);
+                    chk!($wk(&raw const c, 190.564, 4.5992e6), 1.0);
+                    chk!($wp(&raw const c, 190.564), 4.5992e6);
+                }
+
+                #[test]
+                fn error_codes() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    code!(513, $mf(2, 4.0));
+                    code!(769, $al(2, 0.2, 0.0));
+                    code!(769, $pa(2, &raw const c, -1.0));
+                    for bad in [
+                        comp(0.0, 4.5e6, 0.1),
+                        comp(190.0, T::NAN, 0.1),
+                        comp(190.0, 4.5e6, 4.0),
+                    ] {
+                        code!(513, $pa(2, &raw const bad, 300.0));
+                    }
+                    let zp = comp(190.0, 0.0, 0.1);
+                    code!(257, $wk(&raw const zp, 300.0, 1e5));
+                    code!(769, $wk(&raw const c, 300.0, 0.0));
+                    code!(257, $oa(4));
+                    code!(257, $mf(-1, 0.2));
+                    let x: [T; 1] = [1.0];
+                    code!(257, $tv(x.as_ptr(), 0, x.as_ptr(), 1, 1e-4));
+                    code!(769, $tv(x.as_ptr(), 1, x.as_ptr(), 2, 1e-4));
+                    code!(1281, $tv(x.as_ptr(), 1, x.as_ptr(), 1, T::NAN));
+                    code!(257, $lp(T::NAN, 300.0, 5e6));
+                    code!(513, $lp(1e-6, 0.0, 5e6));
+                    let big = comp($big, $small, 0.0);
+                    code!(2, $pa(0, &raw const big, $big));
+                }
+
+                #[test]
+                fn null_pointers() {
+                    let c = comp(190.564, 4.5992e6, 0.011_42);
+                    let mut o: T = 7.0;
+                    assert_eq!(
+                        s!($pa(9, core::ptr::null(), 300.0, core::ptr::null_mut())),
+                        516
+                    );
+                    assert_eq!(s!($pa(2, &raw const c, 300.0, core::ptr::null_mut())), 1028);
+                    assert_eq!(s!($oa(0, core::ptr::null_mut())), 516);
+                    assert_eq!(s!($pa(2, core::ptr::null(), 300.0, &raw mut o)), 516);
+                    assert_eq!(o, 7.0);
+                }
+            }
+        };
+    }
+
+    suite!(
+        f64_tests,
+        f64,
+        1e300,
+        1e-300,
+        [
+            rm_cubiceos_omega_a,
+            rm_cubiceos_omega_b,
+            rm_cubiceos_m_factor,
+            rm_cubiceos_alpha,
+            rm_cubiceos_pure_a,
+            rm_cubiceos_pure_da_dt,
+            rm_cubiceos_pure_b,
+            rm_cubiceos_wilson_k,
+            rm_cubiceos_wilson_ln_k,
+            rm_cubiceos_wilson_pressure,
+            rm_cubiceos_translated_volume,
+            rm_cubiceos_ln_phi_shift
+        ]
+    );
+    suite!(
+        f32_tests,
+        f32,
+        1e30,
+        1e-30,
+        [
+            rm_cubiceos_omega_a_f32,
+            rm_cubiceos_omega_b_f32,
+            rm_cubiceos_m_factor_f32,
+            rm_cubiceos_alpha_f32,
+            rm_cubiceos_pure_a_f32,
+            rm_cubiceos_pure_da_dt_f32,
+            rm_cubiceos_pure_b_f32,
+            rm_cubiceos_wilson_k_f32,
+            rm_cubiceos_wilson_ln_k_f32,
+            rm_cubiceos_wilson_pressure_f32,
+            rm_cubiceos_translated_volume_f32,
+            rm_cubiceos_ln_phi_shift_f32
+        ]
+    );
+
+    #[test]
+    fn error_code_rules() {
+        let pc = Error::InvalidInput {
+            name: "pc",
+            reason: "r",
+        };
+        assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &["x"]), 3);
+        assert_eq!(error_code(&pc, &["family", "comp", "t", "out"]), 513);
+        assert_eq!(error_code(&pc, &["mixture", "x"]), 257);
+        assert_eq!(error_code(&pc, &["x", "out"]), 1);
+        let om = Error::InvalidInput {
+            name: "omega",
+            reason: "r",
+        };
+        assert_eq!(error_code(&om, &["family", "omega", "out"]), 513);
+    }
+
+    #[test]
+    fn kinds_and_version() {
+        assert_eq!(
+            [
+                rm_cubiceos_error_kind(0),
+                rm_cubiceos_error_kind(2),
+                rm_cubiceos_error_kind(769)
+            ],
+            [0, 2, 1]
+        );
+        let names = [
+            (0, "ok"),
+            (1, "invalid_input"),
+            (2, "no_value"),
+            (3, "no_convergence"),
+            (4, "null_pointer"),
+            (5, "panic"),
+            (6, "unknown_error"),
+            (769, "invalid_input"),
+            (99, "unknown"),
+        ];
+        for (code, name) in names {
+            // SAFETY: the function returns a pointer to a static C string.
+            let got = unsafe { core::ffi::CStr::from_ptr(rm_cubiceos_error_kind_name(code)) };
+            assert_eq!(got.to_str().unwrap(), name);
+        }
+        // SAFETY: the function returns a pointer to a static C string.
+        let v = unsafe { core::ffi::CStr::from_ptr(rm_cubiceos_version()) };
+        assert_eq!(v.to_str().unwrap(), core_eos::VERSION);
+    }
+
+    #[test]
+    fn layout() {
+        assert_eq!(
+            (
+                size_of::<RmCubiceosComponent<f64>>(),
+                offset_of!(RmCubiceosComponent<f64>, pc),
+                offset_of!(RmCubiceosComponent<f64>, omega)
+            ),
+            (24, 8, 16)
+        );
+        assert_eq!(
+            (
+                size_of::<RmCubiceosComponent<f32>>(),
+                offset_of!(RmCubiceosComponent<f32>, pc),
+                offset_of!(RmCubiceosComponent<f32>, omega)
+            ),
+            (12, 4, 8)
+        );
+    }
+}
