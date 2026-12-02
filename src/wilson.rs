@@ -426,7 +426,7 @@ pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -
 /// # Errors
 ///
 /// Returns input errors in signature order, then errors from [`wilson_k`] or
-/// [`crate::rachford_rice`].
+/// [`crate::rachford_rice::rachford_rice`].
 ///
 /// # Examples
 ///
