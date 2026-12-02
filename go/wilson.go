@@ -1,0 +1,208 @@
+package cubiceos
+
+import "math"
+
+func wilsonExponent[T Float](c *Component[T], t T) T {
+	return T(fromF64[T](5.373)*(1+c.Omega)) * (1 - c.Tc/t)
+}
+
+// WilsonK returns dimensionless (Pc/p) exp(5.373(1+Omega)(1-Tc/t)); t, Tc in K, p, Pc in Pa.
+// InvalidInputError checks tc, pc, omega, t, p; NoValueError marks nonfinite results.
+func WilsonK[T Float](comp *Component[T], t, p T) (T, error) { return wilsonEstimate(comp, t, p, 0) }
+
+// WilsonLnK returns dimensionless ln(Pc/p)+5.373(1+Omega)(1-Tc/t); temperatures in K, pressures in Pa.
+// InvalidInputError checks tc, pc, omega, t, p; NoValueError includes ratio overflow or underflow.
+func WilsonLnK[T Float](comp *Component[T], t, p T) (T, error) { return wilsonEstimate(comp, t, p, 1) }
+
+// WilsonPressure returns Pc exp(5.373(1+Omega)(1-Tc/t)) in Pa, with t, Tc in K.
+// InvalidInputError checks tc, pc, omega, t; NoValueError marks overflow; underflow returns zero.
+func WilsonPressure[T Float](comp *Component[T], t T) (T, error) {
+	return wilsonEstimate(comp, t, T(1), 2)
+}
+
+func wilsonEstimate[T Float](comp *Component[T], t, p T, mode int) (T, error) {
+	if err := firstError(checkComponent(comp), checkPositive("t", t), checkPositive("p", p)); err != nil {
+		return 0, err
+	}
+	e := wilsonExponent(comp, t)
+	switch mode {
+	case 0:
+		return value((comp.Pc / p) * exp(e))
+	case 1:
+		return value(ln(comp.Pc/p) + e)
+	default:
+		return value(comp.Pc * exp(e))
+	}
+}
+
+func wilsonSaturationInputs[T Float](comps []Component[T], f []T, dew bool) (T, error) {
+	for _, c := range comps {
+		if err := checkComponent(&c); err != nil {
+			return 0, err
+		}
+	}
+	return checkFractions(choose(dew, "y", "x"), f, len(comps))
+}
+
+func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew bool) (T, error) {
+	total, err := wilsonSaturationInputs(comps, f, dew)
+	if err = firstError(err, checkPositive("t", t)); err != nil {
+		return 0, err
+	}
+	var sum T
+	for i, c := range comps {
+		if f[i] > 0 {
+			p, e := WilsonPressure(&c, t)
+			if e != nil {
+				return 0, e
+			}
+			sum += choose(dew, (f[i]/total)/p, T((f[i]/total)*p))
+		}
+	}
+	return value(choose(dew, 1/sum, sum))
+}
+
+func wilsonSaturationTerm[T Float](c *Component[T], amount, total, p, u, sign T) (T, T) {
+	b := fromF64[T](5.373) * (1 + c.Omega)
+	return ln(amount/total) + T(sign*(ln(c.Pc)-ln(p)+T(b*(1-T(c.Tc*u))))), -sign * b * c.Tc
+}
+
+func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u T, dew bool) (T, T) {
+	sign := choose(dew, T(-1), T(1))
+	peak := -fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
+	for i, c := range comps {
+		if f[i] > 0 {
+			z, _ := wilsonSaturationTerm(&c, f[i], total, p, u, sign)
+			peak = max(peak, z)
+		}
+	}
+	var sum, derivative T
+	for i, c := range comps {
+		if f[i] > 0 {
+			z, d := wilsonSaturationTerm(&c, f[i], total, p, u, sign)
+			w := exp(z - peak)
+			sum += w
+			derivative = T(w*d) + derivative
+		}
+	}
+	r, d := peak+ln(sum), derivative/sum
+	return choose(dew, -r, r), choose(dew, -d, d)
+}
+
+func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, dew bool) (T, error) {
+	missing := &NoValueError{"no finite positive Wilson saturation temperature"}
+	var floor, hi T
+	for i, c := range comps {
+		if c.Omega <= -1 {
+			floor = T((f[i]/total)*c.Pc) + floor
+		}
+		if f[i] > 0 && c.Omega > -1 {
+			hi = max(hi, 1/c.Tc)
+		}
+	}
+	r, _ := wilsonSaturationResidual(comps, f, total, p, 0, dew)
+	if (!dew && p <= floor) || r <= 0 || hi <= 0 {
+		return 0, missing
+	}
+	for range 100 {
+		r, _ = wilsonSaturationResidual(comps, f, total, p, hi, dew)
+		if r <= 0 {
+			return hi, nil
+		}
+		hi *= 2
+		if !isFinite(hi) {
+			return 0, missing
+		}
+	}
+	return 0, missing
+}
+
+func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew bool) (T, error) {
+	total, err := wilsonSaturationInputs(comps, f, dew)
+	if err = firstError(err, checkPositive("p", p)); err != nil {
+		return 0, err
+	}
+	hi, err := wilsonTemperatureBracket(comps, f, total, p, dew)
+	if err != nil {
+		return 0, err
+	}
+	lo, u := T(0), hi*T(.5)
+	for range 100 {
+		r, d := wilsonSaturationResidual(comps, f, total, p, u, dew)
+		if r > 0 {
+			lo = u
+		} else {
+			hi = u
+		}
+		next := u - r/d
+		if abs(r) <= epsilon[T]() || (hi-lo) <= 4*epsilon[T]()*u {
+			return value(1 / u)
+		}
+		u = choose(isFinite(next) && next > lo && next < hi, next, T((hi-lo)*T(.5))+lo)
+	}
+	return 0, &NoConvergenceError{"Wilson saturation temperature: 100 steps"}
+}
+
+// WilsonBubblePressure returns sum (xi/sum(x)) Pi(t) in Pa, with t in K.
+// Pi is WilsonPressure; InvalidInputError checks components, x, t; NoValueError marks overflow.
+func WilsonBubblePressure[T Float](comps []Component[T], x []T, t T) (T, error) {
+	return wilsonSaturationPressure(comps, x, t, false)
+}
+
+// WilsonDewPressure returns 1/sum((yi/sum(y))/Pi(t)) in Pa, with t in K.
+// Pi is WilsonPressure; InvalidInputError checks components, y, t; NoValueError marks nonfinite results.
+func WilsonDewPressure[T Float](comps []Component[T], y []T, t T) (T, error) {
+	return wilsonSaturationPressure(comps, y, t, true)
+}
+
+// WilsonBubbleTemperature solves sum (xi/sum(x)) Pi(t)=p for t in K, p in Pa.
+// InvalidInputError checks components, x, p; NoValueError means no positive root; NoConvergenceError follows 100 steps.
+func WilsonBubbleTemperature[T Float](comps []Component[T], x []T, p T) (T, error) {
+	return wilsonSaturationTemperature(comps, x, p, false)
+}
+
+// WilsonDewTemperature solves sum (yi/sum(y)) p/Pi(t)=1 for t in K, p in Pa.
+// InvalidInputError checks components, y, p; NoValueError means no positive root; NoConvergenceError follows 100 steps.
+func WilsonDewTemperature[T Float](comps []Component[T], y []T, p T) (T, error) {
+	return wilsonSaturationTemperature(comps, y, p, true)
+}
+
+func wilsonFlashInputs[T Float](comps []Component[T], z []T, t, p T, k []T) error {
+	if len(comps) == 0 {
+		return &InvalidInputError{"comps", "must not be empty"}
+	}
+	_, err := checkFractions("z", z, len(comps))
+	return firstError(err, checkPositive("t", t), checkPositive("p", p), checkMinLen("k", len(k), len(comps)))
+}
+
+// WilsonVaporFraction writes Ki=(Pci/p) exp(ei), returning dimensionless Rachford-Rice vapor fraction; t in K, p in Pa.
+// InvalidInputError checks comps, z, t, p, k length, components, active K straddling 1; NoValueError and NoConvergenceError propagate. Output tails are untouched.
+func WilsonVaporFraction[T Float](comps []Component[T], z []T, t, p T, k []T) (T, error) {
+	if err := wilsonFlashInputs(comps, z, t, p, k); err != nil {
+		return 0, err
+	}
+	for i, c := range comps {
+		ki, err := WilsonK(&c, t, p)
+		if err != nil {
+			return 0, err
+		}
+		k[i] = ki
+	}
+	return RachfordRice(z, k[:len(comps)])
+}
+
+// WilsonFlash writes Wilson Ki, xi=(zi/sum(z))/(1+v(Ki-1)), yi=Ki xi, returning dimensionless v; t in K, p in Pa.
+// InvalidInputError checks comps, z, t, p, k/x/y lengths, components, phase inputs; NoValueError and NoConvergenceError propagate. Output tails are untouched.
+func WilsonFlash[T Float](comps []Component[T], z []T, t, p T, k, x, y []T) (T, error) {
+	if err := firstError(wilsonFlashInputs(comps, z, t, p, k), checkMinLen("x", len(x), len(comps)), checkMinLen("y", len(y), len(comps))); err != nil {
+		return 0, err
+	}
+	v, err := WilsonVaporFraction(comps, z, t, p, k)
+	if err != nil {
+		return 0, err
+	}
+	if err = PhaseCompositions(z, k[:len(comps)], v, x, y); err != nil {
+		return 0, err
+	}
+	return v, nil
+}
