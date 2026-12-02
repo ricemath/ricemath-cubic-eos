@@ -40,6 +40,7 @@ func deltas[T Float](f Family) (T, T) {
 	}
 	return fromF64[T](2.414213562373095), fromF64[T](-0.41421356237309505)
 }
+
 func deltaDiff[T Float](f Family) T {
 	if f == FamilyVanDerWaals {
 		return 0
@@ -49,12 +50,14 @@ func deltaDiff[T Float](f Family) T {
 	}
 	return fromF64[T](2.82842712474619)
 }
+
 func checkOmega[T Float](w T) error {
 	if isFinite(w) && w >= -1 && w <= 3 {
 		return nil
 	}
 	return &InvalidInputError{"omega", "must be finite and in [-1, 3]"}
 }
+
 func checkComponent[T Float](c *Component[T]) error {
 	if c == nil {
 		return &InvalidInputError{"comp", "must not be nil"}
@@ -98,6 +101,7 @@ func MFactor[T Float](f Family, w T) (T, error) {
 	}
 	return mOf(f, w), nil
 }
+
 func mOf[T Float](f Family, w T) T {
 	c := fromF64[T]
 	if f == FamilyVanDerWaals {
@@ -111,6 +115,7 @@ func mOf[T Float](f Family, w T) T {
 	}
 	return T(T(c(-0.26992)*w+c(1.54226))*w) + c(0.37464)
 }
+
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
 	m, st := mOf(f, w), sqrt(tr)
 	s := 1 + T(m*(1-st))
@@ -132,10 +137,12 @@ func Alpha[T Float](f Family, w, tr T) (T, error) {
 	s, _, _, err := rootFactor("tr", f, w, tr)
 	return s * s, err
 }
+
 func criticalA[T Float](f Family, c *Component[T]) T {
 	rtc := fromF64[T](GasConstant) * c.Tc
 	return OmegaA[T](f) * rtc * rtc / c.Pc
 }
+
 func componentAt[T Float](c *Component[T], t T) error {
 	if err := checkComponent(c); err != nil {
 		return err

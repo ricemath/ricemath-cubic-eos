@@ -26,6 +26,7 @@ func fileOf[T Float]() string {
 	}
 	return "values.tsv"
 }
+
 func table(name string) *fixture.Table {
 	v, err := fixture.Read(filepath.Join("..", "tests", name))
 	if err != nil {
@@ -33,6 +34,7 @@ func table(name string) *fixture.Table {
 	}
 	return v
 }
+
 func number(s string) float64 {
 	v, _, err := fixture.Float(s)
 	if err != nil {
@@ -40,6 +42,7 @@ func number(s string) float64 {
 	}
 	return v
 }
+
 func rows[T Float]() [][]string {
 	v := table(filepath.Join("fixtures", fileOf[T]()))
 	if strings.Join(v.Columns, "\t") != "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup" {
@@ -47,12 +50,14 @@ func rows[T Float]() [][]string {
 	}
 	return v.Rows
 }
+
 func index(v float64) int {
 	if !(v >= 0 && v <= 1e6 && math.Float64bits(math.Mod(v, 1)) == 0) {
 		panic("bad code")
 	}
 	return int(v)
 }
+
 func family(v float64) Family {
 	n := index(v)
 	if n > 3 {
@@ -60,6 +65,7 @@ func family(v float64) Family {
 	}
 	return Family(n)
 }
+
 func phase(v float64) Phase {
 	n := index(v)
 	if n > 2 {
@@ -93,6 +99,7 @@ func caseOf(code float64) fixtureCase {
 	}
 	return out
 }
+
 func convert[T Float](v []float64) []T {
 	out := make([]T, len(v))
 	for i, x := range v {
@@ -100,6 +107,7 @@ func convert[T Float](v []float64) []T {
 	}
 	return out
 }
+
 func components[T Float](c fixtureCase) []Component[T] {
 	out := make([]Component[T], len(c["tc"]))
 	for i := range out {
@@ -107,6 +115,7 @@ func components[T Float](c fixtureCase) []Component[T] {
 	}
 	return out
 }
+
 func errorMatches(want string, err error) bool {
 	var bad *InvalidInputError
 	if strings.HasPrefix(want, "InvalidInput:") {
@@ -189,6 +198,7 @@ type capture struct{ messages []string }
 
 func (*capture) Helper()                     {}
 func (c *capture) Errorf(f string, a ...any) { c.messages = append(c.messages, fmt.Sprintf(f, a...)) }
+
 func TestReplayGuards(t *testing.T) {
 	for _, f := range []func([]float64) (float64, error){func(a []float64) (float64, error) { return OmegaA[float64](family(a[0])) * (1 + 1e-6), nil }, func([]float64) (float64, error) { return math.NaN(), nil }, func([]float64) (float64, error) { return 0, &InvalidInputError{"wrong", "test"} }} {
 		c := &capture{}
