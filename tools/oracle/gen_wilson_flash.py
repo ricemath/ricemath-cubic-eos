@@ -52,7 +52,7 @@ def evaluate(case, temp, pressure, mp_mode=False):
 
 def generate(date):
     mp.mp.dps = 50
-    entries = list(cases().items())[:4]
+    entries = [(key, case) for key, case in cases().items() if len(case["tc"]) >= 2][:4]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [f"# generator: tools/oracle/gen_wilson_flash.py 1.0; date {date}",
                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",

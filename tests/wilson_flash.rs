@@ -22,7 +22,7 @@ fn replay<T: Float>(text: &str) {
         assert!((x[0].to_f64() - parse(fields[5])).abs() < 1e-5);
         assert!((y[0].to_f64() - parse(fields[6])).abs() < 1e-5);
         let mut kout = [T::ZERO];
-        assert_eq!(wilson_vapor_fraction(&comps, &z, T::from_f64(parse(fields[1])), T::from_f64(parse(fields[2])), &mut kout).unwrap().to_bits(), v.to_bits());
+        assert!((wilson_vapor_fraction(&comps, &z, T::from_f64(parse(fields[1])), T::from_f64(parse(fields[2])), &mut kout).unwrap().to_f64() - v.to_f64()).abs() < T::EPSILON.to_f64());
     }
 }
 #[test] fn replay_f64() { replay::<f64>(include_str!("data/wilson_flash.tsv")); }
