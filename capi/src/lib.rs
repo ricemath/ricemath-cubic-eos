@@ -796,6 +796,18 @@ mod tests {
                     assert_eq!(call!($rd(&raw const o, 300.0, 5e6, core::ptr::null_mut())), 1028);
                 }
                 #[test]
+                fn maximum_mixture_and_large_work() {
+                    let c = [comps()[0]; 64]; let m = mixture(&c); let cc = c.map(|v| component(&v));
+                    let cm = core_eos::Mixture::new(Family::Pr, &cc, &[]).unwrap();
+                    let x = [1.0; 64]; let mut w = [7.0; 195]; let mut cw = [0.0; 192]; let mut o = marker();
+                    let want = core_eos::mixture_params(&cm, &x, 300.0, &mut cw).unwrap();
+                    assert_eq!(call!($mc(&raw const m)), 0);
+                    assert_eq!(call!($mp(&raw const m, x.as_ptr(), 64, 300.0, w.as_mut_ptr(), 195, &raw mut o)), 0);
+                    assert_eq!([o.a, o.b, o.da_dt].map(T::to_bits), [want.a, want.b, want.da_dt].map(T::to_bits));
+                    for (got, want) in w.iter().zip(cw) { assert_eq!(got.to_bits(), want.to_bits()); }
+                    assert_eq!(&w[192..], &[7.0; 3]);
+                }
+                #[test]
                 fn mixture_layout() {
                     type M = RmCubiceosMixParams<T>; type R = RmCubiceosReducedValues<T>;
                     assert_eq!((size_of::<M>(), offset_of!(M, a), offset_of!(M, b), offset_of!(M, da_dt)), (3 * size_of::<T>(), 0, size_of::<T>(), 2 * size_of::<T>()));
