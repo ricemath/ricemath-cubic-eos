@@ -114,14 +114,14 @@ func TestFamilyPhaseReduced(t *testing.T) {
 		t.Fatal(r)
 	}
 	q := Reduced[float64]{0, .25}
-	if q.LogTerm(FamilyVanDerWaals, .5) != .5 || q.LogTerm(FamilySrk, .5) != ln_1p(.5) || q.LnZMinusB(3.25) != ln(3.0) {
+	if q.LogTerm(FamilyVanDerWaals, .5) != .5 || q.LogTerm(FamilySrk, .5) != ln1p(.5) || q.LnZMinusB(3.25) != ln(3.0) {
 		t.Fatal("reduced branches")
 	}
 }
 
 func TestAlphaFloatHelpers(t *testing.T) {
 	type single float32
-	if !is32[single]() || is32[float64]() || fromF64[single](.1) != single(.1) || epsilon[float64]() != 0x1p-52 || abs(math.Copysign(0, -1)) != 0 || sqrt(float32(4)) != 2 || exp(0.0) != 1 || cbrt(float32(-27)) != -3 || cos(0.0) != 1 || acos(1.0) != 0 || mul_add(float32(.5), 4, -2) != 0 {
+	if !is32[single]() || is32[float64]() || fromF64[single](.1) != single(.1) || epsilon[float64]() != 0x1p-52 || abs(math.Copysign(0, -1)) != 0 || sqrt(float32(4)) != 2 || exp(0.0) != 1 || cbrt(float32(-27)) != -3 || cos(0.0) != 1 || acos(1.0) != 0 || mulAdd(float32(.5), 4, -2) != 0 {
 		t.Fatal("float helpers")
 	}
 }
