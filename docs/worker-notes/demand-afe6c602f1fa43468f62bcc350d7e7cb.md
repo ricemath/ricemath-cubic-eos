@@ -4,3 +4,5 @@ Write failing Go tests first, then preserve Rust input checks and arithmetic ord
 Replay both fixture precisions and run the focused tests and tools/gate.sh.
 - 2026-12-02T19:19:44Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-afe6c602f1fa43468f62bcc350d7e7cb.md.
 Read the Rust methods and all three Rust test files; wrote replay and property tests first and started the expected failing build.
+Implemented the eight Go functions and Roots with shared departure terms, Rust arithmetic ordering, and the same input names and errors; next check fixture replay and lint.
+Confirmed the tests fail without the new APIs; focused race tests and Go lint are running against the implementation.
