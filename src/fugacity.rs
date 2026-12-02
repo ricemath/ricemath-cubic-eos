@@ -343,3 +343,153 @@ pub fn stability_test<T: Float>(
     }
     Ok(best)
 }
+
+// Single roots are classified by molar volume relative to the critical volume.
+// In the three-root region, the fugacity difference decreases with ln pressure.
+fn pure_saturation<T: Float>(
+    family: crate::eos::Family,
+    comp: &crate::eos::Component<T>,
+    t: T,
+) -> Result<(T, [T; 2]), Error> {
+    use crate::eos::{Reduced, gas, omega_b, pure_a};
+    crate::eos::check_component(comp)?;
+    check_positive("t", t)?;
+    if t >= comp.tc {
+        return Err(Error::NoValue { reason: "saturation requires t < tc" });
+    }
+    let a = pure_a(family, comp, t)?;
+    let b = pure_b(family, comp)?;
+    let rt = gas::<T>() * t;
+    let ob = omega_b::<T>(family);
+    let (d1, d2) = family.deltas::<T>();
+    let xc = (T::ONE - (d1 + d2 - T::ONE) * ob) / (T::from_f64(3.0) * ob);
+    let mut hi = comp.pc.ln();
+    let mut lo = hi - T::MAX.ln() * T::HALF;
+    let mut lp = crate::wilson::wilson_pressure(comp, t)?.ln();
+    if !lp.is_finite() || lp <= lo || lp >= hi {
+        lp = (lo + hi) * T::HALF;
+    }
+    for _ in 0..100 {
+        let p = lp.exp();
+        let r = Reduced { a: a * p / (rt * rt), b: b * p / rt };
+        if !(r.a.is_finite() && r.b.is_finite() && r.b > T::ZERO) {
+            return Err(Error::NoValue { reason: "saturation parameters not representable" });
+        }
+        let roots = crate::roots::z_roots(family, r.a, r.b)?;
+        let zl = roots.z.first().copied().ok_or(Error::NoValue { reason: "missing liquid root" })?;
+        let zv = roots.z.iter().take(roots.count).next_back().copied().unwrap_or(zl);
+        if roots.count > 1 && zv > zl {
+            let phi = |z| ((z - T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
+            let g = value(phi(zl) - phi(zv))?;
+            let step = g / (zl - zv);
+            let next = lp - step;
+            if step.abs() <= T::from_f64(4.0) * T::EPSILON || next == lp {
+                return Ok((p, [zl, zv]));
+            }
+            if g > T::ZERO { lo = lp; } else { hi = lp; }
+            lp = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
+        } else {
+            if zl / r.b > xc { lo = lp; } else { hi = lp; }
+            lp = (lo + hi) * T::HALF;
+        }
+    }
+    Err(Error::NoConvergence { reason: "saturation pressure exceeded 100 steps" })
+}
+
+/// Returns pure-component saturation pressure in Pa from equal liquid and vapor fugacities.
+///
+/// # Usage
+/// Supply a component and a finite positive subcritical temperature in K.
+/// Newton steps in ln pressure use derivative `Z_L - Z_V`, with a bisection guard.
+/// # Errors
+/// `InvalidInput` names invalid `tc`, `pc`, `omega`, then `t`.
+/// `NoValue` reports `t >= tc` or unrepresentable parameters; `NoConvergence`
+/// reports failure to find distinct phases and converge within 100 steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, fugacity::saturation_pressure};
+/// let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+/// assert!(saturation_pressure(Family::Pr, &c, 140.0).unwrap() < c.pc);
+/// ```
+/// # See also
+/// [`saturation_temperature`] inverts pressure; [`saturation_z`] gives both phase roots.
+pub fn saturation_pressure<T: Float>(
+    family: crate::eos::Family,
+    comp: &crate::eos::Component<T>,
+    t: T,
+) -> Result<T, Error> {
+    pure_saturation(family, comp, t).map(|(p, _)| p)
+}
+
+/// Returns `[Z_L, Z_V]` at the pure-component saturation pressure for temperature `t` in K.
+///
+/// # Usage
+/// Supply a finite positive subcritical temperature and component data in SI units.
+/// # Errors
+/// `InvalidInput`, `NoValue` and `NoConvergence` are as for [`saturation_pressure`].
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, fugacity::saturation_z};
+/// let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+/// let [liquid, vapor] = saturation_z(Family::Pr, &c, 140.0).unwrap();
+/// assert!(liquid < vapor);
+/// ```
+/// # See also
+/// [`saturation_pressure`] returns the corresponding pressure.
+pub fn saturation_z<T: Float>(
+    family: crate::eos::Family,
+    comp: &crate::eos::Component<T>,
+    t: T,
+) -> Result<[T; 2], Error> {
+    pure_saturation(family, comp, t).map(|(_, z)| z)
+}
+
+/// Returns pure-component saturation temperature in K at pressure `p` in Pa.
+///
+/// # Usage
+/// Supply finite positive pressure below the component critical pressure.
+/// Bracketed Newton uses the Clapeyron derivative of ln saturation pressure.
+/// # Errors
+/// `InvalidInput` names invalid `tc`, `pc`, `omega`, then `p`.
+/// `NoValue` reports `p >= pc` or unrepresentable parameters. Pressure-solver
+/// errors pass through; `NoConvergence` reports failure within 100 temperature steps.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, fugacity::saturation_temperature};
+/// let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+/// assert!(saturation_temperature(Family::Pr, &c, 1e5).unwrap() < c.tc);
+/// ```
+/// # See also
+/// [`saturation_pressure`] is the forward calculation; [`saturation_z`] gives phase roots.
+pub fn saturation_temperature<T: Float>(
+    family: crate::eos::Family,
+    comp: &crate::eos::Component<T>,
+    p: T,
+) -> Result<T, Error> {
+    use crate::eos::{Reduced, gas, pure_a, pure_da_dt};
+    crate::eos::check_component(comp)?;
+    check_positive("p", p)?;
+    if p >= comp.pc {
+        return Err(Error::NoValue { reason: "saturation requires p < pc" });
+    }
+    let target = p.ln();
+    let mut lo = T::ZERO;
+    let mut hi = comp.tc;
+    let mut t = comp.tc / (T::ONE - (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
+    if !(t > lo && t < hi) { t = hi * T::HALF; }
+    for _ in 0..100 {
+        let (ps, [zl, zv]) = pure_saturation(family, comp, t)?;
+        let b = pure_b(family, comp)?;
+        let rt = gas::<T>() * t;
+        let r = Reduced { a: pure_a(family, comp, t)? * ps / (rt * rt), b: b * ps / rt };
+        let attraction = (t * pure_da_dt(family, comp, t)? - pure_a(family, comp, t)?) / b;
+        let dh = rt * (zv - zl) + attraction * (r.log_term(family, zv) - r.log_term(family, zl));
+        let residual = ps.ln() - target;
+        let step = residual * rt * t * (zv - zl) / dh;
+        let next = t - step;
+        if step.abs() <= T::from_f64(4.0) * T::EPSILON * t || next == t { return value(t); }
+        if residual > T::ZERO { hi = t; } else { lo = t; }
+        t = if next > lo && next < hi { next } else { (lo + hi) * T::HALF };
+    }
+    Err(Error::NoConvergence { reason: "saturation temperature exceeded 100 steps" })
+}
