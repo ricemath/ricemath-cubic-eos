@@ -56,7 +56,7 @@ static void run##S(void) \
     SCALAR(S, wilson_k, &comps[0], comps[0].tc, comps[0].pc); CHECK(o == (T)1); \
     SCALAR(S, pure_b, 0, &comps[0]); \
     CHECK(fabs((double)o - 0.125 * RM_CUBICEOS_GAS_CONSTANT * (double)comps[0].tc / (double)comps[0].pc) \
-          <= 4 * (EPS) * fabs((double)o)); \
+          <= 4 * (double)(EPS) * fabs((double)o)); \
     SCALAR(S, pure_a, 2, &comps[0], (T)300); \
     SCALAR(S, pure_da_dt, 2, &comps[0], (T)300); \
     SCALAR(S, wilson_k, &comps[0], (T)300, (T)5e6); \
@@ -68,7 +68,7 @@ static void run##S(void) \
     CALL(S, reduced, &params, (T)300, (T)5e6, &reduced); \
     CHECK(isfinite(reduced.a) && isfinite(reduced.b)); \
     CALL(S, z_roots, 2, (T)0, (T)0.01, &roots); CHECK(roots.count == 1); \
-    CHECK(fabs((double)roots.z[0] - 1.01) <= 16 * (EPS) * 1.01); \
+    CHECK(fabs((double)roots.z[0] - 1.01) <= 16 * (double)(EPS) * 1.01); \
     SCALAR(S, z_phase, 2, reduced.a, reduced.b, 2); root = o; \
     SCALAR(S, translated_volume, feed, 2, shifts, 2, (T)1e-3); \
     SCALAR(S, ln_phi_shift, shifts[0], (T)300, (T)5e6); \

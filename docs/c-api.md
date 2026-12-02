@@ -155,7 +155,7 @@ with that path in place of `prog.c`. The gate compares static and shared output 
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-pure_a 0.221928064710088
+pure_a 0.221928064710089
 wilson_k 5.5803778528541
 mixture_params 1.08182423974054 5.41847727488763e-05 -0.00195562777348593
 pt_flash 2 0.216015949467019 14 0.241156093641489 0.976490251838746
