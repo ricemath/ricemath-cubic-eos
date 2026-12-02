@@ -56,11 +56,12 @@ def generate(date):
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [f"# generator: tools/oracle/gen_wilson_flash.py 1.0; date {date}",
                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-                 "# bound: |y-o| <= k eps |o|; k >= 16", "case\tt\tp\tv\tk\tx\ty"]
+                 "# bound: |y-o| <= k eps |o|; k >= 16", "function\tcase\tt\tp\tv\tk\tx\ty"]
         for key, case in entries:
             for temp, pressure in ((150, 1e5), (250, 5e5), (400, 1e6), (600, 5e6)):
                 v, ks, xs, ys = evaluate(case, mp.mpf(temp), mp.mpf(pressure), True)
-                lines.append(f"{key}\t{temp}\t{pressure}\t{v:.17g}\t{','.join(f'{q:.17g}' for q in ks)}\t{','.join(f'{q:.17g}' for q in xs)}\t{','.join(f'{q:.17g}' for q in ys)}")
+                row = f"{key}\t{temp}\t{pressure}\t{v:.17g}\t{','.join(f'{q:.17g}' for q in ks)}\t{','.join(f'{q:.17g}' for q in xs)}\t{','.join(f'{q:.17g}' for q in ys)}"
+                lines.extend(("wilson_vapor_fraction\t" + row, "wilson_flash\t" + row))
         (ROOT / f"tests/data/wilson_flash{suffix}.tsv").write_text("\n".join(lines)+"\n")
 
 
