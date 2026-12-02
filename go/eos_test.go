@@ -46,6 +46,8 @@ func TestPureAProperties(t *testing.T) {
 }
 
 func TestFamilyPhaseReduced(t *testing.T) {
+	require(t, exp(0.0) == 1 && cbrt(-27.0) == -3 && cos(0.0) == 1 && acos(1.0) == 0 && mulAdd(2.0, 3, 1) == 7, "math wrappers")
+	require(t, checkFinite("x", 1.0) == nil && checkFinite("x", 1.0/epsilon[float64]()) == nil && checkMinLen("x", 1, 2) != nil && must(checkFractions("x", []float32{0, 2}, 2)) == 2, "checks")
 	for f := FamilyVanDerWaals; f <= FamilyPr78; f++ {
 		d1, d2 := deltas[float64](f)
 		require(t, abs(d1-d2-deltaDiff[float64](f)) <= 4*epsilon[float64]() && f.String() != "", f)
