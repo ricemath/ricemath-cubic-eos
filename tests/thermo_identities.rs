@@ -185,10 +185,11 @@ fn differentials<T: Float>() {
                             (xi.to_f64() * (a - b).to_f64() / (2.0 * hx.to_f64())).abs()
                         })
                         .sum();
-                    // Resolve cancellation relative to the individual weighted derivatives.
+                    // f32 endpoint rounding is amplified by 1/h. Scale it with the
+                    // weighted log-coefficients; include O(h^2) truncation separately.
                     let bound = if double { 2e-6 } else { 2e-3 * scale.max(1.0) };
                     assert!(
-                        (gd).abs() <= bound,
+                        gd.abs() <= bound,
                         "GD: {:?}, x={x:?}, t={t}, p={p}, phase={phase:?}, j={j}, error={gd:e}, bound={bound:e}, scale={scale:e}",
                         mix.family()
                     );
