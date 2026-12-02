@@ -10,7 +10,6 @@ type (
 	Family int
 )
 
-// Families select van der Waals, SRK, PR, and PR78 correlations, respectively.
 const (
 	FamilyVanDerWaals Family = iota
 	FamilySrk
@@ -23,7 +22,6 @@ func (f Family) String() string { return [...]string{"VanDerWaals", "Srk", "Pr",
 // Phase selects the liquid (smallest), vapor (largest), or stable (least Gibbs) root.
 type Phase int
 
-// Phase selectors choose liquid, vapor, and stable roots, respectively.
 const (
 	PhaseLiquid Phase = iota
 	PhaseVapor
@@ -42,7 +40,6 @@ var familyData = [3][5]float64{
 func coefficient[T Float](f Family, i int) T { return fromF64[T](familyData[min(f, FamilyPr)][i]) }
 func deltas[T Float](f Family) (T, T)        { return coefficient[T](f, 2), coefficient[T](f, 3) }
 func deltaDiff[T Float](f Family) T          { return coefficient[T](f, 4) }
-
 func checkOmega[T Float](w T) error {
 	return badInput(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
 }

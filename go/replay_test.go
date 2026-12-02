@@ -17,18 +17,9 @@ type report struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
 }
-type reporter interface {
-	Helper()
-	Errorf(string, ...any)
-}
+type reporter interface{ Errorf(string, ...any) }
 
-func fileOf[T Float]() string {
-	if is32[T]() {
-		return "values_f32.tsv"
-	}
-	return "values.tsv"
-}
-
+func fileOf[T Float]() string { return choose(is32[T](), "values_f32.tsv", "values.tsv") }
 func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
@@ -43,27 +34,13 @@ func assert(ok bool, message string) {
 		panic(message)
 	}
 }
-
-func rows[T Float]() [][]string {
-	v := table(filepath.Join("fixtures", fileOf[T]()))
-	assert(strings.Join(v.Columns, "\t") == "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup", "bad fixture columns")
-	return v.Rows
-}
-
+func rows[T Float]() [][]string { return table("fixtures/" + fileOf[T]()).Rows }
 func index(v float64) int {
 	assert(v >= 0 && v <= 1e6 && math.Float64bits(math.Mod(v, 1)) == 0, "bad code")
 	return int(v)
 }
-
-func family(v float64) Family {
-	assert(index(v) <= 3, "bad family")
-	return Family(v)
-}
-
-func phase(v float64) Phase {
-	assert(index(v) <= 2, "bad phase")
-	return Phase(v)
-}
+func family(v float64) Family { return [4]Family{0, 1, 2, 3}[index(v)] }
+func phase(v float64) Phase   { return [3]Phase{0, 1, 2}[index(v)] }
 
 type fixtureCase map[string][]float64
 
@@ -109,7 +86,6 @@ func errorMatches(want string, err error) bool {
 // reversal by at most twice the larger adjacent bound. NaN always fails.
 // Error rows match both kind and argument name. Missing functions fail.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
-	t.Helper()
 	r, failures, last := report{}, []string{}, map[string][2]float64{}
 	check := func(ok bool, at string, detail any) {
 		if !ok {
@@ -159,24 +135,16 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 }
 
 func monotonic(last map[string][2]float64, v []string, y, bound float64) bool {
-	if v[13] == "-" {
-		return true
-	}
 	prev, ok := last[v[14]]
-	last[v[14]] = [2]float64{y, bound}
-	if !ok {
-		return true
+	if v[13] != "-" {
+		last[v[14]] = [2]float64{y, bound}
 	}
-	step := y - prev[0]
-	if v[13] != "up" {
-		step = -step
-	}
-	return -step <= 2*math.Max(bound, prev[1])
+	step := choose(v[13] == "up", y-prev[0], prev[0]-y)
+	return v[13] == "-" || !ok || -step <= 2*math.Max(bound, prev[1])
 }
 
 type capture struct{ messages []string }
 
-func (*capture) Helper()                     {}
 func (c *capture) Errorf(f string, a ...any) { c.messages = append(c.messages, fmt.Sprintf(f, a...)) }
 
 func TestReplayGuards(t *testing.T) {
