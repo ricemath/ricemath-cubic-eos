@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-cubic-eos-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "C interface of ricemath-cubic-eos: stateless functions with error codes."
+
+[lib]
+name = "ricemath_cubic_eos_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-cubic-eos = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-cubic-eos/std"]
+
+[lints]
+workspace = true
