@@ -44,10 +44,7 @@ func rrTerms[T Float](z, k []T, sum, v T) (T, T) {
 // NoValueError marks a nonfinite result; NoConvergenceError follows 200 iterations.
 func RachfordRice[T Float](z, k []T) (T, error) {
 	sum, err := checkFractions("z", z, len(z))
-	if err != nil {
-		return 0, err
-	}
-	if err = checkK(k, len(z)); err != nil {
+	if err = firstError(err, checkK(k, len(z))); err != nil {
 		return 0, err
 	}
 	lo, hi, err := rrBounds(z, k)
@@ -85,13 +82,7 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 // NoValueError marks nonfinite output. Zero feeds give zero; output tails are untouched.
 func PhaseCompositions[T Float](z, k []T, v T, x, y []T) error {
 	sum, err := checkFractions("z", z, len(z))
-	if err != nil {
-		return err
-	}
-	if err = checkK(k, len(z)); err != nil {
-		return err
-	}
-	if err = firstError(checkFinite("v", v), checkMinLen("x", len(x), len(z)), checkMinLen("y", len(y), len(z))); err != nil {
+	if err = firstError(err, checkK(k, len(z)), checkFinite("v", v), checkMinLen("x", len(x), len(z)), checkMinLen("y", len(y), len(z))); err != nil {
 		return err
 	}
 	for i, zi := range z {
