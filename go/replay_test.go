@@ -142,5 +142,5 @@ func TestReplayGuards(t *testing.T) {
 	require(t, len(c.messages) == 1, "missing function accepted")
 	require(t, !(family(3) != FamilyPr78 || phase(2) != PhaseStable), "codes")
 	v := caseOf(3)
-	require(t, !(len(v["tc"]) != len(v["x"]) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5), "case")
+	require(t, len(v["tc"]) == len(v["x"]) && len(v["kij"])+len(v["k"]) == 0 && len(v["c"]) == 5, "case")
 }
