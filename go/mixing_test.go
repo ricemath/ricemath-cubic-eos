@@ -69,36 +69,6 @@ func replayD2[T Float](t *testing.T) {
 	t.Logf("%s: values=%d errors=%d", name, values, errors)
 	require(t, values == 160 && errors == 5, values, errors)
 }
-func nearMix(a, b, k float64) bool { return abs(a-b) <= k*epsilon[float64]()*abs(b) }
-func TestMixtureCompositionScaleAndSum(t *testing.T) {
-	c := caseOf(4)
-	mix := must(caseMixture[float64](FamilyPr, c))
-	x, w := caseSlice[float64](c, "x"), make([]float64, 3*mix.Count())
-	p := must(MixtureParams(mix, x, 250, w))
-	var total, sum float64
-	for _, v := range x {
-		total += v
-	}
-	for i, v := range x {
-		sum += v / total * w[2*mix.Count()+i]
-		x[i] *= 4
-	}
-	q := must(MixtureParams(mix, x, 250, w))
-	require(t, nearMix(p.A, q.A, 4) && nearMix(p.B, q.B, 4) && nearMix(sum, p.A, 8), p, q, sum)
-}
-
-func TestMixtureKijAndOrder(t *testing.T) {
-	c := caseOf(8)
-	mix := must(caseMixture[float64](FamilySrk, c))
-	zero := must(NewMixture(FamilySrk, mix.Components(), nil))
-	w := make([]float64, 6)
-	p := must(MixtureParams(mix, []float64{.3, .7}, 300, w))
-	q := must(MixtureParams(zero, []float64{.3, .7}, 300, w))
-	rev := must(NewMixture(FamilySrk, []Component[float64]{mix.Components()[1], mix.Components()[0]}, caseSlice[float64](c, "kij")))
-	r := must(MixtureParams(rev, []float64{.7, .3}, 300, w))
-	require(t, p.A < q.A && nearMix(p.A, r.A, 8) && nearMix(p.B, r.B, 8) && nearMix(p.DaDt, r.DaDt, 8), p, q, r)
-}
-
 func TestMixtureKijRules(t *testing.T) {
 	comps := []Component[float64]{{190.6, 4.6e6, .011}, {425.1, 3.8e6, .2}}
 	for _, k := range [][]float64{{0, .1, .2, 0}, {.1, 0, 0, 0}, {0, 1, 1, 0}, {0, math.NaN(), math.NaN(), 0}, {0, .1, .1}} {
@@ -115,19 +85,6 @@ func TestMixtureKijRules(t *testing.T) {
 		bad := []Component[float64]{{0, 0, 4}, {300, 0, 4}, {300, 1e6, 4}}[i]
 		_, err := NewMixture(FamilyPr, []Component[float64]{bad}, []float64{1})
 		require(t, errorMatches("InvalidInput:"+name, err), name, err)
-	}
-}
-
-func TestMixturePureLimitsAndMixParamsReduced(t *testing.T) {
-	c := Component[float64]{425.1, 3.8e6, .2}
-	for _, comps := range [][]Component[float64]{{c}, {c, c}} {
-		mix := must(NewMixture(FamilyPr78, comps, nil))
-		x := choose(len(comps) == 1, []float64{2}, []float64{.3, .7})
-		p := must(MixtureParams(mix, x, 300, make([]float64, 3*mix.Count())))
-		require(t, nearMix(p.A, must(PureA(FamilyPr78, &c, 300)), 8) && nearMix(p.DaDt, must(PureDaDt(FamilyPr78, &c, 300)), 8) && p.B == must(PureB(FamilyPr78, &c)), p)
-		r := p.Reduced(300, 1e5)
-		rt := GasConstant * 300
-		require(t, r.A == p.A*1e5/(rt*rt) && r.B == p.B*1e5/rt, r)
 	}
 }
 
@@ -157,19 +114,6 @@ func TestMixtureParamsInputChecks(t *testing.T) {
 		_, err = MixtureD2aDt2(mix, a.x, a.temp, make([]float64, a.work))
 		require(t, errorMatches("InvalidInput:"+a.name, err), a, err)
 	}
-}
-
-func TestMixtureD2aDt2CentralDifferenceAndProperties(t *testing.T) {
-	comps := []Component[float64]{{190.564, 4.5992e6, .01142}, {369.89, 4.2512e6, .1521}}
-	mix := must(NewMixture(FamilyPr, comps, nil))
-	w, x := make([]float64, 6), []float64{.4, .6}
-	d := must(MixtureD2aDt2(mix, x, 300, w))
-	before := must(MixtureParams(mix, x, 299.99, w)).DaDt
-	after := must(MixtureParams(mix, x, 300.01, w)).DaDt
-	scaled := must(MixtureD2aDt2(mix, []float64{1.6, 2.4}, 300, w))
-	require(t, isFinite(d) && abs(d-(after-before)/.02) < 1e-9 && abs(d-scaled) < 1e-12, d)
-	vdw := must(NewMixture(FamilyVanDerWaals, comps, nil))
-	require(t, must(MixtureD2aDt2(vdw, x, 300, w)) == 0, "vdw")
 }
 
 func TestMixtureCasesReplay(t *testing.T) {

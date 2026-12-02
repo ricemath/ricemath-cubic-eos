@@ -13,8 +13,8 @@ type Mixture[T Float] struct {
 // InvalidInputError names comps if empty, then tc, pc, omega in component order,
 // then kij unless empty or n*n finite entries <1, symmetric, with zero diagonal.
 func NewMixture[T Float](f Family, comps []Component[T], kij []T) (*Mixture[T], error) {
-	if len(comps) == 0 {
-		return nil, &InvalidInputError{"comps", "needs at least one component"}
+	if err := badInput(len(comps) == 0, "comps", "needs at least one component"); err != nil {
+		return nil, err
 	}
 	for i := range comps {
 		if err := checkComponent(&comps[i]); err != nil {
@@ -81,13 +81,7 @@ func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkPositive("t", t); err != nil {
-		return 0, err
-	}
-	if err = checkMinLen("work", len(work), 3*mix.Count()); err != nil {
-		return 0, err
-	}
-	return total, nil
+	return total, firstError(checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count()))
 }
 
 func mixingRoots[T Float](mix *Mixture[T], t T, sq, dsq, d2 []T) error {
@@ -140,19 +134,10 @@ func MixtureParams[T Float](mix *Mixture[T], x []T, t T, work []T) (MixParams[T]
 		b = T(b) + T(xs*(ob*r*c.Tc/c.Pc))
 		da = T(da) + T(xs*dsq[i]*s)
 	}
-	a, err = value(a)
-	if err != nil {
-		return MixParams[T]{}, err
-	}
-	b, err = value(b)
-	if err != nil {
-		return MixParams[T]{}, err
-	}
-	da, err = value(2 * da)
-	if err != nil {
-		return MixParams[T]{}, err
-	}
-	return MixParams[T]{a, b, da}, nil
+	a, ea := value(a)
+	b, eb := value(b)
+	da, ed := value(2 * da)
+	return MixParams[T]{a, b, da}, firstError(ea, eb, ed)
 }
 
 // MixtureD2aDt2 returns sum_ij xi*xj*(1-kij)*(s”i*sj+2*s'i*s'j+si*s”j),

@@ -115,9 +115,10 @@ func PhaseCompositions[T Float](z, k []T, v T, x, y []T) error {
 		if err != nil {
 			return err
 		}
-		y[i], err = value(k[i] * x[i])
-		if err != nil {
-			return err
+		var ey error
+		y[i], ey = value(k[i] * x[i])
+		if ey != nil {
+			return ey
 		}
 	}
 	return nil
