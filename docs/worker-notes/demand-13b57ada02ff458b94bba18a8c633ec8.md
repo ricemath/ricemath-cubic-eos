@@ -16,3 +16,5 @@ Full gate reached Go lint after passing Rust/no_std/doc/C checks, then staticche
 The gate retry uses temporary writable lint caches; source and fixture files are unchanged while verification completes.
 Gate retry passed lint and all Go race tests, then failed during cross compilation because the filesystem has no space left. All implementation and test work is complete; no fixtures changed and no property-test ports were omitted.
 Disk check isolated the failure to the shared /tmp tmpfs; the checkout filesystem has ample space. Rerun the gate with TMPDIR under the ignored target directory so cross compilation can finish.
+The final gate rerun uses checkout-local scratch and lint caches to avoid the full shared tmpfs; no source changes accompany this environment adjustment.
+Finished: tools/gate.sh exited 0 with last line GATE GREEN using writable checkout-local scratch/caches. All nine Go functions, fixture replays, and Rust test ports are complete; no omissions, fixture edits, or manual git writes.
