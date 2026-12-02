@@ -8,7 +8,7 @@ import platform
 import runpy
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import numpy as np
 
@@ -29,12 +29,12 @@ M: ModuleType = BACKENDS["M"]
 X: ModuleType = BACKENDS["X"]
 
 
-class Mirror:
+class Mirror(NamedTuple):
     """Numpy float mirror of safeguarded Newton in log pressure and temperature."""
 
-    def __init__(self, family: int, comp: tuple, dtype: type) -> None:
-        """Bind rounded caller inputs and scalar arithmetic."""
-        self.f, self.c, self.d = family, tuple(map(dtype, comp)), dtype
+    f: int
+    c: tuple
+    d: type
 
     def pressure(self, temp: float) -> tuple:
         """Return pressure and phase roots, stopping at four eps or a rounded zero step."""
@@ -131,75 +131,65 @@ def reference(
             family, aa, bb, zs[-1]
         ), zs
 
-    def residual(arg: float) -> float:
-        """Expose the scalar residual to either independent root solver."""
-        return phases(arg)[0]
-
     seed = number(temp) if inverse else log(start)
     if coarse:
         width = temp * 1e-7 if inverse else 0.01 * (1 - temp / comp[0]) ** 1.5
-        root = optimize.brentq(residual, seed - width, seed + width, xtol=1e-13)
+        root = optimize.brentq(lambda arg: phases(arg)[0], seed - width, seed + width, xtol=1e-13)
     else:
-        root = mp.findroot(residual, (seed, seed + mp.mpf("1e-12")))
+        root = mp.findroot(lambda arg: phases(arg)[0], (seed, seed + mp.mpf("1e-12")))
     _, zs = phases(root)
     return (root if inverse else exp(root)), zs[0], zs[-1]
-
-
-def reference_rows(dtype: type) -> list:
-    """Build 120 states per function, including both phase roots and inverse temperatures."""
-    rows = []
-    for family in range(4):
-        for raw in (F.COMP[key] for key in ("c1", "nc10", "nc16")):
-            comp = tuple(float(dtype(v)) for v in raw)
-            mirror = Mirror(family, comp, dtype)
-            for tr in (0.35, 0.45, 0.55, 0.65, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995):
-                t = float(dtype(comp[0] * tr))
-                seed = Mirror(family, comp, np.float64).pressure(t)[0]
-                o = reference((family, comp), t, seed)
-                x = reference((family, comp), t, seed, coarse=True)
-                measured = mirror.pressure(t)
-                gap = float(o[2] - o[1])
-                for index, (want, coarse, got) in enumerate(
-                    zip(o, x, measured, strict=True)
-                ):
-                    name = "saturation_pressure" if index == 0 else "saturation_z"
-                    rows.append(
-                        (
-                            name,
-                            family,
-                            comp,
-                            t,
-                            max(0, index - 1),
-                            float(want),
-                            coarse,
-                            float(got),
-                            gap,
-                        )
-                    )
-                p = float(dtype(o[0]))
-                # Invert independently, retaining the exact rounded pressure as the input.
-                ot = reference((family, comp), t, p, inverse=True)[0]
-                xt = reference((family, comp), t, p, coarse=True, inverse=True)[0]
-                rows.append(
-                    (
-                        "saturation_temperature",
-                        family,
-                        comp,
-                        p,
-                        0,
-                        float(ot),
-                        xt,
-                        mirror.temperature(p),
-                        gap,
-                    )
-                )
-    return rows
 
 
 def generate(date: str) -> None:
     """Write references and error rows with measured, conditioning-scaled bounds."""
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        rows = reference_rows(dtype)
+        rows = []
+        for family in range(4):
+            for raw in (F.COMP[key] for key in ("c1", "nc10", "nc16")):
+                comp = tuple(float(dtype(v)) for v in raw)
+                mirror = Mirror(family, tuple(map(dtype, comp)), dtype)
+                for tr in (0.35, 0.45, 0.55, 0.65, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995):
+                    t = float(dtype(comp[0] * tr))
+                    seed = Mirror(family, comp, np.float64).pressure(t)[0]
+                    o = reference((family, comp), t, seed)
+                    x = reference((family, comp), t, seed, coarse=True)
+                    measured = mirror.pressure(t)
+                    gap = float(o[2] - o[1])
+                    for index, (want, coarse, got) in enumerate(
+                        zip(o, x, measured, strict=True)
+                    ):
+                        name = "saturation_pressure" if index == 0 else "saturation_z"
+                        rows.append(
+                            (
+                                name,
+                                family,
+                                comp,
+                                t,
+                                max(0, index - 1),
+                                float(want),
+                                coarse,
+                                float(got),
+                                gap,
+                            )
+                        )
+                    p = float(dtype(o[0]))
+                    # Invert independently, retaining the exact rounded pressure as the input.
+                    ot = reference((family, comp), t, p, inverse=True)[0]
+                    xt = reference((family, comp), t, p, coarse=True, inverse=True)[0]
+                    rows.append(
+                        (
+                            "saturation_temperature",
+                            family,
+                            comp,
+                            p,
+                            0,
+                            float(ot),
+                            xt,
+                            mirror.temperature(p),
+                            gap,
+                        )
+                    )
         lines = [
             f"# generator: tools/oracle/gen_pure_saturation.py 1.0; date {date}",
             (
