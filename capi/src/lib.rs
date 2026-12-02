@@ -48,6 +48,101 @@ pub struct RmCubiceosComponent<T> {
     /// The acentric factor.
     pub omega: T,
 }
+/// The expected integer is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_EXPECTED: u32 = 1;
+/// The found integer is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_FOUND: u32 = 2;
+/// The index is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_INDEX: u32 = 4;
+/// The expected real value is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found real value is present in an error detail.
+pub const RM_CUBICEOS_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error detail shared by f64 and f32 calls. Numbers are valid only when
+/// their corresponding `set` bit is present; otherwise they are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCubiceosErrorDetail {
+    /// The return code of the call, including its C argument position.
+    pub code: i32,
+    /// The mask of valid numeric fields (currently always zero).
+    pub set: u32,
+    /// The expected integer, if present.
+    pub expected: u64,
+    /// The found integer, if present.
+    pub found: u64,
+    /// The index, if present.
+    pub index: u64,
+    /// The expected real value, if present.
+    pub expected_value: f64,
+    /// The found real value, if present.
+    pub found_value: f64,
+    /// The original core field name, as a null-terminated UTF-8 string.
+    pub field: [c_char; 32],
+    /// The reason, as a null-terminated UTF-8 string.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmCubiceosErrorDetail = RmCubiceosErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// A small internal description of a failed C call, without allocation.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+impl Fault {
+    /// Makes a fully initialized detail with null-terminated UTF-8 text.
+    #[must_use]
+    pub fn detail(&self) -> RmCubiceosErrorDetail {
+        let mut d = EMPTY_DETAIL;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+fn copy_text(dst: &mut [c_char], src: &str) {
+    let mut end = src.len().min(dst.len().saturating_sub(1));
+    while !src.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (d, b) in dst.iter_mut().zip(src.bytes().take(end)) {
+        *d = c_char::from_ne_bytes([b]);
+    }
+}
+/// Maps a core error to its C argument code and original core field and reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+// Only exports call this with a nullable, valid, nonoverlapping caller-owned pointer.
+fn finish(result: Result<(), Fault>, detail: *mut RmCubiceosErrorDetail) -> i32 {
+    let d = result.map_or_else(|f| f.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: the export contract guarantees validity and exclusive access for this write.
+        unsafe { detail.write(d) };
+    }
+    d.code
+}
 /// The family of a C code (0 to 3), or `None`.
 #[must_use]
 #[rustfmt::skip]
@@ -100,7 +195,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 /// Why an adapter gave no value: a core error, or a kind at the C parameter of this name.
 enum Fail {
     Core(Error),
-    At(i32, &'static str),
+    At(i32, &'static str, &'static str),
 }
 
 impl From<Error> for Fail {
@@ -109,22 +204,34 @@ impl From<Error> for Fail {
     }
 }
 
-fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> i32 {
+fn run<F: FnOnce() -> Result<(), Fail>>(names: &[&str], f: F) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(done) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_CUBICEOS_PANIC;
+        return Err(Fault {
+            code: RM_CUBICEOS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let done = f();
     match done {
-        Ok(()) => RM_CUBICEOS_OK,
-        Err(Fail::Core(e)) => error_code(&e, names),
-        Err(Fail::At(kind, name)) => pack(kind, position(names, name)),
+        Ok(()) => Ok(()),
+        Err(Fail::Core(e)) => Err(fault_of(&e, names)),
+        Err(Fail::At(kind, name, reason)) => {
+            let mut f = fault_of(&Error::InvalidInput { name, reason }, names);
+            f.code += kind - RM_CUBICEOS_INVALID_INPUT;
+            Err(f)
+        }
     }
 }
 
 fn fam(code: i32) -> Result<Family, Fail> {
-    family(code).ok_or(Fail::At(RM_CUBICEOS_INVALID_INPUT, "family"))
+    family(code).ok_or(Fail::At(
+        RM_CUBICEOS_INVALID_INPUT,
+        "family",
+        "the code is not 0, 1, 2 or 3",
+    ))
 }
 #[rustfmt::skip]
 macro_rules! ty {
@@ -155,16 +262,21 @@ macro_rules! export {
         ///
         /// Each pointer is null or valid for the read or write of its type; a slice pointer is
         /// valid for the length that follows it. A null pointer gives `null_pointer`.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not
+        /// overlap another argument (not checked); each call in progress uses its own struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: ty!($k, $t)),*) -> i32 {
+        pub unsafe extern "C" fn $name($($a: ty!($k, $t),)* detail: *mut RmCubiceosErrorDetail) -> i32 {
             let names: &[&str] = &[$(stringify!($a)),*];
-            $(
-                if is_null!($k, $a) {
-                    return pack(RM_CUBICEOS_NULL_POINTER, position(names, stringify!($a)));
-                }
-            )*
-            // SAFETY: each pointer is non-null here; the caller guarantees its validity.
-            run(names, || unsafe { $ad::<$t>($($a),*) })
+            let result = run(names, || {
+                $(
+                    if is_null!($k, $a) {
+                        return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, stringify!($a), "the pointer is null"));
+                    }
+                )*
+                // SAFETY: each pointer is non-null here; the caller guarantees its validity.
+                unsafe { $ad::<$t>($($a),*) }
+            });
+            finish(result, detail)
         }
     };
 }
@@ -470,7 +582,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_details() {
-        let result = run(&[], || std::panic::resume_unwind(std::boxed::Box::new(())));
+        let result = run(&[], || std::panic::resume_unwind(Box::new(())));
         let mut d = dirty();
         assert_eq!(finish(result, &raw mut d), 5);
         detail_is(&d, 5, "", "the library had an internal error");
