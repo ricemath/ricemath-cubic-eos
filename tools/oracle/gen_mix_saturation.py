@@ -29,7 +29,7 @@ def phi(state: tuple, xs: list, p: object, phase: int) -> list:
     return M.ln_phi(q, f, c, xs, t, p, M.z_phase(q, f, aa, bb, phase))
 
 
-def mirror(state: tuple, dew: bool) -> list:
+def mirror(state: tuple, *, dew: bool) -> list:
     """Mirror Wilson initialization and 500 successive substitutions in numpy."""
     _, c, t, q = state
     w = [q(v) for v in c["x"]]
@@ -43,19 +43,19 @@ def mirror(state: tuple, dew: bool) -> list:
         u = [v / k if dew else v * k for v, k in zip(w, ks, strict=True)]
         u = [v / sum(u, q(0)) for v in u]
         x, y = (u, w) if dew else (w, u)
-        logs = [l - v for l, v in zip(phi(state, x, p, 0), phi(state, y, p, 1), strict=True)]
-        change = max(abs(l - np.log(k)) for l, k in zip(logs, ks, strict=True))
-        ks = [np.exp(l) for l in logs]
+        logs = [lp - v for lp, v in zip(phi(state, x, p, 0), phi(state, y, p, 1), strict=True)]
+        change = max(abs(lp - np.log(k)) for lp, k in zip(logs, ks, strict=True))
+        ks = [np.exp(lp) for lp in logs]
         s = sum((v / k if dew else v * k for v, k in zip(w, ks, strict=True)), q(0))
         if abs(s - q(1)) <= q(64) * np.finfo(q).eps and change <= q(64) * np.finfo(q).eps:
-            assert max(abs(l) for l in logs) >= 1e-4
+            assert max(abs(lp) for lp in logs) >= 1e-4
             return [p, *u]
         p = p / s if dew else p * s
     msg = f"mirror failed: {state}, {dew}"
     raise ArithmeticError(msg)
 
 
-def reference(state: tuple, start: list, dew: bool) -> list:
+def reference(state: tuple, start: list, *, dew: bool) -> list:
     """Solve n fugacity equations and normalization using mpmath or scipy fsolve."""
     _, c, _, q = state
     log = mp.log if q is mp.mpf else np.log
@@ -65,10 +65,10 @@ def reference(state: tuple, start: list, dew: bool) -> list:
     def equations(*args: object) -> list:
         p, u = exp(args[0]), list(args[1:])
         x, y = (u, w) if dew else (w, u)
-        return [log(yi) + v - log(xi) - l for xi, yi, l, v in zip(
+        return [log(yi) + v - log(xi) - lp for xi, yi, lp, v in zip(
             x, y, phi(state, x, p, 0), phi(state, y, p, 1), strict=True)] + [sum(u) - 1]
 
-    initial = [log(q(start[0])), *map(q, start[1:])]
+    initial = [log(q(float(start[0]))), *(q(float(v)) for v in start[1:])]
     sol = mp.findroot(equations, initial, tol=mp.mpf("1e-45")) if q is mp.mpf else B[
         "X"].optimize.fsolve(lambda a: equations(*a), initial, xtol=1e-11)
     assert max(abs(v) for v in equations(*sol)) < q("1e-40" if q is mp.mpf else 1e-8)
@@ -80,8 +80,10 @@ def generate(date: str) -> None:
     mp.mp.dps = 50
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
-                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {B['scipy'].__version__}",
-                 "# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; k: power of two >= 4 mirror error, >= 16; bound k eps |O|",
+                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                 f"numpy {np.__version__}; scipy {B['scipy'].__version__}",
+                 "# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; "
+                 "k: power of two >= 4 mirror error, >= 16; bound k eps |O|",
                  "function\tfamily\tcase\tt\tfield\terror\to\tk\tx"]
         for dew in (False, True):
             name = "dew_pressure" if dew else "bubble_pressure"
@@ -93,16 +95,17 @@ def generate(date: str) -> None:
                     c = {k: v[:3] for k, v in c.items()}
                 for temp in (160, 180, 200):
                     f = 1 + j % 2
-                    m = mirror((f, c, dtype(temp), dtype), dew)
-                    o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew)
-                    x = reference((f, c, float(temp), float), m, dew)
+                    m = mirror((f, c, dtype(temp), dtype), dew=dew)
+                    o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
+                    x = reference((f, c, float(temp), float), m, dew=dew)
                     for field in ([0, 1] if temp == 180 else [0]):
                         assert abs(x[field] / float(o[field]) - 1) < 1e-8
                         err = abs(float(m[field]) / float(o[field]) - 1) / np.finfo(dtype).eps
                         k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
                         lines.append(f"{name}\t{f}\t{j}\t{temp}\t{field}\t-\t{float(o[field]):.17g}\t{k}\t{x[field]:.17g}")
         lines.extend(f"bubble_pressure\t2\t0\t180\t0\t{e}\t0\t16\t0" for e in
-                     ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work", "InvalidInput:y", "NoValue"))
+                     ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work",
+                      "InvalidInput:y", "NoValue"))
         (ROOT / f"tests/data/mix_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
 
 

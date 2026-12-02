@@ -1,0 +1,27 @@
+name: mix_saturation
+module: fugacity
+status: implemented
+row: CUBICEOS-EOS-BUBBLE-DEW-PRESSURE
+functions: [bubble_pressure, dew_pressure]
+signatures: |
+  pub fn bubble_pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T], y: &mut [T]) -> Result<T, Error>
+  pub fn dew_pressure<T: Float>(mix: &Mixture<'_, T>, y: &[T], t: T, work: &mut [T], x: &mut [T]) -> Result<T, Error>
+summary: "Mixture bubble and dew pressures and incipient phase compositions"
+fixture: ../data/mix_saturation.tsv bubble_pressure
+formula: "K = exp(ln_phi_L - ln_phi_V); bubble P *= sum(x K); dew P /= sum(y / K)"
+range_note: "Fractions normalized; positive finite t; work SATURATION_WORK*n and output n. Wilson start, 500 substitutions, sum and ln K change <= 64 eps. Trivial mixture K gives NoValue. Exhaustion gives NoConvergence."
+citations:
+  - source: "Wilson (1968); Soave (1972); Peng and Robinson (1976); recalled equal-fugacity relations"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "replay_f64/f32: 50-digit mpmath equilibrium solve, measured numpy mirror bounds and generated errors"
+    test: tests/mix_saturation.rs
+  - route: X
+    what: "replay_f64/f32: scipy fsolve n+1 equations with independent numpy roots/fugacity, residual < 1e-8"
+    test: tests/mix_saturation.rs
+  - route: P
+    what: "pure_f64/f32 and replay_f64/f32: pure limit, dew <= bubble and equal fugacities within 64 eps"
+    test: tests/mix_saturation.rs
+types: [f32, f64]
