@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def load(name: str) -> object:
     """Load an existing reference backend without changing it."""
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
+    spec = importlib.util.spec_from_file_location(
+        name, Path(__file__).with_name(name + ".py")
+    )
     if spec is None or spec.loader is None:
         raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
@@ -108,9 +110,13 @@ def oracle(family: int, comp: tuple, temp: float, start: float) -> tuple:
         aa, bb = a * p / rt**2, b * p / rt
         zs = F.roots_o(family, aa, bb)
         assert len(zs) == 3
-        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(family, aa, bb, zs[-1]), zs
+        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(
+            family, aa, bb, zs[-1]
+        ), zs
 
-    lp = mp.findroot(lambda lp: phases(lp)[0], (mp.log(start), mp.log(start) + mp.mpf("1e-12")))
+    lp = mp.findroot(
+        lambda lp: phases(lp)[0], (mp.log(start), mp.log(start) + mp.mpf("1e-12"))
+    )
     _, zs = phases(lp)
     return mp.exp(lp), zs[0], zs[-1]
 
@@ -125,15 +131,27 @@ def route_x(family: int, comp: tuple, temp: float, start: float) -> tuple:
     def phases(lp: float) -> tuple:
         p = math.exp(lp)
         aa, bb = a * p / rt**2, b * p / rt
-        zs = np.sort(np.roots([1, (u - 1) * bb - 1, aa + w * bb**2 - u * bb * (bb + 1),
-                               -(aa * bb + w * bb**2 * (bb + 1))]))
+        zs = np.sort(
+            np.roots(
+                [
+                    1,
+                    (u - 1) * bb - 1,
+                    aa + w * bb**2 - u * bb * (bb + 1),
+                    -(aa * bb + w * bb**2 * (bb + 1)),
+                ]
+            )
+        )
         assert np.isreal(zs).all()
-        ell = bb / zs if family == 0 else np.log((zs + d1 * bb) / (zs + d2 * bb)) / (d1 - d2)
+        ell = (
+            bb / zs
+            if family == 0
+            else np.log((zs + d1 * bb) / (zs + d2 * bb)) / (d1 - d2)
+        )
         phi = zs - 1 - np.log(zs - bb) - aa / bb * ell
         return phi[0] - phi[-1], zs
 
     center = math.log(start)
-    width = 0.01 * (1 - temp / comp[0]) ** 2
+    width = 0.01 * (1 - temp / comp[0]) ** 1.5
     lp = brentq(lambda lp: phases(lp)[0], center - width, center + width, xtol=1e-13)
     _, zs = phases(lp)
     return math.exp(lp), float(zs[0]), float(zs[-1])
@@ -143,8 +161,8 @@ def reference_rows(dtype: type) -> list:
     """Build 120 states per function, including both phase roots and inverse temperatures."""
     rows = []
     for family in range(4):
-        for comp in (F.COMP[key] for key in ("c1", "nc10", "nc16")):
-            comp = tuple(float(dtype(v)) for v in comp)
+        for raw in (F.COMP[key] for key in ("c1", "nc10", "nc16")):
+            comp = tuple(float(dtype(v)) for v in raw)
             mirror = Mirror(family, comp, dtype)
             for tr in (0.35, 0.45, 0.55, 0.65, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995):
                 t = float(dtype(comp[0] * tr))
@@ -153,17 +171,52 @@ def reference_rows(dtype: type) -> list:
                 x = route_x(family, comp, t, seed)
                 measured = mirror.pressure(t)
                 gap = float(o[2] - o[1])
-                for index, (want, coarse, got) in enumerate(zip(o, x, measured, strict=True)):
+                for index, (want, coarse, got) in enumerate(
+                    zip(o, x, measured, strict=True)
+                ):
                     name = "saturation_pressure" if index == 0 else "saturation_z"
-                    rows.append((name, family, comp, t, max(0, index - 1), float(want), coarse, float(got), gap))
+                    rows.append(
+                        (
+                            name,
+                            family,
+                            comp,
+                            t,
+                            max(0, index - 1),
+                            float(want),
+                            coarse,
+                            float(got),
+                            gap,
+                        )
+                    )
                 p = float(dtype(o[0]))
                 # Invert independently, retaining the exact rounded pressure as the input.
-                ot = mp.findroot(lambda tt: mp.log(oracle(family, comp, tt, seed)[0] / p),
-                                 (mp.mpf(t), mp.mpf(t) * (1 + mp.mpf("1e-12"))))
-                xt = brentq(lambda tt: math.log(route_x(family, comp, tt, seed)[0] / p),
-                            t * (1 - 1e-7), t * (1 + 1e-7), xtol=1e-11)
-                rows.append(("saturation_temperature", family, comp, p, 0, float(ot), xt,
-                             float(mirror.temperature(p)), gap))
+                ot = mp.findroot(
+                    lambda tt, f=family, c=comp, seed=seed, p=p: mp.log(
+                        oracle(f, c, tt, seed)[0] / p
+                    ),
+                    (mp.mpf(t), mp.mpf(t) * (1 + mp.mpf("1e-12"))),
+                )
+                xt = brentq(
+                    lambda tt, f=family, c=comp, seed=seed, p=p: math.log(
+                        route_x(f, c, tt, seed)[0] / p
+                    ),
+                    t * (1 - 1e-7),
+                    t * (1 + 1e-7),
+                    xtol=1e-11,
+                )
+                rows.append(
+                    (
+                        "saturation_temperature",
+                        family,
+                        comp,
+                        p,
+                        0,
+                        float(ot),
+                        xt,
+                        float(mirror.temperature(p)),
+                        gap,
+                    )
+                )
     return rows
 
 
@@ -172,10 +225,15 @@ def generate(date: str) -> None:
     mp.mp.dps = 50
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = reference_rows(dtype)
-        lines = [f"# generator: tools/oracle/gen_pure_saturation.py 1.0; date {date}",
-                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-                 "# bound: k power of two >= 4x numpy mirror error, >= 16; scale=|o|/|ZL-ZV|",
-                 "function\tfamily\ttc\tpc\tomega\targ\tindex\terror\to\tscale\tk\tx"]
+        lines = [
+            f"# generator: tools/oracle/gen_pure_saturation.py 1.0; date {date}",
+            (
+                f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"numpy {np.__version__}; scipy {scipy.__version__}"
+            ),
+            "# bound: k power of two >= 4x numpy mirror error, >= 16; scale=|o|/|ZL-ZV|",
+            "function\tfamily\ttc\tpc\tomega\targ\tindex\terror\to\tscale\tk\tx",
+        ]
         for name, f, c, arg, idx, o, x, got, gap in rows:
             assert abs(x - o) <= 1e-9 * abs(o), (name, f, c, arg, o, x)
             scale = abs(o) / gap
@@ -185,12 +243,19 @@ def generate(date: str) -> None:
             lines.append(f"{name}\t{args}\t-\t{o:.17g}\t{scale:.17g}\t{k}\t{x:.17g}")
         for name in ("saturation_pressure", "saturation_temperature", "saturation_z"):
             argname = "p" if name == "saturation_temperature" else "t"
-            for arg in (0, -1, math.nan, math.inf):
-                lines.append(f"{name}\t2\t190.6\t4600000\t0.011\t{arg}\t0\tInvalidInput:{argname}\t-\t-\t-\t-")
+            prefix = f"{name}\t2\t190.6\t4600000\t0.011"
+            lines.extend(
+                f"{prefix}\t{arg}\t0\tInvalidInput:{argname}\t-\t-\t-\t-"
+                for arg in (0, -1, math.nan, math.inf)
+            )
             critical = 4600000 if argname == "p" else 190.6
-            for arg in (critical, critical * 2):
-                lines.append(f"{name}\t2\t190.6\t4600000\t0.011\t{arg}\t0\tNoValue\t-\t-\t-\t-")
-        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
+            lines.extend(
+                f"{prefix}\t{arg}\t0\tNoValue\t-\t-\t-\t-"
+                for arg in (critical, critical * 2)
+            )
+        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text(
+            "\n".join(lines) + "\n"
+        )
 
 
 if __name__ == "__main__":
