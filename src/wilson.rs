@@ -433,9 +433,10 @@ pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -
 /// ```
 /// use ricemath_cubic_eos::{Component, wilson::wilson_vapor_fraction};
 /// let c = Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 };
-/// let mut k = [0.0];
-/// let v = wilson_vapor_fraction(&[c], &[1.0], 300.0, 1e5, &mut k).unwrap();
-/// assert_eq!(v, 1.0);
+/// let d = Component { tc: 425.125, pc: 3.796e6, omega: 0.201 };
+/// let mut k = [0.0; 2];
+/// let v = wilson_vapor_fraction(&[c, d], &[0.4, 0.6], 250.0, 5e5, &mut k).unwrap();
+/// assert!((v - 0.41756413563747885).abs() < 1e-9);
 /// ```
 ///
 /// # See also
@@ -487,8 +488,12 @@ pub fn wilson_vapor_fraction<T: Float>(
 /// ```
 /// use ricemath_cubic_eos::{Component, wilson::wilson_flash};
 /// let c = Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 };
-/// let (mut k, mut x, mut y) = ([0.0], [0.0], [0.0]);
-/// assert_eq!(wilson_flash(&[c], &[1.0], 300.0, 1e5, &mut k, &mut x, &mut y).unwrap(), 1.0);
+/// let d = Component { tc: 425.125, pc: 3.796e6, omega: 0.201 };
+/// let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+/// let v = wilson_flash(&[c, d], &[0.4, 0.6], 250.0, 5e5, &mut k, &mut x, &mut y).unwrap();
+/// assert!((v - 0.41756413563747885).abs() < 1e-9);
+/// assert!((x[0] + x[1] - 1.0).abs() < 1e-12);
+/// assert!((y[0] + y[1] - 1.0).abs() < 1e-12);
 /// ```
 ///
 /// # See also
