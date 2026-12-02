@@ -1,15 +1,17 @@
 """Generate pure saturation references; no crate calls or component data tables."""
 
 import argparse
-from importlib import import_module
 import math
 import platform
 import runpy
-from types import ModuleType
-from typing import cast
+from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,7 +22,7 @@ scipy = import_module("scipy")
 optimize = import_module("scipy.optimize")
 # Reuse the existing backend loader, including its isolated-interpreter path handling.
 BACKENDS = runpy.run_path(str(Path(__file__).with_name("gen_stability.py")))
-F, M, X = (cast(ModuleType, BACKENDS[name]) for name in ("F", "M", "X"))
+F, M, X = (cast("ModuleType", BACKENDS[name]) for name in ("F", "M", "X"))
 
 
 class Mirror:
@@ -92,10 +94,18 @@ class Mirror:
 
 
 def reference(
-    family: int, comp: tuple, temp: float, start: float, *, coarse: bool = False, inverse: bool = False
+    state: tuple,
+    temp: float,
+    start: float,
+    *,
+    coarse: bool = False,
+    inverse: bool = False,
 ) -> tuple:
     """Solve equal fugacity with mpmath (O) or independent scipy/numpy helpers (X)."""
-    number, exp, log = (float, math.exp, math.log) if coarse else (mp.mpf, mp.exp, mp.log)
+    family, comp = state
+    number, exp, log = (
+        (float, math.exp, math.log) if coarse else (mp.mpf, mp.exp, mp.log)
+    )
 
     def phases(arg: float) -> tuple:
         t, p = (arg, number(start)) if inverse else (number(temp), exp(arg))
@@ -104,14 +114,18 @@ def reference(
             aa, bb = a * p / (X.R * t) ** 2, b * p / (X.R * t)
             zs = X.roots(family, aa, bb)
             assert len(zs) == 3
-            phi = [z - 1 - math.log(z - bb) - aa / bb * X.ell(family, z, bb) for z in zs]
+            phi = [
+                z - 1 - math.log(z - bb) - aa / bb * X.ell(family, z, bb) for z in zs
+            ]
             return phi[0] - phi[-1], zs
         a, _, b = F.pure_o(family, *map(mp.mpf, comp), t)
         rt = F.gas() * t
         aa, bb = a * p / rt**2, b * p / rt
         zs = F.roots_o(family, aa, bb)
         assert len(zs) == 3
-        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(family, aa, bb, zs[-1]), zs
+        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(
+            family, aa, bb, zs[-1]
+        ), zs
 
     def residual(arg: float) -> float:
         """Expose the scalar residual to either independent root solver."""
@@ -137,11 +151,13 @@ def reference_rows(dtype: type) -> list:
             for tr in (0.35, 0.45, 0.55, 0.65, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995):
                 t = float(dtype(comp[0] * tr))
                 seed = Mirror(family, comp, np.float64).pressure(t)[0]
-                o = reference(family, comp, t, seed)
-                x = reference(family, comp, t, seed, coarse=True)
+                o = reference((family, comp), t, seed)
+                x = reference((family, comp), t, seed, coarse=True)
                 measured = mirror.pressure(t)
                 gap = float(o[2] - o[1])
-                for index, (want, coarse, got) in enumerate(zip(o, x, measured, strict=True)):
+                for index, (want, coarse, got) in enumerate(
+                    zip(o, x, measured, strict=True)
+                ):
                     name = "saturation_pressure" if index == 0 else "saturation_z"
                     rows.append(
                         (
@@ -158,8 +174,8 @@ def reference_rows(dtype: type) -> list:
                     )
                 p = float(dtype(o[0]))
                 # Invert independently, retaining the exact rounded pressure as the input.
-                ot = reference(family, comp, t, p, inverse=True)[0]
-                xt = reference(family, comp, t, p, coarse=True, inverse=True)[0]
+                ot = reference((family, comp), t, p, inverse=True)[0]
+                xt = reference((family, comp), t, p, coarse=True, inverse=True)[0]
                 rows.append(
                     (
                         "saturation_temperature",
@@ -195,7 +211,9 @@ def generate(date: str) -> None:
         bounds = {}
         for name, _, _, _, _, o, _, got, gap in rows:
             error = abs(got - o) / (np.finfo(dtype).eps * abs(o) / gap)
-            bounds[name] = max(bounds.get(name, 16), 2 ** math.ceil(math.log2(max(16, 4 * error))))
+            bounds[name] = max(
+                bounds.get(name, 16), 2 ** math.ceil(math.log2(max(16, 4 * error)))
+            )
         for name, f, c, arg, idx, o, x, _, gap in rows:
             assert abs(x - o) <= 1e-9 * abs(o), (name, f, c, arg, o, x)
             scale, k = abs(o) / gap, bounds[name]
@@ -221,12 +239,17 @@ def generate(date: str) -> None:
                 comp[field] = bad
                 fields = "\t".join(map(str, comp))
                 error = ("tc", "pc", "omega")[field]
-                lines.append(f"{name}\t2\t{fields}\t100\t0\tInvalidInput:{error}\t-\t-\t-\t-")
+                lines.append(
+                    f"{name}\t2\t{fields}\t100\t0\tInvalidInput:{error}\t-\t-\t-\t-"
+                )
             critical = 4600000 if argname == "p" else 190.6
             lines.extend(
-                f"{prefix}\t{arg}\t0\tNoValue\t-\t-\t-\t-" for arg in (critical, critical * 2)
+                f"{prefix}\t{arg}\t0\tNoValue\t-\t-\t-\t-"
+                for arg in (critical, critical * 2)
             )
-        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
+        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text(
+            "\n".join(lines) + "\n"
+        )
 
 
 if __name__ == "__main__":
