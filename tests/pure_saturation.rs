@@ -15,7 +15,7 @@ fn properties<T: Float>() {
             let r = Reduced { a: pure_a(family, &c, t).unwrap() * p / (rt * rt), b: pure_b(family, &c).unwrap() * p / rt };
             let phi = |z| ((z - T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
             assert!((phi(zl) - phi(zv)).abs() <= T::from_f64(64.0) * T::EPSILON);
-            let back = saturation_temperature(family, &c, p).unwrap();
+            let back = saturation_temperature(family, &c, p).unwrap_or_else(|e| panic!("{family:?} tr={tr} p={p}: {e}"));
             assert!((back - t).abs() <= T::from_f64(128.0) * T::EPSILON * t);
             if tr == 0.7 && matches!(family, Family::Srk | Family::Pr) {
                 let estimate = c.pc.to_f64() * 10.0_f64.powf(-1.0 - c.omega.to_f64());
