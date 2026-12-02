@@ -58,8 +58,7 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 			return value(v)
 		}
 		vn := v - g/gp
-		inside := vn > lo && vn < hi
-		if !inside {
+		if !(vn > lo && vn < hi) {
 			vn = (lo + hi) / 2
 		}
 		if abs(vn-v) <= tol*abs(vn) || hi-lo <= tol*max(abs(lo), abs(hi)) {
@@ -94,11 +93,10 @@ func PhaseCompositions[T Float](z, k []T, v T, x, y []T) error {
 		if err != nil {
 			return err
 		}
-		yi, ey := value(k[i] * x[i])
-		if ey != nil {
-			return ey
+		y[i], err = value(k[i] * x[i])
+		if err != nil {
+			return err
 		}
-		y[i] = yi
 	}
 	return nil
 }
