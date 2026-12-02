@@ -45,21 +45,13 @@ func checkMinLen(name string, length, need int) error {
 }
 
 func checkFractions[T Float](name string, x []T, n int) (T, error) {
-	bad := &InvalidInputError{name, "needs one finite entry >= 0 for each component and a sum > 0"}
-	if len(x) != n {
-		return 0, bad
-	}
 	var sum T
+	valid := len(x) == n
 	for _, v := range x {
-		if !isFinite(v) || v < 0 {
-			return 0, bad
-		}
+		valid = valid && isFinite(v) && v >= 0
 		sum += v
 	}
-	if sum > 0 && isFinite(sum) {
-		return sum, nil
-	}
-	return 0, bad
+	return sum, invalidWhen(!valid || !(sum > 0) || !isFinite(sum), name, "needs one finite entry >= 0 for each component and a sum > 0")
 }
 
 func value[T Float](v T) (T, error) {

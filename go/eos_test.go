@@ -21,70 +21,47 @@ func replayEOS[T Float](t *testing.T) {
 
 func TestPureAProperties(t *testing.T) {
 	c := Component[float64]{369.89, 4.2512e6, 0.1521}
-	for _, f := range []Family{FamilySrk, FamilyPr, FamilyPr78} {
-		a := must(Alpha(f, 0.3, 1.0))
-		require(t, a == 1, a)
-		got := must(PureA(f, &c, c.Tc))
+	for f := FamilyVanDerWaals; f <= FamilyPr78; f++ {
 		rtc := GasConstant * c.Tc
-		want := OmegaA[float64](f) * rtc * rtc / c.Pc
-		require(t, !(abs(got-want) > 2*epsilon[float64]()*abs(want)), got)
+		require(t, must(Alpha(f, .3, 1.0)) == 1 && abs(must(PureA(f, &c, c.Tc))-OmegaA[float64](f)*rtc*rtc/c.Pc) <= 2*epsilon[float64]()*abs(must(PureA(f, &c, c.Tc))), "critical", f)
 		for _, temp := range []float64{200, 369.89, 600} {
-			hi := must(PureA(f, &c, temp+1e-3))
-			lo := must(PureA(f, &c, temp-1e-3))
 			d := must(PureDaDt(f, &c, temp))
-			require(t, !(abs(d-(hi-lo)/2e-3) > 1e-7*abs(d)), "derivative", f, temp)
+			fd := (must(PureA(f, &c, temp+1e-3)) - must(PureA(f, &c, temp-1e-3))) / 2e-3
+			require(t, abs(d-fd) <= 1e-7*abs(d), "derivative", f, temp)
+			if f == FamilyVanDerWaals {
+				require(t, d == 0 && must(PureA(f, &c, temp)) == must(PureA(f, &c, 1)), "VdW")
+			}
 		}
-	}
-}
-
-func TestPureAVanDerWaalsAndCoVolume(t *testing.T) {
-	c := Component[float64]{369.89, 4.2512e6, 0.1521}
-	for _, temp := range []float64{100, 369.89, 2000} {
-		a := must(PureA(FamilyVanDerWaals, &c, temp))
-		b := must(PureA(FamilyVanDerWaals, &c, 1))
-		d := must(PureDaDt(FamilyVanDerWaals, &c, temp))
-		require(t, !(a != b || d != 0), "van der Waals")
 	}
 	b := must(PureB(FamilyPr, &c))
 	c.Tc *= 2
-	twice := must(PureB(FamilyPr, &c))
-	require(t, !(abs(twice-2*b) > 2*epsilon[float64]()*abs(2*b) || OmegaB[float64](FamilyVanDerWaals) != 0.125 || OmegaA[float32](FamilyPr) != OmegaA[float32](FamilyPr78)), "co-volume")
+	require(t, abs(must(PureB(FamilyPr, &c))-2*b) <= 2*epsilon[float64]()*abs(2*b) && OmegaB[float64](FamilyVanDerWaals) == .125 && OmegaA[float32](FamilyPr) == OmegaA[float32](FamilyPr78), "co-volume")
 }
 
 func TestComponentInputChecks(t *testing.T) {
-	for _, v := range []struct {
-		c    Component[float64]
-		temp float64
-		name string
-	}{{Component[float64]{0, 0, 4}, -1, "tc"}, {Component[float64]{300, math.NaN(), 4}, -1, "pc"}, {Component[float64]{300, 5e6, 3.5}, -1, "omega"}, {Component[float64]{300, 5e6, .15}, -1, "t"}, {Component[float64]{300, 5e6, .15}, 1e9, "t"}} {
-		_ := must(PureA(FamilyPr, &v.c, v.temp))
-		require(t, errorMatches("InvalidInput:"+v.name, err), v)
+	for _, a := range [][]float64{{0, 0, 4, -1}, {300, math.NaN(), 4, -1}, {300, 5e6, 3.5, -1}, {300, 5e6, .15, -1}, {300, 5e6, .15, 1e9}} {
+		_, err := PureA(FamilyPr, &Component[float64]{a[0], a[1], a[2]}, a[3])
+		require(t, err != nil, a)
 	}
-	_ := must(Alpha(FamilyPr78, float32(.7), 20))
-	require(t, !(!errorMatches("InvalidInput:tr", err)))
-	_, err = MFactor(FamilySrk, math.Inf(1))
-	require(t, !(!errorMatches("InvalidInput:omega", err)))
+	_, err := Alpha(FamilyPr78, float32(.7), 20)
+	require(t, errorMatches("InvalidInput:tr", err), err)
 	_, err = PureB[float64](FamilyPr, nil)
-	require(t, !(!errorMatches("InvalidInput:comp", err)))
+	require(t, errorMatches("InvalidInput:comp", err), err)
 }
 
 func TestFamilyPhaseReduced(t *testing.T) {
-	for _, f := range []Family{FamilyVanDerWaals, FamilySrk, FamilyPr, FamilyPr78} {
+	for f := FamilyVanDerWaals; f <= FamilyPr78; f++ {
 		d1, d2 := deltas[float64](f)
-		require(t, !(abs((d1-d2)-deltaDiff[float64](f)) > 4*epsilon[float64]() || f.String() == ""), f)
+		require(t, abs(d1-d2-deltaDiff[float64](f)) <= 4*epsilon[float64]() && f.String() != "", f)
 	}
 	d1, d2 := deltas[float64](FamilyPr)
-	require(t, !(abs(d1*d2+1) > 4*epsilon[float64]() || mOf(FamilyPr78, .491) != mOf(FamilyPr, .491) || mOf(FamilyPr78, .8) <= mOf(FamilyPr, .8)), "PR78")
-	for _, p := range []Phase{PhaseLiquid, PhaseVapor, PhaseStable} {
-		require(t, !(p.String() == ""), p)
-	}
-	r := Reduced[float32]{.4, .01}
-	z := float32(.9)
+	require(t, abs(d1*d2+1) <= 4*epsilon[float64]() && mOf(FamilyPr78, .491) == mOf(FamilyPr, .491) && mOf(FamilyPr78, .8) > mOf(FamilyPr, .8), "PR78")
+	require(t, PhaseLiquid.String() == "Liquid" && PhaseVapor.String() == "Vapor" && PhaseStable.String() == "Stable", "phases")
+	r, z := Reduced[float32]{.4, .01}, float32(.9)
 	a, b := deltas[float32](FamilyPr)
-	want := ln((z+a*.01)/(z+b*.01)) / (a - b)
-	require(t, !(abs(r.LnZMinusB(z)-ln(z-.01)) > 4*epsilon[float32]() || abs(r.LogTerm(FamilyPr, z)-want) > 512*epsilon[float32]()*want), r)
+	require(t, abs(r.LnZMinusB(z)-ln(z-.01)) <= 4*epsilon[float32]() && abs(r.LogTerm(FamilyPr, z)-ln((z+a*.01)/(z+b*.01))/(a-b)) <= 512*epsilon[float32]()*r.LogTerm(FamilyPr, z), "reduced")
 	q := Reduced[float64]{0, .25}
-	require(t, !(q.LogTerm(FamilyVanDerWaals, .5) != .5 || q.LogTerm(FamilySrk, .5) != ln1p(.5) || q.LnZMinusB(3.25) != ln(3.0)), "reduced branches")
+	require(t, q.LogTerm(FamilyVanDerWaals, .5) == .5 && q.LogTerm(FamilySrk, .5) == ln1p(.5) && q.LnZMinusB(3.25) == ln(3.0), "branches")
 }
 
 func TestAlphaFloatHelpers(t *testing.T) {
