@@ -11,7 +11,12 @@ type (
 )
 
 // Families select van der Waals, SRK, PR, and PR78 correlations, respectively.
-const FamilyVanDerWaals, FamilySrk, FamilyPr, FamilyPr78 Family = 0, 1, 2, 3
+const (
+	FamilyVanDerWaals Family = iota
+	FamilySrk
+	FamilyPr
+	FamilyPr78
+)
 
 func (f Family) String() string { return [...]string{"VanDerWaals", "Srk", "Pr", "Pr78"}[f] }
 
@@ -19,20 +24,27 @@ func (f Family) String() string { return [...]string{"VanDerWaals", "Srk", "Pr",
 type Phase int
 
 // Phase selectors choose liquid, vapor, and stable roots, respectively.
-const PhaseLiquid, PhaseVapor, PhaseStable Phase = 0, 1, 2
+const (
+	PhaseLiquid Phase = iota
+	PhaseVapor
+	PhaseStable
+)
 
 func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}[p] }
-func deltas[T Float](f Family) (T, T) {
-	d := [4][2]float64{{0, 0}, {1, 0}, {2.414213562373095, -0.41421356237309505}, {2.414213562373095, -0.41421356237309505}}[f]
-	return fromF64[T](d[0]), fromF64[T](d[1])
+
+// Dimensionless critical constants, d1, d2, and their separately rounded difference.
+var familyData = [3][5]float64{
+	{0.421875, 0.125, 0, 0, 0},
+	{0.4274802335403414, 0.08664034996495772, 1, 0, 1},
+	{0.4572355289213822, 0.07779607390388846, 2.414213562373095, -0.41421356237309505, 2.82842712474619},
 }
 
-func deltaDiff[T Float](f Family) T {
-	return fromF64[T]([4]float64{0, 1, 2.82842712474619, 2.82842712474619}[f])
-}
+func coefficient[T Float](f Family, i int) T { return fromF64[T](familyData[min(f, FamilyPr)][i]) }
+func deltas[T Float](f Family) (T, T)        { return coefficient[T](f, 2), coefficient[T](f, 3) }
+func deltaDiff[T Float](f Family) T          { return coefficient[T](f, 4) }
 
 func checkOmega[T Float](w T) error {
-	return invalidWhen(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
+	return badInput(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
 }
 
 func checkComponent[T Float](c *Component[T]) error {
@@ -43,14 +55,10 @@ func checkComponent[T Float](c *Component[T]) error {
 }
 
 // OmegaA returns dimensionless Omega_a, a(Tc)=Omega_a (R Tc)^2/Pc; no errors.
-func OmegaA[T Float](f Family) T {
-	return fromF64[T]([4]float64{0.421875, 0.4274802335403414, 0.4572355289213822, 0.4572355289213822}[f])
-}
+func OmegaA[T Float](f Family) T { return coefficient[T](f, 0) }
 
 // OmegaB returns dimensionless Omega_b, b=Omega_b R Tc/Pc; no errors.
-func OmegaB[T Float](f Family) T {
-	return fromF64[T]([4]float64{0.125, 0.08664034996495772, 0.07779607390388846, 0.07779607390388846}[f])
-}
+func OmegaB[T Float](f Family) T { return coefficient[T](f, 1) }
 
 // MFactor returns dimensionless m(omega); InvalidInputError names nonfinite omega or omega outside [-1,3].
 func MFactor[T Float](f Family, w T) (T, error) { return mOf(f, w), checkOmega(w) }
@@ -72,7 +80,7 @@ func mOf[T Float](f Family, w T) T {
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
 	m, st := mOf(f, w), sqrt(tr)
 	s := 1 + T(m*(1-st))
-	return s, st, m, invalidWhen(!(s > 0), name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)")
+	return s, st, m, badInput(s <= 0 || !isFinite(s), name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)")
 }
 
 // Alpha returns (1+m(1-sqrt(tr)))^2, dimensionless; checks omega, positive tr, then root factor (tr).

@@ -25,7 +25,7 @@ func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
 func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
 func acos[T Float](x T) T          { return T(math.Acos(float64(x))) }
 func mulAdd[T Float](x, a, b T) T  { return T(math.FMA(float64(x), float64(a), float64(b))) }
-func invalidWhen(bad bool, name, reason string) error {
+func badInput(bad bool, name, reason string) error {
 	if bad {
 		return &InvalidInputError{name, reason}
 	}
@@ -33,16 +33,12 @@ func invalidWhen(bad bool, name, reason string) error {
 }
 
 func checkPositive[T Float](name string, v T) error {
-	return invalidWhen(!isFinite(v) || v <= 0, name, "must be finite and greater than 0")
+	return badInput(!isFinite(v) || v <= 0, name, "must be finite and greater than 0")
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return invalidWhen(!isFinite(v), name, "must be finite")
-}
+func checkFinite[T Float](n string, v T) error { return badInput(!isFinite(v), n, "must be finite") }
 
-func checkMinLen(name string, length, need int) error {
-	return invalidWhen(length < need, name, "the slice is too short")
-}
+func checkMinLen(n string, l, need int) error { return badInput(l < need, n, "the slice is too short") }
 
 func checkFractions[T Float](name string, x []T, n int) (T, error) {
 	var sum T
@@ -51,7 +47,7 @@ func checkFractions[T Float](name string, x []T, n int) (T, error) {
 		valid = valid && isFinite(v) && v >= 0
 		sum += v
 	}
-	return sum, invalidWhen(!valid || !(sum > 0) || !isFinite(sum), name, "needs one finite entry >= 0 for each component and a sum > 0")
+	return sum, badInput(!valid || sum <= 0 || !isFinite(sum), name, "needs one finite entry >= 0 for each component and a sum > 0")
 }
 
 func value[T Float](v T) (T, error) {

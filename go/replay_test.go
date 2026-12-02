@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -73,7 +74,7 @@ func caseOf(code float64) fixtureCase {
 		if r[0] != want {
 			continue
 		}
-		assert(strings.Contains("|tc|pc|omega|kij|x|k|c|", "|"+r[1]+"|"), "unknown case field")
+		assert(slices.Contains([]string{"tc", "pc", "omega", "kij", "x", "k", "c"}, r[1]), "unknown case field")
 		out[r[1]] = must(fixture.Floats(r[2], ","))
 	}
 	assert(len(out["x"]) > 0, "no case")
@@ -201,11 +202,11 @@ func TestReplayGuards(t *testing.T) {
 	for _, f := range []func([]float64) (float64, error){func(a []float64) (float64, error) { return OmegaA[float64](family(a[0])) * (1 + 1e-6), nil }, func([]float64) (float64, error) { return math.NaN(), nil }, func([]float64) (float64, error) { return 0, &InvalidInputError{"wrong", "test"} }} {
 		c := &capture{}
 		replay(c, "omega_a", f)
-		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "guard", c.messages)
+		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), "guard", c.messages)
 	}
 	c := &capture{}
 	replay(c, "absent", func([]float64) (float64, error) { return 0, nil })
-	require(t, !(len(c.messages) != 1), "missing function accepted")
+	require(t, len(c.messages) == 1, "missing function accepted")
 	require(t, !(family(3) != FamilyPr78 || phase(2) != PhaseStable), "codes")
 	v := caseOf(3)
 	require(t, !(len(components[float32](v)) != len(convert[float32](v["x"])) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5), "case")

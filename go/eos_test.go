@@ -15,7 +15,7 @@ func replayEOS[T Float](t *testing.T) {
 	for i, f := range functions {
 		r := replay(t, names[i], func(a []T) (T, error) { return callEOS(f, a) })
 		t.Logf("%s: %+v", names[i], r)
-		require(t, !([3]int{r.Rows, r.ErrorRows, r.XRows} != wants[i]), names[i], r)
+		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == wants[i], names[i], r)
 	}
 }
 
