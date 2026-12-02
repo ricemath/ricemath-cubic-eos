@@ -9,7 +9,7 @@ type Positions = &'static [(&'static str, i32)];
 #[rustfmt::skip]
 const FUNCTIONS: &[(&str, usize, Positions)] = &[
     ("alpha",104,&[("family",0),("omega",1),("tr",2)]),
-    ("ln_phi",159,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5),("work",6),("out",6)]),
+    ("ln_phi",159,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("p",4),("z",5),("out",6)]),
     ("ln_phi_shift",25,&[("c",0),("t",1),("p",2)]),
     ("m_factor",43,&[("family",0),("omega",1)]),
     ("mixture_params",515,&[("tc",0),("pc",0),("omega",0),("comps",0),("kij",0),("family",0),("x",1),("t",3),("work",4)]),
@@ -31,6 +31,7 @@ const FUNCTIONS: &[(&str, usize, Positions)] = &[
     ("z_phase",462,&[("family",0),("a",1),("b",2),("phase",3)]),
     ("z_roots",358,&[("family",0),("a",1),("b",2)]),
 ];
+#[rustfmt::skip]
 fn expected_code(error: &Error, positions: Positions) -> Result<i32, String> {
     match error {
         Error::InvalidInput { name, .. } => positions.iter().find(|(n, _)| n == name)
@@ -40,6 +41,7 @@ fn expected_code(error: &Error, positions: Positions) -> Result<i32, String> {
         other => Err(format!("unknown error {other:?}")),
     }
 }
+#[rustfmt::skip]
 fn table(text: &str) -> Result<Vec<BTreeMap<&str, &str>>, String> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let columns: Vec<_> = lines.next().ok_or("missing columns")?.split('\t').collect();
@@ -49,26 +51,40 @@ fn table(text: &str) -> Result<Vec<BTreeMap<&str, &str>>, String> {
         Ok(columns.iter().copied().zip(fields).collect())
     }).collect()
 }
+#[rustfmt::skip]
 fn field<'a>(row: &BTreeMap<&str, &'a str>, name: &str) -> Result<&'a str, String> {
     row.get(name).copied().ok_or_else(|| format!("missing column {name}"))
 }
+#[rustfmt::skip]
 fn numbers<T: Float>(text: &str) -> Result<Vec<T>, String> {
     if text == "-" { return Ok(Vec::new()); }
     text.split(',').map(|v| v.parse::<f64>().map(T::from_f64).map_err(|err| format!("{v}: {err}"))).collect()
 }
+#[rustfmt::skip]
 fn integer<T: Float>(v: T) -> i32 { v.to_f64().to_string().parse().expect("integer code") }
+#[rustfmt::skip]
 fn family<T: Float>(v: T) -> e::Family {
     match integer(v) { 0 => e::Family::VanDerWaals, 1 => e::Family::Srk, 2 => e::Family::Pr, 3 => e::Family::Pr78, _ => panic!("family") }
 }
+#[rustfmt::skip]
 fn phase<T: Float>(v: T) -> e::Phase {
     match integer(v) { 0 => e::Phase::Liquid, 1 => e::Phase::Vapor, 2 => e::Phase::Stable, _ => panic!("phase") }
 }
-trait Bits: Float { fn bits(self) -> u64; }
-impl Bits for f64 { fn bits(self) -> u64 { self.to_bits() } }
-impl Bits for f32 { fn bits(self) -> u64 { u64::from(self.to_bits()) } }
+#[rustfmt::skip]
+trait Bits: Float { #[rustfmt::skip]
+fn bits(self) -> u64; }
+#[rustfmt::skip]
+impl Bits for f64 { #[rustfmt::skip]
+fn bits(self) -> u64 { self.to_bits() } }
+#[rustfmt::skip]
+impl Bits for f32 { #[rustfmt::skip]
+fn bits(self) -> u64 { u64::from(self.to_bits()) } }
+#[rustfmt::skip]
 fn bits<T: Bits>(v: &[T]) -> Vec<u64> { v.iter().map(|v| v.bits()).collect() }
 #[derive(Debug)]
+#[rustfmt::skip]
 struct Check { want: Result<Vec<u64>, Error>, code: i32, got: Vec<u64>, markers: Vec<u64> }
+#[rustfmt::skip]
 impl Check {
     fn verify(&self, positions: Positions, error: &str) -> Result<(), String> {
         let (code, want) = match &self.want {
@@ -234,4 +250,8 @@ macro_rules! replay_type {
     };
 }
 replay_type!(double, f64, include_str!("../../tests/fixtures/values.tsv"));
-replay_type!(single, f32, include_str!("../../tests/fixtures/values_f32.tsv"));
+replay_type!(
+    single,
+    f32,
+    include_str!("../../tests/fixtures/values_f32.tsv")
+);
