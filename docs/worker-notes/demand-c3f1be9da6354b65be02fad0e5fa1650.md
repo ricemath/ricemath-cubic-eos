@@ -2,3 +2,4 @@ Implement the Go float helpers, EOS API, and reusable fixture replay in four Go 
 Start with tests that fail against the base, then preserve Rust checks and operation order.
 Validate both precisions, saturation identities, deliberate mutation detection, and the project gate.
 Keep fixture and seed files unchanged; the launcher owns commits.
+Read Rust EOS, float, error, replay and saturation sources; CodeGraph index has zero files, so used direct reads. Saturation APIs are outside this row; test EOS identities using supplied saturation references.
