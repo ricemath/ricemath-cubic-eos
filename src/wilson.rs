@@ -32,8 +32,8 @@
 //! `wilson_pressure` is the pressure at which the Wilson K is 1 (an estimate of the vapor
 //! pressure).
 
-use crate::eos::{Component, check_component};
-use crate::error::{Error, check_positive, value};
+use crate::eos::{check_component, Component};
+use crate::error::{check_positive, value, Error};
 use crate::float::Float;
 
 // `e = (5.373 (1 + omega)) (1 - tc / t)`, left to right, as in the module doc.
@@ -238,7 +238,11 @@ fn saturation_temperature<T: Float>(
     check_positive("p", p)?;
     let oriented = |u| {
         let (r, d) = saturation_residual(comps, f, total, p, u, dew);
-        if dew { (-r, -d) } else { (r, d) }
+        if dew {
+            (-r, -d)
+        } else {
+            (r, d)
+        }
     };
     let missing = Error::NoValue {
         reason: "no finite positive Wilson saturation temperature",
@@ -485,17 +489,26 @@ mod tests {
 ///
 /// [`wilson_flash`] also computes phase compositions.
 pub fn wilson_vapor_fraction<T: Float>(
-    comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T],
+    comps: &[Component<T>],
+    z: &[T],
+    t: T,
+    p: T,
+    k: &mut [T],
 ) -> Result<T, Error> {
     use crate::error::{check_fractions, check_min_len};
     if comps.is_empty() {
-        return Err(Error::InvalidInput { name: "comps", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "comps",
+            reason: "must not be empty",
+        });
     }
     check_fractions("z", z, comps.len())?;
     check_positive("t", t)?;
     check_positive("p", p)?;
     check_min_len("k", k.len(), comps.len())?;
-    for (comp, ki) in comps.iter().zip(k.iter_mut()) { *ki = wilson_k(comp, t, p)?; }
+    for (comp, ki) in comps.iter().zip(k.iter_mut()) {
+        *ki = wilson_k(comp, t, p)?;
+    }
     crate::rachford_rice::rachford_rice(z, &k[..comps.len()])
 }
 
@@ -525,11 +538,20 @@ pub fn wilson_vapor_fraction<T: Float>(
 ///
 /// [`wilson_vapor_fraction`] returns only the fraction.
 pub fn wilson_flash<T: Float>(
-    comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T], x: &mut [T], y: &mut [T],
+    comps: &[Component<T>],
+    z: &[T],
+    t: T,
+    p: T,
+    k: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
 ) -> Result<T, Error> {
     use crate::error::check_min_len;
     if comps.is_empty() {
-        return Err(Error::InvalidInput { name: "comps", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "comps",
+            reason: "must not be empty",
+        });
     }
     crate::error::check_fractions("z", z, comps.len())?;
     check_positive("t", t)?;
