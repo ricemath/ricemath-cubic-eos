@@ -161,3 +161,45 @@ func wilsonSaturationProperties[T Float](t *testing.T) {
   for _,p:=range []T{pc/4,pc/2} { _,err:=WilsonBubbleTemperature(c,[]T{1,1},p); require(t,errorMatches("NoValue",err),pc,p,err) }
  }
 }
+
+// Given invalid inputs, when Wilson estimates run, then the first error kind and field match Rust.
+func TestWilsonKLnKPressureValidation(t *testing.T) {
+ c:=Component[float64]{300,4e6,.1}
+ for _,fn:=range []func(*Component[float64],float64,float64)(float64,error){WilsonK[float64],WilsonLnK[float64],func(c *Component[float64],temp,_ float64)(float64,error){return WilsonPressure(c,temp)}} {
+  for _,a:=range []struct{c Component[float64]; temp,p float64; name string}{
+   {Component[float64]{0,0,4},0,0,"tc"},{Component[float64]{300,0,4},0,0,"pc"},{Component[float64]{300,4e6,4},0,0,"omega"},{c,0,0,"t"},
+  } { _,err:=fn(&a.c,a.temp,a.p); require(t,errorMatches("InvalidInput:"+a.name,err),a,err) }
+ }
+ _,err:=WilsonK(&c,c.Tc,1e-306); require(t,errorMatches("NoValue",err),err)
+ huge:=c; huge.Pc=1e308
+ _,err=WilsonPressure(&huge,2*c.Tc); require(t,errorMatches("NoValue",err),err)
+}
+func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureInvalidInputs(t *testing.T) {
+ c:=Component[float64]{300,4e6,.1}
+ for _,name:=range wilsonNames {
+  field:=choose(strings.Contains(name,"dew"),"y","x")
+  for _,f:=range [][]float64{nil,{0},{-1},{math.NaN()},{math.Inf(1)},{1,1}} {
+   _,err:=wilsonSaturation(name,[]Component[float64]{c},f,300); require(t,errorMatches("InvalidInput:"+field,err),name,f,err)
+  }
+  _,err:=wilsonSaturation[float64](name,nil,nil,300); require(t,errorMatches("InvalidInput:"+field,err),err)
+  for _,bad:=range []struct{c Component[float64]; field string}{{Component[float64]{0,4e6,.1},"tc"},{Component[float64]{300,0,.1},"pc"},{Component[float64]{300,4e6,4},"omega"}} {
+   _,err=wilsonSaturation(name,[]Component[float64]{bad.c},nil,0); require(t,errorMatches("InvalidInput:"+bad.field,err),err)
+  }
+  argField:=choose(strings.Contains(name,"temperature"),"p","t")
+  _,err=wilsonSaturation(name,[]Component[float64]{c},[]float64{1},0); require(t,errorMatches("InvalidInput:"+argField,err),err)
+  constant:=c; constant.Omega=-1
+  for _,p:=range []float64{1e3,c.Pc,1e10} {
+   got,err:=wilsonSaturation(name,[]Component[float64]{constant},[]float64{1},p)
+   if strings.Contains(name,"temperature") { require(t,errorMatches("NoValue",err),name,p,err) } else { require(t,err==nil && got==c.Pc,got,err) }
+  }
+ }
+}
+func TestWilsonFlashValidationErrors(t *testing.T) {
+ c:=[]Component[float64]{{190.564,4.5992e6,.01142}}
+ for _,a:=range []struct{c []Component[float64]; z []float64; temp,p float64; nk,nx,ny int; field string}{
+  {nil,nil,0,0,0,0,0,"comps"},{c,nil,0,0,0,0,0,"z"},{c,[]float64{1},0,0,0,0,0,"t"},{c,[]float64{1},300,0,0,0,0,"p"},{c,[]float64{1},300,1e5,0,0,0,"k"},{c,[]float64{1},300,1e5,1,0,0,"x"},{c,[]float64{1},300,1e5,1,1,0,"y"},
+ } {
+  _,err:=WilsonFlash(a.c,a.z,a.temp,a.p,make([]float64,a.nk),make([]float64,a.nx),make([]float64,a.ny)); require(t,errorMatches("InvalidInput:"+a.field,err),a,err)
+  if a.field!="x" && a.field!="y" { _,err=WilsonVaporFraction(a.c,a.z,a.temp,a.p,make([]float64,a.nk)); require(t,errorMatches("InvalidInput:"+a.field,err),a,err) }
+ }
+}
