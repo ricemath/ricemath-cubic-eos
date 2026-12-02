@@ -3,8 +3,7 @@ package cubiceos
 import "math"
 
 func wilsonExponent[T Float](c *Component[T], t T) T {
-	factor := fromF64[T](5.373) * (1 + c.Omega)
-	return factor * (1 - c.Tc/t)
+	return T(fromF64[T](5.373)*(1+c.Omega)) * (1 - c.Tc/t)
 }
 
 // WilsonK returns dimensionless (Pc/p) exp(5.373(1+Omega)(1-Tc/t)); t, Tc in K, p, Pc in Pa.
@@ -176,11 +175,8 @@ func wilsonFlashInputs[T Float](comps []Component[T], z []T, t, p T, k []T) erro
 	return firstError(err, checkPositive("t", t), checkPositive("p", p), checkMinLen("k", len(k), len(comps)))
 }
 
-// WilsonVaporFraction writes Ki=(Pci/p) exp(ei) and solves the Rachford-Rice
-// equation for dimensionless vapor fraction, including negative flashes. t is K,
-// p is Pa. InvalidInputError checks comps, z, t, p, k length, then components
-// and K straddling 1 on active feed; NoValueError and NoConvergenceError propagate.
-// Only the first len(comps) entries of caller-owned k are written.
+// WilsonVaporFraction writes Ki=(Pci/p) exp(ei), returning dimensionless Rachford-Rice vapor fraction; t in K, p in Pa.
+// InvalidInputError checks comps, z, t, p, k length, components, active K straddling 1; NoValueError and NoConvergenceError propagate. Output tails are untouched.
 func WilsonVaporFraction[T Float](comps []Component[T], z []T, t, p T, k []T) (T, error) {
 	if err := wilsonFlashInputs(comps, z, t, p, k); err != nil {
 		return 0, err
@@ -195,10 +191,8 @@ func WilsonVaporFraction[T Float](comps []Component[T], z []T, t, p T, k []T) (T
 	return RachfordRice(z, k[:len(comps)])
 }
 
-// WilsonFlash writes Wilson Ki, xi=(zi/sum(z))/(1+v(Ki-1)), yi=Ki xi and
-// returns dimensionless v from Rachford-Rice. t is K, p is Pa. InvalidInputError
-// checks comps, z, t, p, k/x/y lengths, then components and phase inputs in order.
-// NoValueError and NoConvergenceError propagate. Output tails are untouched.
+// WilsonFlash writes Wilson Ki, xi=(zi/sum(z))/(1+v(Ki-1)), yi=Ki xi, returning dimensionless v; t in K, p in Pa.
+// InvalidInputError checks comps, z, t, p, k/x/y lengths, components, phase inputs; NoValueError and NoConvergenceError propagate. Output tails are untouched.
 func WilsonFlash[T Float](comps []Component[T], z []T, t, p T, k, x, y []T) (T, error) {
 	if err := firstError(wilsonFlashInputs(comps, z, t, p, k), checkMinLen("x", len(x), len(comps)), checkMinLen("y", len(y), len(comps))); err != nil {
 		return 0, err
