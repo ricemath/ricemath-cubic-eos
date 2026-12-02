@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -27,51 +28,40 @@ func fileOf[T Float]() string {
 	return "values.tsv"
 }
 
-func table(name string) *fixture.Table {
-	v, err := fixture.Read(filepath.Join("..", "tests", name))
+func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
 
-func number(s string) float64 {
-	v, _, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
+func table(name string) *fixture.Table { return must(fixture.Read(filepath.Join("..", "tests", name))) }
+func number(s string) float64          { return must(strconv.ParseFloat(s, 64)) }
+func assert(ok bool, message string) {
+	if !ok {
+		panic(message)
 	}
-	return v
 }
 
 func rows[T Float]() [][]string {
 	v := table(filepath.Join("fixtures", fileOf[T]()))
-	if strings.Join(v.Columns, "\t") != "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup" {
-		panic("bad fixture columns")
-	}
+	assert(strings.Join(v.Columns, "\t") == "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup", "bad fixture columns")
 	return v.Rows
 }
 
 func index(v float64) int {
-	if !(v >= 0 && v <= 1e6 && math.Float64bits(math.Mod(v, 1)) == 0) {
-		panic("bad code")
-	}
+	assert(v >= 0 && v <= 1e6 && math.Float64bits(math.Mod(v, 1)) == 0, "bad code")
 	return int(v)
 }
 
 func family(v float64) Family {
-	n := index(v)
-	if n > 3 {
-		panic("bad family")
-	}
-	return Family(n)
+	assert(index(v) <= 3, "bad family")
+	return Family(v)
 }
 
 func phase(v float64) Phase {
-	n := index(v)
-	if n > 2 {
-		panic("bad phase")
-	}
-	return Phase(n)
+	assert(index(v) <= 2, "bad phase")
+	return Phase(v)
 }
 
 type fixtureCase map[string][]float64
@@ -83,20 +73,10 @@ func caseOf(code float64) fixtureCase {
 		if r[0] != want {
 			continue
 		}
-		v, err := fixture.Floats(r[2], ",")
-		if err != nil {
-			panic(err)
-		}
-		switch r[1] {
-		case "tc", "pc", "omega", "kij", "x", "k", "c":
-			out[r[1]] = v
-		default:
-			panic("unknown case field")
-		}
+		assert(strings.Contains("|tc|pc|omega|kij|x|k|c|", "|"+r[1]+"|"), "unknown case field")
+		out[r[1]] = must(fixture.Floats(r[2], ","))
 	}
-	if len(out["x"]) == 0 {
-		panic("no case")
-	}
+	assert(len(out["x"]) > 0, "no case")
 	return out
 }
 
@@ -129,13 +109,18 @@ func errorMatches(want string, err error) bool {
 // Error rows match both kind and argument name. Missing functions fail.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	t.Helper()
-	r, failures, last := report{}, make([]string, 0), map[string][2]float64{}
+	r, failures, last := report{}, []string{}, map[string][2]float64{}
+	check := func(ok bool, at string, detail any) {
+		if !ok {
+			failures = append(failures, fmt.Sprint(at, ": ", detail))
+		}
+	}
 	for _, v := range rows[T]() {
 		if v[0] != name {
 			continue
 		}
 		r.Rows++
-		a := make([]T, 0, 7)
+		a := []T{}
 		for _, s := range v[1:8] {
 			if s != "-" {
 				a = append(a, fromF64[T](number(s)))
@@ -145,38 +130,27 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		at := fmt.Sprintf("%s %s%v", fileOf[T](), name, a)
 		if v[8] != "-" {
 			r.ErrorRows++
-			if !errorMatches(v[8], err) {
-				failures = append(failures, fmt.Sprintf("%s: want %s, got %v", at, v[8], err))
-			}
+			check(errorMatches(v[8], err), at, fmt.Sprintf("want %s, got %v", v[8], err))
 			continue
 		}
+		check(err == nil, at, err)
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
 			continue
 		}
-		y, o, scale, k := float64(got), number(v[9]), number(v[10]), number(v[11])
-		unit := float64(epsilon[T]()) * scale
-		bound := k * unit
+		y, o, unit := float64(got), number(v[9]), float64(epsilon[T]())*number(v[10])
+		bound := number(v[11]) * unit
 		if unit > 0 {
 			r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
 		}
-		if !(math.Abs(y-o) <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %.17g want %.17g bound %g", at, y, o, bound))
-		}
+		check(math.Abs(y-o) <= bound, at, fmt.Sprintf("route O got %.17g want %.17g bound %g", y, o, bound))
 		if v[12] != "-" {
 			r.XRows++
 			x := number(v[12])
-			if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
-				failures = append(failures, at+": route X")
-			}
+			check(math.Abs(y-x) <= bound+math.Abs(x-o), at, "route X")
 		}
-		if !monotonic(last, v, y, bound) {
-			failures = append(failures, at+": route P")
-		}
+		check(monotonic(last, v, y, bound), at, "route P")
 	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
+	check(r.Rows > 0, name, "no rows")
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s %s\n%s", fileOf[T](), name, strings.Join(failures, "\n"))
 	}
@@ -222,27 +196,19 @@ func replayCoVolume[T Float](t reporter, n string, f func(Family, *Component[T])
 
 type capture struct{ messages []string }
 
-func (*capture) Helper() {}
+func (*capture) Helper()                     {}
 func (c *capture) Errorf(f string, a ...any) { c.messages = append(c.messages, fmt.Sprintf(f, a...)) }
 
 func TestReplayGuards(t *testing.T) {
 	for _, f := range []func([]float64) (float64, error){func(a []float64) (float64, error) { return OmegaA[float64](family(a[0])) * (1 + 1e-6), nil }, func([]float64) (float64, error) { return math.NaN(), nil }, func([]float64) (float64, error) { return 0, &InvalidInputError{"wrong", "test"} }} {
 		c := &capture{}
 		replay(c, "omega_a", f)
-		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
-			t.Fatalf("guard: %v", c.messages)
-		}
+		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "guard: %v", c.messages)
 	}
 	c := &capture{}
 	replay(c, "absent", func([]float64) (float64, error) { return 0, nil })
-	if len(c.messages) != 1 {
-		t.Fatal("missing function accepted")
-	}
-	if family(3) != FamilyPr78 || phase(2) != PhaseStable {
-		t.Fatal("codes")
-	}
+	require(t, !(len(c.messages) != 1), "missing function accepted")
+	require(t, !(family(3) != FamilyPr78 || phase(2) != PhaseStable), "codes")
 	v := caseOf(3)
-	if len(components[float32](v)) != len(convert[float32](v["x"])) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5 {
-		t.Fatal("case")
-	}
+	require(t, !(len(components[float32](v)) != len(convert[float32](v["x"])) || len(v["kij"])+len(v["k"]) != 0 || len(v["c"]) != 5), "case")
 }
