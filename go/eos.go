@@ -68,13 +68,11 @@ func mOf[T Float](f Family, w T) T {
 	if f == FamilyVanDerWaals {
 		return 0
 	}
-	if f == FamilySrk {
-		return T(T(c(-0.176)*w+c(1.574))*w) + c(0.480)
+	coeff := [4][3]float64{{0, 0, 0}, {-.176, 1.574, .480}, {-.26992, 1.54226, .37464}, {-.26992, 1.54226, .37464}}[f]
+	if f == FamilyPr78 && w > c(.491) {
+		return T(T(T(c(.016666)*w+c(-.164423))*w+c(1.48503))*w) + c(.379642)
 	}
-	if f == FamilyPr78 && w > c(0.491) {
-		return T(T(T(c(0.016666)*w+c(-0.164423))*w+c(1.48503))*w) + c(0.379642)
-	}
-	return T(T(c(-0.26992)*w+c(1.54226))*w) + c(0.37464)
+	return T(T(c(coeff[0])*w+c(coeff[1]))*w) + c(coeff[2])
 }
 
 func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
@@ -87,11 +85,6 @@ func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
 func Alpha[T Float](f Family, w, tr T) (T, error) {
 	s, _, _, err := rootFactor("tr", f, w, tr)
 	return s * s, firstError(checkOmega(w), checkPositive("tr", tr), err)
-}
-
-func criticalA[T Float](f Family, c *Component[T]) T {
-	rtc := fromF64[T](GasConstant) * c.Tc
-	return OmegaA[T](f) * rtc * rtc / c.Pc
 }
 
 // PureA returns Omega_a (R Tc)^2/Pc * alpha (Pa m^6/mol^2); checks comp, tc, pc, omega, t, root factor; overflow is NoValueError.
@@ -108,10 +101,12 @@ func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
 	if err != nil {
 		return 0, err
 	}
+	rtc := fromF64[T](GasConstant) * c.Tc
+	ac := OmegaA[T](f) * rtc * rtc / c.Pc
 	if derivative {
-		return value(-(criticalA(f, c) * m * s) / (c.Tc * st))
+		return value(-(ac * m * s) / (c.Tc * st))
 	}
-	return value(criticalA(f, c) * (s * s))
+	return value(ac * (s * s))
 }
 
 // PureB returns Omega_b R Tc/Pc (m^3/mol); checks comp, tc, pc, omega; overflow is NoValueError.

@@ -174,25 +174,6 @@ func monotonic(last map[string][2]float64, v []string, y, bound float64) bool {
 	return -step <= 2*math.Max(bound, prev[1])
 }
 
-// callEOS adapts each EOS argument shape; replay itself accepts arbitrary numeric closures.
-func callEOS[T Float](f any, a []T) (T, error) {
-	fam := family(float64(a[0]))
-	switch fn := f.(type) {
-	case func(Family) T:
-		return fn(fam), nil
-	case func(Family, T) (T, error):
-		return fn(fam, a[1])
-	case func(Family, T, T) (T, error):
-		return fn(fam, a[1], a[2])
-	case func(Family, *Component[T], T) (T, error):
-		return fn(fam, &Component[T]{a[1], a[2], a[3]}, a[4])
-	case func(Family, *Component[T]) (T, error):
-		return fn(fam, &Component[T]{a[1], a[2], a[3]})
-	default:
-		panic("unsupported replay shape")
-	}
-}
-
 type capture struct{ messages []string }
 
 func (*capture) Helper()                     {}
