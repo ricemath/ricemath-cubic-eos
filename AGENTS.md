@@ -107,3 +107,12 @@
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+`rm_cubiceos_error_kind`, `rm_cubiceos_error_kind_name` and `rm_cubiceos_version` have no detail argument.
+Use small `Fault` errors, `Fail::At(kind, name, reason)` for C faults, and `finish` to write details once.
+Check nulls, convert inputs, call the core, write successful outputs, write details, then return.
+`finish` runs after the panic guard; adapters never receive the detail pointer.
+The code names the C argument position; `field` preserves the original core name.
+Each call in progress owns its struct; no error state is stored between calls.
