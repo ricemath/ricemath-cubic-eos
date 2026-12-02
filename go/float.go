@@ -7,6 +7,7 @@ import "math"
 // are evaluated in float64 then rounded, with agreement checked by fixtures.
 // FMA rounds once in float64, then converts to T (float32 may double round).
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -30,18 +31,21 @@ func checkPositive[T Float](name string, v T) error {
 	}
 	return &InvalidInputError{name, "must be finite and greater than 0"}
 }
+
 func checkFinite[T Float](name string, v T) error {
 	if isFinite(v) {
 		return nil
 	}
 	return &InvalidInputError{name, "must be finite"}
 }
+
 func checkMinLen(name string, length, need int) error {
 	if length >= need {
 		return nil
 	}
 	return &InvalidInputError{name, "the slice is too short"}
 }
+
 func checkFractions[T Float](name string, x []T, n int) (T, error) {
 	bad := &InvalidInputError{name, "needs one finite entry >= 0 for each component and a sum > 0"}
 	if len(x) != n {
@@ -59,6 +63,7 @@ func checkFractions[T Float](name string, x []T, n int) (T, error) {
 	}
 	return 0, bad
 }
+
 func value[T Float](v T) (T, error) {
 	if isFinite(v) {
 		return v, nil

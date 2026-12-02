@@ -4,3 +4,4 @@ Validate both precisions, saturation identities, deliberate mutation detection, 
 Keep fixture and seed files unchanged; the launcher owns commits.
 Read Rust EOS, float, error, replay and saturation sources; CodeGraph index has zero files, so used direct reads. Saturation APIs are outside this row; test EOS identities using supplied saturation references.
 Tests failed on missing base APIs before implementation. Implemented float checks, EOS operations, and O/X/P replay; all 456 rows pass in each precision with exact Rust error counts and worst errors. Adding property and guard coverage next.
+Added critical-point, derivative, co-volume, validation-order, PR78 switch, reduced-term, and float-helper tests. Asked whether unavailable saturation APIs belong in this row; awaiting scope clarification.
