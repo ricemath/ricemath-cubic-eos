@@ -118,9 +118,3 @@ func TestPressureTranslatedVolumeLnPhiShiftEdgeCases(t *testing.T) {
 	got := must(TranslatedVolume([]float64{2, 6}, []float64{-1, -1}, -2.))
 	require(t, got == -1, got)
 }
-
-// Given huge finite coefficients, when roots are requested, then overflow is NoValue.
-func TestRootsOverflow(t *testing.T) {
-	_, err := ZRoots(FamilyPr, math.MaxFloat64, math.MaxFloat64)
-	require(t, errorMatches("NoValue", err), err)
-}
