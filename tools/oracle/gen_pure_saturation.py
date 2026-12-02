@@ -17,9 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def load(name: str) -> object:
     """Load an existing reference backend without changing it."""
-    spec = importlib.util.spec_from_file_location(
-        name, Path(__file__).with_name(name + ".py")
-    )
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
     if spec is None or spec.loader is None:
         raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
@@ -110,13 +108,9 @@ def oracle(family: int, comp: tuple, temp: float, start: float) -> tuple:
         aa, bb = a * p / rt**2, b * p / rt
         zs = F.roots_o(family, aa, bb)
         assert len(zs) == 3
-        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(
-            family, aa, bb, zs[-1]
-        ), zs
+        return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(family, aa, bb, zs[-1]), zs
 
-    lp = mp.findroot(
-        lambda lp: phases(lp)[0], (mp.log(start), mp.log(start) + mp.mpf("1e-12"))
-    )
+    lp = mp.findroot(lambda lp: phases(lp)[0], (mp.log(start), mp.log(start) + mp.mpf("1e-12")))
     _, zs = phases(lp)
     return mp.exp(lp), zs[0], zs[-1]
 
@@ -142,11 +136,7 @@ def route_x(family: int, comp: tuple, temp: float, start: float) -> tuple:
             )
         )
         assert np.isreal(zs).all()
-        ell = (
-            bb / zs
-            if family == 0
-            else np.log((zs + d1 * bb) / (zs + d2 * bb)) / (d1 - d2)
-        )
+        ell = bb / zs if family == 0 else np.log((zs + d1 * bb) / (zs + d2 * bb)) / (d1 - d2)
         phi = zs - 1 - np.log(zs - bb) - aa / bb * ell
         return phi[0] - phi[-1], zs
 
@@ -171,9 +161,7 @@ def reference_rows(dtype: type) -> list:
                 x = route_x(family, comp, t, seed)
                 measured = mirror.pressure(t)
                 gap = float(o[2] - o[1])
-                for index, (want, coarse, got) in enumerate(
-                    zip(o, x, measured, strict=True)
-                ):
+                for index, (want, coarse, got) in enumerate(zip(o, x, measured, strict=True)):
                     name = "saturation_pressure" if index == 0 else "saturation_z"
                     rows.append(
                         (
@@ -248,14 +236,25 @@ def generate(date: str) -> None:
                 f"{prefix}\t{arg}\t0\tInvalidInput:{argname}\t-\t-\t-\t-"
                 for arg in (0, -1, math.nan, math.inf)
             )
+            for field, bad in (
+                (0, 0),
+                (0, math.nan),
+                (1, -1),
+                (1, math.inf),
+                (2, -1.01),
+                (2, 3.01),
+                (2, math.nan),
+            ):
+                comp = [190.6, 4600000, 0.011]
+                comp[field] = bad
+                fields = "\t".join(map(str, comp))
+                error = ("tc", "pc", "omega")[field]
+                lines.append(f"{name}\t2\t{fields}\t100\t0\tInvalidInput:{error}\t-\t-\t-\t-")
             critical = 4600000 if argname == "p" else 190.6
             lines.extend(
-                f"{prefix}\t{arg}\t0\tNoValue\t-\t-\t-\t-"
-                for arg in (critical, critical * 2)
+                f"{prefix}\t{arg}\t0\tNoValue\t-\t-\t-\t-" for arg in (critical, critical * 2)
             )
-        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text(
-            "\n".join(lines) + "\n"
-        )
+        (ROOT / f"tests/data/pure_saturation{suffix}.tsv").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

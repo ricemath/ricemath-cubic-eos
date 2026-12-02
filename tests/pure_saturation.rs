@@ -99,7 +99,7 @@ fn replay<T: Float>(text: &str) {
             assert!((got - x).abs() <= bound + (x - o).abs());
         }
     }
-    assert_eq!(count, [126, 126, 246]);
+    assert_eq!(count, [133, 133, 253]);
 }
 #[test]
 fn replay_f64() {
