@@ -1,0 +1,125 @@
+package cubiceos
+
+// GasConstant is R = NA k in J/(mol K), exact in the 2019 SI.
+const GasConstant = 8.31446261815324
+
+// Component holds positive finite Tc (K), Pc (Pa), and finite dimensionless Omega in [-1,3].
+type (
+	Component[T Float] struct{ Tc, Pc, Omega T }
+	// Family selects P = RT/(v-b) - a/((v+d1 b)(v+d2 b)), in Pa.
+	Family int
+)
+
+// Cubic equation families.
+const (
+	FamilyVanDerWaals Family = iota
+	FamilySrk
+	FamilyPr
+	FamilyPr78
+)
+
+func (f Family) String() string { return [...]string{"VanDerWaals", "Srk", "Pr", "Pr78"}[f] }
+
+// Phase selects the liquid (smallest), vapor (largest), or stable (least Gibbs) root.
+type Phase int
+
+// Root selection phases.
+const (
+	PhaseLiquid Phase = iota
+	PhaseVapor
+	PhaseStable
+)
+
+func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}[p] }
+
+var familyData = [3][5]float64{{0.421875, 0.125, 0, 0, 0}, {0.4274802335403414, 0.08664034996495772, 1, 0, 1}, {0.4572355289213822, 0.07779607390388846, 2.414213562373095, -0.41421356237309505, 2.82842712474619}}
+
+func coefficient[T Float](f Family, i int) T { return fromF64[T](familyData[min(f, FamilyPr)][i]) }
+func deltas[T Float](f Family) (T, T)        { return coefficient[T](f, 2), coefficient[T](f, 3) }
+func deltaDiff[T Float](f Family) T          { return coefficient[T](f, 4) }
+func checkOmega[T Float](w T) error {
+	return badInput(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
+}
+
+func checkComponent[T Float](c *Component[T]) error {
+	if c == nil {
+		return &InvalidInputError{"comp", "must not be nil"}
+	}
+	return firstError(checkPositive("tc", c.Tc), checkPositive("pc", c.Pc), checkOmega(c.Omega))
+}
+
+// OmegaA returns dimensionless Omega_a, a(Tc)=Omega_a (R Tc)^2/Pc; no errors.
+func OmegaA[T Float](f Family) T { return coefficient[T](f, 0) }
+
+// OmegaB returns dimensionless Omega_b, b=Omega_b R Tc/Pc; no errors.
+func OmegaB[T Float](f Family) T { return coefficient[T](f, 1) }
+
+// MFactor returns dimensionless m(omega); InvalidInputError names nonfinite omega or omega outside [-1,3].
+func MFactor[T Float](f Family, w T) (T, error) { return mOf(f, w), checkOmega(w) }
+
+func mOf[T Float](f Family, w T) T {
+	c := fromF64[T]
+	if f == FamilyVanDerWaals {
+		return 0
+	}
+	coeff := [4][3]float64{{0, 0, 0}, {-.176, 1.574, .480}, {-.26992, 1.54226, .37464}, {-.26992, 1.54226, .37464}}[f]
+	if f == FamilyPr78 && w > c(.491) {
+		return T(T(T(T(T(c(.016666)*w)+c(-.164423))*w)+c(1.48503))*w) + c(.379642)
+	}
+	return T(T(T(c(coeff[0])*w)+c(coeff[1]))*w) + c(coeff[2])
+}
+
+func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
+	m, st := mOf(f, w), sqrt(tr)
+	s := 1 + T(m*(1-st))
+	return s, st, m, choose[error](s > 0, nil, &InvalidInputError{name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)"})
+}
+
+// Alpha returns (1+m(1-sqrt(tr)))^2, dimensionless; checks omega, positive tr, then root factor (tr).
+func Alpha[T Float](f Family, w, tr T) (T, error) {
+	s, _, _, err := rootFactor("tr", f, w, tr)
+	return s * s, firstError(checkOmega(w), checkPositive("tr", tr), err)
+}
+
+// PureA returns Omega_a (R Tc)^2/Pc * alpha (Pa m^6/mol^2); checks comp, tc, pc, omega, t, root factor; overflow is NoValueError.
+func PureA[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, false) }
+
+// PureDaDt returns -(ac m s)/(Tc sqrt(t/Tc)) (Pa m^6/(mol^2 K)); checks as PureA; overflow is NoValueError.
+func PureDaDt[T Float](f Family, c *Component[T], t T) (T, error) { return pure(f, c, t, true) }
+
+func pure[T Float](f Family, c *Component[T], t T, derivative bool) (T, error) {
+	if err := firstError(checkComponent(c), checkPositive("t", t)); err != nil {
+		return 0, err
+	}
+	s, st, m, err := rootFactor("t", f, c.Omega, t/c.Tc)
+	if err != nil {
+		return 0, err
+	}
+	rtc := fromF64[T](GasConstant) * c.Tc
+	ac := OmegaA[T](f) * rtc * rtc / c.Pc
+	return value(choose(derivative, -(ac*m*s)/(c.Tc*st), ac*(s*s)))
+}
+
+// PureB returns Omega_b R Tc/Pc (m^3/mol); checks comp, tc, pc, omega; overflow is NoValueError.
+func PureB[T Float](f Family, c *Component[T]) (T, error) {
+	if err := checkComponent(c); err != nil {
+		return 0, err
+	}
+	return value(OmegaB[T](f) * fromF64[T](GasConstant) * c.Tc / c.Pc)
+}
+
+// Reduced holds dimensionless A=aP/(RT)^2 and B=bP/(RT); methods are unchecked.
+type Reduced[T Float] struct{ A, B T }
+
+// LogTerm returns ln((z+d1 B)/(z+d2 B))/(d1-d2), or B/z for VdW; dimensionless z>B>=0; unchecked.
+func (r Reduced[T]) LogTerm(f Family, z T) T {
+	d := deltaDiff[T](f)
+	_, d2 := deltas[T](f)
+	return choose(f == FamilyVanDerWaals, r.B/z, ln1p(d*r.B/(z+T(d2*r.B)))/d)
+}
+
+// LnZMinusB returns ln(z-B), using log1p near unity; dimensionless z>B>=0; unchecked (may give NaN/Inf).
+func (r Reduced[T]) LnZMinusB(z T) T {
+	w := (z - 1) - r.B
+	return choose(abs(w) < 0.5, ln1p(w), ln(z-r.B))
+}
