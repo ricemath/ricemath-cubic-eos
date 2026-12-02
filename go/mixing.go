@@ -8,8 +8,7 @@ type Mixture[T Float] struct {
 	kij    []T
 }
 
-// NewMixture checks components, then kij for a_ij=(1-kij)sqrt(ai)sqrt(aj).
-// InvalidInputError checks comps, tc, pc, omega, then finite symmetric kij<1 with zero diagonal.
+// NewMixture checks a_ij=(1-kij)sqrt(ai)sqrt(aj); InvalidInputError checks comps, tc, pc, omega, then finite symmetric kij<1, diagonal=0.
 func NewMixture[T Float](f Family, comps []Component[T], kij []T) (*Mixture[T], error) {
 	if err := badInput(len(comps) == 0, "comps", "needs at least one component"); err != nil {
 		return nil, err

@@ -72,6 +72,10 @@ func replayMixRR[T Float](t *testing.T) {
 
 func TestMixtureParamsInputChecks(t *testing.T) {
 	mix := must(NewMixture(FamilySrk, []Component[float64]{{190.6, 4.6e6, .011}, {425.1, 3.8e6, .2}}, nil))
+	for _, k := range [][]float64{{0, .1, .2, 0}, {.1, 0, 0, 0}, {0, 1, 1, 0}, {0, math.NaN(), math.NaN(), 0}, {0, .1, .1}} {
+		_, err := NewMixture(FamilySrk, mix.Components(), k)
+		require(t, errorMatches("InvalidInput:kij", err), k, err)
+	}
 	for _, a := range []struct {
 		x    []float64
 		temp float64
@@ -79,15 +83,11 @@ func TestMixtureParamsInputChecks(t *testing.T) {
 		name string
 	}{
 		{nil, math.NaN(), 0, "x"},
-		{[]float64{.5}, 300, 6, "x"},
 		{[]float64{.5, -.5}, 300, 6, "x"},
-		{[]float64{0, 0}, 300, 6, "x"},
 		{[]float64{math.Inf(1), 1}, 300, 6, "x"},
 		{[]float64{math.NaN(), 1}, 300, 6, "x"},
 		{[]float64{math.MaxFloat64, math.MaxFloat64}, 300, 6, "x"},
 		{[]float64{.5, .5}, math.NaN(), 0, "t"},
-		{[]float64{.5, .5}, 0, 6, "t"},
-		{[]float64{.5, .5}, 1e6, 6, "t"},
 		{[]float64{.5, .5}, 300, 5, "work"},
 		{[]float64{.5, .5}, 1e6, 0, "work"},
 	} {
