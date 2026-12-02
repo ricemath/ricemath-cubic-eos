@@ -32,8 +32,8 @@
 //! `wilson_pressure` is the pressure at which the Wilson K is 1 (an estimate of the vapor
 //! pressure).
 
-use crate::eos::{check_component, Component};
-use crate::error::{check_positive, value, Error};
+use crate::eos::{Component, check_component};
+use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 
 // `e = (5.373 (1 + omega)) (1 - tc / t)`, left to right, as in the module doc.
@@ -238,11 +238,7 @@ fn saturation_temperature<T: Float>(
     check_positive("p", p)?;
     let oriented = |u| {
         let (r, d) = saturation_residual(comps, f, total, p, u, dew);
-        if dew {
-            (-r, -d)
-        } else {
-            (r, d)
-        }
+        if dew { (-r, -d) } else { (r, d) }
     };
     let missing = Error::NoValue {
         reason: "no finite positive Wilson saturation temperature",
