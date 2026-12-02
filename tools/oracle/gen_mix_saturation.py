@@ -80,10 +80,10 @@ def generate(date: str) -> None:
     mp.mp.dps = 50
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [f"# generator: tools/oracle/gen_mix_saturation.py 1.0; date {date}",
-                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {B['scipy'].__version__}",
-                 "# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; "
-                 "k: power of two >= 4 mirror error, >= 16; bound k eps |O|",
+                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                 f"numpy {np.__version__}; scipy {B['scipy'].__version__}"),
+                 ("# O: 50 digits, residual < 1e-40; X: fsolve < 1e-8; "
+                 "k: power of two >= 4 mirror error, >= 16; bound k eps |O|"),
                  "function\tfamily\tcase\tt\tfield\terror\to\tk\tx"]
         for dew in (False, True):
             name = "dew_pressure" if dew else "bubble_pressure"
@@ -93,16 +93,23 @@ def generate(date: str) -> None:
                     c["x"] = [0.8, 0.2]
                 if j == 3:
                     c = {k: v[:3] for k, v in c.items()}
-                for temp in (160, 180, 200):
+                for temp in (200, 220, 240):
                     f = 1 + j % 2
                     m = mirror((f, c, dtype(temp), dtype), dew=dew)
                     o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
                     x = reference((f, c, float(temp), float), m, dew=dew)
-                    for field in ([0, 1] if temp == 180 else [0]):
+                    for field in ([0, 1] if temp == 220 else [0]):
                         assert abs(x[field] / float(o[field]) - 1) < 1e-8
                         err = abs(float(m[field]) / float(o[field]) - 1) / np.finfo(dtype).eps
                         k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
                         lines.append(f"{name}\t{f}\t{j}\t{temp}\t{field}\t-\t{float(o[field]):.17g}\t{k}\t{x[field]:.17g}")
+        for name in ("bubble_pressure", "dew_pressure"):
+            indices = [i for i, line in enumerate(lines) if line.startswith(name)]
+            bound = max(int(lines[i].split("\t")[7]) for i in indices)
+            for i in indices:
+                cells = lines[i].split("\t")
+                cells[7] = str(bound)
+                lines[i] = "\t".join(cells)
         lines.extend(f"bubble_pressure\t2\t0\t180\t0\t{e}\t0\t16\t0" for e in
                      ("InvalidInput:x", "InvalidInput:t", "InvalidInput:work",
                       "InvalidInput:y", "NoValue"))

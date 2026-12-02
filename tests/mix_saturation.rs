@@ -94,7 +94,7 @@ fn replay<T: Float>(text: &str) {
         }
         for i in 0..n { assert!(((liquid[i].ln() + phis[0][i]) - (vapor[i].ln() + phis[1][i])).abs() <= T::from_f64(64.0) * T::EPSILON, "{line}: component {i}"); }
         let other = if dew { bubble_pressure } else { dew_pressure };
-        let back = other(&mix, &feed, t, &mut work, &mut out).unwrap();
+        let back = other(&mix, &feed, t, &mut work, &mut out).unwrap_or_else(|e| panic!("opposite {line}: {e}"));
         assert!(if dew { p <= back } else { back <= p });
     }
     assert_eq!(counts, [16, 16, 5]);
