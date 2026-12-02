@@ -354,6 +354,8 @@ macro_rules! export {
         ///
         /// Each pointer is null or valid for the read or write of its type; a slice pointer is
         /// valid for the length that follows it. A null pointer gives `null_pointer`.
+        /// Mixture descriptors contain arrays valid for their stated lengths when read;
+        /// only an empty `kij` array may have a null pointer.
         /// `detail` is null, or aligned and valid for a write of one struct, and does not
         /// overlap another argument (not checked); each call in progress uses its own struct.
         #[unsafe(no_mangle)]
@@ -447,7 +449,7 @@ mod adapters {
         }))
     }
     pub(super) unsafe fn a_reduced<T: Float>(params: *const RmCubiceosMixParams<T>, t: T, p: T, out: *mut RmCubiceosReducedValues<T>) -> Result<(), Fail> {
-        sf!(out.write(reduced_of(&mix_params_from(&params.read()).reduced(t, p)))); Ok(())
+        sf!(put(out, Ok(reduced_of(&mix_params_from(&params.read()).reduced(t, p)))))
     }
     pub(super) unsafe fn a_z_roots<T: Float>(family: i32, a: T, b: T, out: *mut RmCubiceosRoots<T>) -> Result<(), Fail> {
         sf!(out.write(roots_of(&roots::z_roots(fam(family)?, a, b)?))); Ok(())
