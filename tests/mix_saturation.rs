@@ -50,7 +50,7 @@ fn replay<T: Float>(text: &str) {
         let p = result.unwrap_or_else(|e| panic!("{line}: {e}"));
         let k: f64 = v[6].parse().unwrap();
         assert!(k >= 16.0 && k.log2().fract() == 0.0);
-        for ((got, o), x) in std::iter::once(&p)
+        for ((got, o), x) in core::iter::once(&p)
             .chain(&out)
             .zip(v[5].split(','))
             .zip(v[7].split(','))
@@ -67,6 +67,10 @@ fn replay<T: Float>(text: &str) {
             .unwrap_or_else(|e| panic!("opposite {line}: {e}"));
         assert!(if dew { p <= back } else { back <= p });
     }
+    pure::<T>();
+    assert_eq!(counts, [12, 12, 5]);
+}
+fn pure<T: Float>() {
     let c = common::case(1.0).comps::<T>();
     let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
     let t = T::from_f64(140.0);
@@ -81,7 +85,6 @@ fn replay<T: Float>(text: &str) {
         };
         assert!((p / pure - T::ONE).abs() <= bound);
     }
-    assert_eq!(counts, [12, 12, 5]);
 }
 fn equilibrium<T: Float>(
     mix: &Mixture<'_, T>,
