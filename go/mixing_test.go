@@ -50,11 +50,6 @@ func replayMixRR[T Float](t *testing.T) {
 		t.Logf("%s: %+v", name, r)
 		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == [][3]int{{515, 11, 504}, {10, 3, 7}, {145, 7, 138}}[i], r)
 	}
-}
-func TestMixtureD2aDt2ReplayF64(t *testing.T) { replayD2[float64](t) }
-func TestMixtureD2aDt2ReplayF32(t *testing.T) { replayD2[float32](t) }
-func replayD2[T Float](t *testing.T) {
-	t.Helper()
 	name := choose(is32[T](), "mixing_d2a_f32.tsv", "mixing_d2a.tsv")
 	values, errors := 0, 0
 	for _, row := range table("data/" + name).Rows {

@@ -12,17 +12,6 @@ func checkK[T Float](k []T, n int) error {
 	return nil
 }
 
-func rrBounds[T Float](z, k []T) (T, T, error) {
-	kmin, kmax := T(1), T(1)
-	for i, zi := range z {
-		if zi > 0 {
-			kmin = min(kmin, k[i])
-			kmax = max(kmax, k[i])
-		}
-	}
-	return 1 / (1 - kmax), 1 / (1 - kmin), badInput(kmin >= 1 || kmax <= 1, "k", "positive feed entries need K values both above and below 1")
-}
-
 func rrTerms[T Float](z, k []T, sum, v T) (T, T) {
 	var g, gp T
 	for i, zi := range z {
@@ -47,10 +36,16 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 	if err = firstError(err, checkK(k, len(z))); err != nil {
 		return 0, err
 	}
-	lo, hi, err := rrBounds(z, k)
-	if err != nil {
+	kmin, kmax := T(1), T(1)
+	for i, zi := range z {
+		if zi > 0 {
+			kmin, kmax = min(kmin, k[i]), max(kmax, k[i])
+		}
+	}
+	if err = badInput(kmin >= 1 || kmax <= 1, "k", "positive feed entries need K values both above and below 1"); err != nil {
 		return 0, err
 	}
+	lo, hi := 1/(1-kmax), 1/(1-kmin)
 	v, tol := T(.5), 4*epsilon[T]()
 	for range 200 {
 		g, gp := rrTerms(z, k, sum, v)
