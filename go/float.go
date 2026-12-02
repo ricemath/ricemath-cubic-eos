@@ -21,10 +21,15 @@ func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
 func cbrt[T Float](x T) T          { return T(math.Cbrt(float64(x))) }
 func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-func ln_1p[T Float](x T) T         { return T(math.Log1p(float64(x))) }
-func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
-func acos[T Float](x T) T          { return T(math.Acos(float64(x))) }
+
+//nolint:revive // Keep the spelling of the Rust Float operation required by this port.
+func ln_1p[T Float](x T) T { return T(math.Log1p(float64(x))) }
+func cos[T Float](x T) T   { return T(math.Cos(float64(x))) }
+func acos[T Float](x T) T  { return T(math.Acos(float64(x))) }
+
+//nolint:revive // Keep the spelling of the Rust Float operation required by this port.
 func mul_add[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
+
 func checkPositive[T Float](name string, v T) error {
 	if isFinite(v) && v > 0 {
 		return nil
