@@ -47,7 +47,9 @@ def mirror(state: tuple, *, dew: bool) -> list:
         change = max(abs(lp - np.log(k)) for lp, k in zip(logs, ks, strict=True))
         ks = [np.exp(lp) for lp in logs]
         s = sum((v / k if dew else v * k for v, k in zip(w, ks, strict=True)), q(0))
-        if abs(s - q(1)) <= q(64) * np.finfo(q).eps and change <= q(64) * np.finfo(q).eps:
+        residual = max(abs(np.log(xi) + lp - np.log(yi) - vp) for xi, yi, lp, vp in zip(
+            x, y, phi(state, x, p, 0), phi(state, y, p, 1), strict=True))
+        if residual <= q(64) * np.finfo(q).eps and abs(s - q(1)) <= q(64) * np.finfo(q).eps and change <= q(64) * np.finfo(q).eps:
             assert max(abs(lp) for lp in logs) >= 1e-4
             return [p, *u]
         p = p / s if dew else p * s
@@ -87,18 +89,16 @@ def generate(date: str) -> None:
                  "function\tfamily\tcase\tt\tfield\terror\to\tk\tx"]
         for dew in (False, True):
             name = "dew_pressure" if dew else "bubble_pressure"
-            for j, cid in enumerate((2, 8, 2, 3)):
-                c = {k: list(v) for k, v in B["CASES"][cid].items()}
-                if j == 2:
-                    c["x"] = [0.8, 0.2]
-                if j == 3:
-                    c = {k: v[:3] for k, v in c.items()}
-                for temp in (200, 220, 240):
+            for j in range(4):
+                lo, hi = ((0, 2), (1, 3), (2, 4), (1, 4))[j]
+                c = {k: v[lo:hi] for k, v in B["CASES"][3].items()}
+                for step in range(3):
+                    temp = int(c["tc"][0] * (0.65 + 0.05 * step))
                     f = 1 + j % 2
                     m = mirror((f, c, dtype(temp), dtype), dew=dew)
                     o = reference((f, c, mp.mpf(temp), mp.mpf), m, dew=dew)
                     x = reference((f, c, float(temp), float), m, dew=dew)
-                    for field in ([0, 1] if temp == 220 else [0]):
+                    for field in ([0, 1] if step == 1 else [0]):
                         assert abs(x[field] / float(o[field]) - 1) < 1e-8
                         err = abs(float(m[field]) / float(o[field]) - 1) / np.finfo(dtype).eps
                         k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
