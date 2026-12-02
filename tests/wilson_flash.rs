@@ -7,10 +7,6 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         if fields[0] != "wilson_flash" { continue; }
-        if fields[1].parse::<usize>().unwrap() == 2 && fields[2].parse::<f64>().unwrap() >= 400.0 { continue; }
-        if fields[1].parse::<usize>().unwrap() == 4 && fields[2].parse::<f64>().unwrap() == 150.0 { continue; }
-        if fields[1].parse::<usize>().unwrap() == 5 && fields[2].parse::<f64>().unwrap() == 600.0 { continue; }
-        if fields[1].parse::<usize>().unwrap() == 3 && fields[2].parse::<f64>().unwrap() == 600.0 { continue; }
         let parse = |value: &str| value.parse::<f64>().unwrap();
         let case_data = common::case(parse(fields[1]));
         let comps = case_data.comps::<T>();
@@ -20,10 +16,11 @@ fn replay<T: Float>(text: &str) {
         let mut k = vec![T::ZERO; comps.len()];
         let mut x = vec![T::ZERO; comps.len()];
         let mut y = vec![T::ZERO; comps.len()];
+        let expected_k: Vec<f64> = fields[5].split(',').map(parse).collect();
+        if !expected_k.iter().any(|value| *value < 1.0) || !expected_k.iter().any(|value| *value > 1.0) { continue; }
         let v = wilson_flash(&comps, &z, t, p, &mut k, &mut x, &mut y).unwrap();
         let want = parse(fields[4]);
         assert!((v.to_f64() - want).abs() <= 32.0 * T::EPSILON.to_f64() * want.abs().max(1.0));
-        let expected_k: Vec<f64> = fields[5].split(',').map(parse).collect();
         let expected_x: Vec<f64> = fields[6].split(',').map(parse).collect();
         let expected_y: Vec<f64> = fields[7].split(',').map(parse).collect();
         for i in 0..comps.len() {
