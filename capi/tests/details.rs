@@ -39,37 +39,18 @@ fn run(cases: &[Case<'_>]) {
         assert_eq!(call(null_mut()), *code, "case {i} null detail");
     }
 }
+#[rustfmt::skip]
 macro_rules! suite {
     ($module:ident, $t:ty, $ln_phi:ident, $gibbs:ident, $tpd:ident, $comp:ident, $stab:ident, $pflash:ident) => {
         mod $module {
             use super::*;
             type T = $t;
-            fn mix<'a>(
-                comps: &'a [c::RmCubiceosComponent<T>],
-                kij: &'a [T],
-            ) -> c::RmCubiceosMixture<T> {
-                c::RmCubiceosMixture {
-                    comps: comps.as_ptr(),
-                    comps_len: comps.len(),
-                    kij: if kij.is_empty() { null() } else { kij.as_ptr() },
-                    kij_len: kij.len(),
-                    family: 2,
-                }
+            fn mix<'a>(comps: &'a [c::RmCubiceosComponent<T>], kij: &'a [T]) -> c::RmCubiceosMixture<T> {
+                c::RmCubiceosMixture { comps: comps.as_ptr(), comps_len: comps.len(), kij: if kij.is_empty() { null() } else { kij.as_ptr() }, kij_len: kij.len(), family: 2 }
             }
             const X: [T; 2] = [0.4, 0.6];
             fn comps() -> [c::RmCubiceosComponent<T>; 2] {
-                [
-                    c::RmCubiceosComponent {
-                        tc: 190.564,
-                        pc: 4.5992e6,
-                        omega: 0.011_42,
-                    },
-                    c::RmCubiceosComponent {
-                        tc: 425.125,
-                        pc: 3.796e6,
-                        omega: 0.201,
-                    },
-                ]
+                [c::RmCubiceosComponent { tc: 190.564, pc: 4.5992e6, omega: 0.011_42 }, c::RmCubiceosComponent { tc: 425.125, pc: 3.796e6, omega: 0.201 }]
             }
             fn untouched(v: &[T]) {
                 assert!(v.iter().all(|&e| e == 7.0), "outputs keep their marker");
