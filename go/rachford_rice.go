@@ -58,7 +58,8 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 			return value(v)
 		}
 		vn := v - g/gp
-		if !(vn > lo && vn < hi) {
+		inside := vn > lo && vn < hi
+		if !inside {
 			vn = (lo + hi) / 2
 		}
 		if abs(vn-v) <= tol*abs(vn) || hi-lo <= tol*max(abs(lo), abs(hi)) {
