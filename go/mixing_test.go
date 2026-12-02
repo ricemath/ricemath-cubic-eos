@@ -171,3 +171,44 @@ func TestMixtureD2aDt2CentralDifferenceAndProperties(t *testing.T) {
 	vdw := must(NewMixture(FamilyVanDerWaals, comps, nil))
 	require(t, must(MixtureD2aDt2(vdw, x, 300, w)) == 0, "vdw")
 }
+
+func TestMixtureCasesReplay(t *testing.T) {
+	rows := table("fixtures/cases.tsv").Rows
+	require(t, len(rows) == 89, len(rows))
+	seen := make(map[string]bool)
+	for _, row := range rows {
+		c := caseOf(number(row[0]))
+		require(t, c[row[1]] != nil || row[2] == "-", row)
+		if seen[row[0]] || len(c["tc"]) == 0 {
+			continue
+		}
+		seen[row[0]] = true
+		mix, err := caseMixture[float64](FamilyPr, c)
+		if name := map[string]string{"30": "kij", "33": "pc", "34": "kij"}[row[0]]; name != "" {
+			require(t, errorMatches("InvalidInput:"+name, err), row, err)
+			continue
+		}
+		require(t, err == nil, row, err)
+		_, err = MixtureParams(mix, c["x"], 300, make([]float64, 3*mix.Count()))
+		if row[0] == "31" || row[0] == "32" {
+			require(t, errorMatches("InvalidInput:x", err), row, err)
+		} else {
+			require(t, err == nil, row, err)
+		}
+	}
+	t.Logf("cases.tsv: %d rows, %d component cases", len(rows), len(seen))
+}
+
+func TestMixtureNonfiniteResultsAndWorkTail(t *testing.T) {
+	mix := must(NewMixture(FamilyPr, []Component[float64]{{math.MaxFloat64, 1, .1}}, nil))
+	_, err := MixtureParams(mix, []float64{1}, 300, make([]float64, 3))
+	require(t, errorMatches("NoValue", err), err)
+	_, err = MixtureD2aDt2(mix, []float64{1}, 300, make([]float64, 3))
+	require(t, errorMatches("NoValue", err), err)
+	normal := must(caseMixture[float64](FamilyPr, caseOf(1)))
+	w := []float64{0, 0, 0, 7}
+	_, err = MixtureParams(normal, []float64{1}, 300, w)
+	require(t, err == nil && w[3] == 7, w, err)
+	_, err = MixtureD2aDt2(normal, []float64{1}, 300, w)
+	require(t, err == nil && w[3] == 7, w, err)
+}
