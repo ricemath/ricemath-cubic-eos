@@ -97,33 +97,33 @@ class Mirror:
         raise ArithmeticError(msg)
 
 
-def oracle(family: int, comp: tuple, temp: float, start: float) -> tuple:
-    """Route O: 50-digit findroot of equal fugacity using mpmath polynomial roots."""
-    t = mp.mpf(temp)
-    a, _, b = F.pure_o(family, *map(mp.mpf, comp), t)
-    rt = F.gas() * t
+def oracle(family: int, comp: tuple, temp: float, start: float, *, inverse: bool = False) -> tuple:
+    """Route O: 50-digit equal-fugacity findroot at fixed temperature or pressure."""
 
-    def phases(lp: mp.mpf) -> tuple:
-        p = mp.exp(lp)
+    def phases(arg: mp.mpf) -> tuple:
+        t, p = (arg, mp.mpf(start)) if inverse else (mp.mpf(temp), mp.exp(arg))
+        a, _, b = F.pure_o(family, *map(mp.mpf, comp), t)
+        rt = F.gas() * t
         aa, bb = a * p / rt**2, b * p / rt
         zs = F.roots_o(family, aa, bb)
         assert len(zs) == 3
         return F.gibbs_dep(family, aa, bb, zs[0]) - F.gibbs_dep(family, aa, bb, zs[-1]), zs
 
-    lp = mp.findroot(lambda lp: phases(lp)[0], (mp.log(start), mp.log(start) + mp.mpf("1e-12")))
-    _, zs = phases(lp)
-    return mp.exp(lp), zs[0], zs[-1]
+    seed = mp.mpf(temp) if inverse else mp.log(start)
+    root = mp.findroot(lambda arg: phases(arg)[0], (seed, seed + mp.mpf("1e-12")))
+    _, zs = phases(root)
+    return (root if inverse else mp.exp(root)), zs[0], zs[-1]
 
 
-def route_x(family: int, comp: tuple, temp: float, start: float) -> tuple:
-    """Route X: numpy polynomial roots, plain logarithms, scipy brentq in ln pressure."""
-    a, _, b = M.pure(np.float64, family, *map(np.float64, comp), np.float64(temp))
-    rt = float(M.R) * temp
+def route_x(family: int, comp: tuple, temp: float, start: float, *, inverse: bool = False) -> tuple:
+    """Route X: numpy polynomial roots, plain logarithms, scipy brentq."""
     d1, d2 = float(M.DELTA1[M.kind(family)]), float(M.DELTA2[M.kind(family)])
     u, w = d1 + d2, d1 * d2
 
-    def phases(lp: float) -> tuple:
-        p = math.exp(lp)
+    def phases(arg: float) -> tuple:
+        t, p = (arg, start) if inverse else (temp, math.exp(arg))
+        a, _, b = M.pure(np.float64, family, *map(np.float64, comp), np.float64(t))
+        rt = float(M.R) * t
         aa, bb = a * p / rt**2, b * p / rt
         zs = np.sort(
             np.roots(
@@ -140,11 +140,11 @@ def route_x(family: int, comp: tuple, temp: float, start: float) -> tuple:
         phi = zs - 1 - np.log(zs - bb) - aa / bb * ell
         return phi[0] - phi[-1], zs
 
-    center = math.log(start)
-    width = 0.01 * (1 - temp / comp[0]) ** 1.5
-    lp = brentq(lambda lp: phases(lp)[0], center - width, center + width, xtol=1e-13)
-    _, zs = phases(lp)
-    return math.exp(lp), float(zs[0]), float(zs[-1])
+    center = temp if inverse else math.log(start)
+    width = temp * 1e-7 if inverse else 0.01 * (1 - temp / comp[0]) ** 1.5
+    root = brentq(lambda arg: phases(arg)[0], center - width, center + width, xtol=1e-13)
+    _, zs = phases(root)
+    return (root if inverse else math.exp(root)), float(zs[0]), float(zs[-1])
 
 
 def reference_rows(dtype: type) -> list:
@@ -178,20 +178,8 @@ def reference_rows(dtype: type) -> list:
                     )
                 p = float(dtype(o[0]))
                 # Invert independently, retaining the exact rounded pressure as the input.
-                ot = mp.findroot(
-                    lambda tt, *, f=family, c=comp, seed=seed, p=p: mp.log(
-                        oracle(f, c, tt, seed)[0] / p
-                    ),
-                    (mp.mpf(t), mp.mpf(t) * (1 + mp.mpf("1e-12"))),
-                )
-                xt = brentq(
-                    lambda tt, *, f=family, c=comp, seed=seed, p=p: math.log(
-                        route_x(f, c, tt, seed)[0] / p
-                    ),
-                    t * (1 - 1e-7),
-                    t * (1 + 1e-7),
-                    xtol=1e-11,
-                )
+                ot = oracle(family, comp, t, p, inverse=True)[0]
+                xt = route_x(family, comp, t, p, inverse=True)[0]
                 rows.append(
                     (
                         "saturation_temperature",
