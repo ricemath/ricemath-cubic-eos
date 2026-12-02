@@ -207,14 +207,17 @@ def generate(date: str) -> None:
                 f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                 f"numpy {np.__version__}; scipy {scipy.__version__}"
             ),
-            "# bound: k power of two >= 4x numpy mirror error, >= 16; scale=|o|/|ZL-ZV|",
+            "# bound: function-wide k power of two >= 4x worst numpy mirror error, >= 16; "
+            "scale=|o|/|ZL-ZV|",
             "function\tfamily\ttc\tpc\tomega\targ\tindex\terror\to\tscale\tk\tx",
         ]
-        for name, f, c, arg, idx, o, x, got, gap in rows:
+        bounds = {}
+        for name, _, _, _, _, o, _, got, gap in rows:
+            error = abs(got - o) / (np.finfo(dtype).eps * abs(o) / gap)
+            bounds[name] = max(bounds.get(name, 16), 2 ** math.ceil(math.log2(max(16, 4 * error))))
+        for name, f, c, arg, idx, o, x, _, gap in rows:
             assert abs(x - o) <= 1e-9 * abs(o), (name, f, c, arg, o, x)
-            scale = abs(o) / gap
-            err = abs(got - o) / (np.finfo(dtype).eps * scale)
-            k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
+            scale, k = abs(o) / gap, bounds[name]
             args = "\t".join(map(str, (f, *c, arg, idx)))
             lines.append(f"{name}\t{args}\t-\t{o:.17g}\t{scale:.17g}\t{k}\t{x:.17g}")
         for name in ("saturation_pressure", "saturation_temperature", "saturation_z"):
