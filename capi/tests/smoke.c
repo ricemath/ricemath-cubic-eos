@@ -106,8 +106,10 @@ static void detail_checks(void)
 {
     typedef rm_cubiceos_error_detail E;
     const rm_cubiceos_component comp = {190.564, 4.5992e6, 0.01142};
-    E d, zero; double o = 7;
-    memset(&zero, 0, sizeof zero);
+    E d;
+    unsigned char bytes[sizeof(E)];
+    unsigned char zero[sizeof(E)] = {0};
+    double o = 7;
     CHECK(sizeof(E) == 208);
     OFFSET(E, code, 0); OFFSET(E, set, 4); OFFSET(E, expected, 8); OFFSET(E, found, 16);
     OFFSET(E, index, 24); OFFSET(E, expected_value, 32); OFFSET(E, found_value, 40);
@@ -122,7 +124,8 @@ static void detail_checks(void)
     CHECK(strcmp(d.reason, "the pointer is null") == 0);
     CHECK(rm_cubiceos_pure_a(2, &comp, 300, NULL, NULL) == 1028);
     CHECK(rm_cubiceos_pure_a(2, &comp, 300, &o, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    memcpy(bytes, &d, sizeof bytes);
+    CHECK(memcmp(bytes, zero, sizeof bytes) == 0);
 }
 
 int main(void)
