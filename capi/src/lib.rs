@@ -211,126 +211,99 @@ export!("Writes the pressure at which the Wilson K value is 1.", rm_cubiceos_wil
 export!("Writes the translated volume.", rm_cubiceos_translated_volume, rm_cubiceos_translated_volume_f32, a_translated_volume, (x: in_real, x_len: size, c: in_real, c_len: size, v: real, out: out_real));
 export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cubiceos_ln_phi_shift, rm_cubiceos_ln_phi_shift_f32, a_ln_phi_shift, (c: real, t: real, p: real, out: out_real));
 
-/// Writes the result of a core call through `out`.
-///
-/// # Safety
-/// `out` is non-null and valid for a write.
-unsafe fn put<T>(out: *mut T, r: Result<T, Error>) -> Result<(), Fail> {
-    // SAFETY: the caller guarantees that `out` is valid for a write.
-    unsafe { out.write(r?) };
-    Ok(())
-}
+#[rustfmt::skip]
+mod adapters {
+    use super::*;
+    /// Writes a core result through `out`; `out` is valid for a write.
+    unsafe fn put<T>(out: *mut T, r: Result<T, Error>) -> Result<(), Fail> {
+        // SAFETY: the caller guarantees that `out` is valid for a write.
+        unsafe { out.write(r?) };
+        Ok(())
+    }
 
-/// Reads a C component through a caller pointer.
-///
-/// # Safety
-/// `p` is non-null and valid for a read.
-unsafe fn cc<T: Float>(p: *const RmCubiceosComponent<T>) -> Component<T> {
-    // SAFETY: the caller guarantees that `p` is valid for a read.
-    component(unsafe { &*p })
-}
+    /// Reads a C component; `p` is valid for a read.
+    unsafe fn cc<T: Float>(p: *const RmCubiceosComponent<T>) -> Component<T> {
+        // SAFETY: the caller guarantees that `p` is valid for a read.
+        component(unsafe { &*p })
+    }
 
-/// Makes a slice from a caller pointer.
-///
-/// # Safety
-/// `p` is non-null, aligned and valid for `n` reads.
-unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
-    // SAFETY: the caller guarantees that `p` is valid for `n` reads.
-    unsafe { core::slice::from_raw_parts(p, n) }
-}
+    /// Makes a slice; `p` is non-null, aligned and valid for `n` reads.
+    unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
+        // SAFETY: the caller guarantees that `p` is valid for `n` reads.
+        unsafe { core::slice::from_raw_parts(p, n) }
+    }
 
-type Comp<T> = *const RmCubiceosComponent<T>;
+    type Comp<T> = *const RmCubiceosComponent<T>;
+    pub(super) unsafe fn a_omega_a<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, Ok(eos::omega_a::<T>(fam(family)?))) }
+    }
+    pub(super) unsafe fn a_omega_b<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, Ok(eos::omega_b::<T>(fam(family)?))) }
+    }
+    pub(super) unsafe fn a_m_factor<T: Float>(family: i32, omega: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, eos::m_factor(fam(family)?, omega)) }
+    }
+    pub(super) unsafe fn a_alpha<T: Float>(family: i32, omega: T, tr: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, eos::alpha(fam(family)?, omega, tr)) }
+    }
+    pub(super) unsafe fn a_pure_a<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> {
+        let f = fam(family)?;
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, eos::pure_a(f, &c, t)) }
+    }
+    pub(super) unsafe fn a_pure_da_dt<T: Float>( family: i32, comp: Comp<T>, t: T, out: *mut T, ) -> Result<(), Fail> {
+        let f = fam(family)?;
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, eos::pure_da_dt(f, &c, t)) }
+    }
+    pub(super) unsafe fn a_pure_b<T: Float>(family: i32, comp: Comp<T>, out: *mut T) -> Result<(), Fail> {
+        let f = fam(family)?;
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, eos::pure_b(f, &c)) }
+    }
+    pub(super) unsafe fn a_wilson_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, wilson::wilson_k(&c, t, p)) }
+    }
+    pub(super) unsafe fn a_wilson_ln_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, wilson::wilson_ln_k(&c, t, p)) }
+    }
+    pub(super) unsafe fn a_wilson_pressure<T: Float>(comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `comp` is non-null and valid by the contract of the export.
+        let c = unsafe { cc(comp) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, wilson::wilson_pressure(&c, t)) }
+    }
+    pub(super) unsafe fn a_translated_volume<T: Float>( x: *const T, x_len: usize, c: *const T, c_len: usize, v: T, out: *mut T, ) -> Result<(), Fail> {
+        // SAFETY: `x` is non-null and valid by the contract of the export.
+        let xs = unsafe { slice(x, x_len) };
+        // SAFETY: `c` is non-null and valid by the contract of the export.
+        let cs = unsafe { slice(c, c_len) };
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, volume::translated_volume(xs, cs, v)) }
+    }
+    pub(super) unsafe fn a_ln_phi_shift<T: Float>(c: T, t: T, p: T, out: *mut T) -> Result<(), Fail> {
+        // SAFETY: `out` is non-null and valid by the contract of the export.
+        unsafe { put(out, volume::ln_phi_shift(c, t, p)) }
+    }
 
-unsafe fn a_omega_a<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, Ok(eos::omega_a::<T>(fam(family)?))) }
 }
-
-unsafe fn a_omega_b<T: Float>(family: i32, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, Ok(eos::omega_b::<T>(fam(family)?))) }
-}
-
-unsafe fn a_m_factor<T: Float>(family: i32, omega: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, eos::m_factor(fam(family)?, omega)) }
-}
-
-unsafe fn a_alpha<T: Float>(family: i32, omega: T, tr: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, eos::alpha(fam(family)?, omega, tr)) }
-}
-
-unsafe fn a_pure_a<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> {
-    let f = fam(family)?;
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, eos::pure_a(f, &c, t)) }
-}
-
-unsafe fn a_pure_da_dt<T: Float>(
-    family: i32,
-    comp: Comp<T>,
-    t: T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    let f = fam(family)?;
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, eos::pure_da_dt(f, &c, t)) }
-}
-
-unsafe fn a_pure_b<T: Float>(family: i32, comp: Comp<T>, out: *mut T) -> Result<(), Fail> {
-    let f = fam(family)?;
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, eos::pure_b(f, &c)) }
-}
-
-unsafe fn a_wilson_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, wilson::wilson_k(&c, t, p)) }
-}
-
-unsafe fn a_wilson_ln_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, wilson::wilson_ln_k(&c, t, p)) }
-}
-
-unsafe fn a_wilson_pressure<T: Float>(comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `comp` is non-null and valid by the contract of the export.
-    let c = unsafe { cc(comp) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, wilson::wilson_pressure(&c, t)) }
-}
-
-unsafe fn a_translated_volume<T: Float>(
-    x: *const T,
-    x_len: usize,
-    c: *const T,
-    c_len: usize,
-    v: T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    // SAFETY: `x` is non-null and valid for `x_len` reads by the contract of the export.
-    let xs = unsafe { slice(x, x_len) };
-    // SAFETY: `c` is non-null and valid for `c_len` reads by the contract of the export.
-    let cs = unsafe { slice(c, c_len) };
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, volume::translated_volume(xs, cs, v)) }
-}
-
-unsafe fn a_ln_phi_shift<T: Float>(c: T, t: T, p: T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: `out` is non-null and valid by the contract of the export.
-    unsafe { put(out, volume::ln_phi_shift(c, t, p)) }
-}
+use adapters::*;
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
@@ -373,6 +346,7 @@ pub extern "C" fn rm_cubiceos_version() -> *const c_char {
 }
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
