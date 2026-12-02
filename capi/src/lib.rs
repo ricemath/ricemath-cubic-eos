@@ -213,7 +213,7 @@ export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cub
 
 #[rustfmt::skip]
 mod adapters {
-    use super::*;
+    use super::{Component, Error, Fail, Float, RmCubiceosComponent, component, eos, fam, volume, wilson};
     /// Writes a core result through `out`; `out` is valid for a write.
     unsafe fn put<T>(out: *mut T, r: Result<T, Error>) -> Result<(), Fail> {
         // SAFETY: the caller guarantees that `out` is valid for a write.
@@ -298,7 +298,10 @@ mod adapters {
         unsafe { put(out, volume::ln_phi_shift(c, t, p)) }
     }
 }
-use adapters::*;
+use adapters::{
+    a_alpha, a_ln_phi_shift, a_m_factor, a_omega_a, a_omega_b, a_pure_a, a_pure_b, a_pure_da_dt,
+    a_translated_volume, a_wilson_k, a_wilson_ln_k, a_wilson_pressure,
+};
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
@@ -307,29 +310,22 @@ pub extern "C" fn rm_cubiceos_error_kind(code: i32) -> i32 { code & 255 }
 
 /// The name of the kind of a code, as a static C string.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_cubiceos_error_kind_name(code: i32) -> *const c_char {
     match code & 255 {
-        RM_CUBICEOS_OK => c"ok",
-        RM_CUBICEOS_INVALID_INPUT => c"invalid_input",
-        RM_CUBICEOS_NO_VALUE => c"no_value",
-        RM_CUBICEOS_NO_CONVERGENCE => c"no_convergence",
-        RM_CUBICEOS_NULL_POINTER => c"null_pointer",
-        RM_CUBICEOS_PANIC => c"panic",
-        RM_CUBICEOS_UNKNOWN_ERROR => c"unknown_error",
-        _ => c"unknown",
+        RM_CUBICEOS_OK => c"ok", RM_CUBICEOS_INVALID_INPUT => c"invalid_input", RM_CUBICEOS_NO_VALUE => c"no_value",
+        RM_CUBICEOS_NO_CONVERGENCE => c"no_convergence", RM_CUBICEOS_NULL_POINTER => c"null_pointer",
+        RM_CUBICEOS_PANIC => c"panic", RM_CUBICEOS_UNKNOWN_ERROR => c"unknown_error", _ => c"unknown",
     }
     .as_ptr()
 }
 
+#[rustfmt::skip]
 static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
     let mut a = [0_u8; ricemath_cubic_eos::VERSION.len() + 1];
     let mut dst: &mut [u8] = &mut a;
     let mut src = ricemath_cubic_eos::VERSION.as_bytes();
-    while let (Some((d, dt)), Some((b, st))) = (dst.split_first_mut(), src.split_first()) {
-        *d = *b;
-        dst = dt;
-        src = st;
-    }
+    while let (Some((d, dt)), Some((b, st))) = (dst.split_first_mut(), src.split_first()) { *d = *b; dst = dt; src = st; }
     a
 };
 
