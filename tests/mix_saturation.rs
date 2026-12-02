@@ -82,7 +82,7 @@ fn replay<T: Float>(text: &str) {
             counts[2] += 1;
             match result.unwrap_err() {
                 ricemath_cubic_eos::Error::InvalidInput { name, .. } => {
-                    assert_eq!(v[5], format!("InvalidInput:{name}"))
+                    assert_eq!(v[5], format!("InvalidInput:{name}"));
                 }
                 ricemath_cubic_eos::Error::NoValue { .. } => assert_eq!(v[5], "NoValue"),
                 other => panic!("{line}: {other}"),
