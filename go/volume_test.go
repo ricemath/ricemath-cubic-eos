@@ -73,3 +73,54 @@ func TestPressureAndTranslatedVolumeInputChecks(t *testing.T) {
 		require(t, errorMatches("InvalidInput:c", err), err)
 	}
 }
+
+// Given multiple invalid inputs or overflow, when volume APIs run, then checks retain signature order and result errors.
+func TestPressureTranslatedVolumeLnPhiShiftEdgeCases(t *testing.T) {
+	mix, x, w := phaseCase(2, FamilyPr)
+	for _, a := range []struct {
+		x       []float64
+		temp, v float64
+		name    string
+	}{
+		{nil, 0, 0, "x"}, {x, 0, 0, "t"}, {x, 300, 0, "v"}, {x, 300, 1, "work"},
+	} {
+		_, err := Pressure(mix, a.x, a.temp, a.v, nil)
+		require(t, errorMatches("InvalidInput:"+a.name, err), err)
+	}
+	_, err := Pressure(mix, x, 1e6, 1, w)
+	require(t, errorMatches("InvalidInput:t", err), err)
+	for _, a := range []struct {
+		x, c []float64
+		v    float64
+		want string
+	}{
+		{nil, nil, math.NaN(), "InvalidInput:x"},
+		{[]float64{1}, nil, math.NaN(), "InvalidInput:c"},
+		{[]float64{1}, []float64{math.NaN()}, math.NaN(), "InvalidInput:c"},
+		{[]float64{1}, []float64{0}, math.NaN(), "InvalidInput:v"},
+		{[]float64{1}, []float64{math.MaxFloat64}, -math.MaxFloat64, "NoValue"},
+	} {
+		_, err := TranslatedVolume(a.x, a.c, a.v)
+		require(t, errorMatches(a.want, err), err)
+	}
+	for _, a := range []struct {
+		c, temp, p float64
+		want       string
+	}{
+		{math.NaN(), 0, 0, "InvalidInput:c"},
+		{0, 0, 0, "InvalidInput:t"},
+		{0, 300, 0, "InvalidInput:p"},
+		{math.MaxFloat64, 300, 2, "NoValue"},
+	} {
+		_, err := LnPhiShift(a.c, a.temp, a.p)
+		require(t, errorMatches(a.want, err), err)
+	}
+	got := must(TranslatedVolume([]float64{2, 6}, []float64{-1, -1}, -2.))
+	require(t, got == -1, got)
+}
+
+// Given huge finite coefficients, when roots are requested, then overflow is NoValue.
+func TestRootsOverflow(t *testing.T) {
+	_, err := ZRoots(FamilyPr, math.MaxFloat64, math.MaxFloat64)
+	require(t, errorMatches("NoValue", err), err)
+}

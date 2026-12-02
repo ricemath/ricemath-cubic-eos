@@ -94,7 +94,7 @@ func largestRoot[T Float](c2, c1, c0 T) T {
 
 func polishRoot[T Float](z, c2, c1, c0 T) T {
 	for range 4 {
-		f := T(T(T(z+c2)*z)+c1)*z + c0
+		f := T(T(T(T(z+c2)*z)+c1)*z) + c0
 		derivative := T(T(T(3*z)+T(2*c2))*z) + c1
 		if derivative == 0 {
 			break
