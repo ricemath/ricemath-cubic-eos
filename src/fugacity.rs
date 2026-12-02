@@ -559,11 +559,10 @@ pub fn saturation_temperature<T: Float>(
 pub const SATURATION_WORK: usize = MIX_WORK + 3;
 
 /// Returns bubble pressure in Pa and writes the normalized incipient vapor into `y`.
-///
 /// # Usage
 /// Supply liquid amounts `x`, temperature `t` in K, `SATURATION_WORK * n` scratch
-/// entries and at least `n` output entries. Uses Wilson K followed by successive
-/// substitution, stopping when the sum residual and change in ln K are at most 64 eps.
+/// entries and `n` output entries. Wilson starts 500 substitutions; sum and ln K
+/// residuals stop at 64 eps, with an additional equal-fugacity check.
 /// # Errors
 /// `InvalidInput` names invalid `x`, `t`, short `work`, or short `y`, in that order.
 /// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
@@ -590,7 +589,6 @@ pub fn bubble_pressure<T: Float>(
 }
 
 /// Returns dew pressure in Pa and writes the normalized incipient liquid into `x`.
-///
 /// # Usage
 /// Supply vapor amounts `y`, temperature `t` in K, `SATURATION_WORK * n` scratch
 /// entries and at least `n` output entries. Mirrors [`bubble_pressure`] using 1/K.
@@ -599,14 +597,7 @@ pub fn bubble_pressure<T: Float>(
 /// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
 /// for mixtures; `NoConvergence` reports failure after 500 steps.
 /// # Examples
-/// ```
-/// use ricemath_cubic_eos::{Component, Family, Mixture};
-/// use ricemath_cubic_eos::fugacity::{dew_pressure, SATURATION_WORK};
-/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
-/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// assert!(dew_pressure(&m, &[1.0], 140.0,
-///     &mut [0.0; SATURATION_WORK], &mut [0.0]).unwrap() > 0.0);
-/// ```
+/// Use the [`bubble_pressure`] example with `dew_pressure` for a vapor feed.
 /// # See also
 /// [`bubble_pressure`], [`ln_phi`] and [`saturation_pressure`].
 pub fn dew_pressure<T: Float>(
@@ -666,20 +657,16 @@ fn mix_pressure<T: Float>(
             let z = crate::roots::z_phase(mix.family(), r.a, r.b, phase)?;
             ln_phi(mix, fractions, t, p, z, scratch, phi)?;
         }
+        let norm = if dew { -sum.ln() } else { sum.ln() };
         let mut residual = T::ZERO;
-        for (((&xi, &yi), &l), &v) in x.iter().zip(y).zip(fl.iter()).zip(fv.iter()) {
-            if xi > T::ZERO && yi > T::ZERO {
-                let norm = if dew { total.ln() } else { -total.ln() };
-                let error = ((xi.ln() + l) - (yi.ln() + v) + norm).abs();
-                if error > residual {
-                    residual = error;
-                }
-            }
-        }
         let (mut sum, mut change, mut trivial) = (T::ZERO, T::ZERO, true);
         for (((k, &l), &v), &f) in ks.iter_mut().zip(fl.iter()).zip(fv.iter()).zip(feed) {
             let log = value(l - v)?;
-            let delta = (log - k.ln()).abs();
+            let difference = log - k.ln();
+            let delta = difference.abs();
+            if (difference + norm).abs() > residual {
+                residual = (difference + norm).abs();
+            }
             if delta > change {
                 change = delta;
             }

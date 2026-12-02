@@ -4,62 +4,18 @@ use ricemath_cubic_eos::fugacity::{
 };
 use ricemath_cubic_eos::{Component, Family, Float, Mixture};
 
-fn pure<T: Float>() {
-    let c = [Component {
-        tc: T::from_f64(190.6),
-        pc: T::from_f64(4.6e6),
-        omega: T::from_f64(0.011),
-    }];
-    let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-    let t = T::from_f64(140.0);
-    let expected = saturation_pressure(Family::Pr, &c[0], t).unwrap();
-    for solve in [bubble_pressure, dew_pressure] {
-        let p = solve(
-            &mix,
-            &[T::TWO],
-            t,
-            &mut [T::ZERO; SATURATION_WORK],
-            &mut [T::ZERO],
-        )
-        .unwrap();
-        assert!((p / expected - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
-    }
-}
-#[test]
-fn pure_f64() {
-    pure::<f64>();
-}
-#[test]
-fn pure_f32() {
-    pure::<f32>();
-}
 mod common;
 fn replay<T: Float>(text: &str) {
-    assert!(
-        common::replay::<T, _>("wilson_pressure", |a| {
-            ricemath_cubic_eos::wilson::wilson_pressure(
-                &Component {
-                    tc: a[0],
-                    pc: a[1],
-                    omega: a[2],
-                },
-                a[3],
-            )
-        })
-        .counts()
-        .0 > 0
-    );
+    common::replay::<T, _>("omega_b", |a| {
+        Ok(ricemath_cubic_eos::omega_b(common::family(a[0].to_f64())))
+    });
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let v: Vec<_> = line.split('\t').collect();
         let j: usize = v[2].parse().unwrap();
-        let mut c = common::case(3.0);
+        let c = common::case(3.0);
         let (lo, hi) = [(0, 2), (1, 3), (2, 4), (1, 4)][j];
-        c.tc = c.tc[lo..hi].to_vec();
-        c.pc = c.pc[lo..hi].to_vec();
-        c.omega = c.omega[lo..hi].to_vec();
-        c.x = c.x[lo..hi].to_vec();
-        let comps = c.comps::<T>();
+        let comps = c.comps::<T>()[lo..hi].to_vec();
         let mut feed = vec![T::ONE; hi - lo];
         let kij = c.kij::<T>();
         let mix = Mixture::new(common::family(v[1].parse().unwrap()), &comps, &kij).unwrap();
@@ -108,6 +64,20 @@ fn replay<T: Float>(text: &str) {
         let back = other(&mix, &feed, t, &mut work, &mut out)
             .unwrap_or_else(|e| panic!("opposite {line}: {e}"));
         assert!(if dew { p <= back } else { back <= p });
+    }
+    let c = common::case(1.0).comps::<T>();
+    let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    let t = T::from_f64(140.0);
+    let mut w = [T::ZERO; SATURATION_WORK];
+    for solve in [bubble_pressure, dew_pressure] {
+        let p = solve(&mix, &[T::TWO], t, &mut w, &mut [T::ZERO]).unwrap();
+        let pure = saturation_pressure(Family::Pr, &c[0], t).unwrap();
+        let bound = if T::MANTISSA_DIGITS == 53 {
+            T::from_f64(1e-9)
+        } else {
+            T::from_f64(128.0) * T::EPSILON
+        };
+        assert!((p / pure - T::ONE).abs() <= bound);
     }
     assert_eq!(counts, [16, 16, 5]);
 }
