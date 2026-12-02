@@ -199,6 +199,27 @@ func monotonic(last map[string][2]float64, v []string, y, bound float64) bool {
 	return -step <= 2*math.Max(bound, prev[1])
 }
 
+// Shape adapters let later rows pass a Go function directly to the same replay.
+func replayFamily[T Float](t reporter, n string, f func(Family) T) report {
+	return replay(t, n, func(a []T) (T, error) { return f(family(float64(a[0]))), nil })
+}
+
+func replayFamily1[T Float](t reporter, n string, f func(Family, T) (T, error)) report {
+	return replay(t, n, func(a []T) (T, error) { return f(family(float64(a[0])), a[1]) })
+}
+
+func replayFamily2[T Float](t reporter, n string, f func(Family, T, T) (T, error)) report {
+	return replay(t, n, func(a []T) (T, error) { return f(family(float64(a[0])), a[1], a[2]) })
+}
+
+func replayComponent[T Float](t reporter, n string, f func(Family, *Component[T], T) (T, error)) report {
+	return replay(t, n, func(a []T) (T, error) { return f(family(float64(a[0])), &Component[T]{a[1], a[2], a[3]}, a[4]) })
+}
+
+func replayCoVolume[T Float](t reporter, n string, f func(Family, *Component[T]) (T, error)) report {
+	return replay(t, n, func(a []T) (T, error) { return f(family(float64(a[0])), &Component[T]{a[1], a[2], a[3]}) })
+}
+
 type capture struct{ messages []string }
 
 func (*capture) Helper()                     {}
