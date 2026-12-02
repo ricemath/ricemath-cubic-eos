@@ -14,3 +14,5 @@ The full gate passed workspace tests and validation-report comparison; it has ad
 Full gate reached Go lint after passing Rust/no_std/doc/C checks, then staticcheck failed to write its read-only default cache. Rerun the unchanged gate with writable temporary lint caches while preserving the existing Go build cache.
 - 2026-12-02T20:06:49Z launcher: no commit for 60 s; 562 s elapsed. Files changed so far: docs/worker-notes/demand-13b57ada02ff458b94bba18a8c633ec8.md, go/wilson.go, go/wilson_test.go.
 The gate retry uses temporary writable lint caches; source and fixture files are unchanged while verification completes.
+Gate retry passed lint and all Go race tests, then failed during cross compilation because the filesystem has no space left. All implementation and test work is complete; no fixtures changed and no property-test ports were omitted.
+Disk check isolated the failure to the shared /tmp tmpfs; the checkout filesystem has ample space. Rerun the gate with TMPDIR under the ignored target directory so cross compilation can finish.
