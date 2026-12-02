@@ -5,3 +5,4 @@ Baseline focused race tests pass. CodeGraph has no symbols; reducing duplicate c
 Focused race tests pass after sharing validation and pure-parameter evaluation. At 550 lines; consolidating replay dispatch and property setup next.
 - 2026-12-02T17:48:12Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: docs/worker-notes/demand-c3f1be9da6354b65be02fad0e5fa1650.md, go/eos.go, go/eos_test.go, go/float.go, go/replay_test.go.
 Property and replay tests pass. Strict lint caught formatting, enum declaration, and boolean-style issues; fixing these while continuing the size reduction.
+At 447 lines before final formatting cleanup; started the full gate. EOS fixtures contain 456 rows per type; saturation APIs are absent from this checkout.
