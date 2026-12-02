@@ -12,3 +12,4 @@ The expanded focused race suite passes, including overflow and mixture failures;
 The gate reached Go staticcheck after passing the Rust/C checks, then stopped on its read-only default cache directory. Rerun with XDG and golangci-lint caches under /tmp; no code or gate changes needed.
 The cache-adjusted gate has passed all Rust and C stages and reached Go lint. Scope review shows only the six assigned Go files plus this required worker note, with no fixture or dependency changes.
 Go formatting, vet, staticcheck, golangci-lint (zero issues), the full race suite, and benchmark invocation pass. Cross-platform builds are still running with fresh writable caches.
+Finished: tools/gate.sh exits 0 with final line GATE GREEN using writable /tmp tool caches. All eight APIs, Roots, 2,626 fixture replays, requested property ports, and extra edge cases are complete; no requested tests were omitted.
