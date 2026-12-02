@@ -28,25 +28,23 @@ func acos[T Float](x T) T { return T(math.Acos(float64(x))) }
 
 func mulAdd[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
 
-func checkPositive[T Float](name string, v T) error {
-	if isFinite(v) && v > 0 {
-		return nil
+func invalidWhen(bad bool, name, reason string) error {
+	if bad {
+		return &InvalidInputError{name, reason}
 	}
-	return &InvalidInputError{name, "must be finite and greater than 0"}
+	return nil
+}
+
+func checkPositive[T Float](name string, v T) error {
+	return invalidWhen(!isFinite(v) || v <= 0, name, "must be finite and greater than 0")
 }
 
 func checkFinite[T Float](name string, v T) error {
-	if isFinite(v) {
-		return nil
-	}
-	return &InvalidInputError{name, "must be finite"}
+	return invalidWhen(!isFinite(v), name, "must be finite")
 }
 
 func checkMinLen(name string, length, need int) error {
-	if length >= need {
-		return nil
-	}
-	return &InvalidInputError{name, "the slice is too short"}
+	return invalidWhen(length < need, name, "the slice is too short")
 }
 
 func checkFractions[T Float](name string, x []T, n int) (T, error) {
