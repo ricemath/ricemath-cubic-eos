@@ -60,7 +60,7 @@ fn replay<T: Float>(text: &str) {
         c.omega = c.omega[lo..hi].to_vec();
         c.x = c.x[lo..hi].to_vec();
         let comps = c.comps::<T>();
-        let mut feed = c.x::<T>();
+        let mut feed = vec![T::ONE; hi - lo];
         let kij = c.kij::<T>();
         let mix = Mixture::new(common::family(v[1].parse().unwrap()), &comps, &kij).unwrap();
         let n = comps.len();

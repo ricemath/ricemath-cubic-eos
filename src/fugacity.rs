@@ -650,11 +650,8 @@ fn mix_pressure<T: Float>(
     for _ in 0..500 {
         let mut sum = T::ZERO;
         for ((dest, &f), &k) in out.iter_mut().zip(feed).zip(ks.iter()) {
-            *dest = if dew {
-                (f / total) / k
-            } else {
-                (f / total) * k
-            };
+            let weight = f / total;
+            *dest = if dew { weight / k } else { weight * k };
             sum = sum + *dest;
         }
         for dest in out.iter_mut() {
@@ -688,12 +685,8 @@ fn mix_pressure<T: Float>(
             }
             trivial &= log.abs() < T::from_f64(1e-4);
             *k = value(log.exp())?;
-            sum = sum
-                + if dew {
-                    (f / total) / *k
-                } else {
-                    (f / total) * *k
-                };
+            let weight = f / total;
+            sum = sum + if dew { weight / *k } else { weight * *k };
         }
         if n >= 2 && trivial {
             return Err(Error::NoValue {
