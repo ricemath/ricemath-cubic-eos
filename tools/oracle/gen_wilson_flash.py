@@ -32,7 +32,17 @@ def evaluate(case, temp, pressure, mp_mode=False):
           for c, p, w in zip(tc, pc, omega, strict=True)]
     fn = lambda v: sum(a * (k - 1) / (1 + v * (k - 1)) for a, k in zip(zs, ks, strict=True))
     if min(ks) < 1 < max(ks):
-        root = mp.findroot(fn, (mp.mpf("-2"), mp.mpf("2"))) if mp_mode else brentq(fn, 1/(1-max(ks)), 1/(1-min(ks)))
+        if mp_mode:
+            lo, hi = mp.mpf(1) / (1 - max(ks)), mp.mpf(1) / (1 - min(ks))
+            for _ in range(220):
+                mid = (lo + hi) / 2
+                if fn(mid) > 0:
+                    lo = mid
+                else:
+                    hi = mid
+            root = (lo + hi) / 2
+        else:
+            root = brentq(fn, 1/(1-max(ks)), 1/(1-min(ks)))
     else:
         root = 1.0 if min(ks) > 1 else 0.0
     xs = [a / (1 + root * (k - 1)) for a, k in zip(zs, ks, strict=True)]
