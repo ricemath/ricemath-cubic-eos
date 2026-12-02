@@ -1,4 +1,4 @@
-# Worker notes: demand-c5fd025a2b414a1f844d6e6bfd3ef8b9
-
-- 2026-12-02T09:22:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-02T09:23:20Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-c5fd025a2b414a1f844d6e6bfd3ef8b9.md.
+Implement the nine remaining C adapters with stack scratch space and existing error-detail handling.
+Read the plan and C boundary conventions; add f64/f32 tests before implementation.
+Keep changes within the two task files plus this required work record.
+Run focused C API tests and the declared gate; leave changes on disk for the launcher.
