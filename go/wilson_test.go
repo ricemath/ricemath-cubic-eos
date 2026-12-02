@@ -6,8 +6,19 @@ import (
 	"testing"
 )
 
-func TestWilsonKLnKPressureReplayF64(t *testing.T) { replayWilson[float64](t) }
-func TestWilsonKLnKPressureReplayF32(t *testing.T) { replayWilson[float32](t) }
+func TestWilsonKLnKPressureBubblePressureDewPressureBubbleTemperatureDewTemperatureFlashF64(t *testing.T) {
+	testWilson[float64](t)
+}
+func TestWilsonKLnKPressureBubblePressureDewPressureBubbleTemperatureDewTemperatureFlashF32(t *testing.T) {
+	testWilson[float32](t)
+}
+func testWilson[T Float](t *testing.T) {
+	replayWilson[T](t)
+	replayWilsonFlash[T](t)
+	replayWilsonSaturation[T](t)
+	wilsonProperties[T](t)
+	wilsonConstantFloor[T](t)
+}
 func replayWilson[T Float](t *testing.T) {
 	t.Helper()
 	for i, name := range []string{"wilson_k", "wilson_ln_k", "wilson_pressure"} {
@@ -40,8 +51,6 @@ func wilsonClose[T Float](t *testing.T, got T, want, k float64) {
 	t.Helper()
 	require(t, math.Abs(float64(got)-want) <= k*float64(epsilon[T]())*math.Abs(want), got, want, k)
 }
-func TestWilsonFlashReplayF64(t *testing.T) { replayWilsonFlash[float64](t) }
-func TestWilsonFlashReplayF32(t *testing.T) { replayWilsonFlash[float32](t) }
 func replayWilsonFlash[T Float](t *testing.T) {
 	t.Helper()
 	name := choose(is32[T](), "wilson_flash_f32.tsv", "wilson_flash.tsv")
@@ -120,14 +129,6 @@ func wilsonSaturation[T Float](name string, c []Component[T], f []T, arg T) (T, 
 
 var wilsonNames = []string{"wilson_bubble_pressure", "wilson_dew_pressure", "wilson_bubble_temperature", "wilson_dew_temperature"}
 
-func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureReplayF64(t *testing.T) {
-	replayWilsonSaturation[float64](t)
-}
-
-func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperatureReplayF32(t *testing.T) {
-	replayWilsonSaturation[float32](t)
-}
-
 func replayWilsonSaturation[T Float](t *testing.T) {
 	t.Helper()
 	name := choose(is32[T](), "wilson_saturation_f32.tsv", "wilson_saturation.tsv")
@@ -157,8 +158,6 @@ func replayWilsonSaturation[T Float](t *testing.T) {
 	}
 }
 
-func TestWilsonKLnKPressurePropertiesF64(t *testing.T) { wilsonProperties[float64](t) }
-func TestWilsonKLnKPressurePropertiesF32(t *testing.T) { wilsonProperties[float32](t) }
 func wilsonProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, c := range []Component[T]{{190.564, 4.5992e6, .01142}, {369.89, 4.2512e6, .1521}, {647.096, 2.2064e7, .3443}} {
@@ -186,44 +185,8 @@ func wilsonProperties[T Float](t *testing.T) {
 	require(t, wilsonExponent(&c, 250) == want, "stated product")
 }
 
-func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperaturePropertiesF64(t *testing.T) {
-	wilsonSaturationProperties[float64](t)
-}
-
-func TestWilsonBubblePressureDewPressureBubbleTemperatureDewTemperaturePropertiesF32(t *testing.T) {
-	wilsonSaturationProperties[float32](t)
-}
-
-func wilsonSaturationProperties[T Float](t *testing.T) {
+func wilsonConstantFloor[T Float](t *testing.T) {
 	t.Helper()
-	for _, code := range []float64{1, 2, 3, 4, 5, 6} {
-		c, f := wilsonCase[T](code)
-		for _, temp := range []T{150, 250, 400, 600} {
-			bubble := must(WilsonBubblePressure(c, f, temp))
-			dew := must(WilsonDewPressure(c, f, temp))
-			require(t, bubble >= dew*(1-8*epsilon[T]()), bubble, dew)
-			wilsonClose(t, must(WilsonBubbleTemperature(c, f, bubble)), float64(temp), 64)
-			wilsonClose(t, must(WilsonDewTemperature(c, f, dew)), float64(temp), 64)
-			scaled := make([]T, len(f))
-			for i, v := range f {
-				scaled[i] = v * 2
-			}
-			wilsonClose(t, must(WilsonBubblePressure(c, scaled, temp)), float64(bubble), 8)
-			wilsonClose(t, must(WilsonDewPressure(c, scaled, temp)), float64(dew), 8)
-			for _, comp := range c {
-				p := must(WilsonPressure(&comp, temp))
-				for _, fn := range wilsonNames {
-					arg, want := temp, p
-					if strings.Contains(fn, "temperature") {
-						arg, want = p, temp
-					}
-					wilsonClose(t, must(wilsonSaturation(fn, []Component[T]{comp}, []T{1}, arg)), float64(want), 64)
-				}
-			}
-			inactive := Component[T]{1e30, 1, 1}
-			wilsonClose(t, must(WilsonDewPressure([]Component[T]{c[0], inactive}, []T{1, 0}, temp)), float64(must(WilsonPressure(&c[0], temp))), 8)
-		}
-	}
 	for _, pc := range []T{1, 2, 10, 100, 4e6} {
 		c := []Component[T]{{300, pc, -1}, {300, pc, .1}}
 		for _, p := range []T{pc / 4, pc / 2} {

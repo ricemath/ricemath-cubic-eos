@@ -7,34 +7,33 @@ func wilsonExponent[T Float](c *Component[T], t T) T {
 	return factor * (1 - c.Tc/t)
 }
 
-// WilsonK returns dimensionless (Pc/p) exp(5.373(1+Omega)(1-Tc/t)).
-// Tc and t are K; Pc and p are Pa. InvalidInputError checks comp (tc, pc,
-// omega), t, p in order; NoValueError marks nonfinite results.
-func WilsonK[T Float](comp *Component[T], t, p T) (T, error) {
-	if err := firstError(checkComponent(comp), checkPositive("t", t), checkPositive("p", p)); err != nil {
-		return 0, err
-	}
-	return value((comp.Pc / p) * exp(wilsonExponent(comp, t)))
-}
+// WilsonK returns dimensionless (Pc/p) exp(5.373(1+Omega)(1-Tc/t)); t, Tc in K, p, Pc in Pa.
+// InvalidInputError checks tc, pc, omega, t, p; NoValueError marks nonfinite results.
+func WilsonK[T Float](comp *Component[T], t, p T) (T, error) { return wilsonEstimate(comp, t, p, 0) }
 
-// WilsonLnK returns dimensionless ln(Pc/p)+5.373(1+Omega)(1-Tc/t).
-// Tc and t are K; Pc and p are Pa. InvalidInputError checks comp (tc, pc,
-// omega), t, p in order; NoValueError includes ratio overflow or underflow.
-func WilsonLnK[T Float](comp *Component[T], t, p T) (T, error) {
-	if err := firstError(checkComponent(comp), checkPositive("t", t), checkPositive("p", p)); err != nil {
-		return 0, err
-	}
-	return value(ln(comp.Pc/p) + wilsonExponent(comp, t))
-}
+// WilsonLnK returns dimensionless ln(Pc/p)+5.373(1+Omega)(1-Tc/t); temperatures in K, pressures in Pa.
+// InvalidInputError checks tc, pc, omega, t, p; NoValueError includes ratio overflow or underflow.
+func WilsonLnK[T Float](comp *Component[T], t, p T) (T, error) { return wilsonEstimate(comp, t, p, 1) }
 
-// WilsonPressure returns Pc exp(5.373(1+Omega)(1-Tc/t)) in Pa, with t in K.
-// InvalidInputError checks comp (tc, pc, omega), then t; NoValueError marks
-// nonfinite results. Exponential underflow can return zero Pa.
+// WilsonPressure returns Pc exp(5.373(1+Omega)(1-Tc/t)) in Pa, with t, Tc in K.
+// InvalidInputError checks tc, pc, omega, t; NoValueError marks overflow; underflow returns zero.
 func WilsonPressure[T Float](comp *Component[T], t T) (T, error) {
-	if err := firstError(checkComponent(comp), checkPositive("t", t)); err != nil {
+	return wilsonEstimate(comp, t, T(1), 2)
+}
+
+func wilsonEstimate[T Float](comp *Component[T], t, p T, mode int) (T, error) {
+	if err := firstError(checkComponent(comp), checkPositive("t", t), checkPositive("p", p)); err != nil {
 		return 0, err
 	}
-	return value(comp.Pc * exp(wilsonExponent(comp, t)))
+	e := wilsonExponent(comp, t)
+	switch mode {
+	case 0:
+		return value((comp.Pc / p) * exp(e))
+	case 1:
+		return value(ln(comp.Pc/p) + e)
+	default:
+		return value(comp.Pc * exp(e))
+	}
 }
 
 func wilsonSaturationInputs[T Float](comps []Component[T], f []T, dew bool) (T, error) {
