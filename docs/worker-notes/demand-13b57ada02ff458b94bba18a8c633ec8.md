@@ -8,3 +8,5 @@ The first focused test build failed because /tmp lacked space; retrying with tem
 Focused race tests passed for all 864 fixture rows across both float types; the gate is running. Applied gofumpt and condensed API documentation while retaining formulas, units, and error order.
 The first gate reached Go formatting and stopped; corrected gofumpt spacing and kept the two Go files at exactly 400 lines. Rerunning the complete gate after the final formatting and exponent simplification.
 The second gate passed formatting and Rust/C checks, then staticcheck could not write its read-only default cache. Retrying with tool caches under target/wilson-cache; no source change needed.
+The gate has passed Rust/C checks and Go formatting again; Go analysis is running with writable caches. The focused race tests already passed, with every replay retained.
+Finished: the two Go files total 400 lines (down from 545); focused race tests pass all 864 rows, and the complete gate exits 0 with GATE GREEN. Optional property-test ports omitted as authorized; all fixture replays, validation, exponent checks, and constant-floor regression remain.
