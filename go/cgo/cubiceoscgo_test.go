@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 
@@ -138,19 +139,13 @@ func evaluate[T c.Float](a api[T], name string, v []T, data map[int]caseData) (T
 		if name == "pure_b" {
 			return a.PureB(f, comp)
 		}
-		if name == "pure_a" {
-			return a.PureA(f, comp, v[4])
-		}
-		return a.PureDaDt(f, comp, v[4])
+		return map[string]func(c.Family, *c.Component[T], T) (T, error){"pure_a": a.PureA, "pure_da_dt": a.PureDaDt}[name](f, comp, v[4])
 	case "wilson_k", "wilson_ln_k", "wilson_pressure":
 		comp.Tc, comp.Pc, comp.Omega = v[0], v[1], v[2]
 		if name == "wilson_pressure" {
 			return a.WilsonPressure(comp, v[3])
 		}
-		if name == "wilson_k" {
-			return a.WilsonK(comp, v[3], v[4])
-		}
-		return a.WilsonLnK(comp, v[3], v[4])
+		return map[string]func(*c.Component[T], T, T) (T, error){"wilson_k": a.WilsonK, "wilson_ln_k": a.WilsonLnK}[name](comp, v[3], v[4])
 	case "ln_phi_shift":
 		return a.LnPhiShift(v[0], v[1], v[2])
 	case "z_phase":
@@ -161,6 +156,13 @@ func evaluate[T c.Float](a api[T], name string, v []T, data map[int]caseData) (T
 			return T(r.Count), err
 		}
 		return r.Z[int(v[3])-1], err
+	default:
+		return evaluateSlices(a, name, v, data)
+	}
+}
+
+func evaluateSlices[T c.Float](a api[T], name string, v []T, data map[int]caseData) (T, error) {
+	switch name {
 	case "rachford_rice", "phase_compositions", "translated_volume":
 		d := data[int(v[0])]
 		z, k := values[T](d["x"]), values[T](d["k"])
@@ -322,3 +324,52 @@ func BenchmarkOmegaAGo(b *testing.B)   { a, _ := backends64(); benchmark(b, "ome
 func BenchmarkOmegaACgo(b *testing.B)  { _, a := backends64(); benchmark(b, "omega_a", a) }
 func BenchmarkPtFlashGo(b *testing.B)  { a, _ := backends64(); benchmark(b, "pt_flash", a) }
 func BenchmarkPtFlashCgo(b *testing.B) { _, a := backends64(); benchmark(b, "pt_flash", a) }
+
+// Given the non-fixture C operations, when both backends run, then reduction, stability and named errors agree.
+func TestOtherOperations(t *testing.T) {
+	a, b := backends64()
+	otherOperations(t, a, b, Reduced, 0x1p-52)
+	x, y := backends32()
+	otherOperations(t, x, y, ReducedF32, 0x1p-23)
+}
+
+func otherOperations[T c.Float](t *testing.T, a, b api[T], reduce func(c.MixParams[T], T, T) (c.Reduced[T], error), eps float64) {
+	t.Helper()
+	data := cases()
+	m := must(mixture(b, c.FamilyPr, data[2]))
+	feed := values[T](data[2]["x"])
+	n := m.Count()
+	p := must(b.MixtureParams(m, feed, 300, make([]T, 3*n)))
+	r := must(reduce(p, 300, 1e6))
+	want := p.Reduced(300, 1e6)
+	if math.Abs(float64(r.A-want.A)) > 16*eps*math.Abs(float64(want.A)) || math.Abs(float64(r.B-want.B)) > 16*eps*math.Abs(float64(want.B)) {
+		t.Fatal(r, want)
+	}
+	for _, api := range []api[T]{a, b} {
+		w, out := make([]T, 6*n), make([]T, n)
+		distance, err := api.TangentPlaneDistance(m, feed, feed, 300, 1e6, w)
+		if err != nil || math.Abs(float64(distance)) > 128*eps {
+			t.Fatal(distance, err)
+		}
+		distance, err = api.StabilityTest(m, feed, 300, 1e6, w, out)
+		if err != nil || math.IsNaN(float64(distance)) {
+			t.Fatal(distance, err)
+		}
+		_, err = api.TangentPlaneDistance(m, feed, feed, 300, 1e6, nil)
+		if errorKind(err) != "InvalidInput:work" {
+			t.Fatal(err)
+		}
+		_, err = api.StabilityTest(m, feed, 300, 1e6, nil, out)
+		if errorKind(err) != "InvalidInput:work" {
+			t.Fatal(err)
+		}
+	}
+	_, err := reduce(p, 0, 1e6)
+	if errorKind(err) != "InvalidInput:t" {
+		t.Fatal(err)
+	}
+	_, err = PureA(c.FamilyPr, nil, 300)
+	if err == nil || !strings.Contains(err.Error(), "null_pointer") {
+		t.Fatal(err)
+	}
+}
