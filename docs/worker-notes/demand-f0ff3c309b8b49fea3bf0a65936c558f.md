@@ -14,3 +14,4 @@ Focused lint exposed two existing issues hidden by the earlier dependency failur
 Verified README equals the dependency head after removing exactly the Perl binding line. Focused docs/dist tests and perlcritic now pass; the dist test leaves no distribution files in the checkout. Full gate continues with the temporary cache setting.
 Exact perltidy comparison also found a one-line spacing mismatch in 21-dist.t; corrected it. Go lint passes with the temporary cache and the gate has advanced to Go race tests.
 All task Perl files now match perltidy exactly; focused docs/dist tests pass after the formatting fix (93 assertions). Go race tests passed; waiting for the remaining gate stages and the final Perl replay.
+- 2026-12-03T18:17:37Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-f0ff3c309b8b49fea3bf0a65936c558f.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
