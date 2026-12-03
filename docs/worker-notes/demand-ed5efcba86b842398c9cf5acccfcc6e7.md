@@ -7,3 +7,4 @@ Baseline replay fails on the first missing binding as expected. Local Perl tools
 Implemented all 18 pairs, POD, component arrays, saturation roots and flash records. Focused replay exposed test field ordering and exact error wording; corrected those and added output-buffer edge cases.
 Perl lint passes for the adapters; two long test regexes need splitting. Next run the complete gate after the focused Perl suite.
 The expanded suite also required the authorized fixed export-count assertion update in 00-dist.t. Corrected whitespace in extended-mode regex assertions and started the complete project gate.
+Part-3 tests now pass, including two distinct inputs per function and precision, K outputs, all error-detail fields, short buffers and output preservation. Updated the remaining distribution export-count assertion to 74.
