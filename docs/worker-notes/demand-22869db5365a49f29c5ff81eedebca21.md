@@ -25,3 +25,4 @@ Fixture probing shows all three deflation sign changes alter the liquid root by 
 All three z_phase survivors are distinguishable near floating Gibbs ties: a probe found f32 cases for both constant shifts and tie comparison. These are not being mislabeled as equivalent.
 Full mutation iteration finished: 235 cases plus 99 previously caught/unviable. It reports 21 survivors before the newest regressions; the final iteration will check these. Restarted the gate with writable caches.
 Added f32 stable-phase ordering and first-on-rounded-tie cases, covering all three Gibbs mutations. Exact dyadic input states are encoded as bits; returned roots come from the public phase API.
+- 2026-12-03T10:39:32Z launcher: no commit for 60 s; 1332 s elapsed. Files changed so far: docs/mutants/2-eos-residual.md, docs/worker-notes/demand-22869db5365a49f29c5ff81eedebca21.md, src/roots.rs, tests/mutants_1_roots_rachford_rice.rs, tests/mutants_2_eos_residual.rs.
