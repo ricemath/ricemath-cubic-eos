@@ -190,3 +190,16 @@ fn rachford_rice_absent_component_pole() {
     let actual = rachford_rice(&[4.0_f64, 21.0, 0.0], &[3.0, 0.5, 5.0]).unwrap();
     assert_eq!(actual.to_bits(), expected.to_bits());
 }
+
+/// Given a physical root rounded to B, when filtering admissible roots, then equality is rejected.
+#[test]
+fn rounded_root_equal_to_b() {
+    assert!(matches!(
+        z_roots(Family::VanDerWaals, 2.0_f64.powi(100), 1.0),
+        Err(ricemath_cubic_eos::Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        z_roots(Family::VanDerWaals, 2.0_f32.powi(40), 1.0),
+        Err(ricemath_cubic_eos::Error::NoValue { .. })
+    ));
+}
