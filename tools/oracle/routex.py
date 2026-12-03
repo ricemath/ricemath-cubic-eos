@@ -159,47 +159,77 @@ def flash(family: int, cs: Case, t: float, p: float) -> dict | None:
     return {"v": v, "x": list(x), "y": list(y), "zl": zl, "zv": zv, "phase": 2.0}
 
 
-def value(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:
-    """Return the route X value of a row, or None where route X has no value."""
-    if name in {"omega_a", "omega_b"}:
-        return omegas(int(a[0]))[0 if name == "omega_a" else 1]
-    if name == "m_factor":
-        return m_factor(int(a[0]), a[1])
-    if name == "alpha":
-        return (1 + m_factor(int(a[0]), a[1]) * (1 - math.sqrt(a[2]))) ** 2
-    if name in {"pure_a", "pure_da_dt", "pure_b"}:
-        res = pure(int(a[0]), a[1], a[2], a[3], a[4] if len(a) > 4 else 1.0)
-        return res[["pure_a", "pure_da_dt", "pure_b"].index(name)]
-    if name in {"wilson_k", "wilson_ln_k", "wilson_pressure"}:
-        e = 5.373 * (1 + a[2]) * (1 - a[0] / a[3])
-        p = a[1] if name == "wilson_pressure" else a[4]
-        lnk = math.log(a[1] / p) + e
-        return {"wilson_k": math.exp(lnk), "wilson_ln_k": lnk}.get(name, a[1] * math.exp(e))
-    if name == "z_roots":
-        zs = roots(int(a[0]), a[1], a[2])
-        code = int(a[3])
-        return float(len(zs)) if code == 0 else zs[code - 1] if code <= len(zs) else None
-    if name == "z_phase":
-        return phase_root(int(a[0]), a[1], a[2], int(a[3]))
-    if name == "ln_phi_shift":
-        return -a[0] * a[2] / (R * a[1])
-    if name == "translated_volume":
-        cs = cases[int(a[0])]
-        return a[1] - float(np.dot(cs["x"], cs["c"])) / sum(cs["x"])
-    if name in {"rachford_rice", "phase_compositions"}:
-        cs = cases[int(a[0])]
-        if name == "rachford_rice":
-            return rachford_rice(cs["x"], cs["k"])
-        n = len(cs["x"])
-        i = int(a[2]) % n
-        xi = cs["x"][i] / sum(cs["x"]) / (1 + a[1] * (cs["k"][i] - 1))
-        return xi if int(a[2]) < n else cs["k"][i] * xi
+def _val_omega(name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return omega_a or omega_b."""
+    return omegas(int(a[0]))[0 if name == "omega_a" else 1]
+
+
+def _val_m_factor(_name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return the m factor."""
+    return m_factor(int(a[0]), a[1])
+
+
+def _val_alpha(_name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return alpha."""
+    return (1 + m_factor(int(a[0]), a[1]) * (1 - math.sqrt(a[2]))) ** 2
+
+
+def _val_pure(name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return pure_a, pure_da_dt or pure_b."""
+    res = pure(int(a[0]), a[1], a[2], a[3], a[4] if len(a) > 4 else 1.0)
+    return res[["pure_a", "pure_da_dt", "pure_b"].index(name)]
+
+
+def _val_wilson(name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return wilson_k, wilson_ln_k or wilson_pressure."""
+    e = 5.373 * (1 + a[2]) * (1 - a[0] / a[3])
+    p = a[1] if name == "wilson_pressure" else a[4]
+    lnk = math.log(a[1] / p) + e
+    return {"wilson_k": math.exp(lnk), "wilson_ln_k": lnk}.get(name, a[1] * math.exp(e))
+
+
+def _val_z_roots(_name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return z_roots (a count or a root)."""
+    zs = roots(int(a[0]), a[1], a[2])
+    code = int(a[3])
+    return float(len(zs)) if code == 0 else zs[code - 1] if code <= len(zs) else None
+
+
+def _val_z_phase(_name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return z_phase."""
+    return phase_root(int(a[0]), a[1], a[2], int(a[3]))
+
+
+def _val_ln_phi_shift(_name: str, a: Sequence[float], _cases: dict[int, Case]) -> float | None:
+    """Return ln_phi_shift."""
+    return -a[0] * a[2] / (R * a[1])
+
+
+def _val_translated_volume(_name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:
+    """Return translated_volume."""
+    cs = cases[int(a[0])]
+    return a[1] - float(np.dot(cs["x"], cs["c"])) / sum(cs["x"])
+
+
+def _val_rr(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:
+    """Return rachford_rice or phase_compositions."""
+    cs = cases[int(a[0])]
+    if name == "rachford_rice":
+        return rachford_rice(cs["x"], cs["k"])
+    n = len(cs["x"])
+    i = int(a[2]) % n
+    xi = cs["x"][i] / sum(cs["x"]) / (1 + a[1] * (cs["k"][i] - 1))
+    return xi if int(a[2]) < n else cs["k"][i] * xi
+
+
+def _val_mixture(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:
+    """Return a mixture function: mixture_params, ln_phi, residual_*, pressure or pt_flash."""
     fam, cs = int(a[0]), cases[int(a[1])]
     if name == "mixture_params":
         aa, b, da, ax, _ = mix(fam, cs, cs["x"], a[2])
         return [aa, b, da, *ax][int(a[3])]
     if name == "ln_phi":
-        return ln_phi(fam, cs, cs["x"], a[2], a[3], a[4])[int(a[5])]
+        return ln_phi(fam, (cs, cs["x"]), (a[2], a[3]), a[4])[int(a[5])]
     if name.startswith("residual_"):
         aa, b, da, _, _ = mix(fam, cs, cs["x"], a[2])
         t, p, z = a[2], a[3], a[4]
@@ -213,13 +243,44 @@ def value(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None
         d1, d2 = DELTAS[fam]
         v = a[3]
         return R * a[2] / (v - b) - aa / ((v + d1 * b) * (v + d2 * b))
-    if name == "pt_flash":
-        res = flash(fam, cs, a[2], a[3])
-        code, n = int(a[4]), len(cs["tc"])
-        if res is None or code == 1:
-            return None
-        return [res["v"], 2.0, res["zl"], res["zv"], *res["x"], *res["y"]][code]
-    return None
+    res = flash(fam, cs, a[2], a[3])
+    code = int(a[4])
+    if res is None or code == 1:
+        return None
+    return [res["v"], 2.0, res["zl"], res["zv"], *res["x"], *res["y"]][code]
+
+
+_VALUES: dict[str, Callable[[str, Sequence[float], dict[int, Case]], float | None]] = {
+    "omega_a": _val_omega,
+    "omega_b": _val_omega,
+    "m_factor": _val_m_factor,
+    "alpha": _val_alpha,
+    "pure_a": _val_pure,
+    "pure_da_dt": _val_pure,
+    "pure_b": _val_pure,
+    "wilson_k": _val_wilson,
+    "wilson_ln_k": _val_wilson,
+    "wilson_pressure": _val_wilson,
+    "z_roots": _val_z_roots,
+    "z_phase": _val_z_phase,
+    "ln_phi_shift": _val_ln_phi_shift,
+    "translated_volume": _val_translated_volume,
+    "rachford_rice": _val_rr,
+    "phase_compositions": _val_rr,
+    "mixture_params": _val_mixture,
+    "ln_phi": _val_mixture,
+    "residual_enthalpy": _val_mixture,
+    "residual_entropy": _val_mixture,
+    "residual_gibbs": _val_mixture,
+    "pressure": _val_mixture,
+    "pt_flash": _val_mixture,
+}
+
+
+def value(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:
+    """Return the route X value of a row, or None where route X has no value."""
+    handler = _VALUES.get(name)
+    return None if handler is None else handler(name, a, cases)
 
 
 def x_value(name: str, a: Sequence[float], cases: dict[int, Case]) -> float | None:

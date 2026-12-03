@@ -283,16 +283,7 @@ def keep(name: str, a: tuple[float, ...]) -> bool:
         zs = F.roots_o(fam, aa, bb)
         if name == "z_roots" and int(a[3]) > len(zs):
             return False
-        c2, c1, c0 = F.cubic(fam, aa, bb)
-        every = mpmath.polyroots([1, c2, c1, c0], maxsteps=200, extraprec=200)
-        real = [mpmath.re(r) for r in every if abs(mpmath.im(r)) < mpmath.mpf(10) ** -40]
-        if any(abs(r - bb) <= mpmath.mpf(10) ** -3 * max(abs(r), bb) for r in real):
-            return False
-        gaps = [abs(q - p) / abs(q) for p, q in itertools.pairwise(zs)]
-        if any(g < mpmath.mpf(10) ** -4 for g in gaps):
-            return False
-        # The decision one root or three roots must not be near the double-root boundary.
-        if not all_roots_clear(fam, aa, bb):
+        if not roots_decidable(fam, aa, bb, zs):
             return False
         if name == "z_phase" and int(a[3]) == 2 and len(zs) > 1:
             gs = sorted(F.gibbs_dep(fam, aa, bb, z) for z in zs)
