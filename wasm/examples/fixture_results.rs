@@ -463,10 +463,17 @@ const SKIPS: &[(&str, &[usize], &str)] = &[
     ("values", &[2428, 2429], "tests/volume.rs::replay_f64"),
     ("values", &[2725], "tests/rachford_rice.rs::replay_f64"),
     ("values", &[2870], "tests/rachford_rice.rs::replay_f64"),
+    ("values_f32", &[978], "tests/mixing.rs::replay_f32"),
+    ("values_f32", &[1957], "tests/fugacity.rs::replay_f32"),
     (
         "values_f32",
-        &[978, 1957, 2414, 2427, 2428, 2724, 2869],
-        "tests/{mixing,fugacity,volume,rachford_rice}.rs::replay_f32 (same order as above)",
+        &[2414, 2427, 2428],
+        "tests/volume.rs::replay_f32",
+    ),
+    (
+        "values_f32",
+        &[2724, 2869],
+        "tests/rachford_rice.rs::replay_f32",
     ),
     (
         "mix_saturation",
