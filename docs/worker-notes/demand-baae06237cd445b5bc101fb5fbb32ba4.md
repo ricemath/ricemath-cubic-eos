@@ -11,3 +11,4 @@ Rust, no_std, rustdoc, generated-header and C smoke/example checks passed; full 
 Gate stopped because staticcheck tried writing its default cache outside writable paths. Rerunning with XDG_CACHE_HOME under target/gate-cache; no source or gate changes needed.
 Writable-cache rerun passed staticcheck and golangci-lint (zero issues), and is running Go race tests and cross-builds before WebAssembly, Python and Perl.
 Go race tests and benchmark smoke runs passed; cross-build checks are still running with the writable cache.
+Go cross-builds remain in progress without diagnostics; waiting for the complete project gate rather than changing existing steps.
