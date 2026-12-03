@@ -39,7 +39,7 @@ open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR
 my ($version) = map { /\Aversion\s*=\s*"([^"]+)"/xms ? $1 : () } <$cargo>;
 close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
 is $Math::RiceMath::CubicEos::VERSION,          $version, 'version matches Cargo.toml';
-is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 38,       'the 19 functions and their f32 twins';
+is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74,       'the 37 functions and their f32 twins';
 
 done_testing;
 
