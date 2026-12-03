@@ -9,3 +9,5 @@ Implemented the full replay helper and tests; fixed an initial syntax error and 
 Focused replay run completed; checking exact mismatch report and lint before full gate.
 Replay ran 8194 rows in 1.091 seconds and covered all 74 public functions; 262 status differences arise from numbered Rust versus C argument positions. Investigating protocol mapping without changing the binding.
 Confirmed code mismatches reflect Rust versus C argument numbering. Kept exact assertions and added parser edge tests; lint and full gate now running.
+Fixed remaining lint naming issue; independently classified every replay mismatch while the full gate runs.
+All 262 differences are status-position encoding only; output bits and detail fields match across all 8194 rows. Focused replay takes 1.429 seconds; framing edge tests and missing-variable failure pass.

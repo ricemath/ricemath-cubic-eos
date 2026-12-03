@@ -30,10 +30,10 @@ is [ sort keys %{ $report->{seen} } ], [ sort @Math::RiceMath::CubicEos::EXPORT_
 # Given malformed framing, the reader must reject missing or repeated END rows.
 sub framed {
     my ($text) = @_;
-    my ( $fh, $path ) = tempfile( UNLINK => 1 );
+    my ( $fh, $sample ) = tempfile( UNLINK => 1 );
     print {$fh} $text or croak "Cannot write replay sample: $OS_ERROR";
     close $fh         or croak "Cannot close replay sample: $OS_ERROR";
-    return Replay::replay($path);
+    return Replay::replay($sample);
 }
 like dies { framed(q{}) },              qr/Missing\sEND/xms,         'reject missing END';
 like dies { framed("END 0\nEND 0\n") }, qr/Row\safter\sEND/xms,      'reject repeated END';
