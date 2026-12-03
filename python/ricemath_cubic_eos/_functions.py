@@ -138,7 +138,11 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
             else:
                 value = next(values)
                 if kind in {"in_real", "out_real"}:
-                    length = len(value)
+                    length = (
+                        min(len(arguments["x"]), len(arguments["y"]))
+                        if name == "phase_compositions" and kind == "out_real"
+                        else len(value)
+                    )
                     array = (types["real"] * length)(*value)
                     buffers += [(value, array)] if kind == "out_real" else []
                     c_args.append(array)
