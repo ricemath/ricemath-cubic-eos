@@ -32,7 +32,7 @@ sub run {
     my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$out> };
     my $diag = do { local $INPUT_RECORD_SEPARATOR = undef; <$err> };
     waitpid $pid, 0;
-    return ( $CHILD_ERROR, join q{}, grep { defined } $text, $diag );
+    return ( $CHILD_ERROR, join q{}, grep {defined} $text, $diag );
 }
 
 if ( !find_program($make) ) {
