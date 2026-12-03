@@ -445,6 +445,7 @@ export!("Writes the pressure at which the Wilson K value is 1.", rm_cubiceos_wil
 // C group: volume shift
 export!("Writes the translated volume.", rm_cubiceos_translated_volume, rm_cubiceos_translated_volume_f32, a_translated_volume, (x: in_real, x_len: size, c: in_real, c_len: size, v: real, out: out_real));
 export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cubiceos_ln_phi_shift, rm_cubiceos_ln_phi_shift_f32, a_ln_phi_shift, (c: real, t: real, p: real, out: out_real));
+export!("Writes the second temperature derivative of the mixture energy parameter on success.", rm_cubiceos_mixture_d2a_dt2, rm_cubiceos_mixture_d2a_dt2_f32, a_mixture_d2a_dt2, (mixture: in_mixture, x: in_real, x_len: size, t: real, work: out_real, work_len: size, out: out_real));
 
 #[rustfmt::skip]
 mod adapters {
@@ -543,6 +544,17 @@ mod adapters {
             Ok(())
         }))
     }
+    pub(super) unsafe fn a_mixture_d2a_dt2<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, work: *mut T, work_len: usize, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let mut storage = [T::ZERO; RM_CUBICEOS_MAX_COMPONENTS * RM_CUBICEOS_MIX_WORK];
+            let len = work_len.min(storage.len());
+            let (scratch, _) = storage.split_at_mut(len);
+            let d2a = mixing::mixture_d2a_dt2(m, core::slice::from_raw_parts(x, x_len), t, scratch)?;
+            core::ptr::copy_nonoverlapping(scratch.as_ptr(), work, RM_CUBICEOS_MIX_WORK * m.count());
+            out.write(d2a);
+            Ok(())
+        }))
+    }
     pub(super) unsafe fn a_reduced<T: Float>(params: *const RmCubiceosMixParams<T>, t: T, p: T, out: *mut RmCubiceosReducedValues<T>) -> Result<(), Fail> {
         sf!(put(out, Ok(reduced_of(&mix_params_from(&params.read()).reduced(t, p)))))
     }
@@ -583,11 +595,11 @@ mod adapters {
     }
 }
 use adapters::{
-    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_params, a_omega_a,
-    a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
-    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
-    a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k, a_wilson_ln_k,
-    a_wilson_pressure, a_z_phase, a_z_roots,
+    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_d2a_dt2,
+    a_mixture_params, a_omega_a, a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a,
+    a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy,
+    a_residual_gibbs, a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k,
+    a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
 };
 
 /// The kind of a code.
