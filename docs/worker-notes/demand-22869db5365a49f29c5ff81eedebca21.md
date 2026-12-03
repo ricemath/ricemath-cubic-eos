@@ -18,3 +18,4 @@ Exact endpoint tests now cover four distinct Rachford-Rice mutants; checking fix
 Restarted the full sweep with --iterate and shared cargo target filters: prior caught mutants stay skipped, current tests are included, and unrelated integration binaries are no longer rebuilt for every mutant. Gate is running separately.
 Found exact rational roots with an inert third component that distinguish the remaining step-addition and bracket-width division mutants; added bit-level tests using the independent linear balance.
 The normalization mutant requires feed scale 7 rather than 3; corrected that case. Added an absent-component pole test to distinguish evaluating zero-feed terms from skipping them.
+The first absent-pole candidate is observationally unchanged and needs a sharper iterate; fixed an ambiguous float type in that test. Root deflation sign mutants still survive and need fixture-bit checks or justified classification.
