@@ -80,17 +80,8 @@ class Line:
     field: str
 
 
-def bits(value: float) -> int:
-    """Give the 64 bits of a value as an integer."""
-    return struct.unpack(">Q", struct.pack(">d", value))[0]
-
-
 def _unpack(text: str) -> list[int]:
     return [] if text == "-" else [int(v, 16) for v in text.split(",")]
-
-
-def _value(pattern: int) -> float:
-    return struct.unpack(">d", struct.pack(">Q", pattern))[0]
 
 
 def results_path() -> Path:
@@ -114,7 +105,7 @@ def decode_line(line: str) -> Line:
         int(number),
         name,
         label,
-        [_value(b) for b in _unpack(args)],
+        [struct.unpack(">d", struct.pack(">Q", b))[0] for b in _unpack(args)],
         _unpack(want),
         int(status),
         field,
@@ -214,17 +205,7 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
     got: list[float] = []
     for item in SPEC[line.name][1]:
         got.extend(_flatten(returned) if item == "r" else args[item])  # type: ignore[arg-type,index]
-    return 0, [bits(v) for v in got], "-"
-
-
-def _shape(status: int) -> tuple[int, bool]:
-    """Give the error kind and whether an argument position is set.
-
-    The module counts the position over its own parameter list and the C library over its own
-    (with the length arguments), so the same argument has two position numbers; the name of
-    the argument is compared on its own.
-    """
-    return status & 255, status >= 256
+    return 0, [struct.unpack(">Q", struct.pack(">d", v))[0] for v in got], "-"
 
 
 def compare_line(line: Line) -> str | None:
@@ -236,7 +217,10 @@ def compare_line(line: Line) -> str | None:
     want = line.want
     if line.name in ZERO_TAIL and len(want) > len(got) and not any(want[len(got) :]):
         want = want[: len(got)]
-    if (_shape(status), got, field) == (_shape(line.status), want, line.field):
+    # The module and the C library count an argument position over different parameter lists,
+    # so only the error kind and whether a position is set are compared, plus the name.
+    shape = (status & 255, status >= 256)
+    if (shape, got, field) == ((line.status & 255, line.status >= 256), want, line.field):
         return None
     hexed = ",".join(f"{b:016x}" for b in got) or "-"
     wanted = ",".join(f"{b:016x}" for b in line.want) or "-"
