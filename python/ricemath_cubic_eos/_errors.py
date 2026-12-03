@@ -3,8 +3,12 @@
 from ricemath_cubic_eos._native import ErrorDetail
 
 KIND_NAMES = {
-    1: "invalid_input", 2: "no_value", 3: "no_convergence", 4: "null_pointer",
-    5: "panic", 6: "unknown_error",
+    1: "invalid_input",
+    2: "no_value",
+    3: "no_convergence",
+    4: "null_pointer",
+    5: "panic",
+    6: "unknown_error",
 }
 _MASK = {1: "expected", 2: "found", 4: "index", 8: "expected_value", 16: "found_value"}
 
@@ -52,8 +56,12 @@ class UnknownError(CubicEosError, RuntimeError):
 
 
 _CLASSES = {
-    1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError, 4: NullPointerError,
-    5: PanicError, 6: UnknownError,
+    1: InvalidInputError,
+    2: NoValueError,
+    3: NoConvergenceError,
+    4: NullPointerError,
+    5: PanicError,
+    6: UnknownError,
 }
 
 

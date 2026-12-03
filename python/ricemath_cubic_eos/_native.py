@@ -56,10 +56,15 @@ class ErrorDetail(ctypes.Structure):
     """Mirror of `rm_cubiceos_error_detail`."""
 
     _fields_ = (
-        ("code", ctypes.c_int32), ("set", ctypes.c_uint32), ("expected", ctypes.c_uint64),
-        ("found", ctypes.c_uint64), ("index", ctypes.c_uint64),
-        ("expected_value", ctypes.c_double), ("found_value", ctypes.c_double),
-        ("field", ctypes.c_char * 32), ("reason", ctypes.c_char * 128),
+        ("code", ctypes.c_int32),
+        ("set", ctypes.c_uint32),
+        ("expected", ctypes.c_uint64),
+        ("found", ctypes.c_uint64),
+        ("index", ctypes.c_uint64),
+        ("expected_value", ctypes.c_double),
+        ("found_value", ctypes.c_double),
+        ("field", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 128),
     )
 
 
@@ -71,8 +76,10 @@ def _structs(real: type) -> dict[str, type]:
 
     class Mixture(ctypes.Structure):
         _fields_ = (
-            ("comps", ctypes.POINTER(Component)), ("comps_len", ctypes.c_size_t),
-            ("kij", ctypes.POINTER(real)), ("kij_len", ctypes.c_size_t),
+            ("comps", ctypes.POINTER(Component)),
+            ("comps_len", ctypes.c_size_t),
+            ("kij", ctypes.POINTER(real)),
+            ("kij_len", ctypes.c_size_t),
             ("family", ctypes.c_int32),
         )
 
@@ -87,20 +94,33 @@ def _structs(real: type) -> dict[str, type]:
 
     class Flash(ctypes.Structure):
         _fields_ = (
-            ("v", real), ("z_liquid", real), ("z_vapor", real),
-            ("phase", ctypes.c_int32), ("iterations", ctypes.c_uint32),
+            ("v", real),
+            ("z_liquid", real),
+            ("z_vapor", real),
+            ("phase", ctypes.c_int32),
+            ("iterations", ctypes.c_uint32),
         )
 
     pointers = {
-        "in_real": ctypes.POINTER(real), "out_real": ctypes.POINTER(real),
-        "in_component": ctypes.POINTER(Component), "in_mixture": ctypes.POINTER(Mixture),
-        "in_mix_params": ctypes.POINTER(MixParams), "out_mix_params": ctypes.POINTER(MixParams),
-        "out_reduced": ctypes.POINTER(Reduced), "out_roots": ctypes.POINTER(Roots),
+        "in_real": ctypes.POINTER(real),
+        "out_real": ctypes.POINTER(real),
+        "in_component": ctypes.POINTER(Component),
+        "in_mixture": ctypes.POINTER(Mixture),
+        "in_mix_params": ctypes.POINTER(MixParams),
+        "out_mix_params": ctypes.POINTER(MixParams),
+        "out_reduced": ctypes.POINTER(Reduced),
+        "out_roots": ctypes.POINTER(Roots),
         "out_flash": ctypes.POINTER(Flash),
     }
     return {
-        "real": real, "code": ctypes.c_int32, "size": ctypes.c_size_t, **pointers,
-        "Component": Component, "Mixture": Mixture, "MixParams": MixParams, "Roots": Roots,
+        "real": real,
+        "code": ctypes.c_int32,
+        "size": ctypes.c_size_t,
+        **pointers,
+        "Component": Component,
+        "Mixture": Mixture,
+        "MixParams": MixParams,
+        "Roots": Roots,
     }
 
 
