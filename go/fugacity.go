@@ -512,8 +512,10 @@ func newMixSat[T Float](mix *Mixture[T], feed []T, t T, work, out []T, dew bool)
 		checkMinLen(choose(dew, "x", "y"), len(out), n)); err != nil {
 		return nil, 0, err
 	}
-	m := &mixSat[T]{mix: mix, feed: feed, out: out[:n], total: total, t: t, dew: dew,
-		scratch: work[:mixWork*n], ks: work[3*n:4*n], fl: work[4*n:5*n], fv: work[5*n:6*n]}
+	m := &mixSat[T]{
+		mix: mix, feed: feed, out: out[:n], total: total, t: t, dew: dew,
+		scratch: work[:mixWork*n], ks: work[3*n : 4*n], fl: work[4*n : 5*n], fv: work[5*n : 6*n],
+	}
 	wilson := choose(dew, WilsonDewPressure[T], WilsonBubblePressure[T])
 	p, err := wilson(mix.Components(), feed, t)
 	for i, c := range mix.Components() {
