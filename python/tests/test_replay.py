@@ -174,31 +174,20 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
         returned = function(*args)
     except eos.CubicEosError as error:
         return error.status, [], error.name or "-"
-    flat: dict[type, list[float]] = {
-        type(None): [],
-        eos.MixParams: [
-            getattr(returned, "a", 0.0),
-            getattr(returned, "b", 0.0),
-            getattr(returned, "da_dt", 0.0),
-        ],
-        eos.Roots: [float(getattr(returned, "count", 0)), *getattr(returned, "z", ())],
-        eos.Flash: [
-            float(getattr(returned, "phase", 0)),
-            getattr(returned, "v", 0.0),
-            getattr(returned, "z_liquid", 0.0),
-            getattr(returned, "z_vapor", 0.0),
-            float(getattr(returned, "iterations", 0)),
-        ],
-        tuple: list(returned) if isinstance(returned, tuple) else [],
+    flat = {
+        type(None): lambda r: [],
+        eos.MixParams: lambda r: [r.a, r.b, r.da_dt],
+        eos.Roots: lambda r: [float(r.count), *r.z],
+        eos.Flash: lambda r: [r.phase, r.v, r.z_liquid, r.z_vapor, r.iterations],
+        tuple: list,
     }
     got: list[float] = []
     for item in SPEC[line.name][1]:
         if item != "r":
             got.extend(args[item])  # type: ignore[arg-type,index]
-        elif type(returned) in flat:
-            got.extend(flat[type(returned)])
         else:
-            got.append(float(returned))  # type: ignore[arg-type]
+            got.extend(flat.get(type(returned), lambda r: [r])(returned))
+    got = [float(v) for v in got]
     return 0, [struct.unpack(">Q", struct.pack(">d", v))[0] for v in got], "-"
 
 
