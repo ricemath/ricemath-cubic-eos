@@ -371,3 +371,136 @@ pub extern "C" fn rm_cubiceos_wasm_status_name(status: i32) -> u32 {
 pub extern "C" fn rm_cubiceos_wasm_version() -> u32 {
     addr(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_cubic_eos::Phase;
+    use ricemath_cubic_eos_capi::flash_phase_code;
+    type Case = (Vec<f64>, Result<Vec<f64>, Error>);
+    const MIX: [f64; 9] = [2.0, 2.0, 300.0, 5e6, 0.1, 400.0, 4e6, 0.2, 0.0];
+    const COMPS: [f64; 7] = [2.0, 300.0, 5e6, 0.1, 400.0, 4e6, 0.2];
+    const C1: [f64; 3] = [300.0, 5e6, 0.1];
+    fn a(parts: &[&[f64]]) -> Vec<f64> {
+        parts.concat()
+    }
+    fn v<T: Float>(r: Result<T, Error>) -> Result<Vec<f64>, Error> {
+        r.map(|x| vec![x.to_f64()])
+    }
+    fn s<T: Float>(x: &[f64]) -> Vec<T> {
+        x.iter().map(|y| T::from_f64(*y)).collect()
+    }
+    fn lead<T: Float>(head: &[f64], tail: &[&[T]]) -> Vec<f64> {
+        let mut r = head.to_vec();
+        for t in tail {
+            r.extend(t.iter().map(|q| q.to_f64()));
+        }
+        r
+    }
+    #[rustfmt::skip]
+    fn cases<T: Float>() -> Vec<Case> {
+        let cs = [Component { tc: T::from_f64(300.0), pc: T::from_f64(5e6), omega: T::from_f64(0.1) }, Component { tc: T::from_f64(400.0), pc: T::from_f64(4e6), omega: T::from_f64(0.2) }];
+        let Ok(m) = Mixture::new(Family::Pr, &cs, &[]) else { return Vec::new() };
+        let [c, _] = &cs;
+        let (pr, x, f) = (Family::Pr, s::<T>(&[0.4, 0.6]), T::from_f64);
+        let (t, p) = (f(350.0), f(1e6));
+        let (h, tp, xs, st2) = ([2.0], [350.0, 1e6], [0.4, 0.6], [2.0, 0.5]);
+        let (mut x1, mut y1, mut k1, mut w1, mut o) = (vec![T::ZERO; 2], vec![T::ZERO; 2], vec![T::ZERO; 2], vec![T::ZERO; 1000], vec![T::ZERO; 2]);
+        let kk = s::<T>(&st2);
+        let mut all: Vec<Case> = Vec::new();
+        all.push((a(&[&h]), v(Ok(eos::omega_a::<T>(pr)))));
+        all.push((a(&[&h]), v(Ok(eos::omega_b::<T>(pr)))));
+        all.push((a(&[&h, &[0.1]]), v(eos::m_factor(pr, f(0.1)))));
+        all.push((a(&[&h, &[0.1, 0.9]]), v(eos::alpha(pr, f(0.1), f(0.9)))));
+        all.push((a(&[&h, &C1, &[350.0]]), v(eos::pure_a(pr, c, t))));
+        all.push((a(&[&h, &C1, &[350.0]]), v(eos::pure_da_dt(pr, c, t))));
+        all.push((a(&[&h, &C1]), v(eos::pure_b(pr, c))));
+        all.push((a(&[&MIX, &xs, &[350.0]]), mixing::mixture_params(&m, &x, t, &mut w1).map(|q| vec![q.a.to_f64(), q.b.to_f64(), q.da_dt.to_f64()])));
+        all.push((a(&[&MIX, &xs, &[350.0]]), v(mixing::mixture_d2a_dt2(&m, &x, t, &mut w1))));
+        all.push((a(&[&h, &xs, &st2]), v(rachford_rice(&x, &kk))));
+        let pc = rachford_rice::phase_compositions(&x, &kk, f(0.3), &mut x1, &mut y1).map(|()| lead(&[], &[&x1, &y1]));
+        all.push((a(&[&h, &xs, &st2, &[0.3]]), pc));
+        all.push((a(&[&MIX, &xs, &tp, &[0.9]]), v(residual::residual_enthalpy(&m, &x, t, p, f(0.9), &mut w1))));
+        all.push((a(&[&MIX, &xs, &tp, &[0.9]]), v(residual::residual_entropy(&m, &x, t, p, f(0.9), &mut w1))));
+        all.push((a(&[&MIX, &xs, &tp, &[0.9]]), v(residual::residual_gibbs(&m, &x, t, p, f(0.9), &mut w1))));
+        all.push((a(&[&h, &[0.1, 0.02]]), roots::z_roots(pr, f(0.1), f(0.02)).map(|z| lead(&[f64::from(u32::try_from(z.count).unwrap_or(9))], &[&z.z]))));
+        all.push((a(&[&h, &[0.1, 0.02, 1.0]]), v(roots::z_phase(pr, f(0.1), f(0.02), Phase::Vapor))));
+        all.push((a(&[&MIX, &xs, &[350.0, 1e-3]]), v(volume::pressure(&m, &x, t, f(1e-3), &mut w1))));
+        all.push((a(&[&h, &xs, &[1e-6, 2e-6, 1e-3]]), v(volume::translated_volume(&x, &s::<T>(&[1e-6, 2e-6]), f(1e-3)))));
+        all.push((a(&[&[1e-6], &tp]), v(volume::ln_phi_shift(f(1e-6), t, p))));
+        all.push((a(&[&C1, &tp]), v(wilson::wilson_k(c, t, p))));
+        all.push((a(&[&C1, &tp]), v(wilson::wilson_ln_k(c, t, p))));
+        all.push((a(&[&C1, &[350.0]]), v(wilson::wilson_pressure(c, t))));
+        all.push((a(&[&COMPS, &xs, &[350.0]]), v(wilson::wilson_bubble_pressure(&cs, &x, t))));
+        all.push((a(&[&COMPS, &xs, &[350.0]]), v(wilson::wilson_dew_pressure(&cs, &x, t))));
+        all.push((a(&[&COMPS, &xs, &[1e6]]), v(wilson::wilson_bubble_temperature(&cs, &x, p))));
+        all.push((a(&[&COMPS, &xs, &[1e6]]), v(wilson::wilson_dew_temperature(&cs, &x, p))));
+        all.push((a(&[&COMPS, &xs, &tp]), v(wilson::wilson_vapor_fraction(&cs, &x, t, p, &mut k1))));
+        let wf = wilson::wilson_flash(&cs, &x, t, p, &mut k1, &mut x1, &mut y1).map(|q| lead(&[q.to_f64()], &[&x1, &y1]));
+        all.push((a(&[&COMPS, &xs, &tp]), wf));
+        let lp = fugacity::ln_phi(&m, &x, t, p, f(0.9), &mut w1, &mut o).map(|()| lead(&[], &[&o]));
+        all.push((a(&[&MIX, &xs, &tp, &[0.9]]), lp));
+        all.push((a(&[&MIX, &xs, &xs, &tp]), v(fugacity::tangent_plane_distance(&m, &x, &x, t, p, &mut w1))));
+        let st = fugacity::stability_test(&m, &x, t, p, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
+        all.push((a(&[&MIX, &xs, &tp]), st));
+        all.push((a(&[&h, &C1, &[350.0]]), v(fugacity::saturation_pressure(pr, c, t))));
+        all.push((a(&[&h, &C1, &[350.0]]), fugacity::saturation_z(pr, c, t).map(|z| lead(&[], &[&z]))));
+        all.push((a(&[&h, &C1, &[1e5]]), v(fugacity::saturation_temperature(pr, c, f(1e5)))));
+        let bp = fugacity::bubble_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
+        all.push((a(&[&MIX, &xs, &[350.0]]), bp));
+        let dp = fugacity::dew_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
+        all.push((a(&[&MIX, &xs, &[350.0]]), dp));
+        let fl = flash::pt_flash(&m, &x, t, p, &mut w1, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
+        all.push((a(&[&MIX, &xs, &tp]), fl));
+        all
+    }
+    fn bits(x: &[f64]) -> Vec<u64> {
+        x.iter().map(|y| y.to_bits()).collect()
+    }
+    fn agree<T: Float>() {
+        let cs = cases::<T>();
+        assert_eq!(cs.len(), FUNCTION_NAMES.len());
+        for (i, (args, want)) in cs.iter().enumerate() {
+            let mut out = Vec::new();
+            let got = call::<T>(u32::try_from(i).unwrap_or(0), args, &mut out);
+            match want {
+                Ok(w) => assert!(got.is_ok() && bits(&out) == bits(w), "function {i}: {got:?}"),
+                Err(e) => assert!(false, "function {i}: the test input gives the core error {e:?}"),
+            }
+        }
+    }
+    #[test]
+    fn every_function_gives_the_core_bits_f64() {
+        agree::<f64>();
+    }
+    #[test]
+    fn every_function_gives_the_core_bits_f32() {
+        agree::<f32>();
+    }
+    #[test]
+    fn core_errors_give_the_c_code_and_field() -> Result<(), String> {
+        let mut out = Vec::new();
+        let nan = f64::NAN;
+        let bad = [(2_u32, vec![2.0, nan], 513, "omega"), (18, vec![1e-6, nan, 1e6], 513, "t"), (21, vec![300.0, 5e6, 0.1, nan], 513, "t")];
+        for (f, args, code, field) in bad {
+            let r = call::<f64>(f, &args, &mut out);
+            let Err(Fault::Core(e)) = r else { return Err(format!("function {f}: {r:?}")) };
+            let d = e.detail();
+            let text: Vec<u8> = d.field.iter().flat_map(|c| c.to_ne_bytes()).take_while(|b| *b != 0).collect();
+            assert_eq!((d.code, String::from_utf8_lossy(&text).into_owned()), (code, field.to_owned()), "function {f}");
+        }
+        Ok(())
+    }
+    #[test]
+    fn a_wrong_call_gives_100_and_an_empty_result() {
+        let mut out = vec![1.0];
+        for (f, args) in [(2_u32, vec![2.0]), (2, vec![2.0, 0.1, 0.1]), (99, vec![]), (0, vec![9.0]), (0, vec![0.5])] {
+            assert!(matches!(call::<f64>(f, &args, &mut out), Err(Fault::BadCall(_))), "{f}");
+            assert!(out.is_empty());
+        }
+        rm_cubiceos_wasm_args(1);
+        assert_eq!(rm_cubiceos_wasm_call(2), RM_CUBICEOS_WASM_BAD_CALL);
+        assert_eq!(rm_cubiceos_wasm_result_len(), 0);
+        assert_eq!(rm_cubiceos_wasm_function_count(), 37);
+    }
+}
