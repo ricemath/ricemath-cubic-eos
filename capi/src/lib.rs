@@ -666,14 +666,14 @@ mod adapters {
     }
 }
 use adapters::{
-    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_d2a_dt2,
-    a_mixture_params, a_omega_a, a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a,
-    a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy,
-    a_residual_gibbs, a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k,
-    a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
-    a_wilson_bubble_pressure, a_wilson_dew_pressure, a_wilson_bubble_temperature,
-    a_wilson_dew_temperature, a_wilson_vapor_fraction, a_wilson_flash, a_saturation_pressure,
-    a_saturation_z, a_saturation_temperature, a_bubble_pressure, a_dew_pressure,
+    a_alpha, a_bubble_pressure, a_dew_pressure, a_ln_phi, a_ln_phi_shift, a_m_factor,
+    a_mixture_check, a_mixture_d2a_dt2, a_mixture_params, a_omega_a, a_omega_b,
+    a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
+    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
+    a_saturation_pressure, a_saturation_temperature, a_saturation_z, a_stability_test,
+    a_tangent_plane_distance, a_translated_volume, a_wilson_bubble_pressure,
+    a_wilson_bubble_temperature, a_wilson_dew_pressure, a_wilson_dew_temperature, a_wilson_flash,
+    a_wilson_k, a_wilson_ln_k, a_wilson_pressure, a_wilson_vapor_fraction, a_z_phase, a_z_roots,
 };
 
 /// The kind of a code.
