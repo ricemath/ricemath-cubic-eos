@@ -33,3 +33,27 @@ fn roots_at_excluded_volume() {
         }
     }
 }
+
+/// Given binary feeds and dyadic K offsets, when solved, then the exact linear root is retained.
+#[test]
+fn binary_scaled_poles() {
+    for exponent in -8..=8 {
+        let offset = 2.0_f64.powi(exponent);
+        for numerator in 1..32 {
+            let first = f64::from(numerator) / 32.0;
+            // Cross-multiplication of the two-component balance cancels its quadratic term.
+            let expected = 2.0 * first - (1.0 - first) / offset;
+            for scale in [1.0, 8.0] {
+                let actual = rachford_rice(
+                    &[scale * first, scale * (1.0 - first)],
+                    &[1.0 + offset, 0.5],
+                )
+                .unwrap();
+                assert!(
+                    (actual - expected).abs() <= 8.0 * f64::EPSILON * expected.abs().max(1.0),
+                    "offset={offset} first={first} actual={actual} expected={expected}"
+                );
+            }
+        }
+    }
+}
