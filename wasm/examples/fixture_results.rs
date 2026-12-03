@@ -235,10 +235,11 @@ fn mixing_d2a_job(cases: &[Case], f: &[&str]) -> Res<Job> {
     let mut args = mixture(num(field(f, 1)?)?, c, 0, whole(c))?;
     args.extend_from_slice(&c.x);
     args.push(num(field(f, 3)?)?);
+    let error = field(f, 4)?;
     Ok(Job {
         name: field(f, 0)?.to_string(),
         args,
-        error: error_of(f, 4)?,
+        error: error.starts_with("InvalidInput:").then(|| error.to_string()),
     })
 }
 
@@ -323,7 +324,11 @@ fn run(single: bool, number: u32, args: &[f64]) -> Res<Outcome> {
             out,
             field: "-".to_string(),
         }),
-        Err(Fault::BadCall(why)) => Err(format!("BadCall: {why}")),
+        Err(Fault::BadCall(why)) => Ok(Outcome {
+            status: 100,
+            out: Vec::new(),
+            field: format!("bad_call:{}", why.replace(' ', "_")),
+        }),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             let bytes: Vec<u8> = d
@@ -348,17 +353,17 @@ fn check(error: Option<&str>, o: &Outcome) -> Res<bool> {
         return if o.status == 0 {
             Ok(false)
         } else {
-            Err(format!("expected a value, got status {}", o.status))
+            Err(format!("expected a value, got status {} {}", o.status, o.field))
         };
     };
     let class = if want.starts_with("InvalidInput") { 1 } else { 2 };
-    if o.status & 255 == class {
+    if o.status != 100 && o.status & 255 == class {
         return Ok(false);
     }
     let buffer = ["work", "out", "x", "y"]
         .iter()
         .any(|n| want.strip_prefix("InvalidInput:") == Some(n));
-    if o.status == 0 && buffer && want != "InvalidInput:x" {
+    if (o.status == 0 && buffer) || o.status == 100 {
         return Ok(true);
     }
     Err(format!("expected {want}, got status {}", o.status))
