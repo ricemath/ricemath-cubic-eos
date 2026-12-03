@@ -9,7 +9,7 @@
 //! A `BadCall`, or a row whose outcome is not the one of its error column, is a failure
 //! (standard error, exit 1). A row whose error comes only from the length of a caller buffer
 //! (`work`, `out`, `x`, `y` of the core call) has no such argument in the module; it is
-//! reported on standard error as skipped, and its line is still written.
+//! listed by file and row below, with the Rust test covering the buffer error, and skipped.
 use ricemath_cubic_eos_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 use std::process::ExitCode;
@@ -464,6 +464,52 @@ fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<(String, 
     Ok((row_line(single, number, label, &j, &o), skipped))
 }
 
+// Only buffer lengths absent from the numbered ABI may be skipped.
+// Each entry names the existing Rust regression test for that error.
+const SKIPS: &[(&str, &[usize], &str)] = &[
+    ("values", &[979], "tests/mixing.rs::mixture_params_f64"),
+    ("values", &[1958], "tests/fugacity.rs::ln_phi_f64"),
+    ("values", &[2415], "tests/volume.rs::pressure_f64"),
+    (
+        "values",
+        &[2428, 2429],
+        "tests/volume.rs::translated_volume_f64",
+    ),
+    (
+        "values",
+        &[2725],
+        "tests/rachford_rice.rs::rachford_rice_f64",
+    ),
+    (
+        "values",
+        &[2870],
+        "tests/rachford_rice.rs::phase_compositions_f64",
+    ),
+    (
+        "values_f32",
+        &[978, 1957, 2414, 2427, 2428, 2724, 2869],
+        "f32 counterparts of the tests above",
+    ),
+    (
+        "mix_saturation",
+        &[31, 32],
+        "tests/mix_saturation.rs::replay_f64",
+    ),
+    (
+        "mix_saturation_f32",
+        &[31, 32],
+        "tests/mix_saturation.rs::replay_f32",
+    ),
+    ("mixing_d2a", &[169], "tests/mixing_d2a.rs::route_o_f64"),
+    ("mixing_d2a_f32", &[169], "tests/mixing_d2a.rs::route_o_f32"),
+    ("stability", &[49, 77, 78], "tests/stability.rs::references"),
+    (
+        "stability_f32",
+        &[49, 77, 78],
+        "tests/stability.rs::references",
+    ),
+];
+
 fn replay(w: &mut impl std::io::Write) -> Res<usize> {
     let cases = parse_cases()?;
     let mut rows = 0;
@@ -479,6 +525,14 @@ fn replay(w: &mut impl std::io::Write) -> Res<usize> {
                 continue;
             }
             let label = format!("{file}:{}", i + 1);
+            if let Some((_, _, test)) = SKIPS
+                .iter()
+                .find(|(f, rows, _)| *f == file && rows.contains(&(i + 1)))
+            {
+                writeln!(stderr, "skipped {label}: buffer length covered by {test}")
+                    .map_err(|e| e.to_string())?;
+                continue;
+            }
             let (out, skipped) =
                 one_row(&cases, file, line, &label).map_err(|e| format!("{label}: {e}"))?;
             if skipped {
