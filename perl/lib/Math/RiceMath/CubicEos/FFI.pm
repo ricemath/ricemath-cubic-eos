@@ -16,6 +16,7 @@ my %TYPE = (
     f => ['sint32'],
     p => ['sint32'],
     c => ['opaque'],
+    C => [ 'opaque', 'size_t' ],
     m => ['opaque'],
     v => [ 'opaque', 'size_t' ],
     w => [ 'opaque', 'size_t' ],
@@ -23,7 +24,7 @@ my %TYPE = (
     O => [ 'opaque', 'size_t' ],
     i => [],
 );
-my %RECORD = ( mp => 'MixParams', roots => 'Roots' );
+my %RECORD = ( mp => 'MixParams', roots => 'Roots', flash => 'Flash' );
 
 sub library_candidates {
     my $ext  = $OSNAME eq 'darwin' ? 'dylib' : 'so';
@@ -55,9 +56,9 @@ sub function {
     my @types = map { $_ eq 'r' ? $real : @{ $TYPE{$_} } } @{$kinds};
     my $class = __PACKAGE__;
     push @types,
-          $out eq 'r'   ? 'opaque'
-        : $RECORD{$out} ? 'record(' . record_class( $out, $is_f32 ) . ')*'
-        :                 ();
+          ( $out eq 'r' || $out eq 'pair' ) ? 'opaque'
+        : $RECORD{$out}                     ? 'record(' . record_class( $out, $is_f32 ) . ')*'
+        :                                     ();
     push @types, "record(${class}::Detail)*";
     return ffi()
         ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
@@ -103,6 +104,26 @@ record_layout_1( uint64 => 'count', 'double[3]' => 'z' );
 package Math::RiceMath::CubicEos::FFI::Roots32;
 use FFI::Platypus::Record;
 record_layout_1( uint64 => 'count', 'float[3]' => 'z', uint32 => 'pad' );
+
+package Math::RiceMath::CubicEos::FFI::Flash64;
+use FFI::Platypus::Record;
+record_layout_1(
+    double => 'v',
+    double => 'z_liquid',
+    double => 'z_vapor',
+    sint32 => 'phase',
+    uint32 => 'iterations'
+);
+
+package Math::RiceMath::CubicEos::FFI::Flash32;
+use FFI::Platypus::Record;
+record_layout_1(
+    float  => 'v',
+    float  => 'z_liquid',
+    float  => 'z_vapor',
+    sint32 => 'phase',
+    uint32 => 'iterations'
+);
 
 1;
 

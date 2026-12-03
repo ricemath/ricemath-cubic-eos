@@ -139,7 +139,7 @@ open my $pm, '<', "$root/perl/lib/Math/RiceMath/CubicEos.pm"
     or croak "Cannot read module: $OS_ERROR";
 my $source = do { local $INPUT_RECORD_SEPARATOR = undef; <$pm> };
 close $pm or croak "Cannot close module: $OS_ERROR";
-is scalar(@Math::RiceMath::CubicEos::EXPORT_OK), 38, 'EXPORT_OK has 38 names';
+is scalar(@Math::RiceMath::CubicEos::EXPORT_OK), 74, 'EXPORT_OK has 74 names';
 for my $name (@Math::RiceMath::CubicEos::EXPORT_OK) {
     like $source, qr/^=head2\s[^\n]*\b\Q$name\E\b/xms, "POD for $name";
 }

@@ -12,29 +12,48 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 # Argument kinds: f family, p phase, r real, c component, m mixture, v vector,
-# w work vector, i ignored (the C call has no such argument), o output vector,
-# O output vector with the length. Results: r real, mp mix_params, roots, xy.
+# w work vector, C components, i ignored (no C argument), o output vector,
+# O output vector with length. Results: r real, mp mix_params, roots, xy,
+# vec output array, pair two roots, flash record.
 # Each line: name, kinds of the C arguments, names of the Perl arguments, result.
 my @TABLE = (
-    [ 'omega_a',            'f',           'family',           'r' ],
-    [ 'omega_b',            'f',           'family',           'r' ],
-    [ 'm_factor',           'f r',         'family omega',     'r' ],
-    [ 'alpha',              'f r r',       'family omega tr',  'r' ],
-    [ 'pure_a',             'f c r',       'family comp t',    'r' ],
-    [ 'pure_da_dt',         'f c r',       'family comp t',    'r' ],
-    [ 'pure_b',             'f c',         'family comp',      'r' ],
-    [ 'mixture_params',     'm v r w',     'mix x t work',     'mp' ],
-    [ 'mixture_d2a_dt2',    'm v r w',     'mix x t work',     'r' ],
-    [ 'rachford_rice',      'v v',         'z k',              'r' ],
-    [ 'phase_compositions', 'v v r o O',   'z k v x y',        'xy' ],
-    [ 'residual_enthalpy',  'm v r r r i', 'mix x t p z work', 'r' ],
-    [ 'residual_entropy',   'm v r r r i', 'mix x t p z work', 'r' ],
-    [ 'residual_gibbs',     'm v r r r i', 'mix x t p z work', 'r' ],
-    [ 'z_roots',            'f r r',       'family a b',       'roots' ],
-    [ 'z_phase',            'f r r p',     'family a b phase', 'r' ],
-    [ 'pressure',           'm v r r i',   'mix x t v work',   'r' ],
-    [ 'translated_volume',  'v v r',       'x c v',            'r' ],
-    [ 'ln_phi_shift',       'r r r',       'c t p',            'r' ],
+    [ 'omega_a',                   'f',             'family',               'r' ],
+    [ 'omega_b',                   'f',             'family',               'r' ],
+    [ 'm_factor',                  'f r',           'family omega',         'r' ],
+    [ 'alpha',                     'f r r',         'family omega tr',      'r' ],
+    [ 'pure_a',                    'f c r',         'family comp t',        'r' ],
+    [ 'pure_da_dt',                'f c r',         'family comp t',        'r' ],
+    [ 'pure_b',                    'f c',           'family comp',          'r' ],
+    [ 'mixture_params',            'm v r w',       'mix x t work',         'mp' ],
+    [ 'mixture_d2a_dt2',           'm v r w',       'mix x t work',         'r' ],
+    [ 'rachford_rice',             'v v',           'z k',                  'r' ],
+    [ 'phase_compositions',        'v v r o O',     'z k v x y',            'xy' ],
+    [ 'residual_enthalpy',         'm v r r r i',   'mix x t p z work',     'r' ],
+    [ 'residual_entropy',          'm v r r r i',   'mix x t p z work',     'r' ],
+    [ 'residual_gibbs',            'm v r r r i',   'mix x t p z work',     'r' ],
+    [ 'z_roots',                   'f r r',         'family a b',           'roots' ],
+    [ 'z_phase',                   'f r r p',       'family a b phase',     'r' ],
+    [ 'pressure',                  'm v r r i',     'mix x t v work',       'r' ],
+    [ 'translated_volume',         'v v r',         'x c v',                'r' ],
+    [ 'ln_phi_shift',              'r r r',         'c t p',                'r' ],
+    [ 'wilson_k',                  'c r r',         'comp t p',             'r' ],
+    [ 'wilson_ln_k',               'c r r',         'comp t p',             'r' ],
+    [ 'wilson_pressure',           'c r',           'comp t',               'r' ],
+    [ 'wilson_bubble_pressure',    'C v r',         'comps x t',            'r' ],
+    [ 'wilson_dew_pressure',       'C v r',         'comps y t',            'r' ],
+    [ 'wilson_bubble_temperature', 'C v r',         'comps x p',            'r' ],
+    [ 'wilson_dew_temperature',    'C v r',         'comps y p',            'r' ],
+    [ 'wilson_vapor_fraction',     'C v r r O',     'comps z t p k',        'r' ],
+    [ 'wilson_flash',              'C v r r o o O', 'comps z t p k x y',    'r' ],
+    [ 'ln_phi',                    'm v r r r i O', 'mix x t p z work out', 'vec' ],
+    [ 'tangent_plane_distance',    'm v v r r i',   'mix z w t p work',     'r' ],
+    [ 'stability_test',            'm v r r i O',   'mix z t p work out',   'r' ],
+    [ 'saturation_pressure',       'f c r',         'family comp t',        'r' ],
+    [ 'saturation_z',              'f c r',         'family comp t',        'pair' ],
+    [ 'saturation_temperature',    'f c r',         'family comp p',        'r' ],
+    [ 'bubble_pressure',           'm v r i O',     'mix x t work y',       'r' ],
+    [ 'dew_pressure',              'm v r i O',     'mix y t work x',       'r' ],
+    [ 'pt_flash',                  'm v r r i o O', 'mix z t p work x y',   'flash' ],
 );
 my %NUMBER = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
@@ -82,6 +101,10 @@ my %MARSHAL = (
     p => sub { my ( undef, $v ) = @_; return int $v },
     r => sub { my ( undef, $v ) = @_; return $v + 0 },
     c => sub { my ( $call, $v ) = @_; return _ptr( $call, _component( $call, $v ) ) },
+    C => sub {
+        my ( $call, $v ) = @_;
+        return ( _ptr( $call, join q{}, map { _component( $call, $_ ) } @{$v} ), scalar @{$v} );
+    },
     m => \&_mixture,
     v => \&_vector,
     w => \&_vector,
@@ -110,26 +133,31 @@ sub _check {
 
 sub _result {
     my ( $call, $out, $rec ) = @_;
+    for my $o ( @{ $call->{outs} } ) {
+        @{ $o->[0] } = unpack "$call->{fmt}*", $call->{keep}[ $o->[1] ];
+    }
+    if ( $out eq 'pair' ) { return [ unpack "$call->{fmt}*", $call->{keep}[ $call->{scalar} ] ] }
+    if ( $out eq 'vec' )  { return $call->{outs}[0][0] }
+    if ( $out eq 'flash' ) {
+        return { map { $_ => $rec->$_ } qw( v z_liquid z_vapor phase iterations ) };
+    }
     if ( $out eq 'r' )  { return unpack $call->{fmt}, $call->{keep}[ $call->{scalar} ] }
     if ( $out eq 'mp' ) { return { a => $rec->a, b => $rec->b, da_dt => $rec->da_dt } }
     if ( $out eq 'roots' ) {
         my $n = $rec->count;
         return { count => $n, z => [ @{ $rec->z }[ 0 .. $n - 1 ] ] };
     }
-    for my $o ( @{ $call->{outs} } ) {
-        @{ $o->[0] } = unpack "$call->{fmt}*", $call->{keep}[ $o->[1] ];
-    }
     return { x => $call->{outs}[0][0], y => $call->{outs}[1][0] };
 }
 
 sub _new_out {
     my ( $call, $out, $is_f32 ) = @_;
-    if ( $out eq 'r' ) {
-        my $ptr = _ptr( $call, "\0" x $call->{size} );
+    if ( $out eq 'r' || $out eq 'pair' ) {
+        my $ptr = _ptr( $call, "\0" x ( $call->{size} * ( $out eq 'pair' ? 2 : 1 ) ) );
         $call->{scalar} = $#{ $call->{keep} };
         return $ptr;
     }
-    return if $out eq 'xy';
+    return if $out eq 'xy' || $out eq 'vec';
     return Math::RiceMath::CubicEos::FFI::record_class( $out, $is_f32 )->new;
 }
 
@@ -142,7 +170,9 @@ sub _make {
         croak "$name needs " . scalar(@kinds) . ' arguments' if @args != @kinds;
         $func //= Math::RiceMath::CubicEos::FFI::function( $name, \@kinds, $out, $is_f32 );
         my $call = { fmt => $is_f32 ? 'f' : 'd', size => $is_f32 ? 4 : 8, keep => [], outs => [] };
-        my @c    = map { $MARSHAL{ $kinds[$_] }->( $call, $args[$_] ) } 0 .. $#kinds;
+        my @c       = map { $MARSHAL{ $kinds[$_] }->( $call, $args[$_] ) } 0 .. $#kinds;
+        my @lengths = map { scalar @{ $_->[0] } } @{ $call->{outs} };
+        croak "$name output lengths must match" if grep { $_ != $lengths[0] } @lengths;
         my $rec  = _new_out( $call, $out, $is_f32 );
         my $d    = Math::RiceMath::CubicEos::FFI::Detail->new;
         my $code = $func->call( @c, ( defined $rec ? $rec : () ), $d );
@@ -264,6 +294,88 @@ C<translated_volume($x, $c, $v)>: the shifted volume in m^3/mol.
 =head2 ln_phi_shift, ln_phi_shift_f32
 
 C<ln_phi_shift($c, $t, $p)>: the volume shift term of ln phi.
+
+=head2 wilson_k, wilson_k_f32
+
+C<wilson_k($comp, $t, $p)>: the scalar result.
+
+=head2 wilson_ln_k, wilson_ln_k_f32
+
+C<wilson_ln_k($comp, $t, $p)>: the scalar result.
+
+=head2 wilson_pressure, wilson_pressure_f32
+
+C<wilson_pressure($comp, $t)>: the scalar result.
+
+=head2 wilson_bubble_pressure, wilson_bubble_pressure_f32
+
+C<wilson_bubble_pressure($comps, $x, $t)>: the scalar result.
+
+=head2 wilson_dew_pressure, wilson_dew_pressure_f32
+
+C<wilson_dew_pressure($comps, $y, $t)>: the scalar result.
+
+=head2 wilson_bubble_temperature, wilson_bubble_temperature_f32
+
+C<wilson_bubble_temperature($comps, $x, $p)>: the scalar result.
+
+=head2 wilson_dew_temperature, wilson_dew_temperature_f32
+
+C<wilson_dew_temperature($comps, $y, $p)>: the scalar result.
+
+=head2 wilson_vapor_fraction, wilson_vapor_fraction_f32
+
+C<wilson_vapor_fraction($comps, $z, $t, $p, $k)>: the scalar result.
+
+=head2 wilson_flash, wilson_flash_f32
+
+C<wilson_flash($comps, $z, $t, $p, $k, $x, $y)>: the scalar result.
+
+=head2 ln_phi, ln_phi_f32
+
+C<ln_phi($mix, $x, $t, $p, $z, $work, $out)>: the output array ref.
+
+=head2 tangent_plane_distance, tangent_plane_distance_f32
+
+C<tangent_plane_distance($mix, $z, $w, $t, $p, $work)>: the scalar result.
+
+=head2 stability_test, stability_test_f32
+
+C<stability_test($mix, $z, $t, $p, $work, $out)>: the scalar result.
+
+=head2 saturation_pressure, saturation_pressure_f32
+
+C<saturation_pressure($family, $comp, $t)>: the scalar result.
+
+=head2 saturation_z, saturation_z_f32
+
+C<saturation_z($family, $comp, $t)>: the array ref C<[ z_liquid, z_vapor ]>.
+
+=head2 saturation_temperature, saturation_temperature_f32
+
+C<saturation_temperature($family, $comp, $p)>: the scalar result.
+
+=head2 bubble_pressure, bubble_pressure_f32
+
+C<bubble_pressure($mix, $x, $t, $work, $y)>: the scalar result.
+
+=head2 dew_pressure, dew_pressure_f32
+
+C<dew_pressure($mix, $y, $t, $work, $x)>: the scalar result.
+
+=head2 pt_flash, pt_flash_f32
+
+C<pt_flash($mix, $z, $t, $p, $work, $x, $y)>: the hash ref C<{ v, z_liquid, z_vapor, phase, iterations }>.
+
+Wilson pressures and bubble/dew pressures are in Pa; temperatures are in K.
+K values, vapor fractions, fugacity logarithms, stability distance and roots
+are dimensionless. Output array refs are filled in place; C<work> is accepted
+and ignored because the C adapters supply scratch storage. The C<k>, C<x> and
+C<y> output arrays of C<wilson_flash> must have equal lengths, as must the
+C<x> and C<y> arrays of C<pt_flash>. C<stability_test> returns the distance
+and fills C<out> with the trial composition. C<pt_flash> phase codes are 0
+(liquid), 1 (vapor), 2 (two phase), 3 (single); C<v> can be NaN for a trivial
+solution. Outputs are copied back only on success.
 
 =head1 ERRORS
 
