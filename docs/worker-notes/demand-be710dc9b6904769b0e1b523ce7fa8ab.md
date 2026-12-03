@@ -17,3 +17,4 @@ Full gate continues through platform and binding checks; no status normalization
 Full gate continues through platform and binding checks; no status normalization or out-of-scope implementation changes made.
 Full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Retrying with XDG_CACHE_HOME in /tmp; this does not change repository configuration.
 Gate rerun continues with writable cache. Exact replay assertions remain unchanged while awaiting the owner decision about Rust/C status positions.
+Recorded the protected-protocol scope conflict in NEEDS_OWNER.json: choose explicit positional mapping or a prerequisite protocol alignment task. No criterion or public interface was changed.
