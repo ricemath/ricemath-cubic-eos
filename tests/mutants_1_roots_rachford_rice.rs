@@ -57,3 +57,66 @@ fn binary_scaled_poles() {
         }
     }
 }
+
+/// Given an absent component with an opposing Wilson sign, when flashed, then it cannot change phase.
+#[test]
+fn flash_ignores_zero_feed_sign() {
+    use ricemath_cubic_eos::{Component, FLASH_WORK, FlashPhase, Mixture, pt_flash};
+    let components = [
+        Component {
+            tc: 1.0_f64,
+            pc: 1e6,
+            omega: 0.0,
+        },
+        Component {
+            tc: 2.0,
+            pc: 1e6,
+            omega: 0.0,
+        },
+    ];
+    let mix = Mixture::new(Family::Pr, &components, &[]).unwrap();
+    for (feed, expected) in [
+        ([1.0, 0.0], FlashPhase::Vapor),
+        ([0.0, 1.0], FlashPhase::Liquid),
+    ] {
+        let (mut work, mut x, mut y) = ([0.0; FLASH_WORK * 2], [0.0; 2], [0.0; 2]);
+        let flash = pt_flash(&mix, &feed, 1.5, 1e6, &mut work, &mut x, &mut y).unwrap();
+        assert_eq!(flash.phase, expected);
+        assert_eq!(flash.iterations, 1);
+        assert_eq!(x, feed);
+        assert_eq!(y, feed);
+    }
+}
+
+/// Given almost identical components with opposing Wilson signs, when phases coincide, then Single is reported.
+#[test]
+fn flash_trivial_solution() {
+    use ricemath_cubic_eos::{
+        Component, FLASH_WORK, FlashPhase, Mixture, pt_flash, wilson_pressure,
+    };
+    let components = [
+        Component {
+            tc: 1.0_f64,
+            pc: 1e6,
+            omega: 0.0,
+        },
+        Component {
+            tc: 1.0 + 1.0 / 1_048_576.0,
+            pc: 1e6,
+            omega: 0.0,
+        },
+    ];
+    let mix = Mixture::new(Family::Pr, &components, &[]).unwrap();
+    let p = libm::sqrt(
+        wilson_pressure(&components[0], 1.0).unwrap()
+            * wilson_pressure(&components[1], 1.0).unwrap(),
+    );
+    let (mut work, mut x, mut y) = ([0.0; FLASH_WORK * 2], [0.0; 2], [0.0; 2]);
+    let flash = pt_flash(&mix, &[1.0, 1.0], 1.0, p, &mut work, &mut x, &mut y).unwrap();
+    assert_eq!(flash.phase, FlashPhase::Single);
+    assert_eq!(flash.iterations, 1);
+    assert!(flash.v.is_nan());
+    assert_eq!(x, [0.5, 0.5]);
+    assert_eq!(x, y);
+    assert_eq!(flash.z_liquid.to_bits(), flash.z_vapor.to_bits());
+}
