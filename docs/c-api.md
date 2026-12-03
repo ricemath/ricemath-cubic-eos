@@ -77,7 +77,7 @@ Use the generated header for parameter lists.
 | Core module | Functions and result units |
 |---|---|
 | `eos` | `omega_a`, `omega_b`, `m_factor`, `alpha`: dimensionless; `pure_a`: Pa m^6/mol^2; `pure_da_dt`: Pa m^6/(mol^2 K); `pure_b`: m^3/mol |
-| `mixing` | `mixture_check` (`Mixture::new`): validation only; `mixture_params`: a, b, da/dT in the units above; `reduced` (`MixParams::reduced`): dimensionless A, B |
+| `mixing` | `mixture_check` (`Mixture::new`): validation only; `mixture_params`: a, b, da/dT in the units above; `mixture_d2a_dt2`: d2a/dT2 in Pa m^6/(mol^2 K^2); `reduced` (`MixParams::reduced`): dimensionless A, B |
 | `roots` | `z_roots`, `z_phase`: dimensionless compressibility factors |
 | `wilson` | `wilson_k`, `wilson_ln_k`: dimensionless; `wilson_pressure`: Pa |
 | `volume` | `pressure`: Pa; `translated_volume`: m^3/mol; `ln_phi_shift`: dimensionless |
