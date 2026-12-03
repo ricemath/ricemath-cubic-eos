@@ -57,11 +57,11 @@ class State:
             a, b, *_ = F.mix_o(f, c, t, xs)
             aa, bb = a * p / (F.gas() * t) ** 2, b * p / (F.gas() * t)
             root = F.phase_root_o(f, aa, bb, 2)
-            return F.ln_phi_o(f, c, t, p, root, xs)
+            return F.ln_phi_o(f, c, (t, p), root, xs)
         a, b, *_ = M.mixture_params(self.typ, f, c, xs, t)
         aa, bb = M.reduced(self.typ, a, b, t, p)
         root = M.z_phase(self.typ, f, aa, bb, 2)
-        return M.ln_phi(self.typ, f, c, xs, t, p, root)
+        return M.ln_phi(self.typ, f, (c, xs), (t, p), root)
 
     def tpd(self, xs: list) -> object:
         """Compute normalized tangent-plane distance."""
@@ -126,7 +126,7 @@ def route_x(args: tuple, start: list, *, stability: bool) -> float:
     def phi(w: np.ndarray) -> np.ndarray:
         a, b, *_ = X.mix(f, cs, w, t)
         root = X.phase_root(f, a * p / (X.R * t) ** 2, b * p / (X.R * t), 2)
-        return np.array(X.ln_phi(f, cs, w, t, p, root))
+        return np.array(X.ln_phi(f, (cs, w), (t, p), root))
 
     d = np.log(z) + phi(z)
 
