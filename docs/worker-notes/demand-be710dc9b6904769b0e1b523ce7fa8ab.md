@@ -5,3 +5,4 @@ Run focused Perl replay checks and the declared tools/gate.sh; record counts and
 CodeGraph status verified this checkout, but its index contains no symbols; using direct source reads.
 Read all 37 public signatures and numbered replay layouts; implementing strict END validation and both-precision coverage.
 Started with 10-replay.t; it fails because the new Replay helper is absent, as required.
+Implemented the full replay helper and tests; fixed an initial syntax error and avoided portable hex warnings. Building native reference results.
