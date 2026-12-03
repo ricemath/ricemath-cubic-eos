@@ -279,8 +279,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eo
 ```
 
 The example calls members from the EOS, mixing, roots, Wilson and volume modules. The Wilson
-call uses f32; the other calls use f64. Each printed number comes from the module, including
-an error's status, code, input and reason. The gate compares the output with this block.
+call uses f32; the other calls use f64. All result values and the error's status, code, input
+and reason come from the module. The gate compares the output with this block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
