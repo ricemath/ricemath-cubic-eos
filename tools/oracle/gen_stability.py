@@ -57,7 +57,7 @@ class State:
             a, b, *_ = F.mix_o(f, c, t, xs)
             aa, bb = a * p / (F.gas() * t) ** 2, b * p / (F.gas() * t)
             root = F.phase_root_o(f, aa, bb, 2)
-            return F.ln_phi_o(f, c, t, p, root, xs)
+            return F.ln_phi_o(f, c, (t, p), root, xs)
         a, b, *_ = M.mixture_params(self.typ, f, c, xs, t)
         aa, bb = M.reduced(self.typ, a, b, t, p)
         root = M.z_phase(self.typ, f, aa, bb, 2)

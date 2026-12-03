@@ -16,7 +16,7 @@ def phi(state: tuple, xs: list, p: object, phase: int) -> list:
     if q is mp.mpf:
         a, b, *_ = F.mix_o(f, c, t, xs)
         z = F.phase_root_o(f, a * p / (F.gas() * t) ** 2, b * p / (F.gas() * t), phase)
-        return F.ln_phi_o(f, c, t, p, z, xs)
+        return F.ln_phi_o(f, c, (t, p), z, xs)
     if q is float:
         a, b, *_ = X.mix(f, c, xs, t)
         z = X.phase_root(f, a * p / (X.R * t) ** 2, b * p / (X.R * t), phase)
