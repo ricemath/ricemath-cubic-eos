@@ -5,7 +5,7 @@
 | Part | Content | State |
 |---|---|---|
 | 1 | The module `wasm/` (crate `ricemath-cubic-eos-wasm`, not published): plain C ABI, 37 calls | done |
-| 2 | The JavaScript wrapper | open |
+| 2 | The JavaScript wrapper | done |
 | 3 | The gate step: types check and fixture replay | open |
 | 4 | The document and the example | open |
 
@@ -93,3 +93,88 @@ Function numbers, arguments and results:
 
 The order of the table is the order of the rows of the chain. The C library has exports for 27 of
 these functions; the numbers follow the table, not the order of its export lines.
+
+## JavaScript wrapper
+
+`wasm/js/cubic-eos.js` is an ES module for Node 22 and browsers, with declarations in
+`cubic-eos.d.ts`. It exports frozen `STATUS` (the C kinds and `BAD_CALL: 100`),
+`CubicEosError`, and async `load(source)`. The loader accepts an `ArrayBuffer`, an
+ArrayBuffer view (including a Node Buffer), or a compiled `WebAssembly.Module`.
+It makes no network request. Its result has exactly `version`, `exports` (raw module exports),
+`functionNames` (module order), `f64`, and `f32`. Each precision has the members below and
+`call(name, args)`, which accepts the flat ABI argument list and returns a copied number array.
+Function numbers are found by name in the module. Memory views are refreshed after export calls.
+
+Named members take positional arguments. `comp` is `{tc, pc, omega}`; `comps` is an array of
+components; `mix` is `{family, comps, kij?}` (omitted `kij` means an empty array). Fraction and
+shift arrays have one entry per component. The wrapper packs lengths and allocates no module
+scratch space itself. Family and phase codes follow the C ABI. All physics comes from the module.
+
+| Member | Arguments |
+|---|---|
+| `omegaA` | family |
+| `omegaB` | family |
+| `mFactor` | family, omega |
+| `alpha` | family, omega, tr |
+| `pureA` | family, comp, t |
+| `pureDaDt` | family, comp, t |
+| `pureB` | family, comp |
+| `mixtureParams` | mix, x, t |
+| `mixtureD2aDt2` | mix, x, t |
+| `rachfordRice` | z, k |
+| `phaseCompositions` | z, k, v |
+| `residualEnthalpy` | mix, x, t, p, z |
+| `residualEntropy` | mix, x, t, p, z |
+| `residualGibbs` | mix, x, t, p, z |
+| `zRoots` | family, a, b |
+| `zPhase` | family, a, b, phase |
+| `pressure` | mix, x, t, v |
+| `translatedVolume` | x, c, v |
+| `lnPhiShift` | c, t, p |
+| `wilsonK` | comp, t, p |
+| `wilsonLnK` | comp, t, p |
+| `wilsonPressure` | comp, t |
+| `wilsonBubblePressure` | comps, x, t |
+| `wilsonDewPressure` | comps, y, t |
+| `wilsonBubbleTemperature` | comps, x, p |
+| `wilsonDewTemperature` | comps, y, p |
+| `wilsonVaporFraction` | comps, z, t, p |
+| `wilsonFlash` | comps, z, t, p |
+| `lnPhi` | mix, x, t, p, z |
+| `tangentPlaneDistance` | mix, z, w, t, p |
+| `stabilityTest` | mix, z, t, p |
+| `saturationPressure` | family, comp, t |
+| `saturationZ` | family, comp, t |
+| `saturationTemperature` | family, comp, p |
+| `bubblePressure` | mix, x, t |
+| `dewPressure` | mix, y, t |
+| `ptFlash` | mix, z, t, p |
+
+Scalar functions return a number. `mixtureParams` returns frozen `{a, b, da_dt}`;
+`zRoots` returns `{count, z}` with all three root slots. `ptFlash` returns
+`{phase, v, z_liquid, z_vapor, iterations, x, y}`. These preserve the Rust struct field names.
+`phaseCompositions` returns `{x, y}`, `wilsonFlash` returns `{v, x, y}`,
+`stabilityTest` returns `{tm, w}`, and bubble/dew pressure return `{p, y}` / `{p, x}`.
+`lnPhi` and `saturationZ` return arrays (the latter liquid then vapor). Named result objects
+and their arrays are frozen copies, independent of subsequent calls and memory growth.
+
+A failed call throws `CubicEosError`: `status` is the complete numeric C status (including the
+argument position), `code` is its module status name, `input` is the original detail field,
+and `reason` is the detail reason. Unknown names throw `bad_call`, status 100, before any
+module call. ABI shape errors also use status 100; their module detail strings may be empty.
+
+Build with `nice -n 10 cargo build --offline --locked -j 2 --release
+-p ricemath-cubic-eos-wasm --target wasm32-unknown-unknown` (join the command onto one line).
+In Node 22, after the caller obtains the bytes:
+
+```js
+import { readFile } from "node:fs/promises";
+import { load, CubicEosError } from "../wasm/js/cubic-eos.js";
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm"));
+console.log(m.f64.omegaA(2), m.f32.alpha(2, 0.1, 1));
+try { m.f64.mFactor(2, NaN); }
+catch (error) {
+  if (!(error instanceof CubicEosError)) throw error;
+  console.log(error.status, error.code, error.input, error.reason);
+}
+```
