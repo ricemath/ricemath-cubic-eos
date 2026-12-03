@@ -55,12 +55,12 @@ sub arguments {
         push @args, [ splice @v, 0, $n ] if $name eq 'tangent_plane_distance';
     }
     push @args, @v;
-    push @args, [ (0) x ( 6 * $n ) ]
-        if $name
-        =~ /\A(?:ln_phi|tangent_plane_distance|stability_test|bubble_pressure|dew_pressure|pt_flash)\z/xms;
-    push @args, [ (0) x $n ]
-        if $name
-        =~ /\A(?:ln_phi|stability_test|bubble_pressure|dew_pressure|wilson_vapor_fraction)\z/xms;
+    my %work = map { $_ => 1 }
+        qw( ln_phi tangent_plane_distance stability_test bubble_pressure dew_pressure pt_flash );
+    my %output = map { $_ => 1 }
+        qw( ln_phi stability_test bubble_pressure dew_pressure wilson_vapor_fraction );
+    push @args, [ (0) x ( 6 * $n ) ] if $work{$name};
+    push @args, [ (0) x $n ]         if $output{$name};
     push @args, [ (0) x $n ], [ (0) x $n ] if $name eq 'pt_flash';
     push @args, [ (0) x $n ], [ (0) x $n ], [ (0) x $n ] if $name eq 'wilson_flash';
     return @args;
@@ -148,16 +148,16 @@ for my $suffix ( q{}, '_f32' ) {
     like dies {
         Math::RiceMath::CubicEos->can("wilson_flash$suffix")
             ->( [$comp], [1], 150, 1e5, [0], [], [0] )
-    }, qr/output lengths must match/xms, "wilson_flash$suffix rejects mismatched outputs";
+    }, qr/output\s lengths\s must\s match/xms, "wilson_flash$suffix rejects mismatched outputs";
     like dies {
         Math::RiceMath::CubicEos->can("pt_flash$suffix")->( $mix, [1], 150, 1e5, [], [], [0] )
-    }, qr/output lengths must match/xms, "pt_flash$suffix rejects mismatched outputs";
+    }, qr/output\s lengths\s must\s match/xms, "pt_flash$suffix rejects mismatched outputs";
     my $out   = [123];
     my $error = dies {
         Math::RiceMath::CubicEos->can("ln_phi$suffix")->( $mix, [1], 150, 1e5, 1, [], [] )
     };
     isa_ok $error, ['Math::RiceMath::CubicEos::Error::InvalidInput'], "ln_phi$suffix short output";
-    dies { Math::RiceMath::CubicEos->can("ln_phi$suffix")->( $mix, [1], -1, 1e5, 1, [], $out ) };
+    ok dies { Math::RiceMath::CubicEos->can("ln_phi$suffix")->( $mix, [1], -1, 1e5, 1, [], $out ) };
     is $out, [123], "ln_phi$suffix failure preserves output";
 }
 open my $pm, '<', "$root/perl/lib/Math/RiceMath/CubicEos.pm"
