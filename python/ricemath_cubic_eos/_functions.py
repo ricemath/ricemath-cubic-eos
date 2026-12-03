@@ -103,7 +103,7 @@ def _mixture(mix: Mixture, types: dict[str, Any], keep: list[object]) -> ctypes.
     comps = (types["Component"] * len(mix.comps))(*(_component(c, types) for c in mix.comps))
     kij = (real * len(mix.kij))(*mix.kij)
     keep += [comps, kij]
-    return types["Mixture"](comps, len(comps), kij if mix.kij else None, len(kij), int(mix.family))
+    return types["Mixture"](comps, len(comps), kij if mix.kij else None, len(kij), mix.family)
 
 
 def _result(kind: str, out: ctypes.Structure | ctypes.c_double | ctypes.c_float) -> object:
