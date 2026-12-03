@@ -153,6 +153,11 @@ A pure Go port of every function is in `go/` (package `cubiceos`, standard libra
 The WebAssembly module and JavaScript wrapper provide f64 and f32 calls from Node and browsers.
 They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
 
+## Python
+
+The package `ricemath_cubic_eos` in `python/` calls the C library through `ctypes`, with the
+standard library only. It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
