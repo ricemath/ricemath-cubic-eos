@@ -16,31 +16,31 @@ our @EXPORT_OK = ();
 # O output vector with the length. Results: r real, mp mix_params, roots, xy.
 # Each line: name, kinds of the C arguments, names of the Perl arguments, result.
 my @TABLE = (
-    [ 'omega_a',            'f',         'family',                      'r' ],
-    [ 'omega_b',            'f',         'family',                      'r' ],
-    [ 'm_factor',           'f r',       'family omega',                'r' ],
-    [ 'alpha',              'f r r',     'family omega tr',             'r' ],
-    [ 'pure_a',             'f c r',     'family comp t',               'r' ],
-    [ 'pure_da_dt',         'f c r',     'family comp t',               'r' ],
-    [ 'pure_b',             'f c',       'family comp',                 'r' ],
-    [ 'mixture_params',     'm v r w',   'mix x t work',                'mp' ],
-    [ 'mixture_d2a_dt2',    'm v r w',   'mix x t work',                'r' ],
-    [ 'rachford_rice',      'v v',       'z k',                         'r' ],
-    [ 'phase_compositions', 'v v r o O', 'z k v x y',                   'xy' ],
-    [ 'residual_enthalpy',  'm v r r r i', 'mix x t p z work',          'r' ],
-    [ 'residual_entropy',   'm v r r r i', 'mix x t p z work',          'r' ],
-    [ 'residual_gibbs',     'm v r r r i', 'mix x t p z work',          'r' ],
-    [ 'z_roots',            'f r r',     'family a b',                  'roots' ],
-    [ 'z_phase',            'f r r p',   'family a b phase',            'r' ],
-    [ 'pressure',           'm v r r i', 'mix x t v work',              'r' ],
-    [ 'translated_volume',  'v v r',     'x c v',                       'r' ],
-    [ 'ln_phi_shift',       'r r r',     'c t p',                       'r' ],
+    [ 'omega_a',            'f',           'family',           'r' ],
+    [ 'omega_b',            'f',           'family',           'r' ],
+    [ 'm_factor',           'f r',         'family omega',     'r' ],
+    [ 'alpha',              'f r r',       'family omega tr',  'r' ],
+    [ 'pure_a',             'f c r',       'family comp t',    'r' ],
+    [ 'pure_da_dt',         'f c r',       'family comp t',    'r' ],
+    [ 'pure_b',             'f c',         'family comp',      'r' ],
+    [ 'mixture_params',     'm v r w',     'mix x t work',     'mp' ],
+    [ 'mixture_d2a_dt2',    'm v r w',     'mix x t work',     'r' ],
+    [ 'rachford_rice',      'v v',         'z k',              'r' ],
+    [ 'phase_compositions', 'v v r o O',   'z k v x y',        'xy' ],
+    [ 'residual_enthalpy',  'm v r r r i', 'mix x t p z work', 'r' ],
+    [ 'residual_entropy',   'm v r r r i', 'mix x t p z work', 'r' ],
+    [ 'residual_gibbs',     'm v r r r i', 'mix x t p z work', 'r' ],
+    [ 'z_roots',            'f r r',       'family a b',       'roots' ],
+    [ 'z_phase',            'f r r p',     'family a b phase', 'r' ],
+    [ 'pressure',           'm v r r i',   'mix x t v work',   'r' ],
+    [ 'translated_volume',  'v v r',       'x c v',            'r' ],
+    [ 'ln_phi_shift',       'r r r',       'c t p',            'r' ],
 );
 my %NUMBER = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _ptr {
     my ( $call, $bytes ) = @_;
-    push @{ $call->{keep} }, $bytes . ( "\0" x 8 );
+    push @{ $call->{keep} }, length $bytes ? $bytes : ( "\0" x 8 );
     my ($ptr) = scalar_to_buffer $call->{keep}[-1];
     return $ptr;
 }
@@ -69,7 +69,12 @@ sub _mixture {
     my $kij   = $m->{kij} // [];
     my $cp    = _ptr( $call, join q{}, map { _component( $call, $_ ) } @comps );
     my $kp    = @{$kij} ? _ptr( $call, pack "$call->{fmt}*", @{$kij} ) : undef;
-    return _ptr( $call, pack 'J J J J l x4', $cp, scalar @comps, $kp // 0, scalar @{$kij}, $m->{family} );
+    return _ptr(
+        $call,    pack 'J J J J l x4',
+        $cp,      scalar @comps,
+        $kp // 0, scalar @{$kij},
+        $m->{family}
+    );
 }
 
 my %MARSHAL = (
@@ -80,24 +85,24 @@ my %MARSHAL = (
     m => \&_mixture,
     v => \&_vector,
     w => \&_vector,
-    i => sub { return },
+    i => sub {return},
     o => sub { my ( $call, $v ) = @_; my ($ptr) = _out_vector( $call, $v ); return $ptr },
     O => \&_out_vector,
 );
 
 sub _check {
     my ( $code, $d ) = @_;
-    my $set   = $d->set;
-    my %extra = map { ( $set & $NUMBER{$_} ) ? ( $_ => $d->$_ ) : () } keys %NUMBER;
+    my $mask  = $d->set;
+    my %extra = map { ( $mask & $NUMBER{$_} ) ? ( $_ => $d->$_ ) : () } keys %NUMBER;
     my $kind  = $code % 256;
     Math::RiceMath::CubicEos::Error->class_for_kind($kind)->throw(
         status    => $code,
         kind      => $kind,
         kind_name => Math::RiceMath::CubicEos::FFI::kind_name($code),
-        field     => $d->field,
-        reason    => $d->reason,
+        field     => unpack( 'Z*', $d->field ),
+        reason    => unpack( 'Z*', $d->reason ),
         position  => $code >= 256 ? int( $code / 256 ) - 1 : undef,
-        set       => $set,
+        set       => $mask,
         %extra,
     );
     return;
@@ -105,7 +110,7 @@ sub _check {
 
 sub _result {
     my ( $call, $out, $rec ) = @_;
-    if ( $out eq 'r' ) { return unpack $call->{fmt}, $call->{keep}[ $call->{scalar} ] }
+    if ( $out eq 'r' )  { return unpack $call->{fmt}, $call->{keep}[ $call->{scalar} ] }
     if ( $out eq 'mp' ) { return { a => $rec->a, b => $rec->b, da_dt => $rec->da_dt } }
     if ( $out eq 'roots' ) {
         my $n = $rec->count;
