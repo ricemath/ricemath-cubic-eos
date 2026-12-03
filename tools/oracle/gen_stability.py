@@ -126,7 +126,7 @@ def route_x(args: tuple, start: list, *, stability: bool) -> float:
     def phi(w: np.ndarray) -> np.ndarray:
         a, b, *_ = X.mix(f, cs, w, t)
         root = X.phase_root(f, a * p / (X.R * t) ** 2, b * p / (X.R * t), 2)
-        return np.array(X.ln_phi(f, cs, w, t, p, root))
+        return np.array(X.ln_phi(f, (cs, w), (t, p), root))
 
     d = np.log(z) + phi(z)
 

@@ -100,8 +100,12 @@ def phase_root(family: int, a: float, b: float, phase: int) -> float:
     return zs[int(np.argmin(gs))]
 
 
-def ln_phi(family: int, cs: Case, x: Sequence[float], t: float, p: float, z: float) -> list[float]:
-    """Return the classic closed form with (Z - 1)."""
+def ln_phi(
+    family: int, mixture: tuple[Case, Sequence[float]], tp: tuple[float, float], z: float
+) -> list[float]:
+    """Return the classic closed form with (Z - 1); mixture = (case, x) and tp = (T, p)."""
+    cs, x = mixture
+    t, p = tp
     a, b, _, ax, bi = mix(family, cs, x, t)
     aa, bb = a * p / (R * t) ** 2, b * p / (R * t)
     lt = ell(family, z, bb)
@@ -143,8 +147,8 @@ def flash(family: int, cs: Case, t: float, p: float) -> dict | None:
         rt = R * t
         zl = phase_root(family, al * p / rt**2, bl * p / rt, 0)
         zv = phase_root(family, av * p / rt**2, bv * p / rt, 1)
-        fl = ln_phi(family, cs, x, t, p, zl)
-        fv = ln_phi(family, cs, y, t, p, zv)
+        fl = ln_phi(family, (cs, x), (t, p), zl)
+        fv = ln_phi(family, (cs, y), (t, p), zv)
         return lnk - (np.array(fl) - np.array(fv)), v, x, y, zl, zv
 
     try:
