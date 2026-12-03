@@ -288,8 +288,14 @@ mod tests {
     /// Given Z^3, when four Newton steps start at 81, then the result is exactly 16.
     #[test]
     fn polish_four_steps() {
-        assert_eq!(polish(81.0_f64, 0.0, 0.0, 0.0).to_bits(), 16.0_f64.to_bits());
-        assert_eq!(polish(81.0_f32, 0.0, 0.0, 0.0).to_bits(), 16.0_f32.to_bits());
+        assert_eq!(
+            polish(81.0_f64, 0.0, 0.0, 0.0).to_bits(),
+            16.0_f64.to_bits()
+        );
+        assert_eq!(
+            polish(81.0_f32, 0.0, 0.0, 0.0).to_bits(),
+            16.0_f32.to_bits()
+        );
     }
 
     /// Given a stationary point, when polishing, then no division by zero occurs.
