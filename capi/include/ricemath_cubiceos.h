@@ -131,6 +131,8 @@ int32_t rm_cubiceos_translated_volume(const double *x, size_t x_len, const doubl
 int32_t rm_cubiceos_translated_volume_f32(const float *x, size_t x_len, const float *c, size_t c_len, float v, float *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_ln_phi_shift(double c, double t, double p, double *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_ln_phi_shift_f32(float c, float t, float p, float *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_mixture_d2a_dt2(const rm_cubiceos_mixture *mixture, const double *x, size_t x_len, double t, double *work, size_t work_len, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_mixture_d2a_dt2_f32(const rm_cubiceos_mixture_f32 *mixture, const float *x, size_t x_len, float t, float *work, size_t work_len, float *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_error_kind(int32_t code);
 const char *rm_cubiceos_error_kind_name(int32_t code);
 const char *rm_cubiceos_version(void);
