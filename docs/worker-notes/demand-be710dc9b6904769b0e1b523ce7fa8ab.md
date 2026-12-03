@@ -8,3 +8,4 @@ Started with 10-replay.t; it fails because the new Replay helper is absent, as r
 Implemented the full replay helper and tests; fixed an initial syntax error and avoided portable hex warnings. Building native reference results.
 Focused replay run completed; checking exact mismatch report and lint before full gate.
 Replay ran 8194 rows in 1.091 seconds and covered all 74 public functions; 262 status differences arise from numbered Rust versus C argument positions. Investigating protocol mapping without changing the binding.
+Confirmed code mismatches reflect Rust versus C argument numbering. Kept exact assertions and added parser edge tests; lint and full gate now running.

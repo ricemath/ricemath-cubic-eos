@@ -91,7 +91,8 @@ sub arguments {
         wilson_vapor_fraction wilson_flash
     );
 
-    if ( $name =~ /\A(?:pure_|saturation_|wilson_k\z|wilson_ln_k\z|wilson_pressure\z)/xms ) {
+    my %scalar = map { $_ => 1 } qw( wilson_k wilson_ln_k wilson_pressure );
+    if ( $name =~ /\A(?:pure_|saturation_)/xms || $scalar{$name} ) {
         push @args, shift @v if $name !~ /\Awilson_/xms;
         push @args, component( splice @v, 0, 3 );
     }
