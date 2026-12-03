@@ -243,8 +243,8 @@ done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 # Check exceptions even when perlcritic is unavailable.
 perl -ne '
-  if (/##\s*no\s+critic\b/xms &&
-      !/##[ ]no[ ]critic[ ]\(\w+(?:::\w+)+(?:[ ,]+\w+(?:::\w+)+)*\)[ ]--[ ]\S/xms) {
+  if (/\#\#\s*no\s+critic\b/xms &&
+      !/\#\#[ ]no[ ]critic[ ]\(\w+(?:::\w+)+(?:[ ,]+\w+(?:::\w+)+)*\)[ ]--[ ]\S/xms) {
     print "$ARGV:$.: lint exception needs a named policy and a reason\n";
     $bad = 1;
   }
