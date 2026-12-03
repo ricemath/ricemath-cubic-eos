@@ -35,7 +35,7 @@ fn exceptions(source: &str) -> String {
         .write_all(source.as_bytes())
         .unwrap();
     let output = child.wait_with_output().unwrap();
-    assert!(output.status.success(), "{:?}", output);
+    assert!(output.status.success(), "{output:?}");
     String::from_utf8(output.stdout).unwrap()
 }
 
@@ -43,7 +43,7 @@ fn exceptions(source: &str) -> String {
 #[test]
 fn repository_conforms_to_standard() {
     let output = checker(&[]);
-    assert!(output.status.success(), "{:?}", output);
+    assert!(output.status.success(), "{output:?}");
     assert!(
         String::from_utf8(output.stdout)
             .unwrap()
@@ -55,7 +55,7 @@ fn repository_conforms_to_standard() {
 #[test]
 fn self_test_rejects_policy_regressions() {
     let output = checker(&["--self-test"]);
-    assert!(output.status.success(), "{:?}", output);
+    assert!(output.status.success(), "{output:?}");
 }
 
 /// Given nested lint attributes, when counted, then each lint counts and reasons are required.
