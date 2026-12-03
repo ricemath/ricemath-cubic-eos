@@ -74,8 +74,9 @@ def alpha(t: type, family: int, omega: Num, tr: Num) -> Num:
     return s * s
 
 
-def pure(t: type, family: int, tc: Num, pc: Num, omega: Num, temp: Num) -> tuple[Num, Num, Num]:
-    """Return (a, da/dT, b) of a pure component."""
+def pure(t: type, family: int, comp: tuple[Num, Num, Num], temp: Num) -> tuple[Num, Num, Num]:
+    """Return (a, da/dT, b) of a pure component comp = (tc, pc, omega)."""
+    tc, pc, omega = comp
     r = c(t, R)
     rtc = r * tc
     ac = c(t, OMEGA_A[kind(family)]) * rtc * rtc / pc
@@ -233,9 +234,11 @@ def z_phase(t: type, family: int, a: Num, b: Num, phase: int) -> Num:
 
 
 def ln_phi(
-    t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num, z: Num
+    t: type, family: int, mix: tuple[Case, Sequence[Num]], tp: tuple[Num, Num], z: Num
 ) -> list[Num]:
-    """Return ln phi_i at Z (the derivative form)."""
+    """Return ln phi_i at Z (the derivative form); mix = (case, x) and tp = (T, p)."""
+    cs, x = mix
+    temp, p = tp
     a, b, _, sxa, bi = mixture_params(t, family, cs, x, temp)
     aa, bb = reduced(t, a, b, temp, p)
     k = kind(family)
@@ -251,8 +254,12 @@ def ln_phi(
     return out
 
 
-def residual(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num, z: Num) -> tuple:
-    """Return (h_res, s_res, g_res) at Z."""
+def residual(
+    t: type, family: int, mix: tuple[Case, Sequence[Num]], tp: tuple[Num, Num], z: Num
+) -> tuple:
+    """Return (h_res, s_res, g_res) at Z; mix = (case, x) and tp = (T, p)."""
+    cs, x = mix
+    temp, p = tp
     a, b, da, _, _ = mixture_params(t, family, cs, x, temp)
     _, bb = reduced(t, a, b, temp, p)
     ell = log_term(t, family, z, bb)
@@ -265,8 +272,9 @@ def residual(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num
     return h, s, g
 
 
-def pressure(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, v: Num) -> Num:
-    """Return P = R T / (v - b) - a / ((v + d1 b)(v + d2 b))."""
+def pressure(t: type, family: int, mix: tuple[Case, Sequence[Num]], temp: Num, v: Num) -> Num:
+    """Return P = R T / (v - b) - a / ((v + d1 b)(v + d2 b)); mix = (case, x)."""
+    cs, x = mix
     a, b, _, _, _ = mixture_params(t, family, cs, x, temp)
     k = kind(family)
     d1, d2 = c(t, DELTA1[k]), c(t, DELTA2[k])
@@ -333,6 +341,16 @@ def wilson_e(t: type, tc: Num, omega: Num, temp: Num) -> Num:
 # ---------------------------------------------------------------- row: flash
 
 
+def update_lnk(t: type, lnk: list[Num], fl: Sequence[Num], fv: Sequence[Num]) -> Num:
+    """Replace lnk by fl - fv in place and return the largest change."""
+    delta = t(0.0)
+    for i in range(len(lnk)):
+        new = fl[i] - fv[i]
+        delta = max(delta, abs(new - lnk[i]))
+        lnk[i] = new
+    return delta
+
+
 def flash(t: type, family: int, cs: Case, temp: Num, p: Num) -> dict:
     """Return the PT flash by successive substitution from Wilson K values."""
     n = len(cs["tc"])
@@ -366,14 +384,9 @@ def flash(t: type, family: int, cs: Case, temp: Num, p: Num) -> dict:
         if all(lnk[i] <= 0 for i in used):
             return single(0, t(0.0))
         _, x, y, zl, zv = state(lnk)
-        fl = ln_phi(t, family, cs, x, temp, p, zl)
-        fv = ln_phi(t, family, cs, y, temp, p, zv)
-        delta = t(0.0)
-        for i in range(n):
-            new = fl[i] - fv[i]
-            delta = max(delta, abs(new - lnk[i]))
-            lnk[i] = new
-        if delta <= tol:
+        fl = ln_phi(t, family, (cs, x), (temp, p), zl)
+        fv = ln_phi(t, family, (cs, y), (temp, p), zv)
+        if update_lnk(t, lnk, fl, fv) <= tol:
             v, x, y, zl, zv = state(lnk)
             if v <= 0:
                 return single(0, t(0.0))
