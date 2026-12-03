@@ -15,7 +15,9 @@ def _unpack(text: str) -> list[float]:
 
 
 def _rows() -> list[tuple]:
-    path = Path(os.environ.get("RICEMATH_CUBIC_EOS_RESULTS", ROOT / "target/python/fixture_results.tsv"))
+    path = Path(
+        os.environ.get("RICEMATH_CUBIC_EOS_RESULTS", ROOT / "target/python/fixture_results.tsv")
+    )
     rows, seen = [], {}
     for line in path.read_text().splitlines():
         if not line.startswith("R\t"):
@@ -55,7 +57,7 @@ def _arguments(name: str, values: list[float]) -> list[object]:
             args.append([next(remaining) for _ in range(n)])
     args.extend(remaining)
     # All trailing buffers follow the scalar inputs in the Rust signatures.
-    for param in FUNCTIONS[name][len(args):]:
+    for param in FUNCTIONS[name][len(args) :]:
         args.append([0.0] * (12 * n if param == "work" else n))
     return args
 
@@ -72,9 +74,16 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
         got = []
     else:
         got = list(result) if isinstance(result, tuple) else [result]
-    for param in ("out", "x", "y"):
-        if param in params and FUNCTIONS[name].index(param) >= len(args) - (3 if name == "wilson_flash" else 2):
-            got.extend(params[param])
+    outputs = {
+        "ln_phi": ("out",),
+        "stability_test": ("out",),
+        "bubble_pressure": ("y",),
+        "dew_pressure": ("x",),
+        "wilson_flash": ("x", "y"),
+        "pt_flash": ("x", "y"),
+    }
+    for param in outputs.get(name, ()):
+        got.extend(params[param])
     fmt = "<f" if precision == "f32" else "<d"
     assert [struct.pack(fmt, v) for v in got] == [struct.pack(fmt, v) for v in want], label
 
@@ -85,9 +94,18 @@ def test_call_error(suffix: str, name: str) -> None:
     """Given invalid temperature, when called, then the C error and untouched buffers survive."""
     comp = eos.Component(190.0, 4e6, 0.1)
     output, other = [9.0], [8.0]
-    args = [comp, -1.0, 1e5] if name == "wilson_k" else [
-        eos.Mixture(2, (comp,)), [1.0], -1.0, 1e5, [], output,
-    ]
+    args = (
+        [comp, -1.0, 1e5]
+        if name == "wilson_k"
+        else [
+            eos.Mixture(2, (comp,)),
+            [1.0],
+            -1.0,
+            1e5,
+            [],
+            output,
+        ]
+    )
     if name == "pt_flash":
         args.append(other)
     position = 1 if name == "wilson_k" else 3
@@ -95,7 +113,7 @@ def test_call_error(suffix: str, name: str) -> None:
         getattr(eos, name + suffix)(*args)
     error = caught.value
     assert (error.status, error.name, error.position) == (1 + 256 * (position + 1), "t", position)
-    assert error.reason == "must be positive"
+    assert error.reason == "must be finite and greater than 0"
     assert (output, other) == ([9.0], [8.0])
 
 
