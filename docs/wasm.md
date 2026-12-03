@@ -216,3 +216,24 @@ console.log(m.f64.omegaA(2), m.f32.alpha(2, 0.1, 1));
 console.log("PASS: named calls, errors, declaration parity, frozen copies, memory growth");
 JS
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module, checks its empty import list and runs
+`wasm/tests/check-types.mjs` and `wasm/tests/replay.mjs` under Node. Both scripts
+use only the Node standard library. The step prints `SKIPPED:` if Node or the
+`wasm32-unknown-unknown` target is absent.
+
+The native `fixture_results` example reads the generated case definitions and all
+14 value fixture files with `include_str!`. It writes tab-separated `R` records
+and a final `END` count to `target/wasm/fixture_results.tsv`. The replay compares
+status, every result bit (including NaN bits), and the error detail field, and
+requires every numbered function in both precisions. Three named wrapper members
+are also compared with `call`. Type checks compare JavaScript value exports and
+all `Functions` members with the declarations and loaded module.
+
+Buffer-length-only rows cannot be expressed by this ABI, which allocates its own
+buffers. The example lists their exact file and row and the existing Rust test
+covering each skipped error. A `BadCall` always fails. Wilson flash fixtures with
+K values entirely on one side of unity expect the core's `InvalidInput:k`, as
+the native Wilson tests exclude these rows from their two-phase value checks.
