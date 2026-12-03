@@ -17,19 +17,55 @@ use std::process::ExitCode;
 const CASES: &str = include_str!("../../tests/fixtures/cases.tsv");
 const FILES: [(&str, &str); 14] = [
     ("values", include_str!("../../tests/fixtures/values.tsv")),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv")),
-    ("mix_saturation", include_str!("../../tests/data/mix_saturation.tsv")),
-    ("mix_saturation_f32", include_str!("../../tests/data/mix_saturation_f32.tsv")),
-    ("mixing_d2a", include_str!("../../tests/data/mixing_d2a.tsv")),
-    ("mixing_d2a_f32", include_str!("../../tests/data/mixing_d2a_f32.tsv")),
-    ("pure_saturation", include_str!("../../tests/data/pure_saturation.tsv")),
-    ("pure_saturation_f32", include_str!("../../tests/data/pure_saturation_f32.tsv")),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+    ),
+    (
+        "mix_saturation",
+        include_str!("../../tests/data/mix_saturation.tsv"),
+    ),
+    (
+        "mix_saturation_f32",
+        include_str!("../../tests/data/mix_saturation_f32.tsv"),
+    ),
+    (
+        "mixing_d2a",
+        include_str!("../../tests/data/mixing_d2a.tsv"),
+    ),
+    (
+        "mixing_d2a_f32",
+        include_str!("../../tests/data/mixing_d2a_f32.tsv"),
+    ),
+    (
+        "pure_saturation",
+        include_str!("../../tests/data/pure_saturation.tsv"),
+    ),
+    (
+        "pure_saturation_f32",
+        include_str!("../../tests/data/pure_saturation_f32.tsv"),
+    ),
     ("stability", include_str!("../../tests/data/stability.tsv")),
-    ("stability_f32", include_str!("../../tests/data/stability_f32.tsv")),
-    ("wilson_flash", include_str!("../../tests/data/wilson_flash.tsv")),
-    ("wilson_flash_f32", include_str!("../../tests/data/wilson_flash_f32.tsv")),
-    ("wilson_saturation", include_str!("../../tests/data/wilson_saturation.tsv")),
-    ("wilson_saturation_f32", include_str!("../../tests/data/wilson_saturation_f32.tsv")),
+    (
+        "stability_f32",
+        include_str!("../../tests/data/stability_f32.tsv"),
+    ),
+    (
+        "wilson_flash",
+        include_str!("../../tests/data/wilson_flash.tsv"),
+    ),
+    (
+        "wilson_flash_f32",
+        include_str!("../../tests/data/wilson_flash_f32.tsv"),
+    ),
+    (
+        "wilson_saturation",
+        include_str!("../../tests/data/wilson_saturation.tsv"),
+    ),
+    (
+        "wilson_saturation_f32",
+        include_str!("../../tests/data/wilson_saturation_f32.tsv"),
+    ),
 ];
 
 type Res<V> = Result<V, String>;
@@ -87,7 +123,10 @@ fn parse_cases() -> Res<Vec<Case>> {
         let Ok(code) = num(field(&f, 0)?) else {
             continue;
         };
-        if cases.last().is_none_or(|c| c.code.to_bits() != code.to_bits()) {
+        if cases
+            .last()
+            .is_none_or(|c| c.code.to_bits() != code.to_bits())
+        {
             cases.push(Case {
                 code,
                 ..Case::default()
@@ -208,7 +247,9 @@ fn error_of(f: &[&str], i: usize) -> Res<Option<String>> {
 
 fn mix_saturation_job(cases: &[Case], f: &[&str]) -> Res<Job> {
     let c = find(cases, 3.0)?;
-    let j: usize = field(f, 2)?.parse().map_err(|e| format!("case index: {e}"))?;
+    let j: usize = field(f, 2)?
+        .parse()
+        .map_err(|e| format!("case index: {e}"))?;
     let (lo, hi) = *[(0, 2), (1, 3), (2, 4), (1, 4)]
         .get(j)
         .ok_or("no such subset")?;
@@ -239,7 +280,9 @@ fn mixing_d2a_job(cases: &[Case], f: &[&str]) -> Res<Job> {
     Ok(Job {
         name: field(f, 0)?.to_string(),
         args,
-        error: error.starts_with("InvalidInput:").then(|| error.to_string()),
+        error: error
+            .starts_with("InvalidInput:")
+            .then(|| error.to_string()),
     })
 }
 
@@ -294,7 +337,11 @@ fn wilson_job(cases: &[Case], f: &[&str], from: usize, to: usize, error: usize) 
     Ok(Job {
         name: field(f, 0)?.to_string(),
         args,
-        error: if error == 0 { None } else { error_of(f, error)? },
+        error: if error == 0 {
+            None
+        } else {
+            error_of(f, error)?
+        },
     })
 }
 
@@ -341,7 +388,11 @@ fn run(single: bool, number: u32, args: &[f64]) -> Res<Outcome> {
             Ok(Outcome {
                 status: d.code,
                 out: Vec::new(),
-                field: if name.is_empty() { "-".to_string() } else { name },
+                field: if name.is_empty() {
+                    "-".to_string()
+                } else {
+                    name
+                },
             })
         }
     }
@@ -353,10 +404,17 @@ fn check(error: Option<&str>, o: &Outcome) -> Res<bool> {
         return if o.status == 0 {
             Ok(false)
         } else {
-            Err(format!("expected a value, got status {} {}", o.status, o.field))
+            Err(format!(
+                "expected a value, got status {} {}",
+                o.status, o.field
+            ))
         };
     };
-    let class = if want.starts_with("InvalidInput") { 1 } else { 2 };
+    let class = if want.starts_with("InvalidInput") {
+        1
+    } else {
+        2
+    };
     if o.status != 100 && o.status & 255 == class {
         return Ok(false);
     }
@@ -380,7 +438,10 @@ fn hex(v: &[f64]) -> String {
 fn row_line(single: bool, number: usize, label: &str, j: &Job, o: &Outcome) -> String {
     let ty = if single { "f32" } else { "f64" };
     let (a, r) = (hex(&j.args), hex(&o.out));
-    format!("R\t{ty}\t{number}\t{label}\t{a}\t{r}\t{}\t{}", o.status, o.field)
+    format!(
+        "R\t{ty}\t{number}\t{label}\t{a}\t{r}\t{}\t{}",
+        o.status, o.field
+    )
 }
 
 fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<(String, bool)> {
@@ -391,7 +452,11 @@ fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<(String, 
         .position(|n| n.to_bytes() == j.name.as_bytes())
         .ok_or_else(|| format!("no function {}", j.name))?;
     let single = file.ends_with("_f32");
-    let o = run(single, u32::try_from(number).map_err(|e| e.to_string())?, &j.args)?;
+    let o = run(
+        single,
+        u32::try_from(number).map_err(|e| e.to_string())?,
+        &j.args,
+    )?;
     let skipped = check(j.error.as_deref(), &o)?;
     Ok((row_line(single, number, label, &j, &o), skipped))
 }
@@ -411,10 +476,14 @@ fn replay(w: &mut impl std::io::Write) -> Res<usize> {
                 continue;
             }
             let label = format!("{file}:{}", i + 1);
-            let (out, skipped) = one_row(&cases, file, line, &label).map_err(|e| format!("{label}: {e}"))?;
+            let (out, skipped) =
+                one_row(&cases, file, line, &label).map_err(|e| format!("{label}: {e}"))?;
             if skipped {
-                writeln!(stderr, "skipped {label}: error only from a caller buffer length")
-                    .map_err(|e| e.to_string())?;
+                writeln!(
+                    stderr,
+                    "skipped {label}: error only from a caller buffer length"
+                )
+                .map_err(|e| e.to_string())?;
             }
             writeln!(w, "{out}").map_err(|e| e.to_string())?;
             rows += 1;
