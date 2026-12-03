@@ -90,7 +90,14 @@ func TestDocsGoRejectsChangedOutput(t *testing.T) {
 	doc := readDocFile(t, "../docs/go.md")
 	source := readDocFile(t, "example_test.go")
 	const prefix = "omega_a "
-	at := strings.Index(doc, prefix)
+	start := strings.Index(doc, "<!-- expected output of go/example_test.go -->")
+	if start < 0 {
+		t.Fatal("missing expected output marker")
+	}
+	at := strings.Index(doc[start:], prefix)
+	if at >= 0 {
+		at += start
+	}
 	if at < 0 {
 		t.Fatal("missing OmegaA output")
 	}
@@ -121,5 +128,22 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 				t.Errorf("docs/go.md: missing function %s", name)
 			}
 		}
+	}
+}
+
+// Given the user document, when read, then required usage and accuracy guidance is present.
+func TestDocsGoRequiredGuidance(t *testing.T) {
+	doc := readDocFile(t, "../docs/go.md")
+	for _, text := range []string{
+		"## Status\n", "## Use\n", "## API\n", "## Errors\n", "## Results and bits\n", "## Tests\n", "## Example\n",
+		"Go 1.24 or newer", "standard library", "not published", "replace ", "fixture row's tolerance",
+		"same bounds as the Rust tests", "not bit-identical", "`T(x*y) + z`", "FMA",
+	} {
+		if !strings.Contains(doc, text) {
+			t.Errorf("docs/go.md: missing %q", text)
+		}
+	}
+	if strings.Contains(doc, "TODO") {
+		t.Error("docs/go.md contains TODO")
 	}
 }

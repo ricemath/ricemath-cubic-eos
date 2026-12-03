@@ -7,17 +7,17 @@ is included. The function comments give parameter lists and validation order.
 
 ## Status
 
-| Part | Content | Status |
-|---|---|---|
-| 1 | Module, floating-point types and errors | Done |
-| 2 | EOS families and pure parameters | Done |
-| 3 | Mixing and Rachford-Rice | Done |
-| 4 | Roots and phase selection | Done |
-| 5 | Fugacity and saturation | Done |
-| 6 | Residual properties, volume and Wilson estimates | Done |
-| 7 | PT flash and full function coverage | Done |
-| 8 | Document and checked examples | Done |
-| 9 | cgo package | Planned |
+| Part | Status |
+|---|---|
+| 1 | Done |
+| 2 | Done |
+| 3 | Done |
+| 4 | Done |
+| 5 | Done |
+| 6 | Done |
+| 7 | Done |
+| 8 | Done |
+| 9 (cgo package) | Planned |
 
 ## Use
 
