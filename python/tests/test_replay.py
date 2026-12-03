@@ -81,7 +81,7 @@ class Line:
 
 
 def bits(value: float) -> int:
-    """The 64 bits of a value as an integer."""
+    """Give the 64 bits of a value as an integer."""
     return struct.unpack(">Q", struct.pack(">d", value))[0]
 
 
@@ -94,7 +94,7 @@ def _value(pattern: int) -> float:
 
 
 def results_path() -> Path:
-    """The results file; the test fails (not skips) when the variable is unset."""
+    """Give the results file; fail (not skip) when the variable is unset."""
     value = os.environ.get(VARIABLE)
     if not value:
         pytest.fail(f"{VARIABLE} is not set: it names the fixture_results.tsv file", pytrace=False)
@@ -137,7 +137,7 @@ def load_lines(path: Path | None = None) -> tuple[list[Line], int]:
 
 
 def build_arguments(name: str, values: list[float]) -> list[object]:
-    """The Python arguments of a function from the flat value list of the line."""
+    """Give the Python arguments of a function from the flat value list of the line."""
     remaining = iter(values)
 
     def take() -> float:
@@ -170,6 +170,7 @@ def build_arguments(name: str, values: list[float]) -> list[object]:
     readers = {
         "F": code,
         "I": code,
+        "L": length,
         "R": take,
         "C": comp,
         "S": comps,
@@ -178,12 +179,9 @@ def build_arguments(name: str, values: list[float]) -> list[object]:
         "W": lambda: [0.0] * (12 * size[0]),
         "Z": lambda: [0.0] * size[0],
     }
-    args: list[object] = []
-    for kind in SPEC[name][0].split():
-        if kind == "L":
-            length()
-        else:
-            args.append(readers[kind]())
+    kinds = SPEC[name][0].split()
+    read = [(kind, readers[kind]()) for kind in kinds]
+    args: list[object] = [value for kind, value in read if kind != "L"]
     if next(remaining, None) is not None:
         message = f"{name}: too many values"
         raise ValueError(message)
