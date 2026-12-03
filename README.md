@@ -148,6 +148,11 @@ unsafe code, and the C library is not published.
 
 A pure Go port of every function is in `go/` (package `cubiceos`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module and JavaScript wrapper provide f64 and f32 calls from Node and browsers.
+They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
