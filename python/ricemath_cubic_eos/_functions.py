@@ -1,11 +1,11 @@
 """The public functions: one table, one factory, a few value types."""
 
+import collections.abc
 import ctypes
 import enum
 import inspect
-from collections.abc import Callable, Sequence
+import typing
 from dataclasses import dataclass
-from typing import Any, SupportsInt, cast
 
 from ricemath_cubic_eos._errors import check
 from ricemath_cubic_eos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
@@ -157,7 +157,7 @@ EXTRA_PROTOTYPES: dict[str, str] = {
 ALL_PROTOTYPES = {**PROTOTYPES, **EXTRA_PROTOTYPES}
 
 # The per-precision types of the loader, plus the kinds of part 2.
-TYPES: dict[str, dict[str, Any]] = {
+TYPES: dict[str, dict[str, typing.Any]] = {
     suffix: {
         **types,
         "Flash": types["out_flash"]._type_,
@@ -181,11 +181,11 @@ _OUT_TYPES = {
 }
 
 
-def _component(comp: Component, types: dict[str, Any]) -> ctypes.Structure:
+def _component(comp: Component, types: dict[str, typing.Any]) -> ctypes.Structure:
     return types["Component"](comp.tc, comp.pc, comp.omega)
 
 
-def _mixture(mix: Mixture, types: dict[str, Any], keep: list[object]) -> ctypes.Structure:
+def _mixture(mix: Mixture, types: dict[str, typing.Any], keep: list[object]) -> ctypes.Structure:
     real = types["real"]
     comps = (types["Component"] * len(mix.comps))(*(_component(c, types) for c in mix.comps))
     kij = (real * len(mix.kij))(*mix.kij)
@@ -207,21 +207,21 @@ def _result(
     return Roots(out.count, tuple(out.z[: out.count]))
 
 
-def _argument(kind: str, value: object, types: dict[str, Any], keep: list[object]) -> object:
+def _argument(kind: str, value: object, types: dict[str, typing.Any], keep: list[object]) -> object:
     if kind in {"in_real", "out_real"}:
-        values = cast("Sequence[float]", value)
+        values = typing.cast("collections.abc.Sequence[float]", value)
         return (types["real"] * len(values))(*values)
     if kind == "in_components":
-        comps = cast("Sequence[Component]", value)
+        comps = typing.cast("collections.abc.Sequence[Component]", value)
         return (types["Component"] * len(comps))(*(_component(c, types) for c in comps))
     if kind == "in_component":
-        return ctypes.byref(_component(cast("Component", value), types))
+        return ctypes.byref(_component(typing.cast("Component", value), types))
     if kind == "in_mixture":
-        return ctypes.byref(_mixture(cast("Mixture", value), types, keep))
-    return value if kind == "real" else int(cast("SupportsInt", value))
+        return ctypes.byref(_mixture(typing.cast("Mixture", value), types, keep))
+    return value if kind == "real" else int(typing.cast("typing.SupportsInt", value))
 
 
-def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., object]:
+def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Callable[..., object]:
     kinds = ALL_PROTOTYPES[name].split()
     types = TYPES[suffix]
     cfunction = getattr(LIB, f"rm_cubiceos_{name}{suffix}")
@@ -253,7 +253,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
                         else len(value)
                     )
                 if kind == "out_real":
-                    buffers.append((value, cast("ctypes.Array", c_value)))
+                    buffers.append((value, typing.cast("ctypes.Array", c_value)))
         detail = ErrorDetail()
         check(cfunction(*c_args, ctypes.byref(detail)), detail)
         for target, array in buffers:
@@ -266,7 +266,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
     return call
 
 
-PUBLIC: dict[str, Callable[..., object]] = {
+PUBLIC: dict[str, collections.abc.Callable[..., object]] = {
     name + suffix: _make(name, params, suffix)
     for name, params in FUNCTIONS.items()
     for suffix in ("", "_f32")
