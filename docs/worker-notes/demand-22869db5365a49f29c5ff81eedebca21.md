@@ -13,3 +13,4 @@ The wider exact-balance grid exposed normal solver rounding beyond four relative
 The broad balance grid needs a cancellation-aware input scale near zero vapor fraction. A temporary, uncommitted numerical probe is selecting exact mathematical roots that distinguish iteration-control mutants by result bits.
 - 2026-12-03T10:27:25Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/mutants/2-eos-residual.md, docs/worker-notes/demand-22869db5365a49f29c5ff81eedebca21.md, src/roots.rs, tests/mutants_1_roots_rachford_rice.rs, tests/mutants_2_eos_residual.rs.
 The numerical probe found exact binary roots that distinguish g>=0 and both inclusive Newton bracket guards by output bits; added those cases. All current broad-grid tests pass.
+Added a non-power-of-two feed scale to the exact endpoint test; it distinguishes normalization division from multiplication without copying Newton formulas into tests.

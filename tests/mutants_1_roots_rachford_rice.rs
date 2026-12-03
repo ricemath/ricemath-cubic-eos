@@ -155,10 +155,14 @@ fn binary_both_poles() {
 /// Given exactly representable binary roots, when Newton reaches a bracket endpoint, then result bits agree.
 #[test]
 fn rachford_rice_exact_endpoint_bits() {
-    for numerator in [1, 18, 19] {
+    for (numerator, scale) in [(1, 1.0), (16, 3.0), (18, 1.0), (19, 1.0)] {
         let first = f64::from(numerator) / 32.0;
         let expected = first * 2.0 - (1.0 - first) * 65_536.0;
-        let actual = rachford_rice(&[first, 1.0 - first], &[1.0 + 1.0 / 65_536.0, 0.5]).unwrap();
+        let actual = rachford_rice(
+            &[scale * first, scale * (1.0 - first)],
+            &[1.0 + 1.0 / 65_536.0, 0.5],
+        )
+        .unwrap();
         assert_eq!(actual.to_bits(), expected.to_bits());
     }
 }
