@@ -16,3 +16,4 @@ The numerical probe found exact binary roots that distinguish g>=0 and both incl
 Added a non-power-of-two feed scale to the exact endpoint test; it distinguishes normalization division from multiplication without copying Newton formulas into tests.
 Exact endpoint tests now cover four distinct Rachford-Rice mutants; checking fixture-backed bit comparisons for remaining stopping-rule mutations. The full sweep remains active.
 Restarted the full sweep with --iterate and shared cargo target filters: prior caught mutants stay skipped, current tests are included, and unrelated integration binaries are no longer rebuilt for every mutant. Gate is running separately.
+Found exact rational roots with an inert third component that distinguish the remaining step-addition and bracket-width division mutants; added bit-level tests using the independent linear balance.
