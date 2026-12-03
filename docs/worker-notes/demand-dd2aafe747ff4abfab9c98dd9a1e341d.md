@@ -8,3 +8,4 @@ Focused race tests passed: 293 rows per precision, 13 error rows and 233 route-X
 Full gate passed Rust std/no_std tests, documentation, fixture integrity and C checks so far. Diff contains only the assigned Go pair plus this mandatory worker note; waiting for Go lint and cross builds.
 Gate reached Go build/vet/formatting, then staticcheck failed writing its default read-only cache. Restarted the unchanged gate with XDG_CACHE_HOME in the permitted task temporary directory.
 Gate found gosec G304 on the required Rust-source coverage test's variable os.ReadFile path. Replaced it with fs.ReadFile scoped to os.DirFS("../src"), keeping the same fixed module list and adding no lint exception.
+Go formatting and lint now pass with zero issues; full Go race suite passed in 2.187 seconds. Gate is completing the required cross builds.
