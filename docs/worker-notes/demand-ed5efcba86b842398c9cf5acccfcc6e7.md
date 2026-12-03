@@ -3,3 +3,4 @@ Inspect the plan, provenance rules, existing FFI adapters, and C exports before 
 Use Rust-generated values for bit comparisons; preserve generated fixtures.
 Run focused Perl checks and the declared project gate, recording any blocking scope conflict.
 All required C exports exist; wrote the part-3 replay test first using the existing Rust result generator. Checking baseline failure before extending the adapters.
+Baseline replay fails on the first missing binding as expected. Local Perl tools require PERL5LIB; correcting the formatting invocation before running focused tests.
