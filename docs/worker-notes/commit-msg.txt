@@ -1,5 +1,0 @@
-python/tests/test_replay.py: cut helper functions to meet the bloat budget
-
-Inline the bit conversions and the status shape compare; no behaviour change.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
