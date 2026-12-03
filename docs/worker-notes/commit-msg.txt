@@ -1,0 +1,7 @@
+CUBICEOS-WASM-1: wasm/ crate with numbered call exports for 37 functions
+
+Plain C ABI, no import crate or wasm-bindgen. Release wasm32 build: 311.4K.
+The import list was not checked with Node in this run.
+Function numbers follow the row order of the chain (capi has 27 export lines).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
