@@ -207,7 +207,9 @@ func TestBubblePressureDewPressureInputOrder(t *testing.T) {
 			t         float64
 			work, out []float64
 		}{
-			{feed, nil, nan, nil, nil}, {"t", x, nan, nil, nil}, {"work", x, 300, work[:SaturationWork*n-1], nil},
+			{feed, nil, nan, nil, nil},
+			{"t", x, nan, nil, nil},
+			{"work", x, 300, work[:SaturationWork*n-1], nil},
 			{other, x, 300, work, out[:n-1]},
 		} {
 			_, err := fn(mix, v.x, v.t, v.work, v.out)
