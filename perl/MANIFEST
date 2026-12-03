@@ -3,4 +3,7 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/CubicEos.pm
+lib/Math/RiceMath/CubicEos/Error.pm
+lib/Math/RiceMath/CubicEos/FFI.pm
 t/00-dist.t
+t/02-part2.t
