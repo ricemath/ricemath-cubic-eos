@@ -154,7 +154,7 @@ fi
 step "Go: staticcheck and golangci-lint"
 if have_go "staticcheck and golangci-lint"; then
   if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  if have golangci-lint; then (cd go && golangci-lint run --allow-serial-runners -j 2 ./...); fi
 fi
 step "Go: tests with the race detector, benchmarks once"
 if have_go "tests with the race detector, benchmarks once"; then
