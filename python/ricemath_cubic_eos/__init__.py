@@ -38,4 +38,5 @@ __all__ = [
     "Phase",
     "Roots",
     "UnknownError",
-] + list(PUBLIC)
+]
+__all__.extend(PUBLIC)
