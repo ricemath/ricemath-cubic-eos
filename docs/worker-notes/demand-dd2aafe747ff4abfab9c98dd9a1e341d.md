@@ -5,3 +5,5 @@ Keep source and fixture files unchanged; this required worker note records progr
 Read Rust flash and existing Go helpers; wrote fixture, equilibrium, input-order and function-coverage tests first. Running them to confirm the missing API fails before implementing.
 Confirmed tests fail on missing PtFlash and phase types. Added the allocation-free Go port with Rust validation and iteration order; focused race tests are compiling/running.
 Focused race tests passed: 293 rows per precision, 13 error rows and 233 route-X comparisons each; all Rust property-test ports and the 37-function map pass. Full gate is running.
+Full gate passed Rust std/no_std tests, documentation, fixture integrity and C checks so far. Diff contains only the assigned Go pair plus this mandatory worker note; waiting for Go lint and cross builds.
+Gate reached Go build/vet/formatting, then staticcheck failed writing its default read-only cache. Restarted the unchanged gate with XDG_CACHE_HOME in the permitted task temporary directory.
