@@ -313,4 +313,31 @@ mod tests {
         }
         assert!(Float::is_finite(largest(0.0_f64, -3.0, -2.0)));
     }
+    /// Given a tiny Z^3 iterate, when polishing, then the relative stop rule keeps four steps.
+    #[test]
+    fn polish_small_relative_steps() {
+        let scale = 1.0 / 1_099_511_627_776.0;
+        assert_eq!(
+            polish(81.0_f64 * scale, 0.0, 0.0, 0.0).to_bits(),
+            (16.0_f64 * scale).to_bits()
+        );
+    }
+
+    /// Given rounded near-double cubics, when acos would leave its domain, then clamping works.
+    #[test]
+    fn largest_clamps_roundoff() {
+        // Dyadic coefficients place the rounded discriminant at zero and |acos argument| > 1.
+        let c1 = -9_079_342.0_f32 / 2_097_152.0;
+        let c0 = 7_271_474.0_f32 / 2_097_152.0;
+        let lower = largest(0.0_f32, c1, c0);
+        let upper = largest(0.0_f32, c1, -c0);
+        assert!((1.0..1.5).contains(&lower));
+        assert!((2.0..2.5).contains(&upper));
+    }
+
+    /// Given Z^3+8, when Cardano takes the one-real-root branch, then the root is -2.
+    #[test]
+    fn largest_avoids_cardano_cancellation() {
+        assert_eq!(largest(0.0_f64, 0.0, 8.0).to_bits(), (-2.0_f64).to_bits());
+    }
 }
