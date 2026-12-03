@@ -89,7 +89,7 @@ Use the generated header for parameter lists.
 `stability_test` gives the distance in `tm` (negative means unstable) and the trial
 composition in `out`. Fixture replay covers the named functions except
 `tangent_plane_distance` and `stability_test`; separate Rust and C checks cover stability.
-Only `rm_cubiceos_mixture_params` (and its `_f32` form) takes caller `work`:
+Only `rm_cubiceos_mixture_params` and `rm_cubiceos_mixture_d2a_dt2` (and their `_f32` forms) take caller `work`:
 provide at least `RM_CUBICEOS_MIX_WORK * comps_len` entries (3 per component).
 Other adapters keep scratch arrays on the stack, with the same 64-component limit.
 Rust methods such as `Reduced::log_term`, `Reduced::ln_z_minus_b` and `Mixture::count`
