@@ -12,8 +12,9 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 # Argument kinds: f family, p phase, r real, c component, m mixture, v vector,
-# w work vector, i ignored (the C call has no such argument), o output vector,
-# O output vector with the length. Results: r real, mp mix_params, roots, xy.
+# w work vector, C components, i ignored (no C argument), o output vector,
+# O output vector with length. Results: r real, mp mix_params, roots, xy,
+# vec output array, pair two roots, flash record.
 # Each line: name, kinds of the C arguments, names of the Perl arguments, result.
 my @TABLE = (
     [ 'omega_a',                   'f',             'family',               'r' ],
