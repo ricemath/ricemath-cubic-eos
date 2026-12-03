@@ -140,7 +140,7 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 		"Go 1.24 or newer", "standard library", "not published", "replace ", "fixture row's tolerance",
 		"same bounds as the Rust tests", "not bit-identical", "`T(x*y) + z`", "FMA",
 	} {
-		if !strings.Contains(doc, text) {
+		if !strings.Contains(strings.Join(strings.Fields(doc), " "), strings.Join(strings.Fields(text), " ")) {
 			t.Errorf("docs/go.md: missing %q", text)
 		}
 	}
