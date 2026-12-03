@@ -203,3 +203,27 @@ fn rounded_root_equal_to_b() {
         Err(ricemath_cubic_eos::Error::NoValue { .. })
     ));
 }
+
+/// Given an oracle liquid root, when deflating, then the cancellation-resistant quadratic keeps its bits.
+#[test]
+fn deflated_root_oracle_bits() {
+    let mut checked = 0;
+    for line in include_str!("fixtures/values.tsv")
+        .lines()
+        .filter(|line| line.starts_with("z_roots\t"))
+    {
+        let row: Vec<_> = line.split('\t').collect();
+        let number = |i: usize| row[i].parse::<f64>().unwrap();
+        if row[8] == "-"
+            && number(1).to_bits() == 0.0_f64.to_bits()
+            && number(2).to_bits() == 0.05_f64.to_bits()
+            && number(3).to_bits() == 0.01_f64.to_bits()
+            && number(4).to_bits() == 1.0_f64.to_bits()
+        {
+            let roots = z_roots(Family::VanDerWaals, number(2), number(3)).unwrap();
+            assert_eq!(roots.z[0].to_bits(), number(9).to_bits());
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 1);
+}
