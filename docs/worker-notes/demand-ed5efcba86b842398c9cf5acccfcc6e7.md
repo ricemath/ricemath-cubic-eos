@@ -13,3 +13,4 @@ Reviewed the shared marshalling changes: successful scalar and record calls now 
 Workspace Rust tests and doctests passed; the generated validation report matches. The gate is continuing with no_std tests and cross-language checks.
 Final diff whitespace check is clean. Existing Perl regression tests pass with only their authorized export-count assertions changed; waiting for the complete gate result.
 Host no_std tests, Rust documentation and the microcontroller core build passed. The gate is now validating C and WebAssembly build targets before the language binding suites.
+The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning unchanged checks with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
