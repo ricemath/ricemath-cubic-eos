@@ -158,6 +158,8 @@ They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions 
 The package `ricemath_cubic_eos` in `python/` calls the C library through `ctypes`, with the
 standard library only. It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
+A Perl binding `Math::RiceMath::CubicEos` in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
