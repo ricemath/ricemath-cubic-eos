@@ -8,3 +8,4 @@ Expanded exact binary-root tests across dyadic pole separations and feed scales;
 Found a floating-point acos-domain overflow at a rounded double root; added direct private-helper tests for both clamp signs, Cardano cancellation and the relative Newton stop rule.
 Added flash regressions for opposing Wilson signs on zero-feed components and the trivial single-phase return. Corrected the exact dyadic encoding used by the clamp test.
 All twelve new tests pass, including both flash regressions. Started a post-change sweep of all 334 mutations using the library and the four relevant integration suites.
+Interrupted the initial baseline after 65 mutations to avoid duplicate full sweeps; the post-change full sweep remains active. Added a zero-residual/zero-derivative underflow case and a wider two-pole exact balance grid.
