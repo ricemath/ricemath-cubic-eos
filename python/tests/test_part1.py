@@ -75,7 +75,8 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
     result = getattr(eos, name + ("_f32" if precision == "f32" else ""))(*args)
     if name == "phase_compositions":
         x, y = args[-2:]
-        assert isinstance(x, list) and isinstance(y, list)
+        assert isinstance(x, list)
+        assert isinstance(y, list)
         got = x + y
     elif isinstance(result, eos.Roots):
         got = [result.count, *result.z, *([0.0] * (3 - result.count))]
