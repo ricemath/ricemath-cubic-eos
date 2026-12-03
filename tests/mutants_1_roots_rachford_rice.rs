@@ -187,6 +187,6 @@ fn rachford_rice_inert_component_bits() {
 #[test]
 fn rachford_rice_absent_component_pole() {
     let expected = rachford_rice(&[4.0_f64, 21.0], &[3.0, 0.5]).unwrap();
-    let actual = rachford_rice(&[4.0, 21.0, 0.0], &[3.0, 0.5, 5.0]).unwrap();
+    let actual = rachford_rice(&[4.0_f64, 21.0, 0.0], &[3.0, 0.5, 5.0]).unwrap();
     assert_eq!(actual.to_bits(), expected.to_bits());
 }
