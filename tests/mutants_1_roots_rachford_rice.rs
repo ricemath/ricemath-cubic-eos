@@ -120,3 +120,33 @@ fn flash_trivial_solution() {
     assert_eq!(x, y);
     assert_eq!(flash.z_liquid.to_bits(), flash.z_vapor.to_bits());
 }
+
+/// Given symmetric trace feeds that normalize to zero, when solving, then the exact midpoint survives.
+#[test]
+fn rachford_rice_zero_residual_and_derivative() {
+    let tiny = f64::from_bits(1);
+    let v = rachford_rice(&[tiny, tiny, f64::MAX / 2.0], &[2.0, 0.5, 1.0]).unwrap();
+    assert_eq!(v.to_bits(), 0.5_f64.to_bits());
+}
+
+/// Given dyadic offsets on both sides of one, when solved, then the binary balance fixes V.
+#[test]
+fn binary_both_poles() {
+    for left in 1..=12 {
+        for right in -12..=12 {
+            let positive = 2.0_f64.powi(right);
+            let negative = 2.0_f64.powi(-left);
+            for numerator in 1..16 {
+                let first = f64::from(numerator) / 16.0;
+                let expected = first / negative - (1.0 - first) / positive;
+                let actual =
+                    rachford_rice(&[first, 1.0 - first], &[1.0 + positive, 1.0 - negative])
+                        .unwrap();
+                assert!(
+                    (actual - expected).abs() <= 4.0 * f64::EPSILON * expected.abs(),
+                    "left={left} right={right} feed={first}: {actual} != {expected}"
+                );
+            }
+        }
+    }
+}
