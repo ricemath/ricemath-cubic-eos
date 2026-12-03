@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/cubic-eos",
+  "private": true,
+  "type": "module",
+  "main": "./cubic-eos.js",
+  "types": "./cubic-eos.d.ts",
+  "exports": { ".": { "types": "./cubic-eos.d.ts", "import": "./cubic-eos.js" } },
+  "license": "MIT OR Apache-2.0"
+}
