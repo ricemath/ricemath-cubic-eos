@@ -224,8 +224,8 @@ and `Example_errors`. They use the first good fixture row for each named functio
 and the first error row (`m_factor`, `InvalidInput:omega`). Values print to ten
 significant digits. `go test` checks each `Output` comment.
 
-The following marked bodies use the import above; the error example also imports
-`errors`, `fmt` and `math` from the standard library. `TestDocsGoHoldsTheExample`
+The following marked bodies use the import above and `fmt` from the standard
+library. The error example also imports `errors` and `math`. `TestDocsGoHoldsTheExample`
 checks both bodies and their combined output against this document.
 
 ```go
