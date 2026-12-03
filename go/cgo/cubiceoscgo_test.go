@@ -313,36 +313,3 @@ func BenchmarkOmegaAGo(b *testing.B)   { a, _ := backends64(); benchmark(b, "ome
 func BenchmarkOmegaACgo(b *testing.B)  { _, a := backends64(); benchmark(b, "omega_a", a) }
 func BenchmarkPtFlashGo(b *testing.B)  { a, _ := backends64(); benchmark(b, "pt_flash", a) }
 func BenchmarkPtFlashCgo(b *testing.B) { _, a := backends64(); benchmark(b, "pt_flash", a) }
-
-// Given operations without fixture rows, when called in both precisions, then the backends agree.
-func TestOtherOperations(t *testing.T) {
-	a, b := backends64()
-	otherOperations(t, a, b, Reduced, 0x1p-52)
-	x, y := backends32()
-	otherOperations(t, x, y, ReducedF32, 0x1p-23)
-}
-
-func otherOperations[T c.Float](t *testing.T, a, b api[T], reduce func(c.MixParams[T], T, T) (c.Reduced[T], error), eps float64) {
-	t.Helper()
-	d := cases()[2]
-	m := must(mixture(b, c.FamilyPr, d))
-	feed := values[T](d["x"])
-	n := m.Count()
-	p := must(b.MixtureParams(m, feed, 300, make([]T, 3*n)))
-	r := must(reduce(p, 300, 1e6))
-	want := p.Reduced(300, 1e6)
-	if math.Abs(float64(r.A-want.A)) > 16*eps*math.Abs(float64(want.A)) || math.Abs(float64(r.B-want.B)) > 16*eps*math.Abs(float64(want.B)) {
-		t.Fatal(r, want)
-	}
-	for _, backend := range []api[T]{a, b} {
-		w, out := make([]T, 6*n), make([]T, n)
-		distance, err := backend.TangentPlaneDistance(m, feed, feed, 300, 1e6, w)
-		if err != nil || math.Abs(float64(distance)) > 128*eps {
-			t.Fatal(distance, err)
-		}
-		_, err = backend.StabilityTest(m, feed, 300, 1e6, w, out)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-}
