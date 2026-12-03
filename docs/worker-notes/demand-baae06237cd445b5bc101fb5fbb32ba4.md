@@ -9,3 +9,4 @@ Checked exception-scanner edge cases and fixed escaped hash matching under Perl 
 Full gate passed workspace tests and is building no_std tests; task changes remain below 400 lines and whitespace checks are clean.
 Rust, no_std, rustdoc, generated-header and C smoke/example checks passed; full gate has reached Go checks. Final shell syntax check also passes.
 Gate stopped because staticcheck tried writing its default cache outside writable paths. Rerunning with XDG_CACHE_HOME under target/gate-cache; no source or gate changes needed.
+Writable-cache rerun passed staticcheck and golangci-lint (zero issues), and is running Go race tests and cross-builds before WebAssembly, Python and Perl.
