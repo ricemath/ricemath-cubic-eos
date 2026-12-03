@@ -227,3 +227,19 @@ fn deflated_root_oracle_bits() {
     }
     assert_eq!(checked, 1);
 }
+
+/// Given states near Gibbs equality, when selecting stable, then rounding preserves ordering and first-on-tie.
+#[test]
+fn stable_gibbs_rounding_and_tie() {
+    // The last state has equal rounded Gibbs values; the smallest root wins that tie.
+    for (a_bits, b_bits, expected) in [
+        (1_018_828_773, 994_050_048, Phase::Liquid),
+        (1_031_670_263, 1_008_730_112, Phase::Vapor),
+        (1_036_762_233, 1_016_070_144, Phase::Liquid),
+    ] {
+        let (a, b) = (f32::from_bits(a_bits), f32::from_bits(b_bits));
+        let stable = z_phase(Family::VanDerWaals, a, b, Phase::Stable).unwrap();
+        let expected = z_phase(Family::VanDerWaals, a, b, expected).unwrap();
+        assert_eq!(stable.to_bits(), expected.to_bits());
+    }
+}
