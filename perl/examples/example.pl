@@ -6,14 +6,14 @@ use warnings;
 use English      qw( -no_match_vars );
 use Scalar::Util qw( blessed );
 
-use Math::RiceMath::CubicEos qw( omega_a omega_b m_factor alpha rachford_rice pure_b );
+use Math::RiceMath::CubicEos qw( omega_a z_roots wilson_k rachford_rice translated_volume alpha );
 
 printf "omega_a PR: %.4f\n", omega_a(2);
-printf "omega_b PR: %.4f\n", omega_b(2);
-printf "m_factor PR, omega 0: %.4f\n", m_factor( 2, 0.0 );
-printf "alpha PR, omega 0, tr 4: %.4f\n", alpha( 2, 0.0, 4.0 );
+my $roots = z_roots( 2, 0.1, 0.01 );
+printf "PR root count: %d\n", $roots->{count};
+printf "Wilson K: %.4f\n", wilson_k( { tc => 190.0, pc => 4.0e6, omega => 0.1 }, 250.0, 1.0e6 );
 printf "rachford_rice: %.4f\n", rachford_rice( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
-printf "pure_b PR: %.3e\n", pure_b( 2, { tc => 190.0, pc => 4.0e6, omega => 0.1 } );
+printf "translated volume: %.3e\n", translated_volume( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 );
 
 # A negative reduced temperature is not valid input.
 my $error;
