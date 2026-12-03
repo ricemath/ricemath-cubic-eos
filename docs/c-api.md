@@ -79,9 +79,9 @@ Use the generated header for parameter lists.
 | `eos` | `omega_a`, `omega_b`, `m_factor`, `alpha`: dimensionless; `pure_a`: Pa m^6/mol^2; `pure_da_dt`: Pa m^6/(mol^2 K); `pure_b`: m^3/mol |
 | `mixing` | `mixture_check` (`Mixture::new`): validation only; `mixture_params`: a, b, da/dT in the units above; `mixture_d2a_dt2`: d2a/dT2 in Pa m^6/(mol^2 K^2); `reduced` (`MixParams::reduced`): dimensionless A, B |
 | `roots` | `z_roots`, `z_phase`: dimensionless compressibility factors |
-| `wilson` | `wilson_k`, `wilson_ln_k`: dimensionless; `wilson_pressure`: Pa |
+| `wilson` | `wilson_k`, `wilson_ln_k`: dimensionless; `wilson_pressure`: Pa; `wilson_bubble_pressure`, `wilson_dew_pressure`: Pa; `wilson_bubble_temperature`, `wilson_dew_temperature`: K; `wilson_vapor_fraction`, `wilson_flash`: dimensionless vapor fraction, with the K values (and x, y for the flash) in caller arrays; the component array is `comps` with `comps_len` |
 | `volume` | `pressure`: Pa; `translated_volume`: m^3/mol; `ln_phi_shift`: dimensionless |
-| `fugacity` | `ln_phi`: dimensionless array; `tangent_plane_distance`: dimensionless; `stability_test`: dimensionless distance and trial composition |
+| `fugacity` | `ln_phi`: dimensionless array; `tangent_plane_distance`: dimensionless; `stability_test`: dimensionless distance and trial composition; `saturation_pressure`, `bubble_pressure`, `dew_pressure`: Pa (the last two also write the incipient composition); `saturation_temperature`: K; `saturation_z`: two dimensionless roots, liquid then vapor, written to `out` (valid for two values) |
 | `residual` | `residual_enthalpy`, `residual_gibbs`: J/mol; `residual_entropy`: J/(mol K) |
 | `rachford_rice` | `rachford_rice`: dimensionless vapor fraction; `phase_compositions`: dimensionless x and y arrays |
 | `flash` | `pt_flash`: flash struct and dimensionless x and y arrays |
