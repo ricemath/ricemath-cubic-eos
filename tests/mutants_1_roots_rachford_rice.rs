@@ -25,7 +25,10 @@ fn roots_at_excluded_volume() {
             assert_eq!(roots.count, 1, "{family:?} B={b}");
             assert!((roots.z[0] - (1.0 + b)).abs() <= 4.0 * f64::EPSILON * (1.0 + b));
             for phase in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
-                assert_eq!(z_phase(family, 0.0, b, phase).unwrap().to_bits(), roots.z[0].to_bits());
+                assert_eq!(
+                    z_phase(family, 0.0, b, phase).unwrap().to_bits(),
+                    roots.z[0].to_bits()
+                );
             }
         }
     }
