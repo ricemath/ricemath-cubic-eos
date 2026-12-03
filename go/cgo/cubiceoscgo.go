@@ -114,9 +114,9 @@ func constant[T c.Float](out T, err error) T {
 	return out
 }
 
-func mixture64[T c.Float](m *c.Mixture[T]) C.rm_cubiceos_mixture {
+func mixtureData[T c.Float](m *c.Mixture[T]) (c.Family, []c.Component[T], []T) {
 	if m == nil {
-		return C.rm_cubiceos_mixture{}
+		return 0, nil, nil
 	}
 	n := m.Count()
 	kij := make([]T, n*n)
@@ -125,7 +125,12 @@ func mixture64[T c.Float](m *c.Mixture[T]) C.rm_cubiceos_mixture {
 			kij[i*n+j] = m.Kij(i, j)
 		}
 	}
-	return C.rm_cubiceos_mixture{comps: pointer[c.Component[T], C.rm_cubiceos_component](m.Components()), comps_len: C.size_t(n), kij: pointer[T, C.double](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(m.Family())}
+	return m.Family(), m.Components(), kij
+}
+
+func mixture64[T c.Float](m *c.Mixture[T]) C.rm_cubiceos_mixture {
+	f, comps, kij := mixtureData(m)
+	return C.rm_cubiceos_mixture{comps: pointer[c.Component[T], C.rm_cubiceos_component](comps), comps_len: C.size_t(len(comps)), kij: pointer[T, C.double](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(f)}
 }
 
 // OmegaA returns the Rust constant; an invalid family panics.
@@ -293,17 +298,8 @@ func PtFlash(m *c.Mixture[float64], z []float64, t, p float64, work, x, y []floa
 }
 
 func mixture32[T c.Float](m *c.Mixture[T]) C.rm_cubiceos_mixture_f32 {
-	if m == nil {
-		return C.rm_cubiceos_mixture_f32{}
-	}
-	n := m.Count()
-	kij := make([]T, n*n)
-	for i := range n {
-		for j := range n {
-			kij[i*n+j] = m.Kij(i, j)
-		}
-	}
-	return C.rm_cubiceos_mixture_f32{comps: pointer[c.Component[T], C.rm_cubiceos_component_f32](m.Components()), comps_len: C.size_t(n), kij: pointer[T, C.float](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(m.Family())}
+	f, comps, kij := mixtureData(m)
+	return C.rm_cubiceos_mixture_f32{comps: pointer[c.Component[T], C.rm_cubiceos_component_f32](comps), comps_len: C.size_t(len(comps)), kij: pointer[T, C.float](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(f)}
 }
 
 // OmegaAF32 returns the Rust constant; an invalid family panics.

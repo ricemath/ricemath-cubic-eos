@@ -109,33 +109,24 @@ func mixture[T c.Float](a api[T], f c.Family, d caseData) (*c.Mixture[T], error)
 }
 
 func evaluate[T c.Float](a api[T], name string, v []T, data map[int]caseData) (T, error) {
+	v = append(v, make([]T, 7-len(v))...)
 	f := c.Family(v[0])
-	comp := &c.Component[T]{}
+	comp := &c.Component[T]{Tc: v[1], Pc: v[2], Omega: v[3]}
+	wilson := &c.Component[T]{Tc: v[0], Pc: v[1], Omega: v[2]}
+	scalar := map[string]func() (T, error){
+		"omega_a": func() (T, error) { return a.OmegaA(f), nil }, "omega_b": func() (T, error) { return a.OmegaB(f), nil },
+		"m_factor": func() (T, error) { return a.MFactor(f, v[1]) }, "alpha": func() (T, error) { return a.Alpha(f, v[1], v[2]) },
+		"pure_a": func() (T, error) { return a.PureA(f, comp, v[4]) }, "pure_da_dt": func() (T, error) { return a.PureDaDt(f, comp, v[4]) },
+		"pure_b":   func() (T, error) { return a.PureB(f, comp) },
+		"wilson_k": func() (T, error) { return a.WilsonK(wilson, v[3], v[4]) }, "wilson_ln_k": func() (T, error) { return a.WilsonLnK(wilson, v[3], v[4]) },
+		"wilson_pressure": func() (T, error) { return a.WilsonPressure(wilson, v[3]) },
+		"ln_phi_shift":    func() (T, error) { return a.LnPhiShift(v[0], v[1], v[2]) },
+		"z_phase":         func() (T, error) { return a.ZPhase(f, v[1], v[2], c.Phase(v[3])) },
+	}
+	if call, ok := scalar[name]; ok {
+		return call()
+	}
 	switch name {
-	case "omega_a":
-		return a.OmegaA(f), nil
-	case "omega_b":
-		return a.OmegaB(f), nil
-	case "m_factor":
-		return a.MFactor(f, v[1])
-	case "alpha":
-		return a.Alpha(f, v[1], v[2])
-	case "pure_a", "pure_da_dt", "pure_b":
-		comp.Tc, comp.Pc, comp.Omega = v[1], v[2], v[3]
-		if name == "pure_b" {
-			return a.PureB(f, comp)
-		}
-		return map[string]func(c.Family, *c.Component[T], T) (T, error){"pure_a": a.PureA, "pure_da_dt": a.PureDaDt}[name](f, comp, v[4])
-	case "wilson_k", "wilson_ln_k", "wilson_pressure":
-		comp.Tc, comp.Pc, comp.Omega = v[0], v[1], v[2]
-		if name == "wilson_pressure" {
-			return a.WilsonPressure(comp, v[3])
-		}
-		return map[string]func(*c.Component[T], T, T) (T, error){"wilson_k": a.WilsonK, "wilson_ln_k": a.WilsonLnK}[name](comp, v[3], v[4])
-	case "ln_phi_shift":
-		return a.LnPhiShift(v[0], v[1], v[2])
-	case "z_phase":
-		return a.ZPhase(f, v[1], v[2], c.Phase(v[3]))
 	case "z_roots":
 		r, err := a.ZRoots(f, v[1], v[2])
 		if v[3] == 0 {
