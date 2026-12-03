@@ -14,6 +14,7 @@ from ricemath_cubic_eos._functions import Roots as Roots
 from ricemath_cubic_eos._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
+__all__: list[str]
 
 def omega_a(family: int) -> float: ...
 def omega_a_f32(family: int) -> float: ...

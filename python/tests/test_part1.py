@@ -23,23 +23,24 @@ def _unpack(text: str) -> list[float]:
 
 
 def _arguments(name: str, values: list[float]) -> list[object]:
-    values = iter(values)
-    args = []
+    remaining = iter(values)
+    args: list[object] = []
+    n = 0
     if name.startswith("pure_"):
-        args = [int(next(values)), eos.Component(*(next(values) for _ in range(3)))]
+        args = [int(next(remaining)), eos.Component(*(next(remaining) for _ in range(3)))]
     elif name in {"mixture_params", "mixture_d2a_dt2", "pressure"} or name.startswith("residual_"):
-        family, n = int(next(values)), int(next(values))
-        comps = tuple(eos.Component(*(next(values) for _ in range(3))) for _ in range(n))
-        kij = tuple(next(values) for _ in range(int(next(values))))
-        args = [eos.Mixture(family, comps, kij), [next(values) for _ in range(n)]]
+        family, n = int(next(remaining)), int(next(remaining))
+        comps = tuple(eos.Component(*(next(remaining) for _ in range(3))) for _ in range(n))
+        kij = tuple(next(remaining) for _ in range(int(next(remaining))))
+        args = [eos.Mixture(family, comps, kij), [next(remaining) for _ in range(n)]]
     elif name in {"rachford_rice", "phase_compositions", "translated_volume"}:
-        n = int(next(values))
-        args = [[next(values) for _ in range(n)], [next(values) for _ in range(n)]]
-    args += list(values)
+        n = int(next(remaining))
+        args = [[next(remaining) for _ in range(n)], [next(remaining) for _ in range(n)]]
+    args.extend(remaining)
     if "work" in FUNCTIONS[name]:
-        args.append([0.0] * (3 * len(args[1])))
+        args.append([0.0] * (3 * n))
     if name == "phase_compositions":
-        args += [[0.0] * len(args[0]), [0.0] * len(args[0])]
+        args += [[0.0] * n, [0.0] * n]
     return args
 
 
@@ -73,7 +74,9 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
     args = _arguments(name, values)
     result = getattr(eos, name + ("_f32" if precision == "f32" else ""))(*args)
     if name == "phase_compositions":
-        got = args[-2] + args[-1]
+        x, y = args[-2:]
+        assert isinstance(x, list) and isinstance(y, list)
+        got = x + y
     elif isinstance(result, eos.Roots):
         got = [result.count, *result.z, *([0.0] * (3 - result.count))]
     elif isinstance(result, eos.MixParams):
