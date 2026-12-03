@@ -33,7 +33,7 @@ func LnPhi[T Float](mix *Mixture[T], x []T, t, p, z T, work, out []T) error {
 	d1, d2 := deltas[T](f)
 	l, lzb := r.LogTerm(f, z), r.LnZMinusB(z)
 	q := T(r.B/(z-r.B)) - (r.A*z)/(T(z+T(d1*r.B))*T(z+T(d2*r.B)))
-	ab, sxa := r.A/r.B, work[2*n:3*n]
+	ab, sxa := r.A/r.B, work[2*n : 3*n]
 	for i, c := range mix.Components() {
 		b, err := PureB(f, &c)
 		if err != nil {
@@ -78,7 +78,7 @@ func TangentPlaneDistance[T Float](mix *Mixture[T], z, w []T, t, p T, work []T) 
 	if err := firstError(ez, ew, checkPositive("t", t), checkPositive("p", p), checkMinLen("work", len(work), 5*n)); err != nil {
 		return 0, err
 	}
-	scratch, d, phi := work[:3*n], work[3*n:4*n], work[4*n:5*n]
+	scratch, d, phi := work[:3*n], work[3*n : 4*n], work[4*n : 5*n]
 	if err := stablePhi(mix, z, t, p, scratch, d); err != nil {
 		return 0, err
 	}
@@ -142,7 +142,7 @@ func stabilityDistance[T Float](z, d, amount, phi []T) (T, error) {
 
 func stabilityTrial[T Float](mix *Mixture[T], z, d []T, t, p T, work []T) (T, error) {
 	n := mix.Count()
-	scratch, amount, phi := work[:3*n], work[3*n:4*n], work[4*n:5*n]
+	scratch, amount, phi := work[:3*n], work[3*n : 4*n], work[4*n : 5*n]
 	tol := fromF64[T](choose(is32[T](), 1e-5, 1e-10))
 	for range 500 {
 		if err := stablePhi(mix, amount, t, p, scratch, phi); err != nil {
@@ -182,7 +182,7 @@ func StabilityTest[T Float](mix *Mixture[T], z []T, t, p T, work, out []T) (T, e
 		return 0, err
 	}
 	feedPotential(z, sz, d)
-	best, amount := maxValue[T](), trial[3*n:4*n]
+	best, amount := maxValue[T](), trial[3*n : 4*n]
 	for _, vapor := range []bool{true, false} {
 		for i, c := range mix.Components() {
 			k, err := WilsonK(&c, t, p)
@@ -513,7 +513,7 @@ func newMixSat[T Float](mix *Mixture[T], feed []T, t T, work, out []T, dew bool)
 		return nil, 0, err
 	}
 	m := &mixSat[T]{mix: mix, feed: feed, out: out[:n], total: total, t: t, dew: dew,
-		scratch: work[:mixWork*n], ks: work[3*n:4*n], fl: work[4*n:5*n], fv: work[5*n:6*n]}
+		scratch: work[:mixWork*n], ks: work[3*n : 4*n], fl: work[4*n : 5*n], fv: work[5*n : 6*n]}
 	wilson := choose(dew, WilsonDewPressure[T], WilsonBubblePressure[T])
 	p, err := wilson(mix.Components(), feed, t)
 	for i, c := range mix.Components() {
