@@ -177,7 +177,7 @@ fn stable_gibbs_rounding_and_tie() {
     // The last state has equal rounded Gibbs values; the smallest root wins that tie.
     for (a_bits, b_bits, expected) in [
         (1_018_828_773, 994_050_048, Phase::Liquid),
-        (1_033_062_462, 1_010_827_264, Phase::Liquid),
+        (1_042_493_282, 1_023_672_320, Phase::Liquid),
         (1_036_762_233, 1_016_070_144, Phase::Liquid),
     ] {
         let (a, b) = (f32::from_bits(a_bits), f32::from_bits(b_bits));
