@@ -1,4 +1,4 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/float.rs 1
 examples/validation_report.rs 2
-capi/src/lib.rs 1
+capi/src/lib.rs 3

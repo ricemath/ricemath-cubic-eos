@@ -145,7 +145,9 @@ EXTRA_PROTOTYPES: dict[str, str] = {
     "wilson_bubble_temperature": "in_components size in_real size real out_real",
     "wilson_dew_temperature": "in_components size in_real size real out_real",
     "wilson_vapor_fraction": "in_components size in_real size real real out_real size out_real",
-    "wilson_flash": "in_components size in_real size real real out_real out_real out_real size out_real",
+    "wilson_flash": (
+        "in_components size in_real size real real out_real out_real out_real size out_real"
+    ),
     "saturation_pressure": "code in_component real out_real",
     "saturation_z": "code in_component real out_pair",
     "saturation_temperature": "code in_component real out_real",
@@ -237,7 +239,9 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
                     c_args.append(array)
                 elif kind == "in_components":
                     length = len(value)
-                    c_args.append((types["Component"] * length)(*(_component(c, types) for c in value)))
+                    c_args.append(
+                        (types["Component"] * length)(*(_component(c, types) for c in value))
+                    )
                 elif kind == "in_component":
                     c_args.append(ctypes.byref(_component(value, types)))
                 elif kind == "in_mixture":
