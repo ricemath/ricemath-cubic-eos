@@ -16,3 +16,4 @@ Existing Perl suite passes 595 tests in 1.229 seconds; diff whitespace check pas
 Full gate continues through platform and binding checks; no status normalization or out-of-scope implementation changes made.
 Full gate continues through platform and binding checks; no status normalization or out-of-scope implementation changes made.
 Full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Retrying with XDG_CACHE_HOME in /tmp; this does not change repository configuration.
+Gate rerun continues with writable cache. Exact replay assertions remain unchanged while awaiting the owner decision about Rust/C status positions.
