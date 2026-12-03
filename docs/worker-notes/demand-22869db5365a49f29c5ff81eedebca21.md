@@ -33,3 +33,4 @@ Removed redundant initial broad tests to stay within the 400-line cap. Replaced 
 - 2026-12-03T10:43:34Z launcher: no commit for 60 s; 1575 s elapsed. Files changed so far: docs/mutants/2-eos-residual.md, docs/worker-notes/demand-22869db5365a49f29c5ff81eedebca21.md, src/roots.rs, tests/mutants_1_roots_rachford_rice.rs, tests/mutants_2_eos_residual.rs.
 Running the 21-survivor mutation iteration with the final oracle, endpoint and Gibbs tests. The exact flash magnitude threshold remains the only nontrivial boundary under investigation.
 The final Gibbs division case now agrees with 75-digit mathematical ordering. Narrowed the flash search to two coupled parameters so the computed log-fugacity difference can reach exactly 1e-4 rather than skipping across it.
+Latest survivor run confirms 29 of the supplied 39 are killed. Documented nine equivalent survivors and one explicitly unresolved exact flash-threshold boundary; continuing its targeted search.
