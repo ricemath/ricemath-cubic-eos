@@ -178,3 +178,41 @@ catch (error) {
   console.log(error.status, error.code, error.input, error.reason);
 }
 ```
+
+Run this focused check from the repository root after building (Node standard library only):
+
+```sh
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { load, STATUS, CubicEosError } from "./wasm/js/cubic-eos.js";
+const bytes = readFileSync("target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm");
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m), ["version", "exports", "functionNames", "f64", "f32"]);
+assert.ok(Object.isFrozen(STATUS));
+for (const f of [m.f64, m.f32]) {
+  assert.equal(f.omegaA(2), f.call("omega_a", [2])[0]);
+  assert.equal(f.alpha(2, 0.1, 1), f.call("alpha", [2, 0.1, 1])[0]);
+  assert.throws(() => f.mFactor(2, NaN), e => e instanceof CubicEosError &&
+    e.status === 513 && e.code === "invalid_input" && e.input === "omega" && e.reason.length > 0);
+  const ptr = m.exports.rm_cubiceos_wasm_args(1);
+  new Float64Array(m.exports.memory.buffer, ptr, 1)[0] = 2;
+  assert.throws(() => f.call("unknown", []), e => e instanceof CubicEosError && e.status === 100);
+  assert.equal(m.exports.rm_cubiceos_wasm_call(m.functionNames.indexOf("omega_a")), 0);
+  assert.throws(() => f.call("alpha", []), e => e instanceof CubicEosError && e.status === 100);
+}
+const text = readFileSync("wasm/js/cubic-eos.d.ts", "utf8");
+const body = text.split("export interface Functions {\n")[1].split("\n}")[0];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+const roots = m.f64.zRoots(2, 0.1, 0.02), saved = JSON.stringify(roots);
+assert.ok(Object.isFrozen(roots) && Object.isFrozen(roots.z));
+m.exports.memory.grow(1);
+assert.equal(m.f64.omegaA(2), m.f64.call("omega_a", [2])[0]);
+assert.equal(JSON.stringify(roots), saved);
+const compiled = await WebAssembly.compile(bytes);
+assert.equal((await load(compiled)).version, m.version);
+console.log(m.f64.omegaA(2), m.f32.alpha(2, 0.1, 1));
+console.log("PASS: named calls, errors, declaration parity, frozen copies, memory growth");
+JS
+```
