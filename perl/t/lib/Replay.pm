@@ -189,7 +189,7 @@ sub compare_row {
     my @args = arguments( $name, @values );
     $args[$_] = int $args[$_] for @{$integers};
     my $expected = c_status( $name, $status );
-    $report->{translated}++ if $expected != $status;
+    $report->{translated} += $expected != $status;
     my ( $code, $kind, $detail, @out ) = ( 0, 0, q{-} );
     my $ok = eval {
         my $result = $FUNCTION{$name}{$type}->(@args);
