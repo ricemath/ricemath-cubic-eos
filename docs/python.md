@@ -1,0 +1,112 @@
+# Python package
+
+## Status
+
+The package `ricemath_cubic_eos` in `python/` is not published. There is no wheel and no upload to PyPI.
+It loads the shared C library of [docs/c-api.md](c-api.md); you build that library yourself.
+
+## Why ctypes
+
+`ctypes` is in the Python standard library, so the package has no dependency and needs no compiler
+or build backend. The C library already has stable names, error codes and caller-owned storage, and
+each Python function is a thin call of one C function. The package does no numerical work.
+
+## Setup
+
+Build the C library, then put `python/` on the module path:
+
+```sh
+cargo build --release -p ricemath-cubic-eos-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package looks for `libricemath_cubic_eos_capi.so` (or the `.dylib` or `.dll` of the system) in
+`target/release`. Set `RICEMATH_CUBIC_EOS_LIB` to the full path of the library to use another file.
+If no library is found, the import raises `LibraryNotFoundError` and names both places.
+
+## API
+
+Every function has an f64 version and an `_f32` version. Arguments are in SI units. The C function
+of `name` is `rm_cubiceos_name`; of `name_f32` it is `rm_cubiceos_name_f32`. Lengths come from the
+Python objects. Buffers (`work`, `out`, `x`, `y` and so on) are lists that the call fills.
+A list for `work` has 12 times the component count items.
+
+| Python functions | C function | Result |
+|---|---|---|
+| `omega_a`, `omega_a_f32` | `rm_cubiceos_omega_a` | float |
+| `omega_b`, `omega_b_f32` | `rm_cubiceos_omega_b` | float |
+| `m_factor`, `m_factor_f32` | `rm_cubiceos_m_factor` | float |
+| `alpha`, `alpha_f32` | `rm_cubiceos_alpha` | float |
+| `pure_a`, `pure_a_f32` | `rm_cubiceos_pure_a` | float |
+| `pure_da_dt`, `pure_da_dt_f32` | `rm_cubiceos_pure_da_dt` | float |
+| `pure_b`, `pure_b_f32` | `rm_cubiceos_pure_b` | float |
+| `mixture_params`, `mixture_params_f32` | `rm_cubiceos_mixture_params` | `MixParams` |
+| `mixture_d2a_dt2`, `mixture_d2a_dt2_f32` | `rm_cubiceos_mixture_d2a_dt2` | float |
+| `rachford_rice`, `rachford_rice_f32` | `rm_cubiceos_rachford_rice` | float |
+| `phase_compositions`, `phase_compositions_f32` | `rm_cubiceos_phase_compositions` | `None` (fills `x`, `y`) |
+| `residual_enthalpy`, `residual_enthalpy_f32` | `rm_cubiceos_residual_enthalpy` | float |
+| `residual_entropy`, `residual_entropy_f32` | `rm_cubiceos_residual_entropy` | float |
+| `residual_gibbs`, `residual_gibbs_f32` | `rm_cubiceos_residual_gibbs` | float |
+| `z_roots`, `z_roots_f32` | `rm_cubiceos_z_roots` | `Roots` |
+| `z_phase`, `z_phase_f32` | `rm_cubiceos_z_phase` | float |
+| `pressure`, `pressure_f32` | `rm_cubiceos_pressure` | float |
+| `translated_volume`, `translated_volume_f32` | `rm_cubiceos_translated_volume` | float |
+| `ln_phi_shift`, `ln_phi_shift_f32` | `rm_cubiceos_ln_phi_shift` | float |
+| `wilson_k`, `wilson_k_f32` | `rm_cubiceos_wilson_k` | float |
+| `wilson_ln_k`, `wilson_ln_k_f32` | `rm_cubiceos_wilson_ln_k` | float |
+| `wilson_pressure`, `wilson_pressure_f32` | `rm_cubiceos_wilson_pressure` | float |
+| `wilson_bubble_pressure`, `wilson_bubble_pressure_f32` | `rm_cubiceos_wilson_bubble_pressure` | float |
+| `wilson_dew_pressure`, `wilson_dew_pressure_f32` | `rm_cubiceos_wilson_dew_pressure` | float |
+| `wilson_bubble_temperature`, `wilson_bubble_temperature_f32` | `rm_cubiceos_wilson_bubble_temperature` | float |
+| `wilson_dew_temperature`, `wilson_dew_temperature_f32` | `rm_cubiceos_wilson_dew_temperature` | float |
+| `wilson_vapor_fraction`, `wilson_vapor_fraction_f32` | `rm_cubiceos_wilson_vapor_fraction` | float |
+| `wilson_flash`, `wilson_flash_f32` | `rm_cubiceos_wilson_flash` | float (fills `x`, `y`) |
+| `ln_phi`, `ln_phi_f32` | `rm_cubiceos_ln_phi` | `None` (fills `out`) |
+| `tangent_plane_distance`, `tangent_plane_distance_f32` | `rm_cubiceos_tangent_plane_distance` | float |
+| `stability_test`, `stability_test_f32` | `rm_cubiceos_stability_test` | float (fills `out`) |
+| `saturation_pressure`, `saturation_pressure_f32` | `rm_cubiceos_saturation_pressure` | float |
+| `saturation_z`, `saturation_z_f32` | `rm_cubiceos_saturation_z` | tuple of two floats |
+| `saturation_temperature`, `saturation_temperature_f32` | `rm_cubiceos_saturation_temperature` | float |
+| `bubble_pressure`, `bubble_pressure_f32` | `rm_cubiceos_bubble_pressure` | float (fills `y`) |
+| `dew_pressure`, `dew_pressure_f32` | `rm_cubiceos_dew_pressure` | float (fills `x`) |
+| `pt_flash`, `pt_flash_f32` | `rm_cubiceos_pt_flash` | `Flash` (fills `x`, `y`) |
+
+Input and result types: `Component` (`tc`, `pc`, `omega`), `Mixture` (`family`, `comps`, `kij`),
+`Family` and `Phase` (integer enums), `MixParams` (`a`, `b`, `da_dt`), `Roots` (`count`, `z`) and
+`Flash` (`v`, `z_liquid`, `z_vapor`, `phase`, `iterations`). The module also has `__version__`.
+
+Errors: a C status other than 0 raises a subclass of `CubicEosError`: `InvalidInputError` (kind 1),
+`NoValueError` (2), `NoConvergenceError` (3), `NullPointerError` (4), `PanicError` (5) and
+`UnknownError` (6). The error has the fields `status`, `kind`, `kind_name`, `name` (the argument),
+`reason`, `position` (the argument position or `None`) and, when the C library sets them, `expected`,
+`found`, `index`, `expected_value` and `found_value` (else `None`). `LibraryNotFoundError` is raised
+at import when the library is missing. A failed call leaves the output buffers as they were.
+
+## Threads
+
+The C library has no state, and each Python call makes its own error detail struct. `ctypes` releases
+the global interpreter lock during a foreign call, so calls from several threads run at the same time.
+Give each thread its own buffers. `python/tests/test_threads.py` runs every fixture line 4 times on a
+pool of 8 threads.
+
+## Equal bits
+
+Each function returns the same bits as the Rust core, because it calls the same code through the
+C library. `python/tests/test_replay.py` replays every fixture line and compares the result bits,
+the status and the argument name; `test_threads.py` shows that threads give the serial bits.
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup above. It makes the
+calls of the C example and prints the same lines. The pytest step compares its output with this
+block, and this block with the block of [docs/c-api.md](c-api.md).
+
+<!-- expected output of python/examples/example.py -->
+```text
+pure_a 0.221928064710088
+wilson_k 5.5803778528541
+mixture_params 1.08182423974054 5.41847727488763e-05 -0.00195562777348593
+pt_flash 2 0.216015949467019 14 0.241156093641489 0.976490251838746
+pt_flash_f32 0.216029
+pure_a(t=-1) 769 1 invalid_input 2 t
+```

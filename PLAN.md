@@ -178,6 +178,7 @@ Key prefix `CUBICEOS-`.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -8 | C library `capi/`: 25 core functions in f64 and f32 with stateless error codes and error details, generated header, no_std build, fixture replay (not the stability data), thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -4 | Private WebAssembly module, JavaScript wrapper, type checks, native-bit fixture replay, docs/wasm.md and checked Node example | C-LIBRARY-1 to -8 |
+| PYTHON-1 to -4 | Private Python package `python/` (ctypes over the C library), fixture replay, thread test, docs/python.md and checked example | C-LIBRARY-1 to -8 |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six
 rows without a dependency run in parallel on disjoint files. Only the seed and the report row edit

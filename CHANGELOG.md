@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private Python package `python/` (ctypes over the C library) with fixture replay, thread test and a checked example; see [docs/python.md](docs/python.md).
+
 - Private WebAssembly module and JavaScript wrapper with f64/f32 calls, fixture replay and a checked Node example; see [docs/wasm.md](docs/wasm.md).
 
 - C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_cubiceos.h`, 25 core functions in f64 and f32, stateless error codes and caller-owned error details, not published).
