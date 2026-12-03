@@ -16,3 +16,4 @@ Exact perltidy comparison also found a one-line spacing mismatch in 21-dist.t; c
 All task Perl files now match perltidy exactly; focused docs/dist tests pass after the formatting fix (93 assertions). Go race tests passed; waiting for the remaining gate stages and the final Perl replay.
 - 2026-12-03T18:17:37Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-f0ff3c309b8b49fea3bf0a65936c558f.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 Gate remains in Go cross-platform builds with no new failure; no further source changes are needed while validation runs.
+Final validation: XDG_CACHE_HOME set to a writable temporary directory, nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. All six Perl test files passed (709 assertions), including docs and dist; lint/format checks passed. Finished with the requested example/document updates and no dist artifacts in the checkout.
