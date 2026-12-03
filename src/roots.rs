@@ -271,3 +271,40 @@ pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, 
     }
     value(chosen)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{largest, polish};
+    use crate::Float;
+
+    /// Given (Z-1)^2(Z+2), when the discriminant is zero, then the largest root is 1.
+    #[test]
+    fn largest_at_double_root() {
+        assert!((largest(0.0_f64, -3.0, 2.0) - 1.0).abs() <= f64::EPSILON * 4.0);
+        assert!((largest(0.0_f32, -3.0, 2.0) - 1.0).abs() <= f32::EPSILON * 4.0);
+        assert_eq!(largest(0.0_f64, -3.0, -2.0).to_bits(), 2.0_f64.to_bits());
+    }
+
+    /// Given Z^3, when four Newton steps start at 81, then the result is exactly 16.
+    #[test]
+    fn polish_four_steps() {
+        assert_eq!(polish(81.0_f64, 0.0, 0.0, 0.0).to_bits(), 16.0_f64.to_bits());
+        assert_eq!(polish(81.0_f32, 0.0, 0.0, 0.0).to_bits(), 16.0_f32.to_bits());
+    }
+
+    /// Given a stationary point, when polishing, then no division by zero occurs.
+    #[test]
+    fn polish_zero_derivative() {
+        assert_eq!(polish(0.0_f64, 0.0, 0.0, 1.0).to_bits(), 0.0_f64.to_bits());
+    }
+
+    /// Given a simple nonzero root, when polishing, then a residual remains below one ulp.
+    #[test]
+    fn polish_simple_root() {
+        for start in [0.99_f64, 1.01] {
+            let root = polish(start, 2.0, -1.0, -2.0);
+            assert!((root - 1.0).abs() <= f64::EPSILON);
+        }
+        assert!(Float::is_finite(largest(0.0_f64, -3.0, -2.0)));
+    }
+}
