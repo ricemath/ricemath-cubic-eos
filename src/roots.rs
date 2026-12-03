@@ -271,3 +271,73 @@ pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, 
     }
     value(chosen)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{largest, polish};
+    use crate::Float;
+
+    /// Given (Z-1)^2(Z+2), when the discriminant is zero, then the largest root is 1.
+    #[test]
+    fn largest_at_double_root() {
+        assert!((largest(0.0_f64, -3.0, 2.0) - 1.0).abs() <= f64::EPSILON * 4.0);
+        assert!((largest(0.0_f32, -3.0, 2.0) - 1.0).abs() <= f32::EPSILON * 4.0);
+        assert_eq!(largest(0.0_f64, -3.0, -2.0).to_bits(), 2.0_f64.to_bits());
+    }
+
+    /// Given Z^3, when four Newton steps start at 81, then the result is exactly 16.
+    #[test]
+    fn polish_four_steps() {
+        assert_eq!(
+            polish(81.0_f64, 0.0, 0.0, 0.0).to_bits(),
+            16.0_f64.to_bits()
+        );
+        assert_eq!(
+            polish(81.0_f32, 0.0, 0.0, 0.0).to_bits(),
+            16.0_f32.to_bits()
+        );
+    }
+
+    /// Given a stationary point, when polishing, then no division by zero occurs.
+    #[test]
+    fn polish_zero_derivative() {
+        assert_eq!(polish(0.0_f64, 0.0, 0.0, 1.0).to_bits(), 0.0_f64.to_bits());
+    }
+
+    /// Given a simple nonzero root, when polishing, then a residual remains below one ulp.
+    #[test]
+    fn polish_simple_root() {
+        for start in [0.99_f64, 1.01] {
+            let root = polish(start, 2.0, -1.0, -2.0);
+            assert!((root - 1.0).abs() <= f64::EPSILON);
+        }
+        assert!(Float::is_finite(largest(0.0_f64, -3.0, -2.0)));
+    }
+    /// Given a tiny Z^3 iterate, when polishing, then the relative stop rule keeps four steps.
+    #[test]
+    fn polish_small_relative_steps() {
+        let scale = 1.0 / 1_099_511_627_776.0;
+        assert_eq!(
+            polish(81.0_f64 * scale, 0.0, 0.0, 0.0).to_bits(),
+            (16.0_f64 * scale).to_bits()
+        );
+    }
+
+    /// Given rounded near-double cubics, when acos would leave its domain, then clamping works.
+    #[test]
+    fn largest_clamps_roundoff() {
+        // Dyadic coefficients place the rounded discriminant at zero and |acos argument| > 1.
+        let c1 = -9_079_981.0_f32 / 2_097_152.0;
+        let c0 = 7_272_112.0_f32 / 2_097_152.0;
+        let lower = largest(0.0_f32, c1, c0);
+        let upper = largest(0.0_f32, c1, -c0);
+        assert!((1.0..1.5).contains(&lower));
+        assert!((2.0..2.5).contains(&upper));
+    }
+
+    /// Given Z^3+8, when Cardano takes the one-real-root branch, then the root is -2.
+    #[test]
+    fn largest_avoids_cardano_cancellation() {
+        assert_eq!(largest(0.0_f64, 0.0, 8.0).to_bits(), (-2.0_f64).to_bits());
+    }
+}
