@@ -102,57 +102,57 @@ func OmegaB(f c.Family) float64 {
 
 // MFactor calls the C MFactor operation; see package cubiceos for units and validation.
 func MFactor(f c.Family, w float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_m_factor(C.int32_t(f), C.double(w), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_m_factor(C.int32_t(f), C.double(w), value, d)
 	})
 }
 
 // Alpha calls the C Alpha operation; see package cubiceos for units and validation.
 func Alpha(f c.Family, w, tr float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_alpha(C.int32_t(f), C.double(w), C.double(tr), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_alpha(C.int32_t(f), C.double(w), C.double(tr), value, d)
 	})
 }
 
 // PureA calls the C PureA operation; see package cubiceos for units and validation.
 func PureA(f c.Family, comp *c.Component[float64], t float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_a(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_a(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), value, d)
 	})
 }
 
 // PureDaDt calls the C PureDaDt operation; see package cubiceos for units and validation.
 func PureDaDt(f c.Family, comp *c.Component[float64], t float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_da_dt(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_da_dt(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), value, d)
 	})
 }
 
 // PureB calls the C PureB operation; see package cubiceos for units and validation.
 func PureB(f c.Family, comp *c.Component[float64]) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_b(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_b(C.int32_t(f), cast[c.Component[float64], C.rm_cubiceos_component](comp), value, d)
 	})
 }
 
 // WilsonK calls the C WilsonK operation; see package cubiceos for units and validation.
 func WilsonK(comp *c.Component[float64], t, p float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_k(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), C.double(p), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_k(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), C.double(p), value, d)
 	})
 }
 
 // WilsonLnK calls the C WilsonLnK operation; see package cubiceos for units and validation.
 func WilsonLnK(comp *c.Component[float64], t, p float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_ln_k(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), C.double(p), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_ln_k(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), C.double(p), value, d)
 	})
 }
 
 // WilsonPressure calls the C WilsonPressure operation; see package cubiceos for units and validation.
 func WilsonPressure(comp *c.Component[float64], t float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_pressure(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_pressure(cast[c.Component[float64], C.rm_cubiceos_component](comp), C.double(t), value, d)
 	})
 }
 
@@ -193,29 +193,29 @@ func ZRoots(f c.Family, a, b float64) (c.Roots[float64], error) {
 
 // ZPhase calls the C ZPhase operation; see package cubiceos for units and validation.
 func ZPhase(f c.Family, a, b float64, phase c.Phase) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_z_phase(C.int32_t(f), C.double(a), C.double(b), C.int32_t(phase), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_z_phase(C.int32_t(f), C.double(a), C.double(b), C.int32_t(phase), value, d)
 	})
 }
 
 // RachfordRice calls the C RachfordRice operation; see package cubiceos for units and validation.
 func RachfordRice(z, k []float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_rachford_rice(pointer[float64, C.double](z), C.size_t(len(z)), pointer[float64, C.double](k), C.size_t(len(k)), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_rachford_rice(pointer[float64, C.double](z), C.size_t(len(z)), pointer[float64, C.double](k), C.size_t(len(k)), value, d)
 	})
 }
 
 // TranslatedVolume calls the C TranslatedVolume operation; see package cubiceos for units and validation.
 func TranslatedVolume(x, shifts []float64, v float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_translated_volume(pointer[float64, C.double](x), C.size_t(len(x)), pointer[float64, C.double](shifts), C.size_t(len(shifts)), C.double(v), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_translated_volume(pointer[float64, C.double](x), C.size_t(len(x)), pointer[float64, C.double](shifts), C.size_t(len(shifts)), C.double(v), value, d)
 	})
 }
 
 // LnPhiShift calls the C LnPhiShift operation; see package cubiceos for units and validation.
 func LnPhiShift(shift, t, p float64) (float64, error) {
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_ln_phi_shift(C.double(shift), C.double(t), C.double(p), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_ln_phi_shift(C.double(shift), C.double(t), C.double(p), value, d)
 	})
 }
 
@@ -233,8 +233,8 @@ func ResidualEnthalpy(m *c.Mixture[float64], x []float64, t, p, z float64, work 
 	if len(work) < 3*m.Count() {
 		return c.ResidualEnthalpy(m, x, t, p, z, work)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_enthalpy(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_enthalpy(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), value, d)
 	})
 }
 
@@ -243,8 +243,8 @@ func ResidualEntropy(m *c.Mixture[float64], x []float64, t, p, z float64, work [
 	if len(work) < 3*m.Count() {
 		return c.ResidualEntropy(m, x, t, p, z, work)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_entropy(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_entropy(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), value, d)
 	})
 }
 
@@ -253,8 +253,8 @@ func ResidualGibbs(m *c.Mixture[float64], x []float64, t, p, z float64, work []f
 	if len(work) < 3*m.Count() {
 		return c.ResidualGibbs(m, x, t, p, z, work)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_gibbs(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_gibbs(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(p), C.double(z), value, d)
 	})
 }
 
@@ -263,8 +263,8 @@ func Pressure(m *c.Mixture[float64], x []float64, t, v float64, work []float64) 
 	if len(work) < 3*m.Count() {
 		return c.Pressure(m, x, t, v, work)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_pressure(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(v), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_pressure(mixture64(m), pointer[float64, C.double](x), C.size_t(len(x)), C.double(t), C.double(v), value, d)
 	})
 }
 
@@ -282,8 +282,8 @@ func TangentPlaneDistance(m *c.Mixture[float64], z, w []float64, t, p float64, w
 	if len(work) < 5*m.Count() {
 		return c.TangentPlaneDistance(m, z, w, t, p, work)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_tangent_plane_distance(mixture64(m), pointer[float64, C.double](z), C.size_t(len(z)), pointer[float64, C.double](w), C.size_t(len(w)), C.double(t), C.double(p), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_tangent_plane_distance(mixture64(m), pointer[float64, C.double](z), C.size_t(len(z)), pointer[float64, C.double](w), C.size_t(len(w)), C.double(t), C.double(p), value, d)
 	})
 }
 
@@ -292,8 +292,8 @@ func StabilityTest(m *c.Mixture[float64], z []float64, t, p float64, work, out [
 	if len(work) < 6*m.Count() {
 		return c.StabilityTest(m, z, t, p, work, out)
 	}
-	return scalar[float64](func(out *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_stability_test(mixture64(m), pointer[float64, C.double](z), C.size_t(len(z)), C.double(t), C.double(p), pointer[float64, C.double](out), C.size_t(len(out)), out, d)
+	return scalar[float64](func(value *C.double, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_stability_test(mixture64(m), pointer[float64, C.double](z), C.size_t(len(z)), C.double(t), C.double(p), pointer[float64, C.double](out), C.size_t(len(out)), value, d)
 	})
 }
 
@@ -335,57 +335,57 @@ func OmegaBF32(f c.Family) float32 {
 
 // MFactorF32 calls the C MFactor operation; see package cubiceos for units and validation.
 func MFactorF32(f c.Family, w float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_m_factor_f32(C.int32_t(f), C.float(w), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_m_factor_f32(C.int32_t(f), C.float(w), value, d)
 	})
 }
 
 // AlphaF32 calls the C Alpha operation; see package cubiceos for units and validation.
 func AlphaF32(f c.Family, w, tr float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_alpha_f32(C.int32_t(f), C.float(w), C.float(tr), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_alpha_f32(C.int32_t(f), C.float(w), C.float(tr), value, d)
 	})
 }
 
 // PureAF32 calls the C PureA operation; see package cubiceos for units and validation.
 func PureAF32(f c.Family, comp *c.Component[float32], t float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_a_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_a_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), value, d)
 	})
 }
 
 // PureDaDtF32 calls the C PureDaDt operation; see package cubiceos for units and validation.
 func PureDaDtF32(f c.Family, comp *c.Component[float32], t float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_da_dt_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_da_dt_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), value, d)
 	})
 }
 
 // PureBF32 calls the C PureB operation; see package cubiceos for units and validation.
 func PureBF32(f c.Family, comp *c.Component[float32]) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_pure_b_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_pure_b_f32(C.int32_t(f), cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), value, d)
 	})
 }
 
 // WilsonKF32 calls the C WilsonK operation; see package cubiceos for units and validation.
 func WilsonKF32(comp *c.Component[float32], t, p float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_k_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), C.float(p), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_k_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), C.float(p), value, d)
 	})
 }
 
 // WilsonLnKF32 calls the C WilsonLnK operation; see package cubiceos for units and validation.
 func WilsonLnKF32(comp *c.Component[float32], t, p float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_ln_k_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), C.float(p), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_ln_k_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), C.float(p), value, d)
 	})
 }
 
 // WilsonPressureF32 calls the C WilsonPressure operation; see package cubiceos for units and validation.
 func WilsonPressureF32(comp *c.Component[float32], t float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_wilson_pressure_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_wilson_pressure_f32(cast[c.Component[float32], C.rm_cubiceos_component_f32](comp), C.float(t), value, d)
 	})
 }
 
@@ -426,29 +426,29 @@ func ZRootsF32(f c.Family, a, b float32) (c.Roots[float32], error) {
 
 // ZPhaseF32 calls the C ZPhase operation; see package cubiceos for units and validation.
 func ZPhaseF32(f c.Family, a, b float32, phase c.Phase) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_z_phase_f32(C.int32_t(f), C.float(a), C.float(b), C.int32_t(phase), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_z_phase_f32(C.int32_t(f), C.float(a), C.float(b), C.int32_t(phase), value, d)
 	})
 }
 
 // RachfordRiceF32 calls the C RachfordRice operation; see package cubiceos for units and validation.
 func RachfordRiceF32(z, k []float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_rachford_rice_f32(pointer[float32, C.float](z), C.size_t(len(z)), pointer[float32, C.float](k), C.size_t(len(k)), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_rachford_rice_f32(pointer[float32, C.float](z), C.size_t(len(z)), pointer[float32, C.float](k), C.size_t(len(k)), value, d)
 	})
 }
 
 // TranslatedVolumeF32 calls the C TranslatedVolume operation; see package cubiceos for units and validation.
 func TranslatedVolumeF32(x, shifts []float32, v float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_translated_volume_f32(pointer[float32, C.float](x), C.size_t(len(x)), pointer[float32, C.float](shifts), C.size_t(len(shifts)), C.float(v), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_translated_volume_f32(pointer[float32, C.float](x), C.size_t(len(x)), pointer[float32, C.float](shifts), C.size_t(len(shifts)), C.float(v), value, d)
 	})
 }
 
 // LnPhiShiftF32 calls the C LnPhiShift operation; see package cubiceos for units and validation.
 func LnPhiShiftF32(shift, t, p float32) (float32, error) {
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.rm_cubiceos_ln_phi_shift_f32(C.float(shift), C.float(t), C.float(p), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.rm_cubiceos_ln_phi_shift_f32(C.float(shift), C.float(t), C.float(p), value, d)
 	})
 }
 
@@ -466,8 +466,8 @@ func ResidualEnthalpyF32(m *c.Mixture[float32], x []float32, t, p, z float32, wo
 	if len(work) < 3*m.Count() {
 		return c.ResidualEnthalpy(m, x, t, p, z, work)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_enthalpy_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_enthalpy_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), value, d)
 	})
 }
 
@@ -476,8 +476,8 @@ func ResidualEntropyF32(m *c.Mixture[float32], x []float32, t, p, z float32, wor
 	if len(work) < 3*m.Count() {
 		return c.ResidualEntropy(m, x, t, p, z, work)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_entropy_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_entropy_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), value, d)
 	})
 }
 
@@ -486,8 +486,8 @@ func ResidualGibbsF32(m *c.Mixture[float32], x []float32, t, p, z float32, work 
 	if len(work) < 3*m.Count() {
 		return c.ResidualGibbs(m, x, t, p, z, work)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_residual_gibbs_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_residual_gibbs_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(p), C.float(z), value, d)
 	})
 }
 
@@ -496,8 +496,8 @@ func PressureF32(m *c.Mixture[float32], x []float32, t, v float32, work []float3
 	if len(work) < 3*m.Count() {
 		return c.Pressure(m, x, t, v, work)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_pressure_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(v), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_pressure_f32(mixture32(m), pointer[float32, C.float](x), C.size_t(len(x)), C.float(t), C.float(v), value, d)
 	})
 }
 
@@ -515,8 +515,8 @@ func TangentPlaneDistanceF32(m *c.Mixture[float32], z, w []float32, t, p float32
 	if len(work) < 5*m.Count() {
 		return c.TangentPlaneDistance(m, z, w, t, p, work)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_tangent_plane_distance_f32(mixture32(m), pointer[float32, C.float](z), C.size_t(len(z)), pointer[float32, C.float](w), C.size_t(len(w)), C.float(t), C.float(p), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_tangent_plane_distance_f32(mixture32(m), pointer[float32, C.float](z), C.size_t(len(z)), pointer[float32, C.float](w), C.size_t(len(w)), C.float(t), C.float(p), value, d)
 	})
 }
 
@@ -525,8 +525,8 @@ func StabilityTestF32(m *c.Mixture[float32], z []float32, t, p float32, work, ou
 	if len(work) < 6*m.Count() {
 		return c.StabilityTest(m, z, t, p, work, out)
 	}
-	return scalar[float32](func(out *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
-		return C.bridge_stability_test_f32(mixture32(m), pointer[float32, C.float](z), C.size_t(len(z)), C.float(t), C.float(p), pointer[float32, C.float](out), C.size_t(len(out)), out, d)
+	return scalar[float32](func(value *C.float, d *C.rm_cubiceos_error_detail) C.int32_t {
+		return C.bridge_stability_test_f32(mixture32(m), pointer[float32, C.float](z), C.size_t(len(z)), C.float(t), C.float(p), pointer[float32, C.float](out), C.size_t(len(out)), value, d)
 	})
 }
 
