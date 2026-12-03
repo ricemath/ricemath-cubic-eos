@@ -37,3 +37,4 @@ Latest survivor run confirms 29 of the supplied 39 are killed. Documented nine e
 Found the exact flash threshold: both updated ln K values equal the f32 1e-4 constant bit for bit. Added a test requiring Vapor on iteration 2 rather than an early Single return; final mutation verification follows.
 All eighteen new tests pass in 0.06 seconds combined, production source matches the supplied merged head, and the change is below 400 lines including these notes. Final survivor verification and gate are running.
 Final mutation iteration confirmed the exact cutoff test kills its mutant: 30 of 39 killed, nine documented equivalents, zero timeouts. Waiting only for the final gate to finish.
+Finished: 30 mutants killed, nine equivalents documented, all eighteen new tests pass, final gate exits 0 with GATE GREEN, production source unchanged, and all changes stay below 400 lines.
