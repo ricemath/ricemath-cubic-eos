@@ -55,7 +55,7 @@ def _rows() -> list[tuple[str, str, str, list[float], list[float]]]:
             continue
         _, precision, number, label, args, result, status, _ = line.split("\t")
         number = int(number)
-        if number >= len(FUNCTIONS) or status != "0":
+        if number >= 19 or status != "0":
             continue
         name = list(FUNCTIONS)[number]
         key = (precision, name)

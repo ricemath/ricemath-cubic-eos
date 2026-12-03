@@ -101,7 +101,7 @@ fi
 
 step "C library: header names equal the exported symbols"
 sed -nE 's/^(int32_t |size_t |const char \*)(rm_cubiceos_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_cubiceos.h | LC_ALL=C sort > target/capi/header-names.txt
-test "$(wc -l < target/capi/header-names.txt)" -eq 59
+test "$(wc -l < target/capi/header-names.txt)" -eq 81
 if command -v nm >/dev/null 2>&1; then
   nm -g --defined-only target/release/libricemath_cubic_eos_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_cubiceos_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
   diff -u target/capi/header-names.txt target/capi/symbols.txt
