@@ -196,7 +196,7 @@ func MixtureParams(m *c.Mixture[float64], x []float64, t float64, work []float64
 	return c.MixParams[float64]{A: float64(out.a), B: float64(out.b), DaDt: float64(out.da_dt)}, failure(code, &d)
 }
 
-// Reduced is the checked C form of MixParams.Reduced, in dimensionless units.
+// Reduced is the C form of MixParams.Reduced, in dimensionless units.
 func Reduced(params c.MixParams[float64], t, p float64) (c.Reduced[float64], error) {
 	v := C.rm_cubiceos_mix_params{a: C.double(params.A), b: C.double(params.B), da_dt: C.double(params.DaDt)}
 	var out C.rm_cubiceos_reduced_values
@@ -374,7 +374,7 @@ func MixtureParamsF32(m *c.Mixture[float32], x []float32, t float32, work []floa
 	return c.MixParams[float32]{A: float32(out.a), B: float32(out.b), DaDt: float32(out.da_dt)}, failure(code, &d)
 }
 
-// ReducedF32 is the checked C form of MixParams.Reduced, in dimensionless units.
+// ReducedF32 is the C form of MixParams.Reduced, in dimensionless units.
 func ReducedF32(params c.MixParams[float32], t, p float32) (c.Reduced[float32], error) {
 	v := C.rm_cubiceos_mix_params_f32{a: C.float(params.A), b: C.float(params.B), da_dt: C.float(params.DaDt)}
 	var out C.rm_cubiceos_reduced_values_f32
