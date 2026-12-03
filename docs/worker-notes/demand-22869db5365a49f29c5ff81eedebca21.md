@@ -24,3 +24,4 @@ Gate reached Go staticcheck but its default cache is read-only; the rerun will d
 Fixture probing shows all three deflation sign changes alter the liquid root by one ulp; added an exact oracle-bit regression reading the generated fixture directly, without transcribing its value.
 All three z_phase survivors are distinguishable near floating Gibbs ties: a probe found f32 cases for both constant shifts and tie comparison. These are not being mislabeled as equivalent.
 Full mutation iteration finished: 235 cases plus 99 previously caught/unviable. It reports 21 survivors before the newest regressions; the final iteration will check these. Restarted the gate with writable caches.
+Added f32 stable-phase ordering and first-on-rounded-tie cases, covering all three Gibbs mutations. Exact dyadic input states are encoded as bits; returned roots come from the public phase API.
