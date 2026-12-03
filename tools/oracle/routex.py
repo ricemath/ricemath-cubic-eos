@@ -16,7 +16,7 @@ import numpy as np
 from scipy import optimize
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 Case = dict[str, list[float]]
 R = 8.31446261815324
