@@ -7,3 +7,4 @@ Read all 37 public signatures and numbered replay layouts; implementing strict E
 Started with 10-replay.t; it fails because the new Replay helper is absent, as required.
 Implemented the full replay helper and tests; fixed an initial syntax error and avoided portable hex warnings. Building native reference results.
 Focused replay run completed; checking exact mismatch report and lint before full gate.
+Replay ran 8194 rows in 1.091 seconds and covered all 74 public functions; 262 status differences arise from numbered Rust versus C argument positions. Investigating protocol mapping without changing the binding.
