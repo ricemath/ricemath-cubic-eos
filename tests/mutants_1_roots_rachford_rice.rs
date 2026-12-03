@@ -186,8 +186,8 @@ fn rachford_rice_inert_component_bits() {
 /// Given an absent component whose pole lies on an iterate, when solving, then zero feed stays inert.
 #[test]
 fn rachford_rice_absent_component_pole() {
-    let expected = rachford_rice(&[4.0_f64, 21.0], &[3.0, 0.5]).unwrap();
-    let actual = rachford_rice(&[4.0_f64, 21.0, 0.0], &[3.0, 0.5, 5.0]).unwrap();
+    let expected = rachford_rice(&[5.0_f64, 1.0], &[1.0625, 0.5]).unwrap();
+    let actual = rachford_rice(&[5.0_f64, 1.0, 0.0], &[1.0625, 0.5, 2.0]).unwrap();
     assert_eq!(actual.to_bits(), expected.to_bits());
 }
 
