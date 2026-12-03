@@ -39,4 +39,4 @@ __all__ = [
     "Roots",
     "UnknownError",
 ]
-__all__.extend(PUBLIC)
+__all__ += list(PUBLIC)

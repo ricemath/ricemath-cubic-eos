@@ -137,7 +137,7 @@ def load() -> ctypes.CDLL:
     if not path.is_file():
         msg = f"C library not found: {ENV}={given!r}, default {default}"
         raise LibraryNotFoundError(msg)
-    lib = ctypes.CDLL(str(path))
+    lib = ctypes.CDLL(str(path.resolve()))
     detail = ctypes.POINTER(ErrorDetail)
     for name, kinds in PROTOTYPES.items():
         for suffix_, types in STRUCTS.items():
