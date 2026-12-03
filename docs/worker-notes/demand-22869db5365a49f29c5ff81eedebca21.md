@@ -10,3 +10,4 @@ Added flash regressions for opposing Wilson signs on zero-feed components and th
 All twelve new tests pass, including both flash regressions. Started a post-change sweep of all 334 mutations using the library and the four relevant integration suites.
 Interrupted the initial baseline after 65 mutations to avoid duplicate full sweeps; the post-change full sweep remains active. Added a zero-residual/zero-derivative underflow case and a wider two-pole exact balance grid.
 The wider exact-balance grid exposed normal solver rounding beyond four relative eps near small roots; adjusted its bound to include the absolute input scale and will use selected exact roots for bit-level checks.
+The broad balance grid needs a cancellation-aware input scale near zero vapor fraction. A temporary, uncommitted numerical probe is selecting exact mathematical roots that distinguish iteration-control mutants by result bits.
