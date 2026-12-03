@@ -58,6 +58,36 @@ for my $row (@TABLE) {
     }
 }
 
+# Logical argument positions in wasm/src/lib.rs PARAMS mapped to the C
+# signatures in capi/src/lib.rs. Lengths count; omitted scratch buffers do not.
+my %C_POSITION = (
+    rachford_rice          => [ 0, 2 ],
+    phase_compositions     => [ 0, 2, 4, 5, 6 ],
+    translated_volume      => [ 0, 2, 4 ],
+    tangent_plane_distance => [ 0, 1, 3, 5, 6,     undef ],
+    stability_test         => [ 0, 1, 3, 4, undef, 5 ],
+    ln_phi                 => [ 0, 1, 3, 4, 5,     undef, 6 ],
+    pt_flash               => [ 0, 1, 3, 4, undef, 5,     6 ],
+    wilson_vapor_fraction  => [ 0, 2, 4, 5, 6 ],
+    wilson_flash           => [ 0, 2, 4, 5, 6, 7, 8 ],
+);
+$C_POSITION{$_} = [ 0, 1, 3, 4 ] for qw( mixture_params mixture_d2a_dt2 );
+$C_POSITION{$_} = [ 0, 1, 3, 4, 5, undef ]
+    for qw( residual_enthalpy residual_entropy residual_gibbs );
+$C_POSITION{pressure} = [ 0, 1, 3, 4,     undef ];
+$C_POSITION{$_}       = [ 0, 1, 3, undef, 4 ] for qw( bubble_pressure dew_pressure );
+$C_POSITION{$_}       = [ 0, 2, 4 ] for qw(
+    wilson_bubble_pressure wilson_dew_pressure wilson_bubble_temperature wilson_dew_temperature
+);
+
+sub c_status {
+    my ( $name, $status ) = @_;
+    return $status if $status < 256 || !exists $C_POSITION{$name};
+    my $logical = int( $status / 256 ) - 1;
+    my $c       = $C_POSITION{$name}[$logical] // croak "No C argument for $name position $logical";
+    return ( $status % 256 ) + 256 * ( $c + 1 );
+}
+
 sub from_bits {
     my ($text) = @_;
     return                     if $text eq q{-};
@@ -158,7 +188,9 @@ sub compare_row {
     @values = map { round_f32($_) } @values if $type eq 'f32';
     my @args = arguments( $name, @values );
     $args[$_] = int $args[$_] for @{$integers};
-    my ( $code, $detail, @out ) = ( 0, q{-} );
+    my $expected = c_status( $name, $status );
+    $report->{translated}++ if $expected != $status;
+    my ( $code, $kind, $detail, @out ) = ( 0, 0, q{-} );
     my $ok = eval {
         my $result = $FUNCTION{$name}{$type}->(@args);
         @out = results( $name, $result, @args );
@@ -168,13 +200,16 @@ sub compare_row {
         my $error = $EVAL_ERROR;
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::CubicEos::Error');
         $code   = $error->status;
+        $kind   = $error->kind;
         $detail = $error->field || q{-};
     }
     my $bits = to_bits(@out);
-    if ( $code != $status || $bits ne $want || $detail ne $field ) {
+    if ( $code != $expected || $kind != $status % 256 || $bits ne $want || $detail ne $field ) {
         $report->{mismatches}++;
         push @{ $report->{differences} },
-            "$label $type $name: expected $status/$want/$field, got $code/$bits/$detail"
+              "$label $type $name: expected $expected/$want/$field (kind "
+            . ( $status % 256 )
+            . "), got $code/$bits/$detail (kind $kind)"
             if @{ $report->{differences} } < 10;
     }
     my $public = $name . ( $type eq 'f32' ? '_f32' : q{} );
@@ -189,7 +224,14 @@ sub replay {
     open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";
     my @lines = <$fh>;
     close $fh or croak "Cannot close $path: $OS_ERROR";
-    my $report = { count => 0, errors => 0, mismatches => 0, differences => [], seen => {} };
+    my $report = {
+        count       => 0,
+        errors      => 0,
+        translated  => 0,
+        mismatches  => 0,
+        differences => [],
+        seen        => {}
+    };
     for my $line (@lines) {
         chomp $line;
         croak 'Row after END' if defined $report->{end};

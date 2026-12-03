@@ -18,12 +18,12 @@ die "RICEMATH_CUBIC_EOS_RESULTS must name the Rust fixture results file\n"
     if !defined $path || !length $path;
 
 # Given logical positions, translation counts the documented C length parameters.
-is Replay::c_status( 'rachford_rice', 513 ), 769, 'second vector follows its length';
-is Replay::c_status( 'wilson_flash', 1025 ), 1537, 'pressure follows two lengths';
-is Replay::c_status( 'ln_phi', 1793 ), 1793, 'output follows omitted work';
-is Replay::c_status( 'pt_flash', 1793 ), 1793, 'last output follows omitted work';
-is Replay::c_status( 'pure_a', 513 ), 513, 'component position stays unchanged';
-is Replay::c_status( 'pt_flash', 2 ), 2, 'kind without position stays unchanged';
+is Replay::c_status( 'rachford_rice', 513 ),  769,  'second vector follows its length';
+is Replay::c_status( 'wilson_flash',  1025 ), 1537, 'pressure follows two lengths';
+is Replay::c_status( 'ln_phi',        1793 ), 1793, 'output follows omitted work';
+is Replay::c_status( 'pt_flash',      1793 ), 1793, 'last output follows omitted work';
+is Replay::c_status( 'pure_a',        513 ),  513,  'component position stays unchanged';
+is Replay::c_status( 'pt_flash',      2 ),    2,    'kind without position stays unchanged';
 like dies { Replay::c_status( 'pt_flash', 1281 ) }, qr/No\sC\sargument/xms,
     'omitted work has no C position';
 
@@ -36,7 +36,7 @@ like dies { Replay::c_status( 'pt_flash', 1281 ) }, qr/No\sC\sargument/xms,
         '-I', "$Bin/../lib", "$Bin/10-replay.t" );
     close $input or croak "Cannot close child input: $OS_ERROR";
     my $message = do { local $INPUT_RECORD_SEPARATOR; <$err> };
-    my $stdout = do { local $INPUT_RECORD_SEPARATOR; <$output> };
+    my $stdout  = do { local $INPUT_RECORD_SEPARATOR; <$output> };
     waitpid $pid, 0;
     isnt $CHILD_ERROR, 0, 'unset results variable fails';
     like $message, qr/RICEMATH_CUBIC_EOS_RESULTS/xms, 'failure names results variable';
