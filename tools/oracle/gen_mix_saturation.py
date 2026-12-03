@@ -16,14 +16,14 @@ def phi(state: tuple, xs: list, p: object, phase: int) -> list:
     if q is mp.mpf:
         a, b, *_ = F.mix_o(f, c, t, xs)
         z = F.phase_root_o(f, a * p / (F.gas() * t) ** 2, b * p / (F.gas() * t), phase)
-        return F.ln_phi_o(f, c, t, p, z, xs)
+        return F.ln_phi_o(f, c, (t, p), z, xs)
     if q is float:
         a, b, *_ = X.mix(f, c, xs, t)
         z = X.phase_root(f, a * p / (X.R * t) ** 2, b * p / (X.R * t), phase)
-        return X.ln_phi(f, c, xs, t, p, z)
+        return X.ln_phi(f, (c, xs), (t, p), z)
     a, b, *_ = M.mixture_params(q, f, c, xs, t)
     aa, bb = M.reduced(q, a, b, t, p)
-    return M.ln_phi(q, f, c, xs, t, p, M.z_phase(q, f, aa, bb, phase))
+    return M.ln_phi(q, f, (c, xs), (t, p), M.z_phase(q, f, aa, bb, phase))
 def mirror(state: tuple, *, dew: bool) -> list:
     """Mirror Wilson initialization and 500 successive substitutions in numpy."""
     _, c, t, q = state

@@ -74,8 +74,9 @@ def alpha(t: type, family: int, omega: Num, tr: Num) -> Num:
     return s * s
 
 
-def pure(t: type, family: int, tc: Num, pc: Num, omega: Num, temp: Num) -> tuple[Num, Num, Num]:
-    """Return (a, da/dT, b) of a pure component."""
+def pure(t: type, family: int, comp: tuple[Num, Num, Num], temp: Num) -> tuple[Num, Num, Num]:
+    """Return (a, da/dT, b) of a pure component comp = (tc, pc, omega)."""
+    tc, pc, omega = comp
     r = c(t, R)
     rtc = r * tc
     ac = c(t, OMEGA_A[kind(family)]) * rtc * rtc / pc
@@ -233,9 +234,11 @@ def z_phase(t: type, family: int, a: Num, b: Num, phase: int) -> Num:
 
 
 def ln_phi(
-    t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num, z: Num
+    t: type, family: int, mix: tuple[Case, Sequence[Num]], tp: tuple[Num, Num], z: Num
 ) -> list[Num]:
-    """Return ln phi_i at Z (the derivative form)."""
+    """Return ln phi_i at Z (the derivative form); mix = (case, x) and tp = (T, p)."""
+    cs, x = mix
+    temp, p = tp
     a, b, _, sxa, bi = mixture_params(t, family, cs, x, temp)
     aa, bb = reduced(t, a, b, temp, p)
     k = kind(family)
@@ -251,8 +254,12 @@ def ln_phi(
     return out
 
 
-def residual(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num, z: Num) -> tuple:
-    """Return (h_res, s_res, g_res) at Z."""
+def residual(
+    t: type, family: int, mix: tuple[Case, Sequence[Num]], tp: tuple[Num, Num], z: Num
+) -> tuple:
+    """Return (h_res, s_res, g_res) at Z; mix = (case, x) and tp = (T, p)."""
+    cs, x = mix
+    temp, p = tp
     a, b, da, _, _ = mixture_params(t, family, cs, x, temp)
     _, bb = reduced(t, a, b, temp, p)
     ell = log_term(t, family, z, bb)
@@ -265,8 +272,9 @@ def residual(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, p: Num
     return h, s, g
 
 
-def pressure(t: type, family: int, cs: Case, x: Sequence[Num], temp: Num, v: Num) -> Num:
-    """Return P = R T / (v - b) - a / ((v + d1 b)(v + d2 b))."""
+def pressure(t: type, family: int, mix: tuple[Case, Sequence[Num]], temp: Num, v: Num) -> Num:
+    """Return P = R T / (v - b) - a / ((v + d1 b)(v + d2 b)); mix = (case, x)."""
+    cs, x = mix
     a, b, _, _, _ = mixture_params(t, family, cs, x, temp)
     k = kind(family)
     d1, d2 = c(t, DELTA1[k]), c(t, DELTA2[k])
@@ -333,6 +341,16 @@ def wilson_e(t: type, tc: Num, omega: Num, temp: Num) -> Num:
 # ---------------------------------------------------------------- row: flash
 
 
+def update_lnk(t: type, lnk: list[Num], fl: Sequence[Num], fv: Sequence[Num]) -> Num:
+    """Replace lnk by fl - fv in place and return the largest change."""
+    delta = t(0.0)
+    for i in range(len(lnk)):
+        new = fl[i] - fv[i]
+        delta = max(delta, abs(new - lnk[i]))
+        lnk[i] = new
+    return delta
+
+
 def flash(t: type, family: int, cs: Case, temp: Num, p: Num) -> dict:
     """Return the PT flash by successive substitution from Wilson K values."""
     n = len(cs["tc"])
@@ -366,14 +384,9 @@ def flash(t: type, family: int, cs: Case, temp: Num, p: Num) -> dict:
         if all(lnk[i] <= 0 for i in used):
             return single(0, t(0.0))
         _, x, y, zl, zv = state(lnk)
-        fl = ln_phi(t, family, cs, x, temp, p, zl)
-        fv = ln_phi(t, family, cs, y, temp, p, zv)
-        delta = t(0.0)
-        for i in range(n):
-            new = fl[i] - fv[i]
-            delta = max(delta, abs(new - lnk[i]))
-            lnk[i] = new
-        if delta <= tol:
+        fl = ln_phi(t, family, (cs, x), (temp, p), zl)
+        fv = ln_phi(t, family, (cs, y), (temp, p), zv)
+        if update_lnk(t, lnk, fl, fv) <= tol:
             v, x, y, zl, zv = state(lnk)
             if v <= 0:
                 return single(0, t(0.0))
@@ -405,65 +418,128 @@ def flash_out(res: dict, code: int, n: int) -> Num:
     return res["x"][i] if i < n else res["y"][i - n]
 
 
-def run(name: str, t: type, a: Sequence[Num], cases: dict[int, Case]) -> Num:
-    """Return the mirror value of a function at the arguments a (already in the type t)."""
-    if name in {"omega_a", "omega_b"}:
-        table = OMEGA_A if name == "omega_a" else OMEGA_B
-        return c(t, table[kind(int(a[0]))])
-    if name == "m_factor":
-        return m_factor(t, int(a[0]), a[1])
-    if name == "alpha":
-        return alpha(t, int(a[0]), a[1], a[2])
-    if name in {"pure_a", "pure_da_dt", "pure_b"}:
-        temp = a[4] if len(a) > 4 else t(1.0)
-        res = pure(t, int(a[0]), a[1], a[2], a[3], temp)
-        return res[["pure_a", "pure_da_dt", "pure_b"].index(name)]
-    if name in {"wilson_k", "wilson_ln_k", "wilson_pressure"}:
-        e = wilson_e(t, a[0], a[2], a[3])
-        if name == "wilson_pressure":
-            return a[1] * np.exp(e)
-        if name == "wilson_k":
-            return a[1] / a[4] * np.exp(e)
-        return np.log(a[1] / a[4]) + e
-    if name == "z_roots":
-        zs = z_roots(t, int(a[0]), a[1], a[2])
-        code = int(a[3])
-        return t(len(zs)) if code == 0 else zs[code - 1]
-    if name == "z_phase":
-        return z_phase(t, int(a[0]), a[1], a[2], int(a[3]))
-    if name == "ln_phi_shift":
-        return -(a[0] * a[2]) / (c(t, R) * a[1])
-    if name == "translated_volume":
-        cs = cases[int(a[0])]
-        xs = normalized(t, case_x(t, cs))
-        s = t(0.0)
-        for i in range(len(xs)):
-            s = s + xs[i] * t(cs["c"][i])
-        return a[1] - s
-    if name in {"rachford_rice", "phase_compositions"}:
-        cs = cases[int(a[0])]
-        z, k = case_x(t, cs), [t(v) for v in cs["k"]]
-        if name == "rachford_rice":
-            return rachford_rice(t, z, k)
-        x, y = compositions(t, z, k, a[1])
-        code = int(a[2])
-        return x[code] if code < len(z) else y[code - len(z)]
+def _run_omega(name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return omega_a or omega_b."""
+    table = OMEGA_A if name == "omega_a" else OMEGA_B
+    return c(t, table[kind(int(a[0]))])
+
+
+def _run_m_factor(_name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return the m factor."""
+    return m_factor(t, int(a[0]), a[1])
+
+
+def _run_alpha(_name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return alpha."""
+    return alpha(t, int(a[0]), a[1], a[2])
+
+
+def _run_pure(name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return pure_a, pure_da_dt or pure_b."""
+    temp = a[4] if len(a) > 4 else t(1.0)
+    res = pure(t, int(a[0]), (a[1], a[2], a[3]), temp)
+    return res[["pure_a", "pure_da_dt", "pure_b"].index(name)]
+
+
+def _run_wilson(name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return wilson_k, wilson_ln_k or wilson_pressure."""
+    e = wilson_e(t, a[0], a[2], a[3])
+    if name == "wilson_pressure":
+        return a[1] * np.exp(e)
+    if name == "wilson_k":
+        return a[1] / a[4] * np.exp(e)
+    return np.log(a[1] / a[4]) + e
+
+
+def _run_z_roots(_name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return z_roots (a count or a root)."""
+    zs = z_roots(t, int(a[0]), a[1], a[2])
+    code = int(a[3])
+    return t(len(zs)) if code == 0 else zs[code - 1]
+
+
+def _run_z_phase(_name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return z_phase."""
+    return z_phase(t, int(a[0]), a[1], a[2], int(a[3]))
+
+
+def _run_ln_phi_shift(_name: str, t: type, a: Sequence[Num], _cases: dict[int, Case]) -> Num:
+    """Return ln_phi_shift."""
+    return -(a[0] * a[2]) / (c(t, R) * a[1])
+
+
+def _run_translated_volume(_name: str, t: type, a: Sequence[Num], cases: dict[int, Case]) -> Num:
+    """Return translated_volume."""
+    cs = cases[int(a[0])]
+    xs = normalized(t, case_x(t, cs))
+    s = t(0.0)
+    for i in range(len(xs)):
+        s = s + xs[i] * t(cs["c"][i])
+    return a[1] - s
+
+
+def _run_rr(name: str, t: type, a: Sequence[Num], cases: dict[int, Case]) -> Num:
+    """Return rachford_rice or phase_compositions."""
+    cs = cases[int(a[0])]
+    z, k = case_x(t, cs), [t(v) for v in cs["k"]]
+    if name == "rachford_rice":
+        return rachford_rice(t, z, k)
+    x, y = compositions(t, z, k, a[1])
+    code = int(a[2])
+    return x[code] if code < len(z) else y[code - len(z)]
+
+
+def _run_mixture(name: str, t: type, a: Sequence[Num], cases: dict[int, Case]) -> Num:
+    """Return a mixture function: mixture_params, ln_phi, residual_*, pressure or pt_flash."""
     fam, cs = int(a[0]), cases[int(a[1])]
     x = case_x(t, cs)
     if name == "mixture_params":
         aa, b, da, sxa, _ = mixture_params(t, fam, cs, x, a[2])
         return [aa, b, da, *sxa][int(a[3])]
     if name == "ln_phi":
-        return ln_phi(t, fam, cs, x, a[2], a[3], a[4])[int(a[5])]
+        return ln_phi(t, fam, (cs, x), (a[2], a[3]), a[4])[int(a[5])]
     if name.startswith("residual_"):
-        res = residual(t, fam, cs, x, a[2], a[3], a[4])
+        res = residual(t, fam, (cs, x), (a[2], a[3]), a[4])
         return res[["residual_enthalpy", "residual_entropy", "residual_gibbs"].index(name)]
     if name == "pressure":
-        return pressure(t, fam, cs, x, a[2], a[3])
-    if name == "pt_flash":
-        return flash_out(flash(t, fam, cs, a[2], a[3]), int(a[4]), len(x))
-    msg = f"no mirror for {name}"
-    raise KeyError(msg)
+        return pressure(t, fam, (cs, x), a[2], a[3])
+    return flash_out(flash(t, fam, cs, a[2], a[3]), int(a[4]), len(x))
+
+
+_RUNNERS: dict[str, Callable[[str, type, Sequence[Num], dict[int, Case]], Num]] = {
+    "omega_a": _run_omega,
+    "omega_b": _run_omega,
+    "m_factor": _run_m_factor,
+    "alpha": _run_alpha,
+    "pure_a": _run_pure,
+    "pure_da_dt": _run_pure,
+    "pure_b": _run_pure,
+    "wilson_k": _run_wilson,
+    "wilson_ln_k": _run_wilson,
+    "wilson_pressure": _run_wilson,
+    "z_roots": _run_z_roots,
+    "z_phase": _run_z_phase,
+    "ln_phi_shift": _run_ln_phi_shift,
+    "translated_volume": _run_translated_volume,
+    "rachford_rice": _run_rr,
+    "phase_compositions": _run_rr,
+    "mixture_params": _run_mixture,
+    "ln_phi": _run_mixture,
+    "residual_enthalpy": _run_mixture,
+    "residual_entropy": _run_mixture,
+    "residual_gibbs": _run_mixture,
+    "pressure": _run_mixture,
+    "pt_flash": _run_mixture,
+}
+
+
+def run(name: str, t: type, a: Sequence[Num], cases: dict[int, Case]) -> Num:
+    """Return the mirror value of a function at the arguments a (already in the type t)."""
+    runner = _RUNNERS.get(name)
+    if runner is None:
+        msg = f"no mirror for {name}"
+        raise KeyError(msg)
+    return runner(name, t, a, cases)
 
 
 def mirror(name: str, t: type, a: Sequence[float], cases: dict[int, Case]) -> float:
