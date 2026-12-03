@@ -22,3 +22,4 @@ The first absent-pole candidate is observationally unchanged and needs a sharper
 Added an admissibility boundary where the computed root rounds exactly to B; the strict Z>B filter must return NoValue. Searching exact zero-feed pole inputs separately.
 Gate reached Go staticcheck but its default cache is read-only; the rerun will direct tool caches to target/. Rust, no_std, C, fixtures and lint checks passed to that point.
 Fixture probing shows all three deflation sign changes alter the liquid root by one ulp; added an exact oracle-bit regression reading the generated fixture directly, without transcribing its value.
+All three z_phase survivors are distinguishable near floating Gibbs ties: a probe found f32 cases for both constant shifts and tie comparison. These are not being mislabeled as equivalent.
