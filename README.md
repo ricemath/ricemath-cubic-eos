@@ -146,6 +146,8 @@ The C library `capi/` gives C callers the functions with the results of the Rust
 [docs/c-api.md](docs/c-api.md). It uses `unsafe` only at the C boundary, the Rust crate has no
 unsafe code, and the C library is not published.
 
+A pure Go port of every function is in `go/` (package `cubiceos`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
