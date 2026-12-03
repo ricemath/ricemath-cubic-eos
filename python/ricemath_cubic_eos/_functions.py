@@ -3,9 +3,9 @@
 import ctypes
 import enum
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from ricemath_cubic_eos._errors import check
 from ricemath_cubic_eos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
@@ -193,16 +193,32 @@ def _mixture(mix: Mixture, types: dict[str, Any], keep: list[object]) -> ctypes.
     return types["Mixture"](comps, len(comps), kij if mix.kij else None, len(kij), mix.family)
 
 
-def _result(kind: str, out: ctypes.Structure | ctypes.c_double | ctypes.c_float) -> object:
-    if kind == "out_real":
+def _result(
+    kind: str, out: ctypes.Structure | ctypes.Array | ctypes.c_double | ctypes.c_float
+) -> object:
+    if isinstance(out, (ctypes.c_double, ctypes.c_float)):
         return out.value
-    if kind == "out_pair":
+    if isinstance(out, ctypes.Array):
         return tuple(out)
     if kind == "out_flash":
         return Flash(out.v, out.z_liquid, out.z_vapor, out.phase, out.iterations)
     if kind == "out_mix_params":
         return MixParams(out.a, out.b, out.da_dt)
     return Roots(out.count, tuple(out.z[: out.count]))
+
+
+def _argument(kind: str, value: object, types: dict[str, Any], keep: list[object]) -> object:
+    if kind in {"in_real", "out_real"}:
+        values = cast("Sequence[float]", value)
+        return (types["real"] * len(values))(*values)
+    if kind == "in_components":
+        comps = cast("Sequence[Component]", value)
+        return (types["Component"] * len(comps))(*(_component(c, types) for c in comps))
+    if kind == "in_component":
+        return ctypes.byref(_component(cast("Component", value), types))
+    if kind == "in_mixture":
+        return ctypes.byref(_mixture(cast("Mixture", value), types, keep))
+    return value if kind == "real" else int(cast("int", value))
 
 
 def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., object]:
@@ -217,7 +233,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
         arguments = signature.bind(*args, **kwargs).arguments
         values = iter([arguments[p] for p in params if p != "work" or name not in UNUSED_WORK])
         keep: list[object] = []
-        buffers: list[tuple[list[float], object]] = []
+        buffers: list[tuple[list[float], ctypes.Array]] = []
         c_args: list[object] = []
         out, length = None, 0
         for position, kind in enumerate(kinds):
@@ -228,26 +244,16 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
                 c_args.append(out if kind == "out_pair" else ctypes.byref(out))
             else:
                 value = next(values)
-                if kind in {"in_real", "out_real"}:
+                c_value = _argument(kind, value, types, keep)
+                c_args.append(c_value)
+                if kind in {"in_real", "out_real", "in_components"}:
                     length = (
                         min(len(arguments[p]) for p in SHARED_LENGTH[name])
                         if name in SHARED_LENGTH and kind == "out_real"
                         else len(value)
                     )
-                    array = (types["real"] * len(value))(*value)
-                    buffers += [(value, array)] if kind == "out_real" else []
-                    c_args.append(array)
-                elif kind == "in_components":
-                    length = len(value)
-                    c_args.append(
-                        (types["Component"] * length)(*(_component(c, types) for c in value))
-                    )
-                elif kind == "in_component":
-                    c_args.append(ctypes.byref(_component(value, types)))
-                elif kind == "in_mixture":
-                    c_args.append(ctypes.byref(_mixture(value, types, keep)))
-                else:
-                    c_args.append(value if kind == "real" else int(value))
+                if kind == "out_real":
+                    buffers.append((value, cast("ctypes.Array", c_value)))
         detail = ErrorDetail()
         check(cfunction(*c_args, ctypes.byref(detail)), detail)
         for target, array in buffers:

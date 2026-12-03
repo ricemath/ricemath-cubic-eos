@@ -38,7 +38,8 @@ def _rows() -> list[tuple]:
 
 def _arguments(name: str, values: list[float]) -> list[object]:
     remaining = iter(values)
-    args, n = [], 0
+    args: list[object] = []
+    n = 0
     if name in {"wilson_k", "wilson_ln_k", "wilson_pressure"}:
         args = [eos.Component(*(next(remaining) for _ in range(3)))]
     elif name.startswith("saturation_"):
@@ -83,7 +84,9 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
         "pt_flash": ("x", "y"),
     }
     for param in outputs.get(name, ()):
-        got.extend(params[param])
+        output = params[param]
+        assert isinstance(output, list)
+        got.extend(output)
     fmt = "<f" if precision == "f32" else "<d"
     assert [struct.pack(fmt, v) for v in got] == [struct.pack(fmt, v) for v in want], label
 
