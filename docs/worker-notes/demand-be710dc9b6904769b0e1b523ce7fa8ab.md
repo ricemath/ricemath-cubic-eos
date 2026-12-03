@@ -15,3 +15,4 @@ Both new files pass perlcritic and perltidy; existing Perl dist and binding test
 Existing Perl suite passes 595 tests in 1.229 seconds; diff whitespace check passes. Rust std suite is green; gate is testing no_std next. Exact status requirement remains blocked by incompatible shared protocol encoding.
 Full gate continues through platform and binding checks; no status normalization or out-of-scope implementation changes made.
 Full gate continues through platform and binding checks; no status normalization or out-of-scope implementation changes made.
+Full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Retrying with XDG_CACHE_HOME in /tmp; this does not change repository configuration.
