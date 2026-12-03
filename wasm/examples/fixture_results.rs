@@ -401,33 +401,23 @@ fn run(single: bool, number: u32, args: &[f64]) -> Res<Outcome> {
     }
 }
 
-/// `Ok(true)` for a skipped row, `Ok(false)` for a row that gave what its error column says.
-fn check(error: Option<&str>, o: &Outcome) -> Res<bool> {
-    let Some(want) = error else {
-        return if o.status == 0 {
-            Ok(false)
-        } else {
-            Err(format!(
-                "expected a value, got status {} {}",
-                o.status, o.field
-            ))
-        };
+/// Check the row's error class and, for an invalid input, the detail field.
+fn check(error: Option<&str>, o: &Outcome) -> Res<()> {
+    let valid = match error {
+        None => o.status == 0,
+        Some(want) => match want.strip_prefix("InvalidInput:") {
+            Some(field) => o.status & 255 == 1 && o.field == field,
+            None => o.status & 255 == 2,
+        },
     };
-    let class = if want.starts_with("InvalidInput") {
-        1
+    if valid {
+        Ok(())
     } else {
-        2
-    };
-    if o.status != 100 && o.status & 255 == class {
-        return Ok(false);
+        Err(format!(
+            "expected {error:?}, got status {} {}",
+            o.status, o.field
+        ))
     }
-    let buffer = ["work", "out", "x", "y"]
-        .iter()
-        .any(|n| want.strip_prefix("InvalidInput:") == Some(n));
-    if o.status == 0 && buffer {
-        return Ok(true);
-    }
-    Err(format!("expected {want}, got status {}", o.status))
 }
 
 fn hex(v: &[f64]) -> String {
@@ -447,7 +437,7 @@ fn row_line(single: bool, number: usize, label: &str, j: &Job, o: &Outcome) -> S
     )
 }
 
-fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<(String, bool)> {
+fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<String> {
     let f: Vec<&str> = line.split('\t').collect();
     let j = job(cases, file, &f)?;
     let number = FUNCTION_NAMES
@@ -460,35 +450,23 @@ fn one_row(cases: &[Case], file: &str, line: &str, label: &str) -> Res<(String, 
         u32::try_from(number).map_err(|e| e.to_string())?,
         &j.args,
     )?;
-    let skipped = check(j.error.as_deref(), &o)?;
-    Ok((row_line(single, number, label, &j, &o), skipped))
+    check(j.error.as_deref(), &o)?;
+    Ok(row_line(single, number, label, &j, &o))
 }
 
 // Only buffer lengths absent from the numbered ABI may be skipped.
 // Each entry names the existing Rust regression test for that error.
 const SKIPS: &[(&str, &[usize], &str)] = &[
-    ("values", &[979], "tests/mixing.rs::mixture_params_f64"),
-    ("values", &[1958], "tests/fugacity.rs::ln_phi_f64"),
-    ("values", &[2415], "tests/volume.rs::pressure_f64"),
-    (
-        "values",
-        &[2428, 2429],
-        "tests/volume.rs::translated_volume_f64",
-    ),
-    (
-        "values",
-        &[2725],
-        "tests/rachford_rice.rs::rachford_rice_f64",
-    ),
-    (
-        "values",
-        &[2870],
-        "tests/rachford_rice.rs::phase_compositions_f64",
-    ),
+    ("values", &[979], "tests/mixing.rs::replay_f64"),
+    ("values", &[1958], "tests/fugacity.rs::replay_f64"),
+    ("values", &[2415], "tests/volume.rs::replay_f64"),
+    ("values", &[2428, 2429], "tests/volume.rs::replay_f64"),
+    ("values", &[2725], "tests/rachford_rice.rs::replay_f64"),
+    ("values", &[2870], "tests/rachford_rice.rs::replay_f64"),
     (
         "values_f32",
         &[978, 1957, 2414, 2427, 2428, 2724, 2869],
-        "f32 counterparts of the tests above",
+        "tests/{mixing,fugacity,volume,rachford_rice}.rs::replay_f32 (same order as above)",
     ),
     (
         "mix_saturation",
@@ -533,15 +511,7 @@ fn replay(w: &mut impl std::io::Write) -> Res<usize> {
                     .map_err(|e| e.to_string())?;
                 continue;
             }
-            let (out, skipped) =
-                one_row(&cases, file, line, &label).map_err(|e| format!("{label}: {e}"))?;
-            if skipped {
-                writeln!(
-                    stderr,
-                    "skipped {label}: error only from a caller buffer length"
-                )
-                .map_err(|e| e.to_string())?;
-            }
+            let out = one_row(&cases, file, line, &label).map_err(|e| format!("{label}: {e}"))?;
             writeln!(w, "{out}").map_err(|e| e.to_string())?;
             rows += 1;
         }
