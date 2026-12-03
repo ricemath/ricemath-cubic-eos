@@ -3,3 +3,4 @@ Read repository rules and existing replay routes before writing the two test fil
 Restrict implementation to named Perl paths and MANIFEST; this required worker note is the launcher exception.
 Run focused Perl replay checks and the declared tools/gate.sh; record counts and timing.
 CodeGraph status verified this checkout, but its index contains no symbols; using direct source reads.
+Read all 37 public signatures and numbered replay layouts; implementing strict END validation and both-precision coverage.
