@@ -58,11 +58,12 @@ def _rows() -> list[tuple[str, str, str, list[float], list[float]]]:
             continue
         name = list(FUNCTIONS)[number]
         key = (precision, name)
-        counts[key] = counts.get(key, 0) + 1
-        if counts[key] <= 2:
+        seen = counts.setdefault(key, set())
+        if args not in seen and len(seen) < 2:
             rows.append((precision, name, label, _unpack(args), _unpack(result)))
+        seen.add(args)
     assert len(counts) == 38
-    assert min(counts.values()) >= 2
+    assert min(map(len, counts.values())) >= 2
     return rows
 
 
@@ -192,3 +193,12 @@ def test_error_details(kind: int, name: str) -> None:
     )
     assert error.kind_name == LIB.rm_cubiceos_error_kind_name(kind).decode()
     check(0, detail)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_short_output(suffix: str) -> None:
+    """Given unequal output buffers, when called, then C rejects safely without writes."""
+    x, y = [9.0, 9.0], [8.0]
+    with pytest.raises(eos.InvalidInputError):
+        getattr(eos, "phase_compositions" + suffix)([0.5, 0.5], [2.0, 0.5], 0.5, x, y)
+    assert (x, y) == ([9.0, 9.0], [8.0])
