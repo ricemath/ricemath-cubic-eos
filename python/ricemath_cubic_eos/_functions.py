@@ -154,26 +154,11 @@ EXTRA_PROTOTYPES: dict[str, str] = {
 }
 ALL_PROTOTYPES = {**PROTOTYPES, **EXTRA_PROTOTYPES}
 
-def _flash_struct(real: type) -> type[ctypes.Structure]:
-    """The C flash result of one precision, with the layout of the C header."""
-
-    class CFlash(ctypes.Structure):
-        _fields_ = (
-            ("v", real),
-            ("z_liquid", real),
-            ("z_vapor", real),
-            ("phase", ctypes.c_int32),
-            ("iterations", ctypes.c_uint32),
-        )
-
-    return CFlash
-
-
 # The per-precision types of the loader, plus the kinds of part 2.
 TYPES: dict[str, dict[str, Any]] = {
     suffix: {
         **types,
-        "Flash": _flash_struct(types["real"]),
+        "Flash": types["out_flash"]._type_,
         "in_components": ctypes.POINTER(types["Component"]),
         "out_pair": ctypes.POINTER(types["real"]),
     }
@@ -209,14 +194,18 @@ def _mixture(mix: Mixture, types: dict[str, Any], keep: list[object]) -> ctypes.
 def _result(kind: str, out: ctypes.Structure | ctypes.c_double | ctypes.c_float) -> object:
     if kind == "out_real":
         return out.value
+    if kind == "out_pair":
+        return tuple(out)
+    if kind == "out_flash":
+        return Flash(out.v, out.z_liquid, out.z_vapor, out.phase, out.iterations)
     if kind == "out_mix_params":
         return MixParams(out.a, out.b, out.da_dt)
     return Roots(out.count, tuple(out.z[: out.count]))
 
 
 def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., object]:
-    kinds = PROTOTYPES[name].split()
-    types = STRUCTS[suffix]
+    kinds = ALL_PROTOTYPES[name].split()
+    types = TYPES[suffix]
     cfunction = getattr(LIB, f"rm_cubiceos_{name}{suffix}")
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
@@ -224,7 +213,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
 
     def call(*args: object, **kwargs: object) -> object:
         arguments = signature.bind(*args, **kwargs).arguments
-        values = iter([arguments[p] for p in params])
+        values = iter([arguments[p] for p in params if p != "work" or name not in UNUSED_WORK])
         keep: list[object] = []
         buffers: list[tuple[list[float], object]] = []
         c_args: list[object] = []
@@ -233,19 +222,22 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., obje
             if kind == "size":
                 c_args.append(length)
             elif position == len(kinds) - 1 and kind.startswith("out"):
-                out = types[_OUT_TYPES[kind]]()
-                c_args.append(ctypes.byref(out))
+                out = (types["real"] * 2)() if kind == "out_pair" else types[_OUT_TYPES[kind]]()
+                c_args.append(out if kind == "out_pair" else ctypes.byref(out))
             else:
                 value = next(values)
                 if kind in {"in_real", "out_real"}:
                     length = (
-                        min(len(arguments["x"]), len(arguments["y"]))
-                        if name == "phase_compositions" and kind == "out_real"
+                        min(len(arguments[p]) for p in SHARED_LENGTH[name])
+                        if name in SHARED_LENGTH and kind == "out_real"
                         else len(value)
                     )
                     array = (types["real"] * len(value))(*value)
                     buffers += [(value, array)] if kind == "out_real" else []
                     c_args.append(array)
+                elif kind == "in_components":
+                    length = len(value)
+                    c_args.append((types["Component"] * length)(*(_component(c, types) for c in value)))
                 elif kind == "in_component":
                     c_args.append(ctypes.byref(_component(value, types)))
                 elif kind == "in_mixture":

@@ -14,6 +14,7 @@ from ricemath_cubic_eos._functions import (
     PUBLIC,
     Component,
     Family,
+    Flash,
     MixParams,
     Mixture,
     Phase,
@@ -59,11 +60,48 @@ translated_volume = PUBLIC["translated_volume"]
 translated_volume_f32 = PUBLIC["translated_volume_f32"]
 ln_phi_shift = PUBLIC["ln_phi_shift"]
 ln_phi_shift_f32 = PUBLIC["ln_phi_shift_f32"]
+wilson_k = PUBLIC["wilson_k"]
+wilson_k_f32 = PUBLIC["wilson_k_f32"]
+wilson_ln_k = PUBLIC["wilson_ln_k"]
+wilson_ln_k_f32 = PUBLIC["wilson_ln_k_f32"]
+wilson_pressure = PUBLIC["wilson_pressure"]
+wilson_pressure_f32 = PUBLIC["wilson_pressure_f32"]
+wilson_bubble_pressure = PUBLIC["wilson_bubble_pressure"]
+wilson_bubble_pressure_f32 = PUBLIC["wilson_bubble_pressure_f32"]
+wilson_dew_pressure = PUBLIC["wilson_dew_pressure"]
+wilson_dew_pressure_f32 = PUBLIC["wilson_dew_pressure_f32"]
+wilson_bubble_temperature = PUBLIC["wilson_bubble_temperature"]
+wilson_bubble_temperature_f32 = PUBLIC["wilson_bubble_temperature_f32"]
+wilson_dew_temperature = PUBLIC["wilson_dew_temperature"]
+wilson_dew_temperature_f32 = PUBLIC["wilson_dew_temperature_f32"]
+wilson_vapor_fraction = PUBLIC["wilson_vapor_fraction"]
+wilson_vapor_fraction_f32 = PUBLIC["wilson_vapor_fraction_f32"]
+wilson_flash = PUBLIC["wilson_flash"]
+wilson_flash_f32 = PUBLIC["wilson_flash_f32"]
+ln_phi = PUBLIC["ln_phi"]
+ln_phi_f32 = PUBLIC["ln_phi_f32"]
+tangent_plane_distance = PUBLIC["tangent_plane_distance"]
+tangent_plane_distance_f32 = PUBLIC["tangent_plane_distance_f32"]
+stability_test = PUBLIC["stability_test"]
+stability_test_f32 = PUBLIC["stability_test_f32"]
+saturation_pressure = PUBLIC["saturation_pressure"]
+saturation_pressure_f32 = PUBLIC["saturation_pressure_f32"]
+saturation_z = PUBLIC["saturation_z"]
+saturation_z_f32 = PUBLIC["saturation_z_f32"]
+saturation_temperature = PUBLIC["saturation_temperature"]
+saturation_temperature_f32 = PUBLIC["saturation_temperature_f32"]
+bubble_pressure = PUBLIC["bubble_pressure"]
+bubble_pressure_f32 = PUBLIC["bubble_pressure_f32"]
+dew_pressure = PUBLIC["dew_pressure"]
+dew_pressure_f32 = PUBLIC["dew_pressure_f32"]
+pt_flash = PUBLIC["pt_flash"]
+pt_flash_f32 = PUBLIC["pt_flash_f32"]
 __version__ = LIB.rm_cubiceos_version().decode("ascii")
 __all__ = [
     "Component",
     "CubicEosError",
     "Family",
+    "Flash",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MixParams",
@@ -75,6 +113,42 @@ __all__ = [
     "Phase",
     "Roots",
     "UnknownError",
+    "wilson_k",
+    "wilson_k_f32",
+    "wilson_ln_k",
+    "wilson_ln_k_f32",
+    "wilson_pressure",
+    "wilson_pressure_f32",
+    "wilson_bubble_pressure",
+    "wilson_bubble_pressure_f32",
+    "wilson_dew_pressure",
+    "wilson_dew_pressure_f32",
+    "wilson_bubble_temperature",
+    "wilson_bubble_temperature_f32",
+    "wilson_dew_temperature",
+    "wilson_dew_temperature_f32",
+    "wilson_vapor_fraction",
+    "wilson_vapor_fraction_f32",
+    "wilson_flash",
+    "wilson_flash_f32",
+    "ln_phi",
+    "ln_phi_f32",
+    "tangent_plane_distance",
+    "tangent_plane_distance_f32",
+    "stability_test",
+    "stability_test_f32",
+    "saturation_pressure",
+    "saturation_pressure_f32",
+    "saturation_z",
+    "saturation_z_f32",
+    "saturation_temperature",
+    "saturation_temperature_f32",
+    "bubble_pressure",
+    "bubble_pressure_f32",
+    "dew_pressure",
+    "dew_pressure_f32",
+    "pt_flash",
+    "pt_flash_f32",
     "alpha",
     "alpha_f32",
     "ln_phi_shift",

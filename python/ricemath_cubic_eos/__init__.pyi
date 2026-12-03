@@ -7,6 +7,7 @@ from ricemath_cubic_eos._errors import PanicError as PanicError
 from ricemath_cubic_eos._errors import UnknownError as UnknownError
 from ricemath_cubic_eos._functions import Component as Component
 from ricemath_cubic_eos._functions import Family as Family
+from ricemath_cubic_eos._functions import Flash as Flash
 from ricemath_cubic_eos._functions import MixParams as MixParams
 from ricemath_cubic_eos._functions import Mixture as Mixture
 from ricemath_cubic_eos._functions import Phase as Phase
@@ -18,6 +19,7 @@ __all__ = [
     "Component",
     "CubicEosError",
     "Family",
+    "Flash",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MixParams",
@@ -29,6 +31,42 @@ __all__ = [
     "Phase",
     "Roots",
     "UnknownError",
+    "wilson_k",
+    "wilson_k_f32",
+    "wilson_ln_k",
+    "wilson_ln_k_f32",
+    "wilson_pressure",
+    "wilson_pressure_f32",
+    "wilson_bubble_pressure",
+    "wilson_bubble_pressure_f32",
+    "wilson_dew_pressure",
+    "wilson_dew_pressure_f32",
+    "wilson_bubble_temperature",
+    "wilson_bubble_temperature_f32",
+    "wilson_dew_temperature",
+    "wilson_dew_temperature_f32",
+    "wilson_vapor_fraction",
+    "wilson_vapor_fraction_f32",
+    "wilson_flash",
+    "wilson_flash_f32",
+    "ln_phi",
+    "ln_phi_f32",
+    "tangent_plane_distance",
+    "tangent_plane_distance_f32",
+    "stability_test",
+    "stability_test_f32",
+    "saturation_pressure",
+    "saturation_pressure_f32",
+    "saturation_z",
+    "saturation_z_f32",
+    "saturation_temperature",
+    "saturation_temperature_f32",
+    "bubble_pressure",
+    "bubble_pressure_f32",
+    "dew_pressure",
+    "dew_pressure_f32",
+    "pt_flash",
+    "pt_flash_f32",
     "alpha",
     "alpha_f32",
     "ln_phi_shift",
@@ -123,3 +161,75 @@ def translated_volume(x: list[float], c: list[float], v: float) -> float: ...
 def translated_volume_f32(x: list[float], c: list[float], v: float) -> float: ...
 def ln_phi_shift(c: float, t: float, p: float) -> float: ...
 def ln_phi_shift_f32(c: float, t: float, p: float) -> float: ...
+
+def wilson_k(comp: Component, t: float, p: float) -> float: ...
+
+def wilson_k_f32(comp: Component, t: float, p: float) -> float: ...
+
+def wilson_ln_k(comp: Component, t: float, p: float) -> float: ...
+
+def wilson_ln_k_f32(comp: Component, t: float, p: float) -> float: ...
+
+def wilson_pressure(comp: Component, t: float) -> float: ...
+
+def wilson_pressure_f32(comp: Component, t: float) -> float: ...
+
+def wilson_bubble_pressure(comps: tuple[Component, ...], x: list[float], t: float) -> float: ...
+
+def wilson_bubble_pressure_f32(comps: tuple[Component, ...], x: list[float], t: float) -> float: ...
+
+def wilson_dew_pressure(comps: tuple[Component, ...], y: list[float], t: float) -> float: ...
+
+def wilson_dew_pressure_f32(comps: tuple[Component, ...], y: list[float], t: float) -> float: ...
+
+def wilson_bubble_temperature(comps: tuple[Component, ...], x: list[float], p: float) -> float: ...
+
+def wilson_bubble_temperature_f32(comps: tuple[Component, ...], x: list[float], p: float) -> float: ...
+
+def wilson_dew_temperature(comps: tuple[Component, ...], y: list[float], p: float) -> float: ...
+
+def wilson_dew_temperature_f32(comps: tuple[Component, ...], y: list[float], p: float) -> float: ...
+
+def wilson_vapor_fraction(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float]) -> float: ...
+
+def wilson_vapor_fraction_f32(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float]) -> float: ...
+
+def wilson_flash(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float], x: list[float], y: list[float]) -> float: ...
+
+def wilson_flash_f32(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float], x: list[float], y: list[float]) -> float: ...
+
+def ln_phi(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]) -> None: ...
+
+def ln_phi_f32(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]) -> None: ...
+
+def tangent_plane_distance(mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]) -> float: ...
+
+def tangent_plane_distance_f32(mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]) -> float: ...
+
+def stability_test(mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]) -> float: ...
+
+def stability_test_f32(mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]) -> float: ...
+
+def saturation_pressure(family: int, comp: Component, t: float) -> float: ...
+
+def saturation_pressure_f32(family: int, comp: Component, t: float) -> float: ...
+
+def saturation_z(family: int, comp: Component, t: float) -> tuple[float, float]: ...
+
+def saturation_z_f32(family: int, comp: Component, t: float) -> tuple[float, float]: ...
+
+def saturation_temperature(family: int, comp: Component, p: float) -> float: ...
+
+def saturation_temperature_f32(family: int, comp: Component, p: float) -> float: ...
+
+def bubble_pressure(mix: Mixture, x: list[float], t: float, work: list[float], y: list[float]) -> float: ...
+
+def bubble_pressure_f32(mix: Mixture, x: list[float], t: float, work: list[float], y: list[float]) -> float: ...
+
+def dew_pressure(mix: Mixture, y: list[float], t: float, work: list[float], x: list[float]) -> float: ...
+
+def dew_pressure_f32(mix: Mixture, y: list[float], t: float, work: list[float], x: list[float]) -> float: ...
+
+def pt_flash(mix: Mixture, z: list[float], t: float, p: float, work: list[float], x: list[float], y: list[float]) -> Flash: ...
+
+def pt_flash_f32(mix: Mixture, z: list[float], t: float, p: float, work: list[float], x: list[float], y: list[float]) -> Flash: ...
