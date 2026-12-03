@@ -1,0 +1,7 @@
+CUBICEOS-PYTHON-3-FIXTURE-REPLAY-WITH-EQUAL-BITS: python/tests/test_replay.py
+
+Replay of every R line of fixture_results.tsv through the Python package
+(f32 lines through the _f32 twin): status, result bits and detail field.
+Replayed line count and pytest seconds: see the gate run below (pending).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
