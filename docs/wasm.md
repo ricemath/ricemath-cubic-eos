@@ -268,3 +268,25 @@ buffers. The example lists their exact file and row and the existing Rust test
 covering each skipped error. A `BadCall` always fails. Wilson flash fixtures with
 K values entirely on one side of unity expect the core's `InvalidInput:k`, as
 the native Wilson tests exclude these rows from their two-phase value checks.
+
+## Example
+
+From the repository root, run [wasm/js/example.mjs](../wasm/js/example.mjs) after building:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm
+```
+
+The example calls members from the EOS, mixing, roots, Wilson and volume modules. The Wilson
+call uses f32; the other calls use f64. Each printed number comes from the module, including
+an error's status, code, input and reason. The gate compares the output with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+pureA 0.20220463615294132
+mixtureParams 0.2022046361529413 0.00002680096489317975 -0.000368506577077221
+zPhase 0.9178253554651576
+wilsonK 6.678053855895996
+translatedVolume 0.000999
+pureA(t=-1) 769 invalid_input t must be finite and greater than 0
+```
