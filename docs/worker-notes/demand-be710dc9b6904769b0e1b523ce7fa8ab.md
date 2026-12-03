@@ -19,3 +19,5 @@ Full gate stopped at Go staticcheck because its default cache is read-only in th
 Gate rerun continues with writable cache. Exact replay assertions remain unchanged while awaiting the owner decision about Rust/C status positions.
 Recorded the protected-protocol scope conflict in NEEDS_OWNER.json: choose explicit positional mapping or a prerequisite protocol alignment task. No criterion or public interface was changed.
 Gate rerun continues with writable cache. Exact replay assertions remain unchanged while awaiting the owner decision about Rust/C status positions.
+Final gate rerun reached Perl: lint, Rust, C, Go, and WebAssembly checks passed; prove failed only the exact status assertion (603 tests, 1 failed, 1 wallclock second). No GATE GREEN.
+Stopped with all named replay code written (8194 rows, 726 expected errors, 74 public functions); owner decision required for 262 incompatible positional status codes. NEEDS_OWNER.json records options; exact equality was not weakened.
