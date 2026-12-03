@@ -62,7 +62,7 @@ fn self_test_rejects_policy_regressions() {
 #[test]
 fn counts_lints_and_rejects_forbidden_attributes() {
     assert_eq!(
-        exceptions(r##"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"##),
+        exceptions(r#"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"#),
         "2\n\n"
     );
     assert!(
@@ -83,11 +83,11 @@ const TEXT: &str = "#[expect(dead_code)]";
 #[test]
 fn rationale_text_does_not_change_lint_counts() {
     assert_eq!(
-        exceptions(r##"#[expect(dead_code, reason = "avoid allow(dead_code), expect(unused)")]"##),
+        exceptions(r#"#[expect(dead_code, reason = "avoid allow(dead_code), expect(unused)")]"#),
         "1\n\n"
     );
     assert_eq!(
-        exceptions(r##"#[expect(dead_code, /* allow(unused) */ reason = "test")]"##),
+        exceptions(r#"#[expect(dead_code, /* allow(unused) */ reason = "test")]"#),
         "1\n\n"
     );
 }
