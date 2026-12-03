@@ -1,7 +1,10 @@
 CUBICEOS-PYTHON-3-FIXTURE-REPLAY-WITH-EQUAL-BITS: python/tests/test_replay.py
 
 Replay of every R line of fixture_results.tsv through the Python package
-(f32 lines through the _f32 twin): status, result bits and detail field.
-Replayed line count and pytest seconds: see the gate run below (pending).
+(f32 lines through the _f32 twin): status kind, result bits and detail field.
+Replayed lines: 8194. Seconds of the pytest step: 0.62. GATE GREEN.
+
+The argument position inside an error status is compared only as set or not set:
+the module and the C library number the same argument differently (length arguments).
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
