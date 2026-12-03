@@ -91,6 +91,20 @@ static void run##S(void) \
     for (size_t i = 0; i < 2; ++i) { \
         CHECK(fabs((1 - (double)flash.v) * (double)x[i] + (double)flash.v * (double)y[i] - (double)feed[i]) <= (TOL)); \
     } \
+    SCALAR(S, wilson_bubble_pressure, comps, 2, feed, 2, (T)250); \
+    SCALAR(S, wilson_dew_pressure, comps, 2, feed, 2, (T)250); \
+    SCALAR(S, wilson_bubble_temperature, comps, 2, feed, 2, (T)3e6); \
+    SCALAR(S, wilson_dew_temperature, comps, 2, feed, 2, (T)3e6); \
+    SCALAR(S, wilson_vapor_fraction, comps, 2, feed, 2, (T)250, (T)3e6, work, 2); \
+    CHECK(isfinite(work[0]) && isfinite(work[1])); \
+    SCALAR(S, wilson_flash, comps, 2, feed, 2, (T)250, (T)3e6, work, x, y, 2); \
+    CHECK(isfinite(work[0]) && isfinite(x[0]) && isfinite(y[1])); \
+    SCALAR(S, saturation_pressure, 2, &comps[1], (T)300); CHECK(o > (T)0); \
+    SCALAR(S, saturation_temperature, 2, &comps[1], (T)1e5); CHECK(o > (T)0); \
+    CALL(S, saturation_z, 2, &comps[1], (T)300, x); CHECK(x[0] < x[1]); \
+    SCALAR(S, bubble_pressure, &m, feed, 2, (T)300, y, 2); CHECK(isfinite(y[0])); \
+    SCALAR(S, dew_pressure, &m, feed, 2, (T)300, x, 2); CHECK(isfinite(x[0])); \
+    CHECK(API(wilson_dew_pressure, S)(comps, 2, feed, 2, (T)-1, &o, NULL) == 1281); \
     o = (T)7; CHECK(API(pure_a, S)(2, &comps[0], (T)-1, &o, NULL) == 769); CHECK(o == (T)7); \
     bad.pc = (T)0; CHECK(API(pure_a, S)(2, &bad, (T)300, &o, NULL) == 513); CHECK(o == (T)7); \
     CHECK(API(pure_a, S)(9, &comps[0], (T)300, &o, NULL) == 257); CHECK(o == (T)7); \

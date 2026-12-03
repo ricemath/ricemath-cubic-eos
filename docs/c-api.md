@@ -71,7 +71,7 @@ factors, or the stable feed root for a single phase.
 ## Functions and results
 
 Each name below has the `rm_cubiceos_` prefix and an `_f32` form.
-The 27 named functions include two stability functions exposed in the Rust `fugacity` module.
+The 38 named functions include two stability functions exposed in the Rust `fugacity` module.
 Use the generated header for parameter lists.
 
 | Core module | Functions and result units |
