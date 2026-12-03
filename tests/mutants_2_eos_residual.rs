@@ -27,12 +27,24 @@ fn alpha_rejects_root_factor_exactly_zero() {
 /// At `|(Z - 1) - B| == 1/2` the result is `ln(Z - B)`, not `ln_1p`.
 #[test]
 fn ln_z_minus_b_at_half_uses_ln() {
-    let r = Reduced { a: 0.0_f64, b: 0.0 };
-    for z in [1.5_f64, 0.5] {
-        assert_eq!(r.ln_z_minus_b(z).to_bits(), libm::log(z).to_bits());
+    let mut differ = 0_u32;
+    for k in 0..2000_u32 {
+        let b = f64::from(k) / 997.0;
+        let r = Reduced { a: 0.0_f64, b };
+        for z in [1.5 + b, 0.5 + b] {
+            let w = (z - 1.0) - b;
+            if w.abs() != 0.5 {
+                continue;
+            }
+            let want = libm::log(z - b);
+            assert_eq!(r.ln_z_minus_b(z).to_bits(), want.to_bits());
+            if want.to_bits() != libm::log1p(w).to_bits() {
+                differ += 1;
+            }
+        }
     }
-    let r = Reduced { a: 0.0_f64, b: 0.25 };
-    for z in [1.75_f64, 0.75] {
-        assert_eq!(r.ln_z_minus_b(z).to_bits(), libm::log(z - 0.25).to_bits());
-    }
+    assert!(
+        differ > 0,
+        "ln and ln_1p agree on every case: the test cannot tell them apart"
+    );
 }
