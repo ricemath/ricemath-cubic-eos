@@ -224,9 +224,9 @@ func phaseRoots[T Float](f Family, a, b T) (T, T, error) {
 }
 
 type saturation[T Float] struct {
-	family                Family
-	a, b, rt, xc, lo, hi  T
-	lp                    T
+	family Family
+
+	a, b, rt, xc, lo, hi, lp T
 }
 
 func newSaturation[T Float](f Family, c *Component[T], t T) (*saturation[T], error) {
@@ -429,11 +429,15 @@ func DewPressure[T Float](mix *Mixture[T], y []T, t T, work, x []T) (T, error) {
 }
 
 type mixSat[T Float] struct {
-	mix                    *Mixture[T]
-	feed, out              []T
-	scratch, ks, fl, fv    []T
-	total, t               T
-	dew                    bool
+	mix *Mixture[T]
+
+	feed, out []T
+
+	scratch, ks, fl, fv []T
+
+	total, t T
+
+	dew bool
 }
 
 // composition writes the normalized incipient phase from K and returns its raw sum.
@@ -509,7 +513,7 @@ func newMixSat[T Float](mix *Mixture[T], feed []T, t T, work, out []T, dew bool)
 		return nil, 0, err
 	}
 	m := &mixSat[T]{mix: mix, feed: feed, out: out[:n], total: total, t: t, dew: dew,
-		scratch: work[:mixWork*n], ks: work[3*n : 4*n], fl: work[4*n : 5*n], fv: work[5*n : 6*n]}
+		scratch: work[:mixWork*n], ks: work[3*n:4*n], fl: work[4*n:5*n], fv: work[5*n:6*n]}
 	wilson := choose(dew, WilsonDewPressure[T], WilsonBubblePressure[T])
 	p, err := wilson(mix.Components(), feed, t)
 	for i, c := range mix.Components() {
