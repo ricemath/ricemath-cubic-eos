@@ -155,7 +155,7 @@ fn binary_both_poles() {
 /// Given exactly representable binary roots, when Newton reaches a bracket endpoint, then result bits agree.
 #[test]
 fn rachford_rice_exact_endpoint_bits() {
-    for (numerator, scale) in [(1, 1.0), (16, 3.0), (18, 1.0), (19, 1.0)] {
+    for (numerator, scale) in [(1, 1.0), (16, 7.0), (18, 1.0), (19, 1.0)] {
         let first = f64::from(numerator) / 32.0;
         let expected = first * 2.0 - (1.0 - first) * 65_536.0;
         let actual = rachford_rice(
@@ -181,4 +181,12 @@ fn rachford_rice_inert_component_bits() {
         let actual = rachford_rice(&feed, &[1.0 + positive, 1.0 - negative, 1.0]).unwrap();
         assert_eq!(actual.to_bits(), expected.to_bits());
     }
+}
+
+/// Given an absent component whose pole lies on an iterate, when solving, then zero feed stays inert.
+#[test]
+fn rachford_rice_absent_component_pole() {
+    let expected = rachford_rice(&[4.0_f64, 21.0], &[3.0, 0.5]).unwrap();
+    let actual = rachford_rice(&[4.0, 21.0, 0.0], &[3.0, 0.5, 5.0]).unwrap();
+    assert_eq!(actual.to_bits(), expected.to_bits());
 }
