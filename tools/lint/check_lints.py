@@ -158,20 +158,11 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
         for path in files(root)
         if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    executable = shutil.which("ruff")
-    if executable is None:
+    if shutil.which("ruff") is None:
         return set()
-    # Execute the resolved Ruff binary with source paths as arguments, without a shell.
+    # Execute Ruff with fixed arguments, without a shell, and keep only the listed sources.
     result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "."],
         cwd=root,
         capture_output=True,
         text=True,
@@ -180,10 +171,11 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     if result.returncode not in {0, 1}:
         message = f"ruff failed: {result.stderr.strip()}"
         raise ValueError(message)
-    return {
+    pairs = {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
         for item in json.loads(result.stdout)
     }
+    return {pair for pair in pairs if pair[0] in set(paths)}
 
 
 def check_cargo(root: Path) -> list[str]:
