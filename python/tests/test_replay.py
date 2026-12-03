@@ -175,7 +175,7 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
     except eos.CubicEosError as error:
         return error.status, [], error.name or "-"
     flat = {
-        type(None): lambda r: [],
+        type(None): lambda _: [],
         eos.MixParams: lambda r: [r.a, r.b, r.da_dt],
         eos.Roots: lambda r: [float(r.count), *r.z],
         eos.Flash: lambda r: [r.phase, r.v, r.z_liquid, r.z_vapor, r.iterations],
