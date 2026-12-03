@@ -166,3 +166,19 @@ fn rachford_rice_exact_endpoint_bits() {
         assert_eq!(actual.to_bits(), expected.to_bits());
     }
 }
+
+/// Given an inert third component, when solving the binary balance, then the rounded exact root is retained.
+#[test]
+fn rachford_rice_inert_component_bits() {
+    for (first, second, positive, negative) in [(1, 19, 1.0 / 4096.0, 0.5), (6, 21, 2.0, 0.5)] {
+        let total = f64::from(first + second);
+        let expected = (f64::from(first) / negative - f64::from(second) / positive) / total;
+        let feed = [
+            f64::from(first) / 32.0,
+            f64::from(second) / 32.0,
+            f64::from(32 - first - second) / 32.0,
+        ];
+        let actual = rachford_rice(&feed, &[1.0 + positive, 1.0 - negative, 1.0]).unwrap();
+        assert_eq!(actual.to_bits(), expected.to_bits());
+    }
+}
