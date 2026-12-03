@@ -595,11 +595,11 @@ mod adapters {
     }
 }
 use adapters::{
-    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_d2a_dt2, a_mixture_params, a_omega_a,
-    a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
-    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
-    a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k, a_wilson_ln_k,
-    a_wilson_pressure, a_z_phase, a_z_roots,
+    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_d2a_dt2,
+    a_mixture_params, a_omega_a, a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a,
+    a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy,
+    a_residual_gibbs, a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k,
+    a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
 };
 
 /// The kind of a code.
