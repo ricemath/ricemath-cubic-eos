@@ -133,7 +133,7 @@ using it. Empty kij means zero interactions; otherwise supply a symmetric row-ma
 n by n array with zero diagonal and entries less than 1. Fractions are nonnegative
 and have positive sum. Work and output slices belong to the caller; provide separate
 storage, with sizes from function comments. Mixture parameters, residual properties,
-roots used for fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`; `StabilityTest` uses
+fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`; `StabilityTest` uses
 `6*n`; `BubblePressure` and `DewPressure` use `SaturationWork*n`; `PtFlash` uses
 `FlashWork*n`. Output composition slices need n entries.
 
