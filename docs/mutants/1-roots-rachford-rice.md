@@ -43,7 +43,7 @@ Killed mutations and their proving tests (integration tests are in
 | roots.rs:262 Gibbs `-` to `+`, `-` to `/`; :266 tie `<` to `<=` | stable_gibbs_rounding_and_tie |
 
 Validation: cargo-mutants 27.1.0 enumerated 334 mutations. Successive `--iterate` runs retain prior
-caught/unviable results; the final survivor run checks the remaining ten candidates against the exact cutoff regression.
+caught/unviable results; the final survivor run tested ten, caught the cutoff mutation, and left exactly the nine equivalents above, with no timeouts.
 Shared cargo filters select the library and the roots, Rachford-Rice, flash and new integration suites
 for both build and test; two workers respect the repository CPU limit. New tests finish below one
 second. The gate is run with tool caches directed into target/.
