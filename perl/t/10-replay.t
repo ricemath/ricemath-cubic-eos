@@ -9,7 +9,8 @@ use lib "$Bin/lib";
 use Replay;
 
 my $path = $ENV{RICEMATH_CUBIC_EOS_RESULTS};
-die "RICEMATH_CUBIC_EOS_RESULTS must name the Rust fixture results file\n"+    if !defined $path || !length $path;
+die "RICEMATH_CUBIC_EOS_RESULTS must name the Rust fixture results file\n"
+    if !defined $path || !length $path;
 
 # Given the Rust results, every row must preserve status, bits, and detail field.
 my $report = Replay::replay($path);

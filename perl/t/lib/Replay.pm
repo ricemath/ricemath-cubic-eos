@@ -2,9 +2,9 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp         qw( croak );
-use English      qw( -no_match_vars );
-use Scalar::Util qw( blessed );
+use Carp                     qw( croak );
+use English                  qw( -no_match_vars );
+use Scalar::Util             qw( blessed );
 use Math::RiceMath::CubicEos ();
 
 # Numbered order is the fixture_results protocol. Integer positions refer to
@@ -60,9 +60,9 @@ for my $row (@TABLE) {
 
 sub from_bits {
     my ($text) = @_;
-    return if $text eq q{-};
+    return                     if $text eq q{-};
     croak 'Invalid float bits' if $text !~ /\A[0-9a-f]{16}(?:,[0-9a-f]{16})*\z/xms;
-    return map { unpack 'd<', pack 'Q<', hex $_ } split /,/xms, $text;
+    return map { unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H16', $_ } split /,/xms, $text;
 }
 
 sub to_bits {
@@ -71,7 +71,7 @@ sub to_bits {
 
 sub round_f32 {
     my ($value) = @_;
-    my $bits = unpack 'L<', pack 'f<', $value;
+    my $bits    = unpack 'L<', pack 'f<', $value;
     return unpack 'f<', pack 'L<', $bits;
 }
 
@@ -81,8 +81,8 @@ sub component {
 }
 
 sub arguments {
-    my ( $name, @v ) = @_;
-    my ( $n, @args ) = (0);
+    my ( $name, @v )    = @_;
+    my ( $n,    @args ) = (0);
     if ( $name =~ /\A(?:pure_|saturation_)/xms ) {
         @args = ( shift @v, component( splice @v, 0, 3 ) );
     }
@@ -90,10 +90,13 @@ sub arguments {
         @args = ( component( splice @v, 0, 3 ) );
     }
     elsif ( $name =~ /\A(?:rachford_rice|phase_compositions|translated_volume)\z/xms ) {
-        $n = int shift @v;
+        $n    = int shift @v;
         @args = ( [ splice @v, 0, $n ], [ splice @v, 0, $n ] );
     }
-    elsif ( $name =~ /\A(?:mixture_|residual_|wilson_|ln_phi\z|tangent_plane_distance\z|stability_test\z|bubble_pressure\z|dew_pressure\z|pt_flash\z|pressure\z)/xms ) {
+    elsif ( $name
+        =~ /\A(?:mixture_|residual_|wilson_|ln_phi\z|tangent_plane_distance\z|stability_test\z|bubble_pressure\z|dew_pressure\z|pt_flash\z|pressure\z)/xms
+        )
+    {
         my $family = $name =~ /\Awilson_/xms ? undef : int shift @v;
         $n = int shift @v;
         my @comps = map { component( splice @v, 0, 3 ) } 1 .. $n;
@@ -113,7 +116,7 @@ sub arguments {
     my %output = map { $_ => 1 }
         qw( ln_phi stability_test bubble_pressure dew_pressure wilson_vapor_fraction );
     push @args, [ (0) x ( 6 * $n ) ] if $work{$name};
-    push @args, [ (0) x $n ] if $output{$name};
+    push @args, [ (0) x $n ]         if $output{$name};
     push @args, [ (0) x $n ], [ (0) x $n ]
         if $name eq 'pt_flash' || $name eq 'phase_compositions';
     push @args, [ (0) x $n ], [ (0) x $n ], [ (0) x $n ] if $name eq 'wilson_flash';
@@ -140,8 +143,12 @@ sub compare_row {
     my @fields = split /\t/xms, $line, -1;
     croak 'Expected eight R fields' if @fields != 8;
     my ( $tag, $type, $number, $label, $input, $want, $status, $field ) = @fields;
-    croak 'Invalid R row' if $tag ne 'R' || $type !~ /\Af(?:32|64)\z/xms
-        || $number !~ /\A\d+\z/xms || $number >= @TABLE || $status !~ /\A\d+\z/xms;
+    croak 'Invalid R row'
+        if $tag ne 'R'
+        || $type   !~ /\Af(?:32|64)\z/xms
+        || $number !~ /\A\d+\z/xms
+        || $number >= @TABLE
+        || $status !~ /\A\d+\z/xms;
     my ( $name, $integers ) = @{ $TABLE[$number] };
     my @values = from_bits($input);
     @values = map { round_f32($_) } @values if $type eq 'f32';
@@ -156,7 +163,7 @@ sub compare_row {
     if ( !$ok ) {
         my $error = $EVAL_ERROR;
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::CubicEos::Error');
-        $code = $error->status;
+        $code   = $error->status;
         $detail = $error->field || q{-};
     }
     my $bits = to_bits(@out);
