@@ -110,7 +110,7 @@ def test_public_api() -> None:
 
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the error names both places."""
-    env = {**os.environ, "RICEMATH_CUBIC_EOS_LIB": str(tmp_path / "missing.so")}
+    env = os.environ | {"RICEMATH_CUBIC_EOS_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_cubic_eos"],
         env=env,
