@@ -448,10 +448,10 @@ mod tests {
         all.push((a(&[&h, &C2, &[350.0]]), v(fugacity::saturation_pressure(pr, d, t))));
         all.push((a(&[&h, &C2, &[350.0]]), fugacity::saturation_z(pr, d, t).map(|z| lead(&[], &[&z]))));
         all.push((a(&[&h, &C2, &[1e5]]), v(fugacity::saturation_temperature(pr, d, f(1e5)))));
-        let bp = fugacity::bubble_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
-        all.push((a(&[&MIX, &xs, &[350.0]]), bp));
-        let dp = fugacity::dew_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
-        all.push((a(&[&MIX, &xs, &[350.0]]), dp));
+        let bp = fugacity::bubble_pressure(&m, &x, f(250.0), &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
+        all.push((a(&[&MIX, &xs, &[250.0]]), bp));
+        let dp = fugacity::dew_pressure(&m, &x, f(250.0), &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
+        all.push((a(&[&MIX, &xs, &[250.0]]), dp));
         let fl = flash::pt_flash(&m, &x, t, p, &mut w1, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
         all.push((a(&[&MIX, &xs, &tp]), fl));
         all
