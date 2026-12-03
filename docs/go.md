@@ -17,7 +17,7 @@ is included. The function comments give parameter lists and validation order.
 | 6 | Done |
 | 7 | Done |
 | 8 | Done |
-| 9 (cgo package) | Planned |
+| 9 (cgo package) | Done |
 
 ## Use
 
@@ -251,3 +251,56 @@ argument: omega
 reason: must be finite and in [-1, 3]
 error: invalid input omega: must be finite and in [-1, 3]
 ```
+
+## cgo package
+
+The optional package imports as
+`github.com/ricemath/ricemath-cubic-eos-rust/go/cgo` (package name `cubiceoscgo`).
+It calls the Rust implementation through the C library and gives the Rust results.
+Build the static library from the repository root before building Go with cgo:
+
+```sh
+cargo build --release -p ricemath-cubic-eos-capi
+cd go
+go test -race ./cgo/
+go test -run '^$' -bench . -benchtime 100ms ./cgo/
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The link flags use the repository's
+`target/release/libricemath_cubic_eos_capi.a`, `dl`, `pthread` and `m`; this setup
+is intended for the host Linux build. With `CGO_ENABLED=0`, only the package
+comment builds, so the pure Go package remains available on every cross target.
+
+Functions without a suffix take `float64`; `F32` functions take `float32`.
+Arguments and results reuse the pure Go types. All 27 numerical C operations are
+covered, including `NewMixture` for C mixture validation and the free function
+`Reduced` for the unchecked `MixParams.Reduced` method. Pure Go functions without
+C exports are listed in the cgo package comment. Each call owns its C error detail;
+core errors map to the same Go concrete error types and preserve the core input
+name and reason. C faults report their status name and code. `OmegaA` and `OmegaB`
+panic on an invalid family, since their Go signatures return only a value.
+
+C mixtures have a 64-component limit. Supply separate input, output and work
+storage. Work lengths retain Go validation, but C uses stack scratch except for
+`MixtureParams`; other work contents are unspecified. The wrapper reconstructs
+interactions from the Go mixture's accessors for each call.
+
+One run on an 11th Gen Intel Core i7-11850H, using the first good fixture row for
+each function and preparing arguments outside the timed loop, gave:
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkOmegaAGo` | 4.053 |
+| `BenchmarkOmegaACgo` | 195.6 |
+| `BenchmarkPtFlashGo` | 78462 |
+| `BenchmarkPtFlashCgo` | 18689 |
+
+These measurements use `-benchtime 100ms`; timings vary by system and workload.
+The gate runs each benchmark once as an execution check. Choose the pure Go
+package by default for simple builds and cross compilation. Choose cgo when exact
+Rust results are needed, or after measuring a computational workload that can
+outweigh the C call and conversion overhead.
+
+Agreement tests replay both fixture precisions against the oracle and compare
+Go/C differences within twice each fixture bound. This run found identical bits
+in 2715 of 2862 float64 value rows and 2682 of 2862 float32 value rows.
