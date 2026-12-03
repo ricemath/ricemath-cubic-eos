@@ -7,3 +7,4 @@ Six initial tests pass in 0.01 seconds; checking floating-point clamp edges and 
 Expanded exact binary-root tests across dyadic pole separations and feed scales; initial clippy check passed. Full mutation sweep has 28 completed cases and one expected max-filter survivor.
 Found a floating-point acos-domain overflow at a rounded double root; added direct private-helper tests for both clamp signs, Cardano cancellation and the relative Newton stop rule.
 Added flash regressions for opposing Wilson signs on zero-feed components and the trivial single-phase return. Corrected the exact dyadic encoding used by the clamp test.
+All twelve new tests pass, including both flash regressions. Started a post-change sweep of all 334 mutations using the library and the four relevant integration suites.
