@@ -7,3 +7,4 @@ Dist test passes (10 assertions); corrected strict critic findings without excep
 Full gate is running. Separate Perl gate checks passed with simulated missing FFI::Platypus, missing Test2::V0, and both missing; each also skipped absent checkers and ended GATE GREEN.
 Checked exception-scanner edge cases and fixed escaped hash matching under Perl extended regex mode; all cases pass. POD checks accept Error.pm success text and reject warnings, errors and nonzero status.
 Full gate passed workspace tests and is building no_std tests; task changes remain below 400 lines and whitespace checks are clean.
+Rust, no_std, rustdoc, generated-header and C smoke/example checks passed; full gate has reached Go checks. Final shell syntax check also passes.
