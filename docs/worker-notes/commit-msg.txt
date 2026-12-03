@@ -1,7 +1,0 @@
-CUBICEOS-MUTANTS-2-EOS-RESIDUAL-VOLUME: kill 2 mutants, list 2 as equivalent
-
-Tests in tests/mutants_2_eos_residual.rs kill root_factor `>` to `>=` and
-ln_z_minus_b `<` to `<=`. docs/mutants/2-eos-residual.md lists the two
-work-length mutants as equivalent. Gate green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
