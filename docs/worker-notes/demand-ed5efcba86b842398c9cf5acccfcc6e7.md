@@ -8,3 +8,6 @@ Implemented all 18 pairs, POD, component arrays, saturation roots and flash reco
 Perl lint passes for the adapters; two long test regexes need splitting. Next run the complete gate after the focused Perl suite.
 The expanded suite also required the authorized fixed export-count assertion update in 00-dist.t. Corrected whitespace in extended-mode regex assertions and started the complete project gate.
 Part-3 tests now pass, including two distinct inputs per function and precision, K outputs, all error-detail fields, short buffers and output preservation. Updated the remaining distribution export-count assertion to 74.
+All 593 Perl assertions pass in about one second across the three files. The full gate has passed fixture, spec, documentation, Rust formatting and lint checks and is compiling workspace tests.
+Reviewed the shared marshalling changes: successful scalar and record calls now copy their output arrays, failed calls leave arrays intact, and shared-length C buffers are checked before the call.
+Workspace Rust tests and doctests passed; the generated validation report matches. The gate is continuing with no_std tests and cross-language checks.
