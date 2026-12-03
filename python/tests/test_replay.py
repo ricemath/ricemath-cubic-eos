@@ -80,10 +80,6 @@ class Line:
     field: str
 
 
-def _unpack(text: str) -> list[int]:
-    return [] if text == "-" else [int(v, 16) for v in text.split(",")]
-
-
 def results_path() -> Path:
     """Give the results file; fail (not skip) when the variable is unset."""
     value = os.environ.get(VARIABLE)
@@ -100,13 +96,14 @@ def decode_line(line: str) -> Line:
         raise ValueError(message)
     _, precision, number, label, args, want, status, field = fields
     name = list(FUNCTIONS)[int(number)]
+    got, bits = ([] if t == "-" else [int(v, 16) for v in t.split(",")] for t in (args, want))
     return Line(
         precision,
         int(number),
         name,
         label,
-        [struct.unpack(">d", struct.pack(">Q", b))[0] for b in _unpack(args)],
-        _unpack(want),
+        [struct.unpack(">d", struct.pack(">Q", b))[0] for b in got],
+        bits,
         int(status),
         field,
     )
@@ -138,9 +135,6 @@ def build_arguments(name: str, values: list[float]) -> list[object]:
             message = f"{name}: too few values"
             raise ValueError(message) from None
 
-    def comp() -> eos.Component:
-        return eos.Component(take(), take(), take())
-
     size = [0]
 
     def code() -> int:
@@ -148,24 +142,16 @@ def build_arguments(name: str, values: list[float]) -> list[object]:
 
     def comps() -> tuple[eos.Component, ...]:
         size[0] = code()
-        return tuple(comp() for _ in range(size[0]))
-
-    def mixture() -> eos.Mixture:
-        family = code()
-        parts = comps()
-        return eos.Mixture(family, parts, tuple(take() for _ in range(code())))
-
-    def length() -> None:
-        size[0] = code()
+        return tuple(eos.Component(take(), take(), take()) for _ in range(size[0]))
 
     readers = {
         "F": code,
         "I": code,
-        "L": length,
+        "L": lambda: size.__setitem__(0, code()),
         "R": take,
-        "C": comp,
+        "C": lambda: eos.Component(take(), take(), take()),
         "S": comps,
-        "M": mixture,
+        "M": lambda: eos.Mixture(code(), comps(), tuple(take() for _ in range(code()))),
         "V": lambda: [take() for _ in range(size[0])],
         "W": lambda: [0.0] * (12 * size[0]),
         "Z": lambda: [0.0] * size[0],
@@ -180,20 +166,6 @@ def build_arguments(name: str, values: list[float]) -> list[object]:
     return args
 
 
-def _flatten(value: object) -> list[float]:
-    if value is None:
-        return []
-    if isinstance(value, eos.MixParams):
-        return [value.a, value.b, value.da_dt]
-    if isinstance(value, eos.Roots):
-        return [float(value.count), *value.z]
-    if isinstance(value, eos.Flash):
-        return [float(value.phase), value.v, value.z_liquid, value.z_vapor, float(value.iterations)]
-    if isinstance(value, tuple):
-        return list(value)
-    return [float(value)]  # type: ignore[arg-type]
-
-
 def replay_line(line: Line) -> tuple[int, list[int], str]:
     """Call the package: the status, the result bits and the name of the error argument."""
     args = build_arguments(line.name, line.args)
@@ -202,9 +174,31 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
         returned = function(*args)
     except eos.CubicEosError as error:
         return error.status, [], error.name or "-"
+    flat: dict[type, list[float]] = {
+        type(None): [],
+        eos.MixParams: [
+            getattr(returned, "a", 0.0),
+            getattr(returned, "b", 0.0),
+            getattr(returned, "da_dt", 0.0),
+        ],
+        eos.Roots: [float(getattr(returned, "count", 0)), *getattr(returned, "z", ())],
+        eos.Flash: [
+            float(getattr(returned, "phase", 0)),
+            getattr(returned, "v", 0.0),
+            getattr(returned, "z_liquid", 0.0),
+            getattr(returned, "z_vapor", 0.0),
+            float(getattr(returned, "iterations", 0)),
+        ],
+        tuple: list(returned) if isinstance(returned, tuple) else [],
+    }
     got: list[float] = []
     for item in SPEC[line.name][1]:
-        got.extend(_flatten(returned) if item == "r" else args[item])  # type: ignore[arg-type,index]
+        if item != "r":
+            got.extend(args[item])  # type: ignore[arg-type,index]
+        elif type(returned) in flat:
+            got.extend(flat[type(returned)])
+        else:
+            got.append(float(returned))  # type: ignore[arg-type]
     return 0, [struct.unpack(">Q", struct.pack(">d", v))[0] for v in got], "-"
 
 
