@@ -207,70 +207,104 @@ def rr_rule(c: dict[str, list[float]]) -> str | None:
     return None
 
 
-def check(name: str, a: Args) -> str | None:
-    """Return the error of a function at the arguments, or None."""
-    if name in {"omega_a", "omega_b"}:
-        return None
-    if name == "m_factor":
-        return omega_rule(a[1])
-    if name == "alpha":
-        err = first(omega_rule(a[1]), positive("tr", a[2]))
-        if err is None and not root_factor_ok(int(a[0]), a[1], a[2]):
-            return bad("tr")
+def _rule_alpha(a: Args) -> str | None:
+    """Return the error of alpha."""
+    err = first(omega_rule(a[1]), positive("tr", a[2]))
+    if err is None and not root_factor_ok(int(a[0]), a[1], a[2]):
+        return bad("tr")
+    return err
+
+
+def _rule_pure_a(a: Args) -> str | None:
+    """Return the error of pure_a and pure_da_dt."""
+    err = first(comp_rule(a[1], a[2], a[3]), positive("t", a[4]))
+    if err is None and not root_factor_ok(int(a[0]), a[3], a[4] / a[1]):
+        return bad("t")
+    return err
+
+
+def _rule_wilson_k(a: Args) -> str | None:
+    """Return the error of wilson_k and wilson_ln_k."""
+    return first(comp_rule(a[0], a[1], a[2]), positive("t", a[3]), positive("p", a[4]))
+
+
+def _rule_z_roots(a: Args) -> str | None:
+    """Return the error of z_roots and z_phase."""
+    ok_a = finite(a[1]) and a[1] >= 0
+    return first(None if ok_a else bad("a"), positive("b", a[2]))
+
+
+def _rule_translated_volume(a: Args) -> str | None:
+    """Return the error of translated_volume."""
+    c = case(a[0])
+    n = len(c.get("c", []))
+    err = fraction_rule("x", c["x"], len(c["x"]))
+    if err:
         return err
-    if name in {"pure_a", "pure_da_dt"}:
-        err = first(comp_rule(a[1], a[2], a[3]), positive("t", a[4]))
-        if err is None and not root_factor_ok(int(a[0]), a[3], a[4] / a[1]):
-            return bad("t")
-        return err
-    if name == "pure_b":
-        return comp_rule(a[1], a[2], a[3])
-    if name in {"wilson_k", "wilson_ln_k"}:
-        return first(comp_rule(a[0], a[1], a[2]), positive("t", a[3]), positive("p", a[4]))
-    if name == "wilson_pressure":
-        return first(comp_rule(a[0], a[1], a[2]), positive("t", a[3]))
-    if name in {"z_roots", "z_phase"}:
-        ok_a = finite(a[1]) and a[1] >= 0
-        return first(None if ok_a else bad("a"), positive("b", a[2]))
-    if name == "ln_phi_shift":
-        return first(None if finite(a[0]) else bad("c"), positive("t", a[1]), positive("p", a[2]))
-    if name == "translated_volume":
-        c = case(a[0])
-        n = len(c.get("c", []))
-        err = fraction_rule("x", c["x"], len(c["x"]))
-        if err:
-            return err
-        if n != len(c["x"]):
-            return bad("c")
-        return None if finite(a[1]) else bad("v")
-    if name in {"rachford_rice", "phase_compositions"}:
-        c = case(a[0])
-        if name == "rachford_rice":
-            return rr_rule(c)
-        return phase_rule(c, a[1])
-    c = case(a[1])
-    fam = int(a[0])
-    if name == "mixture_params":
-        return mix_rule(c, a[2], fam)
-    if name == "pt_flash":
-        n = len(c["tc"])
-        err = first(mixture_rule(c), fraction_rule("z", c["x"], n), positive("t", a[2]))
-        err = first(err, positive("p", a[3]))
-        if err is None and not all(
-            root_factor_ok(fam, c["omega"][i], a[2] / c["tc"][i]) for i in range(n)
-        ):
-            return bad("t")
-        return err
-    if name == "pressure":
-        err = first(mix_rule(c, a[2], fam), positive("v", a[3]))
-        if err is None and not m(a[3]) > mix_o(fam, c, a[2])[1]:
-            return bad("v")
-        return err
-    # ln_phi and the residual properties: (family, case, t, p, z, ...)
+    if n != len(c["x"]):
+        return bad("c")
+    return None if finite(a[1]) else bad("v")
+
+
+def _rule_pt_flash(a: Args) -> str | None:
+    """Return the error of pt_flash."""
+    c, fam = case(a[1]), int(a[0])
+    n = len(c["tc"])
+    err = first(mixture_rule(c), fraction_rule("z", c["x"], n), positive("t", a[2]))
+    err = first(err, positive("p", a[3]))
+    if err is None and not all(
+        root_factor_ok(fam, c["omega"][i], a[2] / c["tc"][i]) for i in range(n)
+    ):
+        return bad("t")
+    return err
+
+
+def _rule_pressure(a: Args) -> str | None:
+    """Return the error of pressure."""
+    c, fam = case(a[1]), int(a[0])
+    err = first(mix_rule(c, a[2], fam), positive("v", a[3]))
+    if err is None and not m(a[3]) > mix_o(fam, c, a[2])[1]:
+        return bad("v")
+    return err
+
+
+def _rule_residual(a: Args) -> str | None:
+    """Return the error of ln_phi and the residual properties: (family, case, t, p, z, ...)."""
+    c, fam = case(a[1]), int(a[0])
     err = first(mix_rule(c, a[2], fam), positive("p", a[3]), positive("z", a[4]))
     if err is None and not m(a[4]) > reduced_o(fam, c, a[2], a[3])[1]:
         return bad("z")
     return err
+
+
+_RULES: dict[str, Callable[[Args], str | None]] = {
+    "omega_a": lambda _a: None,
+    "omega_b": lambda _a: None,
+    "m_factor": lambda a: omega_rule(a[1]),
+    "alpha": _rule_alpha,
+    "pure_a": _rule_pure_a,
+    "pure_da_dt": _rule_pure_a,
+    "pure_b": lambda a: comp_rule(a[1], a[2], a[3]),
+    "wilson_k": _rule_wilson_k,
+    "wilson_ln_k": _rule_wilson_k,
+    "wilson_pressure": lambda a: first(comp_rule(a[0], a[1], a[2]), positive("t", a[3])),
+    "z_roots": _rule_z_roots,
+    "z_phase": _rule_z_roots,
+    "ln_phi_shift": lambda a: first(
+        None if finite(a[0]) else bad("c"), positive("t", a[1]), positive("p", a[2])
+    ),
+    "translated_volume": _rule_translated_volume,
+    "rachford_rice": lambda a: rr_rule(case(a[0])),
+    "phase_compositions": lambda a: phase_rule(case(a[0]), a[1]),
+    "mixture_params": lambda a: mix_rule(case(a[1]), a[2], int(a[0])),
+    "pt_flash": _rule_pt_flash,
+    "pressure": _rule_pressure,
+}
+
+
+def check(name: str, a: Args) -> str | None:
+    """Return the error of a function at the arguments, or None."""
+    return _RULES.get(name, _rule_residual)(a)
 
 
 def phase_rule(c: dict[str, list[float]], v: float) -> str | None:
@@ -403,9 +437,13 @@ def pure_o(family: int, tc: mpf, pc: mpf, omega: mpf, t: mpf) -> tuple[mpf, mpf,
 
 
 def pure_s(
-    family: int, tc: mpf, pc: mpf, omega: mpf, t: mpf, *, deriv: bool = True
+    family: int, comp: tuple[mpf, mpf, mpf], t: mpf, *, deriv: bool = True
 ) -> tuple[mpf, mpf, mpf]:
-    """Return (a, da/dT, b) with the route S constants and a numerical derivative."""
+    """Return (a, da/dT, b) with the route S constants and a numerical derivative.
+
+    The component comp is (tc, pc, omega).
+    """
+    tc, pc, omega = comp
     oa, ob = omegas_s(family)
     r = gas()
 
@@ -471,7 +509,7 @@ def mix_s(
     cs = comps(c)
 
     def aij(tt: mpf) -> list[list[mpf]]:
-        ai = [pure_s(family, *cs[i], tt, deriv=False)[0] for i in range(n)]
+        ai = [pure_s(family, cs[i], tt, deriv=False)[0] for i in range(n)]
         return [
             [mpmath.sqrt(ai[i] * ai[j]) * (1 - kij_of(c, i, j)) for j in range(n)] for i in range(n)
         ]
@@ -482,7 +520,7 @@ def mix_s(
 
     g = aij(m(t))
     sxa = [mpmath.fsum(xs[j] * g[i][j] for j in range(n)) for i in range(n)]
-    b = mpmath.fsum(xs[i] * pure_s(family, *cs[i], m(t), deriv=False)[2] for i in range(n))
+    b = mpmath.fsum(xs[i] * pure_s(family, cs[i], m(t), deriv=False)[2] for i in range(n))
     return a_of(m(t)), b, mpmath.diff(a_of, m(t)), sxa
 
 
@@ -547,7 +585,7 @@ def gibbs_dep_s(family: int, a: mpf, b: mpf, z: mpf) -> mpf:
     return ares + z - 1 - mpmath.log(z)
 
 
-def select(family: int, a: mpf, b: mpf, zs: list[mpf], phase: int, gfun: Callable) -> mpf:
+def select(zs: list[mpf], phase: int, gfun: Callable[[mpf], mpf]) -> mpf:
     """Return the root of a phase: 0 smallest, 1 largest, 2 least g_res (first on a tie)."""
     if phase == 0:
         return zs[0]
@@ -555,14 +593,14 @@ def select(family: int, a: mpf, b: mpf, zs: list[mpf], phase: int, gfun: Callabl
         return zs[-1]
     best = zs[0]
     for z in zs[1:]:
-        if gfun(family, a, b, z) < gfun(family, a, b, best):
+        if gfun(z) < gfun(best):
             best = z
     return best
 
 
 def phase_root_o(family: int, a: mpf, b: mpf, phase: int) -> mpf:
     """Return the root of a phase (route O)."""
-    return select(family, a, b, roots_o(family, a, b), phase, gibbs_dep)
+    return select(roots_o(family, a, b), phase, lambda z: gibbs_dep(family, a, b, z))
 
 
 # ---------------------------------------------------------------- fugacity and residual properties
@@ -571,12 +609,12 @@ def phase_root_o(family: int, a: mpf, b: mpf, phase: int) -> mpf:
 def ln_phi_o(
     family: int,
     c: dict[str, list[float]],
-    t: float,
-    p: float,
+    tp: tuple[float, float],
     z: mpf,
     x: Sequence[mpf] | None = None,
 ) -> list[mpf]:
     """Return ln phi_i at the given Z (route O, the derivative form valid for any Z > B)."""
+    t, p = tp
     a, b, _, sxa = mix_o(family, c, t, x)
     rt = gas() * m(t)
     aa, bb = a * m(p) / (rt * rt), b * m(p) / rt
@@ -612,7 +650,7 @@ def mix_at(family: int, c: dict[str, list[float]], tt: mpf, xs: Sequence[mpf]) -
     """Return (a, b) of the route S mixture at an mpf temperature."""
     n = len(xs)
     cs = comps(c)
-    ps = [pure_s(family, *cs[i], tt, deriv=False) for i in range(n)]
+    ps = [pure_s(family, cs[i], tt, deriv=False) for i in range(n)]
     a = mpmath.fsum(
         xs[i] * xs[j] * mpmath.sqrt(ps[i][0] * ps[j][0]) * (1 - kij_of(c, i, j))
         for i in range(n)
@@ -625,12 +663,12 @@ def mix_at(family: int, c: dict[str, list[float]], tt: mpf, xs: Sequence[mpf]) -
 def ln_phi_s(
     family: int,
     c: dict[str, list[float]],
-    t: float,
-    p: float,
+    tp: tuple[float, float],
     z: mpf,
     x: Sequence[mpf] | None = None,
 ) -> list[mpf]:
     """Return ln phi_i = d(A_res/RT)/dn_i at constant T, V minus ln Z (route S)."""
+    t, p = tp
     xs = fractions(c["x"]) if x is None else list(x)
     tt = m(t)
     vol = z * gas() * tt / m(p)
@@ -748,8 +786,8 @@ def flash_equations(
     av, bv, _, _ = mix_o(family, c, t, y)
     zl = phase_root_o(family, al * m(p) / rt**2, bl * m(p) / rt, 0)
     zv = phase_root_o(family, av * m(p) / rt**2, bv * m(p) / rt, 1)
-    fl = ln_phi_o(family, c, t, p, zl, x)
-    fv = ln_phi_o(family, c, t, p, zv, y)
+    fl = ln_phi_o(family, c, (t, p), zl, x)
+    fv = ln_phi_o(family, c, (t, p), zv, y)
     res = [lnk[i] - (fl[i] - fv[i]) for i in range(len(z))]
     return res, v, x, y, zl, zv
 
@@ -782,8 +820,8 @@ def flash_s(family: int, c: dict[str, list[float]], t: float, p: float, o: dict)
         av, bv, _, _ = mix_at(family, c, m(t), y)
         zl = roots_o(family, al * m(p) / rt**2, bl * m(p) / rt)[0]
         zv = roots_o(family, av * m(p) / rt**2, bv * m(p) / rt)[-1]
-        fl = ln_phi_s(family, c, t, p, zl, x)
-        fv = ln_phi_s(family, c, t, p, zv, y)
+        fl = ln_phi_s(family, c, (t, p), zl, x)
+        fv = ln_phi_s(family, c, (t, p), zv, y)
         eq = [(1 - v) * x[i] + v * y[i] - z[i] for i in range(n)]
         eq += [mpmath.log(x[i]) + fl[i] - mpmath.log(y[i]) - fv[i] for i in range(n)]
         eq.append(mpmath.fsum(y) - mpmath.fsum(x))
@@ -828,8 +866,8 @@ def flash_cached(fam: int, cid: int, t: float, p: float, route: str) -> dict:
         z = fractions(c["x"])
         aa, bb = reduced_o(fam, c, t, p)
         zs = roots_o(fam, aa, bb) if route == "O" else roots_s(fam, aa, bb, roots_o(fam, aa, bb))
-        gfun = gibbs_dep if route == "O" else gibbs_dep_s
-        root = select(fam, aa, bb, zs, 2, gfun)
+        gdep = gibbs_dep if route == "O" else gibbs_dep_s
+        root = select(zs, 2, lambda zz: gdep(fam, aa, bb, zz))
         return {"v": mpf(single), "phase": single, "x": z, "y": z, "zl": root, "zv": root}
     o = flash_o(fam, c, t, p, HINTS[(fam, cid, t, p)])
     res = o if route == "O" else flash_s(fam, c, t, p, o)
@@ -896,7 +934,8 @@ def value(name: str, a: Args, route: str) -> mpf:
         if not o:
             zs = roots_s(fam, aa, bb, zs)
         if name == "z_phase":
-            return select(fam, aa, bb, zs, int(a[3]), gibbs_dep if o else gibbs_dep_s)
+            gdep = gibbs_dep if o else gibbs_dep_s
+            return select(zs, int(a[3]), lambda zz: gdep(fam, aa, bb, zz))
         code = int(a[3])
         return mpf(len(zs)) if code == 0 else zs[code - 1]
     if name == "ln_phi_shift":
