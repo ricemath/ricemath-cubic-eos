@@ -20,3 +20,4 @@ Found exact rational roots with an inert third component that distinguish the re
 The normalization mutant requires feed scale 7 rather than 3; corrected that case. Added an absent-component pole test to distinguish evaluating zero-feed terms from skipping them.
 The first absent-pole candidate is observationally unchanged and needs a sharper iterate; fixed an ambiguous float type in that test. Root deflation sign mutants still survive and need fixture-bit checks or justified classification.
 Added an admissibility boundary where the computed root rounds exactly to B; the strict Z>B filter must return NoValue. Searching exact zero-feed pole inputs separately.
+Gate reached Go staticcheck but its default cache is read-only; the rerun will direct tool caches to target/. Rust, no_std, C, fixtures and lint checks passed to that point.
