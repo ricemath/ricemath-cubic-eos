@@ -327,8 +327,8 @@ mod tests {
     #[test]
     fn largest_clamps_roundoff() {
         // Dyadic coefficients place the rounded discriminant at zero and |acos argument| > 1.
-        let c1 = -9_079_342.0_f32 / 2_097_152.0;
-        let c0 = 7_271_474.0_f32 / 2_097_152.0;
+        let c1 = -9_080_622.0_f32 / 2_097_152.0;
+        let c0 = 7_272_048.0_f32 / 2_097_152.0;
         let lower = largest(0.0_f32, c1, c0);
         let upper = largest(0.0_f32, c1, -c0);
         assert!((1.0..1.5).contains(&lower));
