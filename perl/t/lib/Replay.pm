@@ -66,7 +66,8 @@ sub from_bits {
 }
 
 sub to_bits {
-    return @_ ? join q{,}, map { sprintf '%016x', unpack 'Q<', pack 'd<', $_ } @_ : q{-};
+    my @values = @_;
+    return @values ? join q{,}, map { sprintf '%016x', unpack 'Q<', pack 'd<', $_ } @values : q{-};
 }
 
 sub round_f32 {
@@ -83,20 +84,22 @@ sub component {
 sub arguments {
     my ( $name, @v )    = @_;
     my ( $n,    @args ) = (0);
-    if ( $name =~ /\A(?:pure_|saturation_)/xms ) {
-        @args = ( shift @v, component( splice @v, 0, 3 ) );
-    }
-    elsif ( $name =~ /\A(?:wilson_k|wilson_ln_k|wilson_pressure)\z/xms ) {
-        @args = ( component( splice @v, 0, 3 ) );
+    my %mixed = map { $_ => 1 } qw(
+        mixture_params mixture_d2a_dt2 residual_enthalpy residual_entropy residual_gibbs
+        pressure ln_phi tangent_plane_distance stability_test bubble_pressure dew_pressure pt_flash
+        wilson_bubble_pressure wilson_dew_pressure wilson_bubble_temperature wilson_dew_temperature
+        wilson_vapor_fraction wilson_flash
+    );
+
+    if ( $name =~ /\A(?:pure_|saturation_|wilson_k\z|wilson_ln_k\z|wilson_pressure\z)/xms ) {
+        push @args, shift @v if $name !~ /\Awilson_/xms;
+        push @args, component( splice @v, 0, 3 );
     }
     elsif ( $name =~ /\A(?:rachford_rice|phase_compositions|translated_volume)\z/xms ) {
         $n    = int shift @v;
         @args = ( [ splice @v, 0, $n ], [ splice @v, 0, $n ] );
     }
-    elsif ( $name
-        =~ /\A(?:mixture_|residual_|wilson_|ln_phi\z|tangent_plane_distance\z|stability_test\z|bubble_pressure\z|dew_pressure\z|pt_flash\z|pressure\z)/xms
-        )
-    {
+    elsif ( $mixed{$name} ) {
         my $family = $name =~ /\Awilson_/xms ? undef : int shift @v;
         $n = int shift @v;
         my @comps = map { component( splice @v, 0, 3 ) } 1 .. $n;
@@ -183,8 +186,10 @@ sub compare_row {
 sub replay {
     my ($path) = @_;
     open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $report = { count => 0, errors => 0, mismatches => 0, differences => [], seen => {} };
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Row after END' if defined $report->{end};
         if ( $line =~ /\AEND\s(\d+)\z/xms ) {
@@ -194,7 +199,6 @@ sub replay {
             compare_row( $report, $line );
         }
     }
-    close $fh or croak "Cannot close $path: $OS_ERROR";
     croak 'Missing END' if !defined $report->{end};
     return $report;
 }
