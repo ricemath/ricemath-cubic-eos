@@ -8,3 +8,4 @@ Full gate is running. Separate Perl gate checks passed with simulated missing FF
 Checked exception-scanner edge cases and fixed escaped hash matching under Perl extended regex mode; all cases pass. POD checks accept Error.pm success text and reject warnings, errors and nonzero status.
 Full gate passed workspace tests and is building no_std tests; task changes remain below 400 lines and whitespace checks are clean.
 Rust, no_std, rustdoc, generated-header and C smoke/example checks passed; full gate has reached Go checks. Final shell syntax check also passes.
+Gate stopped because staticcheck tried writing its default cache outside writable paths. Rerunning with XDG_CACHE_HOME under target/gate-cache; no source or gate changes needed.
