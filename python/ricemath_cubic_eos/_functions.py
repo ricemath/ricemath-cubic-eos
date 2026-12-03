@@ -5,7 +5,7 @@ import enum
 import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, SupportsInt, cast
 
 from ricemath_cubic_eos._errors import check
 from ricemath_cubic_eos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
@@ -218,7 +218,7 @@ def _argument(kind: str, value: object, types: dict[str, Any], keep: list[object
         return ctypes.byref(_component(cast("Component", value), types))
     if kind == "in_mixture":
         return ctypes.byref(_mixture(cast("Mixture", value), types, keep))
-    return value if kind == "real" else int(cast("int", value))
+    return value if kind == "real" else int(cast("SupportsInt", value))
 
 
 def _make(name: str, params: tuple[str, ...], suffix: str) -> Callable[..., object]:
