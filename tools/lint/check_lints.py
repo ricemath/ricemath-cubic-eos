@@ -162,7 +162,16 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
         return set()
     # Execute Ruff with fixed arguments, without a shell, and keep only the listed sources.
     result = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "."],
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            ".",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
