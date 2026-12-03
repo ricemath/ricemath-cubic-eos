@@ -1,4 +1,4 @@
-Previously missed: 39; killed: 29; equivalent: 9; unresolved: 1.
+Previously missed: 39; killed: 30; equivalent: 9.
 
 Locations below refer to the current production source, whose line numbers differ from the supplied list.
 No production code, fixture, dependency or specification changes are required.
@@ -23,19 +23,13 @@ opposite endpoint by at least one representable spacing; in a bracket narrower t
 its largest magnitude, its step already meets the preceding four-eps relative bound. A rejected
 proposal uses the midpoint, whose step is at most half the width (or zero after rounding).
 
-Unresolved survivor (not claimed equivalent):
-
-| Location | Mutation | Remaining evidence |
-|---|---|---|
-| flash.rs:286, pt_flash | magnitude threshold: `<` to `<=` | The branches differ exactly at the represented 1e-4 threshold; the existing trivial-solution test distinguishes `<` to `==`, but not this equality boundary. |
-
 Killed mutations and their proving tests (integration tests are in
 `tests/mutants_1_roots_rachford_rice.rs`; private helper tests are in `src/roots.rs`):
 
 | Location / mutations | Proving test |
 |---|---|
 | flash.rs:241 active feed `>` to `>=` | flash_ignores_zero_feed_sign |
-| flash.rs:286 magnitude `<` to `==` | flash_trivial_solution |
+| flash.rs:286 magnitude `<` to `==`, `<` to `<=` | flash_trivial_solution, flash_exact_trivial_cutoff |
 | rachford_rice.rs:129 active feed `>` to `>=` | rachford_rice_absent_component_pole |
 | rachford_rice.rs:132 normalization `/` to `*`; :137 residual `>` to `>=`; :145 guards `>` to `>=`, `<` to `<=` | rachford_rice_exact_endpoint_bits, rachford_rice_zero_residual_and_derivative |
 | rachford_rice.rs:148 step `-` to `+`, `-` to `/`, tolerance `*` to `/`; :156 width `*` to `/` | rachford_rice_inert_component_bits, binary_both_poles |
@@ -49,7 +43,7 @@ Killed mutations and their proving tests (integration tests are in
 | roots.rs:262 Gibbs `-` to `+`, `-` to `/`; :266 tie `<` to `<=` | stable_gibbs_rounding_and_tie |
 
 Validation: cargo-mutants 27.1.0 enumerated 334 mutations. Successive `--iterate` runs retain prior
-caught/unviable results; the latest survivor run tested 21 and caught 11, leaving the ten rows above.
+caught/unviable results; the final survivor run checks the remaining ten candidates against the exact cutoff regression.
 Shared cargo filters select the library and the roots, Rachford-Rice, flash and new integration suites
 for both build and test; two workers respect the repository CPU limit. New tests finish below one
-second. The gate passes with tool caches directed into target/; a final gate rerun follows edits.
+second. The gate is run with tool caches directed into target/.

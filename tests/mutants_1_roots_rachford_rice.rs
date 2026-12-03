@@ -186,3 +186,38 @@ fn stable_gibbs_rounding_and_tie() {
         assert_eq!(stable.to_bits(), expected.to_bits());
     }
 }
+
+/// Given magnitude exactly 1e-4, when flashing, then the strict trivial cutoff permits the next iteration.
+#[test]
+fn flash_exact_trivial_cutoff() {
+    use ricemath_cubic_eos::{Component, FLASH_WORK, FlashPhase, Mixture, pt_flash};
+    // These components have identical van der Waals parameters and opposing Wilson signs.
+    let components = [
+        Component {
+            tc: 1.0_f32,
+            pc: 1.0,
+            omega: -0.5,
+        },
+        Component {
+            tc: 1.0,
+            pc: 1.0,
+            omega: 0.5,
+        },
+    ];
+    let mix = Mixture::new(Family::VanDerWaals, &components, &[]).unwrap();
+    let (mut work, mut x, mut y) = ([0.0; FLASH_WORK * 2], [0.0; 2], [0.0; 2]);
+    let flash = pt_flash(
+        &mix,
+        &[0.5, 0.5],
+        f32::from_bits(1_047_506_196),
+        f32::from_bits(929_416_872),
+        &mut work,
+        &mut x,
+        &mut y,
+    )
+    .unwrap();
+    assert_eq!(work[6].to_bits(), 1e-4_f32.to_bits());
+    assert_eq!(work[7].to_bits(), 1e-4_f32.to_bits());
+    assert_eq!(flash.phase, FlashPhase::Vapor);
+    assert_eq!(flash.iterations, 2);
+}
