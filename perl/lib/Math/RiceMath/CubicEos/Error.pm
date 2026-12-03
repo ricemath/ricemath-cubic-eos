@@ -43,8 +43,8 @@ sub class_for_kind {
 sub message {
     my ($self) = @_;
     my $text = $self->{kind_name} // ref $self;
-    $text .= ": $self->{reason}" if defined $self->{reason} && length $self->{reason};
-    $text .= " (field $self->{field})" if defined $self->{field} && length $self->{field};
+    $text .= ": $self->{reason}"       if defined $self->{reason} && length $self->{reason};
+    $text .= " (field $self->{field})" if defined $self->{field}  && length $self->{field};
     return $text;
 }
 

@@ -28,7 +28,8 @@ my %RECORD = ( mp => 'MixParams', roots => 'Roots' );
 sub library_candidates {
     my $ext  = $OSNAME eq 'darwin' ? 'dylib' : 'so';
     my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
-    my $built = File::Spec->catfile( $root, 'target', 'release', "libricemath_cubic_eos_capi.$ext" );
+    my $built
+        = File::Spec->catfile( $root, 'target', 'release', "libricemath_cubic_eos_capi.$ext" );
     return ( $ENV{RICEMATH_CUBIC_EOS_LIB}, $built );
 }
 
@@ -39,7 +40,9 @@ sub ffi {
     if ( !defined $path ) {
         Math::RiceMath::CubicEos::Error::LibraryNotFound->throw(
             kind_name => 'library_not_found',
-            reason    => 'library not found: RICEMATH_CUBIC_EOS_LIB=' . ( $override // '(unset)' ) . " or $built",
+            reason    => 'library not found: RICEMATH_CUBIC_EOS_LIB='
+                . ( $override // '(unset)' )
+                . " or $built",
         );
     }
     $FFI = FFI::Platypus->new( api => 2, lib => [$path] );
@@ -51,9 +54,13 @@ sub function {
     my $real  = $is_f32 ? 'float' : 'double';
     my @types = map { $_ eq 'r' ? $real : @{ $TYPE{$_} } } @{$kinds};
     my $class = __PACKAGE__;
-    push @types, $out eq 'r' ? 'opaque' : $RECORD{$out} ? 'record(' . record_class( $out, $is_f32 ) . ')*' : ();
+    push @types,
+          $out eq 'r'   ? 'opaque'
+        : $RECORD{$out} ? 'record(' . record_class( $out, $is_f32 ) . ')*'
+        :                 ();
     push @types, "record(${class}::Detail)*";
-    return ffi()->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
+    return ffi()
+        ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
 }
 
 sub record_class {
