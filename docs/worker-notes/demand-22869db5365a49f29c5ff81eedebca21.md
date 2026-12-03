@@ -6,3 +6,4 @@ Baseline mutation run is active; added exact cubic Newton-step, double-root, bin
 Six initial tests pass in 0.01 seconds; checking floating-point clamp edges and wider binary-mixture inputs while the baseline mutation sweep continues.
 Expanded exact binary-root tests across dyadic pole separations and feed scales; initial clippy check passed. Full mutation sweep has 28 completed cases and one expected max-filter survivor.
 Found a floating-point acos-domain overflow at a rounded double root; added direct private-helper tests for both clamp signs, Cardano cancellation and the relative Newton stop rule.
+Added flash regressions for opposing Wilson signs on zero-feed components and the trivial single-phase return. Corrected the exact dyadic encoding used by the clamp test.
