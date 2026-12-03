@@ -11,3 +11,5 @@ Part-3 tests now pass, including two distinct inputs per function and precision,
 All 593 Perl assertions pass in about one second across the three files. The full gate has passed fixture, spec, documentation, Rust formatting and lint checks and is compiling workspace tests.
 Reviewed the shared marshalling changes: successful scalar and record calls now copy their output arrays, failed calls leave arrays intact, and shared-length C buffers are checked before the call.
 Workspace Rust tests and doctests passed; the generated validation report matches. The gate is continuing with no_std tests and cross-language checks.
+Final diff whitespace check is clean. Existing Perl regression tests pass with only their authorized export-count assertions changed; waiting for the complete gate result.
+Host no_std tests, Rust documentation and the microcontroller core build passed. The gate is now validating C and WebAssembly build targets before the language binding suites.
