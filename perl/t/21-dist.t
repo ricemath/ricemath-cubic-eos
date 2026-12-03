@@ -61,7 +61,6 @@ SKIP: {
     ( $status, $output ) = run( 'tar', '-tzf', $tarball );
     is $status, 0, 'the tarball can be listed';
     like $output, qr{/examples/example[.]pl$}xms, 'the tarball holds the example';
-#, 'the tarball holds the example';
 }
 chdir $start or croak "Cannot return to $start: $OS_ERROR";
 

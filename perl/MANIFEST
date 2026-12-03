@@ -2,6 +2,7 @@
 .perltidyrc
 MANIFEST
 Makefile.PL
+examples/example.pl
 lib/Math/RiceMath/CubicEos.pm
 lib/Math/RiceMath/CubicEos/Error.pm
 lib/Math/RiceMath/CubicEos/FFI.pm
@@ -9,4 +10,6 @@ t/00-dist.t
 t/02-part2.t
 t/03-part3.t
 t/10-replay.t
+t/20-docs.t
+t/21-dist.t
 t/lib/Replay.pm
