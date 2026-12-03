@@ -34,7 +34,7 @@ SPEC: dict[str, tuple[str, tuple[str | int, ...]]] = {
     "mixture_params": ("M V R W", ("r",)),
     "mixture_d2a_dt2": ("M V R W", ("r",)),
     "rachford_rice": ("L V V", ("r",)),
-    "phase_compositions": ("L V V R Z Z", (4, 5)),
+    "phase_compositions": ("L V V R Z Z", (3, 4)),
     "residual_enthalpy": ("M V R R R W", ("r",)),
     "residual_entropy": ("M V R R R W", ("r",)),
     "residual_gibbs": ("M V R R R W", ("r",)),
