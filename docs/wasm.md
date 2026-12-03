@@ -204,8 +204,9 @@ catch (error) {
   no host math functions, WASI or `wasm-bindgen`.
 - JavaScript numbers cross the ABI as f64. The `f32` members round inputs to f32 before computation
   and return f32 results widened to JavaScript numbers; lengths and enum codes remain integers.
-- The argument and result lists each have a limit of 16777216 values. Excess argument counts give
-  `bad_call` (100); `rm_cubiceos_wasm_args` returns 0. Allocation can also fail before that limit.
+- The argument list and encoded lengths have a limit of 16777216 values. Excess argument counts
+  give `bad_call` (100) in the wrapper; `rm_cubiceos_wasm_args` returns 0. Allocation can also fail
+  before that limit.
 - A panic traps as a `WebAssembly.RuntimeError`; it is separate from a returned status reported as
   `CubicEosError`. Do not reuse an instance after a panic.
 - The package `@ricemath/cubic-eos` is private (`"private": true`) and is not published.
