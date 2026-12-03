@@ -1,8 +1,0 @@
-CUBICEOS-PERL-5-PERL-DOCUMENT-EXAMPLE-AND-README: perl document, checked example, dist test
-
-Adds docs/perl.md, perl/examples/example.pl, perl/t/20-docs.t and perl/t/21-dist.t,
-lists them in perl/MANIFEST and adds one README line.
-The expected output in the document was worked out by hand: this machine has no cargo,
-so the example and the gate were not run here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
