@@ -19,9 +19,24 @@ Rust core. Each function has an `_f32` twin that uses single precision.
    `target/release/libricemath_cubic_eos_capi.so` (`.dylib` on macOS).
 4. Run a script with `perl -I perl/lib script.pl`.
 
+Check that the Perl interpreter can load the dependencies before running the example or gate:
+
+```sh
+perl -MFFI::Platypus=2.00 -MFFI::Platypus::Buffer -MTest2::V0 -e1
+```
+
+If this reports `Can't locate FFI/Platypus/Buffer.pm`, check the module search path for that
+interpreter. For a local installation in `$HOME/perl5`, set
+`PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"`; the gate sets this path itself.
+FFI::Platypus::Buffer is part of FFI::Platypus; no separate runtime dependency is needed.
+
 A missing library throws `Math::RiceMath::CubicEos::Error::LibraryNotFound`.
 
 ## API
+
+Arguments use SI units: temperatures in K, pressures in Pa and molar volumes in m^3/mol.
+For `z_roots` and `z_phase`, `a` and `b` are the dimensionless reduced parameters A and B.
+The phase selector is 0 (liquid), 1 (vapor) or 2 (stable).
 
 A family is 0 (van der Waals), 1 (SRK), 2 (PR) or 3 (PR78). A component is a hash ref
 `{ tc, pc, omega }`. A mixture is a hash ref `{ family, comps, kij }` with `kij` a flat row-major
@@ -94,6 +109,9 @@ A lint exception needs a named policy and a reason, on one line:
 
 ## Example
 
+Run `perl -I perl/lib perl/examples/example.pl` after setup. The five calls cover pure parameters,
+roots, Wilson estimates, phase splitting and volume translation. A final call demonstrates an error.
+
 The script `perl/examples/example.pl`:
 
 ```perl
@@ -105,14 +123,14 @@ use warnings;
 use English      qw( -no_match_vars );
 use Scalar::Util qw( blessed );
 
-use Math::RiceMath::CubicEos qw( omega_a omega_b m_factor alpha rachford_rice pure_b );
+use Math::RiceMath::CubicEos qw( omega_a z_roots wilson_k rachford_rice translated_volume alpha );
 
 printf "omega_a PR: %.4f\n", omega_a(2);
-printf "omega_b PR: %.4f\n", omega_b(2);
-printf "m_factor PR, omega 0: %.4f\n", m_factor( 2, 0.0 );
-printf "alpha PR, omega 0, tr 4: %.4f\n", alpha( 2, 0.0, 4.0 );
-printf "rachford_rice: %.4f\n", rachford_rice( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
-printf "pure_b PR: %.3e\n", pure_b( 2, { tc => 190.0, pc => 4.0e6, omega => 0.1 } );
+my $roots = z_roots( 2, 0.1, 0.01 );
+printf "PR root count: %d\n", $roots->{count};
+printf "Wilson K: %.4f\n",    wilson_k( { tc => 190.0, pc => 4.0e6, omega => 0.1 }, 250.0, 1.0e6 );
+printf "rachford_rice: %.4f\n",     rachford_rice( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
+printf "translated volume: %.3e\n", translated_volume( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 );
 
 # A negative reduced temperature is not valid input.
 my $error;
@@ -131,10 +149,9 @@ else {
 
 ```text
 omega_a PR: 0.4572
-omega_b PR: 0.0778
-m_factor PR, omega 0: 0.3746
-alpha PR, omega 0, tr 4: 0.3911
+PR root count: 3
+Wilson K: 16.5232
 rachford_rice: 0.5000
-pure_b PR: 3.072e-05
+translated volume: 9.985e-04
 caught Math::RiceMath::CubicEos::Error::InvalidInput: invalid_input, field tr
 ```
