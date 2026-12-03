@@ -26,3 +26,5 @@ if ( blessed $error && $error->isa('Math::RiceMath::CubicEos::Error') ) {
 else {
     print "no error\n";
 }
+
+1;

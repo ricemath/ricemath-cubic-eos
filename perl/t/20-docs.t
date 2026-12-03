@@ -29,7 +29,9 @@ sub slurp {
 sub block_after {
     my ( $text, $lang, $offset ) = @_;
     pos($text) = $offset;
-    return $1 if $text =~ m{\G.*?^```\Q$lang\E\n(.*?)^```\n}xmsgc;
+    if ( $text =~ m{\G.*?^```\Q$lang\E\n(.*?)^```\n}xmsgc ) {
+        return $1;
+    }
     return;
 }
 
