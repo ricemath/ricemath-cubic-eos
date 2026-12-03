@@ -8,6 +8,8 @@ use Carp       qw( croak );
 use English    qw( -no_match_vars );
 use File::Temp qw( tempfile );
 use FindBin    qw( $Bin );
+use IPC::Open3 qw( open3 );
+use Symbol     qw( gensym );
 use lib "$Bin/lib";
 use Replay;
 
@@ -15,11 +17,37 @@ my $path = $ENV{RICEMATH_CUBIC_EOS_RESULTS};
 die "RICEMATH_CUBIC_EOS_RESULTS must name the Rust fixture results file\n"
     if !defined $path || !length $path;
 
+# Given logical positions, translation counts the documented C length parameters.
+is Replay::c_status( 'rachford_rice', 513 ), 769, 'second vector follows its length';
+is Replay::c_status( 'wilson_flash', 1025 ), 1537, 'pressure follows two lengths';
+is Replay::c_status( 'ln_phi', 1793 ), 1793, 'output follows omitted work';
+is Replay::c_status( 'pt_flash', 1793 ), 1793, 'last output follows omitted work';
+is Replay::c_status( 'pure_a', 513 ), 513, 'component position stays unchanged';
+is Replay::c_status( 'pt_flash', 2 ), 2, 'kind without position stays unchanged';
+like dies { Replay::c_status( 'pt_flash', 1281 ) }, qr/No\sC\sargument/xms,
+    'omitted work has no C position';
+
+# Given an unset variable, the test script must fail and name it.
+{
+    local $ENV{RICEMATH_CUBIC_EOS_RESULTS};
+    delete $ENV{RICEMATH_CUBIC_EOS_RESULTS};
+    my $err = gensym;
+    my $pid = open3( my $input, my $output, $err, $EXECUTABLE_NAME,
+        '-I', "$Bin/../lib", "$Bin/10-replay.t" );
+    close $input or croak "Cannot close child input: $OS_ERROR";
+    my $message = do { local $INPUT_RECORD_SEPARATOR; <$err> };
+    my $stdout = do { local $INPUT_RECORD_SEPARATOR; <$output> };
+    waitpid $pid, 0;
+    isnt $CHILD_ERROR, 0, 'unset results variable fails';
+    like $message, qr/RICEMATH_CUBIC_EOS_RESULTS/xms, 'failure names results variable';
+    is $stdout, q{}, 'unset variable fails before replay';
+}
+
 # Given the Rust results, every row must preserve status, bits, and detail field.
 my $report = Replay::replay($path);
 note $_ for @{ $report->{differences} };
 note "Perl replay: $report->{count} rows, $report->{errors} error rows, "
-    . "$report->{mismatches} differences";
+    . "$report->{translated} translated rows, $report->{mismatches} differences";
 is $report->{mismatches}, 0, 'every R line has equal status, bits, and detail field';
 
 # Given END, the row count and coverage must include every public precision.
