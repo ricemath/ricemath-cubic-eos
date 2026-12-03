@@ -6,8 +6,8 @@
 |---|---|---|
 | 1 | The module `wasm/` (crate `ricemath-cubic-eos-wasm`, not published): plain C ABI, 37 calls | done |
 | 2 | The JavaScript wrapper | done |
-| 3 | The gate step: types check and fixture replay | open |
-| 4 | The document and the example | open |
+| 3 | The gate step: types check and fixture replay | done |
+| 4 | The document and the example | done |
 
 ## Module ABI
 
@@ -163,13 +163,30 @@ argument position), `code` is its module status name, `input` is the original de
 and `reason` is the detail reason. Unknown names throw `bad_call`, status 100, before any
 module call. ABI shape errors also use status 100; their module detail strings may be empty.
 
-Build with `nice -n 10 cargo build --offline --locked -j 2 --release
--p ricemath-cubic-eos-wasm --target wasm32-unknown-unknown` (join the command onto one line).
-In Node 22, after the caller obtains the bytes:
+## Build
+
+From the repository root, the owner installs the target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the module with the installed target and cached dependencies:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cubic-eos-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`; no package install is needed.
+From a script in the repository root:
 
 ```js
 import { readFile } from "node:fs/promises";
-import { load, CubicEosError } from "../wasm/js/cubic-eos.js";
+import { load, CubicEosError } from "./wasm/js/cubic-eos.js";
 const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm"));
 console.log(m.f64.omegaA(2), m.f32.alpha(2, 0.1, 1));
 try { m.f64.mFactor(2, NaN); }
@@ -178,6 +195,21 @@ catch (error) {
   console.log(error.status, error.code, error.input, error.reason);
 }
 ```
+
+## Rules
+
+- Use one module instance per thread or worker. An instance owns its argument, result and error
+  buffers; calls on that instance must not overlap.
+- The import list is empty: `WebAssembly.Module.imports(compiled)` returns `[]`. The module needs
+  no host math functions, WASI or `wasm-bindgen`.
+- JavaScript numbers cross the ABI as f64. The `f32` members round inputs to f32 before computation
+  and return f32 results widened to JavaScript numbers; lengths and enum codes remain integers.
+- The argument list and encoded lengths have a limit of 16777216 values. Excess argument counts
+  give `bad_call` (100) in the wrapper; `rm_cubiceos_wasm_args` returns 0. Allocation can also fail
+  before that limit.
+- A panic traps as a `WebAssembly.RuntimeError`; it is separate from a returned status reported as
+  `CubicEosError`. Do not reuse an instance after a panic.
+- The package `@ricemath/cubic-eos` is private (`"private": true`) and is not published.
 
 Run this focused check from the repository root after building (Node standard library only):
 
@@ -237,3 +269,25 @@ buffers. The example lists their exact file and row and the existing Rust test
 covering each skipped error. A `BadCall` always fails. Wilson flash fixtures with
 K values entirely on one side of unity expect the core's `InvalidInput:k`, as
 the native Wilson tests exclude these rows from their two-phase value checks.
+
+## Example
+
+From the repository root, run [wasm/js/example.mjs](../wasm/js/example.mjs) after building:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm
+```
+
+The example calls members from the EOS, mixing, roots, Wilson and volume modules. The Wilson
+call uses f32; the other calls use f64. All result values and the error's status, code, input
+and reason come from the module. The gate compares the output with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+pureA 0.20220463615294132
+mixtureParams 0.2022046361529413 0.00002680096489317975 -0.000368506577077221
+zPhase 0.9178253554651576
+wilsonK 6.678053855895996
+translatedVolume 0.000999
+pureA(t=-1) 769 invalid_input t must be finite and greater than 0
+```
