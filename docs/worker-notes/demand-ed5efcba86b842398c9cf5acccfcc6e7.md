@@ -4,3 +4,5 @@ Use Rust-generated values for bit comparisons; preserve generated fixtures.
 Run focused Perl checks and the declared project gate, recording any blocking scope conflict.
 All required C exports exist; wrote the part-3 replay test first using the existing Rust result generator. Checking baseline failure before extending the adapters.
 Baseline replay fails on the first missing binding as expected. Local Perl tools require PERL5LIB; correcting the formatting invocation before running focused tests.
+Implemented all 18 pairs, POD, component arrays, saturation roots and flash records. Focused replay exposed test field ordering and exact error wording; corrected those and added output-buffer edge cases.
+Perl lint passes for the adapters; two long test regexes need splitting. Next run the complete gate after the focused Perl suite.
