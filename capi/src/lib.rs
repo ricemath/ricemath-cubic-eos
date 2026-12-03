@@ -364,6 +364,8 @@ macro_rules! ty {
     (out_reduced, $t:ty) => { *mut RmCubiceosReducedValues<$t> };
     (out_flash, $t:ty) => { *mut RmCubiceosFlash<$t> };
     (out_roots, $t:ty) => { *mut RmCubiceosRoots<$t> };
+    (in_components, $t:ty) => { *const RmCubiceosComponent<$t> };
+    (out_pair, $t:ty) => { *mut $t };
 }
 #[rustfmt::skip]
 macro_rules! is_null {
@@ -376,6 +378,8 @@ macro_rules! is_null {
     (out_reduced, $a:ident) => { $a.is_null() };
     (out_flash, $a:ident) => { $a.is_null() };
     (out_roots, $a:ident) => { $a.is_null() };
+    (in_components, $a:ident) => { $a.is_null() };
+    (out_pair, $a:ident) => { $a.is_null() };
     ($k:ident, $a:ident) => { false };
 }
 
@@ -446,6 +450,17 @@ export!("Writes the pressure at which the Wilson K value is 1.", rm_cubiceos_wil
 export!("Writes the translated volume.", rm_cubiceos_translated_volume, rm_cubiceos_translated_volume_f32, a_translated_volume, (x: in_real, x_len: size, c: in_real, c_len: size, v: real, out: out_real));
 export!("Writes the shift of the logarithm of the fugacity coefficient.", rm_cubiceos_ln_phi_shift, rm_cubiceos_ln_phi_shift_f32, a_ln_phi_shift, (c: real, t: real, p: real, out: out_real));
 export!("Writes the second temperature derivative of the mixture energy parameter on success.", rm_cubiceos_mixture_d2a_dt2, rm_cubiceos_mixture_d2a_dt2_f32, a_mixture_d2a_dt2, (mixture: in_mixture, x: in_real, x_len: size, t: real, work: out_real, work_len: size, out: out_real));
+export!("Writes the Wilson bubble pressure.", rm_cubiceos_wilson_bubble_pressure, rm_cubiceos_wilson_bubble_pressure_f32, a_wilson_bubble_pressure, (comps: in_components, comps_len: size, x: in_real, x_len: size, t: real, out: out_real));
+export!("Writes the Wilson dew pressure.", rm_cubiceos_wilson_dew_pressure, rm_cubiceos_wilson_dew_pressure_f32, a_wilson_dew_pressure, (comps: in_components, comps_len: size, y: in_real, y_len: size, t: real, out: out_real));
+export!("Writes the Wilson bubble temperature.", rm_cubiceos_wilson_bubble_temperature, rm_cubiceos_wilson_bubble_temperature_f32, a_wilson_bubble_temperature, (comps: in_components, comps_len: size, x: in_real, x_len: size, p: real, out: out_real));
+export!("Writes the Wilson dew temperature.", rm_cubiceos_wilson_dew_temperature, rm_cubiceos_wilson_dew_temperature_f32, a_wilson_dew_temperature, (comps: in_components, comps_len: size, y: in_real, y_len: size, p: real, out: out_real));
+export!("Writes the Wilson vapor fraction and the K values.", rm_cubiceos_wilson_vapor_fraction, rm_cubiceos_wilson_vapor_fraction_f32, a_wilson_vapor_fraction, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, k_len: size, out: out_real));
+export!("Writes the Wilson flash vapor fraction, the K values and both compositions; k, x and y share the length `xyk_len`.", rm_cubiceos_wilson_flash, rm_cubiceos_wilson_flash_f32, a_wilson_flash, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, x: out_real, y: out_real, xyk_len: size, out: out_real));
+export!("Writes the saturation pressure of a component.", rm_cubiceos_saturation_pressure, rm_cubiceos_saturation_pressure_f32, a_saturation_pressure, (family: code, comp: in_component, t: real, out: out_real));
+export!("Writes the liquid and vapor roots at saturation: `out_pair` holds two values.", rm_cubiceos_saturation_z, rm_cubiceos_saturation_z_f32, a_saturation_z, (family: code, comp: in_component, t: real, out: out_pair));
+export!("Writes the saturation temperature of a component.", rm_cubiceos_saturation_temperature, rm_cubiceos_saturation_temperature_f32, a_saturation_temperature, (family: code, comp: in_component, p: real, out: out_real));
+export!("Writes the bubble pressure and the incipient vapor composition.", rm_cubiceos_bubble_pressure, rm_cubiceos_bubble_pressure_f32, a_bubble_pressure, (mixture: in_mixture, x: in_real, x_len: size, t: real, y: out_real, y_len: size, out: out_real));
+export!("Writes the dew pressure and the incipient liquid composition.", rm_cubiceos_dew_pressure, rm_cubiceos_dew_pressure_f32, a_dew_pressure, (mixture: in_mixture, y: in_real, y_len: size, t: real, x: out_real, x_len: size, out: out_real));
 
 #[rustfmt::skip]
 mod adapters {
@@ -581,6 +596,62 @@ mod adapters {
     pub(super) unsafe fn a_wilson_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_k(c, t, p))) }
     pub(super) unsafe fn a_wilson_ln_k<T: Float>(comp: Comp<T>, t: T, p: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_ln_k(c, t, p))) }
     pub(super) unsafe fn a_wilson_pressure<T: Float>(comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { sf!(with_comp(comp, out, |c| wilson::wilson_pressure(c, t))) }
+    /// Copies the component array into a bounded local table and calls `f` on it.
+    unsafe fn with_comps<T: Float, R>(comps: Comp<T>, len: usize, f: impl FnOnce(&[Component<T>]) -> Result<R, Error>) -> Result<R, Fail> {
+        if len > RM_CUBICEOS_MAX_COMPONENTS { return Err(Fail::At(1, "comps", "has more than 64 components")); }
+        let mut storage = [Component { tc: T::ZERO, pc: T::ZERO, omega: T::ZERO }; RM_CUBICEOS_MAX_COMPONENTS];
+        let (table, _) = storage.split_at_mut(len);
+        for (dst, src) in table.iter_mut().zip(sf!(core::slice::from_raw_parts(comps, len))) { *dst = component(src); }
+        Ok(f(table)?)
+    }
+    /// Copies `n` entries of a local result table to the caller (`n` is at most 64).
+    unsafe fn copy_out<T: Float>(from: &[T; 64], to: *mut T, n: usize) { sf!(core::ptr::copy_nonoverlapping(from.as_ptr(), to, n.min(64))); }
+    pub(super) unsafe fn a_wilson_bubble_pressure<T: Float>(comps: Comp<T>, comps_len: usize, x: *const T, x_len: usize, t: T, out: *mut T) -> Result<(), Fail> {
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_bubble_pressure(c, core::slice::from_raw_parts(x, x_len), t)))?; sf!(out.write(r)); Ok(())
+    }
+    pub(super) unsafe fn a_wilson_dew_pressure<T: Float>(comps: Comp<T>, comps_len: usize, y: *const T, y_len: usize, t: T, out: *mut T) -> Result<(), Fail> {
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_dew_pressure(c, core::slice::from_raw_parts(y, y_len), t)))?; sf!(out.write(r)); Ok(())
+    }
+    pub(super) unsafe fn a_wilson_bubble_temperature<T: Float>(comps: Comp<T>, comps_len: usize, x: *const T, x_len: usize, p: T, out: *mut T) -> Result<(), Fail> {
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_bubble_temperature(c, core::slice::from_raw_parts(x, x_len), p)))?; sf!(out.write(r)); Ok(())
+    }
+    pub(super) unsafe fn a_wilson_dew_temperature<T: Float>(comps: Comp<T>, comps_len: usize, y: *const T, y_len: usize, p: T, out: *mut T) -> Result<(), Fail> {
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_dew_temperature(c, core::slice::from_raw_parts(y, y_len), p)))?; sf!(out.write(r)); Ok(())
+    }
+    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
+    pub(super) unsafe fn a_wilson_vapor_fraction<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, k_len: usize, out: *mut T) -> Result<(), Fail> {
+        let mut ks = [T::ZERO; 64];
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_vapor_fraction(c, core::slice::from_raw_parts(z, z_len), t, p, ks.split_at_mut(k_len.min(64)).0)))?;
+        sf!(copy_out(&ks, k, comps_len)); sf!(out.write(r)); Ok(())
+    }
+    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
+    pub(super) unsafe fn a_wilson_flash<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, x: *mut T, y: *mut T, xyk_len: usize, out: *mut T) -> Result<(), Fail> {
+        let (mut ks, mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64], [T::ZERO; 64]);
+        let n = xyk_len.min(64);
+        let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_flash(c, core::slice::from_raw_parts(z, z_len), t, p, ks.split_at_mut(n).0, xs.split_at_mut(n).0, ys.split_at_mut(n).0)))?;
+        sf!(copy_out(&ks, k, comps_len)); sf!(copy_out(&xs, x, comps_len)); sf!(copy_out(&ys, y, comps_len)); sf!(out.write(r)); Ok(())
+    }
+    pub(super) unsafe fn a_saturation_pressure<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; sf!(with_comp(comp, out, |c| fugacity::saturation_pressure(f, c, t))) }
+    pub(super) unsafe fn a_saturation_temperature<T: Float>(family: i32, comp: Comp<T>, p: T, out: *mut T) -> Result<(), Fail> { let f = fam(family)?; sf!(with_comp(comp, out, |c| fugacity::saturation_temperature(f, c, p))) }
+    pub(super) unsafe fn a_saturation_z<T: Float>(family: i32, comp: Comp<T>, t: T, out: *mut T) -> Result<(), Fail> {
+        let f = fam(family)?; let c = component(sf!(&*comp));
+        let [liquid, vapor] = fugacity::saturation_z(f, &c, t)?;
+        sf!(out.write(liquid)); sf!(out.add(1).write(vapor)); Ok(())
+    }
+    pub(super) unsafe fn a_bubble_pressure<T: Float>(mixture: *const RmCubiceosMixture<T>, x: *const T, x_len: usize, t: T, y: *mut T, y_len: usize, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let mut ys = [T::ZERO; 64];
+            let p = fugacity::bubble_pressure(m, core::slice::from_raw_parts(x, x_len), t, &mut [T::ZERO; fugacity::SATURATION_WORK * 64], output(&mut ys, y_len))?;
+            copy_out(&ys, y, m.count()); out.write(p); Ok(())
+        }))
+    }
+    pub(super) unsafe fn a_dew_pressure<T: Float>(mixture: *const RmCubiceosMixture<T>, y: *const T, y_len: usize, t: T, x: *mut T, x_len: usize, out: *mut T) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let mut xs = [T::ZERO; 64];
+            let p = fugacity::dew_pressure(m, core::slice::from_raw_parts(y, y_len), t, &mut [T::ZERO; fugacity::SATURATION_WORK * 64], output(&mut xs, x_len))?;
+            copy_out(&xs, x, m.count()); out.write(p); Ok(())
+        }))
+    }
     pub(super) unsafe fn a_translated_volume<T: Float>(x: *const T, x_len: usize, c: *const T, c_len: usize, v: T, out: *mut T) -> Result<(), Fail> {
         // SAFETY: `x` is valid for `x_len` reads by the contract of the export.
         let xs = unsafe { core::slice::from_raw_parts(x, x_len) };
@@ -595,11 +666,14 @@ mod adapters {
     }
 }
 use adapters::{
-    a_alpha, a_ln_phi, a_ln_phi_shift, a_m_factor, a_mixture_check, a_mixture_d2a_dt2,
-    a_mixture_params, a_omega_a, a_omega_b, a_phase_compositions, a_pressure, a_pt_flash, a_pure_a,
-    a_pure_b, a_pure_da_dt, a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy,
-    a_residual_gibbs, a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_k,
-    a_wilson_ln_k, a_wilson_pressure, a_z_phase, a_z_roots,
+    a_alpha, a_bubble_pressure, a_dew_pressure, a_ln_phi, a_ln_phi_shift, a_m_factor,
+    a_mixture_check, a_mixture_d2a_dt2, a_mixture_params, a_omega_a, a_omega_b,
+    a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
+    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
+    a_saturation_pressure, a_saturation_temperature, a_saturation_z, a_stability_test,
+    a_tangent_plane_distance, a_translated_volume, a_wilson_bubble_pressure,
+    a_wilson_bubble_temperature, a_wilson_dew_pressure, a_wilson_dew_temperature, a_wilson_flash,
+    a_wilson_k, a_wilson_ln_k, a_wilson_pressure, a_wilson_vapor_fraction, a_z_phase, a_z_roots,
 };
 
 /// The kind of a code.

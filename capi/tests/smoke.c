@@ -20,6 +20,34 @@ static void check(int ok, const char *name)
 #define CALL(s, n, ...) CHECK(API(n, s)(__VA_ARGS__, NULL) == 0)
 #define SCALAR(s, n, ...) (o = (T)NAN, CALL(s, n, __VA_ARGS__, &o), CHECK(isfinite(o)))
 #define OFFSET(t, f, n) CHECK(offsetof(t, f) == (n))
+/* New exports have their own smoke suite to keep each C test below the lint size limit. */
+#define PART2_SUITE(Real, S) \
+static void part2##S(void) \
+{ \
+    typedef Real T; typedef TYPE(component, S) C; typedef TYPE(mixture, S) M; \
+    const C comps[2] = {{(T)190.564, (T)4.5992e6, (T)0.01142}, \
+                        {(T)425.125, (T)3.796e6, (T)0.201}}; \
+    M m = {comps, 2, NULL, 0, 2}; \
+    const T feed[2] = {(T)0.4, (T)0.6}; \
+    T o; T x[2]; T y[2]; T work[2]; \
+    SCALAR(S, wilson_bubble_pressure, comps, 2, feed, 2, (T)250); \
+    SCALAR(S, wilson_dew_pressure, comps, 2, feed, 2, (T)250); \
+    SCALAR(S, wilson_bubble_temperature, comps, 2, feed, 2, (T)3e6); \
+    SCALAR(S, wilson_dew_temperature, comps, 2, feed, 2, (T)3e6); \
+    SCALAR(S, wilson_vapor_fraction, comps, 2, feed, 2, (T)250, (T)3e6, work, 2); \
+    CHECK(isfinite(work[0]) && isfinite(work[1])); \
+    SCALAR(S, wilson_flash, comps, 2, feed, 2, (T)250, (T)3e6, work, x, y, 2); \
+    CHECK(isfinite(work[0]) && isfinite(x[0]) && isfinite(y[1])); \
+    SCALAR(S, saturation_pressure, 2, &comps[1], (T)300); CHECK(o > (T)0); \
+    SCALAR(S, saturation_temperature, 2, &comps[1], (T)1e5); CHECK(o > (T)0); \
+    CALL(S, saturation_z, 2, &comps[1], (T)300, x); CHECK(x[0] < x[1]); \
+    SCALAR(S, bubble_pressure, &m, feed, 2, (T)300, y, 2); CHECK(isfinite(y[0])); \
+    SCALAR(S, dew_pressure, &m, feed, 2, (T)300, x, 2); CHECK(isfinite(x[0])); \
+    CHECK(API(wilson_dew_pressure, S)(comps, 2, feed, 2, (T)-1, &o, NULL) == 1281); \
+}
+PART2_SUITE(double, )
+PART2_SUITE(float, _f32)
+
 #define SUITE(Real, S, EPS, TOL) \
 static void run##S(void) \
 { \
@@ -132,7 +160,7 @@ static void detail_checks(void)
 int main(void)
 {
     const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
-    run(); run_f32(); detail_checks();
+    run(); run_f32(); part2(); part2_f32(); detail_checks();
     CHECK(rm_cubiceos_error_kind(1 + 256 * 3) == 1);
     for (size_t i = 0; i < 7; ++i) { CHECK(strcmp(rm_cubiceos_error_kind_name((int32_t)i), names[i]) == 0); }
     CHECK(strcmp(rm_cubiceos_error_kind_name(769), "invalid_input") == 0);
