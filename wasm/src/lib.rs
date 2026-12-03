@@ -403,12 +403,12 @@ mod tests {
         let cs = [Component { tc: T::from_f64(300.0), pc: T::from_f64(5e6), omega: T::from_f64(0.1) }, Component { tc: T::from_f64(400.0), pc: T::from_f64(4e6), omega: T::from_f64(0.2) }];
         let Ok(m) = Mixture::new(Family::Pr, &cs, &[]) else { return Vec::new() };
         let [c, d] = &cs;
+        let mut all: Vec<Case> = Vec::new();
         let (pr, x, f) = (Family::Pr, s::<T>(&[0.4, 0.6]), T::from_f64);
         let (t, p) = (f(350.0), f(1e6));
         let (h, tp, xs, st2) = ([2.0], [350.0, 1e6], [0.4, 0.6], [2.0, 0.5]);
         let (mut x1, mut y1, mut k1, mut w1, mut o) = (vec![T::ZERO; 2], vec![T::ZERO; 2], vec![T::ZERO; 2], vec![T::ZERO; 1000], vec![T::ZERO; 2]);
         let kk = s::<T>(&st2);
-        let mut all: Vec<Case> = Vec::new();
         all.push((a(&[&h]), v(Ok(eos::omega_a::<T>(pr)))));
         all.push((a(&[&h]), v(Ok(eos::omega_b::<T>(pr)))));
         all.push((a(&[&h, &[0.1]]), v(eos::m_factor(pr, f(0.1)))));
@@ -467,7 +467,7 @@ mod tests {
             let got = call::<T>(u32::try_from(i).unwrap_or(0), args, &mut out);
             match want {
                 Ok(w) => assert!(got.is_ok() && bits(&out) == bits(w), "function {i}: {got:?}"),
-                Err(e) => assert!(false, "function {i}: the test input gives the core error {e:?}"),
+                Err(e) => assert!(want.is_ok(), "function {i}: the test input gives the core error {e:?}"),
             }
         }
     }
@@ -498,7 +498,7 @@ mod tests {
         let mut out = vec![1.0];
         for (f, args) in [(2_u32, vec![2.0]), (2, vec![2.0, 0.1, 0.1]), (99, vec![]), (0, vec![9.0]), (0, vec![0.5])] {
             assert!(matches!(call::<f64>(f, &args, &mut out), Err(Fault::BadCall(_))), "{f}");
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         rm_cubiceos_wasm_args(1);
         assert_eq!(rm_cubiceos_wasm_call(2), RM_CUBICEOS_WASM_BAD_CALL);
