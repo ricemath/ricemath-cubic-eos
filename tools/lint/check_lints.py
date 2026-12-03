@@ -229,15 +229,15 @@ def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
     count = 0
     for attribute in rust_attributes(text):
         # Keep reason's string delimiter, but ignore lint-like text inside it or comments.
-        attribute = re.sub(
+        clean = re.sub(
             r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
             lambda match: '""' if match.group().startswith('"') else " ",
             attribute,
             flags=re.DOTALL,
         )
-        if re.search(r"\ballow\s*\(", attribute):
+        if re.search(r"\ballow\s*\(", clean):
             faults.append(f"check_lints: {name}: allow attribute is forbidden")
-        for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
+        for match in re.finditer(r"\bexpect\s*\((.*?)\)", clean, re.DOTALL):
             body = match.group(1)
             if not re.search(r'\breason\s*=\s*"', body):
                 faults.append(f"check_lints: {name}: expect attribute needs a reason string")
