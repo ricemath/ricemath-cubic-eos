@@ -104,6 +104,7 @@ use warnings;
 
 use English      qw( -no_match_vars );
 use Scalar::Util qw( blessed );
+
 use Math::RiceMath::CubicEos qw( omega_a omega_b m_factor alpha rachford_rice pure_b );
 
 printf "omega_a PR: %.4f\n", omega_a(2);

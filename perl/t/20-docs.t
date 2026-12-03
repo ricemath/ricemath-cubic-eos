@@ -7,13 +7,14 @@ use Test2::V0;
 use Carp       qw( croak );
 use English    qw( -no_match_vars );
 use FindBin    qw( $Bin );
-use File::Spec ();
-use Math::RiceMath::CubicEos ();
+use File::Spec qw();
 
-my $root    = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-my $script  = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my $doc     = File::Spec->catfile( $root, 'docs', 'perl.md' );
-my $marker  = '<!-- expected output of perl/examples/example.pl -->';
+use Math::RiceMath::CubicEos qw();
+
+my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
 
 sub slurp {
     my ($path) = @_;
@@ -39,8 +40,8 @@ local $INPUT_RECORD_SEPARATOR = undef;
 my $got = <$out>;
 close $out or croak "The example failed: $CHILD_ERROR";
 
-my $text   = slurp($doc);
-my $at     = index $text, $marker;
+my $text = slurp($doc);
+my $at   = index $text, $marker;
 ok $at >= 0, 'the document has the marker';
 my $want = block_after( $text, 'text', $at );
 ok defined $want, 'a text block follows the marker';
