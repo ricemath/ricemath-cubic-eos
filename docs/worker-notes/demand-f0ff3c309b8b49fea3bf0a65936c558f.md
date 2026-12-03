@@ -5,3 +5,4 @@ Run focused Perl checks and the declared gate; record evidence and any environme
 The gate sets PERL5LIB and the required FFI::Platypus::Buffer loads with that path; a full gate is running. The existing example exceeds five calls and concentrates on pure parameters, so revise it to cover roots and Wilson estimates too.
 - 2026-12-03T18:09:33Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f0ff3c309b8b49fea3bf0a65936c558f.md, perl/examples/example.pl.
 - 2026-12-03T18:10:33Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-f0ff3c309b8b49fea3bf0a65936c558f.md, perl/examples/example.pl.
+- 2026-12-03T18:11:34Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-f0ff3c309b8b49fea3bf0a65936c558f.md, perl/examples/example.pl.
