@@ -119,7 +119,8 @@ const unpack = (name, r) => {
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const bytes = ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module);
   /** @type {WebAssembly.Exports & {memory: WebAssembly.Memory} & Record<string, any>} */
   const e = /** @type {any} */ (instance.exports);
