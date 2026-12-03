@@ -250,7 +250,7 @@ fn root_factor<T: Float>(
     let m = m_of(family, omega);
     let st = tr.sqrt();
     let s = T::ONE + m * (T::ONE - st);
-    if s >= T::ZERO {
+    if s > T::ZERO {
         Ok((s, st, m))
     } else {
         Err(Error::InvalidInput {
@@ -490,7 +490,7 @@ impl<T: Float> Reduced<T> {
     #[must_use]
     pub fn ln_z_minus_b(&self, z: T) -> T {
         let w = (z - T::ONE) - self.b;
-        if w.abs() <= T::HALF {
+        if w.abs() < T::HALF {
             w.ln_1p()
         } else {
             (z - self.b).ln()
