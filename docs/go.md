@@ -133,8 +133,8 @@ using it. Empty kij means zero interactions; otherwise supply a symmetric row-ma
 n by n array with zero diagonal and entries less than 1. Fractions are nonnegative
 and have positive sum. Work and output slices belong to the caller; provide separate
 storage, with sizes from function comments. Mixture parameters, residual properties,
-roots used for fugacity and pressure use `3*n` work entries; `StabilityTest` uses
-`5*n`; `BubblePressure` and `DewPressure` use `SaturationWork*n`; `PtFlash` uses
+roots used for fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`; `StabilityTest` uses
+`6*n`; `BubblePressure` and `DewPressure` use `SaturationWork*n`; `PtFlash` uses
 `FlashWork*n`. Output composition slices need n entries.
 
 `PtFlash` uses Wilson initialization and successive substitution with a 500-step
@@ -182,7 +182,7 @@ The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, with mixtu
 from `cases.tsv`. They check route O bounds, available route X values, monotonic
 route P groups, and error categories and argument names. Additional replays use
 `tests/data/mixing_d2a.tsv`, `mixing_d2a_f32.tsv`, `wilson_saturation.tsv` and
-`wilson_saturation_f32.tsv`. Pure saturation, stability, equilibrium, material
+`wilson_saturation_f32.tsv`, `wilson_flash.tsv` and `wilson_flash_f32.tsv`. Pure saturation, stability, equilibrium, material
 balances, input order, slice tails and error wrapping have separate Go checks.
 
 Run the examples and document checks from the repository root:
