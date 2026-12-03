@@ -4,10 +4,12 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_cubic_eos::{
-    Component, Error, Family, Float, MIX_WORK, Mixture, eos, flash, fugacity, mixing, rachford_rice,
-    residual, roots, volume, wilson,
+    Component, Error, Family, Float, MIX_WORK, Mixture, eos, flash, fugacity, mixing,
+    rachford_rice, residual, roots, volume, wilson,
 };
-use ricemath_cubic_eos_capi::{RmCubiceosErrorDetail, family as c_family, fault_of, phase as c_phase};
+use ricemath_cubic_eos_capi::{
+    RmCubiceosErrorDetail, family as c_family, fault_of, phase as c_phase,
+};
 
 /// Status of a call with a wrong argument count, an unknown number or a value that is no code.
 pub const RM_CUBICEOS_WASM_BAD_CALL: i32 = 100;
@@ -91,7 +93,11 @@ struct Rd<'a> {
 }
 impl Rd<'_> {
     fn raw(&mut self) -> R<f64> {
-        let v = self.a.get(self.i).copied().ok_or(E::Bad("too few values"))?;
+        let v = self
+            .a
+            .get(self.i)
+            .copied()
+            .ok_or(E::Bad("too few values"))?;
         self.i += 1;
         Ok(v)
     }
@@ -100,12 +106,15 @@ impl Rd<'_> {
     }
     fn code(&mut self) -> R<i32> {
         let v = self.raw()?;
-        whole(v).and_then(|w| i32::try_from(w).ok()).ok_or(E::Bad("a code is not a whole number"))
+        whole(v)
+            .and_then(|w| i32::try_from(w).ok())
+            .ok_or(E::Bad("a code is not a whole number"))
     }
     fn count(&mut self) -> R<usize> {
         let v = self.raw()?;
         let n = whole(v).and_then(|w| usize::try_from(w).ok());
-        n.filter(|n| *n <= MAX_VALUES).ok_or(E::Bad("a length is not valid"))
+        n.filter(|n| *n <= MAX_VALUES)
+            .ok_or(E::Bad("a length is not valid"))
     }
     fn fam(&mut self) -> R<Family> {
         let c = self.code()?;
@@ -115,7 +124,11 @@ impl Rd<'_> {
         (0..n).map(|_| self.t()).collect()
     }
     fn comp<T: Float>(&mut self) -> R<Component<T>> {
-        Ok(Component { tc: self.t()?, pc: self.t()?, omega: self.t()? })
+        Ok(Component {
+            tc: self.t()?,
+            pc: self.t()?,
+            omega: self.t()?,
+        })
     }
     fn comps<T: Float>(&mut self) -> R<Vec<Component<T>>> {
         let n = self.count()?;
@@ -128,7 +141,11 @@ impl Rd<'_> {
         Ok((f, cs, self.vec(m)?))
     }
     fn end(&self) -> R<()> {
-        if self.i == self.a.len() { Ok(()) } else { Err(E::Bad("too many values")) }
+        if self.i == self.a.len() {
+            Ok(())
+        } else {
+            Err(E::Bad("too many values"))
+        }
     }
 }
 
@@ -278,7 +295,17 @@ struct State {
     detail: RmCubiceosErrorDetail,
 }
 fn no_detail(code: i32) -> RmCubiceosErrorDetail {
-    RmCubiceosErrorDetail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmCubiceosErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: RmCubiceosErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] } }) };
@@ -291,7 +318,10 @@ fn run<T: Float>(function: u32) -> i32 {
         let st = &mut *s.borrow_mut();
         let (status, detail) = match call::<T>(function, &st.args, &mut st.out) {
             Ok(()) => (0, no_detail(0)),
-            Err(Fault::BadCall(_)) => (RM_CUBICEOS_WASM_BAD_CALL, no_detail(RM_CUBICEOS_WASM_BAD_CALL)),
+            Err(Fault::BadCall(_)) => (
+                RM_CUBICEOS_WASM_BAD_CALL,
+                no_detail(RM_CUBICEOS_WASM_BAD_CALL),
+            ),
             Err(Fault::Core(f)) => (f.detail().code, f.detail()),
         };
         st.detail = detail;
@@ -466,8 +496,14 @@ mod tests {
             let mut out = Vec::new();
             let got = call::<T>(u32::try_from(i).unwrap_or(0), args, &mut out);
             match want {
-                Ok(w) => assert!(got.is_ok() && bits(&out) == bits(w), "function {i}: {got:?}"),
-                Err(e) => assert!(want.is_ok(), "function {i}: the test input gives the core error {e:?}"),
+                Ok(w) => assert!(
+                    got.is_ok() && bits(&out) == bits(w),
+                    "function {i}: {got:?}"
+                ),
+                Err(e) => assert!(
+                    want.is_ok(),
+                    "function {i}: the test input gives the core error {e:?}"
+                ),
             }
         }
     }
@@ -483,21 +519,45 @@ mod tests {
     fn core_errors_give_the_c_code_and_field() -> Result<(), String> {
         let mut out = Vec::new();
         let nan = f64::NAN;
-        let bad = [(2_u32, vec![2.0, nan], 513, "omega"), (18, vec![1e-6, nan, 1e6], 513, "t"), (21, vec![300.0, 5e6, 0.1, nan], 513, "t")];
+        let bad = [
+            (2_u32, vec![2.0, nan], 513, "omega"),
+            (18, vec![1e-6, nan, 1e6], 513, "t"),
+            (21, vec![300.0, 5e6, 0.1, nan], 513, "t"),
+        ];
         for (f, args, code, field) in bad {
             let r = call::<f64>(f, &args, &mut out);
-            let Err(Fault::Core(e)) = r else { return Err(format!("function {f}: {r:?}")) };
+            let Err(Fault::Core(e)) = r else {
+                return Err(format!("function {f}: {r:?}"));
+            };
             let d = e.detail();
-            let text: Vec<u8> = d.field.iter().flat_map(|c| c.to_ne_bytes()).take_while(|b| *b != 0).collect();
-            assert_eq!((d.code, String::from_utf8_lossy(&text).into_owned()), (code, field.to_owned()), "function {f}");
+            let text: Vec<u8> = d
+                .field
+                .iter()
+                .flat_map(|c| c.to_ne_bytes())
+                .take_while(|b| *b != 0)
+                .collect();
+            assert_eq!(
+                (d.code, String::from_utf8_lossy(&text).into_owned()),
+                (code, field.to_owned()),
+                "function {f}"
+            );
         }
         Ok(())
     }
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
         let mut out = vec![1.0];
-        for (f, args) in [(2_u32, vec![2.0]), (2, vec![2.0, 0.1, 0.1]), (99, vec![]), (0, vec![9.0]), (0, vec![0.5])] {
-            assert!(matches!(call::<f64>(f, &args, &mut out), Err(Fault::BadCall(_))), "{f}");
+        for (f, args) in [
+            (2_u32, vec![2.0]),
+            (2, vec![2.0, 0.1, 0.1]),
+            (99, vec![]),
+            (0, vec![9.0]),
+            (0, vec![0.5]),
+        ] {
+            assert!(
+                matches!(call::<f64>(f, &args, &mut out), Err(Fault::BadCall(_))),
+                "{f}"
+            );
             assert_eq!(out.len(), 0);
         }
         rm_cubiceos_wasm_args(1);
