@@ -13,6 +13,7 @@ func ExampleOmegaA() {
 	a := cubiceos.OmegaA[float64](cubiceos.FamilyVanDerWaals)
 	fmt.Printf("omega_a %.10g\n", a)
 	// docs:end
+
 	// Output:
 	// omega_a 0.421875
 }
@@ -68,6 +69,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: omega
