@@ -12,3 +12,4 @@ Confirmed code mismatches reflect Rust versus C argument numbering. Kept exact a
 Fixed remaining lint naming issue; independently classified every replay mismatch while the full gate runs.
 All 262 differences are status-position encoding only; output bits and detail fields match across all 8194 rows. Focused replay takes 1.429 seconds; framing edge tests and missing-variable failure pass.
 Both new files pass perlcritic and perltidy; existing Perl dist and binding tests pass. Full gate remains in its Rust test build.
+Existing Perl suite passes 595 tests in 1.229 seconds; diff whitespace check passes. Rust std suite is green; gate is testing no_std next. Exact status requirement remains blocked by incompatible shared protocol encoding.
