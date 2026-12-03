@@ -264,7 +264,7 @@ func newSaturation[T Float](f Family, c *Component[T], t T) (*saturation[T], err
 func (s *saturation[T]) step() (p T, done bool, err error) {
 	p = exp(s.lp)
 	r := Reduced[T]{s.a * p / (s.rt * s.rt), s.b * p / s.rt}
-	if !(isFinite(r.A) && isFinite(r.B) && r.B > 0) {
+	if !isFinite(r.A) || !isFinite(r.B) || r.B <= 0 {
 		return 0, false, &NoValueError{"saturation parameters not representable"}
 	}
 	zl, zv, err := phaseRoots(s.family, r.A, r.B)
@@ -390,7 +390,7 @@ func SaturationTemperature[T Float](f Family, c *Component[T], p T) (T, error) {
 	target := ln(p)
 	lo, hi := T(0), c.Tc
 	t := c.Tc / (1 - (target-ln(c.Pc))/(fromF64[T](5.373)*(1+c.Omega)))
-	if !(t > lo && t < hi) {
+	if !isFinite(t) || t <= lo || t >= hi {
 		t = hi * 0.5
 	}
 	for range 100 {
