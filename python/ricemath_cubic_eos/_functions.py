@@ -58,6 +58,17 @@ class MixParams:
 
 
 @dataclass(frozen=True)
+class Flash:
+    """Vapor fraction, both compressibility factors, the flash code and the iteration count."""
+
+    v: float
+    z_liquid: float
+    z_vapor: float
+    phase: int
+    iterations: int
+
+
+@dataclass(frozen=True)
 class Roots:
     """The real roots greater than B, in ascending order."""
 
@@ -86,12 +97,101 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "pressure": ("mix", "x", "t", "v", "work"),
     "translated_volume": ("x", "c", "v"),
     "ln_phi_shift": ("c", "t", "p"),
+    "wilson_k": ("comp", "t", "p"),
+    "wilson_ln_k": ("comp", "t", "p"),
+    "wilson_pressure": ("comp", "t"),
+    "wilson_bubble_pressure": ("comps", "x", "t"),
+    "wilson_dew_pressure": ("comps", "y", "t"),
+    "wilson_bubble_temperature": ("comps", "x", "p"),
+    "wilson_dew_temperature": ("comps", "y", "p"),
+    "wilson_vapor_fraction": ("comps", "z", "t", "p", "k"),
+    "wilson_flash": ("comps", "z", "t", "p", "k", "x", "y"),
+    "ln_phi": ("mix", "x", "t", "p", "z", "work", "out"),
+    "tangent_plane_distance": ("mix", "z", "w", "t", "p", "work"),
+    "stability_test": ("mix", "z", "t", "p", "work", "out"),
+    "saturation_pressure": ("family", "comp", "t"),
+    "saturation_z": ("family", "comp", "t"),
+    "saturation_temperature": ("family", "comp", "p"),
+    "bubble_pressure": ("mix", "x", "t", "work", "y"),
+    "dew_pressure": ("mix", "y", "t", "work", "x"),
+    "pt_flash": ("mix", "z", "t", "p", "work", "x", "y"),
 }
-# The C functions `residual_*` and `pressure` keep their own scratch: their Python `work`
-# argument is accepted for the Rust signature and not used.
+# The C functions `residual_*`, `pressure` and the part 2 mixture functions keep their own
+# scratch: their Python `work` argument is accepted for the Rust signature and not used.
+UNUSED_WORK = frozenset(
+    {
+        "residual_enthalpy",
+        "residual_entropy",
+        "residual_gibbs",
+        "pressure",
+        "ln_phi",
+        "tangent_plane_distance",
+        "stability_test",
+        "bubble_pressure",
+        "dew_pressure",
+        "pt_flash",
+    },
+)
+# Arrays that share one C length argument: the C library takes the shortest of them.
+SHARED_LENGTH = {
+    "phase_compositions": ("x", "y"),
+    "wilson_flash": ("k", "x", "y"),
+    "pt_flash": ("x", "y"),
+}
+# The part 2 functions that `PROTOTYPES` of the loader does not list (kinds, outputs last).
+EXTRA_PROTOTYPES: dict[str, str] = {
+    "wilson_bubble_pressure": "in_components size in_real size real out_real",
+    "wilson_dew_pressure": "in_components size in_real size real out_real",
+    "wilson_bubble_temperature": "in_components size in_real size real out_real",
+    "wilson_dew_temperature": "in_components size in_real size real out_real",
+    "wilson_vapor_fraction": "in_components size in_real size real real out_real size out_real",
+    "wilson_flash": "in_components size in_real size real real out_real out_real out_real size out_real",
+    "saturation_pressure": "code in_component real out_real",
+    "saturation_z": "code in_component real out_pair",
+    "saturation_temperature": "code in_component real out_real",
+    "bubble_pressure": "in_mixture in_real size real out_real size out_real",
+    "dew_pressure": "in_mixture in_real size real out_real size out_real",
+}
+ALL_PROTOTYPES = {**PROTOTYPES, **EXTRA_PROTOTYPES}
+
+def _flash_struct(real: type) -> type[ctypes.Structure]:
+    """The C flash result of one precision, with the layout of the C header."""
+
+    class CFlash(ctypes.Structure):
+        _fields_ = (
+            ("v", real),
+            ("z_liquid", real),
+            ("z_vapor", real),
+            ("phase", ctypes.c_int32),
+            ("iterations", ctypes.c_uint32),
+        )
+
+    return CFlash
 
 
-_OUT_TYPES = {"out_real": "real", "out_mix_params": "MixParams", "out_roots": "Roots"}
+# The per-precision types of the loader, plus the kinds of part 2.
+TYPES: dict[str, dict[str, Any]] = {
+    suffix: {
+        **types,
+        "Flash": _flash_struct(types["real"]),
+        "in_components": ctypes.POINTER(types["Component"]),
+        "out_pair": ctypes.POINTER(types["real"]),
+    }
+    for suffix, types in STRUCTS.items()
+}
+_DETAIL = ctypes.POINTER(ErrorDetail)
+for _suffix, _types in TYPES.items():
+    for _name, _kinds in EXTRA_PROTOTYPES.items():
+        _function = getattr(LIB, f"rm_cubiceos_{_name}{_suffix}")
+        _function.argtypes = [_types[_kind] for _kind in _kinds.split()] + [_DETAIL]
+        _function.restype = ctypes.c_int32
+
+_OUT_TYPES = {
+    "out_real": "real",
+    "out_mix_params": "MixParams",
+    "out_roots": "Roots",
+    "out_flash": "Flash",
+}
 
 
 def _component(comp: Component, types: dict[str, Any]) -> ctypes.Structure:
