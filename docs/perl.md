@@ -101,6 +101,11 @@ The gate runs these steps for every `.pm`, `.t`, `.pl` file and `Makefile.PL` un
 - `perltidy --profile=perl/.perltidyrc -st` with no change;
 - `prove -I perl/lib -r perl/t`, which replays the fixtures, runs the example and checks the dist.
 
+When FFI::Platypus 2.00 is unavailable, the gate skips compilation of files that import it,
+directly or through the binding or fixture replay helper, and skips `prove`. Compilation of
+independent files and POD checks still run. Test files also need Test2::V0 for compilation.
+Missing optional lint tools are reported as skipped.
+
 A lint exception needs a named policy and a reason, on one line:
 
 ```text

@@ -222,10 +222,14 @@ while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
 )
 perl_test2=0
 if perl -MTest2::V0 -e1 2>/dev/null; then perl_test2=1; fi
+perl_ffi=0
+if perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then perl_ffi=1; fi
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
   if [[ "$f" == *.t ]] && [ "$perl_test2" -eq 0 ]; then
     echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  elif [ "$perl_ffi" -eq 0 ] && grep -Eq '^[[:space:]]*(use|require)[[:space:]]+(FFI::Platypus|Math::RiceMath::CubicEos([[:space:];]|::FFI)|Replay([[:space:];]))' "$f"; then
+    echo "SKIPPED: FFI::Platypus 2.00 is not installed; perl -c $f"
   else
     perl -Iperl/lib -c "$f"
   fi
@@ -261,7 +265,7 @@ if have perltidy; then
 fi
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+if [ "$perl_ffi" -eq 0 ]; then
   echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
 elif [ "$perl_test2" -eq 0 ]; then
   echo "SKIPPED: Test2::V0 is not installed; Perl tests"
