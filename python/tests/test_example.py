@@ -21,7 +21,7 @@ def block(document: str, example: str) -> str:
 
 def test_example_output_equals_document_and_c_block() -> None:
     """Given the example, when run, then its output equals both blocks."""
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")} | {"PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
