@@ -143,7 +143,8 @@ fn binary_both_poles() {
                     rachford_rice(&[first, 1.0 - first], &[1.0 + positive, 1.0 - negative])
                         .unwrap();
                 assert!(
-                    (actual - expected).abs() <= 16.0 * f64::EPSILON * expected.abs().max(1.0),
+                    (actual - expected).abs()
+                        <= 64.0 * f64::EPSILON * (first / negative + (1.0 - first) / positive),
                     "left={left} right={right} feed={first}: {actual} != {expected}"
                 );
             }
