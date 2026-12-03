@@ -15,3 +15,4 @@ Final diff whitespace check is clean. Existing Perl regression tests pass with o
 Host no_std tests, Rust documentation and the microcontroller core build passed. The gate is now validating C and WebAssembly build targets before the language binding suites.
 The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning unchanged checks with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 - 2026-12-03T15:33:49Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: docs/worker-notes/demand-ed5efcba86b842398c9cf5acccfcc6e7.md, perl/MANIFEST, perl/lib/Math/RiceMath/CubicEos.pm, perl/lib/Math/RiceMath/CubicEos/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t.
+The gate rerun passes staticcheck and golangci-lint with writable temporary caches (zero issues). It has reached the Go race tests; Perl implementation and focused checks remain green.
