@@ -40,7 +40,7 @@ class Mirror(NamedTuple):
         """Return pressure and phase roots, stopping at four eps or a rounded zero step."""
         d, f, (tc, pc, om) = self.d, self.f, self.c
         t = d(temp)
-        a, _, b = M.pure(d, f, tc, pc, om, t)
+        a, _, b = M.pure(d, f, (tc, pc, om), t)
         rt = M.c(d, M.R) * t
         ob = M.c(d, M.OMEGA_B[M.kind(f)])
         d1, d2 = M.c(d, M.DELTA1[M.kind(f)]), M.c(d, M.DELTA2[M.kind(f)])
@@ -80,7 +80,7 @@ class Mirror(NamedTuple):
         t = tc / (d(1) - (target - np.log(pc)) / (d(5.373) * (d(1) + om)))
         for _ in range(100):
             ps, zl, zv = self.pressure(t)
-            a, da, b = M.pure(d, f, tc, pc, om, t)
+            a, da, b = M.pure(d, f, (tc, pc, om), t)
             rt = M.c(d, M.R) * t
             bb = b * ps / rt
             dh = rt * (zv - zl) + (t * da - a) / b * (

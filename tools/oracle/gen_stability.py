@@ -61,7 +61,7 @@ class State:
         a, b, *_ = M.mixture_params(self.typ, f, c, xs, t)
         aa, bb = M.reduced(self.typ, a, b, t, p)
         root = M.z_phase(self.typ, f, aa, bb, 2)
-        return M.ln_phi(self.typ, f, c, xs, t, p, root)
+        return M.ln_phi(self.typ, f, (c, xs), (t, p), root)
 
     def tpd(self, xs: list) -> object:
         """Compute normalized tangent-plane distance."""

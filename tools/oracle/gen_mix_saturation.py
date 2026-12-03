@@ -23,7 +23,7 @@ def phi(state: tuple, xs: list, p: object, phase: int) -> list:
         return X.ln_phi(f, c, xs, t, p, z)
     a, b, *_ = M.mixture_params(q, f, c, xs, t)
     aa, bb = M.reduced(q, a, b, t, p)
-    return M.ln_phi(q, f, c, xs, t, p, M.z_phase(q, f, aa, bb, phase))
+    return M.ln_phi(q, f, (c, xs), (t, p), M.z_phase(q, f, aa, bb, phase))
 def mirror(state: tuple, *, dew: bool) -> list:
     """Mirror Wilson initialization and 500 successive substitutions in numpy."""
     _, c, t, q = state
