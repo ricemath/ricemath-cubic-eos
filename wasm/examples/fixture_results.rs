@@ -352,7 +352,14 @@ fn job(cases: &[Case], file: &str, f: &[&str]) -> Res<Job> {
         "mixing_d2a" => mixing_d2a_job(cases, f),
         "pure_saturation" => pure_saturation_job(f),
         "stability" => stability_job(cases, f),
-        "wilson_flash" => wilson_job(cases, f, 2, 4, 0),
+        "wilson_flash" => {
+            let mut j = wilson_job(cases, f, 2, 4, 0)?;
+            let k = nums(field(f, 5)?)?;
+            if !k.iter().any(|v| *v < 1.0) || !k.iter().any(|v| *v > 1.0) {
+                j.error = Some("InvalidInput:k".to_string());
+            }
+            Ok(j)
+        }
         "wilson_saturation" => wilson_job(cases, f, 2, 3, 3),
         other => Err(format!("no reader for {other}")),
     }
@@ -371,11 +378,7 @@ fn run(single: bool, number: u32, args: &[f64]) -> Res<Outcome> {
             out,
             field: "-".to_string(),
         }),
-        Err(Fault::BadCall(why)) => Ok(Outcome {
-            status: 100,
-            out: Vec::new(),
-            field: format!("bad_call:{}", why.replace(' ', "_")),
-        }),
+        Err(Fault::BadCall(why)) => Err(format!("BadCall: {why}")),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             let bytes: Vec<u8> = d
@@ -421,7 +424,7 @@ fn check(error: Option<&str>, o: &Outcome) -> Res<bool> {
     let buffer = ["work", "out", "x", "y"]
         .iter()
         .any(|n| want.strip_prefix("InvalidInput:") == Some(n));
-    if (o.status == 0 && buffer) || o.status == 100 {
+    if o.status == 0 && buffer {
         return Ok(true);
     }
     Err(format!("expected {want}, got status {}", o.status))
