@@ -18,3 +18,4 @@ The gate stopped at Go staticcheck because its default cache directory is read-o
 The gate rerun passes staticcheck and golangci-lint with writable temporary caches (zero issues). It has reached the Go race tests; Perl implementation and focused checks remain green.
 Go race tests and benchmark smoke runs passed. The full gate is checking cross builds; no source fixes or further scope changes have been needed.
 Cross builds passed, WebAssembly replay matched all 8194 rows bit for bit, and Python tests passed (180 tests). The gate has reached Perl syntax, POD, lint, format and replay checks.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN using temporary writable Go caches. Perl syntax, POD, perlcritic, perltidy and all 593 assertions passed; no fixtures, C exports or gate changes were needed.
