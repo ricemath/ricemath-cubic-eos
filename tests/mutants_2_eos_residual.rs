@@ -12,7 +12,8 @@ fn alpha_rejects_root_factor_exactly_zero() {
         // Choose tr so that sqrt(tr) = 1 + 1/m; look for a pair where s is exactly 0.
         let st = 1.0 + 1.0 / m;
         let tr = st * st;
-        if tr.sqrt() != st || 1.0 + m * (1.0 - st) != 0.0 {
+        let s = 1.0 + m * (1.0 - st);
+        if tr.sqrt().to_bits() != st.to_bits() || s.to_bits() != 0.0_f64.to_bits() {
             continue;
         }
         hits += 1;
@@ -33,7 +34,7 @@ fn ln_z_minus_b_at_half_uses_ln() {
         let r = Reduced { a: 0.0_f64, b };
         for z in [1.5 + b, 0.5 + b] {
             let w = (z - 1.0) - b;
-            if w.abs() != 0.5 {
+            if w.abs().to_bits() != 0.5_f64.to_bits() {
                 continue;
             }
             let want = libm::log(z - b);
