@@ -12,3 +12,4 @@ Gate stopped because staticcheck tried writing its default cache outside writabl
 Writable-cache rerun passed staticcheck and golangci-lint (zero issues), and is running Go race tests and cross-builds before WebAssembly, Python and Perl.
 Go race tests and benchmark smoke runs passed; cross-build checks are still running with the writable cache.
 Go cross-builds remain in progress without diagnostics; waiting for the complete project gate rather than changing existing steps.
+COMPLETE: full tools/gate.sh exited zero and ended GATE GREEN with XDG_CACHE_HOME set to target/gate-cache. All Perl syntax, POD, critic, tidy and 10 dist assertions passed; missing-dependency and diagnostic edge checks passed. No git writes or publishing performed.
