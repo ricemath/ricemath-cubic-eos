@@ -186,7 +186,7 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
         9 | 10 => {
             let n = r.count()?;
             let (z, k) = (r.vec::<T>(n)?, r.vec::<T>(n)?);
-            if f == 9 { r.end()?; put(out, rachford_rice::rachford_rice(&z, &k)?); } else {
+            if f == 9 { r.end()?; put(out, rachford_rice(&z, &k)?); } else {
                 let v = r.t()?;
                 r.end()?;
                 let (mut x, mut y) = (zeros(n), zeros(n));
@@ -221,7 +221,7 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
         28 => { mix!(r, m, n); let (x, t, p, z) = (r.vec(n)?, r.t()?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); fugacity::ln_phi(&m, &x, t, p, z, &mut zeros(WORK * n), &mut o)?; put_all(out, &o); }
         29 => { mix!(r, m, n); let (z, w, t, p) = (r.vec(n)?, r.vec(n)?, r.t()?, r.t()?); r.end()?; put(out, fugacity::tangent_plane_distance(&m, &z, &w, t, p, &mut zeros(WORK * n))?); }
         30 => { mix!(r, m, n); let (z, t, p) = (r.vec(n)?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); put(out, fugacity::stability_test(&m, &z, t, p, &mut zeros(WORK * n), &mut o)?); put_all(out, &o); }
-        31 | 32 | 33 => {
+        31..=33 => {
             let (fm, c, s) = (r.fam()?, r.comp::<T>()?, r.t::<T>()?);
             r.end()?;
             match f { 31 => put(out, fugacity::saturation_pressure(fm, &c, s)?), 32 => put_all(out, &fugacity::saturation_z(fm, &c, s)?), _ => put(out, fugacity::saturation_temperature(fm, &c, s)?) }
