@@ -77,7 +77,7 @@ Use the generated header for parameter lists.
 | Core module | Functions and result units |
 |---|---|
 | `eos` | `omega_a`, `omega_b`, `m_factor`, `alpha`: dimensionless; `pure_a`: Pa m^6/mol^2; `pure_da_dt`: Pa m^6/(mol^2 K); `pure_b`: m^3/mol |
-| `mixing` | `mixture_check` (`Mixture::new`): validation only; `mixture_params`: a, b, da/dT in the units above; `reduced` (`MixParams::reduced`): dimensionless A, B |
+| `mixing` | `mixture_check` (`Mixture::new`): validation only; `mixture_params`: a, b, da/dT in the units above; `mixture_d2a_dt2`: d2a/dT2 in Pa m^6/(mol^2 K^2); `reduced` (`MixParams::reduced`): dimensionless A, B |
 | `roots` | `z_roots`, `z_phase`: dimensionless compressibility factors |
 | `wilson` | `wilson_k`, `wilson_ln_k`: dimensionless; `wilson_pressure`: Pa |
 | `volume` | `pressure`: Pa; `translated_volume`: m^3/mol; `ln_phi_shift`: dimensionless |
@@ -89,7 +89,7 @@ Use the generated header for parameter lists.
 `stability_test` gives the distance in `tm` (negative means unstable) and the trial
 composition in `out`. Fixture replay covers the named functions except
 `tangent_plane_distance` and `stability_test`; separate Rust and C checks cover stability.
-Only `rm_cubiceos_mixture_params` (and its `_f32` form) takes caller `work`:
+Only `rm_cubiceos_mixture_params` and `rm_cubiceos_mixture_d2a_dt2` (and their `_f32` forms) take caller `work`:
 provide at least `RM_CUBICEOS_MIX_WORK * comps_len` entries (3 per component).
 Other adapters keep scratch arrays on the stack, with the same 64-component limit.
 Rust methods such as `Reduced::log_term`, `Reduced::ln_z_minus_b` and `Mixture::count`

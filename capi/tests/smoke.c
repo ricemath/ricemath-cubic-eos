@@ -65,6 +65,7 @@ static void run##S(void) \
     CALL(S, mixture_check, &m); \
     CALL(S, mixture_params, &m, feed, 2, (T)300, work, 6, &params); \
     CHECK(isfinite(params.a) && isfinite(params.b) && isfinite(params.da_dt)); \
+    SCALAR(S, mixture_d2a_dt2, &m, feed, 2, (T)300, work, 6); CHECK(isfinite(o)); \
     CALL(S, reduced, &params, (T)300, (T)5e6, &reduced); \
     CHECK(isfinite(reduced.a) && isfinite(reduced.b)); \
     CALL(S, z_roots, 2, (T)0, (T)0.01, &roots); CHECK(roots.count == 1); \
