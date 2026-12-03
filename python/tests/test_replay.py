@@ -217,6 +217,16 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
     return 0, [bits(v) for v in got], "-"
 
 
+def _shape(status: int) -> tuple[int, bool]:
+    """Give the error kind and whether an argument position is set.
+
+    The module counts the position over its own parameter list and the C library over its own
+    (with the length arguments), so the same argument has two position numbers; the name of
+    the argument is compared on its own.
+    """
+    return status & 255, status >= 256
+
+
 def compare_line(line: Line) -> str | None:
     """`None` when the package gives the bits, status and field of the line, else a message."""
     try:
@@ -226,7 +236,7 @@ def compare_line(line: Line) -> str | None:
     want = line.want
     if line.name in ZERO_TAIL and len(want) > len(got) and not any(want[len(got) :]):
         want = want[: len(got)]
-    if (status, got, field) == (line.status, want, line.field):
+    if (_shape(status), got, field) == (_shape(line.status), want, line.field):
         return None
     hexed = ",".join(f"{b:016x}" for b in got) or "-"
     wanted = ",".join(f"{b:016x}" for b in line.want) or "-"
