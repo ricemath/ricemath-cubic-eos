@@ -86,7 +86,7 @@ sub rows {
 sub got {
     my ( $name, $result, @args ) = @_;
     return @{$result} if $name eq 'ln_phi' || $name eq 'saturation_z';
-    return ( @{$result}{qw( v z_liquid z_vapor phase iterations )}, @{ $args[-2] }, @{ $args[-1] } )
+    return ( @{$result}{qw( phase v z_liquid z_vapor iterations )}, @{ $args[-2] }, @{ $args[-1] } )
         if $name eq 'pt_flash';
     return ( $result, @{ $args[-2] }, @{ $args[-1] } ) if $name eq 'wilson_flash';
     return ( $result, @{ $args[-1] } )
@@ -107,6 +107,15 @@ for my $row ( @{$rows} ) {
     my $fmt = $type eq 'f32' ? 'f*' : 'd*';
     is pack( $fmt, got( $name, $result, @args ) ), pack( $fmt, @{$want} ),
         "$type $name bits of $label";
+    if ( $name eq 'wilson_flash' || $name eq 'wilson_vapor_fraction' ) {
+        my $k = $name eq 'wilson_flash' ? $args[-3] : $args[-1];
+        my $scalar
+            = Math::RiceMath::CubicEos->can( 'wilson_k' . ( $type eq 'f32' ? '_f32' : q{} ) );
+        is pack( $fmt, @{$k} ),
+            pack( $fmt, map { $scalar->( $_, $args[2], $args[3] ) } @{ $args[0] } ),
+            "$type $name writes K bits";
+    }
+
 }
 
 # Given invalid temperatures, each module preserves the C error detail.
@@ -122,16 +131,34 @@ for my $suffix ( q{}, '_f32' ) {
         my ( $name, $args, $field, $position ) = @{$case};
         my $error = dies { Math::RiceMath::CubicEos->can("$name$suffix")->( @{$args} ) };
         isa_ok $error, ['Math::RiceMath::CubicEos::Error::InvalidInput'], "$name$suffix class";
-        is $error->status,    1 + 256 * ( $position + 1 ), "$name$suffix status";
-        is $error->kind,      1,                           "$name$suffix kind";
-        is $error->kind_name, 'invalid_input',             "$name$suffix kind name";
-        is $error->field,     $field,                      "$name$suffix field";
-        is $error->position,  $position,                   "$name$suffix position";
-        is $error->reason,    'must be finite and > 0',    "$name$suffix reason";
-        is $error->set,       0,                           "$name$suffix number mask";
+        is $error->status,    1 + 256 * ( $position + 1 ),         "$name$suffix status";
+        is $error->kind,      1,                                   "$name$suffix kind";
+        is $error->kind_name, 'invalid_input',                     "$name$suffix kind name";
+        is $error->field,     $field,                              "$name$suffix field";
+        is $error->position,  $position,                           "$name$suffix position";
+        is $error->reason,    'must be finite and greater than 0', "$name$suffix reason";
+        is $error->set,       0,                                   "$name$suffix number mask";
         is [ map { $error->$_ } qw( expected found index expected_value found_value ) ],
             [ (undef) x 5 ], "$name$suffix unmarked fields";
     }
+}
+
+# Given mismatched output buffers, reject before entering the C adapter.
+for my $suffix ( q{}, '_f32' ) {
+    like dies {
+        Math::RiceMath::CubicEos->can("wilson_flash$suffix")
+            ->( [$comp], [1], 150, 1e5, [0], [], [0] )
+    }, qr/output lengths must match/xms, "wilson_flash$suffix rejects mismatched outputs";
+    like dies {
+        Math::RiceMath::CubicEos->can("pt_flash$suffix")->( $mix, [1], 150, 1e5, [], [], [0] )
+    }, qr/output lengths must match/xms, "pt_flash$suffix rejects mismatched outputs";
+    my $out   = [123];
+    my $error = dies {
+        Math::RiceMath::CubicEos->can("ln_phi$suffix")->( $mix, [1], 150, 1e5, 1, [], [] )
+    };
+    isa_ok $error, ['Math::RiceMath::CubicEos::Error::InvalidInput'], "ln_phi$suffix short output";
+    dies { Math::RiceMath::CubicEos->can("ln_phi$suffix")->( $mix, [1], -1, 1e5, 1, [], $out ) };
+    is $out, [123], "ln_phi$suffix failure preserves output";
 }
 open my $pm, '<', "$root/perl/lib/Math/RiceMath/CubicEos.pm"
     or croak "Cannot read module: $OS_ERROR";
