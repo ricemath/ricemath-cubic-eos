@@ -29,14 +29,14 @@ like dies { Replay::c_status( 'pt_flash', 1281 ) }, qr/No\sC\sargument/xms,
 
 # Given an unset variable, the test script must fail and name it.
 {
-    local $ENV{RICEMATH_CUBIC_EOS_RESULTS};
+    local $ENV{RICEMATH_CUBIC_EOS_RESULTS} = undef;
     delete $ENV{RICEMATH_CUBIC_EOS_RESULTS};
     my $err = gensym;
     my $pid = open3( my $input, my $output, $err, $EXECUTABLE_NAME,
         '-I', "$Bin/../lib", "$Bin/10-replay.t" );
     close $input or croak "Cannot close child input: $OS_ERROR";
-    my $message = do { local $INPUT_RECORD_SEPARATOR; <$err> };
-    my $stdout  = do { local $INPUT_RECORD_SEPARATOR; <$output> };
+    my $message = do { local $INPUT_RECORD_SEPARATOR = undef; <$err> };
+    my $stdout  = do { local $INPUT_RECORD_SEPARATOR = undef; <$output> };
     waitpid $pid, 0;
     isnt $CHILD_ERROR, 0, 'unset results variable fails';
     like $message, qr/RICEMATH_CUBIC_EOS_RESULTS/xms, 'failure names results variable';
