@@ -381,6 +381,7 @@ mod tests {
     const MIX: [f64; 9] = [2.0, 2.0, 300.0, 5e6, 0.1, 400.0, 4e6, 0.2, 0.0];
     const COMPS: [f64; 7] = [2.0, 300.0, 5e6, 0.1, 400.0, 4e6, 0.2];
     const C1: [f64; 3] = [300.0, 5e6, 0.1];
+    const C2: [f64; 3] = [400.0, 4e6, 0.2];
     fn a(parts: &[&[f64]]) -> Vec<f64> {
         parts.concat()
     }
@@ -401,7 +402,7 @@ mod tests {
     fn cases<T: Float>() -> Vec<Case> {
         let cs = [Component { tc: T::from_f64(300.0), pc: T::from_f64(5e6), omega: T::from_f64(0.1) }, Component { tc: T::from_f64(400.0), pc: T::from_f64(4e6), omega: T::from_f64(0.2) }];
         let Ok(m) = Mixture::new(Family::Pr, &cs, &[]) else { return Vec::new() };
-        let [c, _] = &cs;
+        let [c, d] = &cs;
         let (pr, x, f) = (Family::Pr, s::<T>(&[0.4, 0.6]), T::from_f64);
         let (t, p) = (f(350.0), f(1e6));
         let (h, tp, xs, st2) = ([2.0], [350.0, 1e6], [0.4, 0.6], [2.0, 0.5]);
@@ -435,17 +436,18 @@ mod tests {
         all.push((a(&[&COMPS, &xs, &[350.0]]), v(wilson::wilson_dew_pressure(&cs, &x, t))));
         all.push((a(&[&COMPS, &xs, &[1e6]]), v(wilson::wilson_bubble_temperature(&cs, &x, p))));
         all.push((a(&[&COMPS, &xs, &[1e6]]), v(wilson::wilson_dew_temperature(&cs, &x, p))));
-        all.push((a(&[&COMPS, &xs, &tp]), v(wilson::wilson_vapor_fraction(&cs, &x, t, p, &mut k1))));
-        let wf = wilson::wilson_flash(&cs, &x, t, p, &mut k1, &mut x1, &mut y1).map(|q| lead(&[q.to_f64()], &[&x1, &y1]));
-        all.push((a(&[&COMPS, &xs, &tp]), wf));
+        let (p5, tp5) = (f(5e6), [350.0, 5e6]);
+        all.push((a(&[&COMPS, &xs, &tp5]), v(wilson::wilson_vapor_fraction(&cs, &x, t, p5, &mut k1))));
+        let wf = wilson::wilson_flash(&cs, &x, t, p5, &mut k1, &mut x1, &mut y1).map(|q| lead(&[q.to_f64()], &[&x1, &y1]));
+        all.push((a(&[&COMPS, &xs, &tp5]), wf));
         let lp = fugacity::ln_phi(&m, &x, t, p, f(0.9), &mut w1, &mut o).map(|()| lead(&[], &[&o]));
         all.push((a(&[&MIX, &xs, &tp, &[0.9]]), lp));
         all.push((a(&[&MIX, &xs, &xs, &tp]), v(fugacity::tangent_plane_distance(&m, &x, &x, t, p, &mut w1))));
         let st = fugacity::stability_test(&m, &x, t, p, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
         all.push((a(&[&MIX, &xs, &tp]), st));
-        all.push((a(&[&h, &C1, &[350.0]]), v(fugacity::saturation_pressure(pr, c, t))));
-        all.push((a(&[&h, &C1, &[350.0]]), fugacity::saturation_z(pr, c, t).map(|z| lead(&[], &[&z]))));
-        all.push((a(&[&h, &C1, &[1e5]]), v(fugacity::saturation_temperature(pr, c, f(1e5)))));
+        all.push((a(&[&h, &C2, &[350.0]]), v(fugacity::saturation_pressure(pr, d, t))));
+        all.push((a(&[&h, &C2, &[350.0]]), fugacity::saturation_z(pr, d, t).map(|z| lead(&[], &[&z]))));
+        all.push((a(&[&h, &C2, &[1e5]]), v(fugacity::saturation_temperature(pr, d, f(1e5)))));
         let bp = fugacity::bubble_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
         all.push((a(&[&MIX, &xs, &[350.0]]), bp));
         let dp = fugacity::dew_pressure(&m, &x, t, &mut w1, &mut o).map(|q| lead(&[q.to_f64()], &[&o]));
