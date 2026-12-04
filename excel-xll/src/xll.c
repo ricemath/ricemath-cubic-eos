@@ -1,4 +1,5 @@
-#include <windows.h> // NOLINT(misc-include-cleaner): MinGW API headers require the umbrella definitions.
+#include <windows.h> // IWYU pragma: keep
+#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
@@ -62,7 +63,7 @@ static const struct { const char *proc; const char *type; const char *name; cons
 #include "udf_list.h"
 #undef UDF
 };
-static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *text) { // NOLINT(misc-include-cleaner): stddef.h is included; clang misattributes MinGW size_t.
+static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *text) {
     size_t n = strlen(text);
     if (n >= capacity || n > 255) { return 0; }
     for (size_t i = 0; i < n; ++i) { storage[i + 1] = (unsigned char)text[i]; }
