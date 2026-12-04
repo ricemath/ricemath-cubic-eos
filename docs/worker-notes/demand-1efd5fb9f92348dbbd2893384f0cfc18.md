@@ -13,3 +13,4 @@ Gate reached Go lint but staticcheck could not write its default cache outside t
 Gate retry is using writable per-checkout caches; task files remain unchanged after the passing focused tests. Awaiting the complete gate, including the full Excel test set and add-in build.
 Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); gate is running Go race tests and the remaining bindings.
 Go race tests and benchmarks passed; cross-target Go builds are now running. Documentation implementation, focused tests and strict lint remain complete.
+Gate passed wasm replay (8194 rows), Python tests (185) and Perl tests (709); MATLAB checks are running, followed by Excel. No task changes needed.
