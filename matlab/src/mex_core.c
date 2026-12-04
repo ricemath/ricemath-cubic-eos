@@ -4,7 +4,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
 static void invalid(const char *why) {
     mexErrMsgIdAndTxt("ricemath:cubiceos:invalid_input", "%s", why);
 }
@@ -34,7 +33,6 @@ static void checked(int32_t status, const rm_cubiceos_error_detail *detail) {
 typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID);
 typedef struct { const char *name; int count; Adapter wide; Adapter narrow; } Entry;
 #include "ricemath_cubiceos_mex_table.h"
-
 static mxArray *functions(void) {
     const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
     mxArray *out = mxCreateCellMatrix(1, count + 2);
