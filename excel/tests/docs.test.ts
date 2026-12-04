@@ -44,11 +44,15 @@ await test("Given a changed output line, when compared, then failure names that 
     const changed = [...lines];
     changed[i] = `${changed[i] ?? ""} changed`;
     assert.throws(
-      (): void => compareOutput(doc.replace(output, changed.join("\n")), output),
+      (): void => {
+        compareOutput(doc.replace(output, changed.join("\n")), output);
+      },
       new RegExp(`example output line ${String(i + 1)}\\b`),
     );
   }
-  assert.throws((): void => compareOutput(doc, output + "extra\n"), /example output line/);
+  assert.throws((): void => {
+    compareOutput(doc, output + "extra\n");
+  }, /example output line/);
 });
 
 await test("Given the guide, when inspected, then sections, owner steps and every id exist", (): void => {
