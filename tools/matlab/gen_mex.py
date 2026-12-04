@@ -81,6 +81,9 @@ def wrapper(name: str, args: list) -> str:
         fields = STRUCTS.get(kind.removeprefix("const " + PREFIX), [])
         flat.extend(f"{arg}.{field}" for field in fields) if fields else flat.append(arg)
     usage = f"{name}({', '.join(arg for _, arg in args)})"
+    units = "Pa" if "pressure" in name else "K" if "temperature" in name else "dimensionless"
+    units = {"pure_a": "Pa m^6/mol^2", "pure_da_dt": "Pa m^6/mol^2/K",
+             "pure_b": "m^3/mol"}.get(name, units)
     return (
         f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
         f"% Usage: out = ricemath.cubiceos.{usage}\n"
@@ -88,7 +91,7 @@ def wrapper(name: str, args: list) -> str:
         "% SI units: t, tc in K; p, pc in Pa; v, b in m^3/mol; a in Pa m^6/mol^2.\n"
         "% comp fields: tc, pc, omega; params fields: a, b, da_dt (Pa m^6/mol^2/K).\n"
         "% family: 0 vdW, 1 SRK, 2 PR, 3 PR78; phase: 0 liquid, 1 vapor, 2 stable.\n"
-        "% Outputs: dimensionless unless pure_a, pure_b, pure_da_dt or pressure (SI).\n"
+        f"% Outputs: {units}; struct fields use the units of their C counterparts.\n"
         "% z_roots: count, z; reduced: a, b (C struct field names).\n"
         "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
         + COPYRIGHT

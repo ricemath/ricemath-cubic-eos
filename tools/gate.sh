@@ -283,7 +283,7 @@ python3 -I - <<'PYMATLAB'
 import pathlib
 import re
 import sys
-patterns = [r"mh:ignore_style(?! -- \S)", r'pragma Justify\([^,]+,[^,]+,\s*"\s*"\)']
+patterns = [r"mh:ignore_style(?! -- \S)", r'pragma Justify(?!\([^,\n]+,[^,\n]+,\s*"[^"\s][^"\n]*"\);)']
 bad = [str(p) for p in pathlib.Path("matlab").rglob("*.m")
        if any(re.search(pattern, p.read_text()) for pattern in patterns)]
 if bad:

@@ -8,12 +8,14 @@ end
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CUBIC_EOS_RESULTS'))), '\n');
 %! names = {'omega_a', 'z_phase', 'wilson_pressure'};
 %! ids = [0, 15, 21];
+%! for precision = {'f64', 'f32'}
 %! for k = 1:numel(names)
-%!     prefix = sprintf('R\tf64\t%d\t', ids(k));
+%!     prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(k));
 %!     row = rows{find(cellfun(@(s) strncmp(s, prefix, length(prefix)), rows), 1)};
 %!     cols = strsplit(row, sprintf('\t'));
 %!     args = strsplit(cols{5}, ',');
 %!     values = cellfun(@(s) hex2num(s), args);
+%!     if strcmp(precision{1}, 'f32'), values = single(values); end
 %!     if k == 3
 %!         comp = struct('tc', values(1), 'pc', values(2), 'omega', values(3));
 %!         callargs = {comp, values(4)};
@@ -21,7 +23,8 @@ end
 %!         callargs = num2cell(values);
 %!     end
 %!     result = feval(['ricemath.cubiceos.', names{k}], callargs{:});
-%!     assert(typecast(result, 'uint64'), typecast(hex2num(cols{6}), 'uint64'));
+%!     assert(typecast(double(result), 'uint64'), typecast(hex2num(cols{6}), 'uint64'));
+%! end
 %! end
 
 %!test
@@ -56,4 +59,4 @@ end
 %! assert(isa(roots.z, 'single'));
 %! assert(roots.count >= 1 && roots.count <= 3);
 %! assert(size(ricemath.cubiceos.omega_a(zeros(2, 1, 3))), [2, 1, 3]);
-%! assert(isempty(ricemath.cubiceos.alpha(2, zeros(0, 3), 1)));
+%! assert(size(ricemath.cubiceos.alpha(2, zeros(0, 3), 1)), [0, 3]);

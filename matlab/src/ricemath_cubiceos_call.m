@@ -26,8 +26,9 @@ function out = ricemath_cubiceos_call(name, args)
         args{i} = bsxfun(@plus, args{i}, cast(shape, class(args{i})));
     end
     cells = ricemath_cubiceos_mex(name, args{:});
-    out = cell2mat(cells);
-    if isempty(cells) && narrow
-        out = single(out);
+    if isempty(cells)
+        out = zeros(size(cells), class(args{1}));
+    else
+        out = cell2mat(cells);
     end
 end
