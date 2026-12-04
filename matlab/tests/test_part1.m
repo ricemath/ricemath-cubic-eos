@@ -15,7 +15,8 @@ end
 %!     cols = strsplit(row, sprintf('\t'));
 %!     args = strsplit(cols{5}, ',');
 %!     values = cellfun(@(s) hex2num(s), args);
-%!     if strcmp(precision{1}, 'f32'), values = single(values); end
+%!     narrow = strcmp(precision{1}, 'f32');
+%!     if narrow, values = single(values); end
 %!     if k == 3
 %!         comp = struct('tc', values(1), 'pc', values(2), 'omega', values(3));
 %!         callargs = {comp, values(4)};
@@ -23,7 +24,14 @@ end
 %!         callargs = num2cell(values);
 %!     end
 %!     result = feval(['ricemath.cubiceos.', names{k}], callargs{:});
-%!     assert(typecast(double(result), 'uint64'), typecast(hex2num(cols{6}), 'uint64'));
+%!     expected = hex2num(cols{6});
+%!     if narrow
+%!         assert(isa(result, 'single'));
+%!         assert(typecast(result, 'uint32'), typecast(single(expected), 'uint32'));
+%!     else
+%!         assert(isa(result, 'double'));
+%!         assert(typecast(result, 'uint64'), typecast(expected, 'uint64'));
+%!     end
 %! end
 %! end
 %!test
@@ -61,3 +69,19 @@ end
 %! direct = ricemath_cubiceos_mex('ln_phi_shift', -zeros(1), 300, 1e5);
 %! wrapped = ricemath.cubiceos.ln_phi_shift(-zeros(1), 300, 1e5);
 %! assert(typecast(wrapped, 'uint64'), typecast(direct{1}, 'uint64'));
+%!test
+%! % Given malformed arrays or enums, both entry paths report the C namespace identifier.
+%! calls = {@() ricemath.cubiceos.alpha(2, zeros(2, 3), zeros(3, 2)), ...
+%!          @() ricemath.cubiceos.omega_a(0.5), ...
+%!          @() ricemath_cubiceos_mex('omega_a', sparse(2)), ...
+%!          @() ricemath_cubiceos_mex('omega_a', 2 + 1i), ...
+%!          @() ricemath_cubiceos_mex('omega_a'), ...
+%!          @() ricemath_cubiceos_mex('unknown')};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('expected:failure', 'Invalid input was accepted');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:cubiceos:invalid_input');
+%!     end
+%! end
