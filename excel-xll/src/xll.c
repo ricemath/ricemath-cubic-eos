@@ -1,7 +1,7 @@
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
