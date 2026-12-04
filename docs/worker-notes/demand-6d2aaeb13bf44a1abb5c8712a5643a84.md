@@ -8,3 +8,4 @@ All 16 adapters implemented with documented SI inputs and spills. Fixed strict t
 Focused part3 Node tests pass: all 16 bindings match direct wrapper members for two valid inputs, including column lists and row structs; module errors map to NUM.
 Replay passes all 4097 f64 R rows with equal bits/errors and zero unbound rows; missing-binding negative checks name each wrapper member. Full gate continues.
 Formatting and diff checks pass; only the three named Excel files plus the required worker notes differ from the starting checkout. Full gate has passed source lints and reached Rust tests.
+Gate passed Rust tests, reports, no_std host tests, Clippy and docs; cross-target and binding checks continue without failures.
