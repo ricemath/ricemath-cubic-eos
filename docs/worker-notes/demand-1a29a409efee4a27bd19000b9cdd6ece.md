@@ -3,3 +3,4 @@ Read the repository plan, provenance, wrapper signatures and existing Excel conv
 Write the replay test before bindings, verify its failure, then implement and run the project gate.
 Keep generated fixtures unchanged and record validation counts and any environment limitations here.
 Inherited implementation already contains all 17 functions; confirmed missing native-results environment fails instead of skipping. Gate is building offline; next check fixture coverage, formatting and replay with generated native results.
+Expanded replay to exercise both row and column input ranges for every bound result/error; corrected the second-derivative function description. Existing formatting passes; wasm target and strict JS tools are installed.

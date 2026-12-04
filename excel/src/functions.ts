@@ -122,7 +122,7 @@ export function mixture_params(mix: Range, x: Range, t: number): Range {
     return [[r.a, r.b, r.da_dt]];
   });
 }
-/** Return mixture attraction properties at fixed composition.
+/** Return the second temperature derivative of mixture attraction at fixed composition.
  * @customfunction MIXTURE_D2A_DT2
  * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
