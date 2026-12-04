@@ -70,9 +70,12 @@ await test("Given native results, when bound functions replay, then bits and map
   for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
     requireBinding(member, bindings);
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
-    const missing = { ...bindings };
-    delete missing[name];
-    assert.throws((): void => requireBinding(member, missing), new RegExp(member));
+    const missing = Object.fromEntries(
+      Object.entries(bindings).filter(([key]): boolean => key !== name),
+    );
+    assert.throws((): void => {
+      requireBinding(member, missing);
+    }, new RegExp(member));
   }
   let replayed = 0;
   const seen = new Set<string>();

@@ -273,6 +273,9 @@ export function wilson_ln_k(comp: Range, t: number, p: number): number {
   return call(() => engine().f64.wilsonLnK(component(comp), t, p));
 }
 
+function components(comps: Range): Component[] {
+  return comps.map((row): Component => component([row]));
+}
 /** Return the Wilson vapor-pressure estimate.
  * @customfunction WILSON_PRESSURE
  * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
@@ -291,13 +294,7 @@ export function wilson_pressure(comp: Range, t: number): number {
  * @returns Pressure in Pa.
  */
 export function wilson_bubble_pressure(comps: Range, x: Range, t: number): number {
-  return call(() =>
-    engine().f64.wilsonBubblePressure(
-      comps.map((row): Component => component([row])),
-      x.flat(),
-      t,
-    ),
-  );
+  return call(() => engine().f64.wilsonBubblePressure(components(comps), x.flat(), t));
 }
 
 /** Estimate dew pressure with Wilson K values.
@@ -308,13 +305,7 @@ export function wilson_bubble_pressure(comps: Range, x: Range, t: number): numbe
  * @returns Pressure in Pa.
  */
 export function wilson_dew_pressure(comps: Range, y: Range, t: number): number {
-  return call(() =>
-    engine().f64.wilsonDewPressure(
-      comps.map((row): Component => component([row])),
-      y.flat(),
-      t,
-    ),
-  );
+  return call(() => engine().f64.wilsonDewPressure(components(comps), y.flat(), t));
 }
 
 /** Estimate bubble temperature with Wilson K values.
@@ -325,13 +316,7 @@ export function wilson_dew_pressure(comps: Range, y: Range, t: number): number {
  * @returns Temperature in K.
  */
 export function wilson_bubble_temperature(comps: Range, x: Range, p: number): number {
-  return call(() =>
-    engine().f64.wilsonBubbleTemperature(
-      comps.map((row): Component => component([row])),
-      x.flat(),
-      p,
-    ),
-  );
+  return call(() => engine().f64.wilsonBubbleTemperature(components(comps), x.flat(), p));
 }
 
 /** Estimate dew temperature with Wilson K values.
@@ -342,13 +327,7 @@ export function wilson_bubble_temperature(comps: Range, x: Range, p: number): nu
  * @returns Temperature in K.
  */
 export function wilson_dew_temperature(comps: Range, y: Range, p: number): number {
-  return call(() =>
-    engine().f64.wilsonDewTemperature(
-      comps.map((row): Component => component([row])),
-      y.flat(),
-      p,
-    ),
-  );
+  return call(() => engine().f64.wilsonDewTemperature(components(comps), y.flat(), p));
 }
 
 /** Solve the unconstrained vapor fraction with Wilson K values.
@@ -360,14 +339,7 @@ export function wilson_dew_temperature(comps: Range, y: Range, p: number): numbe
  * @returns Dimensionless vapor fraction, possibly outside [0,1]; active K must straddle 1.
  */
 export function wilson_vapor_fraction(comps: Range, z: Range, t: number, p: number): number {
-  return call(() =>
-    engine().f64.wilsonVaporFraction(
-      comps.map((row): Component => component([row])),
-      z.flat(),
-      t,
-      p,
-    ),
-  );
+  return call(() => engine().f64.wilsonVaporFraction(components(comps), z.flat(), t, p));
 }
 
 /** Compute Wilson vapor fraction and phase compositions.
@@ -380,12 +352,7 @@ export function wilson_vapor_fraction(comps: Range, z: Range, t: number, p: numb
  */
 export function wilson_flash(comps: Range, z: Range, t: number, p: number): Range {
   return call(() => {
-    const r = engine().f64.wilsonFlash(
-      comps.map((row): Component => component([row])),
-      z.flat(),
-      t,
-      p,
-    );
+    const r = engine().f64.wilsonFlash(components(comps), z.flat(), t, p);
     return [[r.v, ...r.x, ...r.y]];
   });
 }
