@@ -35,8 +35,8 @@ def declarations() -> tuple[dict, list]:
         args = signature(name)
         if sliced(name):
             bound[name] = [(k, n) for k, n in args if k.startswith("const ")
-                           or k in {"double", "int32_t"} and n not in {"out", "tm", "work",
-                                                                     "k", "x", "y"}]
+                           or (k in {"double", "int32_t"} and n not in {"out", "tm", "work",
+                                                                      "k", "x", "y"})]
             # Real pointer inputs are const; mutable pointers are outputs or scratch.
         else:
             bound[name] = args[:-2]
@@ -89,10 +89,9 @@ def adapter(name: str, args: list, *, single: bool) -> str:
     )
 
 
-def slice_adapter(name: str, args: list, *, single: bool) -> str:
-    """Marshal vectors and C-owned result shapes without changing any formulas."""
-    suffix, real = ("_f32", "float") if single else ("", "double")
-    lines, call, sizes, outputs = [], [], {}, []
+def slice_inputs(args: list, suffix: str, real: str) -> tuple:
+    """Flatten mixture fields and retain every input slice length."""
+    lines, call, sizes = [], [], {}
     offset = 0
     for kind, arg in args:
         struct = kind.removeprefix("const " + PREFIX)
@@ -102,8 +101,8 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
             sizes["comps_len"] = "n"
             if struct == "mixture":
                 lines += [f"    {PREFIX}mixture{suffix} mixture = {{comps, n,",
-                          f"        vector(in[{offset + 3}], &empty), "
-                          f"mxGetNumberOfElements(in[{offset + 3}]),",
+                          (f"        vector(in[{offset + 3}], &empty), "
+                           f"mxGetNumberOfElements(in[{offset + 3}]),"),
                           f"        enum_code(scalar(in[{offset + 4}]))}};"]
                 call.append("&mixture")
                 offset += 5
@@ -119,6 +118,40 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
             value = f"scalar(in[{offset}])"
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
             offset += 1
+    return lines, call, sizes
+
+
+def slice_results(outputs: list) -> list:
+    """Build named MATLAB results from C scalar, struct, and buffer outputs."""
+    lines = []
+    for arg, fields in outputs:
+        if fields:
+            quoted = ", ".join(f'"{f}"' for f in fields)
+            lines += [f"    const char *fields_{arg}[] = {{{quoted}}};",
+                      (f"    mxArray *result_{arg} = "
+                       f"mxCreateStructMatrix(1, 1, {len(fields)}, fields_{arg});")]
+            for field in fields:
+                lines += [f"    mxArray *value_{field} = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
+                          f"    put(value_{field}, 0, (double){arg}.{field});",
+                          f'    mxSetField(result_{arg}, 0, "{field}", value_{field});']
+    if not outputs:
+        lines += ["    return mxCreateNumericMatrix(0, 1, cls, mxREAL);"]
+    elif len(outputs) == 1:
+        lines.append(f"    return result_{outputs[0][0]};")
+    else:
+        quoted = ", ".join(f'"{arg}"' for arg, _ in outputs)
+        lines += [f"    const char *fields[] = {{{quoted}}};",
+                  f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, fields);"]
+        lines.extend(f'    mxSetField(result, 0, "{arg}", result_{arg});' for arg, _ in outputs)
+        lines.append("    return result;")
+    return lines
+
+
+def slice_adapter(name: str, args: list, *, single: bool) -> str:
+    """Marshal vectors and C-owned result shapes without changing any formulas."""
+    suffix, real = ("_f32", "float") if single else ("", "double")
+    lines, call, sizes = slice_inputs(args, suffix, real)
+    outputs = []
     extent = "n" if "comps_len" in sizes else next(iter(sizes.values()), "1")
     lines.insert(0, f"    {real} empty = 0;")
     # Rebuild the C call in declaration order, inserting lengths and owned buffers.
@@ -141,36 +174,19 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
                 call.append("&" + arg)
                 outputs.append((arg, fields))
             else:
-                length = extent if any(arg in n for k, n in signature(name)
-                                       if k == "size_t" and n not in sizes) else "1"
-                if arg in {"x", "y", "k"} or name in {"ln_phi", "stability_test"} and arg == "out":
+                length = "1"
+                if arg in {"x", "y", "k"} or (name in {"ln_phi", "stability_test"} and arg == "out"):
                     length = extent
-                lines += [f"    mxArray *result_{arg} = mxCreateNumericMatrix({length}, 1, cls, mxREAL);"]
+                lines += [(f"    mxArray *result_{arg} = "
+                           f"mxCreateNumericMatrix({length}, 1, cls, mxREAL);")]
                 call.append(f"vector(result_{arg}, &empty)")
                 outputs.append((arg, None))
     lines += ["    rm_cubiceos_error_detail detail;",
               f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&detail'])});",
               "    checked(status, &detail);"]
-    for arg, fields in outputs:
-        if fields:
-            quoted = ", ".join(f'"{f}"' for f in fields)
-            lines += [f"    const char *fields_{arg}[] = {{{quoted}}};",
-                      f"    mxArray *result_{arg} = mxCreateStructMatrix(1, 1, {len(fields)}, fields_{arg});"]
-            for field in fields:
-                lines += [f"    mxArray *value_{field} = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
-                          f"    put(value_{field}, 0, (double){arg}.{field});",
-                          f'    mxSetField(result_{arg}, 0, "{field}", value_{field});']
-    if not outputs:
-        lines += ["    return mxCreateNumericMatrix(0, 1, cls, mxREAL);"]
-    elif len(outputs) == 1:
-        lines.append(f"    return result_{outputs[0][0]};")
-    else:
-        quoted = ", ".join(f'"{arg}"' for arg, _ in outputs)
-        lines += [f"    const char *fields[] = {{{quoted}}};",
-                  f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, fields);"]
-        lines.extend(f'    mxSetField(result, 0, "{arg}", result_{arg});' for arg, _ in outputs)
-        lines.append("    return result;")
-    return (f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
+    lines.extend(slice_results(outputs))
+    return (f"static mxArray *call_{name}{suffix}"
+            "(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
             "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
 
 
@@ -209,7 +225,8 @@ def generate(bound: dict) -> dict:
         table.extend((slice_adapter if sliced(name) else adapter)(name, args, single=single)
                      for single in (False, True))
         count = sum(len(STRUCTS.get(k.removeprefix("const " + PREFIX), [n])) for k, n in args)
-        entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32, {int(sliced(name))}}}')
+        entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32, '
+                       f'{int(sliced(name))}}}')
         files[f"+ricemath/+cubiceos/{name}.m"] = wrapper(name, args)
     table.append("static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n")
     files["ricemath_cubiceos_mex_table.h"] = "".join(table)
