@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-
 function sandbox(): string {
   const root = mkdtempSync(path.join(tmpdir(), "cubiceos-addin-"));
   cpSync("excel", path.join(root, "excel"), { recursive: true });
