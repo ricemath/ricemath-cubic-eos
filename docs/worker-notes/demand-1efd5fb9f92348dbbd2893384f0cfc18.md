@@ -14,3 +14,4 @@ Gate retry is using writable per-checkout caches; task files remain unchanged af
 Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); gate is running Go race tests and the remaining bindings.
 Go race tests and benchmarks passed; cross-target Go builds are now running. Documentation implementation, focused tests and strict lint remain complete.
 Gate passed wasm replay (8194 rows), Python tests (185) and Perl tests (709); MATLAB checks are running, followed by Excel. No task changes needed.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN using writable tool-cache environment overrides. All 21 Excel tests passed, including all three new documentation checks; add-in build passed. README adds exactly one bullet against the dependency head. Commits are left to the launcher as required.
