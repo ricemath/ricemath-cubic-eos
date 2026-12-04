@@ -105,7 +105,7 @@ Family codes: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. Phase codes: 0 liquid, 1 vap
 | `rm_cubiceos_residual_gibbs` | `residual_gibbs(mixture, x, t, p, z)` | Gibbs energy (J/mol) |
 | `rm_cubiceos_saturation_pressure` | `saturation_pressure(family, comp, t)` | Pressure (Pa) |
 | `rm_cubiceos_saturation_temperature` | `saturation_temperature(family, comp, p)` | Temperature (K) |
-| `rm_cubiceos_saturation_z` | `saturation_z(family, comp, t)` | `z_liquid`, `z_vapor` (1) |
+| `rm_cubiceos_saturation_z` | `saturation_z(family, comp, t)` | Row vector `[z_liquid, z_vapor]` (1) |
 | `rm_cubiceos_stability_test` | `stability_test(mixture, z, t, p)` | `out` trial fractions, `tm` distance (1) |
 | `rm_cubiceos_tangent_plane_distance` | `tangent_plane_distance(mixture, z, w, t, p)` | Distance (1) |
 | `rm_cubiceos_translated_volume` | `translated_volume(x, c, v)` | Shifted volume (m³/mol) |
