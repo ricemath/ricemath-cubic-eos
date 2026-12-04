@@ -11,3 +11,4 @@ Formatting and diff checks pass; only the three named Excel files plus the requi
 Gate passed Rust tests, reports, no_std host tests, Clippy and docs; cross-target and binding checks continue without failures.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp; no source fix is needed.
 Gate retry with writable cache passes Go staticcheck and golangci-lint with zero issues; remaining binding checks continue.
+Go tests and race checks pass. Gate is building the Go cross-platform targets; no code changes needed.
