@@ -18,8 +18,7 @@ function metadata() {
     .readdirSync(path.join(excel, "src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
-    const source = read(`src/${file}`);
-    for (const match of source.matchAll(
+    for (const match of read(`src/${file}`).matchAll(
       /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*([^\{]+)\{/g,
     )) {
       const doc = match[1].replace(/^\s*\* ?/gm, "").trim();
