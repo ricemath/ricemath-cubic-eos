@@ -32,7 +32,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel12 type offset");
 #define xlerrNum 36
 #define xlretSuccess 0
 #define xlSpecial 0x4000
-#define xlFree (xlSpecial | 0)
+#define xlFree xlSpecial
 #define xlCoerce (xlSpecial | 2)
 #define xlGetName (xlSpecial | 9)
 #define xlfRegister 149
