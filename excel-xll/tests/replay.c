@@ -15,3 +15,103 @@ static size_t unpack(char *text, double *values, size_t capacity) {
     }
     return *end == '\0' ? n : capacity + 1;
 }
+
+static XLOPER12 operand(double *v, size_t n, XLOPER12 *cells) {
+    for (size_t i = 0; i < n; ++i) { cells[i] = (XLOPER12){.val.num=v[i], .xltype=xltypeNum}; }
+    XLOPER12 out = {.xltype=xltypeMulti}; out.val.array.lparray=cells;
+    out.val.array.rows=1; out.val.array.columns=(int32_t)n; return out;
+}
+/* Decode native fixture arguments into the registered spreadsheet signature. */
+static XLOPER12 *replay_call(FARPROC proc, size_t id, double *v, size_t count) {
+    XLOPER12 cells[4355]; XLOPER12 q[3] = {{0}}; double b[4] = {0};
+    size_t offset=0; size_t n=0; size_t used=0; size_t nq=0;
+    int mix = id==7 || id==8 || (id>=11 && id<=13) || id==16 || (id>=28 && id<=30) || id>=34;
+    if (mix) {
+        if (count<3 || !(v[1]>=1 && v[1]<=64)) { return NULL; }
+        n=(size_t)v[1]; offset=3+3*n;
+        if (offset>count || !(v[offset-1]>=0 && v[offset-1]<=4096)) { return NULL; }
+        offset+=(size_t)v[offset-1];
+        if (offset+n>count) { return NULL; }
+        q[nq++]=operand(v,offset,cells); used=offset;
+        q[nq++]=operand(v+offset,n,cells+used); used+=n; offset+=n;
+        if (id==29) { if (offset+n>count) { return NULL; } q[nq++]=operand(v+offset,n,cells+used); offset+=n; }
+    } else if (id==9 || id==10 || id==17 || (id>=22 && id<=27)) {
+        if (count<1 || !(v[0]>=1 && v[0]<=64)) { return NULL; }
+        n=(size_t)v[0]; offset=1;
+        size_t first=(id>=22 && id<=27) ? 3*n : n;
+        if (offset+first+n>count) { return NULL; }
+        q[nq++]=operand(v+offset,first,cells); offset+=first;
+        q[nq++]=operand(v+offset,n,cells+first); offset+=n;
+    } else if ((id>=4 && id<=6) || (id>=19 && id<=21) || (id>=31 && id<=33)) {
+        if (id<=6 || id>=31) { if (count<1) { return NULL; } b[0]=v[offset++]; }
+        if (offset+3>count) { return NULL; }
+        q[nq++]=operand(v+offset,3,cells); offset+=3;
+    }
+    size_t nb=((id>=4 && id<=6) || (id>=31 && id<=33)) ? 1 : 0;
+    while (offset<count && nb<4) { b[nb++]=v[offset++]; }
+    if (offset!=count) { return NULL; }
+    switch (id) {
+    case 0: case 1: return ((XLOPER12 *(WINAPI *)(double))(void (*)(void))proc)(b[0]);
+    case 2: return ((XLOPER12 *(WINAPI *)(double, double))(void (*)(void))proc)(b[0], b[1]);
+    case 3: case 14: case 18: return ((XLOPER12 *(WINAPI *)(double, double, double))(void (*)(void))proc)(b[0], b[1], b[2]);
+    case 15: return ((XLOPER12 *(WINAPI *)(double, double, double, double))(void (*)(void))proc)(b[0], b[1], b[2], b[3]);
+    case 6: return ((XLOPER12 *(WINAPI *)(double, const XLOPER12 *))(void (*)(void))proc)(b[0], &q[0]);
+    case 4: case 5: case 31: case 32: case 33: return ((XLOPER12 *(WINAPI *)(double, const XLOPER12 *, double))(void (*)(void))proc)(b[0], &q[0], b[1]);
+    case 21: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, double))(void (*)(void))proc)(&q[0], b[0]);
+    case 19: case 20: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, double, double))(void (*)(void))proc)(&q[0], b[0], b[1]);
+    case 9: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, const XLOPER12 *))(void (*)(void))proc)(&q[0], &q[1]);
+    case 7: case 8: case 10: case 17: case 22: case 23: case 24: case 25: case 34: case 35: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, const XLOPER12 *, double))(void (*)(void))proc)(&q[0], &q[1], b[0]);
+    case 16: case 26: case 27: case 30: case 36: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, const XLOPER12 *, double, double))(void (*)(void))proc)(&q[0], &q[1], b[0], b[1]);
+    case 11: case 12: case 13: case 28: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, const XLOPER12 *, double, double, double))(void (*)(void))proc)(&q[0], &q[1], b[0], b[1], b[2]);
+    case 29: return ((XLOPER12 *(WINAPI *)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, double))(void (*)(void))proc)(&q[0], &q[1], &q[2], b[0], b[1]);
+    default: return NULL;
+    }
+}
+static int replay_row(HMODULE dll, char **f, unsigned *valid) {
+    char *end=NULL; unsigned long id=strtoul(f[2],&end,10);
+    if (*end!='\0' || id>=37) { return 1; }
+    char procname[80]; (void)snprintf(procname,sizeof procname,"xll_%s",replay_names[id]);
+    FARPROC proc=GetProcAddress(dll,procname);
+    if (proc==NULL) { printf("missing rm_cubiceos_%s\n",replay_names[id]); return 1; }
+    double args[4355]; double want[197];
+    size_t na=unpack(f[4],args,4355); size_t nw=unpack(f[5],want,197);
+    if (na>4355 || nw>197) { return 1; }
+    const XLOPER12 *got=replay_call(proc,id,args,na);
+    if (got==NULL) { return 1; }
+    long status=strtol(f[6],&end,10);
+    if (*end!='\0') { return 1; }
+    if (status!=0) {
+        int32_t kind=rm_cubiceos_error_kind((int32_t)status);
+        return got->xltype!=xltypeErr || got->val.err!=(kind==1 || kind==2 ? xlerrNum : xlerrValue);
+    }
+    if (nw==1) { if (got->xltype!=xltypeNum || !same_bits(got->val.num,want[0])) { return 1; } }
+    else {
+        if (got->xltype!=xltypeMulti || got->val.array.rows!=1 || got->val.array.columns!=(int32_t)nw) { return 1; }
+        for (size_t i=0;i<nw;++i) { const XLOPER12 *cell=&got->val.array.lparray[i]; if (cell->xltype!=xltypeNum || !same_bits(cell->val.num,want[i])) { return 1; } }
+    }
+    ++valid[id]; return 0;
+}
+static int replay(HMODULE dll, const char *path) {
+    FILE *file=fopen(path,"r"); if (file==NULL) { puts("missing results file"); return 1; }
+    char line[100000]; unsigned rows=0; unsigned skipped=0; unsigned differences=0; unsigned total=0;
+    unsigned valid[37]={0}; unsigned end_count=0; int ended=0;
+    while (fgets(line,sizeof line,file)!=NULL) {
+        if (strncmp(line,"END ",4)==0) { ended=sscanf(line+4,"%u",&end_count)==1; break; }
+        ++total; char *f[8]; char *cursor=line;
+        for (size_t i=0;i<8;++i) { f[i]=cursor; char *sep=strchr(cursor,i==7 ? '\n' : '\t'); if (sep==NULL) { ++differences; break; } *sep='\0'; cursor=sep+1; }
+        if (cursor==line || differences!=0) { break; }
+        if (strcmp(f[0],"R")!=0) { ++differences; break; }
+        if (strcmp(f[1],"f64")!=0) { ++skipped; continue; }
+        ++rows; int bad=replay_row(dll,f,valid);
+        if (bad && differences++<10) { printf("replay difference %s function %s\n",f[3],f[2]); }
+    }
+    int extra=fgetc(file); int io_error=ferror(file); (void)fclose(file);
+    if (!ended || total!=end_count || extra!=EOF || io_error) { ++differences; }
+    for (size_t i=0;i<37;++i) {
+        int registered=0;
+        for (size_t j=0;j<sizeof names/sizeof *names;++j) { if (strcmp(replay_names[i],names[j])==0) { registered=1; } }
+        if (!registered || valid[i]==0) { printf("missing UDF coverage rm_cubiceos_%s\n",replay_names[i]); ++differences; }
+    }
+    printf("XLL replay: %u f64 rows, %u f32 skipped, %u differences\n",rows,skipped,differences);
+    return differences!=0;
+}
