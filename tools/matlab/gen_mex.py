@@ -70,8 +70,10 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    lines += [f"    {out_type} result;",
-        f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', 'detail'])});",
+    pair = name == "saturation_z"
+    result = "result" if pair else "&result"
+    lines += [f"    {out_type} result" + ("[2];" if pair else ";"),
+        f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, result, 'detail'])});",
         "    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
@@ -87,8 +89,10 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             lines.append(f'    mxSetField(out, 0, "{field}", {field});')
         lines.append("    return out;")
     else:
-        lines += ["    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
-                  "    put(out, 0, (double)result);", "    return out;"]
+        lines.append(f"    mxArray *out = mxCreateNumericMatrix(1, {2 if pair else 1}, cls, mxREAL);")
+        lines.extend(f"    put(out, {j}, (double)result[{j}]);" for j in range(2)) if pair else (
+            lines.append("    put(out, 0, (double)result);"))
+        lines.append("    return out;")
     if not single:
         lines = [line.replace("(double)", "") if "result.count" not in line else line
                  for line in lines]
