@@ -27,8 +27,45 @@ static void checked(int32_t status, const rm_cubiceos_error_detail *detail) {
         mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
     }
 }
+static double scalar(const mxArray *in) {
+    if (mxGetNumberOfElements(in) != 1) { invalid("expected a scalar state input"); }
+    return number(in, 0);
+}
+static void *vector(const mxArray *in, void *empty) {
+    if (mxGetNumberOfDimensions(in) != 2 ||
+        (mxGetNumberOfElements(in) != 0 && mxGetM(in) != 1 && mxGetN(in) != 1)) {
+        invalid("expected a real vector");
+    }
+    return mxGetNumberOfElements(in) == 0 ? empty : mxGetData(in);
+}
+static size_t components(const mxArray *const *in, rm_cubiceos_component *out) {
+    const size_t n = mxGetNumberOfElements(in[0]);
+    if (n > RM_CUBICEOS_MAX_COMPONENTS || mxGetNumberOfElements(in[1]) != n ||
+        mxGetNumberOfElements(in[2]) != n) { invalid("component field lengths differ or exceed 64"); }
+    double empty = 0;
+    for (size_t j = 0; j < 3; ++j) { (void)vector(in[j], &empty); }
+    for (size_t j = 0; j < n; ++j) {
+        out[j].tc = (double)number(in[0], j);
+        out[j].pc = (double)number(in[1], j);
+        out[j].omega = (double)number(in[2], j);
+    }
+    return n;
+}
+static size_t components_f32(const mxArray *const *in, rm_cubiceos_component_f32 *out) {
+    const size_t n = mxGetNumberOfElements(in[0]);
+    if (n > RM_CUBICEOS_MAX_COMPONENTS || mxGetNumberOfElements(in[1]) != n ||
+        mxGetNumberOfElements(in[2]) != n) { invalid("component field lengths differ or exceed 64"); }
+    float empty = 0;
+    for (size_t j = 0; j < 3; ++j) { (void)vector(in[j], &empty); }
+    for (size_t j = 0; j < n; ++j) {
+        out[j].tc = (float)number(in[0], j);
+        out[j].pc = (float)number(in[1], j);
+        out[j].omega = (float)number(in[2], j);
+    }
+    return n;
+}
 typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID);
-typedef struct { const char *name; int count; Adapter wide; Adapter narrow; } Entry;
+typedef struct { const char *name; int count; Adapter wide; Adapter narrow; int sliced; } Entry;
 #include "ricemath_cubiceos_mex_table.h"
 static mxArray *functions(void) {
     const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
@@ -41,6 +78,16 @@ static mxArray *functions(void) {
 static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
     if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
     const mxClassID cls = mxGetClassID(in[0]);
+    if (entry->sliced) {
+        for (int j = 0; j < nrhs; ++j) {
+            if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
+                mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls) {
+                invalid("expected full real inputs of equal precision");
+            }
+        }
+        const Adapter adapter = cls == mxSINGLE_CLASS ? entry->narrow : entry->wide;
+        return adapter(in, 0, cls);
+    }
     const size_t count = mxGetNumberOfElements(in[0]);
     for (int j = 0; j < nrhs; ++j) {
         if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
