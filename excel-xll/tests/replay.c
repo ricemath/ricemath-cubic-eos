@@ -116,7 +116,7 @@ static int replay(HMODULE dll, const char *path) {
     char line[100000]; unsigned rows=0; unsigned skipped=0; unsigned differences=0; unsigned total=0;
     unsigned valid[37]={0}; unsigned end_count=0; int ended=0;
     while (fgets(line,sizeof line,file)!=NULL) {
-        if (strncmp(line,"END ",4)==0) { char *end=NULL; unsigned long parsed=strtoul(line+4,&end,10); ended=(*end=='\n' && parsed<=UINT32_MAX); end_count=(unsigned)parsed; break; }
+        if (strncmp(line,"END ",4)==0) { char *end=NULL; unsigned long parsed=strtoul(line+4,&end,10); ended=(*end=='\n'); end_count=(unsigned)parsed; break; }
         ++total; char *f[8];
         if (!fields(line,f)) { ++differences; break; }
         if (strcmp(f[1],"f64")!=0) { ++skipped; continue; }

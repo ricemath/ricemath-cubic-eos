@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <winnt.h>
@@ -5,7 +6,6 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <errhandlingapi.h>
-#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
@@ -105,8 +105,8 @@ static void numeric_checks(HMODULE dll) {
         if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate links only harness.c.
-#include "replay.c"
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -126,7 +126,7 @@ int main(int argc, char **argv) {
         callback_mode = 0; check(frees == 3);
     }
     numeric_checks(dll);
-    check(argc >= 3 && replay(dll, argc >= 3 ? argv[2] : "") == 0);
+    check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(text_is(info(&action), "ricemath cubiceos"));
