@@ -1,4 +1,8 @@
 #include <windows.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <crtdefs.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"

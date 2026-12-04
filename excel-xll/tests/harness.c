@@ -1,4 +1,11 @@
 #include <windows.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <crtdefs.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"
