@@ -6,3 +6,4 @@ Tests added first; expected failures confirm the absent metadata, manifest, and 
 - 2026-12-04T12:15:44Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-5460ae47155f49eeae1eb871fbe6ec98.md, excel/tests/addin.test.ts.
 Implemented generator, manifest validation, shared runtime, and layout-preserving build; focused tests now run against the implementation.
 Focused tests pass (5 tests, under one second); TypeScript/build pass. Fixing one lint finding before the full gate. Documentation network reads are disabled by the session rule.
+Added build artifact and Office-ready runtime coverage; reducing test scaffolding to keep the row within 400 lines. Full gate is running.
