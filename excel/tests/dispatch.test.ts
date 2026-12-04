@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import { test } from "node:test";
 import { CubicEosError, load, STATUS } from "../../wasm/js/cubic-eos.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -37,14 +39,14 @@ await test("Given invalid inputs, when called, then NUM names the input", (): vo
 });
 
 await test("Given wrapper errors, when mapped, then kinds and messages survive", (): void => {
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE]) {
-    const code = status === STATUS.NO_CONVERGENCE ? "#VALUE!" : "#NUM!";
+  for (const status of [1, 2, 3, 513, 514, STATUS.PANIC, STATUS.BAD_CALL]) {
+    const code = [1, 2].includes(status % 256) ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): never =>
         call((): never => {
           throw new CubicEosError(status, "failure", "omega", "reason");
         }),
-      new RegExp(`${code.replace(/[!]/g, "!")}.*omega.*reason`),
+      new RegExp(`${code}.*omega.*reason`),
     );
   }
   const original = new Error("unrelated");
@@ -58,4 +60,49 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
   assert.throws((): number => m_factor(2, 4), TypeError);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const gatePrelude = `set -euo pipefail
+step() { echo "$*"; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+rustup() { return 1; }
+`;
+
+await test("Given absent tools, when the Excel gate runs, then it skips without writes", async (): Promise<void> => {
+  const parent = new URL("../../target/excel/", import.meta.url);
+  await mkdir(parent, { recursive: true });
+  const cwd = await mkdtemp(new URL("gate-test-", parent));
+  await mkdir(path.join(cwd, "excel"));
+  const source = path.join(cwd, "excel", "valid.ts");
+  await writeFile(source, "// eslint-disable-next-line some-rule -- explicit reason\n");
+  const before = await readFile(source, "utf8");
+  const result = spawnSync("bash", ["-c", gatePrelude + excelGate], { cwd, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool} is not installed`));
+  }
+  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.equal(await readFile(source, "utf8"), before);
+});
+
+await test("Given malformed lint exceptions, when the gate runs, then file and line are named", async (): Promise<void> => {
+  const parent = new URL("../../target/excel/", import.meta.url);
+  await mkdir(parent, { recursive: true });
+  const cwd = await mkdtemp(new URL("gate-test-", parent));
+  await mkdir(path.join(cwd, "excel"));
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line rule",
+    "// eslint-disable-next-line -- reason",
+  ]) {
+    await writeFile(path.join(cwd, "excel", "invalid.ts"), comment);
+    const result = spawnSync("bash", ["-c", gatePrelude + excelGate], { cwd, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(
+      result.stderr,
+      /excel\/invalid.ts:1: lint exception needs named rules and -- reason/,
+    );
+  }
 });
