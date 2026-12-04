@@ -1,4 +1,4 @@
-function out = phase_compositions(z, k, v)
+function varargout = phase_compositions(z, k, v)
 % PHASE_COMPOSITIONS Call the C library phase_compositions function.
 % Usage: out = ricemath.cubiceos.phase_compositions(z, k, v)
 % Inputs: real vectors and scalar state; single selects f32.
@@ -8,7 +8,7 @@ function out = phase_compositions(z, k, v)
 % Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
 % Outputs: dimensionless; struct fields use the units of their C counterparts.
 % z_roots: count, z; reduced: a, b (C struct field names).
-% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Errors: one output throws; [out, err] returns C status and set detail fields.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cubiceos_call('phase_compositions', {z, k, v}, true);
+    [varargout{1:nargout}] = ricemath_cubiceos_call('phase_compositions', {z, k, v}, true);
 end

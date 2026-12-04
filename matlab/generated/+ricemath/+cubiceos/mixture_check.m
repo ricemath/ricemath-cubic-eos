@@ -1,4 +1,4 @@
-function out = mixture_check(mixture)
+function varargout = mixture_check(mixture)
 % MIXTURE_CHECK Call the C library mixture_check function.
 % Usage: out = ricemath.cubiceos.mixture_check(mixture)
 % Inputs: real vectors and scalar state; single selects f32.
@@ -8,7 +8,7 @@ function out = mixture_check(mixture)
 % Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
 % Outputs: dimensionless; struct fields use the units of their C counterparts.
 % z_roots: count, z; reduced: a, b (C struct field names).
-% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Errors: one output throws; [out, err] returns C status and set detail fields.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cubiceos_call('mixture_check', {mixture.comps.tc, mixture.comps.pc, mixture.comps.omega, mixture.kij, mixture.family}, true);
+    [varargout{1:nargout}] = ricemath_cubiceos_call('mixture_check', {mixture.comps.tc, mixture.comps.pc, mixture.comps.omega, mixture.kij, mixture.family}, true);
 end
