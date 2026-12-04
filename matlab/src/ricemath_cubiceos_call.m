@@ -31,26 +31,30 @@ function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     if sliced
         [out, err] = ricemath_cubiceos_mex(name, args{:});
     else
-    for i = 1:numel(args)
-        args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
-    end
-    [cells, err] = ricemath_cubiceos_mex(name, args{:});
-    if ~isempty(err)
-        out = [];
-    elseif isempty(cells)
-        out = zeros(size(cells), class(args{1}));
-    else
-        out = cell2mat(cells);
-    end
-    end
-    if ~isempty(err)
-        words = strrep(err.kind_name, '_', ' ');
-        if strcmp(err.kind_name, 'invalid_input')
-            words = [words, ' ', err.field];
+        for i = 1:numel(args)
+            args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
         end
-        err.message = [words, ': ', err.reason];
+        [cells, err] = ricemath_cubiceos_mex(name, args{:});
+        if ~isempty(err)
+            out = [];
+        elseif isempty(cells)
+            out = zeros(size(cells), class(args{1}));
+        else
+            out = cell2mat(cells);
+        end
+    end
+    if ~isempty(err)
+        err.message = error_message(err);
         if nargout < 2
             error(['ricemath:cubiceos:', err.kind_name], '%s', err.message);
         end
     end
+end
+
+function message = error_message(err)
+    words = strrep(err.kind_name, '_', ' ');
+    if strcmp(err.kind_name, 'invalid_input')
+        words = [words, ' ', err.field];
+    end
+    message = [words, ': ', err.reason];
 end

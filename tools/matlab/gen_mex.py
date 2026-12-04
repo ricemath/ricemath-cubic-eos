@@ -70,7 +70,7 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    lines += [f"    {out_type} result;", 
+    lines += [f"    {out_type} result;",
         f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', 'detail'])});",
         "    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     if output:
@@ -93,7 +93,8 @@ def adapter(name: str, args: list, *, single: bool) -> str:
         lines = [line.replace("(double)", "") if "result.count" not in line else line
                  for line in lines]
     return (
-        f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)\n"
+        f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, "
+        "mxClassID cls, rm_cubiceos_error_detail *detail)\n"
         "{\n" + "\n".join(lines) + "\n}\n"
     )
 
@@ -200,7 +201,8 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
     if not single:
         lines = [line.replace("(double)", "") for line in lines]
     return (f"static mxArray *call_{name}{suffix}"
-            "(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)\n"
+            "(const mxArray *const *in, mwIndex i, mxClassID cls, "
+            "rm_cubiceos_error_detail *detail)\n"
             "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
 
 

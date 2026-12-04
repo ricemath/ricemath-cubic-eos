@@ -14,7 +14,8 @@ function test_replay(mode)
              'wilson_bubble_pressure', 'wilson_dew_pressure', 'wilson_bubble_temperature', ...
              'wilson_dew_temperature', 'wilson_vapor_fraction', 'wilson_flash', ...
              'ln_phi', 'tangent_plane_distance', 'stability_test', 'saturation_pressure', ...
-             'saturation_z', 'saturation_temperature', 'bubble_pressure', 'dew_pressure', 'pt_flash'};
+             'saturation_z', 'saturation_temperature', 'bubble_pressure', ...
+             'dew_pressure', 'pt_flash'};
     rows = strsplit(strtrim(fileread(path)), '\n');
     seen = false(2, numel(names));
     kinds = false(2, 256);
@@ -83,7 +84,7 @@ function args = replay_args(id, v)
     elseif any(id == [7, 8, 11:13, 16, 22:30, 34:36])
         args = mixture_args(id, v);
     elseif any(id == [4:6, 19:21, 31:33])
-        offset = any(id == [4:6, 31:33]);
+        offset = double(any(id == [4:6, 31:33]));
         c = struct('tc', v(1 + offset), 'pc', v(2 + offset), 'omega', v(3 + offset));
         args = [num2cell(v(1:offset)'), {c}, num2cell(v(4 + offset:end)')];
     else
