@@ -42,9 +42,9 @@ typedef struct { const char *name; int count; Adapter wide; Adapter narrow; } En
 
 static mxArray *functions(void)
 {
-    const size_t count = sizeof(entries) / sizeof(entries[0]);
+    const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
     mxArray *out = mxCreateCellMatrix(1, count + 2);
-    for (size_t i = 0; i < count; ++i) { mxSetCell(out, i, mxCreateString(entries[i].name)); }
+    for (mwIndex i = 0; i < count; ++i) { mxSetCell(out, i, mxCreateString(entries[i].name)); }
     mxSetCell(out, count, mxCreateString("version"));
     mxSetCell(out, count + 1, mxCreateString("functions"));
     return out;
@@ -53,7 +53,7 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
 {
     if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
     const mxClassID cls = mxGetClassID(in[0]);
-    const mwSize count = mxGetNumberOfElements(in[0]);
+    const size_t count = mxGetNumberOfElements(in[0]);
     for (int j = 0; j < nrhs; ++j) {
         if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
             mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls ||
@@ -69,10 +69,9 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
     }
     mxArray *out = mxCreateCellArray(mxGetNumberOfDimensions(in[0]), mxGetDimensions(in[0]));
     const Adapter adapter = cls == mxSINGLE_CLASS ? entry->narrow : entry->wide;
-    for (mwIndex i = 0; i < count; ++i) { mxSetCell(out, i, adapter(in, i, cls)); }
+    for (size_t i = 0; i < count; ++i) { mxSetCell(out, (mwIndex)i, adapter(in, (mwIndex)i, cls)); }
     return out;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
