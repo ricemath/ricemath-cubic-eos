@@ -57,3 +57,7 @@ end
 %! assert(roots.count >= 1 && roots.count <= 3);
 %! assert(size(ricemath.cubiceos.omega_a(zeros(2, 1, 3))), [2, 1, 3]);
 %! assert(size(ricemath.cubiceos.alpha(2, zeros(0, 3), 1)), [0, 3]);
+%!test
+%! direct = ricemath_cubiceos_mex('ln_phi_shift', -zeros(1), 300, 1e5);
+%! wrapped = ricemath.cubiceos.ln_phi_shift(-zeros(1), 300, 1e5);
+%! assert(typecast(wrapped, 'uint64'), typecast(direct{1}, 'uint64'));
