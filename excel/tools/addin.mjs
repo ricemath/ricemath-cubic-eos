@@ -29,11 +29,11 @@ function metadata() {
       if (!description) fail(`${id}: missing description`);
       const signature = match[3].split(",").filter((p) => p.trim());
       const parameters = signature.map((p) => {
-          const [name, type] = p.trim().split(/\s*:\s*/);
-          const text = doc.match(new RegExp(`@param[ \\t]+${name}([^\\n]*)`))?.[1].trim();
-          if (!text) fail(`${id}: @param ${name} missing text`);
-          return { name, description: text, ...shape(type) };
-        });
+        const [name, type] = p.trim().split(/\s*:\s*/);
+        const text = doc.match(new RegExp(`@param[ \\t]+${name}([^\\n]*)`))?.[1].trim();
+        if (!text) fail(`${id}: @param ${name} missing text`);
+        return { name, description: text, ...shape(type) };
+      });
       if (functions.some((f) => f.id === id)) fail(`${id}: duplicate id`);
       functions.push({ id, name: id, description, parameters, result: shape(match[4]) });
     }
