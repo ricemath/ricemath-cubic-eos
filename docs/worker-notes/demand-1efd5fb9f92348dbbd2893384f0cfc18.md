@@ -3,3 +3,4 @@ Start with Node documentation checks, then add the executable example and user g
 Compare generated example output and source with the guide; verify README changes only by one bullet.
 Run the focused Excel checks and the declared tools/gate.sh; leave commits to the launcher.
 Read project scope, wasm guide, Excel adapters and gate; graph index contains no symbols, so used direct source reads. Next write failing documentation tests and choose representative computed cells.
+Added documentation tests and confirmed the base-style failure is ENOENT for docs/excel.md. Example now computes five formulas and exercises NUM plus adapter VALUE errors; next build wasm and capture its output.
