@@ -22,9 +22,9 @@ function runGate({ missing, target, rustupFails, module, component, workflow } =
     const bin = join(root, 'bin');
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
-    mkdirSync(join(root, '.github/workflows'), { recursive: true });
     writeFileSync(join(root, 'tools/gate.sh'), gate);
     if (workflow !== undefined) {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
       writeFileSync(join(root, '.github/workflows/test.yml'), workflow);
     }
     const jsTools = join(root, 'js-tools');
@@ -112,3 +112,15 @@ test('Given the language checks, when inspected, then only repository-file skips
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
   assert.match(gate, /eslint --config excel\/eslint\.config\.mjs --max-warnings 0/);
 });
+
+for (const action of [
+  'actions/checkout@v4',
+  'actions/checkout@0123456789abcdef0123456789abcdef01234567',
+  'actions/checkout@0123456789abcdef0123456789abcdef0123456 # v4',
+  'actions/checkout@0123456789abcdef0123456789abcdef012345678 # v4',
+  './local-action',
+]) {
+  test(`Given invalid action ${action}, when checked, then the gate fails`, () => {
+    failsEarly({ workflow: `steps:\n  - uses: ${action}\n` }, 'workflow action must be pinned by full commit hash');
+  });
+}
