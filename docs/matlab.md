@@ -121,3 +121,91 @@ Family codes: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. Phase codes: 0 liquid, 1 vap
 | `rm_cubiceos_wilson_vapor_fraction` | `wilson_vapor_fraction(comps, z, t, p)` | `k` ratios, `out` vapor fraction |
 | `rm_cubiceos_z_phase` | `z_phase(family, a, b, phase)` | Selected Z (1) |
 | `rm_cubiceos_z_roots` | `z_roots(family, a, b)` | `count`, `z` (ascending roots > B) |
+
+Flash `out` contains `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`. Flash phases are
+0 liquid, 1 vapor, 2 two phase, 3 trivial single phase; `v` is NaN for a trivial solution.
+`z_roots.z` holds only the `count` valid roots. Saturation and bubble/dew calculations can fail
+to converge, particularly near critical conditions. Buffer allocation and C lengths are handled
+by the gateway; MATLAB callers do not supply work or output buffers.
+
+One output (`out = ...`) throws on a C error. Two outputs (`[out, err] = ...`) return `out = []`
+and an error struct on a C error; on success `err = []`. Errors from malformed shapes, enum codes
+or argument types still throw even with two outputs. Missing struct fields follow the host's
+field-access error behavior. The numeric functions use identifiers
+`ricemath:cubiceos:invalid_input`, `ricemath:cubiceos:no_value`,
+`ricemath:cubiceos:no_convergence`, `ricemath:cubiceos:null_pointer`,
+`ricemath:cubiceos:panic`, `ricemath:cubiceos:unknown_error`.
+
+The error struct has `status`, `kind_name`, `field`, `reason`, `message`, plus only those optional
+numeric detail fields the C set mask marks valid: `expected`, `found`, `index`, `expected_value`,
+`found_value`. `status` preserves `kind + 256 * (position + 1)` with a zero-based C argument
+position, or kind alone. `field` preserves the core name. Each call owns its error detail;
+there is no shared last-error state. C helpers `rm_cubiceos_error_kind` and
+`rm_cubiceos_error_kind_name` are used internally; they have no separate MATLAB wrappers.
+`version()` and `functions()` are single-output queries.
+
+## Bits
+
+Every numeric result comes from the same Rust core through the C library, including f32.
+Transcendental math uses `libm`; the wrappers add no equations. Replay compares result bits,
+error codes and detail fields with the Rust results for both precisions. Convert inputs to
+`single` before the call for f32 computation; converting a double result afterwards does not
+reproduce f32 arithmetic. Printed decimal output below uses `%.12g` and does not show every bit.
+
+## Lint and tests
+
+From the repository root:
+
+```sh
+python3 -I tools/matlab/gen_mex.py --check
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+tools/gate.sh
+```
+
+The gate also checks the MEX gateway with strict GCC warnings and static analysis, plus
+`clang-tidy` and `cppcheck` when available. It checks generated files, broadcasts and shapes,
+error forms and the fixture replay. `run_tests` discovers every `matlab/tests/test_*.m`.
+`test_docs.m` compares the script and output with this document, reporting a differing output
+line. `test_pkg.m` builds, installs, loads, calls and uninstalls the binary package in a temporary
+prefix and registry in a child Octave process; `onCleanup` removes its folders. New tests finish
+in under one minute. No test requires a MATLAB licence.
+
+Lint exceptions must use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
+`% mh:ignore_style -- <reason>`. Generated code is checked by the generator, never hand edited.
+
+## Example
+
+The component constants are example inputs, not a property table. This is the complete
+[script](../matlab/examples/example.m):
+
+```matlab
+% EXAMPLE Typical calls through the MATLAB/Octave C gateway, in SI units.
+% Copyright (c) 2026 Kevin J. Rice
+comp = struct('tc', 190.564, 'pc', 4.5992e6, 'omega', 0.01142);
+a = ricemath.cubiceos.pure_a(2, comp, 300);
+fprintf('pure_a %.12g\n', a);
+z = ricemath.cubiceos.z_phase(2, 0.2, 0.03, 1);
+fprintf('z_phase %.12g\n', z);
+k = ricemath.cubiceos.wilson_k(comp, 300, 1e6);
+fprintf('wilson_k %.12g\n', k);
+v = ricemath.cubiceos.rachford_rice([0.5, 0.5], [2, 0.5]);
+fprintf('rachford_rice %.12g\n', v);
+shift = ricemath.cubiceos.ln_phi_shift(single(1e-6), 300, 1e5);
+fprintf('ln_phi_shift (single) %.12g\n', shift);
+[result, err] = ricemath.cubiceos.alpha(2, 0.1, -1);
+fprintf('alpha error %.12g %s %s\n', err.status, err.kind_name, err.field);
+```
+
+<!-- expected output of matlab/examples/example.m -->
+```text
+pure_a 0.202204636153
+z_phase 0.807807927684
+wilson_k 33.3902626872
+rachford_rice 0.5
+ln_phi_shift (single) -4.00907847506e-05
+alpha error 769 invalid_input tr
+```
