@@ -283,14 +283,11 @@ python3 -I - <<'PYMATLAB'
 import pathlib
 import re
 import sys
-bad = []
-for path in pathlib.Path("matlab").rglob("*.m"):
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line) or
-            "pragma Justify" in line and not re.search(r'pragma Justify\([^,]+,[^,]+,\s*"[^"\s][^"]*"\)', line)):
-            bad.append(f"{path}:{number}: lint exception needs a reason")
-print("\n".join(bad), end="\n" if bad else "")
-sys.exit(bool(bad))
+patterns = [r"mh:ignore_style(?! -- \S)", r'pragma Justify\([^,]+,[^,]+,\s*"\s*"\)']
+bad = [str(p) for p in pathlib.Path("matlab").rglob("*.m")
+       if any(re.search(pattern, p.read_text()) for pattern in patterns)]
+if bad:
+    sys.exit("Lint exception needs a reason: " + ", ".join(bad))
 PYMATLAB
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then

@@ -36,9 +36,8 @@ def adapter(name: str, args: list, *, single: bool) -> str:
         struct = kind.removeprefix("const " + PREFIX)
         fields = STRUCTS.get(struct, [])
         flat.extend(f"{arg}.{field}" if field else arg for field in fields or [""])
-        values = [
-            f"({real})number(in[{len(flat) - len(fields) + j}], i)" for j in range(len(fields))
-        ]
+        start = len(flat) - len(fields)
+        values = [f"({real})number(in[{start + j}], i)" for j in range(len(fields))]
         if fields:
             lines.append(f"    {PREFIX}{struct}{suffix} {arg} = {{{', '.join(values)}}};")
             call.append(f"&{arg}")
@@ -55,9 +54,8 @@ def adapter(name: str, args: list, *, single: bool) -> str:
     ]
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
-        lines.append(
-            f"    const char *fields[] = {{{', '.join(chr(34) + f + chr(34) for f in fields)}}};"
-        )
+        quoted = ", ".join(f'"{f}"' for f in fields)
+        lines.append(f"    const char *fields[] = {{{quoted}}};")
         lines.append("    mxArray *out = mxCreateStructMatrix(1, 1, 2, fields);")
         for field in fields:
             size = 3 if field == "z" else 1
@@ -136,9 +134,8 @@ def main() -> int:
     options = parser.parse_args()
     bound, skipped = declarations()
     if options.list or options.list_skipped:
-        print(
-            "\n".join(sorted(skipped if options.list_skipped else [*bound, "version", "functions"]))
-        )
+        names = skipped if options.list_skipped else [*bound, "version", "functions"]
+        print("\n".join(sorted(names)))
         return 0
     files = generate(bound)
     existing = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()}
@@ -149,16 +146,10 @@ def main() -> int:
         new = files.get(name, "")
         if options.check:
             if old != new or name not in files:
-                print(
-                    "".join(
-                        difflib.unified_diff(
-                            old.splitlines(keepends=True),
-                            new.splitlines(keepends=True),
-                            fromfile=name,
-                            tofile=name + " (generated)",
-                        )
-                    )
-                )
+                diff = difflib.unified_diff(
+                    old.splitlines(keepends=True), new.splitlines(keepends=True),
+                    fromfile=name, tofile=name + " (generated)")
+                print("".join(diff))
                 failed = True
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
