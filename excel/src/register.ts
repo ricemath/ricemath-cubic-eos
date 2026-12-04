@@ -1,0 +1,62 @@
+import { load } from "../../wasm/js/cubic-eos.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: (...args: never[]) => unknown): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+export const bindings = {
+  OMEGA_A: functions.omega_a,
+  OMEGA_B: functions.omega_b,
+  M_FACTOR: functions.m_factor,
+  ALPHA: functions.alpha,
+  PURE_A: functions.pure_a,
+  PURE_DA_DT: functions.pure_da_dt,
+  PURE_B: functions.pure_b,
+  MIXTURE_PARAMS: functions.mixture_params,
+  MIXTURE_D2A_DT2: functions.mixture_d2a_dt2,
+  RACHFORD_RICE: functions.rachford_rice,
+  PHASE_COMPOSITIONS: functions.phase_compositions,
+  RESIDUAL_ENTHALPY: functions.residual_enthalpy,
+  RESIDUAL_ENTROPY: functions.residual_entropy,
+  RESIDUAL_GIBBS: functions.residual_gibbs,
+  Z_ROOTS: functions.z_roots,
+  Z_PHASE: functions.z_phase,
+  PRESSURE: functions.pressure,
+  TRANSLATED_VOLUME: functions.translated_volume,
+  LN_PHI_SHIFT: functions.ln_phi_shift,
+  WILSON_K: functions.wilson_k,
+  WILSON_LN_K: functions.wilson_ln_k,
+  WILSON_PRESSURE: functions.wilson_pressure,
+  WILSON_BUBBLE_PRESSURE: functions.wilson_bubble_pressure,
+  WILSON_DEW_PRESSURE: functions.wilson_dew_pressure,
+  WILSON_BUBBLE_TEMPERATURE: functions.wilson_bubble_temperature,
+  WILSON_DEW_TEMPERATURE: functions.wilson_dew_temperature,
+  WILSON_VAPOR_FRACTION: functions.wilson_vapor_fraction,
+  WILSON_FLASH: functions.wilson_flash,
+  LN_PHI: functions.ln_phi,
+  TANGENT_PLANE_DISTANCE: functions.tangent_plane_distance,
+  STABILITY_TEST: functions.stability_test,
+  SATURATION_PRESSURE: functions.saturation_pressure,
+  SATURATION_Z: functions.saturation_z,
+  SATURATION_TEMPERATURE: functions.saturation_temperature,
+  BUBBLE_PRESSURE: functions.bubble_pressure,
+  DEW_PRESSURE: functions.dew_pressure,
+  PT_FLASH: functions.pt_flash,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./ricemath_cubic_eos_wasm.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`Wasm fetch failed: ${String(response.status)}`);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  };
+  setErrorFactory((code, message): Error => new CustomFunctions.Error(codes[code], message));
+  for (const [id, fn] of Object.entries(bindings)) CustomFunctions.associate(id, fn);
+});
