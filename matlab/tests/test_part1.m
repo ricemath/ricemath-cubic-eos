@@ -49,3 +49,11 @@ end
 %!                           [name{1}, '.m']), 'file'), 2);
 %! end
 %! assert(sort(ricemath_cubiceos_mex('functions')), sort(names));
+
+%!test
+%! roots = ricemath.cubiceos.z_roots(2, single(0.2), single(0.03));
+%! assert(sort(fieldnames(roots)), {'count'; 'z'});
+%! assert(isa(roots.z, 'single'));
+%! assert(roots.count >= 1 && roots.count <= 3);
+%! assert(size(ricemath.cubiceos.omega_a(zeros(2, 1, 3))), [2, 1, 3]);
+%! assert(isempty(ricemath.cubiceos.alpha(2, zeros(0, 3), 1)));
