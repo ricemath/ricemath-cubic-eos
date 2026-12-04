@@ -1,6 +1,7 @@
 #include <windows.h> // IWYU pragma: keep
 #include <corecrt.h>
 #include <minwindef.h>
+#include <winnt.h>
 #include <libloaderapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
@@ -94,7 +95,7 @@ static void numeric_checks(HMODULE dll) {
     }
 }
 int main(int argc, char **argv) {
-    wchar_t path[1024];
+    WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
