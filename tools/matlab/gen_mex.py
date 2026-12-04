@@ -1,4 +1,4 @@
-"""Generate scalar Octave/MATLAB bindings from the public C declarations."""
+"""Generate Octave/MATLAB bindings from the public C declarations."""
 
 import argparse
 import difflib
@@ -8,22 +8,39 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 PREFIX = "rm_cubiceos_"
-STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"]}
+STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"],
+           "mixture": ["comps.tc", "comps.pc", "comps.omega", "kij", "family"]}
+
+
+def signature(name: str) -> list:
+    """Read argument types and names, preserving pointer qualifiers."""
+    header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
+    sig = re.search(r"int32_t rm_cubiceos_" + name + r"\(([^;]+)\);", header)[1]
+    return [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups()
+            for p in sig.split(",")]
+
+
+def sliced(name: str) -> bool:
+    """Identify declarations that use slices or mixtures."""
+    return any(k == "size_t" or "mixture" in k for k, _ in signature(name))
 
 
 def declarations() -> tuple[dict, list]:
-    """Separate scalar signatures from slice, buffer, and callback forms."""
+    """Expose inputs while keeping caller buffers inside the gateway."""
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
-    bound, skipped = {}, []
-    for name, sig in re.findall(r"int32_t rm_cubiceos_(\w+)\(([^;]+)\);", header):
+    bound = {}
+    for name in re.findall(r"int32_t rm_cubiceos_(\w+)\(", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if "size_t" in sig or "mixture" in sig or "callback" in sig:
-            skipped.append(name)
+        args = signature(name)
+        if sliced(name):
+            bound[name] = [(k, n) for k, n in args if k.startswith("const ")
+                           or k in {"double", "int32_t"} and n not in {"out", "tm", "work",
+                                                                     "k", "x", "y"}]
+            # Real pointer inputs are const; mutable pointers are outputs or scratch.
         else:
-            args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in sig.split(",")]
             bound[name] = args[:-2]
-    return bound, skipped
+    return bound, []
 
 
 def adapter(name: str, args: list, *, single: bool) -> str:
@@ -72,6 +89,91 @@ def adapter(name: str, args: list, *, single: bool) -> str:
     )
 
 
+def slice_adapter(name: str, args: list, *, single: bool) -> str:
+    """Marshal vectors and C-owned result shapes without changing any formulas."""
+    suffix, real = ("_f32", "float") if single else ("", "double")
+    lines, call, sizes, outputs = [], [], {}, []
+    offset = 0
+    for kind, arg in args:
+        struct = kind.removeprefix("const " + PREFIX)
+        if struct in {"mixture", "component"}:
+            lines += [f"    {PREFIX}component{suffix} comps[RM_CUBICEOS_MAX_COMPONENTS];",
+                      f"    size_t n = components{suffix}(in + {offset}, comps);"]
+            sizes["comps_len"] = "n"
+            if struct == "mixture":
+                lines += [f"    {PREFIX}mixture{suffix} mixture = {{comps, n,",
+                          f"        vector(in[{offset + 3}], &empty), "
+                          f"mxGetNumberOfElements(in[{offset + 3}]),",
+                          f"        enum_code(scalar(in[{offset + 4}]))}};"]
+                call.append("&mixture")
+                offset += 5
+            else:
+                call.append("comps")
+                offset += 3
+        elif kind.startswith("const "):
+            lines.append(f"    const {real} *{arg} = vector(in[{offset}], &empty);")
+            call.append(arg)
+            sizes[arg + "_len"] = f"mxGetNumberOfElements(in[{offset}])"
+            offset += 1
+        else:
+            value = f"scalar(in[{offset}])"
+            call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
+            offset += 1
+    extent = "n" if "comps_len" in sizes else next(iter(sizes.values()), "1")
+    lines.insert(0, f"    {real} empty = 0;")
+    # Rebuild the C call in declaration order, inserting lengths and owned buffers.
+    inputs = iter(call)
+    call = []
+    for kind, arg in signature(name)[:-1]:
+        if (kind, arg) in args:
+            call.append(next(inputs))
+        elif kind == "size_t":
+            call.append(sizes.get(arg, "3 * n" if arg == "work_len" else extent))
+        elif arg == "work":
+            lines.append(f"    {real} work[3 * RM_CUBICEOS_MAX_COMPONENTS];")
+            call.append("work")
+        else:
+            struct = kind.removeprefix(PREFIX)
+            fields = {"mix_params": ["a", "b", "da_dt"],
+                      "flash": ["v", "z_liquid", "z_vapor", "phase", "iterations"]}.get(struct)
+            if fields:
+                lines.append(f"    {kind}{suffix} {arg};")
+                call.append("&" + arg)
+                outputs.append((arg, fields))
+            else:
+                length = extent if any(arg in n for k, n in signature(name)
+                                       if k == "size_t" and n not in sizes) else "1"
+                if arg in {"x", "y", "k"} or name in {"ln_phi", "stability_test"} and arg == "out":
+                    length = extent
+                lines += [f"    mxArray *result_{arg} = mxCreateNumericMatrix({length}, 1, cls, mxREAL);"]
+                call.append(f"vector(result_{arg}, &empty)")
+                outputs.append((arg, None))
+    lines += ["    rm_cubiceos_error_detail detail;",
+              f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&detail'])});",
+              "    checked(status, &detail);"]
+    for arg, fields in outputs:
+        if fields:
+            quoted = ", ".join(f'"{f}"' for f in fields)
+            lines += [f"    const char *fields_{arg}[] = {{{quoted}}};",
+                      f"    mxArray *result_{arg} = mxCreateStructMatrix(1, 1, {len(fields)}, fields_{arg});"]
+            for field in fields:
+                lines += [f"    mxArray *value_{field} = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
+                          f"    put(value_{field}, 0, (double){arg}.{field});",
+                          f'    mxSetField(result_{arg}, 0, "{field}", value_{field});']
+    if not outputs:
+        lines += ["    return mxCreateNumericMatrix(0, 1, cls, mxREAL);"]
+    elif len(outputs) == 1:
+        lines.append(f"    return result_{outputs[0][0]};")
+    else:
+        quoted = ", ".join(f'"{arg}"' for arg, _ in outputs)
+        lines += [f"    const char *fields[] = {{{quoted}}};",
+                  f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, fields);"]
+        lines.extend(f'    mxSetField(result, 0, "{arg}", result_{arg});' for arg, _ in outputs)
+        lines.append("    return result;")
+    return (f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
+            "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
+
+
 def wrapper(name: str, args: list) -> str:
     """Generate public help and flatten named scalar struct fields."""
     flat = []
@@ -85,14 +187,16 @@ def wrapper(name: str, args: list) -> str:
     return (
         f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
         f"% Usage: out = ricemath.cubiceos.{usage}\n"
-        "% Inputs: real arrays, singleton dimensions broadcast; single selects f32.\n"
-        "% Units: t,tc (K); p,pc (Pa); omega,tr,a,b,family,phase (1); c (m^3/mol).\n"
+        + ("% Inputs: real vectors and scalar state; single selects f32.\n" if sliced(name) else
+         "% Inputs: real arrays, singleton dimensions broadcast; single selects f32.\n")
+        + "% Units: t,tc (K); p,pc (Pa); omega,tr,a,b,family,phase (1); c (m^3/mol).\n"
         "% Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).\n"
         f"% Outputs: {units}; struct fields use the units of their C counterparts.\n"
         "% z_roots: count, z; reduced: a, b (C struct field names).\n"
         "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
         "% Copyright (c) 2026 Kevin J. Rice\n"
-        f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n"
+        f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}}"
+        + (", true" if sliced(name) else "") + ");\nend\n"
     )
 
 
@@ -102,9 +206,10 @@ def generate(bound: dict) -> dict:
     table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"]
     entries = []
     for name, args in bound.items():
-        table.extend(adapter(name, args, single=single) for single in (False, True))
+        table.extend((slice_adapter if sliced(name) else adapter)(name, args, single=single)
+                     for single in (False, True))
         count = sum(len(STRUCTS.get(k.removeprefix("const " + PREFIX), [n])) for k, n in args)
-        entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32}}')
+        entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32, {int(sliced(name))}}}')
         files[f"+ricemath/+cubiceos/{name}.m"] = wrapper(name, args)
     table.append("static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n")
     files["ricemath_cubiceos_mex_table.h"] = "".join(table)
@@ -128,7 +233,8 @@ def main() -> int:
     bound, skipped = declarations()
     if options.list or options.list_skipped:
         names = skipped if options.list_skipped else [*bound, "version", "functions"]
-        print("\n".join(sorted(names)))
+        if names:
+            print("\n".join(sorted(names)))
         return 0
     files = generate(bound)
     existing = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()}
