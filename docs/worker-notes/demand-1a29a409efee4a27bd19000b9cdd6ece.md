@@ -11,3 +11,4 @@ First gate attempt stopped at Go staticcheck because its default cache is outsid
 Focused Excel suite: 9/9 pass, no skips; 2805 f64 rows replayed with identical bits/mapped errors in both row and column layouts (5610 calls), 1292 unbound rows reported. Replay took 390 ms; entire Node suite 1.16 s. Full gate rerunning with writable Go lint caches.
 No whitespace errors in the final diff. No fixture, generator, gate or dependency changes; only requested Excel implementation/replay work and the launcher-required worker notes. Awaiting full gate completion with the cache override.
 Writable cache override resolved the environment failure: staticcheck/golangci-lint report zero issues. Gate now runs Go race tests and remaining binding checks; all Excel focused checks already pass.
+Go race tests and benchmarks passed. Full gate is checking Go cross builds next; waiting for the final wasm/Excel gate stages without changing sources.
