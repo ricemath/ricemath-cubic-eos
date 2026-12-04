@@ -5,6 +5,7 @@ function failures = run_tests()
     failures = 0;
     for file = files'
         [passed, total] = test(fullfile(file.folder, file.name), 'quiet');
-        failures = failures + total - passed;
+        failures = failures + total - passed + (total == 0);
+        fprintf('%s: %d/%d tests passed\n', file.name, passed, total);
     end
 end
