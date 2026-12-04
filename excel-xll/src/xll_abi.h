@@ -36,5 +36,6 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel12 type offset");
 #define xlCoerce (xlSpecial | 2)
 #define xlGetName (xlSpecial | 9)
 #define xlfRegister 149
-typedef int (WINAPI *Excel12vFn)(int, XLOPER12 *, int, XLOPER12 **);
+/* The host callback orders its arguments differently from Excel12v. */
+typedef int (WINAPI *MdCallBack12Fn)(int, int, XLOPER12 **, XLOPER12 *);
 #endif

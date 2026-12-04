@@ -1,8 +1,6 @@
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): MinGW API headers require the umbrella definitions.
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
-#include <crtdefs.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"
@@ -10,7 +8,10 @@
 #include <math.h>
 #include <string.h>
 
-static Excel12vFn excel;
+static MdCallBack12Fn callback;
+static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    return callback(fn, count, args, out);
+}
 static _Thread_local XLOPER12 result;
 static XLOPER12 *finish(int32_t code, double value) {
     int32_t kind = rm_cubiceos_error_kind(code);
@@ -61,7 +62,7 @@ static const struct { const char *proc; const char *type; const char *name; cons
 #include "udf_list.h"
 #undef UDF
 };
-static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *text) {
+static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *text) { // NOLINT(misc-include-cleaner): stddef.h is included; clang misattributes MinGW size_t.
     size_t n = strlen(text);
     if (n >= capacity || n > 255) { return 0; }
     for (size_t i = 0; i < n; ++i) { storage[i + 1] = (unsigned char)text[i]; }
@@ -69,10 +70,10 @@ static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *te
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    excel = (Excel12vFn)(void (*)(void))GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    if (excel == NULL) { return 0; }
+    callback = (MdCallBack12Fn)(void (*)(void))GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t row = 0; row < sizeof rows / sizeof *rows; ++row) {
         XLOPER12 args[10] = {0}; XCHAR storage[10][256] = {{0}}; XLOPER12 *ptrs[10];
@@ -82,10 +83,10 @@ int WINAPI xlAutoOpen(void) {
         args[0] = module; args[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
         for (size_t i = 0; i < 10; ++i) { ptrs[i] = &args[i]; }
         XLOPER12 registration = {0};
-        if (!ok || excel(xlfRegister, &registration, 10, ptrs) != xlretSuccess || registration.xltype != xltypeNum) { ok = 0; break; }
+        if (!ok || excel12v(xlfRegister, &registration, 10, ptrs) != xlretSuccess || registration.xltype != xltypeNum) { ok = 0; break; }
     }
     XLOPER12 *ptr = &module;
-    if (excel(xlFree, NULL, 1, &ptr) != xlretSuccess) { ok = 0; }
+    if (excel12v(xlFree, NULL, 1, &ptr) != xlretSuccess) { ok = 0; }
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
