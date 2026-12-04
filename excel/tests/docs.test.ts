@@ -48,16 +48,20 @@ await test("Given a changed output line, when compared, then failure names that 
       new RegExp(`example output line ${String(i + 1)}\\b`),
     );
   }
-  assert.throws(
-    (): void => compareOutput(doc, output + "extra\n"),
-    /example output line/,
-  );
+  assert.throws((): void => compareOutput(doc, output + "extra\n"), /example output line/);
 });
 
 await test("Given the guide, when inspected, then sections, owner steps and every id exist", (): void => {
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(doc.includes(`## ${section}\n`), section);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(doc.includes(`## ${section}\n`), section);
   assert.match(doc, /owner steps/i);
   assert.ok(!doc.includes("TO" + "DO"));
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
