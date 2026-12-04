@@ -39,12 +39,22 @@ await test("Given invalid inputs, when called, then NUM names the input", (): vo
 await test("Given wrapper errors, when mapped, then kinds and messages survive", (): void => {
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE]) {
     const code = status === STATUS.NO_CONVERGENCE ? "#VALUE!" : "#NUM!";
-    assert.throws((): never => call((): never => {
-      throw new CubicEosError(status, "failure", "omega", "reason");
-    }), new RegExp(`${code.replace(/[!]/g, "!")}.*omega.*reason`));
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new CubicEosError(status, "failure", "omega", "reason");
+        }),
+      new RegExp(`${code.replace(/[!]/g, "!")}.*omega.*reason`),
+    );
   }
   const original = new Error("unrelated");
-  assert.throws((): never => call((): never => { throw original; }), original);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    original,
+  );
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
   assert.throws((): number => m_factor(2, 4), TypeError);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));

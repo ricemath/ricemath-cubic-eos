@@ -310,4 +310,69 @@ if have octave && have mkoctfile; then
   RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json"
+fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else
+    echo "SKIPPED: @types/node is not installed; Excel test types"
+  fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PYEXCEL'
+import pathlib
+import re
+import sys
+bad = []
+for path in pathlib.Path("excel").rglob("*"):
+    if path.suffix not in {".ts", ".js", ".mjs"}:
+        continue
+    for line, text in enumerate(path.read_text().splitlines(), 1):
+        if "eslint-disable" in text and not re.fullmatch(
+            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", text
+        ):
+            bad.append(f"{path}:{line}: lint exception needs named rules and -- reason")
+if bad:
+    sys.exit("\n".join(bad))
+PYEXCEL
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
+elif have eslint; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else
+  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+fi
+step "Excel: custom functions under Node over the wasm module"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; Excel tests"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"
+else
+  RICEMATH_CUBIC_EOS_WASM="$PWD/target/wasm/ricemath_cubic_eos_wasm.wasm" \
+    RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+fi
+
 printf '\nGATE GREEN\n'
