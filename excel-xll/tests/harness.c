@@ -5,7 +5,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <errhandlingapi.h>
-#include <stddef.h>
+#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
@@ -105,6 +105,7 @@ static void numeric_checks(HMODULE dll) {
         if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate links only harness.c.
 #include "replay.c"
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
