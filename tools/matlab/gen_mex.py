@@ -89,9 +89,12 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             lines.append(f'    mxSetField(out, 0, "{field}", {field});')
         lines.append("    return out;")
     else:
-        lines.append(f"    mxArray *out = mxCreateNumericMatrix(1, {2 if pair else 1}, cls, mxREAL);")
-        lines.extend(f"    put(out, {j}, (double)result[{j}]);" for j in range(2)) if pair else (
-            lines.append("    put(out, 0, (double)result);"))
+        length = 2 if pair else 1
+        lines.append(f"    mxArray *out = mxCreateNumericMatrix(1, {length}, cls, mxREAL);")
+        if pair:
+            lines.extend(f"    put(out, {j}, (double)result[{j}]);" for j in range(2))
+        else:
+            lines.append("    put(out, 0, (double)result);")
         lines.append("    return out;")
     if not single:
         lines = [line.replace("(double)", "") if "result.count" not in line else line
