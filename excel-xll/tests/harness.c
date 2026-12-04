@@ -1,3 +1,6 @@
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
 #include <math.h>
