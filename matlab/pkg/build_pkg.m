@@ -4,13 +4,19 @@ function archive = build_pkg(out_dir, mex_file)
     % The archive is specific to the platform and Octave ABI of mex_file.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    out_dir = make_absolute_filename(out_dir);
+    ancestor = out_dir;
+    while ~exist(ancestor, 'dir')
+        ancestor = fileparts(ancestor);
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    if strcmp(ancestor, root) || strncmp(ancestor, [root, filesep], length(root) + 1)
+        error('ricemath:cubiceos:package', 'Package output must be outside the checkout');
+    end
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    if strcmp(out_dir, root) || strncmp(out_dir, [root, filesep], length(root) + 1)
-        error('ricemath:cubiceos:package', 'Package output must be outside the checkout');
-    end
     description = fileread(fullfile(root, 'matlab/pkg/DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     manifest = fileread(fullfile(root, 'Cargo.toml'));
@@ -29,6 +35,7 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab/generated/+ricemath'), fullfile(inst, '+ricemath'));
     copyfile(mex_file, fullfile(inst, ['ricemath_cubiceos_mex.', mexext()]));
     copyfile(fullfile(root, 'matlab/pkg/DESCRIPTION'), package);
+    copyfile(fullfile(root, 'LICENSE-MIT'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
     original_dir = pwd();

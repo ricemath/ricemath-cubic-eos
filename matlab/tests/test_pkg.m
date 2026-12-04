@@ -16,7 +16,7 @@ function test_pkg(folder, mex_file)
         assert(status == 0, output);
         return
     end
-    addpath('matlab/pkg');
+    addpath(fullfile(pwd(), 'matlab/pkg'));
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
