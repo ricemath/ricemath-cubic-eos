@@ -1,0 +1,1125 @@
+{
+  "functions": [
+    {
+      "id": "OMEGA_A",
+      "name": "OMEGA_A",
+      "description": "Return the family's dimensionless critical attraction constant.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA_B",
+      "name": "OMEGA_B",
+      "description": "Return the family's dimensionless critical co-volume constant.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "M_FACTOR",
+      "name": "M_FACTOR",
+      "description": "Return the alpha correlation factor, with the PR78 switch above omega = 0.491.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Dimensionless acentric factor, finite in [-1, 3].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA",
+      "name": "ALPHA",
+      "description": "Return the attraction temperature multiplier (1 + m (1 - sqrt(tr)))^2.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Dimensionless acentric factor, finite in [-1, 3].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tr",
+          "description": "Dimensionless T/Tc, finite > 0; 1 + m (1 - sqrt(tr)) must be > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PURE_A",
+      "name": "PURE_A",
+      "description": "Return pure attraction parameter.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PURE_DA_DT",
+      "name": "PURE_DA_DT",
+      "description": "Return the pure attraction temperature derivative.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PURE_B",
+      "name": "PURE_B",
+      "description": "Return pure co-volume.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_PARAMS",
+      "name": "MIXTURE_PARAMS",
+      "description": "Return mixture attraction properties at fixed composition.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXTURE_D2A_DT2",
+      "name": "MIXTURE_D2A_DT2",
+      "description": "Return the second temperature derivative of mixture attraction at fixed composition.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RACHFORD_RICE",
+      "name": "RACHFORD_RICE",
+      "description": "Compute the unconstrained flash fraction or phase compositions.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASE_COMPOSITIONS",
+      "name": "PHASE_COMPOSITIONS",
+      "description": "Compute the unconstrained flash fraction or phase compositions.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Dimensionless finite vapor fraction; 1+v(K-1)>0 over positive feed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESIDUAL_ENTHALPY",
+      "name": "RESIDUAL_ENTHALPY",
+      "description": "Return residual enthalpy.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Compressibility, dimensionless finite > B and >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RESIDUAL_ENTROPY",
+      "name": "RESIDUAL_ENTROPY",
+      "description": "Return residual entropy.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Compressibility, dimensionless finite > B and >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RESIDUAL_GIBBS",
+      "name": "RESIDUAL_GIBBS",
+      "description": "Return residual Gibbs energy.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Compressibility, dimensionless finite > B and >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Z_ROOTS",
+      "name": "Z_ROOTS",
+      "description": "Find physical compressibility roots.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Reduced attraction A, dimensionless finite >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Reduced co-volume B, dimensionless finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_PHASE",
+      "name": "Z_PHASE",
+      "description": "Find physical compressibility roots.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Reduced attraction A, dimensionless finite >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Reduced co-volume B, dimensionless finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable (least residual Gibbs).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE",
+      "name": "PRESSURE",
+      "description": "Return EOS pressure from untranslated molar volume.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; component alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Untranslated molar volume in m^3/mol, finite >0 and > mixture b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSLATED_VOLUME",
+      "name": "TRANSLATED_VOLUME",
+      "description": "Apply constant Peneloux volume shifts.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Shift range in m^3/mol, finite, one per x entry; either sign.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Molar volume in m^3/mol, finite; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_PHI_SHIFT",
+      "name": "LN_PHI_SHIFT",
+      "description": "Return the component log fugacity correction.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Component shift in m^3/mol, finite; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_K",
+      "name": "WILSON_K",
+      "description": "Return the Wilson K estimate.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_LN_K",
+      "name": "WILSON_LN_K",
+      "description": "Return the Wilson log K estimate.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_PRESSURE",
+      "name": "WILSON_PRESSURE",
+      "description": "Return the Wilson vapor-pressure estimate.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_BUBBLE_PRESSURE",
+      "name": "WILSON_BUBBLE_PRESSURE",
+      "description": "Estimate bubble pressure with Wilson K values.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_DEW_PRESSURE",
+      "name": "WILSON_DEW_PRESSURE",
+      "description": "Estimate dew pressure with Wilson K values.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_BUBBLE_TEMPERATURE",
+      "name": "WILSON_BUBBLE_TEMPERATURE",
+      "description": "Estimate bubble temperature with Wilson K values.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_DEW_TEMPERATURE",
+      "name": "WILSON_DEW_TEMPERATURE",
+      "description": "Estimate dew temperature with Wilson K values.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_VAPOR_FRACTION",
+      "name": "WILSON_VAPOR_FRACTION",
+      "description": "Solve the unconstrained vapor fraction with Wilson K values.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILSON_FLASH",
+      "name": "WILSON_FLASH",
+      "description": "Compute Wilson vapor fraction and phase compositions.",
+      "parameters": [
+        {
+          "name": "comps",
+          "description": "One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_PHI",
+      "name": "LN_PHI",
+      "description": "Return component natural log fugacity coefficients.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless compressibility, finite >0 and > reduced co-volume B.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TANGENT_PLANE_DISTANCE",
+      "name": "TANGENT_PLANE_DISTANCE",
+      "description": "Evaluate a trial composition against the stable feed.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STABILITY_TEST",
+      "name": "STABILITY_TEST",
+      "description": "Search Wilson trials for a negative tangent-plane distance.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE",
+      "name": "SATURATION_PRESSURE",
+      "description": "Solve pure-component saturation pressure from equal fugacities.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0 and <tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATURATION_Z",
+      "name": "SATURATION_Z",
+      "description": "Return liquid and vapor saturation compressibilities.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0 and <tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE",
+      "name": "SATURATION_TEMPERATURE",
+      "description": "Solve pure-component saturation temperature.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0 and <pc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BUBBLE_PRESSURE",
+      "name": "BUBBLE_PRESSURE",
+      "description": "Solve bubble pressure and incipient vapor composition.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEW_PRESSURE",
+      "name": "DEW_PRESSURE",
+      "description": "Solve dew pressure and incipient liquid composition.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PT_FLASH",
+      "name": "PT_FLASH",
+      "description": "Solve phase equilibrium at fixed temperature and pressure.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0; EOS alpha root factors must stay >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
