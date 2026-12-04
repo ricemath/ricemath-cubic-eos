@@ -15,8 +15,8 @@ function test_replay(mode)
              'wilson_dew_temperature', 'wilson_vapor_fraction', 'wilson_flash', ...
              'ln_phi', 'tangent_plane_distance', 'stability_test', 'saturation_pressure', ...
              'saturation_z', 'saturation_temperature', 'bubble_pressure', ...
-             'dew_pressure', 'pt_flash'};
-    rows = strsplit(strtrim(fileread(path)), '\n');
+             'dew_pressure', 'pt_flash', 'mixture_check', 'reduced'};
+    rows = replay_rows(path);
     seen = false(2, numel(names));
     kinds = false(2, 256);
     count = 0;
@@ -66,6 +66,17 @@ function test_replay(mode)
     assert(differences == 0, '%d fixture differences', differences);
 end
 
+function rows = replay_rows(path)
+    rows = strsplit(strtrim(fileread(path)), '\n');
+    % The gate builds this producer; its extra mode covers C-only helper functions.
+    [status, text] = system('target/debug/examples/fixture_results --matlab-extra');
+    assert(status == 0, 'Native C helper reference producer failed');
+    extra = strsplit(strtrim(text), '\n');
+    assert(strcmp(extra{end}, 'END 4'), 'Wrong helper row count');
+    count = str2double(rows{end}(5:end));
+    rows = [rows(1:end - 1), extra(1:end - 1), {sprintf('END %d', count + 4)}];
+end
+
 function v = unpack(text, narrow)
     if strcmp(text, '-')
         v = [];
@@ -81,12 +92,14 @@ function args = replay_args(id, v)
     if any(id == [9, 10, 17])
         n = double(v(1));
         args = [{v(2:n + 1), v(n + 2:2 * n + 1)}, num2cell(v(2 * n + 2:end)')];
-    elseif any(id == [7, 8, 11:13, 16, 22:30, 34:36])
+    elseif any(id == [7, 8, 11:13, 16, 22:30, 34:37])
         args = mixture_args(id, v);
     elseif any(id == [4:6, 19:21, 31:33])
         offset = double(any(id == [4:6, 31:33]));
         c = struct('tc', v(1 + offset), 'pc', v(2 + offset), 'omega', v(3 + offset));
         args = [num2cell(v(1:offset)'), {c}, num2cell(v(4 + offset:end)')];
+    elseif id == 38
+        args = {struct('a', v(1), 'b', v(2), 'da_dt', v(3)), v(4), v(5)};
     else
         args = num2cell(v');
     end
@@ -105,6 +118,10 @@ function args = mixture_args(id, v)
         head = struct('comps', comps, 'kij', v(next + 1:next + count), 'family', v(1));
         next = next + count + 1;
     end
+    if id == 37
+        args = {head};
+        return
+    end
     args = {head, v(next:next + n - 1)};
     next = next + n;
     if id == 29
@@ -120,6 +137,8 @@ function v = replay_values(id, r)
             v = [r.a; r.b; r.da_dt];
         case 10
             v = [r.x; r.y];
+        case 38
+            v = [r.a; r.b];
         case 14
             v = [r.count; r.z(:)];
         case 26
