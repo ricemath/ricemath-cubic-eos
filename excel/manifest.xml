@@ -23,13 +23,11 @@
       </ExtensionPoint></AllFormFactors>
       <DesktopFormFactor><FunctionFile resid="Page.Url"/></DesktopFormFactor>
     </Host></Hosts>
-    <Resources>
-      <bt:Urls>
+    <Resources><bt:Urls>
         <bt:Url id="Script.Url" DefaultValue="https://localhost:3000/excel/src/register.js"/>
         <bt:Url id="Page.Url" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
         <bt:Url id="Metadata.Url" DefaultValue="https://localhost:3000/excel/generated/functions.json"/>
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="CUBICEOS"/></bt:ShortStrings>
+      </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="CUBICEOS"/></bt:ShortStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>

@@ -7,3 +7,4 @@ Tests added first; expected failures confirm the absent metadata, manifest, and 
 Implemented generator, manifest validation, shared runtime, and layout-preserving build; focused tests now run against the implementation.
 Focused tests pass (5 tests, under one second); TypeScript/build pass. Fixing one lint finding before the full gate. Documentation network reads are disabled by the session rule.
 Added build artifact and Office-ready runtime coverage; reducing test scaffolding to keep the row within 400 lines. Full gate is running.
+Build artifact test passes; lint and type issues in added runtime coverage corrected. Manifest validation now rejects HTTP URLs and unmatched delimiters.
