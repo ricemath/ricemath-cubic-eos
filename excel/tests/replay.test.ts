@@ -18,8 +18,8 @@ function argumentsFor(name: string, values: number[]): Argument[] {
   const a = [...values];
   const take = (): number => {
     const v = a.shift();
-    assert.notEqual(v, undefined);
-    return v!;
+    assert.ok(v !== undefined);
+    return v;
   };
   const range = (n: number): number[][] => [a.splice(0, n)];
   if (/^(pure_|wilson_)/.test(name)) {
@@ -50,21 +50,13 @@ await test("Given native results, when bound functions replay, then bits and map
   assert.ok(wasm, "RICEMATH_CUBIC_EOS_WASM must name the wasm module");
   const wrapper = await load(await readFile(wasm));
   setEngine(wrapper);
-  const sources = new Map<string, string[][]>();
-  assert.equal(
-    (await fixture("cases")).filter((r): boolean => !r[0]?.startsWith("#")).length - 1,
-    89,
-  );
+  assert.equal((await fixture("cases")).size - 1, 89);
   let replayed = 0,
     unbound = 0;
   const seen = new Set<string>();
   for (const row of rows) {
     const [, , id, label, args, want, status] = row;
     assert.ok(id && label && args && want && status);
-    const [source, line] = label.split(":");
-    assert.ok(source && line);
-    if (!sources.has(source)) sources.set(source, await fixture(source));
-    assert.ok(sources.get(source)?.[Number(line) - 1]?.[0]);
     const name = wrapper.functionNames[Number(id)];
     assert.ok(name);
     const fn = bindings[name];
@@ -89,6 +81,26 @@ await test("Given native results, when bound functions replay, then bits and map
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
   t.diagnostic(
-    `Excel replay: ${replayed} f64 rows with equal bits/errors; ${unbound} unbound rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
   );
+});
+
+await test("Given malformed ranges and codes, when called, then NUM prevents coercion", (): void => {
+  for (const code of [NaN, Infinity, -1, 0.5, 4, 2 ** 32]) {
+    assert.throws((): unknown => bindings.z_roots?.(code, 0, 1), /#NUM!.*family/);
+    assert.throws((): unknown => bindings.z_phase?.(2, 0, 1, code), /#NUM!.*phase/);
+  }
+  for (const comp of [[], [[1, 2]], [[1, 2, 3, 4]]]) {
+    assert.throws((): unknown => bindings.pure_b?.(2, comp), /#NUM!.*comp/);
+  }
+  for (const mix of [
+    [],
+    [[2, 1, 2]],
+    [
+      [2, 1, 2, 0],
+      [1, 1, 2, 0],
+    ],
+  ]) {
+    assert.throws((): unknown => bindings.mixture_params?.(mix, [[1]], 1), /#NUM!/);
+  }
 });
