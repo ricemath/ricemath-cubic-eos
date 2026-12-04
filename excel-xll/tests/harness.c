@@ -106,6 +106,7 @@ static void numeric_checks(HMODULE dll) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -125,6 +126,7 @@ int main(int argc, char **argv) {
         callback_mode = 0; check(frees == 3);
     }
     numeric_checks(dll);
+    check(docs_check(dll) == 0);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
