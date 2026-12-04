@@ -8,7 +8,6 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 PREFIX = "rm_cubiceos_"
-COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"]}
 
 
@@ -94,8 +93,8 @@ def wrapper(name: str, args: list) -> str:
         f"% Outputs: {units}; struct fields use the units of their C counterparts.\n"
         "% z_roots: count, z; reduced: a, b (C struct field names).\n"
         "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
-        + COPYRIGHT
-        + f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n"
+        "% Copyright (c) 2026 Kevin J. Rice\n"
+        f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n"
     )
 
 
@@ -116,8 +115,8 @@ def generate(bound: dict) -> dict:
             f"function out = {name}()\n% {name.upper()} Query the C MEX gateway.\n"
             f"% Usage: out = ricemath.cubiceos.{name}()\n"
             "% Outputs: version string or function names.\n"
-            + COPYRIGHT
-            + f"    out = ricemath_cubiceos_mex('{name}');\nend\n"
+            "% Copyright (c) 2026 Kevin J. Rice\n"
+            f"    out = ricemath_cubiceos_mex('{name}');\nend\n"
         )
     return files
 
@@ -125,9 +124,8 @@ def generate(bound: dict) -> dict:
 def main() -> int:
     """Generate files, check them with diffs, or list supported/skipped names."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--list", action="store_true")
-    parser.add_argument("--list-skipped", action="store_true")
+    for flag in ("check", "list", "list-skipped"):
+        parser.add_argument("--" + flag, action="store_true")
     options = parser.parse_args()
     bound, skipped = declarations()
     if options.list or options.list_skipped:
