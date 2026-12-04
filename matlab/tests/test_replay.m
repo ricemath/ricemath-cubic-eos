@@ -16,6 +16,8 @@ function test_replay(mode)
              'ln_phi', 'tangent_plane_distance', 'stability_test', 'saturation_pressure', ...
              'saturation_z', 'saturation_temperature', 'bubble_pressure', ...
              'dew_pressure', 'pt_flash', 'mixture_check', 'reduced'};
+    bound = setdiff(ricemath.cubiceos.functions(), {'version', 'functions'});
+    assert(sort(names), sort(bound), 'Replay catalog differs from bound functions');
     rows = replay_rows(path);
     seen = false(2, numel(names));
     kinds = false(2, 256);
