@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { CubicEosError, load, STATUS } from "../../wasm/js/cubic-eos.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -74,7 +75,7 @@ rustup() { return 1; }
 await test("Given absent tools, when the Excel gate runs, then it skips without writes", async (): Promise<void> => {
   const parent = new URL("../../target/excel/", import.meta.url);
   await mkdir(parent, { recursive: true });
-  const cwd = await mkdtemp(new URL("gate-test-", parent));
+  const cwd = await mkdtemp(fileURLToPath(new URL("gate-test-", parent)));
   await mkdir(path.join(cwd, "excel"));
   const source = path.join(cwd, "excel", "valid.ts");
   await writeFile(source, `// ${disable}-next-line some-rule -- explicit reason\n`);
@@ -93,7 +94,7 @@ await test("Given absent tools, when the Excel gate runs, then it skips without 
 await test("Given malformed lint exceptions, when the gate runs, then file and line are named", async (): Promise<void> => {
   const parent = new URL("../../target/excel/", import.meta.url);
   await mkdir(parent, { recursive: true });
-  const cwd = await mkdtemp(new URL("gate-test-", parent));
+  const cwd = await mkdtemp(fileURLToPath(new URL("gate-test-", parent)));
   await mkdir(path.join(cwd, "excel"));
   for (const comment of [
     `// ${disable}`,
