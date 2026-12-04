@@ -14,3 +14,4 @@ Writable cache override resolved the environment failure: staticcheck/golangci-l
 Go race tests and benchmarks passed. Full gate is checking Go cross builds next; waiting for the final wasm/Excel gate stages without changing sources.
 Go cross builds continue with no reported error. The replay remains 2805 bound f64 rows plus 1292 explicitly counted unbound rows; source implementation is final.
 Gate passed cross builds, all 8194 wasm fixture rows, Python tests, Perl tests and Octave tests. Final Excel type/lint/format/replay checks are now running.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache. Excel strict types, ESLint, Prettier and all 9 Node tests passed; replay count 2805 f64 rows (both range orientations), 1292 unbound rows. No publish, push or git write performed.
