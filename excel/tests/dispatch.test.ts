@@ -65,6 +65,7 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
     assert.throws(
       (): never =>
         call((): never => {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Verify non-Error exceptions pass through unchanged.
           throw original;
         }),
       (caught: unknown): boolean => caught === original,
@@ -76,7 +77,10 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
     assert.match(message, /omega/);
     return custom;
   });
-  assert.throws((): number => m_factor(2, 4), (caught: unknown): boolean => caught === custom);
+  assert.throws(
+    (): number => m_factor(2, 4),
+    (caught: unknown): boolean => caught === custom,
+  );
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
 });
 
