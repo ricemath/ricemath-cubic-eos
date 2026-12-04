@@ -42,6 +42,8 @@ function test_pkg(folder, mex_file)
     pkg('load', 'ricemath-cubiceos');
     loaded = which('ricemath_cubiceos_mex');
     assert(strncmp(loaded, folder, length(folder)));
+    wrapper = which('ricemath.cubiceos.alpha');
+    assert(strncmp(wrapper, folder, length(folder)));
     assert(ricemath.cubiceos.alpha(2, 0.1, 1), 1);
     index = fileread(fullfile(package, 'INDEX'));
     for name = ricemath.cubiceos.functions()
