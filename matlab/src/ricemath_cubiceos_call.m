@@ -1,4 +1,4 @@
-function out = ricemath_cubiceos_call(name, args, sliced)
+function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     % RICEMATH_CUBICEOS_CALL Broadcast numeric inputs before entering the C gateway.
     % Usage: out = ricemath_cubiceos_call(name, args)
     % Inputs: function name and a cell of real numeric arrays in SI units.
@@ -29,16 +29,28 @@ function out = ricemath_cubiceos_call(name, args, sliced)
         end
     end
     if sliced
-        out = ricemath_cubiceos_mex(name, args{:});
-        return
-    end
+        [out, err] = ricemath_cubiceos_mex(name, args{:});
+    else
     for i = 1:numel(args)
         args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
     end
-    cells = ricemath_cubiceos_mex(name, args{:});
-    if isempty(cells)
+    [cells, err] = ricemath_cubiceos_mex(name, args{:});
+    if ~isempty(err)
+        out = [];
+    elseif isempty(cells)
         out = zeros(size(cells), class(args{1}));
     else
         out = cell2mat(cells);
+    end
+    end
+    if ~isempty(err)
+        words = strrep(err.kind_name, '_', ' ');
+        if strcmp(err.kind_name, 'invalid_input')
+            words = [words, ' ', err.field];
+        end
+        err.message = [words, ': ', err.reason];
+        if nargout < 2
+            error(['ricemath:cubiceos:', err.kind_name], '%s', err.message);
+        end
     end
 end

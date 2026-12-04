@@ -1,4 +1,4 @@
-function out = wilson_dew_temperature(comps, y, p)
+function varargout = wilson_dew_temperature(comps, y, p)
 % WILSON_DEW_TEMPERATURE Call the C library wilson_dew_temperature function.
 % Usage: out = ricemath.cubiceos.wilson_dew_temperature(comps, y, p)
 % Inputs: real vectors and scalar state; single selects f32.
@@ -8,7 +8,7 @@ function out = wilson_dew_temperature(comps, y, p)
 % Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
 % Outputs: K; struct fields use the units of their C counterparts.
 % z_roots: count, z; reduced: a, b (C struct field names).
-% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Errors: one output throws; [out, err] returns C status and set detail fields.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cubiceos_call('wilson_dew_temperature', {comps.tc, comps.pc, comps.omega, y, p}, true);
+    [varargout{1:nargout}] = ricemath_cubiceos_call('wilson_dew_temperature', {comps.tc, comps.pc, comps.omega, y, p}, true);
 end
