@@ -101,3 +101,14 @@ for (const workflow of [undefined, 'steps:\n  - uses: actions/checkout@012345678
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   });
 }
+
+test('Given the language checks, when inspected, then only repository-file skips remain', () => {
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.equal(skips.length, 5);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+  }
+  assert.doesNotMatch(gate, /^have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/m);
+  assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
+  assert.match(gate, /eslint --config excel\/eslint\.config\.mjs --max-warnings 0/);
+});

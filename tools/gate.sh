@@ -295,6 +295,7 @@ for path in pathlib.Path("excel").rglob("*"):
 if bad:
     sys.exit("\n".join(bad))
 PYEXCEL
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
