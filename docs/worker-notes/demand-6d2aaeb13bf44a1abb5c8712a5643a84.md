@@ -12,3 +12,4 @@ Gate passed Rust tests, reports, no_std host tests, Clippy and docs; cross-targe
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp; no source fix is needed.
 Gate retry with writable cache passes Go staticcheck and golangci-lint with zero issues; remaining binding checks continue.
 Go tests and race checks pass. Gate is building the Go cross-platform targets; no code changes needed.
+- 2026-12-04T06:53:35Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-6d2aaeb13bf44a1abb5c8712a5643a84.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
