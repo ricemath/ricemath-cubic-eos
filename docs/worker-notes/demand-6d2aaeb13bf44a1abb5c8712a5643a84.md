@@ -3,3 +3,4 @@ Read repository rules and wrapper signatures, then write failing Node coverage b
 Extend replay coverage to require every f64 member and validate all reference rows.
 Run focused Excel checks and the project gate; preserve fixtures and dependency files.
 Tests written first: direct member comparisons cover two inputs and range orientations; next build wasm to demonstrate the missing binding failure.
+The first test fails naming missing wilson_pressure as intended. The active Rust toolchain lacks wasm; checking installed toolchains while implementing adapters.
