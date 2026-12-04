@@ -13,7 +13,7 @@ STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"]
 
 
 def signature(name: str) -> list:
-    """Read argument types and names, preserving pointer qualifiers."""
+    """Read argument base types and names from the public header."""
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
     sig = re.search(r"int32_t rm_cubiceos_" + name + r"\(([^;]+)\);", header)[1]
     return [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups()
