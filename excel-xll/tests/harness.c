@@ -1,5 +1,4 @@
 #include <windows.h> // IWYU pragma: keep
-#include <corecrt.h>
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>
@@ -95,6 +94,8 @@ static void numeric_checks(HMODULE dll) {
     }
 }
 int main(int argc, char **argv) {
+    /* Independent host numbers catch a matching mistake in both callers. */
+    check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);

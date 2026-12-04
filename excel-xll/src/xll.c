@@ -1,5 +1,4 @@
 #include <windows.h> // IWYU pragma: keep
-#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
