@@ -8,6 +8,11 @@ import { pack } from "./lib/fixtures.ts";
 
 type Binding = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
+await test("Given part 3, when exports are inspected, then all 16 bindings exist", (): void => {
+  for (const name of "wilson_pressure wilson_bubble_pressure wilson_dew_pressure wilson_bubble_temperature wilson_dew_temperature wilson_vapor_fraction wilson_flash ln_phi tangent_plane_distance stability_test saturation_pressure saturation_z saturation_temperature bubble_pressure dew_pressure pt_flash".split(" ")) {
+    assert.equal(typeof bindings[name], "function", name);
+  }
+});
 const wasm = process.env.RICEMATH_CUBIC_EOS_WASM;
 assert.ok(wasm);
 const wrapper = await load(await readFile(wasm));
