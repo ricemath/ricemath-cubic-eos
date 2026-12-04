@@ -114,3 +114,25 @@ end
 %!     end
 %! end
 %! end
+
+%!test
+%! % Given empty interactions, vector orientations do not change the C result bits.
+%! comps = struct('tc', [190.6, 305.3], 'pc', [4.6e6; 4.88e6], 'omega', [0.011, 0.099]);
+%! mixture = struct('comps', comps, 'kij', [], 'family', 2);
+%! assert(isempty(ricemath.cubiceos.mixture_check(mixture)));
+%! a = ricemath.cubiceos.mixture_params(mixture, [0.4, 0.6], 250);
+%! b = ricemath.cubiceos.mixture_params(mixture, [0.4; 0.6], 250);
+%! assert(a, b);
+%! calls = {@() ricemath.cubiceos.rachford_rice(ones(2), ones(4, 1)), ...
+%!          @() ricemath.cubiceos.translated_volume([], [], 1), ...
+%!          @() ricemath.cubiceos.mixture_params(mixture, [0.4, 0.6], [250, 260]), ...
+%!          @() ricemath_cubiceos_mex('rachford_rice', sparse([0.4, 0.6]), [2, 0.5]), ...
+%!          @() ricemath_cubiceos_mex('rachford_rice', [0.4, 0.6], single([2, 0.5]))};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('expected:failure', 'Invalid input was accepted');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:cubiceos:invalid_input');
+%!     end
+%! end
