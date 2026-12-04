@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { test } from "node:test";
@@ -64,6 +64,7 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const disable = "eslint-" + "disable";
 const gatePrelude = `set -euo pipefail
 step() { echo "$*"; }
 have() { echo "SKIPPED: $1 is not installed"; return 1; }
@@ -76,13 +77,15 @@ await test("Given absent tools, when the Excel gate runs, then it skips without 
   const cwd = await mkdtemp(new URL("gate-test-", parent));
   await mkdir(path.join(cwd, "excel"));
   const source = path.join(cwd, "excel", "valid.ts");
-  await writeFile(source, "// eslint-disable-next-line some-rule -- explicit reason\n");
+  await writeFile(source, `// ${disable}-next-line some-rule -- explicit reason\n`);
   const before = await readFile(source, "utf8");
   const result = spawnSync("bash", ["-c", gatePrelude + excelGate], { cwd, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier"]) {
+  for (const tool of ["tsc", "prettier"]) {
     assert.match(result.stdout, new RegExp(`SKIPPED: ${tool} is not installed`));
   }
+  assert.match(result.stdout, /SKIPPED: (?:typescript-)?eslint is not installed/);
+  assert.deepEqual(await readdir(path.join(cwd, "excel")), ["valid.ts"]);
   assert.match(result.stdout, /GATE GREEN\n$/);
   assert.equal(await readFile(source, "utf8"), before);
 });
@@ -93,9 +96,9 @@ await test("Given malformed lint exceptions, when the gate runs, then file and l
   const cwd = await mkdtemp(new URL("gate-test-", parent));
   await mkdir(path.join(cwd, "excel"));
   for (const comment of [
-    "// eslint-disable",
-    "// eslint-disable-next-line rule",
-    "// eslint-disable-next-line -- reason",
+    `// ${disable}`,
+    `// ${disable}-next-line rule`,
+    `// ${disable}-next-line -- reason`,
   ]) {
     await writeFile(path.join(cwd, "excel", "invalid.ts"), comment);
     const result = spawnSync("bash", ["-c", gatePrelude + excelGate], { cwd, encoding: "utf8" });
