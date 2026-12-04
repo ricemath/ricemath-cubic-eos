@@ -2,7 +2,7 @@ function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     % RICEMATH_CUBICEOS_CALL Broadcast numeric inputs before entering the C gateway.
     % Usage: out = ricemath_cubiceos_call(name, args)
     % Inputs: function name and a cell of real numeric arrays in SI units.
-    % Outputs: numeric array or struct array, with broadcast input shape.
+    % Outputs: result with broadcast input shape; optional err holds C status and details.
     % Errors: ricemath:cubiceos:invalid_input for invalid arrays or incompatible shapes.
     % Copyright (c) 2026 Kevin J. Rice
     if nargin < 3
