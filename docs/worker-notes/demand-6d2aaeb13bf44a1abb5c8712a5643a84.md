@@ -9,3 +9,4 @@ Focused part3 Node tests pass: all 16 bindings match direct wrapper members for 
 Replay passes all 4097 f64 R rows with equal bits/errors and zero unbound rows; missing-binding negative checks name each wrapper member. Full gate continues.
 Formatting and diff checks pass; only the three named Excel files plus the required worker notes differ from the starting checkout. Full gate has passed source lints and reached Rust tests.
 Gate passed Rust tests, reports, no_std host tests, Clippy and docs; cross-target and binding checks continue without failures.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp; no source fix is needed.
