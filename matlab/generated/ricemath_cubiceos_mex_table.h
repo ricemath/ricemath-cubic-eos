@@ -1106,21 +1106,23 @@ static mxArray *call_saturation_pressure_f32(const mxArray *const *in, mwIndex i
 static mxArray *call_saturation_z(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
 {
     rm_cubiceos_component comp = {number(in[1], i), number(in[2], i), number(in[3], i)};
-    double result;
-    int32_t status = rm_cubiceos_saturation_z(enum_code(number(in[0], i)), &comp, number(in[4], i), &result, detail);
+    double result[2];
+    int32_t status = rm_cubiceos_saturation_z(enum_code(number(in[0], i)), &comp, number(in[4], i), result, detail);
     if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
-    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(out, 0, result);
+    mxArray *out = mxCreateNumericMatrix(1, 2, cls, mxREAL);
+    put(out, 0, result[0]);
+    put(out, 1, result[1]);
     return out;
 }
 static mxArray *call_saturation_z_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
 {
     rm_cubiceos_component_f32 comp = {(float)number(in[1], i), (float)number(in[2], i), (float)number(in[3], i)};
-    float result;
-    int32_t status = rm_cubiceos_saturation_z_f32(enum_code(number(in[0], i)), &comp, (float)number(in[4], i), &result, detail);
+    float result[2];
+    int32_t status = rm_cubiceos_saturation_z_f32(enum_code(number(in[0], i)), &comp, (float)number(in[4], i), result, detail);
     if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
-    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(out, 0, (double)result);
+    mxArray *out = mxCreateNumericMatrix(1, 2, cls, mxREAL);
+    put(out, 0, (double)result[0]);
+    put(out, 1, (double)result[1]);
     return out;
 }
 static mxArray *call_saturation_temperature(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
