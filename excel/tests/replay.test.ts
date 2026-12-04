@@ -23,16 +23,21 @@ function argumentsFor(name: string, values: number[], column: boolean): Argument
     const values = a.splice(0, n);
     return column ? values.map((v): number[] => [v]) : [values];
   };
-  if (/^(pure_|wilson_)/.test(name)) {
-    return [...(name.startsWith("pure_") ? [take()] : []), range(3), ...a];
+  if (/^pure_|^saturation_|^wilson_(k|ln_k|pressure)$/.test(name)) {
+    return [...(/^(pure_|saturation_)/.test(name) ? [take()] : []), range(3), ...a];
   }
-  if (/^(mixture_|residual_|pressure$)/.test(name)) {
+  if (name.startsWith("wilson_")) {
+    const n = take();
+    const comps = Array.from({ length: n }, (): number[] => a.splice(0, 3));
+    return [comps, range(n), ...a];
+  }
+  if (/^(mixture_|residual_|pressure$|ln_phi$|tangent_plane_distance$|stability_test$|bubble_pressure$|dew_pressure$|pt_flash$)/.test(name)) {
     const family = take(),
       n = take();
     const comps = Array.from({ length: n }, (): number[] => a.splice(0, 3));
     const kij = a.splice(0, take());
     const mix = comps.map((c, i): number[] => [family, ...c, ...kij.slice(i * n, (i + 1) * n)]);
-    return [mix, range(n), ...a];
+    return [mix, range(n), ...(name === "tangent_plane_distance" ? [range(n)] : []), ...a];
   }
   if (["rachford_rice", "phase_compositions", "translated_volume"].includes(name)) {
     const n = take();
@@ -51,8 +56,21 @@ await test("Given native results, when bound functions replay, then bits and map
   const wrapper = await load(await readFile(wasm));
   setEngine(wrapper);
   assert.equal((await fixture("cases")).size - 1, 89);
-  let replayed = 0,
-    unbound = 0;
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((m): string => m[1] ?? "");
+  function requireBinding(member: string, available: Record<string, Binding>): void {
+    const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+    assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
+    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, member);
+  }
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+    requireBinding(member, bindings);
+    const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+    const missing = { ...bindings };
+    delete missing[name];
+    assert.throws((): void => requireBinding(member, missing), new RegExp(member));
+  }
+  let replayed = 0;
   const seen = new Set<string>();
   for (const row of rows) {
     const [, , id, label, args, want, status] = row;
@@ -60,15 +78,16 @@ await test("Given native results, when bound functions replay, then bits and map
     const name = wrapper.functionNames[Number(id)];
     assert.ok(name);
     const fn = bindings[name];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
     for (const column of [false, true]) {
       const input = argumentsFor(name, unpack(args), column);
       if (status === "0") {
         const value: number | number[][] = fn(...input);
-        if (Array.isArray(value)) assert.equal(value.length, 1, "struct spills as one row");
+        if (Array.isArray(value)) {
+          if (["ln_phi", "saturation_z"].includes(name)) {
+            assert.ok(value.every((r): boolean => r.length === 1), "list spills as a column");
+          } else assert.equal(value.length, 1, "struct spills as one row");
+        }
         assert.equal(
           pack(typeof value === "number" ? [value] : value.flat()),
           want,
@@ -83,9 +102,8 @@ await test("Given native results, when bound functions replay, then bits and map
     seen.add(name);
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
-  t.diagnostic(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
-  );
+  assert.equal(replayed, rows.length);
+  t.diagnostic(`Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`);
 });
 await test("Given malformed ranges and codes, when called, then NUM prevents coercion", (): void => {
   for (const code of [NaN, Infinity, -1, 0.5, 4, 2 ** 32]) {
