@@ -1,4 +1,4 @@
-function out = rachford_rice(z, k)
+function varargout = rachford_rice(z, k)
 % RACHFORD_RICE Call the C library rachford_rice function.
 % Usage: out = ricemath.cubiceos.rachford_rice(z, k)
 % Inputs: real vectors and scalar state; single selects f32.
@@ -8,7 +8,7 @@ function out = rachford_rice(z, k)
 % Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
 % Outputs: dimensionless; struct fields use the units of their C counterparts.
 % z_roots: count, z; reduced: a, b (C struct field names).
-% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Errors: one output throws; [out, err] returns C status and set detail fields.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cubiceos_call('rachford_rice', {z, k}, true);
+    [varargout{1:nargout}] = ricemath_cubiceos_call('rachford_rice', {z, k}, true);
 end

@@ -19,13 +19,23 @@ static int32_t enum_code(double value) {
         invalid("family or phase must be an integer code from 0 through 3"); return -1; }
     return (int32_t)value;
 }
-static void checked(int32_t status, const rm_cubiceos_error_detail *detail) {
-    if (status != 0) {
-        char identifier[96];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:cubiceos:%s",
-                       rm_cubiceos_error_kind_name(status));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static mxArray *error_detail(const rm_cubiceos_error_detail *d) {
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar(d->code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_cubiceos_error_kind_name(d->code)));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    const char *optional[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const double values[] = {(double)d->expected, (double)d->found, (double)d->index,
+                             d->expected_value, d->found_value};
+    for (unsigned j = 0; j < 5; ++j) {
+        if ((d->set & (1U << j)) != 0) {
+            (void)mxAddField(out, optional[j]);
+            mxSetField(out, 0, optional[j], mxCreateDoubleScalar(values[j]));
+        }
     }
+    return out;
 }
 static double scalar(const mxArray *in) {
     if (mxGetNumberOfElements(in) != 1) { invalid("expected a scalar state input"); }
@@ -64,7 +74,7 @@ static size_t components_f32(const mxArray *const *in, rm_cubiceos_component_f32
     }
     return n;
 }
-typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID);
+typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID, rm_cubiceos_error_detail *);
 typedef struct { const char *name; Adapter wide; Adapter narrow; int count; int sliced; } Entry;
 #include "ricemath_cubiceos_mex_table.h"
 static mxArray *functions(void) {
@@ -83,13 +93,14 @@ static void vector_inputs(int nrhs, const mxArray *const *in, mxClassID cls) {
         }
     }
 }
-static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
+static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in,
+                         rm_cubiceos_error_detail *detail) {
     if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
     const mxClassID cls = mxGetClassID(in[0]);
     if (entry->sliced) {
         vector_inputs(nrhs, in, cls);
         const Adapter adapter = cls == mxSINGLE_CLASS ? entry->narrow : entry->wide;
-        return adapter(in, 0, cls);
+        return adapter(in, 0, cls, detail);
     }
     const size_t count = mxGetNumberOfElements(in[0]);
     for (int j = 0; j < nrhs; ++j) {
@@ -106,26 +117,37 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
     }
     mxArray *out = mxCreateCellArray(mxGetNumberOfDimensions(in[0]), mxGetDimensions(in[0]));
     const Adapter adapter = cls == mxSINGLE_CLASS ? entry->narrow : entry->wide;
-    for (size_t i = 0; i < count; ++i) { mxSetCell(out, (mwIndex)i, adapter(in, (mwIndex)i, cls)); }
+    for (size_t i = 0; i < count; ++i) {
+        mxSetCell(out, (mwIndex)i, adapter(in, (mwIndex)i, cls, detail));
+        if (detail->code != 0) { break; }
+    }
     return out;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        invalid("expected a function name and at most one output"); return;
+        invalid("expected a function name and at most two outputs"); return;
     }
+    rm_cubiceos_error_detail detail = {0};
     mxArray *out = NULL;
     if (nrhs == 1 && strcmp(name, "version") == 0) { out = mxCreateString(rm_cubiceos_version()); }
     else if (nrhs == 1 && strcmp(name, "functions") == 0) { out = functions(); }
     else {
         for (size_t j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
             if (strcmp(name, entries[j].name) == 0) {
-                out = evaluate(&entries[j], nrhs - 1, prhs + 1); break;
+                out = evaluate(&entries[j], nrhs - 1, prhs + 1, &detail); break;
             }
         }
     }
     if (out == NULL) { invalid("unknown function or wrong argument count"); return; }
+    if (detail.code != 0) {
+        mxDestroyArray(out);
+        out = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    if (nlhs == 2) {
+        plhs[1] = detail.code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) : error_detail(&detail);
+    }
     if (nlhs == 0) { mxDestroyArray(out); }
     else { plhs[0] = out; }
 }

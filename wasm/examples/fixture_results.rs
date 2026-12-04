@@ -526,9 +526,65 @@ fn replay(w: &mut impl std::io::Write) -> Res<usize> {
     Ok(rows)
 }
 
+// MATLAB also binds two C helpers absent from the numbered WebAssembly ABI.
+fn matlab_extra<T: ricemath_cubic_eos::Float>(w: &mut impl std::io::Write) -> Res<()> {
+    use ricemath_cubic_eos::{Component, Family, MIX_WORK, Mixture, mixture_params};
+    let cases = parse_cases()?;
+    let c = cases.first().ok_or("no fixture case")?;
+    let comps: Vec<_> = c
+        .comps
+        .chunks_exact(3)
+        .map(|v| Component {
+            tc: T::from_f64(at(v, 0).unwrap_or_default()),
+            pc: T::from_f64(at(v, 1).unwrap_or_default()),
+            omega: T::from_f64(at(v, 2).unwrap_or_default()),
+        })
+        .collect();
+    let kij: Vec<_> = c.kij.iter().copied().map(T::from_f64).collect();
+    let x: Vec<_> = c.x.iter().copied().map(T::from_f64).collect();
+    let mix = Mixture::new(Family::Pr, &comps, &kij).map_err(|e| e.to_string())?;
+    let first = comps.first().ok_or("no fixture component")?;
+    let (t, p) = (first.tc, first.pc);
+    let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
+    let params = mixture_params(&mix, &x, t, &mut work).map_err(|e| e.to_string())?;
+    let reduced = params.reduced(t, p);
+    let single = T::MANTISSA_DIGITS == 24;
+    for (id, args, out) in [
+        (37, mixture(2.0, c, 0, whole(c))?, Vec::new()),
+        (
+            38,
+            vec![
+                params.a.to_f64(),
+                params.b.to_f64(),
+                params.da_dt.to_f64(),
+                t.to_f64(),
+                p.to_f64(),
+            ],
+            vec![reduced.a.to_f64(), reduced.b.to_f64()],
+        ),
+    ] {
+        let ty = if single { "f32" } else { "f64" };
+        writeln!(
+            w,
+            "R\t{ty}\t{id}\tcases:helpers\t{}\t{}\t0\t-",
+            hex(&args),
+            hex(&out)
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let mut buf = std::io::BufWriter::new(std::io::stdout().lock());
-    let result = replay(&mut buf).and_then(|rows| {
+    let rows = if std::env::args().any(|a| a == "--matlab-extra") {
+        matlab_extra::<f64>(&mut buf)
+            .and_then(|()| matlab_extra::<f32>(&mut buf))
+            .map(|()| 4)
+    } else {
+        replay(&mut buf)
+    };
+    let result = rows.and_then(|rows| {
         writeln!(buf, "END {rows}")
             .and_then(|()| buf.flush())
             .map_err(|e| e.to_string())
