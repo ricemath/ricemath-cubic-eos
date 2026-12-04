@@ -63,6 +63,45 @@ if (existsSync(folder)) {
 }
 JSWORKFLOW
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'PYRELEASE'
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+
+    def required(field):
+        values = re.findall(rf"^{field}:\s*([^\n]+)$", citation, re.MULTILINE)
+        if len(values) != 1:
+            raise ValueError(f"CITATION.cff needs one {field}")
+        value = values[0].strip()
+        return json.loads(value) if value.startswith('"') else value
+
+    if required("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff cff-version must be 1.2.0")
+    title = required("title")
+    if not title or zenodo["title"] != title:
+        raise ValueError("release titles must be present and equal")
+    if required("license") != "MIT OR Apache-2.0" or zenodo["license"] != "MIT OR Apache-2.0":
+        raise ValueError("release license must be MIT OR Apache-2.0")
+    for field in ("orcid", "doi", "date-released"):
+        values = re.findall(rf"^\s*(?:-\s*)?{field}:[ \t]*([^\n]*)$", citation, re.MULTILINE)
+        if any(value.strip() != '""' for value in values):
+            raise ValueError(f"CITATION.cff {field} must be absent or empty")
+    for field in ("doi", "publication_date"):
+        if zenodo[field] != "":
+            raise ValueError(f".zenodo.json {field} must be empty")
+    if not zenodo["creators"] or any(creator["orcid"] != "" for creator in zenodo["creators"]):
+        raise ValueError(".zenodo.json creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    print(f"gate: ERROR: release files: {error}", file=sys.stderr)
+    sys.exit(1)
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
