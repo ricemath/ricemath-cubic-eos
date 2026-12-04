@@ -2,7 +2,6 @@ import * as fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
 const excel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.dirname(excel);
 const read = (file) => fs.readFileSync(path.join(excel, file), "utf8");
@@ -28,14 +27,9 @@ function metadata() {
       if (!id) continue;
       const description = doc.split(/\s*@/)[0].trim();
       if (!description) fail(`${id}: missing description`);
-      const parameters = match[3]
-        .split(",")
-        .filter((p) => p.trim())
-        .map((p) => {
-          const [name, type] = p
-            .trim()
-            .split(":")
-            .map((v) => v.trim());
+      const signature = match[3].split(",").filter((p) => p.trim());
+      const parameters = signature.map((p) => {
+          const [name, type] = p.trim().split(/\s*:\s*/);
           const text = doc.match(new RegExp(`@param[ \\t]+${name}([^\\n]*)`))?.[1].trim();
           if (!text) fail(`${id}: @param ${name} missing text`);
           return { name, description: text, ...shape(type) };
@@ -76,7 +70,9 @@ function xml(text) {
   const stack = [],
     nodes = [];
   let roots = 0;
-  for (const token of text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== text) fail("Malformed XML delimiter");
+  for (const token of tokens) {
     if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
     if (!token.startsWith("<")) {
       if (
@@ -127,7 +123,9 @@ function checkManifest(out) {
     fail("Manifest namespace must be CUBICEOS");
   for (const n of nodes) {
     const url = n.attrs.DefaultValue ?? n.attrs.Default;
-    if (!url?.startsWith("https://")) continue;
+    if (n.tag !== "bt:Url" && n.tag !== "SourceLocation") continue;
+    if (!url && n.attrs.resid) continue;
+    if (!url) fail("Missing resource URL");
     const parsed = new URL(url),
       file = parsed.pathname.slice(1);
     if (parsed.origin !== "https://localhost:3000" || !resources.includes(file))
