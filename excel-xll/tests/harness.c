@@ -13,11 +13,15 @@
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[4];
+static unsigned seen[37];
 static int failures;
 static int callback_mode;
 static unsigned frees;
-static const char *const names[] = {"omega_a", "omega_b", "m_factor", "alpha"};
+static const char *const names[] = {
+#define UDF(name, id, shape, help) #name,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
 static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
 static void check(int ok) { if (!ok) { ++failures; puts("FAIL"); } }
@@ -105,7 +109,7 @@ int main(int argc, char **argv) {
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    for (size_t i = 0; i < 37; ++i) { check(seen[i] == 1); }
     check(frees == 1);
     if (open != NULL) {
         for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
