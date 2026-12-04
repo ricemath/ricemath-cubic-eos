@@ -105,8 +105,8 @@ static void numeric_checks(HMODULE dll) {
         if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+// NOLINTNEXTLINE(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "replay.c"
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
