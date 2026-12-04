@@ -22,3 +22,5 @@ n-hexadecane, CO2, N2 and water) are recalled test inputs, not property data, an
 Statement: the authors did not read, translate or run the source or tests of thermo, feos, Clapeyron.jl or
 of any GPL or LGPL library while writing this repository, and did not read the books and papers above.
 Nothing was downloaded.
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
