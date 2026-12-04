@@ -1,20 +1,26 @@
-function test_pkg()
+function test_pkg(folder, mex_file)
     % TEST_PKG Install and load the package independently of checkout search paths.
     % Copyright (c) 2026 Kevin J. Rice
-    original_path = path();
-    original_prefix = pkg('prefix');
-    original_list = pkg('local_list');
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, original_path, original_prefix, original_list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, 's'));
+        root = pwd();
+        mex_file = which('ricemath_cubiceos_mex');
+        code = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'')', ...
+                       strrep(fullfile(root, 'matlab/tests'), '''', ''''''), ...
+                       strrep(folder, '''', ''''''), strrep(mex_file, '''', ''''''));
+        command = sprintf(['XDG_CONFIG_HOME=%s octave --no-gui --no-window-system ', ...
+                           '--norc --quiet --eval %s'], shell_quote(folder), shell_quote(code));
+        [status, output] = system(command);
+        assert(status == 0, output);
+        return
+    end
     addpath('matlab/pkg');
-    mex_file = which('ricemath_cubiceos_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
-    rmpath('matlab/src', 'matlab/generated', 'target/matlab');
-    clear ricemath_cubiceos_mex;
     pkg('load', 'ricemath-cubiceos');
     loaded = which('ricemath_cubiceos_mex');
     assert(strncmp(loaded, folder, length(folder)));
@@ -22,19 +28,8 @@ function test_pkg()
     pkg('uninstall', '-local', 'ricemath-cubiceos');
 end
 
-function restore_package(folder, original_path, original_prefix, original_list)
-    try
-        pkg('unload', 'ricemath-cubiceos');
-    catch
-        % Installation can fail before the package is registered.
-    end
-    clear ricemath_cubiceos_mex;
-    pkg('prefix', original_prefix);
-    pkg('local_list', original_list);
-    path(original_path);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
+function quoted = shell_quote(value)
+    quoted = ['''', strrep(value, '''', '''"''"'''), ''''];
 end
 
 %!test
