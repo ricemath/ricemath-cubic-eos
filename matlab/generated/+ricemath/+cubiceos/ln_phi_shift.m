@@ -1,4 +1,4 @@
-function out = ln_phi_shift(c, t, p)
+function varargout = ln_phi_shift(c, t, p)
 % LN_PHI_SHIFT Call the C library ln_phi_shift function.
 % Usage: out = ricemath.cubiceos.ln_phi_shift(c, t, p)
 % Inputs: real arrays, singleton dimensions broadcast; single selects f32.
@@ -6,7 +6,7 @@ function out = ln_phi_shift(c, t, p)
 % Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
 % Outputs: dimensionless; struct fields use the units of their C counterparts.
 % z_roots: count, z; reduced: a, b (C struct field names).
-% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Errors: one output throws; [out, err] returns C status and set detail fields.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cubiceos_call('ln_phi_shift', {c, t, p});
+    [varargout{1:nargout}] = ricemath_cubiceos_call('ln_phi_shift', {c, t, p});
 end

@@ -1,8 +1,8 @@
-function out = ricemath_cubiceos_call(name, args, sliced)
+function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     % RICEMATH_CUBICEOS_CALL Broadcast numeric inputs before entering the C gateway.
     % Usage: out = ricemath_cubiceos_call(name, args)
     % Inputs: function name and a cell of real numeric arrays in SI units.
-    % Outputs: numeric array or struct array, with broadcast input shape.
+    % Outputs: result with broadcast input shape; optional err holds C status and details.
     % Errors: ricemath:cubiceos:invalid_input for invalid arrays or incompatible shapes.
     % Copyright (c) 2026 Kevin J. Rice
     if nargin < 3
@@ -29,16 +29,32 @@ function out = ricemath_cubiceos_call(name, args, sliced)
         end
     end
     if sliced
-        out = ricemath_cubiceos_mex(name, args{:});
-        return
-    end
-    for i = 1:numel(args)
-        args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
-    end
-    cells = ricemath_cubiceos_mex(name, args{:});
-    if isempty(cells)
-        out = zeros(size(cells), class(args{1}));
+        [out, err] = ricemath_cubiceos_mex(name, args{:});
     else
-        out = cell2mat(cells);
+        for i = 1:numel(args)
+            args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
+        end
+        [cells, err] = ricemath_cubiceos_mex(name, args{:});
+        if ~isempty(err)
+            out = [];
+        elseif isempty(cells)
+            out = zeros(size(cells), class(args{1}));
+        else
+            out = cell2mat(cells);
+        end
     end
+    if ~isempty(err)
+        err.message = error_message(err);
+        if nargout < 2
+            error(['ricemath:cubiceos:', err.kind_name], '%s', err.message);
+        end
+    end
+end
+
+function message = error_message(err)
+    words = strrep(err.kind_name, '_', ' ');
+    if strcmp(err.kind_name, 'invalid_input')
+        words = [words, ' ', err.field];
+    end
+    message = [words, ': ', err.reason];
 end
