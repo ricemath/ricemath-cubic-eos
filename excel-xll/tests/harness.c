@@ -218,6 +218,10 @@ static unsigned coverage(const unsigned *valid) {
     }
     return missing;
 }
+static int replay_extra(FILE *file) {
+    if (ferror(file) != 0 || feof(file) != 0) { return EOF; }
+    return fgetc(file);
+}
 static int replay(HMODULE dll, const char *path) {
     FILE *file=fopen(path,"r"); if (file==NULL) { puts("missing results file"); return 1; }
     char line[100000]; unsigned rows=0; unsigned skipped=0; unsigned differences=0; unsigned total=0;
@@ -230,7 +234,7 @@ static int replay(HMODULE dll, const char *path) {
         ++rows; int bad=replay_row(dll,f,valid);
         if (bad && differences++<10) { printf("replay difference %s function %s\n",f[3],f[2]); }
     }
-    int extra=fgetc(file); int io_error=ferror(file); (void)fclose(file);
+    int extra=replay_extra(file); int io_error=ferror(file); (void)fclose(file);
     if (!ended || total!=end_count || extra!=EOF || io_error) { ++differences; }
     differences+=coverage(valid);
     printf("XLL replay: %u f64 rows, %u f32 skipped, %u differences\n",rows,skipped,differences);
