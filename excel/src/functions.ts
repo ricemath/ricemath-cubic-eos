@@ -272,3 +272,251 @@ export function wilson_k(comp: Range, t: number, p: number): number {
 export function wilson_ln_k(comp: Range, t: number, p: number): number {
   return call(() => engine().f64.wilsonLnK(component(comp), t, p));
 }
+
+/** Return the Wilson vapor-pressure estimate.
+ * @customfunction WILSON_PRESSURE
+ * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param t Temperature in K, finite >0.
+ * @returns Pressure in Pa.
+ */
+export function wilson_pressure(comp: Range, t: number): number {
+  return call(() => engine().f64.wilsonPressure(component(comp), t));
+}
+
+/** Estimate bubble pressure with Wilson K values.
+ * @customfunction WILSON_BUBBLE_PRESSURE
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0.
+ * @returns Pressure in Pa.
+ */
+export function wilson_bubble_pressure(comps: Range, x: Range, t: number): number {
+  return call(() =>
+    engine().f64.wilsonBubblePressure(
+      comps.map((row): Component => component([row])),
+      x.flat(),
+      t,
+    ),
+  );
+}
+
+/** Estimate dew pressure with Wilson K values.
+ * @customfunction WILSON_DEW_PRESSURE
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param y Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0.
+ * @returns Pressure in Pa.
+ */
+export function wilson_dew_pressure(comps: Range, y: Range, t: number): number {
+  return call(() =>
+    engine().f64.wilsonDewPressure(
+      comps.map((row): Component => component([row])),
+      y.flat(),
+      t,
+    ),
+  );
+}
+
+/** Estimate bubble temperature with Wilson K values.
+ * @customfunction WILSON_BUBBLE_TEMPERATURE
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param p Pressure in Pa, finite >0.
+ * @returns Temperature in K.
+ */
+export function wilson_bubble_temperature(comps: Range, x: Range, p: number): number {
+  return call(() =>
+    engine().f64.wilsonBubbleTemperature(
+      comps.map((row): Component => component([row])),
+      x.flat(),
+      p,
+    ),
+  );
+}
+
+/** Estimate dew temperature with Wilson K values.
+ * @customfunction WILSON_DEW_TEMPERATURE
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param y Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param p Pressure in Pa, finite >0.
+ * @returns Temperature in K.
+ */
+export function wilson_dew_temperature(comps: Range, y: Range, p: number): number {
+  return call(() =>
+    engine().f64.wilsonDewTemperature(
+      comps.map((row): Component => component([row])),
+      y.flat(),
+      p,
+    ),
+  );
+}
+
+/** Solve the unconstrained vapor fraction with Wilson K values.
+ * @customfunction WILSON_VAPOR_FRACTION
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0.
+ * @param p Pressure in Pa, finite >0.
+ * @returns Dimensionless vapor fraction, possibly outside [0,1]; active K must straddle 1.
+ */
+export function wilson_vapor_fraction(comps: Range, z: Range, t: number, p: number): number {
+  return call(() =>
+    engine().f64.wilsonVaporFraction(
+      comps.map((row): Component => component([row])),
+      z.flat(),
+      t,
+      p,
+    ),
+  );
+}
+
+/** Compute Wilson vapor fraction and phase compositions.
+ * @customfunction WILSON_FLASH
+ * @param comps One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0.
+ * @param p Pressure in Pa, finite >0.
+ * @returns One row: v, all x, all y; dimensionless, active K must straddle 1.
+ */
+export function wilson_flash(comps: Range, z: Range, t: number, p: number): Range {
+  return call(() => {
+    const r = engine().f64.wilsonFlash(
+      comps.map((row): Component => component([row])),
+      z.flat(),
+      t,
+      p,
+    );
+    return [[r.v, ...r.x, ...r.y]];
+  });
+}
+
+/** Return component natural log fugacity coefficients.
+ * @customfunction LN_PHI
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @param p Pressure in Pa, finite >0.
+ * @param z Dimensionless compressibility, finite >0 and > reduced co-volume B.
+ * @returns Column of dimensionless ln phi values.
+ */
+export function ln_phi(mix: Range, x: Range, t: number, p: number, z: number): Range {
+  return call(() =>
+    engine()
+      .f64.lnPhi(mixture(mix), x.flat(), t, p, z)
+      .map((v): number[] => [v]),
+  );
+}
+
+/** Evaluate a trial composition against the stable feed.
+ * @customfunction TANGENT_PLANE_DISTANCE
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param w Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @param p Pressure in Pa, finite >0.
+ * @returns Dimensionless tangent-plane distance.
+ */
+export function tangent_plane_distance(
+  mix: Range,
+  z: Range,
+  w: Range,
+  t: number,
+  p: number,
+): number {
+  return call(() => engine().f64.tangentPlaneDistance(mixture(mix), z.flat(), w.flat(), t, p));
+}
+
+/** Search Wilson trials for a negative tangent-plane distance.
+ * @customfunction STABILITY_TEST
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @param p Pressure in Pa, finite >0.
+ * @returns One row: dimensionless tm, then normalized trial w values; negative tm indicates instability.
+ */
+export function stability_test(mix: Range, z: Range, t: number, p: number): Range {
+  return call(() => {
+    const r = engine().f64.stabilityTest(mixture(mix), z.flat(), t, p);
+    return [[r.tm, ...r.w]];
+  });
+}
+
+/** Solve pure-component saturation pressure from equal fugacities.
+ * @customfunction SATURATION_PRESSURE
+ * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
+ * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param t Temperature in K, finite >0 and <tc.
+ * @returns Saturation pressure in Pa.
+ */
+export function saturation_pressure(family: number, comp: Range, t: number): number {
+  return call(() => engine().f64.saturationPressure(familyCode(family), component(comp), t));
+}
+
+/** Return liquid and vapor saturation compressibilities.
+ * @customfunction SATURATION_Z
+ * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
+ * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param t Temperature in K, finite >0 and <tc.
+ * @returns Column of dimensionless roots: liquid, then vapor.
+ */
+export function saturation_z(family: number, comp: Range, t: number): Range {
+  return call(() =>
+    engine()
+      .f64.saturationZ(familyCode(family), component(comp), t)
+      .map((v): number[] => [v]),
+  );
+}
+
+/** Solve pure-component saturation temperature.
+ * @customfunction SATURATION_TEMPERATURE
+ * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
+ * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3].
+ * @param p Pressure in Pa, finite >0 and <pc.
+ * @returns Saturation temperature in K.
+ */
+export function saturation_temperature(family: number, comp: Range, p: number): number {
+  return call(() => engine().f64.saturationTemperature(familyCode(family), component(comp), p));
+}
+
+/** Solve bubble pressure and incipient vapor composition.
+ * @customfunction BUBBLE_PRESSURE
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @returns One row: p (Pa), then normalized dimensionless vapor y values.
+ */
+export function bubble_pressure(mix: Range, x: Range, t: number): Range {
+  return call(() => {
+    const r = engine().f64.bubblePressure(mixture(mix), x.flat(), t);
+    return [[r.p, ...r.y]];
+  });
+}
+
+/** Solve dew pressure and incipient liquid composition.
+ * @customfunction DEW_PRESSURE
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param y Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @returns One row: p (Pa), then normalized dimensionless liquid x values.
+ */
+export function dew_pressure(mix: Range, y: Range, t: number): Range {
+  return call(() => {
+    const r = engine().f64.dewPressure(mixture(mix), y.flat(), t);
+    return [[r.p, ...r.x]];
+  });
+}
+
+/** Solve phase equilibrium at fixed temperature and pressure.
+ * @customfunction PT_FLASH
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized.
+ * @param t Temperature in K, finite >0; EOS alpha root factors must stay >0.
+ * @param p Pressure in Pa, finite >0.
+ * @returns One row: phase (0 liquid,1 vapor,2 two-phase,3 single), v (NaN for single), z_liquid, z_vapor, iterations, all x, all y; dimensionless.
+ */
+export function pt_flash(mix: Range, z: Range, t: number, p: number): Range {
+  return call(() => {
+    const r = engine().f64.ptFlash(mixture(mix), z.flat(), t, p);
+    return [[r.phase, r.v, r.z_liquid, r.z_vapor, r.iterations, ...r.x, ...r.y]];
+  });
+}

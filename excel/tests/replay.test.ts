@@ -31,7 +31,11 @@ function argumentsFor(name: string, values: number[], column: boolean): Argument
     const comps = Array.from({ length: n }, (): number[] => a.splice(0, 3));
     return [comps, range(n), ...a];
   }
-  if (/^(mixture_|residual_|pressure$|ln_phi$|tangent_plane_distance$|stability_test$|bubble_pressure$|dew_pressure$|pt_flash$)/.test(name)) {
+  if (
+    /^(mixture_|residual_|pressure$|ln_phi$|tangent_plane_distance$|stability_test$|bubble_pressure$|dew_pressure$|pt_flash$)/.test(
+      name,
+    )
+  ) {
     const family = take(),
       n = take();
     const comps = Array.from({ length: n }, (): number[] => a.splice(0, 3));
@@ -85,7 +89,10 @@ await test("Given native results, when bound functions replay, then bits and map
         const value: number | number[][] = fn(...input);
         if (Array.isArray(value)) {
           if (["ln_phi", "saturation_z"].includes(name)) {
-            assert.ok(value.every((r): boolean => r.length === 1), "list spills as a column");
+            assert.ok(
+              value.every((r): boolean => r.length === 1),
+              "list spills as a column",
+            );
           } else assert.equal(value.length, 1, "struct spills as one row");
         }
         assert.equal(
@@ -103,7 +110,9 @@ await test("Given native results, when bound functions replay, then bits and map
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
   assert.equal(replayed, rows.length);
-  t.diagnostic(`Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`);
+  t.diagnostic(
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`,
+  );
 });
 await test("Given malformed ranges and codes, when called, then NUM prevents coercion", (): void => {
   for (const code of [NaN, Infinity, -1, 0.5, 4, 2 ** 32]) {
