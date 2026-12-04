@@ -1,4 +1,5 @@
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stringapiset.h>
@@ -21,7 +22,7 @@ static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
 static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
 static void check(int ok) { if (!ok) { ++failures; puts("FAIL"); } }
 static int text_is(const XLOPER12 *value, const char *text) {
-    size_t n = strlen(text); // NOLINT(misc-include-cleaner): stddef.h is included; clang misattributes MinGW size_t.
+    size_t n = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) {
         if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
@@ -79,8 +80,6 @@ static void valid_checks(FARPROC proc, size_t i) {
 }
 static void numeric_checks(HMODULE dll) {
     const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
-    if (callback_mode == 2) { return 1; }
-    if (callback_mode == 3) { result->xltype = xltypeErr; return xlretSuccess; }
     for (size_t i = 0; i < 4; ++i) {
         char procname[64]; (void)snprintf(procname, sizeof procname, "xll_%s", names[i]);
         FARPROC proc = GetProcAddress(dll, procname); check(proc != NULL);
@@ -95,7 +94,7 @@ static void numeric_checks(HMODULE dll) {
     }
 }
 int main(int argc, char **argv) {
-    wchar_t path[1024]; // NOLINT(misc-include-cleaner): stddef.h is included; clang misattributes MinGW wchar_t.
+    wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
