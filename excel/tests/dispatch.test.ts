@@ -32,8 +32,19 @@ await test("Given the engine, when functions dispatch, then f64 bits match", ():
 });
 
 await test("Given invalid inputs, when called, then NUM names the input", (): void => {
-  for (const family of [NaN, Infinity, -1, 0.5, 4, 2 ** 32]) {
-    assert.throws((): number => omega_a(family), /#NUM!.*family/);
+  for (const family of [NaN, Infinity, -Infinity, -1, 0.5, 4, 2 ** 32]) {
+    for (const fn of [omega_a, omega_b]) {
+      assert.throws((): number => fn(family), /#NUM!.*family/);
+    }
+    assert.throws((): number => m_factor(family, 0), /#NUM!.*family/);
+    assert.throws((): number => alpha(family, 0, 1), /#NUM!.*family/);
+  }
+  for (const omega of [NaN, Infinity, -Infinity, -1.01, 3.01]) {
+    assert.throws((): number => m_factor(2, omega), /#NUM!.*omega/);
+    assert.throws((): number => alpha(2, omega, 1), /#NUM!.*omega/);
+  }
+  for (const tr of [NaN, Infinity, -Infinity, -1, 0, 100]) {
+    assert.throws((): number => alpha(2, 0.3, tr), /#NUM!.*tr/);
   }
   assert.throws((): number => m_factor(2, NaN), /#NUM!.*omega/);
   assert.throws((): number => alpha(2, 0.3, 0), /#NUM!.*tr/);
@@ -50,16 +61,22 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
       new RegExp(`${code}.*omega.*reason`),
     );
   }
-  const original = new Error("unrelated");
-  assert.throws(
-    (): never =>
-      call((): never => {
-        throw original;
-      }),
-    original,
-  );
-  setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
-  assert.throws((): number => m_factor(2, 4), TypeError);
+  for (const original of [new Error("unrelated"), "unrelated", null]) {
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw original;
+        }),
+      (caught: unknown): boolean => caught === original,
+    );
+  }
+  const custom = new TypeError("custom Excel error");
+  setErrorFactory((code, message): Error => {
+    assert.equal(code, "#NUM!");
+    assert.match(message, /omega/);
+    return custom;
+  });
+  assert.throws((): number => m_factor(2, 4), (caught: unknown): boolean => caught === custom);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
 });
 
