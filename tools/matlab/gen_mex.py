@@ -28,16 +28,17 @@ def declarations() -> tuple[dict, list]:
     return bound, skipped
 
 
-def adapter(name: str, args: list, single: bool) -> str:
+def adapter(name: str, args: list, *, single: bool) -> str:
     """Write a scalar adapter, keeping all formulas in the C library."""
     suffix, real = ("_f32", "float") if single else ("", "double")
     lines, call, flat = [], [], []
     for kind, arg in args:
         struct = kind.removeprefix("const " + PREFIX)
         fields = STRUCTS.get(struct, [])
-        for field in fields or [""]:
-            flat.append(f"{arg}.{field}" if field else arg)
-        values = [f"({real})number(in[{len(flat) - len(fields) + j}], i)" for j in range(len(fields))]
+        flat.extend(f"{arg}.{field}" if field else arg for field in fields or [""])
+        values = [
+            f"({real})number(in[{len(flat) - len(fields) + j}], i)" for j in range(len(fields))
+        ]
         if fields:
             lines.append(f"    {PREFIX}{struct}{suffix} {arg} = {{{', '.join(values)}}};")
             call.append(f"&{arg}")
@@ -46,26 +47,36 @@ def adapter(name: str, args: list, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    lines += [f"    {out_type} result;", "    rm_cubiceos_error_detail detail;",
-              f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', '&detail'])});",
-              "    checked(status, &detail);"]
+    lines += [
+        f"    {out_type} result;",
+        "    rm_cubiceos_error_detail detail;",
+        f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', '&detail'])});",
+        "    checked(status, &detail);",
+    ]
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
-        lines.append(f"    const char *fields[] = {{{', '.join(chr(34) + f + chr(34) for f in fields)}}};")
+        lines.append(
+            f"    const char *fields[] = {{{', '.join(chr(34) + f + chr(34) for f in fields)}}};"
+        )
         lines.append("    mxArray *out = mxCreateStructMatrix(1, 1, 2, fields);")
         for field in fields:
             size = 3 if field == "z" else 1
-            lines.append(f'    mxArray *{field} = mxCreateNumericMatrix(1, {size}, cls, mxREAL);')
+            lines.append(f"    mxArray *{field} = mxCreateNumericMatrix(1, {size}, cls, mxREAL);")
             for j in range(size):
                 value = f"result.z[{j}]" if field == "z" else f"result.{field}"
                 lines.append(f"    put({field}, {j}, (double){value});")
             lines.append(f'    mxSetField(out, 0, "{field}", {field});')
         lines.append("    return out;")
     else:
-        lines += ["    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
-                  "    put(out, 0, (double)result);", "    return out;"]
-    return (f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
-            "{\n" + "\n".join(lines) + "\n}\n")
+        lines += [
+            "    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
+            "    put(out, 0, (double)result);",
+            "    return out;",
+        ]
+    return (
+        f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
+        "{\n" + "\n".join(lines) + "\n}\n"
+    )
 
 
 def wrapper(name: str, args: list) -> str:
@@ -76,15 +87,18 @@ def wrapper(name: str, args: list) -> str:
         fields = STRUCTS.get(kind.removeprefix("const " + PREFIX), [])
         flat.extend(f"{arg}.{field}" for field in fields) if fields else flat.append(arg)
     usage = f"{name}({', '.join(names)})"
-    return (f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
-            f"% Usage: out = ricemath.cubiceos.{usage}\n"
-            "% Inputs: real arrays, singleton dimensions broadcast; single selects f32.\n"
-            "% SI units: t, tc in K; p, pc in Pa; v, b in m^3/mol; a in Pa m^6/mol^2.\n"
-            "% comp fields: tc, pc, omega; params fields: a, b, da_dt (Pa m^6/mol^2/K).\n"
-            "% family: 0 vdW, 1 SRK, 2 PR, 3 PR78; phase: 0 liquid, 1 vapor, 2 stable.\n"
-            "% Outputs: real values; reduced and z_roots retain the C struct field names.\n"
-            "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n" + COPYRIGHT +
-            f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n")
+    return (
+        f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
+        f"% Usage: out = ricemath.cubiceos.{usage}\n"
+        "% Inputs: real arrays, singleton dimensions broadcast; single selects f32.\n"
+        "% SI units: t, tc in K; p, pc in Pa; v, b in m^3/mol; a in Pa m^6/mol^2.\n"
+        "% comp fields: tc, pc, omega; params fields: a, b, da_dt (Pa m^6/mol^2/K).\n"
+        "% family: 0 vdW, 1 SRK, 2 PR, 3 PR78; phase: 0 liquid, 1 vapor, 2 stable.\n"
+        "% Outputs: real values; reduced and z_roots retain the C struct field names.\n"
+        "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
+        + COPYRIGHT
+        + f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n"
+    )
 
 
 def generate(bound: dict) -> dict:
@@ -93,7 +107,7 @@ def generate(bound: dict) -> dict:
     table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"]
     entries = []
     for name, args in bound.items():
-        table.extend(adapter(name, args, single) for single in (False, True))
+        table.extend(adapter(name, args, single=single) for single in (False, True))
         count = sum(len(STRUCTS.get(k.removeprefix("const " + PREFIX), [n])) for k, n in args)
         entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32}}')
         files[f"+ricemath/+cubiceos/{name}.m"] = wrapper(name, args)
@@ -103,7 +117,9 @@ def generate(bound: dict) -> dict:
         files[f"+ricemath/+cubiceos/{name}.m"] = (
             f"function out = {name}()\n% {name.upper()} Query the C MEX gateway.\n"
             f"% Usage: out = ricemath.cubiceos.{name}()\n% Outputs: version string or function names.\n"
-            + COPYRIGHT + f"    out = ricemath_cubiceos_mex('{name}');\nend\n")
+            + COPYRIGHT
+            + f"    out = ricemath_cubiceos_mex('{name}');\nend\n"
+        )
     return files
 
 
@@ -116,7 +132,9 @@ def main() -> int:
     options = parser.parse_args()
     bound, skipped = declarations()
     if options.list or options.list_skipped:
-        print("\n".join(sorted(skipped if options.list_skipped else [*bound, "version", "functions"])))
+        print(
+            "\n".join(sorted(skipped if options.list_skipped else [*bound, "version", "functions"]))
+        )
         return 0
     files = generate(bound)
     existing = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()}
@@ -127,8 +145,16 @@ def main() -> int:
         new = files.get(name, "")
         if options.check:
             if old != new or name not in files:
-                print("".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
-                                                 fromfile=name, tofile=name + " (generated)")))
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            old.splitlines(keepends=True),
+                            new.splitlines(keepends=True),
+                            fromfile=name,
+                            tofile=name + " (generated)",
+                        )
+                    )
+                )
                 failed = True
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
