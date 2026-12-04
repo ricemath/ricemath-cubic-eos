@@ -23,7 +23,7 @@ static XLOPER12 operand(double *v, size_t n, XLOPER12 *cells) {
 }
 /* Decode native fixture arguments into the registered spreadsheet signature. */
 static XLOPER12 *replay_call(FARPROC proc, size_t id, double *v, size_t count) {
-    XLOPER12 cells[4355]; XLOPER12 q[3] = {{0}}; double b[4] = {0};
+    XLOPER12 cells[4355]; XLOPER12 q[3] = {0}; double b[4] = {0};
     size_t offset=0; size_t n=0; size_t used=0; size_t nq=0;
     int mix = id==7 || id==8 || (id>=11 && id<=13) || id==16 || (id>=28 && id<=30) || id>=34;
     if (mix) {
