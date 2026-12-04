@@ -14,6 +14,8 @@
 
 static unsigned seen[4];
 static int failures;
+static int callback_mode;
+static unsigned frees;
 static const char *const names[] = {"omega_a", "omega_b", "m_factor", "alpha"};
 static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
 static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
@@ -29,10 +31,13 @@ static int text_is(const XLOPER12 *value, const char *text) {
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (fn == xlGetName && callback_mode == 1) { return 1; }
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlFree) { ++frees; return xlretSuccess; }
     if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count < 10) { ++failures; return 1; }
+    if (callback_mode == 2) { return 1; }
+    if (callback_mode == 3) { result->xltype = xltypeErr; return xlretSuccess; }
     for (size_t i = 0; i < 4; ++i) {
         char proc[64]; char id[64];
         (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
@@ -68,23 +73,25 @@ static void valid_checks(FARPROC proc, size_t i) {
             if (i == 1) { code = rm_cubiceos_omega_b(family, &expected, NULL); }
             if (i == 2) { code = rm_cubiceos_m_factor(family, 0.717, &expected, NULL); }
             if (i == 3) { code = rm_cubiceos_alpha(family, 0.717, 0.8, &expected, NULL); }
-            XLOPER12 *out = invoke(proc, i, (double)family, 0.717, 0.8);
+            const XLOPER12 *out = invoke(proc, i, (double)family, 0.717, 0.8);
             check(code == 0 && out->xltype == xltypeNum && same_bits(out->val.num, expected));
         }
 }
 static void numeric_checks(HMODULE dll) {
     const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
+    if (callback_mode == 2) { return 1; }
+    if (callback_mode == 3) { result->xltype = xltypeErr; return xlretSuccess; }
     for (size_t i = 0; i < 4; ++i) {
         char procname[64]; (void)snprintf(procname, sizeof procname, "xll_%s", names[i]);
         FARPROC proc = GetProcAddress(dll, procname); check(proc != NULL);
         if (proc == NULL) { continue; }
         valid_checks(proc, i);
         for (size_t j = 0; j < sizeof bad / sizeof *bad; ++j) {
-            XLOPER12 *out = invoke(proc, i, bad[j], 0.717, 0.8);
+            const XLOPER12 *out = invoke(proc, i, bad[j], 0.717, 0.8);
             check(out->xltype == xltypeErr && out->val.err == xlerrNum);
         }
-        if (i >= 2) { XLOPER12 *out = invoke(proc, i, 2.0, NAN, 0.8); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
-        if (i == 3) { XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
+        if (i >= 2) { const XLOPER12 *out = invoke(proc, i, 2.0, NAN, 0.8); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
+        if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
 int main(int argc, char **argv) {
@@ -98,6 +105,11 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    check(frees == 1);
+    if (open != NULL) {
+        for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
+        callback_mode = 0; check(frees == 3);
+    }
     numeric_checks(dll);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
