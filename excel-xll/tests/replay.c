@@ -82,7 +82,7 @@ static int replay_row(HMODULE dll, char **f, unsigned *valid) {
     if (*end!='\0' || id>=37) { return 1; }
     char procname[80]; (void)snprintf(procname,sizeof procname,"xll_%s",replay_names[id]);
     FARPROC proc=GetProcAddress(dll,procname);
-    if (proc==NULL) { printf("missing rm_cubiceos_%s\n",replay_names[id]); return 1; }
+    if (proc==NULL) { return 1; }
     double args[4355]; double want[197];
     size_t na=unpack(f[4],args,4355); size_t nw=unpack(f[5],want,197);
     if (na>4355 || nw>197) { return 1; }
