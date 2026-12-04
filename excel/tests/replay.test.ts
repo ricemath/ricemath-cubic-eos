@@ -41,6 +41,7 @@ function argumentsFor(name: string, values: number[]): Argument[] {
 }
 
 await test("Given part 2, when exports are inspected, then all 17 bindings exist", (): void => {
+  assert.equal(pack(unpack("-")), "-");
   for (const name of added) assert.equal(typeof bindings[name], "function", name);
 });
 

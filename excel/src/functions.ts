@@ -80,7 +80,6 @@ function mixture(mix: Range): Mixture {
     kij: mix.flatMap((row): number[] => row.slice(4)),
   };
 }
-
 /** Return pure attraction parameter.
  * @customfunction PURE_A
  * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
@@ -91,8 +90,7 @@ function mixture(mix: Range): Mixture {
 export function pure_a(family: number, comp: Range, t: number): number {
   return call(() => engine().f64.pureA(familyCode(family), component(comp), t));
 }
-
-/** Return its temperature derivative.
+/** Return the pure attraction temperature derivative.
  * @customfunction PURE_DA_DT
  * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
  * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].
@@ -102,7 +100,6 @@ export function pure_a(family: number, comp: Range, t: number): number {
 export function pure_da_dt(family: number, comp: Range, t: number): number {
   return call(() => engine().f64.pureDaDt(familyCode(family), component(comp), t));
 }
-
 /** Return pure co-volume.
  * @customfunction PURE_B
  * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
@@ -112,10 +109,9 @@ export function pure_da_dt(family: number, comp: Range, t: number): number {
 export function pure_b(family: number, comp: Range): number {
   return call(() => engine().f64.pureB(familyCode(family), component(comp)));
 }
-
 /** Return mixture attraction properties at fixed composition.
  * @customfunction MIXTURE_PARAMS
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @returns One row: a (Pa m^6/mol^2), b (m^3/mol), da_dt (Pa m^6/(mol^2 K)).
@@ -126,10 +122,9 @@ export function mixture_params(mix: Range, x: Range, t: number): Range {
     return [[r.a, r.b, r.da_dt]];
   });
 }
-
 /** Return mixture attraction properties at fixed composition.
  * @customfunction MIXTURE_D2A_DT2
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @returns Second derivative in Pa m^6/(mol^2 K^2).
@@ -137,7 +132,6 @@ export function mixture_params(mix: Range, x: Range, t: number): Range {
 export function mixture_d2a_dt2(mix: Range, x: Range, t: number): number {
   return call(() => engine().f64.mixtureD2aDt2(mixture(mix), x.flat(), t));
 }
-
 /** Compute the unconstrained flash fraction or phase compositions.
  * @customfunction RACHFORD_RICE
  * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
@@ -147,7 +141,6 @@ export function mixture_d2a_dt2(mix: Range, x: Range, t: number): number {
 export function rachford_rice(z: Range, k: Range): number {
   return call(() => engine().f64.rachfordRice(z.flat(), k.flat()));
 }
-
 /** Compute the unconstrained flash fraction or phase compositions.
  * @customfunction PHASE_COMPOSITIONS
  * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
@@ -161,10 +154,9 @@ export function phase_compositions(z: Range, k: Range, v: number): Range {
     return [[...r.x, ...r.y]];
   });
 }
-
 /** Return residual enthalpy.
  * @customfunction RESIDUAL_ENTHALPY
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @param p Pressure in Pa, finite >0.
@@ -174,10 +166,9 @@ export function phase_compositions(z: Range, k: Range, v: number): Range {
 export function residual_enthalpy(mix: Range, x: Range, t: number, p: number, z: number): number {
   return call(() => engine().f64.residualEnthalpy(mixture(mix), x.flat(), t, p, z));
 }
-
 /** Return residual entropy.
  * @customfunction RESIDUAL_ENTROPY
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @param p Pressure in Pa, finite >0.
@@ -187,10 +178,9 @@ export function residual_enthalpy(mix: Range, x: Range, t: number, p: number, z:
 export function residual_entropy(mix: Range, x: Range, t: number, p: number, z: number): number {
   return call(() => engine().f64.residualEntropy(mixture(mix), x.flat(), t, p, z));
 }
-
-/** Return residual gibbs.
+/** Return residual Gibbs energy.
  * @customfunction RESIDUAL_GIBBS
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @param p Pressure in Pa, finite >0.
@@ -200,7 +190,6 @@ export function residual_entropy(mix: Range, x: Range, t: number, p: number, z: 
 export function residual_gibbs(mix: Range, x: Range, t: number, p: number, z: number): number {
   return call(() => engine().f64.residualGibbs(mixture(mix), x.flat(), t, p, z));
 }
-
 /** Find physical compressibility roots.
  * @customfunction Z_ROOTS
  * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
@@ -214,7 +203,6 @@ export function z_roots(family: number, a: number, b: number): Range {
     return [[r.count, ...r.z]];
   });
 }
-
 /** Find physical compressibility roots.
  * @customfunction Z_PHASE
  * @param family Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
@@ -233,10 +221,9 @@ export function z_phase(family: number, a: number, b: number, phase: number): nu
     ),
   );
 }
-
 /** Return EOS pressure from untranslated molar volume.
  * @customfunction PRESSURE
- * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; component units/ranges as PURE_A; kij finite <1, symmetric, diagonal 0.
+ * @param mix Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0.
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
  * @param t Temperature in K, finite >0; component alpha root factors must stay >0.
  * @param v Untranslated molar volume in m^3/mol, finite >0 and > mixture b.
@@ -245,7 +232,6 @@ export function z_phase(family: number, a: number, b: number, phase: number): nu
 export function pressure(mix: Range, x: Range, t: number, v: number): number {
   return call(() => engine().f64.pressure(mixture(mix), x.flat(), t, v));
 }
-
 /** Apply constant Peneloux volume shifts.
  * @customfunction TRANSLATED_VOLUME
  * @param x Dimensionless amounts, finite >=0, finite positive sum, one per component.
@@ -256,7 +242,6 @@ export function pressure(mix: Range, x: Range, t: number, v: number): number {
 export function translated_volume(x: Range, c: Range, v: number): number {
   return call(() => engine().f64.translatedVolume(x.flat(), c.flat(), v));
 }
-
 /** Return the component log fugacity correction.
  * @customfunction LN_PHI_SHIFT
  * @param c Component shift in m^3/mol, finite; either sign.
@@ -267,7 +252,6 @@ export function translated_volume(x: Range, c: Range, v: number): number {
 export function ln_phi_shift(c: number, t: number, p: number): number {
   return call(() => engine().f64.lnPhiShift(c, t, p));
 }
-
 /** Return the Wilson K estimate.
  * @customfunction WILSON_K
  * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].
@@ -278,7 +262,6 @@ export function ln_phi_shift(c: number, t: number, p: number): number {
 export function wilson_k(comp: Range, t: number, p: number): number {
   return call(() => engine().f64.wilsonK(component(comp), t, p));
 }
-
 /** Return the Wilson log K estimate.
  * @customfunction WILSON_LN_K
  * @param comp Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3].

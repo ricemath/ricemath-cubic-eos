@@ -22,7 +22,7 @@ export function pack(values: number[]): string {
     : "-";
 }
 export async function fixture(name: string): Promise<Map<number, string[]>> {
-  assert.match(name, /^(?:cases|values(?:_f32)?|[a-z_]+)$/);
+  assert.match(name, /^[a-z][a-z0-9_]*$/);
   const folder = /^(cases|values|values_f32)$/.test(name) ? "fixtures" : "data";
   const lines = (
     await readFile(new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url), "utf8")
