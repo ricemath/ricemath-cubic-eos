@@ -12,14 +12,17 @@ const added =
   "pure_a pure_da_dt pure_b mixture_params mixture_d2a_dt2 rachford_rice phase_compositions residual_enthalpy residual_entropy residual_gibbs z_roots z_phase pressure translated_volume ln_phi_shift wilson_k wilson_ln_k".split(
     " ",
   );
-function argumentsFor(name: string, values: number[]): Argument[] {
+function argumentsFor(name: string, values: number[], column: boolean): Argument[] {
   const a = [...values];
   const take = (): number => {
     const v = a.shift();
     assert.ok(v !== undefined);
     return v;
   };
-  const range = (n: number): number[][] => [a.splice(0, n)];
+  const range = (n: number): number[][] => {
+    const values = a.splice(0, n);
+    return column ? values.map((v): number[] => [v]) : [values];
+  };
   if (/^(pure_|wilson_)/.test(name)) {
     return [...(name.startsWith("pure_") ? [take()] : []), range(3), ...a];
   }
@@ -61,18 +64,20 @@ await test("Given native results, when bound functions replay, then bits and map
       unbound++;
       continue;
     }
-    const input = argumentsFor(name, unpack(args));
-    if (status === "0") {
-      const value = fn(...input);
-      if (Array.isArray(value)) assert.equal(value.length, 1, "struct spills as one row");
-      assert.equal(
-        pack(typeof value === "number" ? [value] : value.flat()),
-        want,
-        `${label} ${name}`,
-      );
-    } else {
-      const code = [1, 2].includes(Number(status) % 256) ? "#NUM!" : "#VALUE!";
-      assert.throws((): unknown => fn(...input), new RegExp(code), `${label} ${name}`);
+    for (const column of [false, true]) {
+      const input = argumentsFor(name, unpack(args), column);
+      if (status === "0") {
+        const value = fn(...input);
+        if (Array.isArray(value)) assert.equal(value.length, 1, "struct spills as one row");
+        assert.equal(
+          pack(typeof value === "number" ? [value] : value.flat()),
+          want,
+          `${label} ${name}`,
+        );
+      } else {
+        const code = [1, 2].includes(Number(status) % 256) ? "#NUM!" : "#VALUE!";
+        assert.throws((): unknown => fn(...input), new RegExp(code), `${label} ${name}`);
+      }
     }
     replayed++;
     seen.add(name);
