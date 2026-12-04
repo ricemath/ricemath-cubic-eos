@@ -90,6 +90,12 @@ end
 %!     if narrow, values = single(values); expected = single(expected); end
 %!     args = shape_args(ids(j), values);
 %!     result = feval(['ricemath.cubiceos.', names{j}], args{:});
+%!     if any(ids(j) == [26, 27])
+%!         c = args{1};
+%!         c.tc = c.tc(:); c.pc = c.pc(:); c.omega = c.omega(:);
+%!         k = ricemath.cubiceos.wilson_k(c, args{3}, args{4});
+%!         assert(result.k, k);
+%!     end
 %!     actual = shape_values(ids(j), result);
 %!     assert(class(actual), class(expected));
 %!     if narrow, bits = 'uint32'; else, bits = 'uint64'; end
