@@ -70,6 +70,9 @@ await test("Given metadata, when runtime bindings are inspected, then every id m
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  assert.deepEqual(bindings.map((m): string => m[1] ?? "").sort(), metadata.functions.map((f): string => f.id).sort());
+  assert.deepEqual(
+    bindings.map((m): string => m[1] ?? "").sort(),
+    metadata.functions.map((f): string => f.id).sort(),
+  );
   for (const m of bindings) assert.equal(m[2], m[1]?.toLowerCase());
 });
