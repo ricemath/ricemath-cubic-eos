@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <winnt.h>
@@ -5,7 +6,6 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <errhandlingapi.h>
-#include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
@@ -13,13 +13,25 @@
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[4];
+static unsigned seen[37];
 static int failures;
 static int callback_mode;
 static unsigned frees;
-static const char *const names[] = {"omega_a", "omega_b", "m_factor", "alpha"};
-static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
-static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
+static const char *const names[] = {
+#define UDF(name, id, shape, help) #name,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const ids[] = {
+#define UDF(name, id, shape, help) #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const types[] = {
+#define UDF(name, id, shape, help) "Q" #shape "$",
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int ok) { if (!ok) { ++failures; puts("FAIL"); } }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -39,7 +51,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn != xlfRegister || count < 10) { ++failures; return 1; }
     if (callback_mode == 2) { return 1; }
     if (callback_mode == 3) { result->xltype = xltypeErr; return xlretSuccess; }
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof names / sizeof *names; ++i) {
         char proc[64]; char id[64];
         (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
         (void)snprintf(id, sizeof id, "CUBICEOS.%s", ids[i]);
@@ -93,6 +105,7 @@ static void numeric_checks(HMODULE dll) {
         if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -105,13 +118,14 @@ int main(int argc, char **argv) {
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    for (size_t i = 0; i < 37; ++i) { check(seen[i] == 1); }
     check(frees == 1);
     if (open != NULL) {
         for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
         callback_mode = 0; check(frees == 3);
     }
     numeric_checks(dll);
+    check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(text_is(info(&action), "ricemath cubiceos"));
@@ -119,6 +133,6 @@ int main(int argc, char **argv) {
     }
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL harness: 4 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    printf("XLL harness: 37 registrations, numeric bits and invalid inputs; %d failures\n", failures);
     return failures != 0;
 }
