@@ -154,7 +154,6 @@ The WebAssembly module and JavaScript wrapper provide f64 and f32 calls from Nod
 They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
 
 - [Excel add-in](docs/excel.md)
-
 ## Python
 
 The package `ricemath_cubic_eos` in `python/` calls the C library through `ctypes`, with the
