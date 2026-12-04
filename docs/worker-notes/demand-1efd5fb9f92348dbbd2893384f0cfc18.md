@@ -4,3 +4,4 @@ Compare generated example output and source with the guide; verify README change
 Run the focused Excel checks and the declared tools/gate.sh; leave commits to the launcher.
 Read project scope, wasm guide, Excel adapters and gate; graph index contains no symbols, so used direct source reads. Next write failing documentation tests and choose representative computed cells.
 Added documentation tests and confirmed the base-style failure is ENOENT for docs/excel.md. Example now computes five formulas and exercises NUM plus adapter VALUE errors; next build wasm and capture its output.
+Created the full guide with every generated id and input description; captured output from the built wasm module rather than typing results. README now adds the single Excel bullet. Running focused checks next.
