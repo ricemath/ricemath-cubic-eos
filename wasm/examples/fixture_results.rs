@@ -563,18 +563,14 @@ fn matlab_extra<T: ricemath_cubic_eos::Float>(w: &mut impl std::io::Write) -> Re
             vec![reduced.a.to_f64(), reduced.b.to_f64()],
         ),
     ] {
-        let j = Job {
-            name: String::new(),
-            args,
-            error: None,
-        };
-        let o = Outcome {
-            status: 0,
-            out,
-            field: "-".to_string(),
-        };
-        writeln!(w, "{}", row_line(single, id, "cases:helpers", &j, &o))
-            .map_err(|e| e.to_string())?;
+        let ty = if single { "f32" } else { "f64" };
+        writeln!(
+            w,
+            "R\t{ty}\t{id}\tcases:helpers\t{}\t{}\t0\t-",
+            hex(&args),
+            hex(&out)
+        )
+        .map_err(|e| e.to_string())?;
     }
     Ok(())
 }

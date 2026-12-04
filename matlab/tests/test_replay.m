@@ -65,6 +65,7 @@ function test_replay(mode)
     assert(all(seen(:)), 'Missing function or precision');
     assert(differences == 0, '%d fixture differences', differences);
 end
+
 function rows = replay_rows(path)
     rows = strsplit(strtrim(fileread(path)), '\n');
     % The gate builds this producer; its extra mode covers C-only helper functions.
@@ -75,6 +76,7 @@ function rows = replay_rows(path)
     count = str2double(rows{end}(5:end));
     rows = [rows(1:end - 1), extra(1:end - 1), {sprintf('END %d', count + 4)}];
 end
+
 function v = unpack(text, narrow)
     if strcmp(text, '-')
         v = [];
@@ -85,6 +87,7 @@ function v = unpack(text, narrow)
         v = single(v);
     end
 end
+
 function args = replay_args(id, v)
     if any(id == [9, 10, 17])
         n = double(v(1));
@@ -101,6 +104,7 @@ function args = replay_args(id, v)
         args = num2cell(v');
     end
 end
+
 function args = mixture_args(id, v)
     mixed = ~any(id == 22:27);
     start = 1 + mixed;
@@ -126,6 +130,7 @@ function args = mixture_args(id, v)
     end
     args = [args, num2cell(v(next:end)')];
 end
+
 function v = replay_values(id, r)
     switch id
         case 7
@@ -153,6 +158,7 @@ function v = replay_values(id, r)
             v = r;
     end
 end
+
 function check_row(id, r, err, f, narrow)
     code = str2double(f{7});
     if code == 0
@@ -179,6 +185,7 @@ function check_row(id, r, err, f, narrow)
         assert(isempty(unpack(f{6}, narrow)));
     end
 end
+
 function p = c_positions(id)
     if any(id == [9, 10, 17])
         p = [1, 3, 5, 6, 8];
@@ -192,6 +199,7 @@ function p = c_positions(id)
         p = 1:8;
     end
 end
+
 function check_throw(fun, args, expected)
     try
         feval(fun, args{:});
@@ -201,6 +209,7 @@ function check_throw(fun, args, expected)
         assert(err.message, expected.message);
     end
 end
+
 %!test
 %! % Given the results file, every R row must reproduce native bits and errors.
 %! test_replay();
