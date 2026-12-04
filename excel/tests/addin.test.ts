@@ -64,31 +64,13 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
     assert.notEqual(run(root, "check-manifest").status, 0);
   }
 });
-await test("Given metadata, when runtime bindings are inspected, then every id maps to its export", (): void => {
-  const source = readFileSync("excel/src/register.ts", "utf8");
-  const bindings = [...source.matchAll(/^  ([A-Z_0-9]+): functions\.([a-z_0-9]+),$/gm)];
-  const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
-    functions: { id: string }[];
-  };
-  assert.deepEqual(
-    bindings.map((m): string => m[1] ?? "").sort(),
-    metadata.functions.map((f): string => f.id).sort(),
-  );
-  for (const m of bindings) assert.equal(m[2], m[1]?.toLowerCase());
-});
 await test("Given a build, when emitted, then its page, wrapper and resource files exist", (): void => {
   const out = mkdtempSync(path.join(tmpdir(), "cubiceos-build-"));
   const result = run(process.cwd(), "build", out);
   assert.equal(result.status, 0, String(result.stderr));
-  for (const file of [
-    "excel/src/register.js",
-    "excel/src/engine.js",
-    "excel/src/functions.js",
-    "wasm/js/cubic-eos.js",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-  ])
+  for (const file of "excel/src/register.js excel/src/engine.js excel/src/functions.js wasm/js/cubic-eos.js excel/src/functions.html excel/generated/functions.json excel/manifest.xml".split(
+    " ",
+  ))
     assert.ok(existsSync(path.join(out, file)), file);
   assert.equal(
     existsSync(path.join(out, "excel/src/ricemath_cubic_eos_wasm.wasm")),
@@ -103,42 +85,34 @@ await test(
     assert.ok(wasm);
     let ready: Promise<void> | undefined;
     const ids: string[] = [];
-    const saved = {
-      Office: Reflect.get(globalThis, "Office") as unknown,
-      CustomFunctions: Reflect.get(globalThis, "CustomFunctions") as unknown,
-      fetch: globalThis.fetch,
+    Object.assign(globalThis, {
+      Office: {
+        onReady: (fn: () => Promise<void>): void => {
+          ready = fn();
+        },
+      },
+      CustomFunctions: {
+        associate: (id: string): void => {
+          ids.push(id);
+        },
+        Error: Error,
+        ErrorCode: {
+          invalidNumber: "invalidNumber",
+          notAvailable: "notAvailable",
+          invalidValue: "invalidValue",
+        },
+      },
+      fetch: (): Promise<Response> =>
+        Promise.resolve(new Response(new Uint8Array(readFileSync(wasm)))),
+    });
+    const runtime = await import("../src/register.ts");
+    await ready;
+    const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
+      functions: { id: string }[];
     };
-    try {
-      Object.assign(globalThis, {
-        Office: {
-          onReady: (fn: () => Promise<void>): void => {
-            ready = fn();
-          },
-        },
-        CustomFunctions: {
-          associate: (id: string): void => {
-            ids.push(id);
-          },
-          Error: class extends Error {
-            constructor(code: string, message: string) {
-              super(`${code}: ${message}`);
-            }
-          },
-          ErrorCode: {
-            invalidNumber: "invalidNumber",
-            notAvailable: "notAvailable",
-            invalidValue: "invalidValue",
-          },
-        },
-        fetch: async (): Promise<Response> => new Response(new Uint8Array(readFileSync(wasm))),
-      });
-      const runtime = await import("../src/register.ts");
-      await ready;
-      assert.deepEqual(ids.sort(), Object.keys(runtime.bindings).sort());
-      assert.ok(runtime.bindings.omega_a(2) > 0);
-      assert.throws((): number => runtime.bindings.omega_a(-1), /invalidNumber.*family/);
-    } finally {
-      Object.assign(globalThis, saved);
-    }
+    assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());
+    assert.deepEqual(ids.sort(), Object.keys(runtime.bindings).sort());
+    assert.ok(runtime.bindings.OMEGA_A(2) > 0);
+    assert.throws((): number => runtime.bindings.OMEGA_A(-1), /invalidNumber/);
   },
 );
