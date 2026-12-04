@@ -1,7 +1,7 @@
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <stddef.h> // IWYU pragma: keep
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
@@ -67,22 +67,28 @@ static XLOPER12 *output(int32_t code, const double *v, size_t n) {
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
+static int mixed_id(unsigned id) { return id == 7 || id == 8 || (id >= 11 && id <= 13) || id == 16 || (id >= 28 && id <= 30) || id >= 34; }
+static int component_id(unsigned id) { return (id >= 4 && id <= 6) || (id >= 19 && id <= 27) || (id >= 31 && id <= 33); }
+static int family_id(unsigned id) { return id <= 6 || id == 14 || id == 15 || (id >= 31 && id <= 33); }
+static int optional_range(const XLOPER12 *input, Range *out) { return input == NULL || range(input, out); }
+static int prepare(unsigned id, const Range *q, rm_cubiceos_mixture *mix, rm_cubiceos_component *comps) {
+    if (mixed_id(id)) { return mixture(q,mix,comps); }
+    if (component_id(id)) { return components(q->v,q->n,comps) && ((id >= 22 && id <= 27) || q->n == 3); }
+    return q->n <= 64;
+}
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
                          const XLOPER12 *q0, const XLOPER12 *r0, const XLOPER12 *s0) {
     Range q = {0}; Range r = {0}; Range s = {0};
-    if ((q0 != NULL && !range(q0, &q)) || (r0 != NULL && !range(r0, &r)) || (s0 != NULL && !range(s0, &s))) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (!optional_range(q0,&q) || !optional_range(r0,&r) || !optional_range(s0,&s)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
     rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
-    int is_mix = id == 7 || id == 8 || (id >= 11 && id <= 13) || id == 16 || (id >= 28 && id <= 30) || id >= 34;
-    if (is_mix && !mixture(&q, &mix, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    int is_comp = (id >= 4 && id <= 6) || (id >= 19 && id <= 27) || (id >= 31 && id <= 33);
-    if (is_comp && (!components(q.v, q.n, comps) || ((id < 22 || id > 27) && q.n != 3))) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (!prepare(id,&q,&mix,comps)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
     int32_t family = 0; int32_t phase = 0;
-    if ((id <= 6 || id == 14 || id == 15 || (id >= 31 && id <= 33)) && !integer(a, 3, &family)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (family_id(id) && !integer(a, 3, &family)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     if (id == 15 && !integer(d, 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     double v[197] = {0}; double work[192] = {0}; double k[64] = {0}; size_t n = 1;
     int32_t code = RM_CUBICEOS_UNKNOWN_ERROR; size_t nc = q.n / 3;
     rm_cubiceos_mix_params params = {0}; rm_cubiceos_roots roots = {0}; rm_cubiceos_flash flash = {0};
-    if ((!is_mix && q.n > 192 && !is_comp) || r.n > 64 || s.n > 64 || (id == 10 && q.n > 64)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (r.n > 64 || s.n > 64) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     switch (id) {
     case 0: code=rm_cubiceos_omega_a(family,v,NULL);  break;
     case 1: code=rm_cubiceos_omega_b(family,v,NULL);  break;
