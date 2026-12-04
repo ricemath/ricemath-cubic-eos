@@ -18,10 +18,10 @@ def declarations() -> tuple[dict, list]:
     for name, signature in re.findall(r"int32_t rm_cubiceos_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in signature.split(",")]
         if "size_t" in signature or "mixture" in signature or "callback" in signature:
             skipped.append(name)
         else:
+            args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in signature.split(",")]
             bound[name] = args[:-2]
     return bound, skipped
 
@@ -142,7 +142,7 @@ def main() -> int:
                 diff = difflib.unified_diff(
                     old.splitlines(keepends=True), new.splitlines(keepends=True),
                     fromfile=name, tofile=name + " (generated)")
-                print("".join(diff))
+                print("".join(diff) or f"--- {name}\n+++ /dev/null\n")
                 failed = True
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
