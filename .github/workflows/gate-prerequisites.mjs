@@ -124,3 +124,77 @@ for (const action of [
     failsEarly({ workflow: `steps:\n  - uses: ${action}\n` }, 'workflow action must be pinned by full commit hash');
   });
 }
+
+function releaseCheck(change = () => {}) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+    const zenodo = readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8');
+    const files = { citation, zenodo };
+    change(files);
+    writeFileSync(join(root, 'CITATION.cff'), files.citation);
+    writeFileSync(join(root, '.zenodo.json'), files.zenodo);
+    const step = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\n([\s\S]*?)\n(?=step )/);
+    assert.ok(step, 'release validation step must exist');
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', step[1]], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('Given real release files, when validated, then empty owner fields pass', () => {
+  const result = releaseCheck();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'orcid', 'date-released']) {
+  test(`Given filled CFF ${field}, when validated, then release files fail`, () => {
+    const result = releaseCheck((files) => { files.citation += `\n${field}: "filled"\n`; });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`Given invalid Zenodo ${field}, when validated, then release files fail`, () => {
+    const result = releaseCheck((files) => {
+      const value = JSON.parse(files.zenodo);
+      if (field === 'orcid') value.creators[0].orcid = 'filled';
+      else value[field] = 'filled';
+      files.zenodo = JSON.stringify(value);
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+test('Given malformed Zenodo JSON, when validated, then release files fail', () => {
+  const result = releaseCheck((files) => { files.zenodo = '{'; });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test('Given CI workflow, when inspected, then push and pull requests run the prepared gate', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+  const actions = [...workflow.matchAll(/uses: (\S+)(.*)/g)];
+  assert.equal(actions.length, 3);
+  for (const [, action, tag] of actions) {
+    assert.match(action, /^actions\/(checkout|setup-node|setup-go)@[a-f0-9]{40}$/);
+    assert.match(tag, /^ # v\d+\.\d+\.\d+$/);
+  }
+  const commands = [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const index = workflow.indexOf(command);
+    assert.ok(index > previous, `missing or out-of-order command: ${command}`);
+    previous = index;
+  }
+  assert.doesNotMatch(workflow, /dtolnay/);
+});
