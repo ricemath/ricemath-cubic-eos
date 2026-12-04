@@ -1,0 +1,7 @@
+# CUBICEOS-OWNER-FIX-CI-RUNS-THE-GATE-SCRIPT
+
+Review failed: tools/gate.sh exits 1 because Rust target x86_64-pc-windows-gnu is not installed. Goal: gate exits 0 and last line is GATE GREEN, while missing-tool checks still fail closed (no SKIPPED).
+
+Plan: read AGENTS.md, PLAN.md, and tools/gate.sh; see which targets and tools this box actually has; install the missing target if the factory expects it, or fix a false prerequisite; rerun tools/gate.sh.
+
+Next: open the gate script and the prerequisite test, then check rustup targets.
