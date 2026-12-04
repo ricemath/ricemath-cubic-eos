@@ -46,12 +46,9 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    lines += [
-        f"    {out_type} result;",
-        "    rm_cubiceos_error_detail detail;",
+    lines += [f"    {out_type} result;", "    rm_cubiceos_error_detail detail;",
         f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', '&detail'])});",
-        "    checked(status, &detail);",
-    ]
+        "    checked(status, &detail);"]
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
         quoted = ", ".join(f'"{f}"' for f in fields)
@@ -66,11 +63,8 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             lines.append(f'    mxSetField(out, 0, "{field}", {field});')
         lines.append("    return out;")
     else:
-        lines += [
-            "    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
-            "    put(out, 0, (double)result);",
-            "    return out;",
-        ]
+        lines += ["    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);",
+                  "    put(out, 0, (double)result);", "    return out;"]
     if not single:
         lines = [line.replace("(double)", "") if "result.count" not in line else line
                  for line in lines]
@@ -82,12 +76,11 @@ def adapter(name: str, args: list, *, single: bool) -> str:
 
 def wrapper(name: str, args: list) -> str:
     """Generate public help and flatten named scalar struct fields."""
-    names = [arg for _, arg in args]
     flat = []
     for kind, arg in args:
         fields = STRUCTS.get(kind.removeprefix("const " + PREFIX), [])
         flat.extend(f"{arg}.{field}" for field in fields) if fields else flat.append(arg)
-    usage = f"{name}({', '.join(names)})"
+    usage = f"{name}({', '.join(arg for _, arg in args)})"
     return (
         f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
         f"% Usage: out = ricemath.cubiceos.{usage}\n"
@@ -95,7 +88,8 @@ def wrapper(name: str, args: list) -> str:
         "% SI units: t, tc in K; p, pc in Pa; v, b in m^3/mol; a in Pa m^6/mol^2.\n"
         "% comp fields: tc, pc, omega; params fields: a, b, da_dt (Pa m^6/mol^2/K).\n"
         "% family: 0 vdW, 1 SRK, 2 PR, 3 PR78; phase: 0 liquid, 1 vapor, 2 stable.\n"
-        "% Outputs: real values; reduced and z_roots retain the C struct field names.\n"
+        "% Outputs: dimensionless unless pure_a, pure_b, pure_da_dt or pressure (SI).\n"
+        "% z_roots: count, z; reduced: a, b (C struct field names).\n"
         "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
         + COPYRIGHT
         + f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}});\nend\n"
