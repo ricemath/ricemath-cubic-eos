@@ -12,3 +12,4 @@ Focused Excel suite: 9/9 pass, no skips; 2805 f64 rows replayed with identical b
 No whitespace errors in the final diff. No fixture, generator, gate or dependency changes; only requested Excel implementation/replay work and the launcher-required worker notes. Awaiting full gate completion with the cache override.
 Writable cache override resolved the environment failure: staticcheck/golangci-lint report zero issues. Gate now runs Go race tests and remaining binding checks; all Excel focused checks already pass.
 Go race tests and benchmarks passed. Full gate is checking Go cross builds next; waiting for the final wasm/Excel gate stages without changing sources.
+Go cross builds continue with no reported error. The replay remains 2805 bound f64 rows plus 1292 explicitly counted unbound rows; source implementation is final.
