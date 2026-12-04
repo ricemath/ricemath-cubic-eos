@@ -5,30 +5,25 @@
 #include <stdio.h>
 #include <string.h>
 
-static void invalid(const char *why)
-{
+static void invalid(const char *why) {
     mexErrMsgIdAndTxt("ricemath:cubiceos:invalid_input", "%s", why);
 }
-static double number(const mxArray *in, mwIndex i)
-{
+static double number(const mxArray *in, mwIndex i) {
     if (mxIsSingle(in)) { return (double)((const float *)mxGetData(in))[i]; }
     return ((const double *)mxGetData(in))[i];
 }
-static void put(mxArray *out, mwIndex i, double value)
-{
+static void put(const mxArray *out, mwIndex i, double value) {
     if (mxIsSingle(out)) { ((float *)mxGetData(out))[i] = (float)value; }
     else { ((double *)mxGetData(out))[i] = value; }
 }
-static int32_t enum_code(double value)
-{
+static int32_t enum_code(double value) {
     if (!isfinite(value) || value < 0 || value > 3 || floor(value) != value) {
         invalid("family or phase must be an integer code from 0 through 3");
         return -1;
     }
     return (int32_t)value;
 }
-static void checked(int32_t status, const rm_cubiceos_error_detail *detail)
-{
+static void checked(int32_t status, const rm_cubiceos_error_detail *detail) {
     if (status != 0) {
         char identifier[96];
         (void)snprintf(identifier, sizeof(identifier), "ricemath:cubiceos:%s",
@@ -40,8 +35,7 @@ typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID);
 typedef struct { const char *name; int count; Adapter wide; Adapter narrow; } Entry;
 #include "ricemath_cubiceos_mex_table.h"
 
-static mxArray *functions(void)
-{
+static mxArray *functions(void) {
     const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
     mxArray *out = mxCreateCellMatrix(1, count + 2);
     for (mwIndex i = 0; i < count; ++i) { mxSetCell(out, i, mxCreateString(entries[i].name)); }
@@ -49,8 +43,7 @@ static mxArray *functions(void)
     mxSetCell(out, count + 1, mxCreateString("functions"));
     return out;
 }
-static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
-{
+static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
     if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
     const mxClassID cls = mxGetClassID(in[0]);
     const size_t count = mxGetNumberOfElements(in[0]);
@@ -72,8 +65,7 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
     for (size_t i = 0; i < count; ++i) { mxSetCell(out, (mwIndex)i, adapter(in, (mwIndex)i, cls)); }
     return out;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
-{
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
