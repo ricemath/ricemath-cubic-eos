@@ -1,10 +1,13 @@
-function out = ricemath_cubiceos_call(name, args)
+function out = ricemath_cubiceos_call(name, args, sliced)
     % RICEMATH_CUBICEOS_CALL Broadcast numeric inputs before entering the C gateway.
     % Usage: out = ricemath_cubiceos_call(name, args)
     % Inputs: function name and a cell of real numeric arrays in SI units.
     % Outputs: numeric array or struct array, with broadcast input shape.
     % Errors: ricemath:cubiceos:invalid_input for invalid arrays or incompatible shapes.
     % Copyright (c) 2026 Kevin J. Rice
+    if nargin < 3
+        sliced = false;
+    end
     narrow = any(cellfun(@(x) isa(x, 'single'), args));
     shape = 0;
     for i = 1:numel(args)
@@ -16,11 +19,18 @@ function out = ricemath_cubiceos_call(name, args)
         else
             args{i} = double(args{i});
         end
+        if sliced
+            continue
+        end
         try
             shape = bsxfun(@plus, shape, zeros(size(args{i})));
         catch
             error('ricemath:cubiceos:invalid_input', 'Incompatible broadcast shapes');
         end
+    end
+    if sliced
+        out = ricemath_cubiceos_mex(name, args{:});
+        return
     end
     for i = 1:numel(args)
         args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));

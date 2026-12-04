@@ -1,0 +1,12 @@
+function out = pt_flash(mixture, z, t, p)
+% PT_FLASH Call the C library pt_flash function.
+% Usage: out = ricemath.cubiceos.pt_flash(mixture, z, t, p)
+% Inputs: real vectors and scalar state; single selects f32.
+% Units: t,tc (K); p,pc (Pa); omega,tr,a,b,family,phase (1); c (m^3/mol).
+% Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).
+% Outputs: dimensionless; struct fields use the units of their C counterparts.
+% z_roots: count, z; reduced: a, b (C struct field names).
+% Errors: ricemath:cubiceos:<C kind name>, with field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_cubiceos_call('pt_flash', {mixture.comps.tc, mixture.comps.pc, mixture.comps.omega, mixture.kij, mixture.family, z, t, p}, true);
+end
