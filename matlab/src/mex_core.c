@@ -17,8 +17,7 @@ static void put(const mxArray *out, mwIndex i, double value) {
 }
 static int32_t enum_code(double value) {
     if (!isfinite(value) || value < 0 || value > 3 || floor(value) != value) {
-        invalid("family or phase must be an integer code from 0 through 3"); return -1;
-    }
+        invalid("family or phase must be an integer code from 0 through 3"); return -1; }
     return (int32_t)value;
 }
 static void checked(int32_t status, const rm_cubiceos_error_detail *detail) {
