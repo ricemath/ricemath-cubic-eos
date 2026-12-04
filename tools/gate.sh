@@ -12,6 +12,57 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+}
+require_target() {
+  local installed target
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  while IFS= read -r target; do
+    if [ "$target" = "$1" ]; then return; fi
+  done <<< "$installed"
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
+  perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
+  wine x86_64-w64-mingw32-gcc eslint prettier; do
+  require_tool "$tool"
+done
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+  require_target "$target"
+done
+perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+for module in @types/node typescript-eslint; do
+  [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
+done
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node --input-type=module <<'JSWORKFLOW'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+const pinned = /^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40} # \S.*$/;
+if (existsSync(folder)) {
+  for (const file of readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))) {
+    for (const [index, line] of readFileSync(`${folder}/${file}`, 'utf8').split('\n').entries()) {
+      if (/^\s*(?:-\s*)?uses\s*:/.test(line) && !pinned.test(line)) {
+        console.error(`gate: ERROR: workflow action must be pinned by full commit hash (${file}:${index + 1})`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+JSWORKFLOW
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -126,7 +177,6 @@ step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endia
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-  echo "SKIPPED: node is not installed; WebAssembly replay"
   cargo build --offline --locked $J --release -p ricemath-cubic-eos-wasm --target wasm32-unknown-unknown
   mkdir -p target/wasm
   cp target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm target/wasm/
@@ -135,7 +185,6 @@ step "WebAssembly: module builds; types check and fixture replay under Node, sam
   node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-  echo "SKIPPED: node is not installed; WebAssembly example"
   node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm > target/wasm/example.actual
   awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm/example.expected
   test -s target/wasm/example.expected
@@ -185,7 +234,10 @@ step "Perl: perltidy -st shows no change"
   done
 
 step "Perl: tests under prove"
-  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -243,7 +295,6 @@ for path in pathlib.Path("excel").rglob("*"):
 if bad:
     sys.exit("\n".join(bad))
 PYEXCEL
-  echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
@@ -252,7 +303,6 @@ else
   echo "SKIPPED: excel/manifest.xml is not present; manifest check"
 fi
 step "Excel: custom functions under Node over the wasm module"
-  echo "SKIPPED: node is not installed; Excel tests"
   RICEMATH_CUBIC_EOS_WASM="$PWD/target/wasm/ricemath_cubic_eos_wasm.wasm" \
     RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
     node --experimental-strip-types --test excel/tests/*.test.ts
