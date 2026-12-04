@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -76,3 +76,69 @@ await test("Given metadata, when runtime bindings are inspected, then every id m
   );
   for (const m of bindings) assert.equal(m[2], m[1]?.toLowerCase());
 });
+await test("Given a build, when emitted, then its page, wrapper and resource files exist", (): void => {
+  const out = mkdtempSync(path.join(tmpdir(), "cubiceos-build-"));
+  const result = run(process.cwd(), "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/cubic-eos.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ])
+    assert.ok(existsSync(path.join(out, file)), file);
+  assert.equal(
+    existsSync(path.join(out, "excel/src/ricemath_cubic_eos_wasm.wasm")),
+    existsSync("target/wasm/ricemath_cubic_eos_wasm.wasm"),
+  );
+});
+await test(
+  "Given Office ready, when wasm loads, then every function is associated and errors use Office codes",
+  { skip: !process.env.RICEMATH_CUBIC_EOS_WASM },
+  async (): Promise<void> => {
+    const wasm = process.env.RICEMATH_CUBIC_EOS_WASM;
+    assert.ok(wasm);
+    let ready: Promise<void> | undefined;
+    const ids: string[] = [];
+    const saved = {
+      Office: Reflect.get(globalThis, "Office") as unknown,
+      CustomFunctions: Reflect.get(globalThis, "CustomFunctions") as unknown,
+      fetch: globalThis.fetch,
+    };
+    try {
+      Object.assign(globalThis, {
+        Office: {
+          onReady: (fn: () => Promise<void>): void => {
+            ready = fn();
+          },
+        },
+        CustomFunctions: {
+          associate: (id: string): void => {
+            ids.push(id);
+          },
+          Error: class extends Error {
+            constructor(code: string, message: string) {
+              super(`${code}: ${message}`);
+            }
+          },
+          ErrorCode: {
+            invalidNumber: "invalidNumber",
+            notAvailable: "notAvailable",
+            invalidValue: "invalidValue",
+          },
+        },
+        fetch: async (): Promise<Response> => new Response(new Uint8Array(readFileSync(wasm))),
+      });
+      const runtime = await import("../src/register.ts");
+      await ready;
+      assert.deepEqual(ids.sort(), Object.keys(runtime.bindings).sort());
+      assert.ok(runtime.bindings.omega_a(2) > 0);
+      assert.throws((): number => runtime.bindings.omega_a(-1), /invalidNumber.*family/);
+    } finally {
+      Object.assign(globalThis, saved);
+    }
+  },
+);
