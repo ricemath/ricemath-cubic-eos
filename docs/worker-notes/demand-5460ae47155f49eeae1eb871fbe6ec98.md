@@ -12,3 +12,5 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 Implementation and tests are complete; full gate rerun uses a writable cache. Final checks cover all 37 IDs, generated metadata, manifest failures, and build artifacts.
 Gate passed Go lint with the temporary cache and is running Go race tests; Excel implementation and tests total 394 lines, excluding generated metadata and required worker notes.
 Go race tests passed; the gate is checking cross-platform builds. Waiting for the remaining language gates and Excel runtime tests.
+Wasm fixture replay and Python binding tests passed in the gate. Running the focused Excel suite with the newly built wasm module, including Office-ready registration.
+All six new Excel tests passed with wasm, including Office-ready registration and error conversion. Gate passed WebAssembly, Python, and Perl; MATLAB and Excel steps remain.
