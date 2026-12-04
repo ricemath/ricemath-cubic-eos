@@ -22,3 +22,17 @@ end
 %!     assert(err.identifier, 'ricemath:cubiceos:invalid_input');
 %!     assert(err.message, 'invalid input tr: must be finite and greater than 0');
 %! end
+
+%!test
+%! % Given success, the optional error is empty and broadcasting keeps its shape.
+%! [r, err] = ricemath.cubiceos.alpha(2, 0.1, [1, 1]);
+%! assert(r, [1, 1]);
+%! assert(isempty(err));
+
+%!test
+%! % Given a later broadcast error, no partial result escapes.
+%! [r, err] = ricemath.cubiceos.alpha(2, 0.1, [1, -1]);
+%! assert(isempty(r));
+%! assert(err.status, 769);
+%! assert(~isfield(err, 'expected'));
+%! assert(~isfield(err, 'found_value'));
