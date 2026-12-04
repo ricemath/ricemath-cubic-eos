@@ -1,17 +1,27 @@
 function test_part1()
-% TEST_PART1 Exercise the generated scalar interface and gateway checks.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Exercise the generated scalar interface and gateway checks.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
 %! % Given scalar calls from three modules, compare bits from one Rust fixture_results run.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CUBIC_EOS_RESULTS'))), '\n');
 %! names = {'omega_a', 'z_phase', 'wilson_pressure'};
-%! for name = names
-%!     row = rows{find(cellfun(@(s) strncmp(s, [name{1}, sprintf('\t')], ...
-%!                                            length(name{1}) + 1), rows), 1)};
+%! ids = [0, 15, 21];
+%! for k = 1:numel(names)
+%!     prefix = sprintf('R\tf64\t%d\t', ids(k));
+%!     row = rows{find(cellfun(@(s) strncmp(s, prefix, length(prefix)), rows), 1)};
 %!     cols = strsplit(row, sprintf('\t'));
-%!     disp(cols);
+%!     args = strsplit(cols{5}, ',');
+%!     values = cellfun(@(s) hex2num(s), args);
+%!     if k == 3
+%!         comp = struct('tc', values(1), 'pc', values(2), 'omega', values(3));
+%!         callargs = {comp, values(4)};
+%!     else
+%!         callargs = num2cell(values);
+%!     end
+%!     result = feval(['ricemath.cubiceos.', names{k}], callargs{:});
+%!     assert(typecast(result, 'uint64'), typecast(hex2num(cols{6}), 'uint64'));
 %! end
 
 %!test
