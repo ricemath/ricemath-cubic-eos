@@ -29,9 +29,9 @@ static int docs_example(HMODULE dll, char lines[4][160]) {
     }
     return 0;
 }
-static int docs_line(const char *got, const char *want, size_t number) {
+static int docs_line(const char *got, const char *want, unsigned number) {
     if (strcmp(got, want) == 0) { return 0; }
-    printf("XLL docs: first differing example line %zu\n  document: %s\n  harness:  %s\n", number, got, want);
+    printf("XLL docs: first differing example line %u\n  document: %s\n  harness:  %s\n", number, got, want);
     return 1;
 }
 static int docs_block(FILE *doc, char lines[4][160]) {
@@ -42,7 +42,7 @@ static int docs_block(FILE *doc, char lines[4][160]) {
     for (size_t i = 0; i < 4; ++i) {
         if (fgets(line, sizeof line, doc) == NULL) { line[0] = '\0'; }
         line[strcspn(line, "\r\n")] = '\0';
-        if (docs_line(line, lines[i], i + 1) != 0) { return 1; }
+        if (docs_line(line, lines[i], (unsigned)i + 1) != 0) { return 1; }
     }
     if (fgets(line, sizeof line, doc) == NULL) { line[0] = '\0'; }
     line[strcspn(line, "\r\n")] = '\0';
