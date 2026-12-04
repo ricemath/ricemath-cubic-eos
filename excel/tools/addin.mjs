@@ -73,7 +73,11 @@ function xml(text) {
   const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== text) fail("Malformed XML delimiter");
   for (const token of tokens) {
-    if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
+    if (token.startsWith("<!--")) {
+      if (token.slice(4, -3).includes("--")) fail("Malformed XML comment");
+      continue;
+    }
+    if (token.startsWith("<?xml ") && text.startsWith(token)) continue;
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
@@ -83,12 +87,14 @@ function xml(text) {
       if (stack.length) stack.at(-1).text += token;
       continue;
     }
-    const close = token.match(/^<\/([\w:.-]+)\s*>$/);
+    const close = token.match(/^<\/([A-Za-z_][\w:.-]*)\s*>$/);
     if (close) {
       if (stack.pop()?.tag !== close[1]) fail("Malformed XML closing tag");
       continue;
     }
-    const open = token.match(/^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<]*")*)\s*(\/?)>$/);
+    const open = token.match(
+      /^<([A-Za-z_][\w:.-]*)((?:\s+[A-Za-z_][\w:.-]*\s*=\s*"(?:[^"<&]|&(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)*")*)\s*(\/?)>$/,
+    );
     if (!open) fail("Malformed XML tag");
     const attrs = Object.fromEntries(
       [...open[2].matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]),
