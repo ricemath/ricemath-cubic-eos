@@ -17,8 +17,7 @@ static void put(const mxArray *out, mwIndex i, double value) {
 }
 static int32_t enum_code(double value) {
     if (!isfinite(value) || value < 0 || value > 3 || floor(value) != value) {
-        invalid("family or phase must be an integer code from 0 through 3");
-        return -1;
+        invalid("family or phase must be an integer code from 0 through 3"); return -1;
     }
     return (int32_t)value;
 }
@@ -54,8 +53,7 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in)
         }
         for (mwSize d = 0; d < mxGetNumberOfDimensions(in[0]); ++d) {
             if (mxGetDimensions(in[j])[d] != mxGetDimensions(in[0])[d]) {
-                invalid("expected equal shapes"); return NULL;
-            }
+                invalid("expected equal shapes"); return NULL; }
         }
     }
     mxArray *out = mxCreateCellArray(mxGetNumberOfDimensions(in[0]), mxGetDimensions(in[0]));

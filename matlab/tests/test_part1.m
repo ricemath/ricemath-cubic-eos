@@ -2,7 +2,6 @@ function test_part1()
     % TEST_PART1 Exercise the generated scalar interface and gateway checks.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Given scalar calls from three modules, compare bits from one Rust fixture_results run.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CUBIC_EOS_RESULTS'))), '\n');
@@ -26,7 +25,6 @@ end
 %!     assert(typecast(double(result), 'uint64'), typecast(hex2num(cols{6}), 'uint64'));
 %! end
 %! end
-
 %!test
 %! y = ricemath.cubiceos.alpha(2, [0.1; 0.2], [0.8, 1, 1.2]);
 %! assert(size(y), [2, 3]);
@@ -39,7 +37,6 @@ end
 %!     assert(err.identifier, 'ricemath:cubiceos:invalid_input');
 %!     assert(~isempty(err.message));
 %! end
-
 %!test
 %! manifest = fileread('Cargo.toml');
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
@@ -52,7 +49,6 @@ end
 %!                           [name{1}, '.m']), 'file'), 2);
 %! end
 %! assert(sort(ricemath_cubiceos_mex('functions')), sort(names));
-
 %!test
 %! roots = ricemath.cubiceos.z_roots(2, single(0.2), single(0.03));
 %! assert(sort(fieldnames(roots)), {'count'; 'z'});
