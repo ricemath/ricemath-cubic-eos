@@ -73,6 +73,9 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             "    put(out, 0, (double)result);",
             "    return out;",
         ]
+    if not single:
+        lines = [line.replace("(double)", "") if "result.count" not in line else line
+                 for line in lines]
     return (
         f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
         "{\n" + "\n".join(lines) + "\n}\n"
@@ -116,7 +119,8 @@ def generate(bound: dict) -> dict:
     for name in ("version", "functions"):
         files[f"+ricemath/+cubiceos/{name}.m"] = (
             f"function out = {name}()\n% {name.upper()} Query the C MEX gateway.\n"
-            f"% Usage: out = ricemath.cubiceos.{name}()\n% Outputs: version string or function names.\n"
+            f"% Usage: out = ricemath.cubiceos.{name}()\n"
+            "% Outputs: version string or function names.\n"
             + COPYRIGHT
             + f"    out = ricemath_cubiceos_mex('{name}');\nend\n"
         )
