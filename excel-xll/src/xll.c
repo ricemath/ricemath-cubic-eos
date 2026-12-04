@@ -12,7 +12,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 static int family_code(double value, int32_t *out) {
-    if (!isfinite(value) || value < 0.0 || value > 3.0 || floor(value) != value) { return 0; }
+    if (!(value >= 0.0 && value <= 3.0) || floor(value) != value) { return 0; }
     *out = (int32_t)value; return 1;
 }
 typedef int32_t (*One)(int32_t, double *, rm_cubiceos_error_detail *);
@@ -64,7 +64,7 @@ static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *te
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    excel = (Excel12vFn)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    excel = (Excel12vFn)(void (*)(void))GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

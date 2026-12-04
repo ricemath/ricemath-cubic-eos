@@ -20,7 +20,7 @@ static int text_is(const XLOPER12 *value, const char *text) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args);
 int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
-    static XCHAR module[] = {8, t, e, s, t, ., x, l, l};
+    static XCHAR module[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
@@ -44,9 +44,9 @@ typedef XLOPER12 *(WINAPI *Udf3)(double, double, double);
 typedef int (WINAPI *Auto)(void);
 typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
 static XLOPER12 *invoke(FARPROC proc, size_t i, double family, double omega, double tr) {
-    if (i < 2) { return ((Udf1)proc)(family); }
-    if (i == 2) { return ((Udf2)proc)(family, omega); }
-    return ((Udf3)proc)(family, omega, tr);
+    if (i < 2) { return ((Udf1)(void (*)(void))proc)(family); }
+    if (i == 2) { return ((Udf2)(void (*)(void))proc)(family, omega); }
+    return ((Udf3)(void (*)(void))proc)(family, omega, tr);
 }
 static void numeric_checks(HMODULE dll) {
     const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
@@ -77,9 +77,9 @@ int main(int argc, char **argv) {
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    Auto open = (Auto)GetProcAddress(dll, "xlAutoOpen");
-    Auto close = (Auto)GetProcAddress(dll, "xlAutoClose");
-    Info info = (Info)GetProcAddress(dll, "xlAddInManagerInfo12");
+    Auto open = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoOpen");
+    Auto close = (Auto)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
+    Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
