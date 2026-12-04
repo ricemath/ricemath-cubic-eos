@@ -6,3 +6,4 @@ Read project scope, wasm guide, Excel adapters and gate; graph index contains no
 Added documentation tests and confirmed the base-style failure is ENOENT for docs/excel.md. Example now computes five formulas and exercises NUM plus adapter VALUE errors; next build wasm and capture its output.
 Created the full guide with every generated id and input description; captured output from the built wasm module rather than typing results. README now adds the single Excel bullet. Running focused checks next.
 Focused docs tests pass (3/3, under one second total); full gate is running. Tightened README to a diff containing exactly one added bullet line; checking strict TypeScript, lint and formatting.
+Strict lint found two void-expression callbacks in docs.test.ts; added braces and reran lint successfully. Example also passes the same strict typed rules. README compared with dependency head has exactly one added bullet; gate continues.
