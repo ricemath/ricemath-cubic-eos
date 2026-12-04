@@ -67,7 +67,7 @@ await test("Given native results, when bound functions replay, then bits and map
     for (const column of [false, true]) {
       const input = argumentsFor(name, unpack(args), column);
       if (status === "0") {
-        const value = fn(...input);
+        const value: number | number[][] = fn(...input);
         if (Array.isArray(value)) assert.equal(value.length, 1, "struct spills as one row");
         assert.equal(
           pack(typeof value === "number" ? [value] : value.flat()),
