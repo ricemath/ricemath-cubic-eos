@@ -13,3 +13,4 @@ No whitespace errors in the final diff. No fixture, generator, gate or dependenc
 Writable cache override resolved the environment failure: staticcheck/golangci-lint report zero issues. Gate now runs Go race tests and remaining binding checks; all Excel focused checks already pass.
 Go race tests and benchmarks passed. Full gate is checking Go cross builds next; waiting for the final wasm/Excel gate stages without changing sources.
 Go cross builds continue with no reported error. The replay remains 2805 bound f64 rows plus 1292 explicitly counted unbound rows; source implementation is final.
+Gate passed cross builds, all 8194 wasm fixture rows, Python tests, Perl tests and Octave tests. Final Excel type/lint/format/replay checks are now running.
