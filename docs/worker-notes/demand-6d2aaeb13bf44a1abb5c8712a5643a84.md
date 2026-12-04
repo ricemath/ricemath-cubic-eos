@@ -1,0 +1,4 @@
+Implement the Excel Wilson, fugacity and flash adapters within the named Excel files.
+Read repository rules and wrapper signatures, then write failing Node coverage before adapters.
+Extend replay coverage to require every f64 member and validate all reference rows.
+Run focused Excel checks and the project gate; preserve fixtures and dependency files.
