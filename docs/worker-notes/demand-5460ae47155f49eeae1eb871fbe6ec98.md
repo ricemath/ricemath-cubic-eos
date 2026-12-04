@@ -14,3 +14,4 @@ Gate passed Go lint with the temporary cache and is running Go race tests; Excel
 Go race tests passed; the gate is checking cross-platform builds. Waiting for the remaining language gates and Excel runtime tests.
 Wasm fixture replay and Python binding tests passed in the gate. Running the focused Excel suite with the newly built wasm module, including Office-ready registration.
 All six new Excel tests passed with wasm, including Office-ready registration and error conversion. Gate passed WebAssembly, Python, and Perl; MATLAB and Excel steps remain.
+- 2026-12-04T12:23:54Z launcher: no commit for 60 s; 611 s elapsed. Files changed so far: docs/worker-notes/demand-5460ae47155f49eeae1eb871fbe6ec98.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
