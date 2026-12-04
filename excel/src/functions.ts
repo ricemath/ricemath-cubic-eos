@@ -64,12 +64,12 @@ function invalid(name: string): never {
 function component(comp: Range): Component {
   const a = comp.flat();
   if (a.length !== 3) invalid("comp");
-  return { tc: a[0]!, pc: a[1]!, omega: a[2]! };
+  return { tc: a[0] ?? NaN, pc: a[1] ?? NaN, omega: a[2] ?? NaN };
 }
 function mixture(mix: Range): Mixture {
   const family = familyCode(mix[0]?.[0] ?? NaN);
   const n = mix.length,
-    width = mix[0]!.length;
+    width = mix[0]?.length ?? 0;
   if (width !== 4 && width !== 4 + n) invalid("mix");
   for (const row of mix) {
     if (row.length !== width || row[0] !== family) invalid("mix");
