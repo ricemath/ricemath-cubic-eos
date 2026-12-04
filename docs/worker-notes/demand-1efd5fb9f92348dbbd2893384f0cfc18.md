@@ -11,3 +11,4 @@ Post-fix focused documentation checks pass again (3/3). Native Rust tests and do
 Full gate continues through no_std and binding validation; waiting for its exit status before handoff. Scope review shows only the four requested files and this required notes file.
 Gate reached Go lint but staticcheck could not write its default cache outside the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target so tool caches are writable.
 Gate retry is using writable per-checkout caches; task files remain unchanged after the passing focused tests. Awaiting the complete gate, including the full Excel test set and add-in build.
+Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); gate is running Go race tests and the remaining bindings.
