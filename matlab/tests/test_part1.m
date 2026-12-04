@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Exercise the generated scalar interface and gateway checks.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Given scalar calls from three modules, compare bits from one Rust fixture_results run.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CUBIC_EOS_RESULTS'))), '\n');
