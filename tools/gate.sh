@@ -413,9 +413,7 @@ fi
 step "XLL: UDF harness under wine"
 if have_xll && have wine; then
   cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/xll/fixture_results.tsv
-  mkdir -p target/xll/runtime
-  chmod 700 target/xll/runtime
-  XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
     wine target/xll/harness.exe target/xll/ricemath_cubiceos.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
