@@ -1,4 +1,3 @@
-/* Scalar C library dispatch; generated adapters contain no EOS formulas. */
 #include "mex.h"
 #include "ricemath_cubiceos.h"
 #include <math.h>
