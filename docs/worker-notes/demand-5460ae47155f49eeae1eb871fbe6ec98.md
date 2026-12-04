@@ -11,3 +11,4 @@ Build artifact test passes; lint and type issues in added runtime coverage corre
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME in the writable temporary directory.
 Implementation and tests are complete; full gate rerun uses a writable cache. Final checks cover all 37 IDs, generated metadata, manifest failures, and build artifacts.
 Gate passed Go lint with the temporary cache and is running Go race tests; Excel implementation and tests total 394 lines, excluding generated metadata and required worker notes.
+Go race tests passed; the gate is checking cross-platform builds. Waiting for the remaining language gates and Excel runtime tests.
