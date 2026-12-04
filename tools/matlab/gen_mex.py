@@ -16,14 +16,13 @@ def declarations() -> tuple[dict, list]:
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
     bound, skipped = {}, []
     for name, signature in re.findall(r"int32_t rm_cubiceos_(\w+)\(([^;]+)\);", header):
-        if name.endswith("_f32") or name in {"error_kind", "mixture_check"}:
+        if name.endswith("_f32") or name == "error_kind":
             continue
         args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in signature.split(",")]
         if "size_t" in signature or "mixture" in signature or "callback" in signature:
             skipped.append(name)
         else:
             bound[name] = args[:-2]
-    skipped.append("mixture_check")
     return bound, skipped
 
 
