@@ -152,43 +152,13 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
 #define QQQBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1); \
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1) { return dispatch(index, b0, b1, 0.0, 0.0, q0, q1, q2); }
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
-#define INDEX_omega_a 0
-#define INDEX_omega_b 1
-#define INDEX_m_factor 2
-#define INDEX_alpha 3
-#define INDEX_pure_a 4
-#define INDEX_pure_da_dt 5
-#define INDEX_pure_b 6
-#define INDEX_mixture_params 7
-#define INDEX_mixture_d2a_dt2 8
-#define INDEX_rachford_rice 9
-#define INDEX_phase_compositions 10
-#define INDEX_residual_enthalpy 11
-#define INDEX_residual_entropy 12
-#define INDEX_residual_gibbs 13
-#define INDEX_z_roots 14
-#define INDEX_z_phase 15
-#define INDEX_pressure 16
-#define INDEX_translated_volume 17
-#define INDEX_ln_phi_shift 18
-#define INDEX_wilson_k 19
-#define INDEX_wilson_ln_k 20
-#define INDEX_wilson_pressure 21
-#define INDEX_wilson_bubble_pressure 22
-#define INDEX_wilson_dew_pressure 23
-#define INDEX_wilson_bubble_temperature 24
-#define INDEX_wilson_dew_temperature 25
-#define INDEX_wilson_vapor_fraction 26
-#define INDEX_wilson_flash 27
-#define INDEX_ln_phi 28
-#define INDEX_tangent_plane_distance 29
-#define INDEX_stability_test 30
-#define INDEX_saturation_pressure 31
-#define INDEX_saturation_z 32
-#define INDEX_saturation_temperature 33
-#define INDEX_bubble_pressure 34
-#define INDEX_dew_pressure 35
-#define INDEX_pt_flash 36
+enum {
+#undef UDF
+#define UDF(name, id, shape, help) INDEX_##name,
+#include "udf_list.h"
+#undef UDF
+};
+#define UDF(name, id, shape, help) shape(name, INDEX_##name)
 #include "udf_list.h"
 #undef UDF
 #define B_TYPE "QB$"

@@ -22,8 +22,16 @@ static const char *const names[] = {
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
-static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
+static const char *const ids[] = {
+#define UDF(name, id, shape, help) #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const types[] = {
+#define UDF(name, id, shape, help) "Q" #shape "$",
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int ok) { if (!ok) { ++failures; puts("FAIL"); } }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -43,7 +51,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn != xlfRegister || count < 10) { ++failures; return 1; }
     if (callback_mode == 2) { return 1; }
     if (callback_mode == 3) { result->xltype = xltypeErr; return xlretSuccess; }
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof names / sizeof *names; ++i) {
         char proc[64]; char id[64];
         (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
         (void)snprintf(id, sizeof id, "CUBICEOS.%s", ids[i]);
@@ -97,6 +105,7 @@ static void numeric_checks(HMODULE dll) {
         if (i == 3) { const XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
     }
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -116,6 +125,7 @@ int main(int argc, char **argv) {
         callback_mode = 0; check(frees == 3);
     }
     numeric_checks(dll);
+    check(argc >= 3 && replay(dll, argc >= 3 ? argv[2] : "") == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(text_is(info(&action), "ricemath cubiceos"));
@@ -123,6 +133,6 @@ int main(int argc, char **argv) {
     }
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL harness: 4 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    printf("XLL harness: 37 registrations, numeric bits and invalid inputs; %d failures\n", failures);
     return failures != 0;
 }
