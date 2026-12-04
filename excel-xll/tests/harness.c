@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -48,13 +51,12 @@ static XLOPER12 *invoke(FARPROC proc, size_t i, double family, double omega, dou
     if (i == 2) { return ((Udf2)(void (*)(void))proc)(family, omega); }
     return ((Udf3)(void (*)(void))proc)(family, omega, tr);
 }
-static void numeric_checks(HMODULE dll) {
-    const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
-    for (size_t i = 0; i < 4; ++i) {
-        char procname[64]; (void)snprintf(procname, sizeof procname, "xll_%s", names[i]);
-        FARPROC proc = GetProcAddress(dll, procname); check(proc != NULL);
-        if (proc == NULL) { continue; }
-        for (int32_t family = 0; family < 4; ++family) {
+static int same_bits(double a, double b) {
+    uint64_t left = 0; uint64_t right = 0;
+    memcpy(&left, &a, sizeof left); memcpy(&right, &b, sizeof right); return left == right;
+}
+static void valid_checks(FARPROC proc, size_t i) {
+    for (int32_t family = 0; family < 4; ++family) {
             double expected = 0.0;
             int32_t code = 0;
             if (i == 0) { code = rm_cubiceos_omega_a(family, &expected, NULL); }
@@ -62,8 +64,16 @@ static void numeric_checks(HMODULE dll) {
             if (i == 2) { code = rm_cubiceos_m_factor(family, 0.717, &expected, NULL); }
             if (i == 3) { code = rm_cubiceos_alpha(family, 0.717, 0.8, &expected, NULL); }
             XLOPER12 *out = invoke(proc, i, (double)family, 0.717, 0.8);
-            check(code == 0 && out->xltype == xltypeNum && memcmp(&out->val.num, &expected, sizeof expected) == 0);
+            check(code == 0 && out->xltype == xltypeNum && same_bits(out->val.num, expected));
         }
+}
+static void numeric_checks(HMODULE dll) {
+    const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
+    for (size_t i = 0; i < 4; ++i) {
+        char procname[64]; (void)snprintf(procname, sizeof procname, "xll_%s", names[i]);
+        FARPROC proc = GetProcAddress(dll, procname); check(proc != NULL);
+        if (proc == NULL) { continue; }
+        valid_checks(proc, i);
         for (size_t j = 0; j < sizeof bad / sizeof *bad; ++j) {
             XLOPER12 *out = invoke(proc, i, bad[j], 0.717, 0.8);
             check(out->xltype == xltypeErr && out->val.err == xlerrNum);

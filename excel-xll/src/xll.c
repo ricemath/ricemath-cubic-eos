@@ -1,6 +1,10 @@
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
+#include <string.h>
 
 static Excel12vFn excel;
 static _Thread_local XLOPER12 result;
@@ -54,12 +58,9 @@ static const struct { const char *proc; const char *type; const char *name; cons
 #undef UDF
 };
 static int string(XLOPER12 *out, XCHAR *storage, size_t capacity, const char *text) {
-    size_t n = 0;
-    if (capacity == 0) { return 0; }
-    while (text[n] != '\0') {
-        if (n >= capacity - 1 || n >= 255) { return 0; }
-        storage[n + 1] = (unsigned char)text[n]; ++n;
-    }
+    size_t n = strlen(text);
+    if (n >= capacity || n > 255) { return 0; }
+    for (size_t i = 0; i < n; ++i) { storage[i + 1] = (unsigned char)text[i]; }
     storage[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = storage; return 1;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
@@ -73,8 +74,9 @@ int WINAPI xlAutoOpen(void) {
         XLOPER12 args[10] = {0}; XCHAR storage[10][256] = {{0}}; XLOPER12 *ptrs[10];
         const char *texts[] = {"", rows[row].proc, rows[row].type, rows[row].name, rows[row].args,
                                "", "ricemath cubiceos", "", "", rows[row].help};
-        for (size_t i = 0; i < 10; ++i) { ok = string(&args[i], storage[i], 256, texts[i]) && ok; ptrs[i] = &args[i]; }
-        args[0] = module; args[5].xltype = xltypeNum; args[5].val.num = 1.0;
+        for (size_t i = 0; i < 10; ++i) { ok = string(&args[i], storage[i], 256, texts[i]) && ok; }
+        args[0] = module; args[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+        for (size_t i = 0; i < 10; ++i) { ptrs[i] = &args[i]; }
         XLOPER12 registration = {0};
         if (!ok || excel(xlfRegister, &registration, 10, ptrs) != xlretSuccess || registration.xltype != xltypeNum) { ok = 0; break; }
     }
@@ -84,8 +86,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR title[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1.0) { return finish(RM_CUBICEOS_UNKNOWN_ERROR, 0.0); }
     (void)string(&result, title, 256, "ricemath cubiceos"); return &result;
