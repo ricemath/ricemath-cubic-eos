@@ -193,3 +193,8 @@ depend on Excel locale.
 
 <!-- expected output of the XLL harness example -->
 ```text
+OMEGA_A(2) 0.457235528921
+LN_PHI_SHIFT(1e-6,300,1e5) -4.00907850142e-05
+WILSON_K(comp,300,1e6) 33.3902626872
+ALPHA(2,0.01142,-1) #NUM!
+```
