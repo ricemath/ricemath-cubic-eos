@@ -7,3 +7,4 @@ The first test fails naming missing wilson_pressure as intended. The active Rust
 All 16 adapters implemented with documented SI inputs and spills. Fixed strict test types and lint; building with installed toolchain 1.100.1 for runtime verification.
 Focused part3 Node tests pass: all 16 bindings match direct wrapper members for two valid inputs, including column lists and row structs; module errors map to NUM.
 Replay passes all 4097 f64 R rows with equal bits/errors and zero unbound rows; missing-binding negative checks name each wrapper member. Full gate continues.
+Formatting and diff checks pass; only the three named Excel files plus the required worker notes differ from the starting checkout. Full gate has passed source lints and reached Rust tests.
