@@ -160,6 +160,8 @@ standard library only. It is not published; see [docs/python.md](docs/python.md)
 
 A Perl binding `Math::RiceMath::CubicEos` in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
 
+- MATLAB/Octave functions `ricemath.cubiceos` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:

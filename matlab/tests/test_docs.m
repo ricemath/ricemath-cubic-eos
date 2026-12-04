@@ -11,7 +11,7 @@ end
 %! assert(code{1}, script);
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! output = regexp(doc, [marker, '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
-%! actual = evalc("run('matlab/examples/example.m')");
+%! actual = evalc(script);
 %! want = strsplit(output{1}, '\n');
 %! got = strsplit(actual, '\n');
 %! assert(numel(got), numel(want), 'Example output line count differs');
