@@ -1,18 +1,11 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  copyFileSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const excel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.dirname(excel);
-const read = (file) => readFileSync(path.join(excel, file), "utf8");
+const read = (file) => fs.readFileSync(path.join(excel, file), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -22,7 +15,8 @@ const shape = (type) => {
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(path.join(excel, "src"))
+  for (const file of fs
+    .readdirSync(path.join(excel, "src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`src/${file}`);
@@ -56,7 +50,7 @@ function metadata() {
 function functionsJson(check) {
   const expected = metadata();
   if (check) {
-    const actual = existsSync(path.join(excel, "generated/functions.json"))
+    const actual = fs.existsSync(path.join(excel, "generated/functions.json"))
       ? read("generated/functions.json")
       : "";
     const lines = expected.split("\n"),
@@ -73,8 +67,8 @@ function functionsJson(check) {
       fail(`${ids.at(-1)?.[1] ?? "functions.json"}: differs at line ${i + 1}`);
     }
   } else {
-    mkdirSync(path.join(excel, "generated"), { recursive: true });
-    writeFileSync(path.join(excel, "generated/functions.json"), expected);
+    fs.mkdirSync(path.join(excel, "generated"), { recursive: true });
+    fs.writeFileSync(path.join(excel, "generated/functions.json"), expected);
   }
 }
 // Parse the manifest XML subset; reject declarations, unmatched tags and malformed attributes.
@@ -139,7 +133,7 @@ function checkManifest(out) {
     if (parsed.origin !== "https://localhost:3000" || !resources.includes(file))
       fail(`Missing manifest resource: ${url}`);
     const source = file.endsWith("register.js") ? file.replace(/\.js$/, ".ts") : file;
-    if (!existsSync(path.join(out ?? root, out ? file : source)))
+    if (!fs.existsSync(path.join(out ?? root, out ? file : source)))
       fail(`Missing manifest file: ${file}`);
   }
   const ids = new Set(nodes.filter((n) => n.attrs.id).map((n) => n.attrs.id));
@@ -162,14 +156,14 @@ function build(output) {
     "excel/manifest.xml",
   ];
   for (const file of files) {
-    mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
-    copyFileSync(path.join(root, file), path.join(out, file));
+    fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
+    fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   const module = path.join(root, "target/wasm/ricemath_cubic_eos_wasm.wasm");
-  if (existsSync(module))
-    copyFileSync(module, path.join(out, "excel/src/ricemath_cubic_eos_wasm.wasm"));
+  if (fs.existsSync(module))
+    fs.copyFileSync(module, path.join(out, "excel/src/ricemath_cubic_eos_wasm.wasm"));
   else console.log("SKIPPED: wasm module is not built; add-in wasm copy");
-  writeFileSync(path.join(out, "package.json"), JSON.stringify({ type: "module" }) + "\n");
+  fs.writeFileSync(path.join(out, "package.json"), JSON.stringify({ type: "module" }) + "\n");
   checkManifest(out);
 }
 try {
