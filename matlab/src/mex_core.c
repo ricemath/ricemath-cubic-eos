@@ -45,9 +45,9 @@ static size_t components(const mxArray *const *in, rm_cubiceos_component *out) {
     double empty = 0;
     for (size_t j = 0; j < 3; ++j) { (void)vector(in[j], &empty); }
     for (size_t j = 0; j < n; ++j) {
-        out[j].tc = (double)number(in[0], (mwIndex)j);
-        out[j].pc = (double)number(in[1], (mwIndex)j);
-        out[j].omega = (double)number(in[2], (mwIndex)j);
+        out[j].tc = number(in[0], (mwIndex)j);
+        out[j].pc = number(in[1], (mwIndex)j);
+        out[j].omega = number(in[2], (mwIndex)j);
     }
     return n;
 }
@@ -65,7 +65,7 @@ static size_t components_f32(const mxArray *const *in, rm_cubiceos_component_f32
     return n;
 }
 typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID);
-typedef struct { const char *name; int count; Adapter wide; Adapter narrow; int sliced; } Entry;
+typedef struct { const char *name; Adapter wide; Adapter narrow; int count; int sliced; } Entry;
 #include "ricemath_cubiceos_mex_table.h"
 static mxArray *functions(void) {
     const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
@@ -75,16 +75,19 @@ static mxArray *functions(void) {
     mxSetCell(out, count + 1, mxCreateString("functions"));
     return out;
 }
-static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
-    if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
-    const mxClassID cls = mxGetClassID(in[0]);
-    if (entry->sliced) {
+static void vector_inputs(int nrhs, const mxArray *const *in, mxClassID cls) {
         for (int j = 0; j < nrhs; ++j) {
             if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
                 mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls) {
                 invalid("expected full real inputs of equal precision");
             }
         }
+}
+static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
+    if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
+    const mxClassID cls = mxGetClassID(in[0]);
+    if (entry->sliced) {
+        vector_inputs(nrhs, in, cls);
         const Adapter adapter = cls == mxSINGLE_CLASS ? entry->narrow : entry->wide;
         return adapter(in, 0, cls);
     }

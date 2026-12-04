@@ -186,6 +186,8 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
               f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&detail'])});",
               "    checked(status, &detail);"]
     lines.extend(slice_results(outputs))
+    if not single:
+        lines = [line.replace("(double)", "") for line in lines]
     return (f"static mxArray *call_{name}{suffix}"
             "(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
             "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
@@ -226,7 +228,7 @@ def generate(bound: dict) -> dict:
         table.extend((slice_adapter if sliced(name) else adapter)(name, args, single=single)
                      for single in (False, True))
         count = sum(len(STRUCTS.get(k.removeprefix("const " + PREFIX), [n])) for k, n in args)
-        entries.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32, '
+        entries.append(f'    {{"{name}", call_{name}, call_{name}_f32, {count}, '
                        f'{int(sliced(name))}}}')
         files[f"+ricemath/+cubiceos/{name}.m"] = wrapper(name, args)
     table.append("static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n")

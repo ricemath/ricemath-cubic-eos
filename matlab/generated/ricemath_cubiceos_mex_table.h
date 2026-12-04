@@ -11,7 +11,7 @@ static mxArray *call_ln_phi(const mxArray *const *in, mwIndex i, mxClassID cls)
     const double *x = vector(in[5], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_ln_phi(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), (double)scalar(in[8]), vector(result_out, &empty), n, &detail);
+    int32_t status = rm_cubiceos_ln_phi(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), n, &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -43,7 +43,7 @@ static mxArray *call_residual_enthalpy(const mxArray *const *in, mwIndex i, mxCl
     const double *x = vector(in[5], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_residual_enthalpy(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), (double)scalar(in[8]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_residual_enthalpy(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -75,7 +75,7 @@ static mxArray *call_residual_entropy(const mxArray *const *in, mwIndex i, mxCla
     const double *x = vector(in[5], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_residual_entropy(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), (double)scalar(in[8]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_residual_entropy(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -107,7 +107,7 @@ static mxArray *call_residual_gibbs(const mxArray *const *in, mwIndex i, mxClass
     const double *x = vector(in[5], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_residual_gibbs(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), (double)scalar(in[8]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_residual_gibbs(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -139,7 +139,7 @@ static mxArray *call_pressure(const mxArray *const *in, mwIndex i, mxClassID cls
     const double *x = vector(in[5], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_pressure(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_pressure(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -168,7 +168,7 @@ static mxArray *call_phase_compositions(const mxArray *const *in, mwIndex i, mxC
     mxArray *result_x = mxCreateNumericMatrix((mwSize)(mxGetNumberOfElements(in[0])), 1, cls, mxREAL);
     mxArray *result_y = mxCreateNumericMatrix((mwSize)(mxGetNumberOfElements(in[0])), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_phase_compositions(z, mxGetNumberOfElements(in[0]), k, mxGetNumberOfElements(in[1]), (double)scalar(in[2]), vector(result_x, &empty), vector(result_y, &empty), mxGetNumberOfElements(in[0]), &detail);
+    int32_t status = rm_cubiceos_phase_compositions(z, mxGetNumberOfElements(in[0]), k, mxGetNumberOfElements(in[1]), scalar(in[2]), vector(result_x, &empty), vector(result_y, &empty), mxGetNumberOfElements(in[0]), &detail);
     checked(status, &detail);
     const char *fields[] = {"x", "y"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -206,7 +206,7 @@ static mxArray *call_tangent_plane_distance(const mxArray *const *in, mwIndex i,
     const double *w = vector(in[6], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_tangent_plane_distance(&mixture, z, mxGetNumberOfElements(in[5]), w, mxGetNumberOfElements(in[6]), (double)scalar(in[7]), (double)scalar(in[8]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_tangent_plane_distance(&mixture, z, mxGetNumberOfElements(in[5]), w, mxGetNumberOfElements(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -240,7 +240,7 @@ static mxArray *call_stability_test(const mxArray *const *in, mwIndex i, mxClass
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     mxArray *result_tm = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_stability_test(&mixture, z, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), vector(result_out, &empty), n, vector(result_tm, &empty), &detail);
+    int32_t status = rm_cubiceos_stability_test(&mixture, z, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), vector(result_out, &empty), n, vector(result_tm, &empty), &detail);
     checked(status, &detail);
     const char *fields[] = {"out", "tm"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -283,24 +283,24 @@ static mxArray *call_pt_flash(const mxArray *const *in, mwIndex i, mxClassID cls
     mxArray *result_y = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     rm_cubiceos_flash out;
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_pt_flash(&mixture, z, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), (double)scalar(in[7]), vector(result_x, &empty), vector(result_y, &empty), n, &out, &detail);
+    int32_t status = rm_cubiceos_pt_flash(&mixture, z, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), vector(result_x, &empty), vector(result_y, &empty), n, &out, &detail);
     checked(status, &detail);
     const char *fields_out[] = {"v", "z_liquid", "z_vapor", "phase", "iterations"};
     mxArray *result_out = mxCreateStructMatrix(1, 1, 5, fields_out);
     mxArray *value_v = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_v, 0, (double)out.v);
+    put(value_v, 0, out.v);
     mxSetField(result_out, 0, "v", value_v);
     mxArray *value_z_liquid = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_z_liquid, 0, (double)out.z_liquid);
+    put(value_z_liquid, 0, out.z_liquid);
     mxSetField(result_out, 0, "z_liquid", value_z_liquid);
     mxArray *value_z_vapor = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_z_vapor, 0, (double)out.z_vapor);
+    put(value_z_vapor, 0, out.z_vapor);
     mxSetField(result_out, 0, "z_vapor", value_z_vapor);
     mxArray *value_phase = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_phase, 0, (double)out.phase);
+    put(value_phase, 0, out.phase);
     mxSetField(result_out, 0, "phase", value_phase);
     mxArray *value_iterations = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_iterations, 0, (double)out.iterations);
+    put(value_iterations, 0, out.iterations);
     mxSetField(result_out, 0, "iterations", value_iterations);
     const char *fields[] = {"x", "y", "out"};
     mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
@@ -390,18 +390,18 @@ static mxArray *call_mixture_params(const mxArray *const *in, mwIndex i, mxClass
     double work[3 * RM_CUBICEOS_MAX_COMPONENTS];
     rm_cubiceos_mix_params out;
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_mixture_params(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), work, 3 * n, &out, &detail);
+    int32_t status = rm_cubiceos_mixture_params(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), work, 3 * n, &out, &detail);
     checked(status, &detail);
     const char *fields_out[] = {"a", "b", "da_dt"};
     mxArray *result_out = mxCreateStructMatrix(1, 1, 3, fields_out);
     mxArray *value_a = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_a, 0, (double)out.a);
+    put(value_a, 0, out.a);
     mxSetField(result_out, 0, "a", value_a);
     mxArray *value_b = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_b, 0, (double)out.b);
+    put(value_b, 0, out.b);
     mxSetField(result_out, 0, "b", value_b);
     mxArray *value_da_dt = mxCreateNumericMatrix(1, 1, cls, mxREAL);
-    put(value_da_dt, 0, (double)out.da_dt);
+    put(value_da_dt, 0, out.da_dt);
     mxSetField(result_out, 0, "da_dt", value_da_dt);
     return result_out;
 }
@@ -767,7 +767,7 @@ static mxArray *call_translated_volume(const mxArray *const *in, mwIndex i, mxCl
     const double *c = vector(in[1], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_translated_volume(x, mxGetNumberOfElements(in[0]), c, mxGetNumberOfElements(in[1]), (double)scalar(in[2]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_translated_volume(x, mxGetNumberOfElements(in[0]), c, mxGetNumberOfElements(in[1]), scalar(in[2]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -816,7 +816,7 @@ static mxArray *call_mixture_d2a_dt2(const mxArray *const *in, mwIndex i, mxClas
     double work[3 * RM_CUBICEOS_MAX_COMPONENTS];
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_mixture_d2a_dt2(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), work, 3 * n, vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_mixture_d2a_dt2(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), work, 3 * n, vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -846,7 +846,7 @@ static mxArray *call_wilson_bubble_pressure(const mxArray *const *in, mwIndex i,
     const double *x = vector(in[3], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_bubble_pressure(comps, n, x, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_bubble_pressure(comps, n, x, mxGetNumberOfElements(in[3]), scalar(in[4]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -872,7 +872,7 @@ static mxArray *call_wilson_dew_pressure(const mxArray *const *in, mwIndex i, mx
     const double *y = vector(in[3], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_dew_pressure(comps, n, y, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_dew_pressure(comps, n, y, mxGetNumberOfElements(in[3]), scalar(in[4]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -898,7 +898,7 @@ static mxArray *call_wilson_bubble_temperature(const mxArray *const *in, mwIndex
     const double *x = vector(in[3], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_bubble_temperature(comps, n, x, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_bubble_temperature(comps, n, x, mxGetNumberOfElements(in[3]), scalar(in[4]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -924,7 +924,7 @@ static mxArray *call_wilson_dew_temperature(const mxArray *const *in, mwIndex i,
     const double *y = vector(in[3], &empty);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_dew_temperature(comps, n, y, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_dew_temperature(comps, n, y, mxGetNumberOfElements(in[3]), scalar(in[4]), vector(result_out, &empty), &detail);
     checked(status, &detail);
     return result_out;
 }
@@ -951,7 +951,7 @@ static mxArray *call_wilson_vapor_fraction(const mxArray *const *in, mwIndex i, 
     mxArray *result_k = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_vapor_fraction(comps, n, z, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), (double)scalar(in[5]), vector(result_k, &empty), n, vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_vapor_fraction(comps, n, z, mxGetNumberOfElements(in[3]), scalar(in[4]), scalar(in[5]), vector(result_k, &empty), n, vector(result_out, &empty), &detail);
     checked(status, &detail);
     const char *fields[] = {"k", "out"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -989,7 +989,7 @@ static mxArray *call_wilson_flash(const mxArray *const *in, mwIndex i, mxClassID
     mxArray *result_y = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_wilson_flash(comps, n, z, mxGetNumberOfElements(in[3]), (double)scalar(in[4]), (double)scalar(in[5]), vector(result_k, &empty), vector(result_x, &empty), vector(result_y, &empty), n, vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_wilson_flash(comps, n, z, mxGetNumberOfElements(in[3]), scalar(in[4]), scalar(in[5]), vector(result_k, &empty), vector(result_x, &empty), vector(result_y, &empty), n, vector(result_out, &empty), &detail);
     checked(status, &detail);
     const char *fields[] = {"k", "x", "y", "out"};
     mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
@@ -1100,7 +1100,7 @@ static mxArray *call_bubble_pressure(const mxArray *const *in, mwIndex i, mxClas
     mxArray *result_y = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_bubble_pressure(&mixture, x, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), vector(result_y, &empty), n, vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_bubble_pressure(&mixture, x, mxGetNumberOfElements(in[5]), scalar(in[6]), vector(result_y, &empty), n, vector(result_out, &empty), &detail);
     checked(status, &detail);
     const char *fields[] = {"y", "out"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -1142,7 +1142,7 @@ static mxArray *call_dew_pressure(const mxArray *const *in, mwIndex i, mxClassID
     mxArray *result_x = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
     mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
     rm_cubiceos_error_detail detail;
-    int32_t status = rm_cubiceos_dew_pressure(&mixture, y, mxGetNumberOfElements(in[5]), (double)scalar(in[6]), vector(result_x, &empty), n, vector(result_out, &empty), &detail);
+    int32_t status = rm_cubiceos_dew_pressure(&mixture, y, mxGetNumberOfElements(in[5]), scalar(in[6]), vector(result_x, &empty), n, vector(result_out, &empty), &detail);
     checked(status, &detail);
     const char *fields[] = {"x", "out"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -1172,43 +1172,43 @@ static mxArray *call_dew_pressure_f32(const mxArray *const *in, mwIndex i, mxCla
     return result;
 }
 static const Entry entries[] = {
-    {"ln_phi", 9, call_ln_phi, call_ln_phi_f32, 1},
-    {"residual_enthalpy", 9, call_residual_enthalpy, call_residual_enthalpy_f32, 1},
-    {"residual_entropy", 9, call_residual_entropy, call_residual_entropy_f32, 1},
-    {"residual_gibbs", 9, call_residual_gibbs, call_residual_gibbs_f32, 1},
-    {"pressure", 8, call_pressure, call_pressure_f32, 1},
-    {"phase_compositions", 3, call_phase_compositions, call_phase_compositions_f32, 1},
-    {"tangent_plane_distance", 9, call_tangent_plane_distance, call_tangent_plane_distance_f32, 1},
-    {"stability_test", 8, call_stability_test, call_stability_test_f32, 1},
-    {"pt_flash", 8, call_pt_flash, call_pt_flash_f32, 1},
-    {"mixture_check", 5, call_mixture_check, call_mixture_check_f32, 1},
-    {"mixture_params", 7, call_mixture_params, call_mixture_params_f32, 1},
-    {"reduced", 5, call_reduced, call_reduced_f32, 0},
-    {"z_roots", 3, call_z_roots, call_z_roots_f32, 0},
-    {"z_phase", 4, call_z_phase, call_z_phase_f32, 0},
-    {"rachford_rice", 2, call_rachford_rice, call_rachford_rice_f32, 1},
-    {"omega_a", 1, call_omega_a, call_omega_a_f32, 0},
-    {"omega_b", 1, call_omega_b, call_omega_b_f32, 0},
-    {"m_factor", 2, call_m_factor, call_m_factor_f32, 0},
-    {"alpha", 3, call_alpha, call_alpha_f32, 0},
-    {"pure_a", 5, call_pure_a, call_pure_a_f32, 0},
-    {"pure_da_dt", 5, call_pure_da_dt, call_pure_da_dt_f32, 0},
-    {"pure_b", 4, call_pure_b, call_pure_b_f32, 0},
-    {"wilson_k", 5, call_wilson_k, call_wilson_k_f32, 0},
-    {"wilson_ln_k", 5, call_wilson_ln_k, call_wilson_ln_k_f32, 0},
-    {"wilson_pressure", 4, call_wilson_pressure, call_wilson_pressure_f32, 0},
-    {"translated_volume", 3, call_translated_volume, call_translated_volume_f32, 1},
-    {"ln_phi_shift", 3, call_ln_phi_shift, call_ln_phi_shift_f32, 0},
-    {"mixture_d2a_dt2", 7, call_mixture_d2a_dt2, call_mixture_d2a_dt2_f32, 1},
-    {"wilson_bubble_pressure", 5, call_wilson_bubble_pressure, call_wilson_bubble_pressure_f32, 1},
-    {"wilson_dew_pressure", 5, call_wilson_dew_pressure, call_wilson_dew_pressure_f32, 1},
-    {"wilson_bubble_temperature", 5, call_wilson_bubble_temperature, call_wilson_bubble_temperature_f32, 1},
-    {"wilson_dew_temperature", 5, call_wilson_dew_temperature, call_wilson_dew_temperature_f32, 1},
-    {"wilson_vapor_fraction", 6, call_wilson_vapor_fraction, call_wilson_vapor_fraction_f32, 1},
-    {"wilson_flash", 6, call_wilson_flash, call_wilson_flash_f32, 1},
-    {"saturation_pressure", 5, call_saturation_pressure, call_saturation_pressure_f32, 0},
-    {"saturation_z", 5, call_saturation_z, call_saturation_z_f32, 0},
-    {"saturation_temperature", 5, call_saturation_temperature, call_saturation_temperature_f32, 0},
-    {"bubble_pressure", 7, call_bubble_pressure, call_bubble_pressure_f32, 1},
-    {"dew_pressure", 7, call_dew_pressure, call_dew_pressure_f32, 1}
+    {"ln_phi", call_ln_phi, call_ln_phi_f32, 9, 1},
+    {"residual_enthalpy", call_residual_enthalpy, call_residual_enthalpy_f32, 9, 1},
+    {"residual_entropy", call_residual_entropy, call_residual_entropy_f32, 9, 1},
+    {"residual_gibbs", call_residual_gibbs, call_residual_gibbs_f32, 9, 1},
+    {"pressure", call_pressure, call_pressure_f32, 8, 1},
+    {"phase_compositions", call_phase_compositions, call_phase_compositions_f32, 3, 1},
+    {"tangent_plane_distance", call_tangent_plane_distance, call_tangent_plane_distance_f32, 9, 1},
+    {"stability_test", call_stability_test, call_stability_test_f32, 8, 1},
+    {"pt_flash", call_pt_flash, call_pt_flash_f32, 8, 1},
+    {"mixture_check", call_mixture_check, call_mixture_check_f32, 5, 1},
+    {"mixture_params", call_mixture_params, call_mixture_params_f32, 7, 1},
+    {"reduced", call_reduced, call_reduced_f32, 5, 0},
+    {"z_roots", call_z_roots, call_z_roots_f32, 3, 0},
+    {"z_phase", call_z_phase, call_z_phase_f32, 4, 0},
+    {"rachford_rice", call_rachford_rice, call_rachford_rice_f32, 2, 1},
+    {"omega_a", call_omega_a, call_omega_a_f32, 1, 0},
+    {"omega_b", call_omega_b, call_omega_b_f32, 1, 0},
+    {"m_factor", call_m_factor, call_m_factor_f32, 2, 0},
+    {"alpha", call_alpha, call_alpha_f32, 3, 0},
+    {"pure_a", call_pure_a, call_pure_a_f32, 5, 0},
+    {"pure_da_dt", call_pure_da_dt, call_pure_da_dt_f32, 5, 0},
+    {"pure_b", call_pure_b, call_pure_b_f32, 4, 0},
+    {"wilson_k", call_wilson_k, call_wilson_k_f32, 5, 0},
+    {"wilson_ln_k", call_wilson_ln_k, call_wilson_ln_k_f32, 5, 0},
+    {"wilson_pressure", call_wilson_pressure, call_wilson_pressure_f32, 4, 0},
+    {"translated_volume", call_translated_volume, call_translated_volume_f32, 3, 1},
+    {"ln_phi_shift", call_ln_phi_shift, call_ln_phi_shift_f32, 3, 0},
+    {"mixture_d2a_dt2", call_mixture_d2a_dt2, call_mixture_d2a_dt2_f32, 7, 1},
+    {"wilson_bubble_pressure", call_wilson_bubble_pressure, call_wilson_bubble_pressure_f32, 5, 1},
+    {"wilson_dew_pressure", call_wilson_dew_pressure, call_wilson_dew_pressure_f32, 5, 1},
+    {"wilson_bubble_temperature", call_wilson_bubble_temperature, call_wilson_bubble_temperature_f32, 5, 1},
+    {"wilson_dew_temperature", call_wilson_dew_temperature, call_wilson_dew_temperature_f32, 5, 1},
+    {"wilson_vapor_fraction", call_wilson_vapor_fraction, call_wilson_vapor_fraction_f32, 6, 1},
+    {"wilson_flash", call_wilson_flash, call_wilson_flash_f32, 6, 1},
+    {"saturation_pressure", call_saturation_pressure, call_saturation_pressure_f32, 5, 0},
+    {"saturation_z", call_saturation_z, call_saturation_z_f32, 5, 0},
+    {"saturation_temperature", call_saturation_temperature, call_saturation_temperature_f32, 5, 0},
+    {"bubble_pressure", call_bubble_pressure, call_bubble_pressure_f32, 7, 1},
+    {"dew_pressure", call_dew_pressure, call_dew_pressure_f32, 7, 1}
 };
