@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/cubic-eos.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fixture, pack, results, unpack } from "./lib/fixtures.ts";
-
 type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
@@ -13,7 +12,6 @@ const added =
   "pure_a pure_da_dt pure_b mixture_params mixture_d2a_dt2 rachford_rice phase_compositions residual_enthalpy residual_entropy residual_gibbs z_roots z_phase pressure translated_volume ln_phi_shift wilson_k wilson_ln_k".split(
     " ",
   );
-
 function argumentsFor(name: string, values: number[]): Argument[] {
   const a = [...values];
   const take = (): number => {
@@ -39,12 +37,10 @@ function argumentsFor(name: string, values: number[]): Argument[] {
   }
   return a;
 }
-
 await test("Given part 2, when exports are inspected, then all 17 bindings exist", (): void => {
   assert.equal(pack(unpack("-")), "-");
   for (const name of added) assert.equal(typeof bindings[name], "function", name);
 });
-
 await test("Given native results, when bound functions replay, then bits and mapped errors match", async (t): Promise<void> => {
   const rows = await results();
   const wasm = process.env.RICEMATH_CUBIC_EOS_WASM;
@@ -85,7 +81,6 @@ await test("Given native results, when bound functions replay, then bits and map
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
   );
 });
-
 await test("Given malformed ranges and codes, when called, then NUM prevents coercion", (): void => {
   for (const code of [NaN, Infinity, -1, 0.5, 4, 2 ** 32]) {
     assert.throws((): unknown => bindings.z_roots?.(code, 0, 1), /#NUM!.*family/);

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 const bytes = new DataView(new ArrayBuffer(8));
 export function unpack(text: string): number[] {
   return text === "-"
