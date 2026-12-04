@@ -36,3 +36,7 @@ end
 %! assert(err.status, 769);
 %! assert(~isfield(err, 'expected'));
 %! assert(~isfield(err, 'found_value'));
+
+%!test
+%! % Given each fixture error kind in each precision, both forms preserve its details.
+%! test_replay('errors');

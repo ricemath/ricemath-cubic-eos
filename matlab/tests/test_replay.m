@@ -1,0 +1,205 @@
+function test_replay(mode)
+    % TEST_REPLAY Replay native Rust fixture rows through public wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
+    if nargin == 0
+        mode = 'all';
+    end
+    path = getenv('RICEMATH_CUBIC_EOS_RESULTS');
+    assert(~isempty(path), 'RICEMATH_CUBIC_EOS_RESULTS must name fixture_results.tsv');
+    names = {'omega_a', 'omega_b', 'm_factor', 'alpha', 'pure_a', 'pure_da_dt', ...
+             'pure_b', 'mixture_params', 'mixture_d2a_dt2', 'rachford_rice', ...
+             'phase_compositions', 'residual_enthalpy', 'residual_entropy', ...
+             'residual_gibbs', 'z_roots', 'z_phase', 'pressure', 'translated_volume', ...
+             'ln_phi_shift', 'wilson_k', 'wilson_ln_k', 'wilson_pressure', ...
+             'wilson_bubble_pressure', 'wilson_dew_pressure', 'wilson_bubble_temperature', ...
+             'wilson_dew_temperature', 'wilson_vapor_fraction', 'wilson_flash', ...
+             'ln_phi', 'tangent_plane_distance', 'stability_test', 'saturation_pressure', ...
+             'saturation_z', 'saturation_temperature', 'bubble_pressure', 'dew_pressure', 'pt_flash'};
+    rows = strsplit(strtrim(fileread(path)), '\n');
+    seen = false(2, numel(names));
+    kinds = false(2, 256);
+    count = 0;
+    differences = 0;
+    ending = -1;
+    for row = rows
+        if strncmp(row{1}, 'END ', 4)
+            assert(ending == -1, 'Duplicate END');
+            ending = str2double(row{1}(5:end));
+            continue
+        end
+        assert(ending == -1, 'Row after END');
+        f = strsplit(row{1}, sprintf('\t'));
+        assert(numel(f) == 8 && strcmp(f{1}, 'R'), 'Invalid R line');
+        assert(any(strcmp(f{2}, {'f64', 'f32'})), 'Invalid precision');
+        id = str2double(f{3});
+        name = names{id + 1};
+        narrow = strcmp(f{2}, 'f32');
+        seen(1 + narrow, id + 1) = true;
+        count = count + 1;
+        code = str2double(f{7});
+        kind = mod(code, 256);
+        if strcmp(mode, 'errors')
+            if code == 0 || kinds(1 + narrow, kind + 1)
+                continue
+            end
+            kinds(1 + narrow, kind + 1) = true;
+        end
+        args = replay_args(id, unpack(f{5}, narrow));
+        fun = ['ricemath.cubiceos.', name];
+        try
+            [r, err] = feval(fun, args{:});
+            check_row(id, r, err, f, narrow);
+            if strcmp(mode, 'errors')
+                check_throw(fun, args, err);
+            end
+        catch failure
+            differences = differences + 1;
+            if differences <= 10
+                fprintf('%s %s %s: %s\n', f{4}, f{2}, name, failure.message);
+            end
+        end
+    end
+    fprintf('MATLAB replay: %d R lines, %d differences (%s)\n', count, differences, mode);
+    assert(count == ending, 'R count differs from END');
+    assert(all(seen(:)), 'Missing function or precision');
+    assert(differences == 0, '%d fixture differences', differences);
+end
+
+function v = unpack(text, narrow)
+    if strcmp(text, '-')
+        v = [];
+    else
+        v = hex2num(char(strsplit(text, ',')));
+    end
+    if narrow
+        v = single(v);
+    end
+end
+
+function args = replay_args(id, v)
+    if any(id == [9, 10, 17])
+        n = double(v(1));
+        args = [{v(2:n + 1), v(n + 2:2 * n + 1)}, num2cell(v(2 * n + 2:end)')];
+    elseif any(id == [7, 8, 11:13, 16, 22:30, 34:36])
+        args = mixture_args(id, v);
+    elseif any(id == [4:6, 19:21, 31:33])
+        offset = any(id == [4:6, 31:33]);
+        c = struct('tc', v(1 + offset), 'pc', v(2 + offset), 'omega', v(3 + offset));
+        args = [num2cell(v(1:offset)'), {c}, num2cell(v(4 + offset:end)')];
+    else
+        args = num2cell(v');
+    end
+end
+
+function args = mixture_args(id, v)
+    mixed = ~any(id == 22:27);
+    start = 1 + mixed;
+    n = double(v(start));
+    c = reshape(v(start + 1:start + 3 * n), 3, n);
+    comps = struct('tc', c(1, :)', 'pc', c(2, :)', 'omega', c(3, :)');
+    next = start + 3 * n + 1;
+    head = comps;
+    if mixed
+        count = double(v(next));
+        head = struct('comps', comps, 'kij', v(next + 1:next + count), 'family', v(1));
+        next = next + count + 1;
+    end
+    args = {head, v(next:next + n - 1)};
+    next = next + n;
+    if id == 29
+        args{end + 1} = v(next:next + n - 1);
+        next = next + n;
+    end
+    args = [args, num2cell(v(next:end)')];
+end
+
+function v = replay_values(id, r)
+    switch id
+        case 7
+            v = [r.a; r.b; r.da_dt];
+        case 10
+            v = [r.x; r.y];
+        case 14
+            v = [r.count; r.z(:)];
+        case 26
+            v = r.out;
+        case 27
+            v = [r.out; r.x; r.y];
+        case 30
+            v = [r.tm; r.out];
+        case 34
+            v = [r.out; r.y];
+        case 35
+            v = [r.out; r.x];
+        case 36
+            s = r.out;
+            v = [s.phase; s.v; s.z_liquid; s.z_vapor; s.iterations; r.x; r.y];
+        otherwise
+            v = r;
+    end
+end
+
+function check_row(id, r, err, f, narrow)
+    code = str2double(f{7});
+    if code == 0
+        assert(isempty(err), 'Unexpected C error');
+        v = double(replay_values(id, r));
+        want = unpack(f{6}, false);
+        assert(typecast(v(:), 'uint64'), typecast(want(:), 'uint64'));
+    else
+        assert(isempty(r) && isstruct(err), 'Missing C error');
+        % Numbered Rust calls omit C length arguments. Restore those positions exactly.
+        position = floor(code / 256);
+        positions = c_positions(id);
+        if position > 0
+            code = mod(code, 256) + 256 * positions(position);
+        end
+        assert(err.status, code);
+        field = err.field;
+        if isempty(field)
+            field = '-';
+        end
+        assert(field, f{8});
+        assert(~isempty(err.reason));
+        assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'field'; 'reason'; 'message'}));
+        assert(isempty(unpack(f{6}, narrow)));
+    end
+end
+
+function p = c_positions(id)
+    if any(id == [9, 10, 17])
+        p = [1, 3, 5, 6, 8];
+    elseif any(id == 22:27)
+        p = [1, 3, 5, 6, 7, 9, 11];
+    elseif id == 29
+        p = [1, 2, 4, 6, 7, 8];
+    elseif any(id == [7, 8, 11:13, 16, 28, 30, 34:36])
+        p = [1, 2, 4, 5, 6, 7, 9];
+    else
+        p = 1:8;
+    end
+end
+
+function check_throw(fun, args, expected)
+    try
+        feval(fun, args{:});
+        error('expected:failure', 'Missing throwing error');
+    catch err
+        assert(err.identifier, ['ricemath:cubiceos:', expected.kind_name]);
+        assert(err.message, expected.message);
+    end
+end
+
+%!test
+%! % Given the results file, every R row must reproduce native bits and errors.
+%! test_replay();
+
+%!test
+%! % Given no results path, replay must fail with the variable name.
+%! saved = getenv('RICEMATH_CUBIC_EOS_RESULTS');
+%! unwind_protect
+%!     setenv('RICEMATH_CUBIC_EOS_RESULTS', '');
+%!     fail('test_replay()', 'RICEMATH_CUBIC_EOS_RESULTS');
+%! unwind_protect_cleanup
+%!     setenv('RICEMATH_CUBIC_EOS_RESULTS', saved);
+%! end_unwind_protect
