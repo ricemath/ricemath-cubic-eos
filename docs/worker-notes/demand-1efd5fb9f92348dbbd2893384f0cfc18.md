@@ -8,3 +8,4 @@ Created the full guide with every generated id and input description; captured o
 Focused docs tests pass (3/3, under one second total); full gate is running. Tightened README to a diff containing exactly one added bullet line; checking strict TypeScript, lint and formatting.
 Strict lint found two void-expression callbacks in docs.test.ts; added braces and reran lint successfully. Example also passes the same strict typed rules. README compared with dependency head has exactly one added bullet; gate continues.
 Post-fix focused documentation checks pass again (3/3). Native Rust tests and doctests passed in the gate; no_std and remaining binding checks are in progress. No protected source, generated fixture or configuration file was changed.
+Full gate continues through no_std and binding validation; waiting for its exit status before handoff. Scope review shows only the four requested files and this required notes file.
