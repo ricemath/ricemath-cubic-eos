@@ -85,7 +85,9 @@ await test("Given wrapper errors, when mapped, then kinds and messages survive",
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const excelGate = gate.slice(
+  gate.indexOf('step "Excel: eslint (typescript-eslint strict) and prettier --check"'),
+);
 const disable = "eslint-" + "disable";
 const gatePrelude = `set -euo pipefail
 step() { echo "$*"; }
@@ -93,7 +95,7 @@ have() { echo "SKIPPED: $1 is not installed"; return 1; }
 rustup() { return 1; }
 `;
 
-await test("Given absent tools, when the Excel gate runs, then it skips without writes", async (): Promise<void> => {
+await test("Given absent tools, when the Excel gate runs, then it fails without writes", async (): Promise<void> => {
   const parent = new URL("../../target/excel/", import.meta.url);
   await mkdir(parent, { recursive: true });
   const cwd = await mkdtemp(fileURLToPath(new URL("gate-test-", parent)));
@@ -101,14 +103,23 @@ await test("Given absent tools, when the Excel gate runs, then it skips without 
   const source = path.join(cwd, "excel", "valid.ts");
   await writeFile(source, `// ${disable}-next-line some-rule -- explicit reason\n`);
   const before = await readFile(source, "utf8");
-  const result = spawnSync("bash", ["-c", gatePrelude + excelGate], { cwd, encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "prettier"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool} is not installed`));
-  }
-  assert.match(result.stdout, /SKIPPED: (?:typescript-)?eslint is not installed/);
+  const emptyBin = path.join(cwd, "empty-bin");
+  await mkdir(emptyBin);
+  const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in"));
+  const script = `${gatePrelude}${helpers}
+for tool in tsc prettier eslint; do
+  require_tool "$tool"
+done
+`;
+  const result = spawnSync("/bin/bash", ["-c", script], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, PATH: emptyBin },
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: required tool tsc is not installed/);
+  assert.doesNotMatch(`${result.stdout}${result.stderr}`, /SKIPPED|GATE GREEN/);
   assert.deepEqual(await readdir(path.join(cwd, "excel")), ["valid.ts"]);
-  assert.match(result.stdout, /GATE GREEN\n$/);
   assert.equal(await readFile(source, "utf8"), before);
 });
 

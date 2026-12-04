@@ -5,6 +5,9 @@ Review failed: tools/gate.sh exits 1 because Rust target x86_64-pc-windows-gnu i
 Plan: read AGENTS.md, PLAN.md, and tools/gate.sh; see which targets and tools this box actually has; install the missing target if the factory expects it, or fix a false prerequisite; rerun tools/gate.sh.
 
 Next: open the gate script and the prerequisite test, then check rustup targets.
+Stable toolchain has x86_64-pc-windows-gnu; 1.100.1 does not. A direct require_target check passes on stable, and a short gate run got past that check into cargo. The review host's active toolchain did not list the Windows target.
+excel/tests/dispatch.test.ts still expects SKIPPED and GATE GREEN, and its slice now starts at the top JS_TOOLS line so bash -c dies on BASH_SOURCE. Updating that test to expect required-tool failure and to run the Excel lint check from the eslint step.
+Next: run the prerequisite node tests and the Excel dispatch gate tests, then the full tools/gate.sh.
 - 2026-12-04T18:28:01Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-d3adacf1d7c2444aae68358933da860a.md.
 - 2026-12-04T18:29:02Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-d3adacf1d7c2444aae68358933da860a.md.
 - 2026-12-04T18:30:02Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-d3adacf1d7c2444aae68358933da860a.md.
