@@ -175,10 +175,11 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
                 outputs.append((arg, fields))
             else:
                 length = "1"
-                if arg in {"x", "y", "k"} or (name in {"ln_phi", "stability_test"} and arg == "out"):
+                if (arg in {"x", "y", "k"}
+                        or (name in {"ln_phi", "stability_test"} and arg == "out")):
                     length = extent
                 lines += [(f"    mxArray *result_{arg} = "
-                           f"mxCreateNumericMatrix({length}, 1, cls, mxREAL);")]
+                           f"mxCreateNumericMatrix((mwSize)({length}), 1, cls, mxREAL);")]
                 call.append(f"vector(result_{arg}, &empty)")
                 outputs.append((arg, None))
     lines += ["    rm_cubiceos_error_detail detail;",
