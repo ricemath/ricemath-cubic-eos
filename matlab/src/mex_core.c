@@ -45,9 +45,9 @@ static size_t components(const mxArray *const *in, rm_cubiceos_component *out) {
     double empty = 0;
     for (size_t j = 0; j < 3; ++j) { (void)vector(in[j], &empty); }
     for (size_t j = 0; j < n; ++j) {
-        out[j].tc = (double)number(in[0], j);
-        out[j].pc = (double)number(in[1], j);
-        out[j].omega = (double)number(in[2], j);
+        out[j].tc = (double)number(in[0], (mwIndex)j);
+        out[j].pc = (double)number(in[1], (mwIndex)j);
+        out[j].omega = (double)number(in[2], (mwIndex)j);
     }
     return n;
 }
@@ -58,9 +58,9 @@ static size_t components_f32(const mxArray *const *in, rm_cubiceos_component_f32
     float empty = 0;
     for (size_t j = 0; j < 3; ++j) { (void)vector(in[j], &empty); }
     for (size_t j = 0; j < n; ++j) {
-        out[j].tc = (float)number(in[0], j);
-        out[j].pc = (float)number(in[1], j);
-        out[j].omega = (float)number(in[2], j);
+        out[j].tc = (float)number(in[0], (mwIndex)j);
+        out[j].pc = (float)number(in[1], (mwIndex)j);
+        out[j].omega = (float)number(in[2], (mwIndex)j);
     }
     return n;
 }
