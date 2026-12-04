@@ -70,9 +70,9 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    lines += [f"    {out_type} result;", "    rm_cubiceos_error_detail detail;",
-        f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', '&detail'])});",
-        "    checked(status, &detail);"]
+    lines += [f"    {out_type} result;", 
+        f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&result', 'detail'])});",
+        "    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
         quoted = ", ".join(f'"{f}"' for f in fields)
@@ -93,7 +93,7 @@ def adapter(name: str, args: list, *, single: bool) -> str:
         lines = [line.replace("(double)", "") if "result.count" not in line else line
                  for line in lines]
     return (
-        f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
+        f"static mxArray *call_{name}{suffix}(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)\n"
         "{\n" + "\n".join(lines) + "\n}\n"
     )
 
@@ -191,14 +191,16 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
                            f"mxCreateNumericMatrix((mwSize)({length}), 1, cls, mxREAL);")]
                 call.append(f"vector(result_{arg}, &empty)")
                 outputs.append((arg, None))
-    lines += ["    rm_cubiceos_error_detail detail;",
-              f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, '&detail'])});",
-              "    checked(status, &detail);"]
+    lines += [
+              f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, 'detail'])});",
+              "    if (status != 0) {"]
+    lines.extend(f"        mxDestroyArray(result_{arg});" for arg, fields in outputs if not fields)
+    lines += ["        return mxCreateDoubleMatrix(0, 0, mxREAL);", "    }"]
     lines.extend(slice_results(outputs))
     if not single:
         lines = [line.replace("(double)", "") for line in lines]
     return (f"static mxArray *call_{name}{suffix}"
-            "(const mxArray *const *in, mwIndex i, mxClassID cls)\n"
+            "(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)\n"
             "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
 
 
@@ -213,7 +215,7 @@ def wrapper(name: str, args: list) -> str:
     units = {"pure_a": "Pa m^6/mol^2", "pure_da_dt": "Pa m^6/mol^2/K",
              "pure_b": "m^3/mol"}.get(name, units)
     return (
-        f"function out = {usage}\n% {name.upper()} Call the C library {name} function.\n"
+        f"function varargout = {usage}\n% {name.upper()} Call the C library {name} function.\n"
         f"% Usage: out = ricemath.cubiceos.{usage}\n"
         + ("% Inputs: real vectors and scalar state; single selects f32.\n"
          "% Mixtures: comps.tc/pc/omega vectors, kij vector (empty means none), family.\n"
@@ -224,9 +226,9 @@ def wrapper(name: str, args: list) -> str:
         "% Structs: comp.tc, pc, omega; params.a (Pa m^6/mol^2), b (m^3/mol), da_dt (a/K).\n"
         f"% Outputs: {units}; struct fields use the units of their C counterparts.\n"
         "% z_roots: count, z; reduced: a, b (C struct field names).\n"
-        "% Errors: ricemath:cubiceos:<C kind name>, with field and reason.\n"
+        "% Errors: one output throws; [out, err] returns C status and set detail fields.\n"
         "% Copyright (c) 2026 Kevin J. Rice\n"
-        f"    out = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}}"
+        f"    [varargout{{1:nargout}}] = ricemath_cubiceos_call('{name}', {{{', '.join(flat)}}}"
         + (", true" if sliced(name) else "") + ");\nend\n"
     )
 
