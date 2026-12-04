@@ -171,12 +171,43 @@ test('Given malformed Zenodo JSON, when validated, then release files fail', () 
   assert.equal(result.status, 1, result.stdout + result.stderr);
 });
 
+test('Given explicitly empty CFF owner fields, when validated, then release files pass', () => {
+  const result = releaseCheck((files) => {
+    files.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+test('Given a filled author ORCID, when validated, then release files fail', () => {
+  const result = releaseCheck((files) => {
+    files.citation = files.citation.replace('    given-names:', '    orcid: "filled"\n    given-names:');
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+test('Given a second creator with an ORCID, when validated, then release files fail', () => {
+  const result = releaseCheck((files) => {
+    const value = JSON.parse(files.zenodo);
+    value.creators.push({ name: 'Example', orcid: 'filled' });
+    files.zenodo = JSON.stringify(value);
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+for (const field of ['cff-version', 'title', 'license']) {
+  test(`Given missing CFF ${field}, when validated, then release files fail`, () => {
+    const result = releaseCheck((files) => {
+      files.citation = files.citation.replace(new RegExp(`^${field}:.*\\n`, 'm'), '');
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+
 test('Given CI workflow, when inspected, then push and pull requests run the prepared gate', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const actions = [...workflow.matchAll(/uses: (\S+)(.*)/g)];
   assert.equal(actions.length, 3);
   for (const [, action, tag] of actions) {
