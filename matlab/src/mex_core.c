@@ -76,12 +76,12 @@ static mxArray *functions(void) {
     return out;
 }
 static void vector_inputs(int nrhs, const mxArray *const *in, mxClassID cls) {
-        for (int j = 0; j < nrhs; ++j) {
-            if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
-                mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls) {
-                invalid("expected full real inputs of equal precision");
-            }
+    for (int j = 0; j < nrhs; ++j) {
+        if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
+            mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls) {
+            invalid("expected full real inputs of equal precision");
         }
+    }
 }
 static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in) {
     if (nrhs != entry->count) { invalid("wrong argument count"); return NULL; }
