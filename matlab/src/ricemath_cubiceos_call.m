@@ -23,7 +23,7 @@ function out = ricemath_cubiceos_call(name, args)
         end
     end
     for i = 1:numel(args)
-        args{i} = bsxfun(@plus, args{i}, cast(shape, class(args{i})));
+        args{i} = bsxfun(@times, args{i}, ones(size(shape), class(args{i})));
     end
     cells = ricemath_cubiceos_mex(name, args{:});
     if isempty(cells)
