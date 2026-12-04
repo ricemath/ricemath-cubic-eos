@@ -2,3 +2,4 @@ Implement the Excel documentation row within its four named files.
 Start with Node documentation checks, then add the executable example and user guide.
 Compare generated example output and source with the guide; verify README changes only by one bullet.
 Run the focused Excel checks and the declared tools/gate.sh; leave commits to the launcher.
+Read project scope, wasm guide, Excel adapters and gate; graph index contains no symbols, so used direct source reads. Next write failing documentation tests and choose representative computed cells.
