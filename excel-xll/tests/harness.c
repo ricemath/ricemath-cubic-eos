@@ -1,0 +1,96 @@
+#include "xll_abi.h"
+#include "ricemath_cubiceos.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+static unsigned seen[4];
+static int failures;
+static const char *const names[] = {"omega_a", "omega_b", "m_factor", "alpha"};
+static const char *const ids[] = {"OMEGA_A", "OMEGA_B", "M_FACTOR", "ALPHA"};
+static const char *const types[] = {"QB$", "QB$", "QBB$", "QBBB$"};
+static void check(int ok) { if (!ok) { ++failures; puts("FAIL"); } }
+static int text_is(const XLOPER12 *value, const char *text) {
+    size_t n = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) {
+        if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
+    static XCHAR module[] = {8, t, e, s, t, ., x, l, l};
+    if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
+    if (fn != xlfRegister || count < 10) { ++failures; return 1; }
+    for (size_t i = 0; i < 4; ++i) {
+        char proc[64]; char id[64];
+        (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
+        (void)snprintf(id, sizeof id, "CUBICEOS.%s", ids[i]);
+        if (!text_is(args[1], proc)) { continue; }
+        ++seen[i]; check(text_is(args[0], "test.xll")); check(text_is(args[2], types[i]));
+        check(text_is(args[3], id)); check(text_is(args[6], "ricemath cubiceos"));
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0);
+        check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+        result->xltype = xltypeNum; result->val.num = (double)(i + 1); return xlretSuccess;
+    }
+    ++failures; return 1;
+}
+typedef XLOPER12 *(WINAPI *Udf1)(double);
+typedef XLOPER12 *(WINAPI *Udf2)(double, double);
+typedef XLOPER12 *(WINAPI *Udf3)(double, double, double);
+typedef int (WINAPI *Auto)(void);
+typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
+static XLOPER12 *invoke(FARPROC proc, size_t i, double family, double omega, double tr) {
+    if (i < 2) { return ((Udf1)proc)(family); }
+    if (i == 2) { return ((Udf2)proc)(family, omega); }
+    return ((Udf3)proc)(family, omega, tr);
+}
+static void numeric_checks(HMODULE dll) {
+    const double bad[] = {-1.0, 4.0, 0.5, NAN, INFINITY, 1e100};
+    for (size_t i = 0; i < 4; ++i) {
+        char procname[64]; (void)snprintf(procname, sizeof procname, "xll_%s", names[i]);
+        FARPROC proc = GetProcAddress(dll, procname); check(proc != NULL);
+        if (proc == NULL) { continue; }
+        for (int32_t family = 0; family < 4; ++family) {
+            double expected = 0.0;
+            int32_t code = 0;
+            if (i == 0) { code = rm_cubiceos_omega_a(family, &expected, NULL); }
+            if (i == 1) { code = rm_cubiceos_omega_b(family, &expected, NULL); }
+            if (i == 2) { code = rm_cubiceos_m_factor(family, 0.717, &expected, NULL); }
+            if (i == 3) { code = rm_cubiceos_alpha(family, 0.717, 0.8, &expected, NULL); }
+            XLOPER12 *out = invoke(proc, i, (double)family, 0.717, 0.8);
+            check(code == 0 && out->xltype == xltypeNum && memcmp(&out->val.num, &expected, sizeof expected) == 0);
+        }
+        for (size_t j = 0; j < sizeof bad / sizeof *bad; ++j) {
+            XLOPER12 *out = invoke(proc, i, bad[j], 0.717, 0.8);
+            check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+        }
+        if (i >= 2) { XLOPER12 *out = invoke(proc, i, 2.0, NAN, 0.8); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
+        if (i == 3) { XLOPER12 *out = invoke(proc, i, 2.0, 0.717, -1.0); check(out->xltype == xltypeErr && out->val.err == xlerrNum); }
+    }
+}
+int main(int argc, char **argv) {
+    wchar_t path[1024];
+    if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE dll = LoadLibraryW(path);
+    if (dll == NULL) { printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
+    Auto open = (Auto)GetProcAddress(dll, "xlAutoOpen");
+    Auto close = (Auto)GetProcAddress(dll, "xlAutoClose");
+    Info info = (Info)GetProcAddress(dll, "xlAddInManagerInfo12");
+    check(open != NULL && close != NULL && info != NULL);
+    if (open != NULL) { check(open() == 1); }
+    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    numeric_checks(dll);
+    if (info != NULL) {
+        XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
+        check(text_is(info(&action), "ricemath cubiceos"));
+        action.val.num = 2.0; check(info(&action)->xltype == xltypeErr);
+    }
+    if (close != NULL) { check(close() == 1); }
+    check(FreeLibrary(dll) != 0);
+    printf("XLL harness: 4 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    return failures != 0;
+}
