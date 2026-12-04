@@ -15,13 +15,13 @@ def declarations() -> tuple[dict, list]:
     """Separate scalar signatures from slice, buffer, and callback forms."""
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
     bound, skipped = {}, []
-    for name, signature in re.findall(r"int32_t rm_cubiceos_(\w+)\(([^;]+)\);", header):
+    for name, sig in re.findall(r"int32_t rm_cubiceos_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if "size_t" in signature or "mixture" in signature or "callback" in signature:
+        if "size_t" in sig or "mixture" in sig or "callback" in sig:
             skipped.append(name)
         else:
-            args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in signature.split(",")]
+            args = [re.fullmatch(r"(.+?)[ *]+(\w+)", p.strip()).groups() for p in sig.split(",")]
             bound[name] = args[:-2]
     return bound, skipped
 
