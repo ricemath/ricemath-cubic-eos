@@ -106,7 +106,9 @@ static void numeric_checks(HMODULE dll) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
-#include "docs.c"
+/* The fixed gate builds one translation unit; name the additional test unit here. */
+#define XLL_DOCUMENT_TESTS "docs.c"
+#include XLL_DOCUMENT_TESTS
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
