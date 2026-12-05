@@ -244,7 +244,7 @@ mod tests {
         ] {
             let lower = f64::from(f32::from_bits(bits));
             let upper = f64::from(f32::from_bits(bits + 1));
-            let middle = (lower + upper) * 0.5;
+            let middle = f64::midpoint(lower, upper);
             for (input, expected) in [
                 (lower, bits),
                 (upper, bits + 1),
