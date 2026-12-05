@@ -149,12 +149,38 @@ macro_rules! impl_float {
 }
 
 /// The `f32` nearest to `v` (IEEE 754 round to nearest, even on a tie).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the narrowing to f32 is the purpose of this function"
-)]
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = match exponent {
+        // Preserve infinities; retain the high NaN payload bits and quiet NaNs.
+        0x7ff => 0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 },
+        1151.. => 0x7f80_0000,
+        // Binary64 exponents below -150 round to signed zero in binary32.
+        0..=872 => 0,
+        _ => {
+            let significand = (1 << 52) | fraction;
+            // Normal results discard 29 bits. Subnormal results discard more.
+            let shift = if exponent < 897 { 926 - exponent } else { 29 };
+            let halfway = 1_u64 << (shift - 1);
+            let retained = significand >> shift;
+            let discarded = significand & ((1_u64 << shift) - 1);
+            let rounded = retained
+                + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0));
+            // Adding the hidden bit also handles carries into the next exponent,
+            // including subnormal-to-normal rounding and overflow to infinity.
+            if exponent < 897 {
+                rounded
+            } else {
+                ((exponent - 897) << 23) + rounded
+            }
+        }
+    };
+    // The packed result occupies exactly 32 bits; extract them without a cast.
+    let [a, b, c, d, ..] = (sign | magnitude).to_le_bytes();
+    f32::from_bits(u32::from_le_bytes([a, b, c, d]))
 }
 
 /// The identity: the `f64` value itself.
@@ -196,6 +222,64 @@ impl_float!(
 #[cfg(test)]
 mod tests {
     use super::Float;
+
+    /// Given the narrowing helper, when inspected, then it needs no lint exception.
+    #[test]
+    fn narrowing_has_no_lint_exception() {
+        assert!(!include_str!("float.rs").contains(concat!("#[ex", "pect")));
+    }
+
+    /// Given rounding boundaries, when narrowed, then ties select the even significand.
+    #[test]
+    fn narrowing_rounds_boundaries_and_preserves_special_values() {
+        for bits in [
+            0_u32,
+            1,
+            2,
+            0x007f_ffff,
+            0x0080_0000,
+            0x3f80_0000,
+            0x3f80_0001,
+            0x7f7f_fffe,
+        ] {
+            let lower = f64::from(f32::from_bits(bits));
+            let upper = f64::from(f32::from_bits(bits + 1));
+            let middle = f64::midpoint(lower, upper);
+            for (input, expected) in [
+                (lower, bits),
+                (upper, bits + 1),
+                (middle, bits + (bits & 1)),
+                (f64::from_bits(middle.to_bits() - 1), bits),
+                (f64::from_bits(middle.to_bits() + 1), bits + 1),
+            ] {
+                assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                assert_eq!(
+                    <f32 as Float>::from_f64(-input).to_bits(),
+                    expected | 0x8000_0000
+                );
+            }
+        }
+        for (input, expected) in [
+            (0.0, 0),
+            (-0.0, 0x8000_0000),
+            (f64::INFINITY, 0x7f80_0000),
+            (f64::NEG_INFINITY, 0xff80_0000),
+            (f64::MAX, 0x7f80_0000),
+            (f64::MIN_POSITIVE, 0),
+            (f64::from_bits(1), 0),
+            (f64::from_bits(0x47ef_ffff_f000_0000), 0x7f80_0000),
+            (f64::from_bits(0x47ef_ffff_efff_ffff), 0x7f7f_ffff),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+        }
+        for bits in [
+            0x7ff0_0000_0000_0001,
+            0x7ff8_2468_a000_0000,
+            0xfff0_0000_0000_0001,
+        ] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
+    }
 
     fn same<T: Float>(a: T, b: T) -> bool {
         a.to_f64().to_bits() == b.to_f64().to_bits()
