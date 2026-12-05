@@ -197,6 +197,46 @@ impl_float!(
 mod tests {
     use super::Float;
 
+    /// Given the narrowing helper, when inspected, then it needs no lint exception.
+    #[test]
+    fn narrowing_has_no_lint_exception() {
+        assert!(!include_str!("float.rs").contains(concat!("#[ex", "pect")));
+    }
+
+    /// Given rounding boundaries, when narrowed, then ties select the even significand.
+    #[test]
+    fn narrowing_rounds_boundaries_and_preserves_special_values() {
+        for bits in [0_u32, 1, 2, 0x007f_ffff, 0x0080_0000, 0x3f80_0000, 0x3f80_0001,
+                     0x7f7f_fffe] {
+            let lower = f64::from(f32::from_bits(bits));
+            let upper = f64::from(f32::from_bits(bits + 1));
+            let middle = (lower + upper) * 0.5;
+            for (input, expected) in [
+                (lower, bits),
+                (upper, bits + 1),
+                (middle, bits + (bits & 1)),
+                (f64::from_bits(middle.to_bits() - 1), bits),
+                (f64::from_bits(middle.to_bits() + 1), bits + 1),
+            ] {
+                assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                assert_eq!(<f32 as Float>::from_f64(-input).to_bits(), expected | 0x8000_0000);
+            }
+        }
+        for (input, expected) in [
+            (0.0, 0), (-0.0, 0x8000_0000),
+            (f64::INFINITY, 0x7f80_0000), (f64::NEG_INFINITY, 0xff80_0000),
+            (f64::MAX, 0x7f80_0000), (f64::MIN_POSITIVE, 0),
+            (f64::from_bits(1), 0),
+            (f64::from_bits(0x47ef_ffff_f000_0000), 0x7f80_0000),
+            (f64::from_bits(0x47ef_ffff_efff_ffff), 0x7f7f_ffff),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+        }
+        for bits in [0x7ff0_0000_0000_0001, 0x7ff8_2468_a000_0000, 0xfff0_0000_0000_0001] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
+    }
+
     fn same<T: Float>(a: T, b: T) -> bool {
         a.to_f64().to_bits() == b.to_f64().to_bits()
     }
