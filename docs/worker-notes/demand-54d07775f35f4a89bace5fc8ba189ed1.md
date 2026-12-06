@@ -17,3 +17,4 @@ Go cross-builds passed; WebAssembly replay matched all 8194 fixture rows bit-for
 Python (185 tests), Perl (709 checks), and MATLAB fixture replay passed; MATLAB reported zero replay differences. Waiting for the remaining gate steps.
 Excel Node tests passed (21 scenarios); all 4097 f64 replay rows matched bits/errors. MATLAB final replay also passed. Awaiting native XLL and final gate completion.
 Gate reached the final XLL Wine harness after all preceding checks passed. Wine could not create its server directory under read-only /run/user/1000; retrying with a private temporary XDG_RUNTIME_DIR as well as writable caches.
+The final gate rerun uses private temporary cache and runtime directories to accommodate sandbox filesystem restrictions. Implementation and tests are unchanged.
