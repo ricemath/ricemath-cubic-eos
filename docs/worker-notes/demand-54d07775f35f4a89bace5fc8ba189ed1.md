@@ -8,3 +8,5 @@ The regression test failed as expected (two exceptions). Replaced the report hel
 Focused lint tests pass and the generated report matches committed bytes. Added report/invalid-field tests; the example test build exposed a pre-existing test caller needing the new fallible return type, which I am updating.
 Report byte comparison and all six lint policy tests pass. The new reader removes unchecked indexing and explicit panics, and keeps route O/X/P replay operations in their original order. Starting the final full gate.
 Final review confirms changes are confined to the two task files, the shrinking lint baseline, and required worker notes. Fixture manifest verification passes; no public API or core arithmetic file changed.
+Full gate has passed lint checks, workspace tests, C API replay tests, and the committed-report byte comparison. It is continuing through no_std and language binding checks.
+The full gate reached Go static analysis but Staticcheck could not write its default cache (read-only filesystem). Retrying the unchanged gate with temporary writable cache environment variables.
