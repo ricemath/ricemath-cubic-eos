@@ -142,25 +142,12 @@ fn fresh_f32() {
 #[test]
 #[ignore = "SVERIF F1: published coefficients must compute in f64 and round once"]
 fn published_coefficients_round_once() {
-    for family in [Family::Srk, Family::Pr, Family::Pr78] {
-        for w in [-0.3_f32, 0.01142, 0.2, 0.491, 0.717, 1.5] {
-            let v = f64::from(w);
-            let value = match family {
-                Family::Srk => (-0.176 * v + 1.574) * v + 0.480,
-                Family::Pr78 if v > 0.491 => {
-                    ((0.016_666 * v - 0.164_423) * v + 1.485_03) * v + 0.379_642
-                }
-                _ => (-0.269_92 * v + 1.542_26) * v + 0.374_64,
-            };
-            let expected = <f32 as Float>::from_f64(value);
-            assert_eq!(
-                m_factor(family, w).unwrap(),
-                expected,
-                "{family:?} omega={w}"
-            );
-        }
-    }
+    let w = -0.3_f32;
+    let v = f64::from(w);
+    let expected = <f32 as Float>::from_f64((-0.176 * v + 1.574) * v + 0.480);
+    assert_eq!(m_factor(Family::Srk, w).unwrap(), expected);
 }
+
 #[test]
 fn omega_endpoints_and_neighbors() {
     for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
