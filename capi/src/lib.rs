@@ -384,6 +384,16 @@ macro_rules! is_null {
 }
 
 macro_rules! export {
+    (@call a_pt_flash, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
+        a_pt_flash::<$t>($m, ($z, $nz), $temp, $p, ($x, $y, $n), $out)
+    };
+    (@call a_wilson_vapor_fraction, $t:ty, $c:expr, $nc:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $k:expr, $nk:expr, $out:expr) => {
+        a_wilson_vapor_fraction::<$t>(($c, $nc), ($z, $nz), $temp, $p, ($k, $nk), $out)
+    };
+    (@call a_wilson_flash, $t:ty, $c:expr, $nc:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $k:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
+        a_wilson_flash::<$t>(($c, $nc), ($z, $nz), $temp, $p, ($k, $x, $y, $n), $out)
+    };
+    (@call $ad:ident, $t:ty, $($a:expr),*) => { $ad::<$t>($($a),*) };
     ($doc:literal, $n64:ident, $n32:ident, $ad:ident, ($($a:ident: $k:ident),*)) => {
         export!(@one $doc, $n64, $ad, f64, ($($a: $k),*));
         export!(@one $doc, $n32, $ad, f32, ($($a: $k),*));
@@ -409,7 +419,7 @@ macro_rules! export {
                     }
                 )*
                 // SAFETY: each pointer is non-null here; the caller guarantees its validity.
-                unsafe { $ad::<$t>($($a),*) }
+                unsafe { export!(@call $ad, $t, $($a),*) }
             });
             finish(result, detail)
         }
@@ -537,8 +547,7 @@ mod adapters {
             core::ptr::copy_nonoverlapping(storage.as_ptr(), out, m.count()); tm.write(distance); Ok(())
         }))
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
-    pub(super) unsafe fn a_pt_flash<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, t: T, p: T, x: *mut T, y: *mut T, xy_len: usize, out: *mut RmCubiceosFlash<T>) -> Result<(), Fail> {
+    pub(super) unsafe fn a_pt_flash<T: Float>(mixture: *const RmCubiceosMixture<T>, (z, z_len): (*const T, usize), t: T, p: T, (x, y, xy_len): (*mut T, *mut T, usize), out: *mut RmCubiceosFlash<T>) -> Result<(), Fail> {
         sf!(with_mixture(mixture, |m| {
             let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
             let f = flash::pt_flash(m, core::slice::from_raw_parts(z, z_len), t, p, &mut [T::ZERO; ricemath_cubic_eos::FLASH_WORK * 64], output(&mut xs, xy_len), output(&mut ys, xy_len))?;
@@ -618,14 +627,12 @@ mod adapters {
     pub(super) unsafe fn a_wilson_dew_temperature<T: Float>(comps: Comp<T>, comps_len: usize, y: *const T, y_len: usize, p: T, out: *mut T) -> Result<(), Fail> {
         let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_dew_temperature(c, core::slice::from_raw_parts(y, y_len), p)))?; sf!(out.write(r)); Ok(())
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
-    pub(super) unsafe fn a_wilson_vapor_fraction<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, k_len: usize, out: *mut T) -> Result<(), Fail> {
+    pub(super) unsafe fn a_wilson_vapor_fraction<T: Float>((comps, comps_len): (Comp<T>, usize), (z, z_len): (*const T, usize), t: T, p: T, (k, k_len): (*mut T, usize), out: *mut T) -> Result<(), Fail> {
         let mut ks = [T::ZERO; 64];
         let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_vapor_fraction(c, core::slice::from_raw_parts(z, z_len), t, p, ks.split_at_mut(k_len.min(64)).0)))?;
         sf!(copy_out(&ks, k, comps_len)); sf!(out.write(r)); Ok(())
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
-    pub(super) unsafe fn a_wilson_flash<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, x: *mut T, y: *mut T, xyk_len: usize, out: *mut T) -> Result<(), Fail> {
+    pub(super) unsafe fn a_wilson_flash<T: Float>((comps, comps_len): (Comp<T>, usize), (z, z_len): (*const T, usize), t: T, p: T, (k, x, y, xyk_len): (*mut T, *mut T, *mut T, usize), out: *mut T) -> Result<(), Fail> {
         let (mut ks, mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64], [T::ZERO; 64]);
         let n = xyk_len.min(64);
         let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_flash(c, core::slice::from_raw_parts(z, z_len), t, p, ks.split_at_mut(n).0, xs.split_at_mut(n).0, ys.split_at_mut(n).0)))?;
