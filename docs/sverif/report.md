@@ -15,7 +15,7 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit
 | D1.11 | yes | Spec module paths are mixing, wilson or fugacity; corresponding tests compile both types. |
 | D1.12 | yes | Spec module paths are mixing, wilson or fugacity; corresponding tests compile both types. |
 | D1.13 | yes | Spec module paths are mixing, wilson or fugacity; corresponding tests compile both types. |
-| D1.14 | yes | src/lib.rs: Float/Error/VERSION support; all 37 functions classified by 15 implemented specs; later APIs are module exports. |
+| D1.14 | no | src/lib.rs: Float/Error/VERSION support; all 37 functions classified by 15 implemented specs; later APIs are module exports. F2: additional scratch constants and support methods need a complete item inventory. |
 | D1.15 | SKIPPED | F2: upstream EOS sources disallowed/unavailable in PROVENANCE.md; no external package inventory asserted. |
 | D1.16 | no | F3: PLAN.md excludes stability, while spec/stability.yaml and fugacity public APIs implement it; SI units are included, not excluded. |
 | D1.17 | yes | python3 -I tools/check_specs.py: 15 specs, 37 functions, 37 implemented, all consistent; rg stub search has no hits. |
