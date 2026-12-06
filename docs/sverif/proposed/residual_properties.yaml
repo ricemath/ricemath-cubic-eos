@@ -1,0 +1,30 @@
+# Draft only; no implementation, generated data or tolerance is claimed.
+name: residual_properties
+module: residual
+status: proposed
+row: PROPOSED-RESIDUAL-BUNDLE
+functions: [residual_properties]
+signatures: |
+  pub fn residual_properties<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<[T; 3], Error>
+summary: "C3: shared residual evaluation returning [h in J/mol, s in J/(mol K), g in J/mol]"
+fixture: "proposed: generated residual_properties.tsv and residual_properties_f32.tsv; generator row approval required"
+formula: "h=RT(Z-1)+(T da/dT-a)L/b; s=R ln(Z-B)+(da/dT)L/b; g=RT(Z-1)-a L/b-RT ln(Z-B). Share mixture/logarithms; compute g directly, not by cancellation-prone h-Ts."
+range_note: "Inherit residual scalar rules and argument order: valid mix/x, positive finite t,p,z, work >= MIX_WORK*n and z>B; normalize fractions. Any nonfinite result gives NoValue. Valid off-root z remains allowed as in scalar functions."
+citations:
+  - source: "spec/residual.yaml; spec/mixing.yaml; PLAN.md"
+    locator: "formula; range_note; G6"
+    read: direct
+  - source: "External attributions inherited from the cited repository specs; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated scalar and bundled rows, when both types replay, then independent mpmath Helmholtz derivatives produce h,s,g with each original scalar bound; no shared-output tolerance replaces individual bounds."
+    test: "tests/residual_properties.rs: replay_f64, replay_f32 (proposed)"
+  - route: X
+    what: "Given float64 plain departure formulas, when compared on conditioned states, then all three agree with O; report excluded cancellation cases explicitly."
+    test: "tests/residual_properties.rs: independent_x (proposed)"
+  - route: P
+    what: "Given root states, when the bundle is evaluated, then each field agrees with its scalar function and g=h-Ts under a propagated error bound; cover off-root z, ideal limit, z<=B and short scratch."
+    test: "tests/residual_properties.rs: scalar_equivalence_and_identity (proposed; both precisions)"
+types: [f32, f64]

@@ -1,0 +1,30 @@
+# Draft only; no implementation, generated data or tolerance is claimed.
+name: ln_phi_phase
+module: fugacity
+status: proposed
+row: PROPOSED-PHASE-FUGACITY
+functions: [ln_phi_phase]
+signatures: |
+  pub fn ln_phi_phase<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, phase: Phase, work: &mut [T], out: &mut [T]) -> Result<T, Error>
+summary: "C2: select the phase root, write dimensionless ln phi and return the selected Z"
+fixture: "proposed: generated ln_phi_phase.tsv and ln_phi_phase_f32.tsv; generator row approval required"
+formula: "Use mixture_params and z_phase at T/P, then the derivative-form ln_phi formula at that Z. Reuse caller scratch; return Z for subsequent property calls."
+range_note: "Validate mix/x, finite positive t then p, work >= MIX_WORK*n then out >= n; preserve existing component and alpha errors. Resolve exact error precedence before implementation. Proposed policy: outputs unspecified on error; only first n entries written on success."
+citations:
+  - source: "spec/fugacity.yaml; spec/roots.yaml; spec/mixing.yaml; PLAN.md"
+    locator: "formula; range_note; G7-G8"
+    read: direct
+  - source: "External attributions inherited from the cited repository specs; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated equilibrium-root states, when both types replay, then mpmath residual-Helmholtz composition derivatives minus ln Z agree with output coefficients under measured bounds."
+    test: "tests/ln_phi_phase.rs: replay_f64, replay_f32 (proposed)"
+  - route: X
+    what: "Given independently selected numpy polynomial roots, when classic fugacity is evaluated in float64, then it agrees with O on conditioned rows; low-pressure loss is recorded, never silently counted as coverage."
+    test: "tests/ln_phi_phase.rs: independent_x (proposed)"
+  - route: P
+    what: "Given phase choices, normalized/scaled feeds and low pressure, when called, then returned Z matches z_phase and coefficients match ln_phi at Z; test short work/out and error precedence, and preserve output tails."
+    test: "tests/ln_phi_phase.rs: selected_phase_and_errors (proposed; both precisions)"
+types: [f32, f64]
