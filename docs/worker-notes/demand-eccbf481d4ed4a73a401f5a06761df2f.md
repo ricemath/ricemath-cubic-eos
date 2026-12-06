@@ -30,3 +30,4 @@ Full gate retry is running with private target/sverif-runtime plus the specified
 Cached full gate retry passed Rust, C, Go, wasm and Python stages and continues through adapters with private runtime directory.
 Gate retry passed Perl and MATLAB checks so far; approaching final Excel/XLL stages. Environment-only runtime adjustment retained.
 Full retry passed MATLAB and Excel tests; reached XLL cross-build/static-analysis and Wine stage next. Waiting for runtime-permission workaround result.
+FINAL: Documentation complete: 102 D1-D7 statements, 114 lines, all spec function names and required signature inventories covered; structural checks pass. Two full gate runs exited 1 only at XLL Wine runtime creation on a read-only system directory; private XDG_RUNTIME_DIR did not change that behavior. GATE GREEN was not reached. No source, fixture or gate change; only dod.md and required worker record differ from base.
