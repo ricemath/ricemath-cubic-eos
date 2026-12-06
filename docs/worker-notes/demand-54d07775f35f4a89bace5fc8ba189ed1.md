@@ -19,3 +19,6 @@ Excel Node tests passed (21 scenarios); all 4097 f64 replay rows matched bits/er
 Gate reached the final XLL Wine harness after all preceding checks passed. Wine could not create its server directory under read-only /run/user/1000; retrying with a private temporary XDG_RUNTIME_DIR as well as writable caches.
 The final gate rerun uses private temporary cache and runtime directories to accommodate sandbox filesystem restrictions. Implementation and tests are unchanged.
 Rerun has passed Rust, C, Go, WebAssembly, Python and Perl checks again; remaining binding checks are in progress with the runtime-directory correction.
+MATLAB rerun passed with zero replay differences; final Excel and XLL checks are running. All task-specific checks remain green.
+Wine still attempts its compiled server path under /run/user/1000 despite XDG_RUNTIME_DIR. All code checks pass; examining only the gate Wine invocation to determine whether an environment-only workaround exists.
+Finished: both remaining report lint exceptions removed; baseline total reduced from 3 to 1. Six policy tests, three example tests, Clippy, fixture checks, report byte comparison, and all gate stages before Wine pass. Final XLL Wine harness cannot run because wineserver requires the read-only /run/user/1000 path; GATE GREEN was not reached. No implementation work remains.
