@@ -28,3 +28,4 @@ Excel metadata, strict types, lint, formatting and 21 Node tests passed. XLL cro
 Gate exited 1 at Wine harness: wineserver cannot create runtime directory under read-only /run/user/1000. All earlier stages passed. Retry full gate with private run-local XDG_RUNTIME_DIR; no source changes needed.
 Full gate retry is running with private target/sverif-runtime plus the specified local temp/cache. Prior failure was Wine runtime-directory permissions, outside task source scope.
 Cached full gate retry passed Rust, C, Go, wasm and Python stages and continues through adapters with private runtime directory.
+Gate retry passed Perl and MATLAB checks so far; approaching final Excel/XLL stages. Environment-only runtime adjustment retained.
