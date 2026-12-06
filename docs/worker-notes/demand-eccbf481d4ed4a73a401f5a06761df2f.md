@@ -24,3 +24,5 @@ Go race tests and benchmark pass completed successfully; gate cross-builds Go ta
 Go cross builds remain active without new diagnostics; all task documentation complete, awaiting gate result.
 Go cross builds passed; wasm replay matched native bits, Python ctypes tests passed, and Perl tests passed. Gate now checks MATLAB/Excel adapters; results remain separate from independent definitions.
 MATLAB/Octave tests and replay passed with no differences. Gate continues to remaining adapter checks; awaiting final status.
+Excel metadata, strict types, lint, formatting and 21 Node tests passed. XLL cross build passed; static analysis running. Checklist unchanged.
+Gate exited 1 at Wine harness: wineserver cannot create runtime directory under read-only /run/user/1000. All earlier stages passed. Retry full gate with private run-local XDG_RUNTIME_DIR; no source changes needed.
