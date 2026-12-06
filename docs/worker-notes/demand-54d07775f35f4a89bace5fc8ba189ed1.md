@@ -7,3 +7,4 @@ Formatting, Clippy, lint policy, and all nine focused tests pass. Also replaced 
 The final edits pass all nine focused tests, rustfmt, and workspace Clippy. The first gate stopped at Staticcheck's read-only external cache; rerunning the unchanged gate with XDG cache and runtime directories under target/.
 The rerun passed Rust tests in both feature modes, docs, fixture integrity, report byte comparison, C smoke tests, and Go lint checks; the local cache override resolved Staticcheck's failure.
 Go race tests and cross builds, 8,194 WebAssembly rows with equal bits, 185 Python binding tests, and 709 Perl tests passed. MATLAB and Excel/XLL checks remain in the gate.
+MATLAB lint and MEX checks passed, replay reported 8,198 lines with zero differences, and package tests passed. Awaiting the remaining gate stages; source edits are complete and focused verification remains green.
