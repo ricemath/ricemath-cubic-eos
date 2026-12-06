@@ -1,0 +1,30 @@
+# Draft only; no implementation, generated data or tolerance is claimed.
+name: pressure_derivatives
+module: volume
+status: proposed
+row: PROPOSED-PRESSURE-DERIVATIVES
+functions: [pressure_derivatives]
+signatures: |
+  pub fn pressure_derivatives<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, v: T, work: &mut [T]) -> Result<[T; 2], Error>
+summary: "S1: [constant-volume dP/dT in Pa/K, constant-temperature dP/dv in Pa mol/m^3]"
+fixture: "proposed: generated pressure_derivatives.tsv and pressure_derivatives_f32.tsv; generator row approval required"
+formula: "D=(v+d1*b)(v+d2*b); P_T=R/(v-b)-(da/dT)/D; P_v=-RT/(v-b)^2+a*(2v+(d1+d2)*b)/D^2. Composition held fixed, constant b and kij only."
+range_note: "Same validation/order as pressure: mix/x, finite positive t then v, work >= MIX_WORK*n, v>b. NoValue for nonfinite derivatives. A zero or positive P_v is valid; the API does not classify stable phases or reject spinodals."
+citations:
+  - source: "spec/volume.yaml; spec/mixing.yaml; PLAN.md"
+    locator: "formula; range_note; Scope cut 4"
+    read: direct
+  - source: "Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978); attributions inherited from repository specs, papers not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated slopes, when replayed in both types, then 60-digit analytical derivatives agree within per-type mirror bounds; S differentiates pressure independently at 80 digits."
+    test: "tests/pressure_derivatives.rs: replay_f64, replay_f32 (proposed)"
+  - route: X
+    what: "Given conditioned states, when numpy/scipy central differences of plain pressure are evaluated with step refinement, then both slopes agree with O under independently justified finite-difference bounds."
+    test: "tests/pressure_derivatives.rs: independent_x (proposed)"
+  - route: P
+    what: "Given dilute and van der Waals states and scaled feeds, when slopes are computed, then ideal limits and analytic vdW derivatives hold; cover near-b cancellation, zero slope, invalid v and one-short work."
+    test: "tests/pressure_derivatives.rs: derivatives_limits_and_errors (proposed; both precisions)"
+types: [f32, f64]

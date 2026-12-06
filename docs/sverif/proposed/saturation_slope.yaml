@@ -1,0 +1,30 @@
+# Draft only; no implementation, generated data or tolerance is claimed.
+name: saturation_slope
+module: fugacity
+status: proposed
+row: PROPOSED-SATURATION-SLOPE
+functions: [saturation_slope]
+signatures: |
+  pub fn saturation_slope<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error>
+summary: "S2: pure-component saturation pressure derivative dPs/dT in Pa/K"
+fixture: "proposed: generated saturation_slope.tsv and saturation_slope_f32.tsv; generator row approval required"
+formula: "At saturation_pressure and saturation_z, evaluate hL,hV and vL=ZL RT/Ps,vV=ZV RT/Ps; return (hV-hL)/(T*(vV-vL)). Ideal enthalpy cancels. Equivalent to the pure_saturation logarithmic slope times Ps."
+range_note: "Validate component tc,pc,omega then positive finite t; require t<tc and distinct ordered phase roots. Propagate saturation solve errors. NoValue for zero volume difference or unrepresentable slope. No finite critical-limit extrapolation is promised."
+citations:
+  - source: "spec/pure_saturation.yaml; spec/residual.yaml; spec/volume.yaml"
+    locator: "formula; signatures; range_note"
+    read: direct
+  - source: "Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978); attributions inherited from repository specs, papers not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated subcritical slopes, when both types replay, then mpmath equilibrium and Clapeyron evaluation agree within mirror-derived bounds; S differentiates an independent implicit equilibrium solve."
+    test: "tests/saturation_slope.rs: replay_f64, replay_f32 (proposed)"
+  - route: X
+    what: "Given well-separated phase roots, when scipy/numpy saturation pressures are differenced at refined temperature steps, then slopes agree under justified numerical-difference bounds."
+    test: "tests/saturation_slope.rs: independent_x (proposed)"
+  - route: P
+    what: "Given subcritical coexistence, when slope times T delta-v is formed, then it agrees with delta-h under propagated bounds; cover near-critical conditioning, t>=tc, invalid component fields and saturation exhaustion."
+    test: "tests/saturation_slope.rs: clapeyron_identity_and_errors (proposed; both precisions)"
+types: [f32, f64]
