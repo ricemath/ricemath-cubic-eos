@@ -10,3 +10,5 @@ Temporary lint caches resolved the environment failure; Go lint reports zero iss
 Wasm replay passed all 8194 rows with equal bits; Python bindings passed 185 tests, Perl passed 709 tests, and MATLAB style/lint/metrics passed. Gate continues through native binding checks.
 MATLAB tests and package install test passed; waiting for the remaining Excel gate steps. The only source edit removes a helper without changing its expression or call order.
 Complete MATLAB replay passed 8198 rows with zero differences; Excel type checks, lint, formatting and manifest checks passed. Excel runtime and XLL checks remain in the running gate.
+Second gate reached its final Wine harness but /run/user/1000/wine is read-only; testing a command-scoped writable XDG_RUNTIME_DIR before the final complete gate run.
+Final verification: focused Rust tests, Clippy, formatting and lint checks pass; the full gate passes every step before the final XLL Wine harness. Wine ignores the runtime override and cannot create /run/user/1000/wine on this read-only filesystem, so GATE GREEN is blocked by the environment. Code work is complete; no arithmetic, public API or fixture changes were made.
