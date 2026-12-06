@@ -15,3 +15,5 @@ Temporary caches resolved the environment failure: Go staticcheck and golangci-l
 Go race tests and benchmark smoke runs passed. Cross-compilation checks are still running with the writable temporary cache.
 Go cross-builds passed; WebAssembly replay matched all 8194 fixture rows bit-for-bit. Remaining binding checks are running.
 Python (185 tests), Perl (709 checks), and MATLAB fixture replay passed; MATLAB reported zero replay differences. Waiting for the remaining gate steps.
+Excel Node tests passed (21 scenarios); all 4097 f64 replay rows matched bits/errors. MATLAB final replay also passed. Awaiting native XLL and final gate completion.
+Gate reached the final XLL Wine harness after all preceding checks passed. Wine could not create its server directory under read-only /run/user/1000; retrying with a private temporary XDG_RUNTIME_DIR as well as writable caches.
