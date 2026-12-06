@@ -14,7 +14,7 @@ citations:
   - source: "spec/residual.yaml; spec/mixing.yaml; PLAN.md"
     locator: "formula; range_note; G6"
     read: direct
-  - source: "External attributions inherited from the cited repository specs; no external text read"
+  - source: "Michelsen and Mollerup, Thermodynamic Models: Fundamentals and Computational Aspects; attribution inherited from repository specs, book not read"
     locator: missing
     read: none
 validation:
