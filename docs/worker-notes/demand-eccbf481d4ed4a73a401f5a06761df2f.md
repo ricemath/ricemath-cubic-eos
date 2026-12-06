@@ -9,3 +9,4 @@ Read scope and all specs; restricted upstream unavailable. Broad signature filte
 Wrote 101 independent Given/When/Then statements across D1-D7, with provenance limits, signature inventory and source/check columns. Structural and spec-name checks pass; next run required gate without revising definitions from its results.
 Gate is running with run-local TMPDIR and XDG_CACHE_HOME; document structure and all 15 spec function inventories passed. No implementation changes made.
 Gate passed prerequisite regressions, fixture integrity, 15-spec/37-function consistency, rustdoc sections, formatting, clippy and Rust lint standard; C checks are in progress. Checklist remains fixed.
+Added an explicit all-spec range-note endpoint matrix from the permitted inputs (102 statements); this is a completeness clarification independent of gate output. C lint is still running.
