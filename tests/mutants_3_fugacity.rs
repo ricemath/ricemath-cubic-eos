@@ -8,7 +8,7 @@ fn pair() -> [Component<f64>; 2] {
     [
         Component {
             tc: 190.564,
-            pc: 4599200.0,
+            pc: 4_599_200.0,
             omega: 0.01142,
         },
         Component {
@@ -80,7 +80,7 @@ fn stability_is_scale_invariant_bit_for_bit() {
 fn saturation_round_trip_from_temperature() {
     let comp = Component {
         tc: 190.564_f64,
-        pc: 4599200.0,
+        pc: 4_599_200.0,
         omega: 0.01142,
     };
     for t in [60.0, 100.0, 150.0, 190.0] {
@@ -96,7 +96,7 @@ fn saturation_round_trip_from_temperature() {
 fn saturation_temperature_near_critical_and_low() {
     let comp = Component {
         tc: 190.564_f64,
-        pc: 4599200.0,
+        pc: 4_599_200.0,
         omega: 0.01142,
     };
     for p in [1e-3, 1.0, 1e5, 4.5e6] {
