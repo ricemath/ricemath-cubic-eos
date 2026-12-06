@@ -42,8 +42,6 @@ def candidates(g: ModuleType, name: str) -> list:
         row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
             selected.append(tuple(row))
-        if len(selected) == 6:
-            break
     return selected
 
 
@@ -82,7 +80,6 @@ def generate(g: ModuleType, date: str) -> None:
                                          f"{row.o:.17g}", f"{bounds[name]:.0f}",
                                          "-" if row.x is None else f"{row.x:.17g}")))
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
     print(f"Generated {len(lines) - 3} fresh scalar points")
 
