@@ -1,15 +1,28 @@
 //! Tests that kill mutants of `src/fugacity.rs`.
-mod common;
 use ricemath_cubic_eos::fugacity::{
     saturation_pressure, saturation_temperature, stability_test, tangent_plane_distance,
 };
 use ricemath_cubic_eos::{Component, Error, Family, Mixture};
 
+fn pair() -> [Component<f64>; 2] {
+    [
+        Component {
+            tc: 190.564,
+            pc: 4599200.0,
+            omega: 0.01142,
+        },
+        Component {
+            tc: 617.7,
+            pc: 2.103e6,
+            omega: 0.4884,
+        },
+    ]
+}
+
 /// Given two components, when scratch has `5 n - 1` or `6 n - 1` entries, then `work` is rejected.
 #[test]
 fn work_length_is_five_and_six_per_component() {
-    let c = common::case(3.0);
-    let comps = c.comps::<f64>()[0..2].to_vec();
+    let comps = pair();
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let z = [0.5, 0.5];
     let e = tangent_plane_distance(&mix, &z, &z, 300.0, 1e5, &mut [0.0; 9]).unwrap_err();
@@ -21,8 +34,7 @@ fn work_length_is_five_and_six_per_component() {
 /// Given an unnormalized one-component feed, when tested, then the trivial trial returns exactly 0.
 #[test]
 fn unnormalized_single_component_is_trivial() {
-    let c = common::case(1.0);
-    let comps = c.comps::<f64>();
+    let comps = [pair()[0]];
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let mut out = [0.0];
     let r = stability_test(&mix, &[2.0], 300.0, 1e5, &mut [0.0; 6], &mut out).unwrap();
@@ -33,8 +45,7 @@ fn unnormalized_single_component_is_trivial() {
 /// Given a hot low-pressure mixture, when tested, then both trials are trivial and `out` is the feed.
 #[test]
 fn stable_mixture_returns_zero_and_feed() {
-    let c = common::case(3.0);
-    let comps = c.comps::<f64>()[0..2].to_vec();
+    let comps = pair();
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     for scale in [1.0, 4.0] {
         let z = [0.3 * scale, 0.7 * scale];
@@ -49,10 +60,9 @@ fn stable_mixture_returns_zero_and_feed() {
 /// Given an unstable feed, when its amounts are doubled, then result and trial have the same bits.
 #[test]
 fn stability_is_scale_invariant_bit_for_bit() {
-    let c = common::case(2.0);
-    let comps = c.comps::<f64>();
-    let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
-    let z = c.x::<f64>();
+    let comps = pair();
+    let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+    let z = [0.5, 0.5];
     let z2: Vec<f64> = z.iter().map(|v| v * 2.0).collect();
     let n = z.len();
     let (mut o1, mut o2) = (vec![0.0; n], vec![0.0; n]);
