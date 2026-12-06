@@ -77,39 +77,23 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         _ => panic!("unhandled {name}"),
     }
 }
+#[rustfmt::skip]
 fn fresh<T: Float>(label: &str) {
-    assert!(
-        common::replay::<T, _>("omega_a", |a| Ok(omega_a(common::family(a[0].to_f64()))))
-            .counts()
-            .0
-            > 0
-    );
+    let replay = common::replay::<T, _>("omega_a", |a| Ok(omega_a(common::family(a[0].to_f64()))));
+    assert!(replay.counts().0 > 0);
     let existing = common::rows::<T>();
     let mut count = 0;
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(3)
-    {
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(3) {
         let v: Vec<_> = line.split('\t').collect();
-        if v[0] != label {
-            continue;
-        }
-        let a: Vec<T> = v[2]
-            .split(',')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
-        assert!(
-            !existing.iter().any(|r| r.function == v[1]
-                && r.args == a.iter().map(|x| x.to_f64()).collect::<Vec<_>>())
-        );
+        if v[0] != label { continue; }
+        let a: Vec<T> = v[2].split(',').map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let rounded: Vec<_> = a.iter().map(|x| x.to_f64()).collect();
+        assert!(!existing.iter().any(|r| r.function == v[1] && r.args == rounded));
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
         let bound = k * T::EPSILON.to_f64() * o.abs();
-        assert!(
-            (got - o).abs() <= bound,
-            "{line}: got {got:.17e}, bound {bound:e}"
-        );
+        assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
             assert!((got - x).abs() <= bound + (x - o).abs());
