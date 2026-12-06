@@ -302,15 +302,13 @@ mod common {
         pub(crate) group: String,
     }
 
-    fn fixture_error() -> Error {
-        Error::InvalidInput {
-            name: "fixture",
-            reason: "invalid report fixture",
-        }
-    }
+    const FIXTURE_ERROR: Error = Error::InvalidInput {
+        name: "fixture",
+        reason: "invalid report fixture",
+    };
 
     fn num(field: &str) -> Result<f64, Error> {
-        field.parse().map_err(|_| fixture_error())
+        field.parse().map_err(|_| FIXTURE_ERROR)
     }
 
     fn opt(field: &str) -> Result<Option<f64>, Error> {
@@ -325,7 +323,7 @@ mod common {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        fs::read_to_string(path).map_err(|_| fixture_error())
+        fs::read_to_string(path).map_err(|_| FIXTURE_ERROR)
     }
 
     /// The name of the fixture file of the type `T`.
@@ -347,7 +345,7 @@ mod common {
         lines
             .map(|l| {
                 let fields: Vec<&str> = l.split('\t').collect();
-                let f: [&str; 15] = fields.try_into().map_err(|_| fixture_error())?;
+                let f: [&str; 15] = fields.try_into().map_err(|_| FIXTURE_ERROR)?;
                 let [
                     function,
                     a1,
@@ -450,7 +448,7 @@ mod common {
         let mut out = Case::default();
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let fields: Vec<&str> = line.split('\t').collect();
-            let [id, field, values]: [&str; 3] = fields.try_into().map_err(|_| fixture_error())?;
+            let [id, field, values]: [&str; 3] = fields.try_into().map_err(|_| FIXTURE_ERROR)?;
             if id != want {
                 continue;
             }
@@ -467,12 +465,12 @@ mod common {
                 "x" => out.x = v,
                 "k" => out.k = v,
                 "c" => out.c = v,
-                _ => return Err(fixture_error()),
+                _ => return Err(FIXTURE_ERROR),
             }
         }
         assert!(!out.x.is_empty(), "cases.tsv: no case {want}");
         if out.tc.len() != out.pc.len() || out.tc.len() != out.omega.len() {
-            return Err(fixture_error());
+            return Err(FIXTURE_ERROR);
         }
         Ok(out)
     }
@@ -483,7 +481,7 @@ mod common {
             (0.0..=1e6).contains(&code) && code.fract().to_bits() == 0,
             "bad code {code}"
         );
-        format!("{code:.0}").parse().map_err(|_| fixture_error())
+        format!("{code:.0}").parse().map_err(|_| FIXTURE_ERROR)
     }
 
     /// The family of a code: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.
@@ -493,7 +491,7 @@ mod common {
             1 => Ok(Family::Srk),
             2 => Ok(Family::Pr),
             3 => Ok(Family::Pr78),
-            _ => Err(fixture_error()),
+            _ => Err(FIXTURE_ERROR),
         }
     }
 
@@ -503,7 +501,7 @@ mod common {
             0 => Ok(Phase::Liquid),
             1 => Ok(Phase::Vapor),
             2 => Ok(Phase::Stable),
-            _ => Err(fixture_error()),
+            _ => Err(FIXTURE_ERROR),
         }
     }
 
