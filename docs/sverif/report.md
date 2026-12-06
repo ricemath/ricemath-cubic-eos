@@ -53,11 +53,11 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit
 | D3.14 | no | F2: existing invalid-input, root, volume, flash and mutant tests give partial evidence, but exhaustive both-type position/boundary/neighbor matrix is absent. |
 | D3.15 | yes | Public witnesses: eos input_checks InvalidInput; stability pure_and_zero_support NoValue; stability convergence_limit NoConvergence. |
 | D3.16 | no | F2: pure_saturation equilibrium/replay and mutants_3 near-critical tests exist; exact both-type critical rejection coverage not established. |
-| D3.17 | yes | tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
-| D3.18 | yes | tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
+| D3.17 | no | F2: complete endpoint/error/threshold matrix not established; partial evidence:  tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
+| D3.18 | no | F2: complete endpoint/error/threshold matrix not established; partial evidence:  tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
 | D3.19 | yes | tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
-| D3.20 | yes | tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
-| D3.21 | yes | tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
+| D3.20 | no | F2: complete endpoint/error/threshold matrix not established; partial evidence:  tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
+| D3.21 | no | F2: complete endpoint/error/threshold matrix not established; partial evidence:  tests/mix_saturation.rs, wilson_saturation.rs, stability.rs and wilson_flash.rs replays/errors/properties; stability convergence_limit forces 500-step exhaustion; mixing_d2a derivative/work tests. |
 | D3.22 | no | F2: existing invalid-input, root, volume, flash and mutant tests give partial evidence, but exhaustive both-type position/boundary/neighbor matrix is absent. |
 | D4.1 | no | F2: eos properties are largely f64; common replay monotonic groups cover both types, but complete fresh both-type property matrix is absent. |
 | D4.2 | no | F2: eos properties are largely f64; common replay monotonic groups cover both types, but complete fresh both-type property matrix is absent. |
@@ -77,11 +77,11 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit
 | D4.16 | yes | tests/pure_saturation.rs equilibrium_f64/f32; mix_saturation equilibrium/pure helpers; stability pure_and_zero_support and split_feed. |
 | D4.17 | yes | tests/pure_saturation.rs equilibrium_f64/f32; mix_saturation equilibrium/pure helpers; stability pure_and_zero_support and split_feed. |
 | D4.18 | yes | tests/pure_saturation.rs equilibrium_f64/f32; mix_saturation equilibrium/pure helpers; stability pure_and_zero_support and split_feed. |
-| D5.1 | no | F2: capi replay has core/extended dispatch, details and smoke check both types; replay compares C to Rust for ABI consistency, not an independent correctness route. |
+| D5.1 | yes | Capi replay has core/extended dispatch; details and smoke check both types; gate links declared symbols and C smoke passes 304 checks. Rust comparison is ABI evidence; numerical correctness uses the core oracle tests. |
 | D5.2 | no | F2: details tests success/invalid/NoValue/null; smoke checks all kind names; forced panic/unknown and end-to-end NoConvergence detail paths are not demonstrated. |
-| D5.3 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; most named JS methods and explicit BAD_CALL/malformed-call/error-reason paths lack direct tests. |
-| D5.4 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; most named JS methods and explicit BAD_CALL/malformed-call/error-reason paths lack direct tests. |
-| D5.5 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; most named JS methods and explicit BAD_CALL/malformed-call/error-reason paths lack direct tests. |
+| D5.3 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; wasm unit tests explicitly cover BAD_CALL and core error code/field; most JS convenience methods lack direct tests. |
+| D5.4 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; wasm unit tests explicitly cover BAD_CALL and core error code/field; most JS convenience methods lack direct tests. |
+| D5.5 | no | F2: wasm replay covers each dispatch id/type and three convenience methods; wasm unit tests explicitly cover BAD_CALL and core error code/field; most JS convenience methods lack direct tests. |
 | D5.6 | no | F2: Go core fixture replay and per-module tests exist; extended saturation/stability numerical checks are sparse rather than full independent f32/f64 replay. |
 | D5.7 | no | F2: go/cgo TestAgreement dispatches original 23 fixture functions; TPD/Stability entry points are present but not dispatched by that replay. Exhaustion errors need public-call witnesses. |
 | D5.8 | no | F2: go/cgo TestAgreement dispatches original 23 fixture functions; TPD/Stability entry points are present but not dispatched by that replay. Exhaustion errors need public-call witnesses. |
