@@ -46,7 +46,7 @@ func wilsonSaturationInputs[T Float](comps []Component[T], f []T, dew bool) (T, 
 
 func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
-	if err = firstError(err, checkPositive("t", t)); err != nil {
+	if err := firstError(err, checkPositive("t", t)); err != nil {
 		return 0, err
 	}
 	var sum T
@@ -62,12 +62,12 @@ func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew boo
 	return value(choose(dew, 1/sum, sum))
 }
 
-func wilsonSaturationTerm[T Float](c *Component[T], amount, total, p, u, sign T) (T, T) {
+func wilsonSaturationTerm[T Float](c *Component[T], amount, total, p, u, sign T) (lnTerm, slope T) {
 	b := fromF64[T](5.373) * (1 + c.Omega)
 	return ln(amount/total) + T(sign*(ln(c.Pc)-ln(p)+T(b*(1-T(c.Tc*u))))), -sign * b * c.Tc
 }
 
-func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u T, dew bool) (T, T) {
+func wilsonSaturationResidual[T Float](comps []Component[T], f []T, total, p, u T, dew bool) (resid, dresid T) {
 	sign := choose(dew, T(-1), T(1))
 	peak := -fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
 	for i, c := range comps {
@@ -119,7 +119,7 @@ func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, 
 
 func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
-	if err = firstError(err, checkPositive("p", p)); err != nil {
+	if err := firstError(err, checkPositive("p", p)); err != nil {
 		return 0, err
 	}
 	hi, err := wilsonTemperatureBracket(comps, f, total, p, dew)
@@ -201,7 +201,7 @@ func WilsonFlash[T Float](comps []Component[T], z []T, t, p T, k, x, y []T) (T, 
 	if err != nil {
 		return 0, err
 	}
-	if err = PhaseCompositions(z, k[:len(comps)], v, x, y); err != nil {
+	if err := PhaseCompositions(z, k[:len(comps)], v, x, y); err != nil {
 		return 0, err
 	}
 	return v, nil
