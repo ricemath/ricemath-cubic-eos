@@ -152,8 +152,14 @@ fn flash_value<T: Float>(a: &[T]) -> Result<T, Error> {
     })
 }
 
-fn seed_entries<T: Float>() -> Result<Vec<Entry>, Error> {
-    [
+/// The 23 functions of `PLAN.md`, in the order of its table.
+fn all<T: Float>() -> Result<Vec<Entry>, Error> {
+    let w = |a: &[T]| Component {
+        tc: at(a, 0),
+        pc: at(a, 1),
+        omega: at(a, 2),
+    };
+    let mut entries = [
         r::<T, _>("omega_a", |a| Ok(omega_a::<T>(fam(a)?))),
         r::<T, _>("omega_b", |a| Ok(omega_b::<T>(fam(a)?))),
         r::<T, _>("m_factor", |a| m_factor(fam(a)?, at(a, 1))),
@@ -164,17 +170,7 @@ fn seed_entries<T: Float>() -> Result<Vec<Entry>, Error> {
         r::<T, _>("mixture_params", params),
     ]
     .into_iter()
-    .collect()
-}
-
-/// The 23 functions of `PLAN.md`, in the order of its table.
-fn all<T: Float>() -> Result<Vec<Entry>, Error> {
-    let w = |a: &[T]| Component {
-        tc: at(a, 0),
-        pc: at(a, 1),
-        omega: at(a, 2),
-    };
-    let mut entries = seed_entries::<T>()?;
+    .collect::<Result<Vec<_>, _>>()?;
     let rest = [
         r::<T, _>("z_roots", roots_row),
         r::<T, _>("z_phase", |a| {
