@@ -38,7 +38,7 @@ def candidates(g: ModuleType, name: str) -> list:
     selected = []
     for raw in g.GRIDS[name]:
         row = list(raw)
-        row[positions[name]] *= 1.00037
+        row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
             selected.append(tuple(row))
         if len(selected) == 6:
@@ -48,8 +48,8 @@ def candidates(g: ModuleType, name: str) -> list:
 
 def generate(g: ModuleType, date: str) -> None:
     """Round inputs per type, reject fixture duplicates, and enforce independent O/S agreement."""
-    lines = [f"# generator: tools/sverif/fresh_points.py {date} "
-             f"mpmath {g.mpmath.__version__} upstream none",
+    lines = [(f"# generator: tools/sverif/fresh_points.py {date} "
+             f"mpmath {g.mpmath.__version__} upstream none"),
              "# X is repository numpy/scipy, not an external EOS implementation.",
              "type\tfunction\targs\to\tk\tx"]
     for typ, label, fixture in ((g.np.float64, "f64", "values.tsv"),
