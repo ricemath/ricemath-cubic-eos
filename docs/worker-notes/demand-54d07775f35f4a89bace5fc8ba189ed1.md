@@ -2,3 +2,5 @@ I will inspect the repository plan and the current lint refactor before changing
 I will address the reported function-count budget while preserving lint-check coverage and behavior.
 I will run focused Rust checks and the configured project gate, then record the results.
 Focused lint and report tests pass before the budget fix; I will fold the seed-entry helper into its only caller and retain all regression tests.
+Removed seed_entries by folding its unchanged expression into all; focused tests (6 lint, 3 report), Clippy with denied warnings, formatting, and lint checker pass. Full gate is running.
+The full gate has passed Rust workspace tests and reached the byte-for-byte report comparison; no public API or fixture files were changed.
