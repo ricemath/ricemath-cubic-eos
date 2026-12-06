@@ -29,3 +29,4 @@ Gate exited 1 at Wine harness: wineserver cannot create runtime directory under 
 Full gate retry is running with private target/sverif-runtime plus the specified local temp/cache. Prior failure was Wine runtime-directory permissions, outside task source scope.
 Cached full gate retry passed Rust, C, Go, wasm and Python stages and continues through adapters with private runtime directory.
 Gate retry passed Perl and MATLAB checks so far; approaching final Excel/XLL stages. Environment-only runtime adjustment retained.
+Full retry passed MATLAB and Excel tests; reached XLL cross-build/static-analysis and Wine stage next. Waiting for runtime-permission workaround result.
