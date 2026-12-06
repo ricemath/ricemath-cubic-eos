@@ -15,3 +15,4 @@ Rust workspace test build remains active without new diagnostics; waiting for re
 Revalidated final 102-row structure, IDs, table cells and 400-line cap; checked changed paths. Gate workspace build continues; inspecting process activity only.
 Standard Rust workspace tests and 51 core doctests passed; validation report matched. Gate now builds/tests no-default-features. Checklist remains unchanged by results.
 No-default-features build still active with no new diagnostics. All requested definitions are written; waiting for full gate before final handoff.
+No-default-features build finished and tests are passing so far; gate continues. Required source restrictions and extra notes-file exception are disclosed in dod.md.
