@@ -7,3 +7,4 @@ The full gate has passed Rust workspace tests and reached the byte-for-byte repo
 Gate passed report byte comparison, Rust/no_std tests, docs, embedded build and C checks, then staticcheck failed on its read-only home cache. Rerunning with temporary writable Go lint caches.
 Second gate run uses only command-scoped temporary cache paths; Rust workspace tests and byte-identical report validation pass again.
 Temporary lint caches resolved the environment failure; Go lint reports zero issues and Go race tests pass. Remaining binding checks are running.
+Wasm replay passed all 8194 rows with equal bits; Python bindings passed 185 tests, Perl passed 709 tests, and MATLAB style/lint/metrics passed. Gate continues through native binding checks.
