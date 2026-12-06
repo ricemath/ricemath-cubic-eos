@@ -243,6 +243,11 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args()
         .nth(1)
         .ok_or("usage: validation_report <output path>")?;
+    std::fs::write(path, render_report()?)?;
+    Ok(())
+}
+
+fn render_report() -> Result<String, Box<dyn core::error::Error>> {
     let (a, b) = (all::<f64>()?, all::<f32>()?);
     let mut out = String::from("[\n");
     for (i, ((name, r64), (_, r32))) in a.iter().zip(b.iter()).enumerate() {
@@ -251,23 +256,23 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         line(&mut out, name, "f32", r32, max_k::<f32>(name)?, last)?;
     }
     out.push_str("]\n");
-    std::fs::write(path, out)?;
-    Ok(())
+    Ok(out)
 }
 
 /// Given both float types, when replayed, then every function has rows within its bound.
 #[test]
-fn report_covers_both_types_within_bounds() {
+fn report_covers_both_types_within_bounds() -> Result<(), Error> {
     let (a, b) = (all::<f64>()?, all::<f32>()?);
     assert_eq!((a.len(), b.len()), (23, 23));
     for ((name, r64), (other, r32)) in a.iter().zip(&b) {
         assert_eq!(name, other);
-        for (report, k) in [(r64, max_k::<f64>(name)), (r32, max_k::<f32>(name))] {
+        for (report, k) in [(r64, max_k::<f64>(name)?), (r32, max_k::<f32>(name)?)] {
             assert!(report.rows > report.error_rows);
             assert!(report.x_rows > 0);
             assert!(report.worst.is_finite() && report.worst <= k);
         }
     }
+    Ok(())
 }
 
 // Report-specific fallible fixture reader; the shared test helper remains test-only.
@@ -625,5 +630,29 @@ mod common {
             failures.join("\n")
         );
         Ok(report)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::{family, num, opt, phase};
+
+        /// Given the generated fixtures, when rendered, then the report is byte-identical.
+        #[test]
+        fn report_matches_committed_bytes() {
+            assert_eq!(
+                crate::render_report().unwrap(),
+                include_str!("../docs/validation-report.json")
+            );
+        }
+
+        /// Given invalid numeric fields or codes, when decoded, then errors are returned.
+        #[test]
+        fn invalid_fields_and_codes_return_errors() {
+            assert!(num("invalid").is_err());
+            assert_eq!(opt("-").unwrap(), None);
+            assert!(opt("invalid").is_err());
+            assert!(family(4.0).is_err());
+            assert!(phase(3.0).is_err());
+        }
     }
 }
