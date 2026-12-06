@@ -13,3 +13,4 @@ The full gate reached Go static analysis but Staticcheck could not write its def
 The unchanged gate is rerunning with writable temporary caches; focused tests and byte-level report verification remain green. No further implementation changes are needed.
 Temporary caches resolved the environment failure: Go staticcheck and golangci-lint now pass with zero issues. Gate continues with race tests and cross-language validation.
 Go race tests and benchmark smoke runs passed. Cross-compilation checks are still running with the writable temporary cache.
+Go cross-builds passed; WebAssembly replay matched all 8194 fixture rows bit-for-bit. Remaining binding checks are running.
