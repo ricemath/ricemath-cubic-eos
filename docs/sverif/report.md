@@ -98,7 +98,7 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit
 | D6.6 | no | F3: PLAN scope cuts say stability is deferred; implemented specs and module exports include stability and saturation. Root docs claim all release functions are root-exported. |
 | D6.7 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe and selects no_std; Float uses libm; gate checks host and thumb builds. Accuracy table explicitly limits measurements to fixtures. |
 | D7.1 | no | F4: references do not call Rust, but formulas.vector_cached has a stale ln_phi signature; fresh generation direct calls bypass it without editing protected sources. |
-| D7.2 | yes | SVERIF uses existing per-function/type k and exact zero bound; common::replay rejects mismatched zero and compares O/X/P; no tolerance increased. |
+| D7.2 | no | F2: SVERIF preserves per-function/type k and exact-zero bounds; common replay checks O/X/P. Exhaustive tolerance audit of every independent property comparison remains incomplete. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
 | D7.4 | yes | Only new ignore names F1 with a failing run below; unavailable and incomplete checks disclosed in F2. |
 | D7.5 | yes | New focused tests finish under one second total; no service access, whole-board reads or Petri changes. |
