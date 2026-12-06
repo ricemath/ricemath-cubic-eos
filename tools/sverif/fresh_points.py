@@ -67,7 +67,15 @@ def generate(g: ModuleType, date: str) -> None:
             for raw in candidates(g, name):
                 args = g.in_type(typ, raw)
                 assert (name, args) not in original
-                row = g.value_row(table, name, args)
+                if name == "ln_phi":
+                    f, cid, t, p, z, i = args
+                    with g.mpmath.workdps(80):
+                        o, other = (fn(int(f), g.CASES[int(cid)], (t, p), g.F.m(z))[int(i)]
+                                    for fn in (g.F.ln_phi_o, g.F.ln_phi_s))
+                        assert abs(o - other) <= g.mpmath.mpf("1e-40") * abs(o)
+                    row = g.Row(name, args, o=float(o))
+                else:
+                    row = g.value_row(table, name, args)
                 assert row.error is None
                 lines.append("\t".join((label, name, ",".join(f"{v:.17g}" for v in args),
                                          f"{row.o:.17g}", f"{bounds[name]:.0f}",
