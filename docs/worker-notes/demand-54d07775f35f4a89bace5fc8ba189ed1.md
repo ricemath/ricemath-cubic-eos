@@ -9,3 +9,4 @@ Second gate run uses only command-scoped temporary cache paths; Rust workspace t
 Temporary lint caches resolved the environment failure; Go lint reports zero issues and Go race tests pass. Remaining binding checks are running.
 Wasm replay passed all 8194 rows with equal bits; Python bindings passed 185 tests, Perl passed 709 tests, and MATLAB style/lint/metrics passed. Gate continues through native binding checks.
 MATLAB tests and package install test passed; waiting for the remaining Excel gate steps. The only source edit removes a helper without changing its expression or call order.
+Complete MATLAB replay passed 8198 rows with zero differences; Excel type checks, lint, formatting and manifest checks passed. Excel runtime and XLL checks remain in the running gate.
