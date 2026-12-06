@@ -12,16 +12,16 @@ func checkK[T Float](k []T, n int) error {
 	return nil
 }
 
-func rrTerms[T Float](z, k []T, sum, v T) (T, T) {
-	var g, gp T
+func rrTerms[T Float](z, k []T, sum, v T) (g, gp T) {
 	for i, zi := range z {
-		if zi > 0 {
-			delta := k[i] - 1
-			den := mulAdd(delta, v, 1)
-			term := (zi / sum) * delta / den
-			g = T(g) + T(term)
-			gp = T(gp) - T((term*delta)/den)
+		if zi <= 0 {
+			continue
 		}
+		delta := k[i] - 1
+		den := mulAdd(delta, v, 1)
+		term := (zi / sum) * delta / den
+		g = T(g) + T(term)
+		gp = T(gp) - T((term*delta)/den)
 	}
 	return g, gp
 }
@@ -33,7 +33,7 @@ func rrTerms[T Float](z, k []T, sum, v T) (T, T) {
 // NoValueError marks a nonfinite result; NoConvergenceError follows 200 iterations.
 func RachfordRice[T Float](z, k []T) (T, error) {
 	sum, err := checkFractions("z", z, len(z))
-	if err = firstError(err, checkK(k, len(z))); err != nil {
+	if err := firstError(err, checkK(k, len(z))); err != nil {
 		return 0, err
 	}
 	kmin, kmax := T(1), T(1)
@@ -42,7 +42,7 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 			kmin, kmax = min(kmin, k[i]), max(kmax, k[i])
 		}
 	}
-	if err = badInput(kmin >= 1 || kmax <= 1, "k", "positive feed entries need K values both above and below 1"); err != nil {
+	if err := badInput(kmin >= 1 || kmax <= 1, "k", "positive feed entries need K values both above and below 1"); err != nil {
 		return 0, err
 	}
 	lo, hi := 1/(1-kmax), 1/(1-kmin)
@@ -77,7 +77,7 @@ func RachfordRice[T Float](z, k []T) (T, error) {
 // NoValueError marks nonfinite output. Zero feeds give zero; output tails are untouched.
 func PhaseCompositions[T Float](z, k []T, v T, x, y []T) error {
 	sum, err := checkFractions("z", z, len(z))
-	if err = firstError(err, checkK(k, len(z)), checkFinite("v", v), checkMinLen("x", len(x), len(z)), checkMinLen("y", len(y), len(z))); err != nil {
+	if err := firstError(err, checkK(k, len(z)), checkFinite("v", v), checkMinLen("x", len(x), len(z)), checkMinLen("y", len(y), len(z))); err != nil {
 		return err
 	}
 	for i, zi := range z {
