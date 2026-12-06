@@ -8,7 +8,6 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given published coefficient formulas and f32 inputs, when evaluated, then independent f64-polynomial results rounded once agree and tests/sverif.rs::published_coefficients_round_once runs without ignore.
 2. Given core numeric function docs, when reviewed, then each declares its f32 computation rule and release scope wording agrees with present module exports; prove via Rust documentation tests.
-
 KEY_TAIL: SVERIF-FIX-2-VALIDATION-COVERAGE
 TITLE: Complete fresh range and binding verification
 SIZE: m
@@ -20,7 +19,6 @@ CRITERIA:
 1. Given all 37 spec functions, when generated fresh inputs are replayed, then both precisions and all output elements satisfy independent references at unchanged bounds, with explicit constant-input exceptions; tests/sverif.rs proves this.
 2. Given spec range boundaries, special values and caller storage, when probed, then documented results/errors and order hold in both types; tests/sverif.rs proves the matrix and each test stays under 5 seconds.
 3. Given present binding declarations, when replay and malformed-call tests run, then direct methods, NoConvergence details and protocol errors have named witnesses in capi/tests/, wasm/tests/, go/ and python/tests/.
-
 KEY_TAIL: SVERIF-FIX-3-ORACLE-WRAPPER
 TITLE: Restore reproducible fugacity oracle generation
 SIZE: m
