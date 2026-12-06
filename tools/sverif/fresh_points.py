@@ -79,9 +79,7 @@ def generate(g: ModuleType, date: str) -> None:
                 lines.append("\t".join((label, name, ",".join(f"{v:.17g}" for v in args),
                                          f"{row.o:.17g}", f"{bounds[name]:.0f}",
                                          "-" if row.x is None else f"{row.x:.17g}")))
-    output = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    output.write_text("\n".join(lines) + "\n")
-    print(f"Generated {len(lines) - 3} fresh scalar points")
+    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
 
 
 def main() -> None:
