@@ -38,7 +38,7 @@ def candidates(g: ModuleType, name: str) -> list:
     selected = []
     grid = g.GRIDS[name]
     for raw in (grid[i * (len(grid) - 1) // 5] for i in range(6)):
-        row = list(raw)
+        row = [*raw[:3], 1] if name == "z_roots" else list(raw)
         row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
             selected.append(tuple(row))

@@ -1,5 +1,5 @@
 # SVERIF report
-Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Grade D (F1). Main fixture tolerances still pass; the grade reflects the explicit D45 arithmetic contract, not a claim of large relative errors.
+Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit. Grade D (F1). Main fixture tolerances still pass; the grade reflects the explicit D45 arithmetic contract, not a claim of large relative errors.
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1 | yes | Core replay_f32/replay_f64 tests compile the scope signatures; src/lib.rs exports. |
