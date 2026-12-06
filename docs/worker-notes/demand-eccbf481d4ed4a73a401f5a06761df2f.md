@@ -7,3 +7,4 @@ Read scope and all specs; restricted upstream unavailable. Broad signature filte
 - 2026-12-06T20:31:07Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-eccbf481d4ed4a73a401f5a06761df2f.md.
 - 2026-12-06T20:32:08Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-eccbf481d4ed4a73a401f5a06761df2f.md.
 Wrote 101 independent Given/When/Then statements across D1-D7, with provenance limits, signature inventory and source/check columns. Structural and spec-name checks pass; next run required gate without revising definitions from its results.
+Gate is running with run-local TMPDIR and XDG_CACHE_HOME; document structure and all 15 spec function inventories passed. No implementation changes made.
