@@ -7,3 +7,4 @@ Added a regression test requiring zero report exceptions and no baseline entry. 
 The regression test failed as expected (two exceptions). Replaced the report helper import with local checked parsing, removed both baseline counts, and Clippy now passes without exceptions.
 Focused lint tests pass and the generated report matches committed bytes. Added report/invalid-field tests; the example test build exposed a pre-existing test caller needing the new fallible return type, which I am updating.
 Report byte comparison and all six lint policy tests pass. The new reader removes unchecked indexing and explicit panics, and keeps route O/X/P replay operations in their original order. Starting the final full gate.
+Final review confirms changes are confined to the two task files, the shrinking lint baseline, and required worker notes. Fixture manifest verification passes; no public API or core arithmetic file changed.
