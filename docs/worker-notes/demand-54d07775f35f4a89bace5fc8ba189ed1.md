@@ -5,3 +5,4 @@ Focused lint and report tests pass before the budget fix; I will fold the seed-e
 Removed seed_entries by folding its unchanged expression into all; focused tests (6 lint, 3 report), Clippy with denied warnings, formatting, and lint checker pass. Full gate is running.
 The full gate has passed Rust workspace tests and reached the byte-for-byte report comparison; no public API or fixture files were changed.
 Gate passed report byte comparison, Rust/no_std tests, docs, embedded build and C checks, then staticcheck failed on its read-only home cache. Rerunning with temporary writable Go lint caches.
+Second gate run uses only command-scoped temporary cache paths; Rust workspace tests and byte-identical report validation pass again.
