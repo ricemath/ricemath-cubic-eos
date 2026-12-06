@@ -20,3 +20,4 @@ No-default-features tests, documentation, embedded builds and C checks passed (3
 Go build and formatting checks passed; staticcheck/golangci-lint running. No gate failure observed. Final document stays at 102 statements/114 lines.
 Go static analysis reported zero issues. Gate now runs race-detector tests and one benchmark pass; no document changes.
 Go pure and cgo race-detector tests passed. Waiting for remaining benchmark/binding gate steps and final GATE GREEN.
+Go race tests and benchmark pass completed successfully; gate cross-builds Go targets next. No source or fixture edits.
