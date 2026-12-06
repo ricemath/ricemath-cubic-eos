@@ -108,3 +108,15 @@ fn gate_runs_all_lint_steps() {
     }
     assert!(gate.contains("python3 -I tools/lint/check_lints.py --self-test"));
 }
+
+/// Given the report example, when checked, then it needs no lint exceptions.
+#[test]
+fn validation_report_has_no_lint_exceptions() {
+    assert_eq!(
+        exceptions(include_str!("../examples/validation_report.rs")),
+        "0\n\n"
+    );
+    assert!(!include_str!("../tools/lint/baseline.txt")
+        .lines()
+        .any(|line| line.starts_with("examples/validation_report.rs ")));
+}
