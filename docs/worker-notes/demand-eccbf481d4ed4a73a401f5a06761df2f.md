@@ -18,3 +18,4 @@ No-default-features build still active with no new diagnostics. All requested de
 No-default-features build finished and tests are passing so far; gate continues. Required source restrictions and extra notes-file exception are disclosed in dod.md.
 No-default-features tests, documentation, embedded builds and C checks passed (304 smoke checks). Gate has reached Go build/vet/lint/binding validation.
 Go build and formatting checks passed; staticcheck/golangci-lint running. No gate failure observed. Final document stays at 102 statements/114 lines.
+Go static analysis reported zero issues. Gate now runs race-detector tests and one benchmark pass; no document changes.
