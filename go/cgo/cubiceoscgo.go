@@ -50,6 +50,7 @@ import "C"
 
 import (
 	"fmt"
+	"unsafe"
 
 	cubiceos "github.com/ricemath/ricemath-cubic-eos-rust/go"
 )
