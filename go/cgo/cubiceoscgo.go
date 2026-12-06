@@ -185,7 +185,8 @@ func WilsonPressure(comp *cubiceos.Component[float64], t float64) (float64, erro
 func NewMixture(f cubiceos.Family, comps []cubiceos.Component[float64], kij []float64) (*cubiceos.Mixture[float64], error) {
 	m := C.rm_cubiceos_mixture{comps: pointer[cubiceos.Component[float64], C.rm_cubiceos_component](comps), comps_len: C.size_t(len(comps)), kij: pointer[float64, C.double](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(f)}
 	var d C.rm_cubiceos_error_detail
-	if err := failure(C.bridge_mixture_check(m, &d), &d); err != nil {
+	err := failure(C.bridge_mixture_check(m, &d), &d)
+	if err != nil {
 		return nil, err
 	}
 	return cubiceos.NewMixture(f, comps, kij)
@@ -354,7 +355,8 @@ func WilsonPressureF32(comp *cubiceos.Component[float32], t float32) (float32, e
 func NewMixtureF32(f cubiceos.Family, comps []cubiceos.Component[float32], kij []float32) (*cubiceos.Mixture[float32], error) {
 	m := C.rm_cubiceos_mixture_f32{comps: pointer[cubiceos.Component[float32], C.rm_cubiceos_component_f32](comps), comps_len: C.size_t(len(comps)), kij: pointer[float32, C.float](kij), kij_len: C.size_t(len(kij)), family: C.int32_t(f)}
 	var d C.rm_cubiceos_error_detail
-	if err := failure(C.bridge_mixture_check_f32(m, &d), &d); err != nil {
+	err := failure(C.bridge_mixture_check_f32(m, &d), &d)
+	if err != nil {
 		return nil, err
 	}
 	return cubiceos.NewMixture(f, comps, kij)

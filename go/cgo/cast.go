@@ -2,5 +2,5 @@ package cubiceoscgo
 
 import "unsafe"
 
-// cast reinterprets a pointer between two types of identical layout.
+// cast is confined to pointer-free Go/C boundary values with identical field layouts.
 func cast[V, W any](v *V) *W { return (*W)(unsafe.Pointer(v)) }
