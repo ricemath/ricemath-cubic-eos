@@ -23,3 +23,4 @@ Go pure and cgo race-detector tests passed. Waiting for remaining benchmark/bind
 Go race tests and benchmark pass completed successfully; gate cross-builds Go targets next. No source or fixture edits.
 Go cross builds remain active without new diagnostics; all task documentation complete, awaiting gate result.
 Go cross builds passed; wasm replay matched native bits, Python ctypes tests passed, and Perl tests passed. Gate now checks MATLAB/Excel adapters; results remain separate from independent definitions.
+MATLAB/Octave tests and replay passed with no differences. Gate continues to remaining adapter checks; awaiting final status.
