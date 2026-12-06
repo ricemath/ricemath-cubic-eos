@@ -17,3 +17,4 @@ Standard Rust workspace tests and 51 core doctests passed; validation report mat
 No-default-features build still active with no new diagnostics. All requested definitions are written; waiting for full gate before final handoff.
 No-default-features build finished and tests are passing so far; gate continues. Required source restrictions and extra notes-file exception are disclosed in dod.md.
 No-default-features tests, documentation, embedded builds and C checks passed (304 smoke checks). Gate has reached Go build/vet/lint/binding validation.
+Go build and formatting checks passed; staticcheck/golangci-lint running. No gate failure observed. Final document stays at 102 statements/114 lines.
