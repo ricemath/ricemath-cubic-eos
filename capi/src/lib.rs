@@ -537,7 +537,6 @@ mod adapters {
             core::ptr::copy_nonoverlapping(storage.as_ptr(), out, m.count()); tm.write(distance); Ok(())
         }))
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
     pub(super) unsafe fn a_pt_flash<T: Float>(mixture: *const RmCubiceosMixture<T>, z: *const T, z_len: usize, t: T, p: T, x: *mut T, y: *mut T, xy_len: usize, out: *mut RmCubiceosFlash<T>) -> Result<(), Fail> {
         sf!(with_mixture(mixture, |m| {
             let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
@@ -618,13 +617,11 @@ mod adapters {
     pub(super) unsafe fn a_wilson_dew_temperature<T: Float>(comps: Comp<T>, comps_len: usize, y: *const T, y_len: usize, p: T, out: *mut T) -> Result<(), Fail> {
         let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_dew_temperature(c, core::slice::from_raw_parts(y, y_len), p)))?; sf!(out.write(r)); Ok(())
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
     pub(super) unsafe fn a_wilson_vapor_fraction<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, k_len: usize, out: *mut T) -> Result<(), Fail> {
         let mut ks = [T::ZERO; 64];
         let r = sf!(with_comps(comps, comps_len, |c| wilson::wilson_vapor_fraction(c, core::slice::from_raw_parts(z, z_len), t, p, ks.split_at_mut(k_len.min(64)).0)))?;
         sf!(copy_out(&ks, k, comps_len)); sf!(out.write(r)); Ok(())
     }
-    #[expect(clippy::too_many_arguments, reason = "C ABI: each slice is a pointer and a length")]
     pub(super) unsafe fn a_wilson_flash<T: Float>(comps: Comp<T>, comps_len: usize, z: *const T, z_len: usize, t: T, p: T, k: *mut T, x: *mut T, y: *mut T, xyk_len: usize, out: *mut T) -> Result<(), Fail> {
         let (mut ks, mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64], [T::ZERO; 64]);
         let n = xyk_len.min(64);
