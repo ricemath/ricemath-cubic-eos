@@ -1,4 +1,3 @@
-# SVERIF report
 Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit. Grade D (F1). Main fixture tolerances still pass; the grade reflects the explicit D45 arithmetic contract, not a claim of large relative errors.
 | Statement | Result | Evidence |
 |---|---|---|
@@ -103,7 +102,7 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Partial audit
 | D7.4 | yes | Only new ignore names F1 with a failing run below; unavailable and incomplete checks disclosed in F2. |
 | D7.5 | yes | New focused tests finish under one second total; no service access, whole-board reads or Petri changes. |
 | D7.6 | yes | dod.md unchanged: 102 unique statements, 114 lines, dated base header; mandatory worker record acknowledged. |
-| D7.7 | SKIPPED | Final gate pending; initial run failed while new tests/generator were being written, not evidence of a base defect. |
+| D7.7 | SKIPPED | Gate reached Wine harness, then failed: wineserver mkdir under read-only runtime directory. Rerun with task-local XDG_RUNTIME_DIR pending; earlier checks passed. |
 
 F1 — D — D6.4/D45: SRK m_factor with f32 omega=-0.3 evaluates published coefficients in f32. Formula source: spec/eos.yaml and formulas.py m_o. Independent f64 polynomial rounded via Float gives -0.00804002; actual -0.008040041. tests/sverif.rs published_coefficients_round_once is ignored for this defect. No production fix made.
 F2 — B — All SKIPPED and incomplete validation grouped here. Upstream EOS sources are not authorized by PROVENANCE.md; --upstream-src rejects them explicitly. cargo public-api unavailable (pub use fallback used). cargo llvm-cov 0.9.1 installed but llvm-tools-preview absent; command failed trying installation with read-only filesystem, so coverage SKIPPED, never correctness evidence. No exhaustive all-position special-value, regime-transition or binding-method matrix exists; fresh sampling currently covers 20 of 37 functions, up to six scalar rows per type, spanning the stored grid, not an exhaustive boundary sweep. This audit does not certify unchecked items.
