@@ -384,14 +384,21 @@ macro_rules! is_null {
 }
 
 macro_rules! export {
+    (@call a_pt_flash, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
+        a_pt_flash::<$t>($m, ($z, $nz), $temp, $p, ($x, $y, $n), $out)
+    };
+    (@call a_wilson_vapor_fraction, $t:ty, $c:expr, $nc:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $k:expr, $nk:expr, $out:expr) => {
+        a_wilson_vapor_fraction::<$t>(($c, $nc), ($z, $nz), $temp, $p, ($k, $nk), $out)
+    };
+    (@call a_wilson_flash, $t:ty, $c:expr, $nc:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $k:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
+        a_wilson_flash::<$t>(($c, $nc), ($z, $nz), $temp, $p, ($k, $x, $y, $n), $out)
+    };
+    (@call $ad:ident, $t:ty, $($a:expr),*) => { $ad::<$t>($($a),*) };
     ($doc:literal, $n64:ident, $n32:ident, $ad:ident, ($($a:ident: $k:ident),*)) => {
-        export!($doc, $n64, $n32, $ad, ($($a: $k),*), ($($a),*));
+        export!(@one $doc, $n64, $ad, f64, ($($a: $k),*));
+        export!(@one $doc, $n32, $ad, f32, ($($a: $k),*));
     };
-    ($doc:literal, $n64:ident, $n32:ident, $ad:ident, ($($a:ident: $k:ident),*), ($($arg:expr),*)) => {
-        export!(@one $doc, $n64, $ad, f64, ($($a: $k),*), ($($arg),*));
-        export!(@one $doc, $n32, $ad, f32, ($($a: $k),*), ($($arg),*));
-    };
-    (@one $doc:literal, $name:ident, $ad:ident, $t:ty, ($($a:ident: $k:ident),*), ($($arg:expr),*)) => {
+    (@one $doc:literal, $name:ident, $ad:ident, $t:ty, ($($a:ident: $k:ident),*)) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -412,7 +419,7 @@ macro_rules! export {
                     }
                 )*
                 // SAFETY: each pointer is non-null here; the caller guarantees its validity.
-                unsafe { $ad::<$t>($($arg),*) }
+                unsafe { export!(@call $ad, $t, $($a),*) }
             });
             finish(result, detail)
         }
@@ -428,7 +435,7 @@ export!("Writes the core `pressure` result on success.", rm_cubiceos_pressure, r
 export!("Writes the core `phase_compositions` result on success.", rm_cubiceos_phase_compositions, rm_cubiceos_phase_compositions_f32, a_phase_compositions, (z: in_real, z_len: size, k: in_real, k_len: size, v: real, x: out_real, y: out_real, xy_len: size));
 export!("Writes the core `tangent_plane_distance` result on success.", rm_cubiceos_tangent_plane_distance, rm_cubiceos_tangent_plane_distance_f32, a_tangent_plane_distance, (mixture: in_mixture, z: in_real, z_len: size, w: in_real, w_len: size, t: real, p: real, out: out_real));
 export!("Writes the core `stability_test` result on success.", rm_cubiceos_stability_test, rm_cubiceos_stability_test_f32, a_stability_test, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, out: out_real, out_len: size, tm: out_real));
-export!("Writes the core `pt_flash` result on success.", rm_cubiceos_pt_flash, rm_cubiceos_pt_flash_f32, a_pt_flash, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, x: out_real, y: out_real, xy_len: size, out: out_flash), (mixture, (z, z_len), t, p, (x, y, xy_len), out));
+export!("Writes the core `pt_flash` result on success.", rm_cubiceos_pt_flash, rm_cubiceos_pt_flash_f32, a_pt_flash, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, x: out_real, y: out_real, xy_len: size, out: out_flash));
 
 // C group: mixture parameters, roots and vapor fraction
 export!("Checks the mixture inputs.", rm_cubiceos_mixture_check, rm_cubiceos_mixture_check_f32, a_mixture_check, (mixture: in_mixture));
@@ -457,8 +464,8 @@ export!("Writes the Wilson bubble pressure.", rm_cubiceos_wilson_bubble_pressure
 export!("Writes the Wilson dew pressure.", rm_cubiceos_wilson_dew_pressure, rm_cubiceos_wilson_dew_pressure_f32, a_wilson_dew_pressure, (comps: in_components, comps_len: size, y: in_real, y_len: size, t: real, out: out_real));
 export!("Writes the Wilson bubble temperature.", rm_cubiceos_wilson_bubble_temperature, rm_cubiceos_wilson_bubble_temperature_f32, a_wilson_bubble_temperature, (comps: in_components, comps_len: size, x: in_real, x_len: size, p: real, out: out_real));
 export!("Writes the Wilson dew temperature.", rm_cubiceos_wilson_dew_temperature, rm_cubiceos_wilson_dew_temperature_f32, a_wilson_dew_temperature, (comps: in_components, comps_len: size, y: in_real, y_len: size, p: real, out: out_real));
-export!("Writes the Wilson vapor fraction and the K values.", rm_cubiceos_wilson_vapor_fraction, rm_cubiceos_wilson_vapor_fraction_f32, a_wilson_vapor_fraction, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, k_len: size, out: out_real), ((comps, comps_len), (z, z_len), t, p, (k, k_len), out));
-export!("Writes the Wilson flash vapor fraction, the K values and both compositions; k, x and y share the length `xyk_len`.", rm_cubiceos_wilson_flash, rm_cubiceos_wilson_flash_f32, a_wilson_flash, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, x: out_real, y: out_real, xyk_len: size, out: out_real), ((comps, comps_len), (z, z_len), t, p, (k, x, y, xyk_len), out));
+export!("Writes the Wilson vapor fraction and the K values.", rm_cubiceos_wilson_vapor_fraction, rm_cubiceos_wilson_vapor_fraction_f32, a_wilson_vapor_fraction, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, k_len: size, out: out_real));
+export!("Writes the Wilson flash vapor fraction, the K values and both compositions; k, x and y share the length `xyk_len`.", rm_cubiceos_wilson_flash, rm_cubiceos_wilson_flash_f32, a_wilson_flash, (comps: in_components, comps_len: size, z: in_real, z_len: size, t: real, p: real, k: out_real, x: out_real, y: out_real, xyk_len: size, out: out_real));
 export!("Writes the saturation pressure of a component.", rm_cubiceos_saturation_pressure, rm_cubiceos_saturation_pressure_f32, a_saturation_pressure, (family: code, comp: in_component, t: real, out: out_real));
 export!("Writes the liquid and vapor roots at saturation: `out_pair` holds two values.", rm_cubiceos_saturation_z, rm_cubiceos_saturation_z_f32, a_saturation_z, (family: code, comp: in_component, t: real, out: out_pair));
 export!("Writes the saturation temperature of a component.", rm_cubiceos_saturation_temperature, rm_cubiceos_saturation_temperature_f32, a_saturation_temperature, (family: code, comp: in_component, p: real, out: out_real));
