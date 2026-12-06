@@ -226,7 +226,7 @@ fn line(
     k: f64,
     last: bool,
 ) -> Result<(), core::fmt::Error> {
-    let (rows, error_rows, x_rows) = r.counts();
+    let (rows, error_rows, x_rows) = (r.rows, r.error_rows, r.x_rows);
     let comma = if last { "" } else { "," };
     writeln!(
         out,
@@ -518,13 +518,6 @@ mod common {
         pub(crate) x_rows: usize,
         /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
         pub(crate) worst: f64,
-    }
-
-    impl Report {
-        /// `(rows, error_rows, x_rows)`: the counts that a test compares with the fixture.
-        pub(crate) fn counts(&self) -> (usize, usize, usize) {
-            (self.rows, self.error_rows, self.x_rows)
-        }
     }
 
     /// `err <= bound`, false for NaN: the form of every bound check of the helper.
