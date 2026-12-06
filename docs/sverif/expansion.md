@@ -84,6 +84,11 @@ The session-required worker record under docs/worker-notes/ is the sole exceptio
 requested docs/sverif-only diff. Temporary Rust structural checks run under target/sverif-tmp/
 and check the table, proposed-spec keys/routes, links, ranking, line count and changed paths.
 
+Validation: three temporary Rust structural tests passed. Two full gate runs passed every stage
+through Excel and XLL build/lint, then stopped at the Wine harness because its system runtime
+directory is read-only. Local runtime overrides and shorter local temp aliases did not resolve it.
+GATE GREEN was not reached; the XLL harness requires an environment with a writable Wine runtime.
+
 Ranked implementation candidates and decisions before starting (best use/size first):
 1. C1 molar_volume — [draft](proposed/molar_volume.yaml); confirm module/export scope and MIX_WORK scratch contract.
 2. C2 ln_phi_phase — [draft](proposed/ln_phi_phase.yaml); confirm returned Z and output/error write policy.
