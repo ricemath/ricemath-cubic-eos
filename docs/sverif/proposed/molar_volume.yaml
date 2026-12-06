@@ -1,0 +1,30 @@
+# Draft only; no implementation, generated data or tolerance is claimed.
+name: molar_volume
+module: volume
+status: proposed
+row: PROPOSED-MOLAR-VOLUME
+functions: [molar_volume]
+signatures: |
+  pub fn molar_volume<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, phase: Phase, work: &mut [T]) -> Result<T, Error>
+summary: "C1: molar volume in m^3/mol from caller T/P/composition and phase selection"
+fixture: "proposed: generated molar_volume.tsv and molar_volume_f32.tsv; generator row approval required"
+formula: "Normalize x; compute mixture_params and Reduced at T/P; select Z with z_phase; return Z R T / P. No volume translation is applied."
+range_note: "Existing mixture/fraction checks, finite positive t then p, work >= MIX_WORK*n; inherited alpha-domain/root errors. NoValue for a nonfinite or nonpositive result. Phase selection inherits G8, including first root on a Gibbs tie."
+citations:
+  - source: "spec/mixing.yaml; spec/roots.yaml; spec/volume.yaml; PLAN.md"
+    locator: "formula; signatures; G2-G4 and G8"
+    read: direct
+  - source: "External attributions inherited from the cited repository specs; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated phase-volume rows, when replayed in both types, then 60-digit mpmath roots and ZRT/P agree within generated bounds; S solves pressure at 80 digits."
+    test: "tests/molar_volume.rs: replay_f64, replay_f32 (proposed)"
+  - route: X
+    what: "Given independent pressure equations, when scipy brentq isolates physical roots, then selected volumes agree with O; root classification is independent of the crate."
+    test: "tests/molar_volume.rs: independent_x (proposed)"
+  - route: P
+    what: "Given one- and three-root states and scaled feeds, when molar_volume is called, then pressure returns the input P and phase ordering and normalization hold; cover zero fractions, short work and invalid t/p."
+    test: "tests/molar_volume.rs: pressure_round_trip_and_errors (proposed; both precisions)"
+types: [f32, f64]
