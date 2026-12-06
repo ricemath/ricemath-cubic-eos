@@ -17,7 +17,7 @@ func maxValue[T Float]() T { return fromF64[T](choose(is32[T](), math.MaxFloat32
 func LnPhi[T Float](mix *Mixture[T], x []T, t, p, z T, work, out []T) error {
 	n := mix.Count()
 	_, err := checkFractions("x", x, n)
-	if err = firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z),
+	if err := firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z),
 		checkMinLen("work", len(work), mixWork*n), checkMinLen("out", len(out), n)); err != nil {
 		return err
 	}
@@ -173,7 +173,7 @@ func stabilityTrial[T Float](mix *Mixture[T], z, d []T, t, p T, work []T) (T, er
 func StabilityTest[T Float](mix *Mixture[T], z []T, t, p T, work, out []T) (T, error) {
 	n := mix.Count()
 	sz, err := checkFractions("z", z, n)
-	if err = firstError(err, checkPositive("t", t), checkPositive("p", p),
+	if err := firstError(err, checkPositive("t", t), checkPositive("p", p),
 		checkMinLen("work", len(work), 6*n), checkMinLen("out", len(out), n)); err != nil {
 		return 0, err
 	}
@@ -212,7 +212,7 @@ func StabilityTest[T Float](mix *Mixture[T], z []T, t, p T, work, out []T) (T, e
 }
 
 // phaseRoots returns the liquid and vapor roots of the cubic; they are equal for one root.
-func phaseRoots[T Float](f Family, a, b T) (T, T, error) {
+func phaseRoots[T Float](f Family, a, b T) (lo, hi T, err error) {
 	roots, err := ZRoots(f, a, b)
 	if err != nil {
 		return 0, 0, err
@@ -508,7 +508,7 @@ func (m *mixSat[T]) update(norm T) (sum, change, residual T, trivial bool, err e
 func newMixSat[T Float](mix *Mixture[T], feed []T, t T, work, out []T, dew bool) (*mixSat[T], T, error) {
 	n := mix.Count()
 	total, err := checkFractions(choose(dew, "y", "x"), feed, n)
-	if err = firstError(err, checkPositive("t", t), checkMinLen("work", len(work), SaturationWork*n),
+	if err := firstError(err, checkPositive("t", t), checkMinLen("work", len(work), SaturationWork*n),
 		checkMinLen(choose(dew, "x", "y"), len(out), n)); err != nil {
 		return nil, 0, err
 	}
