@@ -5,3 +5,5 @@ I will keep fixture files and public API files unchanged.
 Initial Clippy passes with two remaining example-level exceptions; lint_standard entries were already cleared in the base. Inspecting a local report adapter because tests/common is protected.
 Added a regression test requiring zero report exceptions and no baseline entry. The report will use local fallible fixture parsing and retain the same replay arithmetic; shared test helpers stay unchanged.
 The regression test failed as expected (two exceptions). Replaced the report helper import with local checked parsing, removed both baseline counts, and Clippy now passes without exceptions.
+Focused lint tests pass and the generated report matches committed bytes. Added report/invalid-field tests; the example test build exposed a pre-existing test caller needing the new fallible return type, which I am updating.
+Report byte comparison and all six lint policy tests pass. The new reader removes unchecked indexing and explicit panics, and keeps route O/X/P replay operations in their original order. Starting the final full gate.
