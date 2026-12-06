@@ -3,3 +3,5 @@ I will preserve the task plan, public APIs, arithmetic order, and fixture bytes.
 I will reduce the function count within the authorized files and run focused checks.
 I will finish by running the configured project gate and record its outcome.
 The nine focused tests passed before editing; the existing lint fixes are present. Removed the single-use Report::counts helper and read its three fields at the call site, cutting the added function count by one without changing arithmetic.
+Formatting, Clippy, lint policy, and all nine focused tests pass. Also replaced the fixed fixture-error constructor with an identical Copy constant, removing a clearly new function from the original task diff; the gate is progressing through language bindings.
+The final edits pass all nine focused tests, rustfmt, and workspace Clippy. The first gate stopped at Staticcheck's read-only external cache; rerunning the unchanged gate with XDG cache and runtime directories under target/.
