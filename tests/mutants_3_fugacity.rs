@@ -68,7 +68,11 @@ fn stability_is_scale_invariant_bit_for_bit() {
 /// Given a subcritical temperature, when the pressure is inverted, then the same temperature returns.
 #[test]
 fn saturation_round_trip_from_temperature() {
-    let comp = Component { tc: 190.564_f64, pc: 4599200.0, omega: 0.01142 };
+    let comp = Component {
+        tc: 190.564_f64,
+        pc: 4599200.0,
+        omega: 0.01142,
+    };
     for t in [60.0, 100.0, 150.0, 190.0] {
         let p = saturation_pressure(Family::Pr, &comp, t).unwrap();
         assert!(p > 0.0 && p < comp.pc, "t {t}: {p}");
@@ -80,7 +84,11 @@ fn saturation_round_trip_from_temperature() {
 /// Given a pressure just under `pc`, when inverted, then the temperature is below `tc`.
 #[test]
 fn saturation_temperature_near_critical_and_low() {
-    let comp = Component { tc: 190.564_f64, pc: 4599200.0, omega: 0.01142 };
+    let comp = Component {
+        tc: 190.564_f64,
+        pc: 4599200.0,
+        omega: 0.01142,
+    };
     for p in [1e-3, 1.0, 1e5, 4.5e6] {
         let t = saturation_temperature(Family::Pr, &comp, p).unwrap();
         assert!(t > 0.0 && t < comp.tc);
