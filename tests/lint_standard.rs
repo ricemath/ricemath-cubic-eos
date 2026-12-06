@@ -116,7 +116,9 @@ fn validation_report_has_no_lint_exceptions() {
         exceptions(include_str!("../examples/validation_report.rs")),
         "0\n\n"
     );
-    assert!(!include_str!("../tools/lint/baseline.txt")
-        .lines()
-        .any(|line| line.starts_with("examples/validation_report.rs ")));
+    assert!(
+        !include_str!("../tools/lint/baseline.txt")
+            .lines()
+            .any(|line| line.starts_with("examples/validation_report.rs "))
+    );
 }
