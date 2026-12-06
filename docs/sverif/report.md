@@ -101,7 +101,7 @@ Base f0679594b9bf25c1706acdb45b1ba368a70a6c1b; checked 2026-12-06. Grade D (F1).
 | D7.2 | yes | SVERIF uses existing per-function/type k and exact zero bound; common::replay rejects mismatched zero and compares O/X/P; no tolerance increased. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
 | D7.4 | yes | Only new ignore names F1 with a failing run below; unavailable and incomplete checks disclosed in F2. |
-| D7.5 | yes | New tests finish in 0.10s total; no service access, whole-board reads or Petri changes. |
+| D7.5 | yes | New tests finish in 0.13s total; no service access, whole-board reads or Petri changes. |
 | D7.6 | yes | dod.md unchanged: 102 unique statements, 114 lines, dated base header; mandatory worker record acknowledged. |
 | D7.7 | SKIPPED | Final gate pending; initial run failed while new tests/generator were being written, not evidence of a base defect. |
 
