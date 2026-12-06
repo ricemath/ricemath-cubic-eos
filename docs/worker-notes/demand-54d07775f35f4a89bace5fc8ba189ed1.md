@@ -12,3 +12,4 @@ Full gate has passed lint checks, workspace tests, C API replay tests, and the c
 The full gate reached Go static analysis but Staticcheck could not write its default cache (read-only filesystem). Retrying the unchanged gate with temporary writable cache environment variables.
 The unchanged gate is rerunning with writable temporary caches; focused tests and byte-level report verification remain green. No further implementation changes are needed.
 Temporary caches resolved the environment failure: Go staticcheck and golangci-lint now pass with zero issues. Gate continues with race tests and cross-language validation.
+Go race tests and benchmark smoke runs passed. Cross-compilation checks are still running with the writable temporary cache.
