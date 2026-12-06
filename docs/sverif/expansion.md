@@ -80,6 +80,10 @@ inputs or short buffers, when called, then documented first-argument errors occu
 Given the proposed property inputs, when the named Rust test runs, then the stated identity holds.
 Generator changes require a separate authorized row. No fixture number or tolerance is invented here.
 
+The session-required worker record under docs/worker-notes/ is the sole exception to this row's
+requested docs/sverif-only diff. Temporary Rust structural checks run under target/sverif-tmp/
+and check the table, proposed-spec keys/routes, links, ranking, line count and changed paths.
+
 Ranked implementation candidates and decisions before starting (best use/size first):
 1. C1 molar_volume — [draft](proposed/molar_volume.yaml); confirm module/export scope and MIX_WORK scratch contract.
 2. C2 ln_phi_phase — [draft](proposed/ln_phi_phase.yaml); confirm returned Z and output/error write policy.

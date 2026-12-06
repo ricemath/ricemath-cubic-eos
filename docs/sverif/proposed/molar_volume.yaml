@@ -14,7 +14,7 @@ citations:
   - source: "spec/mixing.yaml; spec/roots.yaml; spec/volume.yaml; PLAN.md"
     locator: "formula; signatures; G2-G4 and G8"
     read: direct
-  - source: "External attributions inherited from the cited repository specs; no external text read"
+  - source: "Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978); attributions inherited from repository specs, papers not read"
     locator: missing
     read: none
 validation:
