@@ -6,13 +6,10 @@ use ricemath_cubic_eos::{
     pure_da_dt, residual_enthalpy, residual_entropy, residual_gibbs, translated_volume, wilson_k,
     wilson_ln_k, wilson_pressure, z_phase, z_roots,
 };
+#[rustfmt::skip]
 fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let f = || common::family(a[0].to_f64());
-    let comp = |offset| Component {
-        tc: a[offset],
-        pc: a[offset + 1],
-        omega: a[offset + 2],
-    };
+    let comp = |offset| Component { tc: a[offset], pc: a[offset + 1], omega: a[offset + 2] };
     match name {
         "m_factor" => m_factor(f(), a[1]),
         "alpha" => alpha(f(), a[1], a[2]),
@@ -27,28 +24,20 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "z_roots" => {
             let r = z_roots(f(), a[1], a[2])?;
             let i = common::index(a[3].to_f64());
-            Ok(if i == 0 {
-                T::from_f64(f64::from(u32::try_from(r.count).unwrap()))
-            } else {
-                r.z[i - 1]
-            })
+            Ok(if i == 0 { T::from_f64(f64::from(u32::try_from(r.count).unwrap())) } else { r.z[i - 1] })
         }
         "translated_volume" | "phase_compositions" => {
             let c = common::case(a[0].to_f64());
-            if name == "translated_volume" {
-                return translated_volume(&c.x::<T>(), &c.c::<T>(), a[1]);
-            }
+            if name == "translated_volume" { return translated_volume(&c.x::<T>(), &c.c::<T>(), a[1]); }
             let n = c.x.len();
             let (mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n]);
             phase_compositions(&c.x::<T>(), &c.k::<T>(), a[1], &mut x, &mut y)?;
-            Ok(x.into_iter()
-                .chain(y)
-                .nth(common::index(a[2].to_f64()))
-                .unwrap())
+            Ok(x.into_iter().chain(y).nth(common::index(a[2].to_f64())).unwrap())
         }
         _ => mixture_value(name, a),
     }
 }
+#[rustfmt::skip]
 fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let c = common::case(a[1].to_f64());
     let comps = c.comps::<T>();
@@ -60,12 +49,7 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "mixture_params" => {
             let p = mixture_params(&mix, &x, a[2], &mut work)?;
-            Ok(match common::index(a[3].to_f64()) {
-                0 => p.a,
-                1 => p.b,
-                2 => p.da_dt,
-                i => work[2 * n + i - 3],
-            })
+            Ok(match common::index(a[3].to_f64()) { 0 => p.a, 1 => p.b, 2 => p.da_dt, i => work[2 * n + i - 3] })
         }
         "ln_phi" => {
             let mut out = vec![T::ZERO; n];
@@ -80,11 +64,14 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             let (mut l, mut v) = (vec![T::ZERO; n], vec![T::ZERO; n]);
             let r = pt_flash(&mix, &x, a[2], a[3], &mut work, &mut l, &mut v)?;
             Ok(match common::index(a[4].to_f64()) {
-                0 => r.v,
-                2 => r.z_liquid,
-                3 => r.z_vapor,
+                0 => r.v, 2 => r.z_liquid, 3 => r.z_vapor,
                 i if i >= 4 => l.into_iter().chain(v).nth(i - 4).unwrap(),
-                _ => T::TWO,
+                _ => T::from_f64(match r.phase {
+                    ricemath_cubic_eos::FlashPhase::Liquid => 0.0,
+                    ricemath_cubic_eos::FlashPhase::Vapor => 1.0,
+                    ricemath_cubic_eos::FlashPhase::TwoPhase => 2.0,
+                    _ => 3.0,
+                }),
             })
         }
         _ => panic!("unhandled {name}"),
