@@ -55,7 +55,7 @@ import (
 	cubiceos "github.com/ricemath/ricemath-cubic-eos-rust/go"
 )
 
-// cast is confined to pointer-free Go/C boundary values with identical field layouts.
+func cast[V, W any](v *V) *W { return (*W)(unsafe.Pointer(v)) }
 
 func pointer[V, W any](s []V) *W {
 	if len(s) == 0 {
