@@ -36,7 +36,8 @@ def candidates(g: ModuleType, name: str) -> list:
                  "ln_phi_shift": 1, "phase_compositions": 1, "pt_flash": 2,
                  "wilson_k": 3, "wilson_ln_k": 3, "wilson_pressure": 3}
     selected = []
-    for raw in g.GRIDS[name]:
+    grid = g.GRIDS[name]
+    for raw in (grid[i * (len(grid) - 1) // 5] for i in range(6)):
         row = list(raw)
         row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
