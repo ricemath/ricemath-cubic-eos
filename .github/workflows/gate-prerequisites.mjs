@@ -298,7 +298,14 @@ test('Given the release workflow, when inspected, then it publishes only from a 
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /found=true/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'[\s\S]*crates-io-auth-action[\s\S]*cargo publish --locked/);
+  for (const marker of ['uses: rust-lang/crates-io-auth-action@', 'run: cargo publish --locked']) {
+    const start = publish.indexOf(`- ${marker}`);
+    assert.ok(start >= 0, `missing step: ${marker}`);
+    const next = publish.indexOf('\n      - ', start + 1);
+    const stepText = publish.slice(start, next < 0 ? undefined : next);
+    assert.match(stepText, /if: steps\.exists\.outputs\.found == 'false'/);
+  }
+  assert.match(publish, /crates-io-auth-action@[a-f0-9]{40} # v1\.0\.6\n\s+id: auth/);
   assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
