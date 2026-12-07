@@ -5,3 +5,4 @@ document equivalent mutants in docs/mutants/6-float-rachford-rice.md, rerun carg
 - wrote 3 tests (float NaN bits, d2a_dt2 high-T error); all pass. Next: hand-mutate float 159 and mixing 405, then doc.
 - doc written; running gate next
 - 2026-12-07T17:51:47Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/6-float-rachford-rice.md, docs/worker-notes/demand-80ebf8e2dd464dbbba79a298e5c6cc14.md, tests/mutants_6_float_rachford_rice.rs.
+- 2026-12-07T17:52:48Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/mutants/6-float-rachford-rice.md, docs/worker-notes/demand-80ebf8e2dd464dbbba79a298e5c6cc14.md, tests/mutants_6_float_rachford_rice.rs.
