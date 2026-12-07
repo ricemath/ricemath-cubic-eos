@@ -7,6 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 /// The folder of this package.
 fn package() -> PathBuf {
@@ -31,6 +32,12 @@ fn table<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
 
 /// Copies the built module to `<target>/tmp/pyo3-stage/_native_pyo3.abi3.so`; returns the folder.
 fn stage() -> PathBuf {
+    static STAGE: OnceLock<PathBuf> = OnceLock::new();
+    STAGE.get_or_init(copy_module).clone()
+}
+
+/// Makes the copy of `stage` (once per test process: the tests run in parallel).
+fn copy_module() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable path");
     let built = exe
         .ancestors()

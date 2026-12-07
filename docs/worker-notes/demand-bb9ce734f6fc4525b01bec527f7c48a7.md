@@ -4,3 +4,4 @@ Exception classes built at module init with the same names/bases/fields as pytho
 Root Cargo.toml: workspace exclude only. gate.sh: one pyo3 step (build, clippy, tests).
 Project rules: no pytest files; criteria proved by Rust tests in python/pyo3/tests/ that run python3.
 - module builds; wrote python/pyo3/tests/pyo3_errors.rs (Rust tests that run python3); next: run them and add gate step
+- 6 Rust tests pass (about 1 s); added gate pyo3 step; next: full gate run
