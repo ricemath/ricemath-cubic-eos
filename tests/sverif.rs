@@ -426,14 +426,18 @@ fn extension_functions_by_module_path() {
     assert!((tb - t).abs() < 1e-6 * t, "{tb}");
     let td = wilson_dew_temperature(&comps, &z, wd).unwrap();
     assert!((td - t).abs() < 1e-6 * t, "{td}");
-    let p_mid = 0.5 * (wb + wd);
+    let p_mid = f64::midpoint(wb, wd);
     let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
     let v = wilson_vapor_fraction(&comps, &z, t, p_mid, &mut k).unwrap();
     assert!(0.0 < v && v < 1.0, "{v}");
     let vf = wilson_flash(&comps, &z, t, p_mid, &mut k, &mut x, &mut y).unwrap();
     assert!((vf - v).abs() < 1e-9, "{vf} {v}");
+}
 
-    // The documented split: none of these names is a crate-root re-export.
+/// D1.14, D6.6: the root docs and PLAN.md agree with the exports: the extension functions are
+/// module-only, named in both, and PLAN.md no longer lists them as deferred.
+#[test]
+fn root_docs_and_plan_match_module_only_exports() {
     let lib = include_str!("../src/lib.rs");
     let roots: Vec<&str> = lib.lines().filter(|l| l.starts_with("pub use ")).collect();
     let plan = include_str!("../PLAN.md");

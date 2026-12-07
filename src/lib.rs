@@ -25,13 +25,13 @@
 //! The extension functions are module-only: they are not re-exported at the crate root.
 //! Import them through their modules:
 //!
-//! - [`fugacity`]: `tangent_plane_distance`, `stability_test` (Michelsen tangent plane
-//!   distance), `saturation_pressure`, `saturation_z`, `saturation_temperature` (pure
-//!   component), `bubble_pressure`, `dew_pressure` and `SATURATION_WORK` (mixture);
-//! - [`wilson`]: `wilson_bubble_pressure`, `wilson_dew_pressure`,
+//! - module [`fugacity`]: `tangent_plane_distance`, `stability_test` (Michelsen tangent
+//!   plane distance), `saturation_pressure`, `saturation_z`, `saturation_temperature`
+//!   (pure component), `bubble_pressure`, `dew_pressure` and `SATURATION_WORK` (mixture);
+//! - module [`wilson`]: `wilson_bubble_pressure`, `wilson_dew_pressure`,
 //!   `wilson_bubble_temperature`, `wilson_dew_temperature`, `wilson_vapor_fraction` and
 //!   `wilson_flash` (Wilson K-value estimates);
-//! - [`mixing`]: `mixture_d2a_dt2`.
+//! - module [`mixing`]: `mixture_d2a_dt2`.
 //!
 //! ```
 //! use ricemath_cubic_eos::fugacity::{
