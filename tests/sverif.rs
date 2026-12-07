@@ -34,7 +34,24 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             phase_compositions(&c.x::<T>(), &c.k::<T>(), a[1], &mut x, &mut y)?;
             Ok(x.into_iter().chain(y).nth(common::index(a[2].to_f64())).unwrap())
         }
+        "wilson_flash" => {
+            let c = common::case(a[0].to_f64());
+            let comps = c.comps::<T>();
+            let n = comps.len();
+            let (mut k, mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
+            let v = ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?;
+            let i = common::index(a[3].to_f64());
+            Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
+        }
         _ => mixture_value(name, a),
+    }
+}
+/// The scale of the fresh bound: Wilson flash rows use `max(|o|, 1)`, as its fixture does.
+fn scale(name: &str, o: f64) -> f64 {
+    if name == "wilson_flash" {
+        o.abs().max(1.0)
+    } else {
+        o.abs()
     }
 }
 #[rustfmt::skip]
@@ -92,7 +109,7 @@ fn fresh<T: Float>(label: &str) {
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
-        let bound = k * T::EPSILON.to_f64() * o.abs();
+        let bound = k * T::EPSILON.to_f64() * scale(v[1], o);
         assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
@@ -109,6 +126,47 @@ fn fresh_f64() {
 #[test]
 fn fresh_f32() {
     fresh::<f32>("f32");
+}
+/// Every Wilson flash output element (v, each K, x and y) and both vapor-fraction sides have
+/// fresh rows in both types, and each run of the fresh table stays fast.
+#[test]
+fn fresh_wilson_flash_coverage() {
+    for label in ["f64", "f32"] {
+        let start = std::time::Instant::now();
+        let mut seen = std::collections::BTreeMap::<(usize, usize), Vec<f64>>::new();
+        let mut cases = std::collections::BTreeMap::<usize, f64>::new();
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(3)
+        {
+            let v: Vec<_> = line.split('\t').collect();
+            if v[0] != label || v[1] != "wilson_flash" {
+                continue;
+            }
+            let a: Vec<f64> = v[2].split(',').map(|s| s.parse().unwrap()).collect();
+            cases.insert(common::index(a[0]), a[0]);
+            seen.entry((common::index(a[0]), common::index(a[3])))
+                .or_default()
+                .push(v[3].parse().unwrap());
+        }
+        assert!(cases.len() >= 4, "{label}: {cases:?}");
+        for (c, code) in &cases {
+            let n = common::case(*code).comps::<f64>().len();
+            for i in 0..=3 * n {
+                assert!(
+                    seen.contains_key(&(*c, i)),
+                    "{label}: case {c} element {i} has no row"
+                );
+            }
+        }
+        let fractions: Vec<f64> = seen
+            .iter()
+            .filter(|(k, _)| k.1 == 0)
+            .flat_map(|(_, v)| v.clone())
+            .collect();
+        assert!(fractions.iter().any(|v| *v < 0.5) && fractions.iter().any(|v| *v > 0.5));
+        assert!(start.elapsed().as_secs() < 5);
+    }
 }
 #[test]
 fn published_coefficients_round_once() {
@@ -369,15 +427,20 @@ fn oracle_ln_phi_routes_agree_off_root() {
     assert_eq!(ran, 4);
 }
 
+// ---- Mixture, flash, saturation and stability: special values, error order, critical
+// rejection, component permutation and splitting (follow-up F2). ----
+
+// The module paths that the root docs give for these extension functions (module-only).
+use ricemath_cubic_eos::fugacity::{
+    SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
+    saturation_z, stability_test, tangent_plane_distance,
+};
+use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+
 /// D1.14, D1.16, D6.6: the root docs say the extension functions are module-only. Call each one
 /// by its documented module path and check that the root docs and PLAN.md agree with that.
 #[test]
 fn extension_functions_by_module_path() {
-    use ricemath_cubic_eos::fugacity::{
-        SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure,
-        saturation_temperature, saturation_z, stability_test, tangent_plane_distance,
-    };
-    use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
     use ricemath_cubic_eos::wilson::{
         wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure,
         wilson_dew_temperature, wilson_flash, wilson_vapor_fraction,
@@ -473,4 +536,486 @@ fn root_docs_and_plan_match_module_only_exports() {
             "PLAN.md still defers: {deferred}"
         );
     }
+}
+
+/// Adjacent representable values in the test type.
+trait Step: Float {
+    fn up(self) -> Self;
+    fn down(self) -> Self;
+    /// The smallest positive subnormal value.
+    const TINY: Self;
+}
+impl Step for f64 {
+    fn up(self) -> Self {
+        self.next_up()
+    }
+    fn down(self) -> Self {
+        self.next_down()
+    }
+    const TINY: Self = 0.0_f64.next_up();
+}
+impl Step for f32 {
+    fn up(self) -> Self {
+        self.next_up()
+    }
+    fn down(self) -> Self {
+        self.next_down()
+    }
+    const TINY: Self = 0.0_f32.next_up();
+}
+
+const FAMILIES: [Family; 4] = [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78];
+
+/// Fraction vectors that `check_fractions` must reject for `n` entries (`n >= 2`).
+fn bad_fractions<T: Step>(n: usize) -> Vec<Vec<T>> {
+    let mut out = Vec::new();
+    let specials = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0].map(T::from_f64);
+    for bad in specials.into_iter().chain([-T::TINY]) {
+        for i in 0..n {
+            let mut x = vec![T::ONE; n];
+            x[i] = bad;
+            out.push(x);
+        }
+    }
+    out.push(vec![T::ZERO; n]);
+    out.push(vec![T::ONE; n - 1]);
+    out.push(vec![T::ONE; n + 1]);
+    out.push(Vec::new());
+    out
+}
+
+/// `Mixture::new`: special values in each component field and in `kij`, and the error order.
+#[rustfmt::skip]
+fn mixture_new_matrix<T: Step>() {
+    let comps = common::case(2.0).comps::<T>();
+    let n = comps.len();
+    let empty: [Component<T>; 0] = [];
+    expect(Mixture::new(Family::Pr, &empty, &[]), "comps");
+    let zero_kij = vec![T::ZERO; n * n];
+    assert!(Mixture::new(Family::Pr, &comps, &zero_kij).is_ok());
+    let nan_kij = vec![T::from_f64(f64::NAN); n * n];
+    for bad in not_positive::<T>() {
+        let omega_bad = if bad.is_finite() { T::from_f64(3.0).up() } else { bad };
+        for j in 0..n {
+            for name in ["tc", "pc", "omega"] {
+                let mut cs = comps.clone();
+                match name {
+                    "tc" => cs[j].tc = bad,
+                    "pc" => cs[j].pc = bad,
+                    _ => cs[j].omega = omega_bad,
+                }
+                expect(Mixture::new(Family::Pr, &cs, &[]), name);
+                // A component error is reported before a kij error.
+                expect(Mixture::new(Family::Pr, &cs, &nan_kij), name);
+            }
+            // tc before pc before omega.
+            let mut cs = comps.clone();
+            cs[j] = Component { tc: bad, pc: bad, omega: omega_bad };
+            expect(Mixture::new(Family::Pr, &cs, &[]), "tc");
+            cs[j].tc = comps[j].tc;
+            expect(Mixture::new(Family::Pr, &cs, &[]), "pc");
+        }
+    }
+    // kij: the neighbor below 1 is accepted; special values and 1 are rejected.
+    let mut k = zero_kij.clone();
+    k[1] = T::ONE.down();
+    k[n] = T::ONE.down();
+    assert!(Mixture::new(Family::Pr, &comps, &k).is_ok());
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 1.0].map(T::from_f64) {
+        let mut k = zero_kij.clone();
+        k[1] = bad;
+        k[n] = bad;
+        expect(Mixture::new(Family::Pr, &comps, &k), "kij");
+        let mut k = zero_kij.clone();
+        k[0] = bad;
+        expect(Mixture::new(Family::Pr, &comps, &k), "kij");
+    }
+    let mut asym = zero_kij.clone();
+    asym[1] = T::from_f64(0.1);
+    expect(Mixture::new(Family::Pr, &comps, &asym), "kij");
+    let mut diag = zero_kij.clone();
+    diag[0] = T::TINY;
+    expect(Mixture::new(Family::Pr, &comps, &diag), "kij");
+    for len in [1, n * n - 1, n * n + 1] {
+        expect(Mixture::new(Family::Pr, &comps, &vec![T::ZERO; len]), "kij");
+    }
+}
+
+#[test]
+fn mixture_new_matrix_f64() {
+    mixture_new_matrix::<f64>();
+}
+
+#[test]
+fn mixture_new_matrix_f32() {
+    mixture_new_matrix::<f32>();
+}
+
+/// A bad composition `xb` with every later input bad too (`nb`, empty slices): the
+/// composition is named first.
+#[rustfmt::skip]
+fn bad_fraction_first<T: Step>(mix: &Mixture<'_, T>, x: &[T], xb: &[T], nb: T) {
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    let what = format!("{:?} x {:?} with {nb:?}", mix.family(), xb.iter().map(|v| v.to_f64()).collect::<Vec<_>>());
+    let (mut short, mut none, mut none2) = (Vec::new(), Vec::new(), Vec::new());
+    assert_eq!(bad_name(mixture_params(mix, xb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(mixture_d2a_dt2(mix, xb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(ln_phi(mix, xb, nb, nb, nb, &mut short, &mut none), &what), "x");
+    for f in residuals {
+        assert_eq!(bad_name(f(mix, xb, nb, nb, nb, &mut short), &what), "x");
+    }
+    assert_eq!(bad_name(pressure(mix, xb, nb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(pt_flash(mix, xb, nb, nb, &mut short, &mut none, &mut none2), &what), "z");
+    assert_eq!(bad_name(stability_test(mix, xb, nb, nb, &mut short, &mut none), &what), "z");
+    assert_eq!(bad_name(tangent_plane_distance(mix, xb, xb, nb, nb, &mut short), &what), "z");
+    assert_eq!(bad_name(tangent_plane_distance(mix, x, xb, nb, nb, &mut short), &what), "w");
+    assert_eq!(bad_name(bubble_pressure(mix, xb, nb, &mut short, &mut none), &what), "x");
+    assert_eq!(bad_name(dew_pressure(mix, xb, nb, &mut short, &mut none), &what), "y");
+}
+
+/// A bad scalar `nb` in each position, with every later input bad: t before p, p before z,
+/// both before the slices.
+#[rustfmt::skip]
+fn bad_scalar_order<T: Step>(mix: &Mixture<'_, T>, x: &[T], nb: T, t: T, p: T) {
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    let (mut short, mut none, mut none2) = (Vec::new(), Vec::new(), Vec::new());
+    expect(mixture_params(mix, x, nb, &mut short), "t");
+    expect(mixture_d2a_dt2(mix, x, nb, &mut short), "t");
+    expect(ln_phi(mix, x, nb, nb, nb, &mut short, &mut none), "t");
+    expect(ln_phi(mix, x, t, nb, nb, &mut short, &mut none), "p");
+    expect(ln_phi(mix, x, t, p, nb, &mut short, &mut none), "z");
+    for f in residuals {
+        expect(f(mix, x, nb, nb, nb, &mut short), "t");
+        expect(f(mix, x, t, nb, nb, &mut short), "p");
+        expect(f(mix, x, t, p, nb, &mut short), "z");
+    }
+    expect(pt_flash(mix, x, nb, nb, &mut short, &mut none, &mut none2), "t");
+    expect(pt_flash(mix, x, t, nb, &mut short, &mut none, &mut none2), "p");
+    expect(stability_test(mix, x, nb, nb, &mut short, &mut none), "t");
+    expect(stability_test(mix, x, t, nb, &mut short, &mut none), "p");
+    expect(tangent_plane_distance(mix, x, x, nb, nb, &mut short), "t");
+    expect(tangent_plane_distance(mix, x, x, t, nb, &mut short), "p");
+    expect(bubble_pressure(mix, x, nb, &mut short, &mut none), "t");
+    expect(dew_pressure(mix, x, nb, &mut short, &mut none), "t");
+}
+
+/// Mixture, flash, saturation and stability functions: special values in each input position
+/// and two or more bad inputs at once (the input checked first is named).
+#[rustfmt::skip]
+fn mixture_function_matrix<T: Step>() {
+    let c = common::case(2.0);
+    let comps = c.comps::<T>();
+    let kij = c.kij::<T>();
+    let x = c.x::<T>();
+    let n = comps.len();
+    let t = T::from_f64(300.0);
+    let p = T::from_f64(1e6);
+    let z = T::ONE;
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    for family in FAMILIES {
+        let mix = Mixture::new(family, &comps, &kij).unwrap();
+        let mut w = vec![T::ZERO; 16 * n];
+        let mut o = vec![T::ZERO; n];
+        assert!(mixture_params(&mix, &x, t, &mut w).is_ok());
+        assert!(mixture_d2a_dt2(&mix, &x, t, &mut w).is_ok());
+        assert!(ln_phi(&mix, &x, t, p, z, &mut w, &mut o).is_ok());
+        assert!(tangent_plane_distance(&mix, &x, &x, t, p, &mut w).is_ok());
+        for xb in bad_fractions::<T>(n) {
+            for nb in not_positive::<T>() {
+                bad_fraction_first(&mix, &x, &xb, nb);
+            }
+        }
+        for nb in not_positive::<T>() {
+            bad_scalar_order(&mix, &x, nb, t, p);
+        }
+        slice_lengths(&mix, &x, t, p, z);
+        // z must exceed B: B and its lower neighbor are rejected after the other checks.
+        let r = mixture_params(&mix, &x, t, &mut w).unwrap().reduced(t, p);
+        for zb in [r.b, r.b.down()] {
+            expect(ln_phi(&mix, &x, t, p, zb, &mut w, &mut o), "z");
+            for f in residuals {
+                expect(f(&mix, &x, t, p, zb, &mut w), "z");
+            }
+        }
+        assert!(ln_phi(&mix, &x, t, p, r.b.up(), &mut w, &mut o).is_ok());
+        // A zero amount is allowed when the sum is positive; so is the smallest positive one.
+        for v in [T::ZERO, -T::ZERO, T::TINY] {
+            let mut x1 = x.clone();
+            x1[0] = v;
+            assert!(mixture_params(&mix, &x1, t, &mut w).is_ok());
+        }
+    }
+}
+
+/// Slice lengths: the exact need passes the length check, one short is named, work first.
+#[rustfmt::skip]
+fn slice_lengths<T: Step>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T) {
+    let n = mix.count();
+    let v = |len: usize| vec![T::ZERO; len];
+    let (mut o, mut os, mut os2) = (v(n), v(n - 1), v(n - 1));
+    assert!(mixture_params(mix, x, t, &mut v(3 * n)).is_ok());
+    expect(mixture_params(mix, x, t, &mut v(3 * n - 1)), "work");
+    expect(mixture_d2a_dt2(mix, x, t, &mut v(3 * n - 1)), "work");
+    expect(ln_phi(mix, x, t, p, z, &mut v(3 * n - 1), &mut os), "work");
+    expect(ln_phi(mix, x, t, p, z, &mut v(3 * n), &mut os), "out");
+    expect(residual_enthalpy(mix, x, t, p, z, &mut v(3 * n - 1)), "work");
+    expect(pt_flash(mix, x, t, p, &mut v(6 * n - 1), &mut os, &mut os2), "work");
+    expect(pt_flash(mix, x, t, p, &mut v(6 * n), &mut os, &mut os2), "x");
+    expect(pt_flash(mix, x, t, p, &mut v(6 * n), &mut o, &mut os2), "y");
+    assert!(tangent_plane_distance(mix, x, x, t, p, &mut v(5 * n)).is_ok());
+    expect(tangent_plane_distance(mix, x, x, t, p, &mut v(5 * n - 1)), "work");
+    expect(stability_test(mix, x, t, p, &mut v(6 * n - 1), &mut os), "work");
+    expect(stability_test(mix, x, t, p, &mut v(6 * n), &mut os), "out");
+    let s = SATURATION_WORK * n;
+    expect(bubble_pressure(mix, x, t, &mut v(s - 1), &mut os), "work");
+    expect(bubble_pressure(mix, x, t, &mut v(s), &mut os), "y");
+    expect(dew_pressure(mix, x, t, &mut v(s - 1), &mut os), "work");
+    expect(dew_pressure(mix, x, t, &mut v(s), &mut os), "x");
+}
+
+#[test]
+fn mixture_function_matrix_f64() {
+    mixture_function_matrix::<f64>();
+}
+
+#[test]
+fn mixture_function_matrix_f32() {
+    mixture_function_matrix::<f32>();
+}
+
+/// Pure saturation: component fields before t or p, and special values in each position.
+#[rustfmt::skip]
+fn pure_saturation_matrix<T: Step>() {
+    let c = common::case(1.0).comps::<T>()[0];
+    let t = c.tc * T::from_f64(0.7);
+    let p = c.pc * T::from_f64(0.1);
+    for family in FAMILIES {
+        for bad in not_positive::<T>() {
+            expect(saturation_pressure(family, &c, bad), "t");
+            expect(saturation_z(family, &c, bad), "t");
+            expect(saturation_temperature(family, &c, bad), "p");
+            let omega_bad = if bad.is_finite() { (-T::ONE).down() } else { bad };
+            for (name, comp) in [
+                ("tc", Component { tc: bad, ..c }),
+                ("pc", Component { pc: bad, ..c }),
+                ("omega", Component { omega: omega_bad, ..c }),
+                ("tc", Component { tc: bad, pc: bad, omega: omega_bad }),
+                ("pc", Component { pc: bad, omega: omega_bad, ..c }),
+            ] {
+                expect(saturation_pressure(family, &comp, t), name);
+                expect(saturation_pressure(family, &comp, bad), name);
+                expect(saturation_z(family, &comp, bad), name);
+                expect(saturation_temperature(family, &comp, p), name);
+                expect(saturation_temperature(family, &comp, bad), name);
+            }
+        }
+    }
+}
+
+#[test]
+fn pure_saturation_matrix_f64() {
+    pure_saturation_matrix::<f64>();
+}
+
+#[test]
+fn pure_saturation_matrix_f32() {
+    pure_saturation_matrix::<f32>();
+}
+
+/// Asserts a `NoValue` error.
+#[track_caller]
+fn expect_no_value<V: core::fmt::Debug>(r: &Result<V, Error>, what: &str) {
+    assert!(
+        matches!(r, Err(Error::NoValue { .. })),
+        "{what}: expected NoValue, got {r:?}"
+    );
+}
+
+/// Pure saturation at and above the critical point gives `NoValue`.
+fn pure_critical<T: Step>() {
+    for comp in common::case(5.0).comps::<T>() {
+        for family in FAMILIES {
+            for t in [comp.tc, comp.tc.up(), comp.tc * T::TWO] {
+                expect_no_value(
+                    &saturation_pressure(family, &comp, t),
+                    "saturation_pressure",
+                );
+                expect_no_value(&saturation_z(family, &comp, t), "saturation_z");
+            }
+            for p in [comp.pc, comp.pc.up(), comp.pc * T::TWO] {
+                expect_no_value(
+                    &saturation_temperature(family, &comp, p),
+                    "saturation_temperature",
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn pure_critical_f64() {
+    pure_critical::<f64>();
+}
+
+#[test]
+fn pure_critical_f32() {
+    pure_critical::<f32>();
+}
+
+/// Mixture saturation of a pure component at its critical temperature is rejected, as pure
+/// saturation is (`NoValue`, t >= tc).
+///
+/// Finding (F2, D3.16/D3.17): `bubble_pressure` and `dew_pressure` of a one-component mixture
+/// at t = tc return `Ok(pc)` in f64 and f32 (the Wilson start is pc and the equal-fugacity
+/// check holds trivially on the single critical root); `saturation_pressure` gives `NoValue`
+/// for the same state. The tests below are ignored until `src/fugacity.rs` rejects it.
+fn mixture_critical<T: Step>() {
+    for comp in common::case(5.0).comps::<T>() {
+        let comps = [comp];
+        for family in FAMILIES {
+            let mix = Mixture::new(family, &comps, &[]).unwrap();
+            let mut w = [T::ZERO; SATURATION_WORK];
+            let mut o = [T::ZERO];
+            let what = format!("{family:?} tc {}", comp.tc.to_f64());
+            let b = bubble_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
+            expect_no_value(&b, &format!("{what}: bubble_pressure at tc"));
+            let d = dew_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
+            expect_no_value(&d, &format!("{what}: dew_pressure at tc"));
+        }
+    }
+}
+
+#[test]
+#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
+fn mixture_critical_f64() {
+    mixture_critical::<f64>();
+}
+
+#[test]
+#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
+fn mixture_critical_f32() {
+    mixture_critical::<f32>();
+}
+
+/// The components, kij and feed of a case in reversed order.
+fn reversed<T: Float>(case: f64) -> (Vec<Component<T>>, Vec<T>, Vec<T>) {
+    let c = common::case(case);
+    let (mut comps, kij, mut x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+    let n = comps.len();
+    comps.reverse();
+    x.reverse();
+    let mut k = Vec::new();
+    if !kij.is_empty() {
+        for i in (0..n).rev() {
+            for j in (0..n).rev() {
+                k.push(kij[i * n + j]);
+            }
+        }
+    }
+    (comps, k, x)
+}
+
+/// The case with component 0 split into two equal halves: components, kij and feed.
+fn split<T: Float>(case: f64) -> (Vec<Component<T>>, Vec<T>, Vec<T>) {
+    let c = common::case(case);
+    let (comps, kij, x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+    let n = comps.len();
+    let map = |i: usize| i.saturating_sub(1);
+    let s: Vec<_> = (0..=n).map(|i| comps[map(i)]).collect();
+    let mut k = Vec::new();
+    if !kij.is_empty() {
+        for i in 0..=n {
+            for j in 0..=n {
+                k.push(kij[map(i) * n + map(j)]);
+            }
+        }
+    }
+    let half = x[0] * T::HALF;
+    let xs = [half, half]
+        .into_iter()
+        .chain(x[1..].iter().copied())
+        .collect();
+    (s, k, xs)
+}
+
+/// Asserts `|a - b| <= k eps max(|a|, |b|, 1)`.
+#[track_caller]
+fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
+    let (a, b) = (a.to_f64(), b.to_f64());
+    let bound = k * T::EPSILON.to_f64() * a.abs().max(b.abs()).max(1.0);
+    assert!(
+        (a - b).abs() <= bound,
+        "{what}: {a:e} vs {b:e}, bound {bound:e}"
+    );
+}
+
+/// Mixture parameters, pressure, ln phi and residual properties do not change when the
+/// components are permuted or one component is split into two equal parts.
+#[rustfmt::skip]
+fn permutation_and_split<T: Float>() {
+    let t = T::from_f64(300.0);
+    let p = T::from_f64(1e6);
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    for case in 2..=8 {
+        let case = f64::from(case);
+        let c = common::case(case);
+        let (comps, kij, x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+        let n = comps.len();
+        let (rc, rk, rx) = reversed::<T>(case);
+        let (sc, sk, sx) = split::<T>(case);
+        for family in FAMILIES {
+            let mix = Mixture::new(family, &comps, &kij).unwrap();
+            let rmix = Mixture::new(family, &rc, &rk).unwrap();
+            let smix = Mixture::new(family, &sc, &sk).unwrap();
+            let mut w = vec![T::ZERO; 8 * (n + 1)];
+            let base = mixture_params(&mix, &x, t, &mut w).unwrap();
+            let base_vec: Vec<T> = w[2 * n..3 * n].to_vec();
+            let d2 = mixture_d2a_dt2(&mix, &x, t, &mut w).unwrap();
+            let r = base.reduced(t, p);
+            for (m, xs, reverse) in [(&rmix, &rx, true), (&smix, &sx, false)] {
+                let what = format!("case {case} {family:?} reversed {reverse}");
+                let mn = m.count();
+                let index = |i: usize| if reverse { n - 1 - i } else { i + 1 };
+                let got = mixture_params(m, xs, t, &mut w).unwrap();
+                close(got.a, base.a, 64.0, &format!("{what} a"));
+                close(got.b, base.b, 64.0, &format!("{what} b"));
+                close(got.da_dt, base.da_dt, 64.0, &format!("{what} da_dt"));
+                let got_vec: Vec<T> = w[2 * mn..3 * mn].to_vec();
+                for i in 0..n {
+                    close(got_vec[index(i)], base_vec[i], 64.0, &format!("{what} vector {i}"));
+                }
+                if !reverse {
+                    close(got_vec[0], base_vec[0], 64.0, &format!("{what} vector split"));
+                }
+                close(mixture_d2a_dt2(m, xs, t, &mut w).unwrap(), d2, 64.0, &format!("{what} d2a"));
+                for phase in [ricemath_cubic_eos::Phase::Liquid, ricemath_cubic_eos::Phase::Vapor] {
+                    let Ok(z) = z_phase(family, r.a, r.b, phase) else { continue };
+                    let (mut o, mut og) = (vec![T::ZERO; n], vec![T::ZERO; mn]);
+                    ln_phi(&mix, &x, t, p, z, &mut w, &mut o).unwrap();
+                    ln_phi(m, xs, t, p, z, &mut w, &mut og).unwrap();
+                    for i in 0..n {
+                        close(og[index(i)], o[i], 256.0, &format!("{what} ln_phi {i}"));
+                    }
+                    for f in residuals {
+                        let a = f(&mix, &x, t, p, z, &mut w).unwrap();
+                        let b = f(m, xs, t, p, z, &mut w).unwrap();
+                        close(b, a, 256.0, &format!("{what} residual"));
+                    }
+                }
+                let v = T::from_f64(1e-3);
+                let p0 = pressure(&mix, &x, t, v, &mut w).unwrap();
+                close(pressure(m, xs, t, v, &mut w).unwrap(), p0, 64.0, &format!("{what} pressure"));
+            }
+        }
+    }
+}
+
+#[test]
+fn permutation_and_split_f64() {
+    permutation_and_split::<f64>();
+}
+
+#[test]
+fn permutation_and_split_f32() {
+    permutation_and_split::<f32>();
 }

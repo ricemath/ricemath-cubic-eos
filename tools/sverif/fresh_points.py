@@ -79,7 +79,64 @@ def generate(g: ModuleType, date: str) -> None:
                 lines.append("\t".join((label, name, ",".join(f"{v:.17g}" for v in args),
                                          f"{row.o:.17g}", f"{bounds[name]:.0f}",
                                          "-" if row.x is None else f"{row.x:.17g}")))
+        lines.extend(wilson_flash_rows(g, typ, label))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
+
+
+WILSON_FLASH_TP = ((150.0, 2e5), (180.0, 1e5), (250.0, 1e6), (320.0, 8e5),
+                   (400.0, 3e6), (600.0, 1e7))
+
+
+def mixture_cases(typ: type) -> list[tuple[int, dict]]:
+    """Return the first four multi-component cases with every value rounded to the type."""
+    cases: dict[int, dict] = {}
+    for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
+        if line.startswith(("#", "case")):
+            continue
+        key, field, values = line.split("\t")
+        if values != "-":
+            cases.setdefault(int(key), {})[field] = [float(typ(float(v)))
+                                                     for v in values.split(",")]
+    return [(k, c) for k, c in cases.items() if len(c.get("tc", [])) >= 2][:4]
+
+
+def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
+    """Emit every element of the Wilson flash outputs (v, K, x, y) at fresh (T, P) inputs.
+
+    Index 0 is the vapor fraction; 1..n are K; n+1..2n are x; 2n+1..3n are y. Route O works at
+    50 digits and route S at 90 digits; a row is written only when they agree to 1e-40.
+    Route X is the float64 brentq form. The bound column k scales eps*max(|o|, 1), as in the
+    Wilson flash fixture. Only two-phase points are kept (the Rust function contract).
+    """
+    w = sys.modules["gen_wilson_flash"]
+    out = []
+    for key, case in mixture_cases(typ):
+        for t0, p0 in WILSON_FLASH_TP:
+            t, p = (float(typ(v * 1.00037)) for v in (t0, p0))
+            with g.mpmath.workdps(50):
+                o = w.evaluate(case, g.mpmath.mpf(t), g.mpmath.mpf(p), mp_mode=True)
+                o_mp = [o[0], *o[1], *o[2], *o[3]]
+            with g.mpmath.workdps(90):
+                s = w.evaluate(case, g.mpmath.mpf(t), g.mpmath.mpf(p), mp_mode=True)
+                s_mp = [s[0], *s[1], *s[2], *s[3]]
+            if min(o[1]) >= 1 or max(o[1]) <= 1:
+                continue
+            with g.mpmath.workdps(90):
+                # the generator returns the vapor fraction as a float: compare it at 1e-15
+                for i, (a, b) in enumerate(zip(o_mp, s_mp, strict=True)):
+                    tol = g.mpmath.mpf("1e-15" if i == 0 else "1e-40")
+                    assert abs(g.mpmath.mpf(a) - b) <= tol * max(abs(b), 1)
+            try:
+                xr = w.evaluate(case, t, p)
+                x_vals = [xr[0], *xr[1], *xr[2], *xr[3]]
+            except ZeroDivisionError:  # the float bracket end is a pole: no route X here
+                x_vals = [float("nan")] * len(s_mp)
+            for i, (ov, xv) in enumerate(zip(s_mp, x_vals, strict=True)):
+                of = float(ov)
+                xs = f"{float(xv):.17g}" if abs(float(xv) - of) <= 1e-9 * max(abs(of), 1) else "-"
+                out.append(f"{label}\twilson_flash\t{key},{t:.17g},{p:.17g},{i}\t"
+                           f"{of:.17g}\t64\t{xs}")
+    return out
 
 
 def main() -> None:
