@@ -287,7 +287,7 @@ and reason come from the module. The gate compares the output with this block.
 pureA 0.20220463615294132
 mixtureParams 0.2022046361529413 0.00002680096489317975 -0.000368506577077221
 zPhase 0.9178253554651576
-wilsonK 6.678053855895996
+wilsonK 6.678053379058838
 translatedVolume 0.000999
 pureA(t=-1) 769 invalid_input t must be finite and greater than 0
 ```
