@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_cubic_eos as eos
+import pyrmcubiceos as eos
 
 ROOT = Path(__file__).resolve().parents[2]
 BLOCK = r"<!-- expected output of {} -->\n```text\n(.*?)```"

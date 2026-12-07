@@ -6,7 +6,7 @@ global interpreter lock during a foreign call, so the calls really overlap.
 
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_cubic_eos as eos
+import pyrmcubiceos as eos
 from test_replay import Line, build_arguments, load_lines
 
 REPEATS = 4

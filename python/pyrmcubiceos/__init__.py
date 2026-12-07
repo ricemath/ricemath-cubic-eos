@@ -1,6 +1,6 @@
 """Cubic equations of state through the C library, in SI units."""
 
-from ricemath_cubic_eos._errors import (
+from pyrmcubiceos._errors import (
     CubicEosError,
     InvalidInputError,
     NoConvergenceError,
@@ -9,7 +9,7 @@ from ricemath_cubic_eos._errors import (
     PanicError,
     UnknownError,
 )
-from ricemath_cubic_eos._functions import (
+from pyrmcubiceos._functions import (
     LIB,
     PUBLIC,
     Component,
@@ -20,7 +20,7 @@ from ricemath_cubic_eos._functions import (
     Phase,
     Roots,
 )
-from ricemath_cubic_eos._native import LibraryNotFoundError
+from pyrmcubiceos._native import LibraryNotFoundError
 
 omega_a = PUBLIC["omega_a"]
 omega_a_f32 = PUBLIC["omega_a_f32"]

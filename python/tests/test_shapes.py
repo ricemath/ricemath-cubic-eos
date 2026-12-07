@@ -4,7 +4,7 @@ import ctypes
 from pathlib import Path
 
 import pytest
-import ricemath_cubic_eos as eos
+import pyrmcubiceos as eos
 
 CASES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "cases.tsv"
 

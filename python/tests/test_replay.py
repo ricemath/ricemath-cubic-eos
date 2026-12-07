@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_cubic_eos as eos
-from ricemath_cubic_eos._functions import FUNCTIONS
+import pyrmcubiceos as eos
+from pyrmcubiceos._functions import FUNCTIONS
 
 VARIABLE = "RICEMATH_CUBIC_EOS_RESULTS"
 MAX_REPORTED = 10
