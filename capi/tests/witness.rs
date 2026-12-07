@@ -77,12 +77,9 @@ fn mix<T>(comps: &[c::RmCubiceosComponent<T>]) -> c::RmCubiceosMixture<T> {
         family: 2,
     }
 }
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 suite reads the f64 fixture text into f32"
-)]
+/// The f32 suite reads the fixture decimal text into f32 (no lint exception needed).
 fn to_f32(v: f64) -> f32 {
-    v as f32
+    v.to_string().parse().expect("f32 number")
 }
 
 /// Given the oscillating f32 trial of tests/stability.rs `convergence_limit` (case 3, PR, 120 K,
