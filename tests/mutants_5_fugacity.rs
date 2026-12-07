@@ -2,7 +2,9 @@
 use ricemath_cubic_eos::fugacity::{
     saturation_pressure, saturation_temperature, saturation_z, stability_test,
 };
-use ricemath_cubic_eos::{Component, Family, Float, GAS_CONSTANT, Mixture, Reduced, pure_a, pure_b};
+use ricemath_cubic_eos::{
+    Component, Family, Float, GAS_CONSTANT, Mixture, Reduced, pure_a, pure_b,
+};
 
 const FAMILIES: [Family; 4] = [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78];
 
@@ -47,7 +49,9 @@ fn sweep<T: Float>(trs: &[f64], round_trip: f64) -> Vec<String> {
                 let back = saturation_temperature(family, &c, p).map(|b| (b / t).to_f64() - 1.0);
                 let ok_back = back.as_ref().is_ok_and(|d| d.abs() <= round_trip);
                 if g > T::from_f64(128.0) || !ok_back || p <= last || p >= c.pc {
-                    fails.push(format!("{omega} {family:?} {tr}: p={p} gap={g} back={back:?}"));
+                    fails.push(format!(
+                        "{omega} {family:?} {tr}: p={p} gap={g} back={back:?}"
+                    ));
                 }
                 last = p;
             }
@@ -83,7 +87,10 @@ fn saturation_temperature_guarded_start() {
                 let p = saturation_pressure(family, &c, t)
                     .unwrap_or_else(|e| panic!("{family:?} {omega} {tr}: {e}"));
                 let back = saturation_temperature(family, &c, p).unwrap();
-                assert!((back / t - 1.0).abs() < 1e-12, "{family:?} {omega} {tr}: {back}");
+                assert!(
+                    (back / t - 1.0).abs() < 1e-12,
+                    "{family:?} {omega} {tr}: {back}"
+                );
             }
         }
     }
