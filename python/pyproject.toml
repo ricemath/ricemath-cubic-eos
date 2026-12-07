@@ -32,4 +32,4 @@ packages = ["pyrmcubiceos"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-pyrmcubiceos = ["_lib/*", "py.typed", "__init__.pyi"]
+pyrmcubiceos = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi"]

@@ -129,3 +129,13 @@ pt_flash 2 0.216015949467019 14 0.241156093641489 0.976490251838746
 pt_flash_f32 0.216029
 pure_a(t=-1) 769 1 invalid_input 2 t
 ```
+
+## pyo3 module (in progress)
+
+`python/pyo3` builds `pyrmcubiceos._native_pyo3`. It has the functions of the source modules `eos`,
+`wilson` (one component), `volume` (`translated_volume`, `ln_phi_shift`), `roots` and `rachford_rice`
+(`rachford_rice`), each in the f64 and the `_f32` form, with the names and parameters of the ctypes
+package. Slice inputs come through the buffer protocol (an item type of `d` or `f`), else item by item as
+the ctypes layer reads them. The core call runs with the GIL released. `python/pyrmcubiceos/_native_pyo3.pyi`
+describes the module; `python/pyo3/tests/pyo3_functions.rs` compares it with the ctypes layer.
+The functions with a mixture, a component list or an output list come in a later row.
