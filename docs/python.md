@@ -139,3 +139,13 @@ package. Slice inputs come through the buffer protocol (an item type of `d` or `
 the ctypes layer reads them. The core call runs with the GIL released. `python/pyrmcubiceos/_native_pyo3.pyi`
 describes the module; `python/pyo3/tests/pyo3_functions.rs` compares it with the ctypes layer.
 The functions with a mixture, a component list or an output list come in a later row.
+
+### Layer switch
+
+`import pyrmcubiceos` imports `pyrmcubiceos._native_pyo3` and uses it only when the module has every
+public function name and every error class. Otherwise it uses the ctypes layer. `pyrmcubiceos.BACKEND`
+names the layer in use: `"pyrmcubiceos._native_pyo3"` or `"ctypes"`. The package does not mix a partial
+pyo3 module with the ctypes layer, because each layer has its own error classes, and one
+`except CubicEosError` must catch the errors of all functions. The pyo3 module is not complete yet, so the
+package and the wheel still use the ctypes layer. `python/tests/test_backend.py` tests the switch and the
+fallback.

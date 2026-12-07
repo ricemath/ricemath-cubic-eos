@@ -66,4 +66,5 @@ export interface CubicEos {
   readonly f64: Readonly<Functions>;
   readonly f32: Readonly<Functions>;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<CubicEos>;
+/** With no argument, loads cubic-eos.wasm packaged next to cubic-eos.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<CubicEos>;

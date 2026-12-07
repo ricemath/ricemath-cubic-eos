@@ -43,12 +43,25 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             let i = common::index(a[3].to_f64());
             Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
         }
+        "wilson_bubble_pressure" | "wilson_dew_pressure" | "wilson_bubble_temperature" | "wilson_dew_temperature" => {
+            let c = common::case(a[0].to_f64());
+            let (comps, x) = (c.comps::<T>(), c.x::<T>());
+            match name {
+                "wilson_bubble_pressure" => ricemath_cubic_eos::wilson::wilson_bubble_pressure(&comps, &x, a[1]),
+                "wilson_dew_pressure" => ricemath_cubic_eos::wilson::wilson_dew_pressure(&comps, &x, a[1]),
+                "wilson_bubble_temperature" => ricemath_cubic_eos::wilson::wilson_bubble_temperature(&comps, &x, a[1]),
+                _ => ricemath_cubic_eos::wilson::wilson_dew_temperature(&comps, &x, a[1]),
+            }
+        }
         _ => mixture_value(name, a),
     }
 }
-/// The scale of the fresh bound: Wilson flash rows use `max(|o|, 1)`, as its fixture does.
-fn scale(name: &str, o: f64) -> f64 {
-    if name == "wilson_flash" {
+/// The scale of the fresh bound: a row with a scale column uses it (the d2a/dT2 fixture scale);
+/// Wilson flash rows use `max(|o|, 1)`, as its fixture does.
+fn scale(name: &str, o: f64, column: Option<&str>) -> f64 {
+    if let Some(s) = column.filter(|s| *s != "-") {
+        s.parse().unwrap()
+    } else if name == "wilson_flash" {
         o.abs().max(1.0)
     } else {
         o.abs()
@@ -64,6 +77,7 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let x = c.x::<T>();
     let mut work = vec![T::ZERO; 6 * n];
     match name {
+        "mixture_d2a_dt2" => mixture_d2a_dt2(&mix, &x, a[2], &mut work),
         "mixture_params" => {
             let p = mixture_params(&mix, &x, a[2], &mut work)?;
             Ok(match common::index(a[3].to_f64()) { 0 => p.a, 1 => p.b, 2 => p.da_dt, i => work[2 * n + i - 3] })
@@ -109,7 +123,7 @@ fn fresh<T: Float>(label: &str) {
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
-        let bound = k * T::EPSILON.to_f64() * scale(v[1], o);
+        let bound = k * T::EPSILON.to_f64() * scale(v[1], o, v.get(6).copied());
         assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
@@ -1180,6 +1194,95 @@ fn doc_audit_rejects_incomplete_docs() {
         None
     );
     assert_eq!(linked_example(" # Examples\n See [`bubble`].\n"), None);
+}
+
+/// The new fresh functions have rows in both types, on both sides of each argument range.
+#[test]
+fn fresh_saturation_and_d2a_coverage() {
+    let start = std::time::Instant::now();
+    let names = [
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "mixture_d2a_dt2",
+    ];
+    for label in ["f64", "f32"] {
+        for name in names {
+            let args: Vec<f64> = include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(3)
+                .map(|line| line.split('\t').collect::<Vec<_>>())
+                .filter(|v| v[0] == label && v[1] == name)
+                .map(|v| v[2].split(',').next_back().unwrap().parse().unwrap())
+                .collect();
+            let (lo, hi) = args
+                .iter()
+                .fold((f64::MAX, 0.0_f64), |(l, h), v| (l.min(*v), h.max(*v)));
+            let (want_lo, want_hi) = if name.ends_with("temperature") {
+                (2e4, 5e6)
+            } else if name == "mixture_d2a_dt2" {
+                (150.0, 600.0)
+            } else {
+                (200.0, 450.0)
+            };
+            assert!(lo < want_lo && hi > want_hi, "{label} {name}: {lo} {hi}");
+        }
+    }
+    assert!(start.elapsed().as_secs() < 5);
+}
+fn low_pressure_size<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T) -> f64 {
+    let n = mix.count();
+    let mut work = vec![T::ZERO; 6 * n];
+    let mut out = vec![T::ZERO; n];
+    let rt = T::from_f64(ricemath_cubic_eos::GAS_CONSTANT) * t;
+    let m = mixture_params(mix, x, t, &mut work).unwrap();
+    let (aa, bb) = (m.a * p / (rt * rt), m.b * p / rt);
+    let z = z_phase(mix.family(), aa, bb, Phase::Vapor).unwrap();
+    ln_phi(mix, x, t, p, z, &mut work, &mut out).unwrap();
+    let residual = [
+        residual_enthalpy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_entropy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_gibbs(mix, x, t, p, z, &mut work).unwrap(),
+    ];
+    out.iter()
+        .chain(residual.iter())
+        .map(|v| v.to_f64().abs())
+        .fold(0.0, f64::max)
+}
+fn low_pressure_limit<T: Float>(tol: f64) {
+    let c = common::case(1.0);
+    let (comps, kij, x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+    for family in FAMILIES {
+        let mix = Mixture::new(family, &comps, &kij).unwrap();
+        let t = T::from_f64(400.0);
+        let mut previous = f64::MAX;
+        let mut first = 0.0;
+        for p in [1e6, 1e5, 1e4, 1e3, 1e2, 1e1] {
+            let size = low_pressure_size(&mix, &x, t, T::from_f64(p));
+            if first == 0.0 {
+                first = size;
+            }
+            assert!(
+                size <= previous * (1.0 + tol),
+                "{family:?} p {p}: {size} > {previous}"
+            );
+            previous = size;
+        }
+        assert!(
+            first > 0.0 && previous <= 1e-3 * first,
+            "{family:?}: {previous} vs {first}"
+        );
+    }
+}
+/// On a vapor branch, ln phi and the three residual quantities tend to zero as p decreases.
+#[test]
+fn low_pressure_limit_f64() {
+    low_pressure_limit::<f64>(1e-9);
+}
+#[test]
+fn low_pressure_limit_f32() {
+    low_pressure_limit::<f32>(1e-3);
 }
 
 // F2 (D3.1, D3.10, D3.11, D3.13, D3.14, D3.18, D3.20 to D3.22): boundary and threshold matrix.
