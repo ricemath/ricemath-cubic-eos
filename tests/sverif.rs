@@ -111,12 +111,36 @@ fn fresh_f32() {
     fresh::<f32>("f32");
 }
 #[test]
-#[ignore = "SVERIF F1: published coefficients must compute in f64 and round once"]
 fn published_coefficients_round_once() {
     let w = -0.3_f32;
     let v = f64::from(w);
     let expected = <f32 as Float>::from_f64((-0.176 * v + 1.574) * v + 0.480);
     assert_eq!(m_factor(Family::Srk, w).unwrap(), expected);
+    // Each family and the PR78 switch, over a grid of f32 omegas in [-1, 3].
+    for i in 0..=400_u16 {
+        let w = -1.0_f32 + f32::from(i) * 0.01;
+        let v = f64::from(w);
+        let pr = (-0.269_92 * v + 1.542_26) * v + 0.374_64;
+        let pr78 = if v > 0.491 {
+            ((0.016_666 * v - 0.164_423) * v + 1.485_03) * v + 0.379_642
+        } else {
+            pr
+        };
+        let srk = (-0.176 * v + 1.574) * v + 0.480;
+        for (family, want) in [(Family::Srk, srk), (Family::Pr, pr), (Family::Pr78, pr78)] {
+            let got = m_factor(family, w).unwrap();
+            assert_eq!(got, <f32 as Float>::from_f64(want), "{family:?} omega {w}");
+        }
+        let c = Component {
+            tc: 1.0_f32,
+            pc: 1.0,
+            omega: w,
+        };
+        let k = wilson_ln_k(&c, 0.5, 1.0).unwrap();
+        // ln(pc / p) = 0 and e = factor (1 - 2), factor = 5.373 (1 + omega) rounded once.
+        let factor = <f32 as Float>::from_f64(5.373 * (1.0 + v));
+        assert_eq!(k, -factor, "wilson omega {w}");
+    }
 }
 
 #[test]

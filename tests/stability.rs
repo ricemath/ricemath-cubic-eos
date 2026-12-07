@@ -158,12 +158,13 @@ fn convergence_limit() {
     let c = common::case(3.0);
     let comps = c.comps::<f32>();
     let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+    // The state oscillates in f32 with the once-rounded m(omega) of owner decision D45.
     assert!(matches!(
         stability_test(
             &mix,
             &c.x::<f32>(),
-            150.0,
-            2e7,
+            120.0,
+            9e6,
             &mut [0.0; 30],
             &mut [0.0; 5]
         ),
