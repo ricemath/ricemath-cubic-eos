@@ -104,9 +104,9 @@ for (const workflow of [undefined, 'steps:\n  - uses: actions/checkout@012345678
 
 test('Given the language checks, when inspected, then only repository-file skips remain', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
+  assert.equal(skips.length, 6);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present|setuptools or wheel is not installed)/);
   }
   assert.doesNotMatch(gate, /^have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/m);
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
