@@ -77,7 +77,7 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let x = c.x::<T>();
     let mut work = vec![T::ZERO; 6 * n];
     match name {
-        "mixture_d2a_dt2" => ricemath_cubic_eos::mixing::mixture_d2a_dt2(&mix, &x, a[2], &mut work),
+        "mixture_d2a_dt2" => mixture_d2a_dt2(&mix, &x, a[2], &mut work),
         "mixture_params" => {
             let p = mixture_params(&mix, &x, a[2], &mut work)?;
             Ok(match common::index(a[3].to_f64()) { 0 => p.a, 1 => p.b, 2 => p.da_dt, i => work[2 * n + i - 3] })
