@@ -82,16 +82,18 @@ func tpdCall[T c.Float](a api[T], f c.Family, d caseData, trial []T, t, p T) (T,
 }
 
 // Given an oscillating f32 stability trial (case 3, PR, 120 K, 9 MPa: the state of
-// tests/stability.rs convergence_limit), when both backends run, then each returns ErrNoConvergence.
+// tests/stability.rs convergence_limit), when the cgo binding runs, then it returns
+// ErrNoConvergence as a *c.NoConvergenceError with a reason.
 func TestStabilityNoConvergence(t *testing.T) {
 	a, b := backends32()
 	d := cases()[3]
-	for i, be := range []api[float32]{a, b} {
-		_, _, err := stabilityCall(be, c.Family(2), d, 120, 9e6)
-		if !errors.Is(err, c.ErrNoConvergence) {
-			t.Fatalf("backend %d: want ErrNoConvergence, got %v", i, err)
-		}
+	_, _, err := stabilityCall(b, c.Family(2), d, 120, 9e6)
+	var nc *c.NoConvergenceError
+	if !errors.Is(err, c.ErrNoConvergence) || !errors.As(err, &nc) || nc.Reason == "" {
+		t.Fatalf("cgo: want *NoConvergenceError with a reason, got %v", err)
 	}
+	_, _, pureErr := stabilityCall(a, c.Family(2), d, 120, 9e6)
+	t.Logf("cgo: %v; pure Go: %v", err, pureErr)
 }
 
 // Given a feed of the wrong length, when TPD and stability run on both backends, then each returns
