@@ -16,8 +16,14 @@ ricemath-cubic-eos = { path = "../.." }
 ricemath-cubic-eos-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", default-features = false, features = ["abi3-py311", "extension-module", "macros"] }
 
-# The lint tables are a copy of the root [workspace.lints] tables (lint standard v1).
-[lints.rust]
+[lints]
+workspace = true
+
+# This package is its own workspace (the root workspace excludes it). Its lint tables are a
+# copy of the root [workspace.lints] tables (lint standard v1).
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -27,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"

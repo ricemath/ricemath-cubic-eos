@@ -137,7 +137,7 @@ fn pyo3_package_builds_clean() {
     let ours = fs::read_to_string(package().join("Cargo.toml")).expect("package Cargo.toml");
     let theirs = fs::read_to_string(root().join("Cargo.toml")).expect("root Cargo.toml");
     for kind in ["rust", "clippy"] {
-        let copied = table(&ours, &format!("lints.{kind}"));
+        let copied = table(&ours, &format!("workspace.lints.{kind}"));
         assert_ne!(copied.len(), 0);
         assert_eq!(copied, table(&theirs, &format!("workspace.lints.{kind}")));
     }
