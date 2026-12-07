@@ -131,12 +131,12 @@ fn published_coefficients_round_once() {
             let got = m_factor(family, w).unwrap();
             assert_eq!(got, <f32 as Float>::from_f64(want), "{family:?} omega {w}");
         }
-        let k = ricemath_cubic_eos::wilson::wilson_ln_k(
-            &ricemath_cubic_eos::Component { tc: 1.0_f32, pc: 1.0, omega: w },
-            0.5,
-            1.0,
-        )
-        .unwrap();
+        let c = Component {
+            tc: 1.0_f32,
+            pc: 1.0,
+            omega: w,
+        };
+        let k = wilson_ln_k(&c, 0.5, 1.0).unwrap();
         // ln(pc / p) = 0 and e = factor (1 - 2), factor = 5.373 (1 + omega) rounded once.
         let factor = <f32 as Float>::from_f64(5.373 * (1.0 + v));
         assert_eq!(k, -factor, "wilson omega {w}");
