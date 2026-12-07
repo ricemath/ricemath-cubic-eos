@@ -39,10 +39,15 @@ Mole fractions are slices; every function uses `x_i / sum(x)`.
 
 ## Scope cuts (decisions the owner can change)
 
-1. The stability test (Michelsen tangent plane distance) and the PH flash are deferred to a later release
-   (seed brief). Without a stability test, `pt_flash` decides a single phase only from the signs of the
-   Wilson K values, from a vapor fraction outside (0, 1), or reports `FlashPhase::Single` for the trivial
-   solution.
+1. The PH flash is deferred to a later release (seed brief). The stability test (Michelsen tangent plane
+   distance: `fugacity::tangent_plane_distance`, `fugacity::stability_test`), the pure-component
+   saturation functions (`fugacity::saturation_pressure`, `saturation_z`, `saturation_temperature`), the
+   mixture bubble and dew pressures (`fugacity::bubble_pressure`, `dew_pressure`, `SATURATION_WORK`), the
+   Wilson estimates (`wilson::wilson_bubble_pressure`, `wilson_dew_pressure`, `wilson_bubble_temperature`,
+   `wilson_dew_temperature`, `wilson_vapor_fraction`, `wilson_flash`) and `mixing::mixture_d2a_dt2` are
+   implemented as module-only extensions: they are not re-exported at the crate root. `pt_flash` does not
+   call the stability test: it decides a single phase only from the signs of the Wilson K values, from a
+   vapor fraction outside (0, 1), or reports `FlashPhase::Single` for the trivial solution.
 2. The flash uses successive substitution only: no acceleration (GDEM, dominant eigenvalue) and no Newton
    stage. Near a critical point it converges slowly and can return `Error::NoConvergence` after 500 steps.
 3. Volume translation takes the shifts `c_i` from the caller (Peneloux form, constant `c_i`). No correlation
@@ -187,8 +192,8 @@ rows without a dependency run in parallel on disjoint files. Only the seed and t
 
 ## Later, not in 0.1
 
-The stability test and the PH (and PS) flash; acceleration of the successive substitution and a Newton
-stage; saturation pressure and phase envelopes; other alpha functions and families; excess-Gibbs mixing
+The PH (and PS) flash; a `pt_flash` that calls the stability test; acceleration of the successive
+substitution and a Newton stage; phase envelopes; other alpha functions and families; excess-Gibbs mixing
 rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 
