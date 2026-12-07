@@ -306,13 +306,15 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
   mkdir -p target/wheel-run
   (
+    REPO="$PWD"
+    WHEEL_PY="$REPO/target/wheel-venv/bin/python"
     cd target/wheel-run
     unset RICEMATH_CUBIC_EOS_LIB PYTHONPATH
-    VENV_SITE=$(../wheel-venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-    WHERE=$(../wheel-venv/bin/python -c 'import pyrmcubiceos; print(pyrmcubiceos.__file__)')
+    VENV_SITE=$("$WHEEL_PY" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    WHERE=$("$WHEEL_PY" -c 'import pyrmcubiceos; print(pyrmcubiceos.__file__)')
     case "$WHERE" in "$VENV_SITE"/pyrmcubiceos/*) ;; *) fail "pyrmcubiceos imported from $WHERE, not the wheel" ;; esac
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_RESULTS="$PWD/../python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_RESULTS="$REPO/target/python/fixture_results.tsv" \
+      "$WHEEL_PY" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
   )
 else
   printf 'SKIPPED: setuptools or wheel is not installed\n'
