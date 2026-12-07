@@ -3,7 +3,7 @@
 //! Each result is checked through the public `wilson_k`, which shares no solver code: at a bubble
 //! temperature `sum(x K) = 1`, and at a dew temperature `sum(y / K) = 1`.
 use ricemath_cubic_eos::wilson::{wilson_bubble_temperature, wilson_dew_temperature};
-use ricemath_cubic_eos::{wilson_k, Component, Error};
+use ricemath_cubic_eos::{Component, Error, wilson_k};
 
 fn comp(tc: f64, pc: f64, omega: f64) -> Component<f64> {
     Component { tc, pc, omega }
