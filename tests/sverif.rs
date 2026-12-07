@@ -233,15 +233,27 @@ fn pressure_order_and_storage<T: Float>() {
     let mut work = vec![T::ZERO; 6 * n];
     assert!(pressure(&mix, &x, t, v, &mut work).is_ok());
     let mut short = vec![T::ZERO; 0];
-    assert_eq!(bad_name(pressure(&mix, &x, t, v, &mut short), "work"), "work");
+    assert_eq!(
+        bad_name(pressure(&mix, &x, t, v, &mut short), "work"),
+        "work"
+    );
     for bad in not_positive::<T>() {
         assert_eq!(bad_name(pressure(&mix, &x, bad, v, &mut work), "t"), "t");
         assert_eq!(bad_name(pressure(&mix, &x, t, bad, &mut work), "v"), "v");
-        assert_eq!(bad_name(pressure(&mix, &x, bad, bad, &mut short), "t order"), "t");
-        assert_eq!(bad_name(pressure(&mix, &x, t, bad, &mut short), "v order"), "v");
+        assert_eq!(
+            bad_name(pressure(&mix, &x, bad, bad, &mut short), "t order"),
+            "t"
+        );
+        assert_eq!(
+            bad_name(pressure(&mix, &x, t, bad, &mut short), "v order"),
+            "v"
+        );
         let mut bad_x = x.clone();
         bad_x[0] = T::from_f64(-1.0);
-        assert_eq!(bad_name(pressure(&mix, &bad_x, bad, bad, &mut short), "x order"), "x");
+        assert_eq!(
+            bad_name(pressure(&mix, &bad_x, bad, bad, &mut short), "x order"),
+            "x"
+        );
     }
 }
 
