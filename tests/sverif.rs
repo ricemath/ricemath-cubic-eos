@@ -515,44 +515,12 @@ fn mixture_function_matrix<T: Step>() {
         assert!(ln_phi(&mix, &x, t, p, z, &mut w, &mut o).is_ok());
         assert!(tangent_plane_distance(&mix, &x, &x, t, p, &mut w).is_ok());
         for xb in bad_fractions::<T>(n) {
-            let what = format!("{family:?} x {:?}", xb.iter().map(|v| v.to_f64()).collect::<Vec<_>>());
             for nb in not_positive::<T>() {
-                // A bad composition is named before every later bad input.
-                assert_eq!(bad_name(mixture_params(&mix, &xb, nb, &mut short), &what), "x");
-                assert_eq!(bad_name(mixture_d2a_dt2(&mix, &xb, nb, &mut short), &what), "x");
-                assert_eq!(bad_name(ln_phi(&mix, &xb, nb, nb, nb, &mut short, &mut none), &what), "x");
-                for f in residuals {
-                    assert_eq!(bad_name(f(&mix, &xb, nb, nb, nb, &mut short), &what), "x");
-                }
-                assert_eq!(bad_name(pressure(&mix, &xb, nb, nb, &mut short), &what), "x");
-                assert_eq!(bad_name(pt_flash(&mix, &xb, nb, nb, &mut short, &mut none, &mut o), &what), "z");
-                assert_eq!(bad_name(stability_test(&mix, &xb, nb, nb, &mut short, &mut none), &what), "z");
-                assert_eq!(bad_name(tangent_plane_distance(&mix, &xb, &xb, nb, nb, &mut short), &what), "z");
-                assert_eq!(bad_name(tangent_plane_distance(&mix, &x, &xb, nb, nb, &mut short), &what), "w");
-                assert_eq!(bad_name(bubble_pressure(&mix, &xb, nb, &mut short, &mut none), &what), "x");
-                assert_eq!(bad_name(dew_pressure(&mix, &xb, nb, &mut short, &mut none), &what), "y");
+                bad_fraction_first(&mix, &x, &xb, nb);
             }
         }
         for nb in not_positive::<T>() {
-            // t is checked before p, z and the slices; p before z and the slices.
-            expect(mixture_params(&mix, &x, nb, &mut short), "t");
-            expect(mixture_d2a_dt2(&mix, &x, nb, &mut short), "t");
-            expect(ln_phi(&mix, &x, nb, nb, nb, &mut short, &mut none), "t");
-            expect(ln_phi(&mix, &x, t, nb, nb, &mut short, &mut none), "p");
-            expect(ln_phi(&mix, &x, t, p, nb, &mut short, &mut none), "z");
-            for f in residuals {
-                expect(f(&mix, &x, nb, nb, nb, &mut short), "t");
-                expect(f(&mix, &x, t, nb, nb, &mut short), "p");
-                expect(f(&mix, &x, t, p, nb, &mut short), "z");
-            }
-            expect(pt_flash(&mix, &x, nb, nb, &mut short, &mut none, &mut Vec::new()), "t");
-            expect(pt_flash(&mix, &x, t, nb, &mut short, &mut none, &mut Vec::new()), "p");
-            expect(stability_test(&mix, &x, nb, nb, &mut short, &mut none), "t");
-            expect(stability_test(&mix, &x, t, nb, &mut short, &mut none), "p");
-            expect(tangent_plane_distance(&mix, &x, &x, nb, nb, &mut short), "t");
-            expect(tangent_plane_distance(&mix, &x, &x, t, nb, &mut short), "p");
-            expect(bubble_pressure(&mix, &x, nb, &mut short, &mut none), "t");
-            expect(dew_pressure(&mix, &x, nb, &mut short, &mut none), "t");
+            bad_scalar_order(&mix, &x, nb, t, p);
         }
         slice_lengths(&mix, &x, t, p, z);
         // z must exceed B: B and its lower neighbor are rejected after the other checks.
@@ -651,7 +619,10 @@ fn pure_saturation_matrix_f32() {
 /// Asserts a `NoValue` error.
 #[track_caller]
 fn expect_no_value<V: core::fmt::Debug>(r: Result<V, Error>, what: &str) {
-    assert!(matches!(r, Err(Error::NoValue { .. })), "{what}: expected NoValue, got {r:?}");
+    assert!(
+        matches!(r, Err(Error::NoValue { .. })),
+        "{what}: expected NoValue, got {r:?}"
+    );
 }
 
 /// Pure saturation at and above the critical point gives `NoValue`.
@@ -663,7 +634,10 @@ fn pure_critical<T: Step>() {
                 expect_no_value(saturation_z(family, &comp, t), "saturation_z");
             }
             for p in [comp.pc, comp.pc.up(), comp.pc * T::TWO] {
-                expect_no_value(saturation_temperature(family, &comp, p), "saturation_temperature");
+                expect_no_value(
+                    saturation_temperature(family, &comp, p),
+                    "saturation_temperature",
+                );
             }
         }
     }
@@ -748,7 +722,10 @@ fn split<T: Float>(case: f64) -> (Vec<Component<T>>, Vec<T>, Vec<T>) {
         }
     }
     let half = x[0] * T::HALF;
-    let xs = [half, half].into_iter().chain(x[1..].iter().copied()).collect();
+    let xs = [half, half]
+        .into_iter()
+        .chain(x[1..].iter().copied())
+        .collect();
     (s, k, xs)
 }
 
@@ -757,7 +734,10 @@ fn split<T: Float>(case: f64) -> (Vec<Component<T>>, Vec<T>, Vec<T>) {
 fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
     let (a, b) = (a.to_f64(), b.to_f64());
     let bound = k * T::EPSILON.to_f64() * a.abs().max(b.abs()).max(1.0);
-    assert!((a - b).abs() <= bound, "{what}: {a:e} vs {b:e}, bound {bound:e}");
+    assert!(
+        (a - b).abs() <= bound,
+        "{what}: {a:e} vs {b:e}, bound {bound:e}"
+    );
 }
 
 /// Mixture parameters, pressure, ln phi and residual properties do not change when the
