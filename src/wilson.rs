@@ -29,6 +29,11 @@
 //! wilson_k = (pc / p) exp(e);  wilson_ln_k = ln(pc / p) + e;  wilson_pressure = pc exp(e)
 //! ```
 //!
+//! Precision rule (owner decision D45): the published coefficient formula `5.373 (1 + omega)`
+//! is computed in `f64` and rounded once to `T`. The rest of the method (`1 - tc / t`, the
+//! product, `exp`, `ln` and the saturation and flash algorithms) uses the caller precision
+//! `T`.
+//!
 //! `wilson_pressure` is the pressure at which the Wilson K is 1 (an estimate of the vapor
 //! pressure).
 
@@ -36,9 +41,14 @@ use crate::eos::{Component, check_component};
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 
+// Published coefficient formula `5.373 (1 + omega)`: computed in `f64`, rounded once to `T`.
+fn wilson_factor<T: Float>(omega: T) -> T {
+    T::from_f64(5.373 * (1.0 + omega.to_f64()))
+}
+
 // `e = (5.373 (1 + omega)) (1 - tc / t)`, left to right, as in the module doc.
 fn exponent<T: Float>(comp: &Component<T>, t: T) -> T {
-    let factor = T::from_f64(5.373) * (T::ONE + comp.omega);
+    let factor = wilson_factor(comp.omega);
     let reduced = T::ONE - comp.tc / t;
     factor * reduced
 }
@@ -201,7 +211,7 @@ fn saturation_residual<T: Float>(
 ) -> (T, T) {
     let sign = if dew { -T::ONE } else { T::ONE };
     let term = |c: &Component<T>, amount: T| {
-        let b = T::from_f64(5.373) * (T::ONE + c.omega);
+        let b = wilson_factor(c.omega);
         (
             (amount / total).ln() + sign * (c.pc.ln() - p.ln() + b * (T::ONE - c.tc * u)),
             -sign * b * c.tc,
@@ -568,7 +578,8 @@ mod tests {
             omega: 0.25,
         };
         let t32 = 250.0_f32;
-        let want32 = f32::from_f64(5.373) * (f32::ONE + c32.omega) * (f32::ONE - c32.tc / t32);
+        let factor32 = f32::from_f64(5.373 * (1.0 + f64::from(c32.omega)));
+        let want32 = factor32 * (f32::ONE - c32.tc / t32);
         assert_eq!(exponent(&c32, t32).to_bits(), want32.to_bits());
     }
 }
