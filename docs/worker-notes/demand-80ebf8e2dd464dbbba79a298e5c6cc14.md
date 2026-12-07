@@ -10,3 +10,4 @@ document equivalent mutants in docs/mutants/6-float-rachford-rice.md, rerun carg
 - 2026-12-07T17:54:49Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/mutants/6-float-rachford-rice.md, docs/worker-notes/demand-80ebf8e2dd464dbbba79a298e5c6cc14.md, tests/mutants_6_float_rachford_rice.rs.
 - 2026-12-07T17:55:49Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/mutants/6-float-rachford-rice.md, docs/worker-notes/demand-80ebf8e2dd464dbbba79a298e5c6cc14.md, tests/mutants_6_float_rachford_rice.rs.
 - 2026-12-07T17:56:49Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/mutants/6-float-rachford-rice.md, docs/worker-notes/demand-80ebf8e2dd464dbbba79a298e5c6cc14.md, tests/mutants_6_float_rachford_rice.rs.
+- gate GREEN after rustfmt; src unchanged vs base; cargo-mutants rerun needs approval here, not run. Done.
