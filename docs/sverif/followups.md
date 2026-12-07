@@ -29,3 +29,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given a valid off-root ln_phi input, when the original oracle routes execute, then vector_cached passes (t,p) as one tuple and both routes agree within 1e-40 relative; prove via a Rust integration test invoking the generator when packages are available.
 2. Given regenerated references, when the fixture manifest and Rust replay run, then provenance hashes and independent numerical bounds pass without a hand-edited value.
+
+FOLLOWUP F3 (from CUBICEOS-SVERIF-FIX-1-COEFFICIENT-PRECISION, 2026-12-07): deferred by the owner answer (Option 3).
+F1 is fixed: src/eos.rs (m(omega) for SRK, PR and PR78) and src/wilson.rs (5.373 (1 + omega)) compute the published coefficient formulas in f64 and round once to T. Their module docs state the D45 rule. tests/sverif.rs::published_coefficients_round_once runs without ignore.
+Open: src/lib.rs says "All release 0.1 functions are available at the crate root". The fugacity stability and saturation functions and the wilson bubble, dew and flash functions are exported only through their modules. The src/lib.rs docs and the PLAN.md scope wording stay unchanged until the owner classifies the release scope (root re-export or module-only).
