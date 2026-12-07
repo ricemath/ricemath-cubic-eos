@@ -1,4 +1,4 @@
-//! Given public C calls that end in NoConvergence or a malformed shape, the detail record holds the
+//! Given public C calls that end in `NoConvergence` or a malformed shape, the detail record holds the
 //! documented kind, field and reason; the kind names of every code (panic and unknown included) are
 //! the documented names.
 #![cfg(test)]
@@ -86,7 +86,7 @@ fn to_f32(v: f64) -> f32 {
 }
 
 /// Given the oscillating f32 trial of tests/stability.rs `convergence_limit` (case 3, PR, 120 K,
-/// 9 MPa), when the C stability test runs, then code 3 and a NoConvergence detail come back and the
+/// 9 MPa), when the C stability test runs, then code 3 and a `NoConvergence` detail come back and the
 /// outputs keep their marker.
 #[test]
 fn no_convergence_detail_end_to_end() {
@@ -139,7 +139,7 @@ fn panic_and_unknown_kinds() {
 }
 
 /// Given malformed shapes (a feed shorter than the mixture, an output of the wrong length, a trial of
-/// the wrong length), when the C functions run, then each returns invalid_input at the named argument.
+/// the wrong length), when the C functions run, then each returns `invalid_input` at the named argument.
 #[test]
 fn malformed_shapes() {
     let cs = case(3);
