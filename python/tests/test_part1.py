@@ -109,7 +109,7 @@ def test_public_api() -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, when imported, then the error names both places."""
+    """Given a missing override, when imported, then the error names all three places."""
     env = os.environ | {"RICEMATH_CUBIC_EOS_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmcubiceos"],
@@ -122,6 +122,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(tmp_path / "missing.so") in result.stderr
     assert "target/release" in result.stderr
+    assert "_lib" in result.stderr
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
