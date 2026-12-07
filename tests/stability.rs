@@ -158,26 +158,13 @@ fn convergence_limit() {
     let c = common::case(3.0);
     let comps = c.comps::<f32>();
     let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
-    for fam in [1.0, 2.0, 3.0] {
-        let mix = Mixture::new(common::family(fam), &comps, &[]).unwrap();
-        for i in 0..60 {
-            let t = 120.0_f32 + 2.0 * i as f32;
-            for j in 0..40 {
-                let p = 1e6_f32 * (1.0 + j as f32);
-                let r = stability_test(&mix, &c.x::<f32>(), t, p, &mut [0.0; 30], &mut [0.0; 5]);
-                if matches!(r, Err(ricemath_cubic_eos::Error::NoConvergence { .. })) {
-                    eprintln!("PROBE nonconv fam={fam} t={t} p={p}");
-                }
-            }
-        }
-    }
-    eprintln!("PROBE {:?}", stability_test(&mix, &c.x::<f32>(), 150.0, 2e7, &mut [0.0; 30], &mut [0.0; 5]));
+    // The state oscillates in f32 with the once-rounded m(omega) of owner decision D45.
     assert!(matches!(
         stability_test(
             &mix,
             &c.x::<f32>(),
-            150.0,
-            2e7,
+            120.0,
+            9e6,
             &mut [0.0; 30],
             &mut [0.0; 5]
         ),
