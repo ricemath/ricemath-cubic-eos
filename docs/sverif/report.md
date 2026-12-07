@@ -38,7 +38,7 @@
 | D2.18 | yes | gen_fixtures.value_row rejects O/S disagreement; X dropped above 1e-9 relative; SVERIF preserves this and does not widen fixture bounds. |
 | D3.1 | no | F2: existing invalid-input, root, volume, flash and mutant tests give partial evidence, but exhaustive both-type position/boundary/neighbor matrix is absent. |
 | D3.2 | no | F2: existing invalid-input, root, volume, flash and mutant tests give partial evidence, but exhaustive both-type position/boundary/neighbor matrix is absent. |
-| D3.3 | no | F2: sverif omega_endpoints_and_neighbors proves f64 only; f32 neighbor assertions still needed. |
+| D3.3 | yes | Recheck: tests/sverif.rs special_values_and_order_f32 and _f64 accept omega -1 and 3 and reject next_down(-1), next_up(3), NaN and both infinities for m_factor, alpha and pure_b in all four families; omega_endpoints_and_neighbors covers f64. |
 | D3.4 | yes | eos::tests::pr78_switches_above_0_491 and fixture m_factor/alpha replays exercise switch; coefficient-rounding violation separately F1. |
 | D3.5 | yes | tests/mutants_2_eos_residual.rs alpha_rejects_root_factor_exactly_zero plus eos input_checks exercise accepted/rejected root factors. |
 | D3.6 | yes | tests/mixing.rs replays and src/mixing.rs input_checks/kij_rules cover invalid fractions/matrices and composition_scale_and_sum checks normalization. |
@@ -91,11 +91,11 @@
 | D6.1 | no | F2: core docs section checker passes and 51 doctests run; exhaustive item-by-item binding units/ranges/examples audit is not complete. |
 | D6.2 | no | F2: core docs section checker passes and 51 doctests run; exhaustive item-by-item binding units/ranges/examples audit is not complete. |
 | D6.3 | yes | 15 specs use recalled formulas, locator missing, read none; PROVENANCE.md declares sources not read. No invented citation locator found. |
-| D6.4 | no | F1: eos m_of and wilson exponent perform generic-T arithmetic; function docs do not state the required per-function precision rule. |
+| D6.4 | yes | Recheck: F1 closed. src/eos.rs and src/wilson.rs module docs state the D45 rule (published coefficient formulas in f64, rounded once to T); tests/sverif.rs published_coefficients_round_once runs without ignore and passes. |
 | D6.5 | no | F2: core docs section checker passes and 51 doctests run; exhaustive item-by-item binding units/ranges/examples audit is not complete. |
 | D6.6 | no | F3: PLAN scope cuts say stability is deferred; implemented specs and module exports include stability and saturation. Root docs claim all release functions are root-exported. |
 | D6.7 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe and selects no_std; Float uses libm; gate checks host and thumb builds. Accuracy table explicitly limits measurements to fixtures. |
-| D7.1 | no | F4: references do not call Rust, but formulas.vector_cached has a stale ln_phi signature; fresh generation direct calls bypass it without editing protected sources. |
+| D7.1 | yes | Recheck: F4 closed. tools/oracle/formulas.py vector_cached passes (t,p) as one tuple; tests/sverif.rs oracle_ln_phi_routes_agree_off_root ran routes O and S with mpmath installed (no SKIPPED line): 4 fixture rows bit-equal on the root, relative O/S difference at most 1e-40 on and off the root. References do not call Rust. |
 | D7.2 | no | F2: SVERIF preserves per-function/type k and exact-zero bounds; common replay checks O/X/P. Exhaustive tolerance audit of every independent property comparison remains incomplete. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
 | D7.4 | yes | Only new ignore names F1 with a failing run below; unavailable and incomplete checks disclosed in F2. |
