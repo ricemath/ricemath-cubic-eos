@@ -92,3 +92,46 @@ Both `tests/fixtures/` and `tools/` are included, as shown by their entries belo
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
 - `tools/oracle/routex.py`
+
+## crates.io package
+
+The `include` key of `Cargo.toml` now sets the package contents. The list in the previous
+section was made before that key existed; this section replaces it.
+
+Output line of the gate step `crates.io package: file list and size`:
+
+    crates.io package: 65 files, archive 227352 bytes
+
+Extra paths (tuple `EXTRA` of the gate step): none. Each data file that a packed test reads
+is under `tests/`.
+
+Left-out files (`"!/..."` entries at the end of `include`). Each one checks the repository,
+not the functions of the crate, and does not build or pass in the packed copy:
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`, and checks that the
+  link targets of the README and the guide exist.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` and reads `tools/gate.sh`.
+- `tests/lint_standard.rs`: reads `tools/lint/baseline.txt` and `tools/gate.sh`, and runs
+  `tools/lint/*.py`.
+- `tests/sverif.rs`: runs the oracle generators in `tools/oracle`.
+- `examples/validation_report.rs`: its test reads `docs/validation-report.json`.
+
+Trusted publishing, after the owner publishes the first version by hand:
+
+1. crates.io: open the crate settings of `ricemath-cubic-eos`, section Trusted Publishing, and
+   add: repository `ricemath/ricemath-cubic-eos-rust`, workflow `release.yml`, environment
+   `crates-io`.
+2. GitHub: in the repository settings, make the environment `crates-io` with required
+   reviewers.
+3. Later versions: push a tag `v<version>` that equals the version of `Cargo.toml`. The
+   workflow `.github/workflows/release.yml` publishes nothing for a version that is on
+   crates.io.
+
+Proof of the packed files (run once, 2026-12-07, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s``
+- `cargo test --offline` in a copy of `package/ricemath-cubic-eos-0.1.0/` (extracted from the
+  `.crate` file of the cargo target folder) in a new temporary folder outside the repository,
+  last line: `all doctests ran in 0.94s; merged doctests compilation took 0.87s`
+  (exit 0; every `test result` line is `ok`). The temporary folder is removed.
