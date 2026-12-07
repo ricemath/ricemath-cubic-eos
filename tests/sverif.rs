@@ -1031,7 +1031,10 @@ fn domain<V: Into<f64>>(r: Result<V, Error>, allowed: &[&str], what: &str) {
         Ok(v) => assert!(v.into().is_finite(), "{what}: nonfinite Ok"),
         Err(Error::NoValue { .. }) => {}
         Err(Error::InvalidInput { name, .. }) => {
-            assert!(allowed.contains(&name), "{what}: undocumented InvalidInput {name}");
+            assert!(
+                allowed.contains(&name),
+                "{what}: undocumented InvalidInput {name}"
+            );
         }
         Err(e) => panic!("{what}: unexpected {e:?}"),
     }
@@ -1108,12 +1111,27 @@ fn f32_overflow_and_underflow() {
     let omega = f32::from_f64(c.omega);
     for family in FAMILIES {
         // a ~ (R tc)^2 / pc: tc near the f32 limit and a small pc overflow in f32 only.
-        let big = Component { tc: 1e30, pc: 1e-3, ..c };
+        let big = Component {
+            tc: 1e30,
+            pc: 1e-3,
+            ..c
+        };
         assert!(pure_a(family, &big, 1e30).unwrap().is_finite());
-        let big32 = Component { tc: 1e30_f32, pc: 1e-3, omega };
-        assert!(matches!(pure_a(family, &big32, 1e30_f32), Err(Error::NoValue { .. })));
+        let big32 = Component {
+            tc: 1e30_f32,
+            pc: 1e-3,
+            omega,
+        };
+        assert!(matches!(
+            pure_a(family, &big32, 1e30_f32),
+            Err(Error::NoValue { .. })
+        ));
         // b ~ R tc / pc underflows in f32; the result is finite and not negative.
-        let small32 = Component { tc: 1e-30_f32, pc: 1e30, omega };
+        let small32 = Component {
+            tc: 1e-30_f32,
+            pc: 1e30,
+            omega,
+        };
         domain(pure_b(family, &small32), &[], "pure_b underflow");
         if let Ok(b) = pure_b(family, &small32) {
             assert!(b >= 0.0);
@@ -1150,7 +1168,7 @@ fn check_g8<T: Float>(family: Family, a: T, b: T) {
 fn bisect<T: Step, K: PartialEq>(mut lo: T, mut hi: T, key: impl Fn(T) -> K) -> (T, T) {
     let k_lo = key(lo);
     for _ in 0..200 {
-        let mid = T::from_f64(0.5 * (lo.to_f64() + hi.to_f64()));
+        let mid = T::from_f64(lo.to_f64().midpoint(hi.to_f64()));
         if mid <= lo || mid >= hi {
             break;
         }
@@ -1280,8 +1298,8 @@ fn flash_classes<T: Step>() {
                         assert!(f.iterations <= 500);
                         let v = f.v.to_f64();
                         match f.phase {
-                            FlashPhase::Liquid => { seen[0] = true; assert!(v == 0.0); }
-                            FlashPhase::Vapor => { seen[1] = true; assert!(v == 1.0); }
+                            FlashPhase::Liquid => { seen[0] = true; assert_eq!(v.to_bits(), 0.0_f64.to_bits()); }
+                            FlashPhase::Vapor => { seen[1] = true; assert_eq!(v.to_bits(), 1.0_f64.to_bits()); }
                             FlashPhase::TwoPhase => { seen[2] = true; assert!(v > 0.0 && v < 1.0); }
                             FlashPhase::Single => { seen[3] = true; assert!(v.is_nan()); }
                             _ => panic!("unknown phase class"),
@@ -1358,7 +1376,14 @@ fn stability_thresholds_f32() {
     let c = common::case(3.0);
     let comps = c.comps::<f32>();
     let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
-    let r = stability_test(&mix, &c.x::<f32>(), 120.0, 9e6, &mut [0.0; 30], &mut [0.0; 5]);
+    let r = stability_test(
+        &mix,
+        &c.x::<f32>(),
+        120.0,
+        9e6,
+        &mut [0.0; 30],
+        &mut [0.0; 5],
+    );
     assert!(matches!(r, Err(Error::NoConvergence { .. })));
 }
 
@@ -1395,7 +1420,7 @@ fn wilson_saturation_degeneracy_f32() {
     wilson_saturation_degeneracy::<f32>();
 }
 
-/// D3.22: range_note endpoints and their adjacent representable inputs.
+/// D3.22: `range_note` endpoints and their adjacent representable inputs.
 #[rustfmt::skip]
 fn range_note_endpoints<T: Step + Into<f64>>() {
     // spec/roots.yaml: a finite >= 0, b finite > 0; fixture domain B 1e-6..0.1, A 0..2.
