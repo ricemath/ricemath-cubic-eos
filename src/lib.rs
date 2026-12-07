@@ -9,22 +9,8 @@
 //! substitution. Every function is generic over the sealed trait [`Float`] and returns a
 //! value or an [`Error`].
 //!
-//! The core functions listed above are available at the crate root and through their
-//! modules. The extended functions are available only through their modules:
-//! [`fugacity`] (`tangent_plane_distance`, `stability_test`, the saturation and
-//! bubble/dew pressure functions) and [`wilson`] (the Wilson bubble, dew and flash
-//! estimates). `PLAN.md` in the repository describes the scope and validation routes.
-//!
-//! ```
-//! use ricemath_cubic_eos::fugacity::{stability_test, tangent_plane_distance};
-//! use ricemath_cubic_eos::wilson::{wilson_bubble_pressure, wilson_flash};
-//! ```
-//!
-//! Precision rule (owner decision D45): a published coefficient formula (the `m(omega)`
-//! polynomials of [`eos`] and the Wilson factor `5.373 (1 + omega)` of [`wilson`]) is
-//! computed in `f64` and rounded once to `T`; constants are `f64` values rounded once to
-//! `T`. Every other step of every function, including the iterative algorithms, uses the
-//! caller precision `T`. Each module doc states the rule for its functions.
+//! All release 0.1 functions are available at the crate root and through their modules.
+//! `PLAN.md` in the repository describes the scope and validation routes.
 //!
 //! Crate-root imports cover the phase and flash APIs:
 //!
