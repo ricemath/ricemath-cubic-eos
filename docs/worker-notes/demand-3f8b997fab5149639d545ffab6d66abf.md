@@ -10,3 +10,4 @@ then fix the gate failure around `linked_example` reported by review, and run to
 - 2026-12-07T22:20:30Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
 - 2026-12-07T22:21:32Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
 - 2026-12-07T22:22:32Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
+- 2026-12-07T22:23:33Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
