@@ -135,6 +135,7 @@ fn omega_endpoints_and_neighbors() {
     }
 }
 
+<<<<<<< HEAD
 /// The name of an `InvalidInput` error, or a panic message naming the call.
 fn bad_name<T>(r: Result<T, Error>, what: &str) -> &'static str {
     match r.err() {
@@ -271,4 +272,76 @@ fn pressure_order_and_storage_f64() {
 #[test]
 fn pressure_order_and_storage_f32() {
     pressure_order_and_storage::<f32>();
+=======
+/// Python program that runs routes O and S of `tools/oracle/formulas.py` on one `ln_phi` input.
+/// It prints `o`, `s` and the relative difference, or `SKIPPED` when mpmath is not installed.
+const ORACLE_LN_PHI: &str = r#"
+import sys
+try:
+    import mpmath
+except ImportError:
+    print("SKIPPED")
+    sys.exit(0)
+sys.path.insert(0, sys.argv[1])
+import formulas as F
+a = tuple(float(v) for v in sys.argv[2:])
+o, s = F.route_o("ln_phi", a), F.route_s("ln_phi", a)
+row = F.vector_cached("ln_phi", a[:5], "O")
+assert isinstance(row, tuple) and len(row) > int(a[5])
+with mpmath.workdps(80):
+    rel = abs(o - s) / abs(o)
+print(repr(float(o)), mpmath.nstr(s, 20), mpmath.nstr(rel, 5, min_fixed=1, max_fixed=0))
+"#;
+
+/// Runs the oracle routes on `args`; returns `None` when python3 or mpmath is missing.
+fn oracle_ln_phi(args: &[f64]) -> Option<(f64, f64)> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut cmd = std::process::Command::new("python3");
+    cmd.arg("-I")
+        .arg("-c")
+        .arg(ORACLE_LN_PHI)
+        .arg(format!("{root}/tools/oracle"));
+    cmd.args(args.iter().map(|v| format!("{v:?}")));
+    let out = cmd.output().ok()?;
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    if text.trim() == "SKIPPED" {
+        return None;
+    }
+    let v: Vec<f64> = text
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    Some((v[0], v[2]))
+}
+
+#[test]
+fn oracle_ln_phi_routes_agree_off_root() {
+    let rows: Vec<_> = common::rows::<f64>()
+        .into_iter()
+        .filter(|r| r.function == "ln_phi")
+        .collect();
+    assert!(!rows.is_empty());
+    let mut ran = 0;
+    for r in rows.iter().take(4) {
+        // The fixture row (on the root): route O, rounded once, reproduces the stored reference.
+        let Some((o, rel)) = oracle_ln_phi(&r.args) else {
+            eprintln!("SKIPPED: python3 or mpmath not installed");
+            return;
+        };
+        assert_eq!(o.to_bits(), r.o.to_bits(), "{:?}", r.args);
+        assert!(rel <= 1e-40, "on root {:?}: relative {rel:e}", r.args);
+        // Off the root: Z moved by 25 percent, the routes still agree within 1e-40.
+        let mut off = r.args.clone();
+        off[4] *= 1.25;
+        let (_, rel) = oracle_ln_phi(&off).unwrap();
+        assert!(rel <= 1e-40, "off root {off:?}: relative {rel:e}");
+        ran += 1;
+    }
+    assert_eq!(ran, 4);
+>>>>>>> origin/dev-001
 }
