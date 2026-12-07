@@ -12,8 +12,7 @@ repository = "https://github.com/ricemath/ricemath-cubic-eos-rust"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml", "/docs/metadata.toml", "/docs/validation-report.json",
-    "/docs/guide/**", "/tools/lint/**", "/tools/gate.sh",
+    "/CITATION.cff", "/Cargo.toml",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
