@@ -11,5 +11,7 @@ saturation_temperature that no test catches.
 - cargo mutants needs a permission prompt here: not run. Checking key mutants by hand edits instead.
 - hand mutants 207 col13, 207 col19 `/`, 295 `+`, 287 `+`, 299 col41, 262 `||`: all killed; src restored.
 - wrote docs/mutants/4-wilson.md (24 killed, 4 equivalent); next: gate.
+- tools/gate.sh needs a permission prompt here: not run. Full cargo test and clippy -D warnings pass.
+- last: done; gate and the cargo-mutants rerun are left for the factory.
 - 2026-12-07T06:35:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-9cf7729cfdec4c719f4c73be76665e1f.md.
 - 2026-12-07T06:36:35Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9cf7729cfdec4c719f4c73be76665e1f.md.
