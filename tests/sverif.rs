@@ -868,7 +868,7 @@ fn pure_critical_f32() {
 /// Finding (F2, D3.16/D3.17): `bubble_pressure` and `dew_pressure` of a one-component mixture
 /// at t = tc return `Ok(pc)` in f64 and f32 (the Wilson start is pc and the equal-fugacity
 /// check holds trivially on the single critical root); `saturation_pressure` gives `NoValue`
-/// for the same state. The tests below are ignored until `src/fugacity.rs` rejects it.
+/// for the same state. `src/fugacity.rs` now rejects it.
 fn mixture_critical<T: Step>() {
     for comp in common::case(5.0).comps::<T>() {
         let comps = [comp];
@@ -886,13 +886,11 @@ fn mixture_critical<T: Step>() {
 }
 
 #[test]
-#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f64() {
     mixture_critical::<f64>();
 }
 
 #[test]
-#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f32() {
     mixture_critical::<f32>();
 }

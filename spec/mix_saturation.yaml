@@ -9,7 +9,7 @@ signatures: |
 summary: "Mixture bubble and dew pressures and incipient phase compositions"
 fixture: ../data/mix_saturation.tsv bubble_pressure
 formula: "K = exp(ln_phi_L - ln_phi_V); bubble P *= sum(x K); dew P /= sum(y / K)"
-range_note: "Fractions normalized; positive finite t; work SATURATION_WORK*n and output n. Wilson start, 500 substitutions, sum and ln K change <= 64 eps. Trivial mixture K gives NoValue. Exhaustion gives NoConvergence."
+range_note: "Fractions normalized; positive finite t; work SATURATION_WORK*n and output n. Wilson start, 500 substitutions, sum and ln K change <= 64 eps. Trivial mixture K gives NoValue; one component at t >= tc gives NoValue, as saturation_pressure. Exhaustion gives NoConvergence."
 citations:
   - source: "Wilson (1968); Soave (1972); Peng and Robinson (1976); recalled equal-fugacity relations"
     locator: missing
