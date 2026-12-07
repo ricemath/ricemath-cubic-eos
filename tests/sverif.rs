@@ -135,7 +135,6 @@ fn omega_endpoints_and_neighbors() {
     }
 }
 
-<<<<<<< HEAD
 /// The name of an `InvalidInput` error, or a panic message naming the call.
 fn bad_name<T>(r: Result<T, Error>, what: &str) -> &'static str {
     match r.err() {
@@ -272,7 +271,8 @@ fn pressure_order_and_storage_f64() {
 #[test]
 fn pressure_order_and_storage_f32() {
     pressure_order_and_storage::<f32>();
-=======
+}
+
 /// Python program that runs routes O and S of `tools/oracle/formulas.py` on one `ln_phi` input.
 /// It prints `o`, `s` and the relative difference, or `SKIPPED` when mpmath is not installed.
 const ORACLE_LN_PHI: &str = r#"
@@ -343,5 +343,4 @@ fn oracle_ln_phi_routes_agree_off_root() {
         ran += 1;
     }
     assert_eq!(ran, 4);
->>>>>>> origin/dev-001
 }
