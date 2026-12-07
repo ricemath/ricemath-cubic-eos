@@ -22,6 +22,13 @@
 //! the constants below are those values rounded to `f64` (the fixtures check them against
 //! the critical conditions at 80 digits). Units: SI (`T` in K, `P` in Pa, `v` in m^3/mol,
 //! `a` in Pa m^6/mol^2, `b` in m^3/mol); the gas constant is [`GAS_CONSTANT`].
+//!
+//! Precision rule (owner decision D45): a published coefficient formula (the `m(omega)`
+//! polynomials of the table, used by [`m_factor`], [`alpha`], [`pure_a`] and
+//! [`pure_da_dt`]) is computed in `f64` and rounded once to `T`. The constants
+//! [`omega_a`], [`omega_b`] and [`Family::deltas`] are `f64` values rounded once to `T`.
+//! Every other step (the critical parameters, the square root, the products and
+//! quotients) uses the caller precision `T`.
 
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
@@ -198,6 +205,17 @@ pub fn omega_b<T: Float>(family: Family) -> T {
 ///
 /// Method: the polynomial of the table in the module doc, by Horner. PR78 takes the cubic
 /// polynomial when `omega > 0.491`.
+///
+/// Precision rule: a published coefficient formula. `omega` is widened to `f64`, the
+/// polynomial is evaluated in `f64`, and the result is rounded once to `T`. For `f32` the
+/// result is the `f64` polynomial value rounded once, not an `f32` Horner evaluation:
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, Float, m_factor};
+/// let v = f64::from(-0.3_f32);
+/// let once = <f32 as Float>::from_f64((-0.176 * v + 1.574) * v + 0.480);
+/// assert_eq!(m_factor(Family::Srk, -0.3_f32), Ok(once));
+/// ```
 ///
 /// # Usage
 ///
