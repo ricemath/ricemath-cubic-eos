@@ -228,13 +228,15 @@ def d2a_rows(g: ModuleType, typ: type, label: str) -> list[str]:
             for t0 in (100.0, 300.0, 800.0):
                 t = float(typ(t0 * 1.00037))
                 o = d.d2_o(fam, case, t)
+                scale = abs(float(o)) + d2a_scale(g.F, fam, case, t)
                 with g.mpmath.workdps(90):
-                    s = d.d2_o(fam, case, t)
-                assert abs(o - s) <= g.mpmath.mpf("1e-40") * abs(s)
+                    # route S: the second derivative of the route S mixture a(T) (double sum)
+                    s = g.mpmath.diff(lambda tt, c=case, f=fam: g.F.mix_s(f, c, tt)[0],
+                                      g.mpmath.mpf(t), 2)
+                    assert abs(o - s) <= g.mpmath.mpf("1e-40") * max(abs(o), scale)
                 x = d.route_x(fam, case, t)
-                of = float(s)
+                of = float(o)
                 xs = f"{x:.17g}" if abs(x - of) <= 1e-6 * abs(of) else "-"
-                scale = abs(of) + d2a_scale(g.F, fam, case, t)
                 out.append(f"{label}\tmixture_d2a_dt2\t{fam},{cid},{t:.17g}\t{of:.17g}\t{k}"
                            f"\t{xs}\t{scale:.17g}")
     return out
