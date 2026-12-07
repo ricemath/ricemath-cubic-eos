@@ -3,7 +3,7 @@
 //! Each result is checked through the public `wilson_k`, which shares no solver code: at a bubble
 //! temperature `sum(x K) = 1`, and at a dew temperature `sum(y / K) = 1`.
 use ricemath_cubic_eos::wilson::{wilson_bubble_temperature, wilson_dew_temperature};
-use ricemath_cubic_eos::{Component, Error, wilson_k};
+use ricemath_cubic_eos::{wilson_k, Component, Error};
 
 fn comp(tc: f64, pc: f64, omega: f64) -> Component<f64> {
     Component { tc, pc, omega }
@@ -67,7 +67,10 @@ fn wide_bracket_dew_needs_newton_steps() {
 
 #[test]
 fn moderate_bubble_and_dew_temperatures_meet_their_sums() {
-    let comps = [comp(190.564, 4.5992e6, 0.01142), comp(425.125, 3.796e6, 0.201)];
+    let comps = [
+        comp(190.564, 4.5992e6, 0.01142),
+        comp(425.125, 3.796e6, 0.201),
+    ];
     for p in [1e4, 1e5, 1e6, 3e6] {
         assert_bubble(&comps, &[0.3, 0.7], p);
         assert_dew(&comps, &[0.3, 0.7], p);
@@ -129,13 +132,22 @@ fn first_point_is_half_the_bracket_end() {
 fn bubble_floor_uses_normalized_fraction_times_pc() {
     let comps = [comp(300.0, 2e6, -1.0), comp(300.0, 2e6, 0.0)];
     assert_bubble(&comps, &[1.0, 1.0], 1.5e6);
-    assert_eq!(wilson_bubble_temperature(&comps, &[1.0, 1.0], 1e6), Err(missing()));
-    assert_eq!(wilson_bubble_temperature(&comps, &[1.0, 1.0], 9e5), Err(missing()));
+    assert_eq!(
+        wilson_bubble_temperature(&comps, &[1.0, 1.0], 1e6),
+        Err(missing())
+    );
+    assert_eq!(
+        wilson_bubble_temperature(&comps, &[1.0, 1.0], 9e5),
+        Err(missing())
+    );
 }
 
 // At p equal to the floor (here 0.5 * 2 = 1 Pa, ln terms cancel exactly) there is no root.
 #[test]
 fn bubble_pressure_exactly_at_the_floor_has_no_temperature() {
     let comps = [comp(300.0, 2.0, -1.0), comp(300.0, 2.0, 0.0)];
-    assert_eq!(wilson_bubble_temperature(&comps, &[1.0, 1.0], 1.0), Err(missing()));
+    assert_eq!(
+        wilson_bubble_temperature(&comps, &[1.0, 1.0], 1.0),
+        Err(missing())
+    );
 }
