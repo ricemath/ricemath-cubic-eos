@@ -2,8 +2,26 @@
 
 ## Status
 
-The package `ricemath_cubic_eos` in `python/` is not published. There is no wheel and no upload to PyPI.
-It loads the shared C library of [docs/c-api.md](c-api.md); you build that library yourself.
+The import package is `pyrmcubiceos` in `python/`. It is not published yet. The PyPI name is
+`pyrmcubiceos`: platform wheels (`py3-none-<platform>`) hold the C library of
+[docs/c-api.md](c-api.md) in `pyrmcubiceos/_lib/`. `.github/workflows/wheels.yml` builds them for Linux
+x86_64 and aarch64, macOS x86_64 and arm64 and Windows AMD64 and keeps them as a workflow artifact.
+
+## Install
+
+```sh
+pip install pyrmcubiceos
+```
+
+```python
+import pyrmcubiceos
+```
+
+To build the wheel from the checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Why ctypes
 
@@ -21,8 +39,9 @@ PYTHONPATH=python python3 python/examples/example.py
 ```
 
 The package looks for `libricemath_cubic_eos_capi.so` (or the `.dylib` or `.dll` of the system) in
-`target/release`. Set `RICEMATH_CUBIC_EOS_LIB` to the full path of the library to use another file.
-If no library is found, the import raises `LibraryNotFoundError` and names both places.
+this order: the full path in `RICEMATH_CUBIC_EOS_LIB`, then `_lib/` next to `_native.py` (the installed
+wheel), then `target/release` of the checkout. If no library is found, the import raises
+`LibraryNotFoundError` and names all three places.
 
 ## API
 
