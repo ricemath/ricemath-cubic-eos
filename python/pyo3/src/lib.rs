@@ -13,6 +13,8 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_cubic_eos::Error;
 use ricemath_cubic_eos_capi::{RmCubiceosErrorDetail, fault_of};
 
+mod functions;
+
 /// The full name of the module.
 pub const MODULE: &str = "pyrmcubiceos._native_pyo3";
 
@@ -282,5 +284,5 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
     m.add_function(wrap_pyfunction!(error_for_status_py, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core, m)?)?;
-    Ok(())
+    functions::add(m)
 }
