@@ -1,7 +1,0 @@
-CUBICEOS-SVERIF-FIX-R2-1: fresh Wilson flash rows for every output element
-
-The generator emits fresh (T, P) rows for wilson_flash (v, K, x, y) in f64
-and f32, with an O/S agreement check. tests/sverif.rs replays them and adds a
-coverage test. Gate green. Partial: other extended functions remain.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
