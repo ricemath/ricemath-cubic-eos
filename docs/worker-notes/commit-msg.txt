@@ -1,9 +1,0 @@
-CUBICEOS-PYTHON-PYO3-PYRMCUBICEOS-3: type _backend.choose as ModuleType
-
-pyright reported reportAttributeAccessIssue on the error-class names in
-python/pyrmcubiceos/__init__.py, because _backend.choose returned
-`object | None` and so _LAYER was typed `object`. choose now takes and
-returns `types.ModuleType | None`; every caller and test already passes a
-module. No behaviour change. tools/gate.sh: GATE GREEN, wheel step ran.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
