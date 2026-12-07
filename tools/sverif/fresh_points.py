@@ -225,6 +225,7 @@ def d2a_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     for fam in range(4):
         for cid in range(1, 9):
             case = rounded_case(g.CASES[cid], typ)
+            assert isinstance(case, dict)
             for t0 in (100.0, 300.0, 800.0):
                 t = float(typ(t0 * 1.00037))
                 o = d.d2_o(fam, case, t)
