@@ -9,8 +9,8 @@ Equivalent mutants:
 | src/float.rs:166 col 37 `f32_from_f64` | `<` to `<=` | At `exponent == 897` both branches give `shift = 29` (`926 - 897 = 29`). |
 | src/float.rs:174 col 25 `f32_from_f64` | `<` to `<=` | At `exponent == 897` the else branch adds `(897 - 897) << 23 = 0`, so both branches return `rounded`. |
 | src/float.rs:182 col 34 `f32_from_f64` | `\|` to `^` | `sign` is only bit 31 and `magnitude` is at most `0x7fff_ffff` (`0x7f80_0000` plus 23 payload bits, or `(253 << 23) + (1 << 24)` on the finite path), so OR equals XOR. |
-| src/mixing.rs:412 col 18 `mixture_d2a_dt2` | delete `-` | `dsq` is read only in the product `T::TWO * dsq_i * dsq_j` (line 430), and negating every factor leaves each product unchanged; the result does not change (only the scratch `work` content differs). |
-| src/rachford_rice.rs:107 col 19 `rachford_rice` | `<` to `<=` | When `ki == k_min` the assignment stores the same value; `check_k` rejects K values that are not positive, so no signed zero tie occurs. |
+| src/mixing.rs:412 col 18 `mixture_d2a_dt2` | delete `-` | `dsq` is read only in the product `T::TWO * dsq_i * dsq_j` (line 427), and negating every factor leaves each product unchanged; the result does not change (only the scratch `work` content differs). |
+| src/rachford_rice.rs:107 col 19 `rachford_rice` | `<` to `<=` | When `ki == k_min` the assignment stores the same value; `check_k` (line 62) rejects K values that are not positive, so no signed zero tie occurs. |
 | src/rachford_rice.rs:110 col 19 `rachford_rice` | `>` to `>=` | When `ki == k_max` the assignment stores the same value. |
 | src/rachford_rice.rs:151 col 33 `rachford_rice` | `>` to `>=` | When `lo.abs() == hi.abs()` both branches give the same `scale`. |
 | src/roots.rs:190 col 30 `largest` | `<` to `<=` | At `arg == -1` the clamp stores `-1`, the same value. |
