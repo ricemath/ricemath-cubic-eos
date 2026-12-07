@@ -28,7 +28,7 @@ def complete(module: object, names: tuple[str, ...]) -> bool:
     return all(hasattr(module, name) for name in (*names, *ERROR_NAMES))
 
 
-def choose(module: object | None, names: tuple[str, ...]) -> object | None:
+def choose(module: types.ModuleType | None, names: tuple[str, ...]) -> types.ModuleType | None:
     """Give the pyo3 module when it holds all names, else `None` (the ctypes layer is used).
 
     A partial module is not mixed with the ctypes layer: the two layers have their own error
