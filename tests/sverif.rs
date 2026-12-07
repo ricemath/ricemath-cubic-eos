@@ -988,7 +988,7 @@ fn permutation_and_split<T: Float>() {
                     close(got_vec[0], base_vec[0], 64.0, &format!("{what} vector split"));
                 }
                 close(mixture_d2a_dt2(m, xs, t, &mut w).unwrap(), d2, 64.0, &format!("{what} d2a"));
-                for phase in [ricemath_cubic_eos::Phase::Liquid, ricemath_cubic_eos::Phase::Vapor] {
+                for phase in [Phase::Liquid, Phase::Vapor] {
                     let Ok(z) = z_phase(family, r.a, r.b, phase) else { continue };
                     let (mut o, mut og) = (vec![T::ZERO; n], vec![T::ZERO; mn]);
                     ln_phi(&mix, &x, t, p, z, &mut w, &mut o).unwrap();
@@ -1284,6 +1284,7 @@ fn flash_classes<T: Step>() {
                             FlashPhase::Vapor => { seen[1] = true; assert!(v == 1.0); }
                             FlashPhase::TwoPhase => { seen[2] = true; assert!(v > 0.0 && v < 1.0); }
                             FlashPhase::Single => { seen[3] = true; assert!(v.is_nan()); }
+                            _ => panic!("unknown phase class"),
                         }
                     }
                     Err(e) => assert!(matches!(e, Error::NoConvergence { .. } | Error::NoValue { .. }), "{e:?}"),
