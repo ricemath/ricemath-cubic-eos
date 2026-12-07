@@ -98,7 +98,7 @@
 | D7.1 | yes | Recheck: F4 closed. tools/oracle/formulas.py vector_cached passes (t,p) as one tuple; tests/sverif.rs oracle_ln_phi_routes_agree_off_root ran routes O and S with mpmath installed (no SKIPPED line): 4 fixture rows bit-equal on the root, relative O/S difference at most 1e-40 on and off the root. References do not call Rust. |
 | D7.2 | no | F2: SVERIF preserves per-function/type k and exact-zero bounds; common replay checks O/X/P. Exhaustive tolerance audit of every independent property comparison remains incomplete. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
-| D7.4 | yes | Only new ignore names F1 with a failing run below; unavailable and incomplete checks disclosed in F2. |
+| D7.4 | yes | Recheck: tests/sverif.rs has no #[ignore]; cargo test --offline --test sverif: 9 passed, 0 failed, 0 ignored. Open checks are disclosed in F2 and F3. |
 | D7.5 | yes | New focused tests finish under one second total; no service access, whole-board reads or Petri changes. |
 | D7.6 | yes | dod.md unchanged: 102 unique statements, 114 lines, dated base header; mandatory worker record acknowledged. |
 | D7.7 | SKIPPED | F2: gate exits 1 at final Wine harness: wineserver mkdir under read-only runtime directory. Task-local TMPDIR/cache and a second run with XDG_RUNTIME_DIR override both fail there; no GATE GREEN observed. All preceding stages pass. |
