@@ -32,12 +32,42 @@ enum Builtin {
 
 /// The error classes: status kind, name, second base and doc, as in `_errors.py`.
 const CLASSES: [(i32, &str, Builtin, &str); 6] = [
-    (1, "InvalidInputError", Builtin::Value, "An argument is not valid (kind 1)."),
-    (2, "NoValueError", Builtin::Arithmetic, "The inputs have no result (kind 2)."),
-    (3, "NoConvergenceError", Builtin::Arithmetic, "An iteration did not converge (kind 3)."),
-    (4, "NullPointerError", Builtin::Value, "A pointer argument was null (kind 4)."),
-    (5, "PanicError", Builtin::Runtime, "The library had an internal error (kind 5)."),
-    (6, "UnknownError", Builtin::Runtime, "The library reported an unknown error (kind 6)."),
+    (
+        1,
+        "InvalidInputError",
+        Builtin::Value,
+        "An argument is not valid (kind 1).",
+    ),
+    (
+        2,
+        "NoValueError",
+        Builtin::Arithmetic,
+        "The inputs have no result (kind 2).",
+    ),
+    (
+        3,
+        "NoConvergenceError",
+        Builtin::Arithmetic,
+        "An iteration did not converge (kind 3).",
+    ),
+    (
+        4,
+        "NullPointerError",
+        Builtin::Value,
+        "A pointer argument was null (kind 4).",
+    ),
+    (
+        5,
+        "PanicError",
+        Builtin::Runtime,
+        "The library had an internal error (kind 5).",
+    ),
+    (
+        6,
+        "UnknownError",
+        Builtin::Runtime,
+        "The library reported an unknown error (kind 6).",
+    ),
 ];
 
 /// The kind names of the status kinds 1 to 6.
@@ -69,19 +99,28 @@ fn text(chars: &[c_char]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
+/// Makes one class with `type(name, bases, body)`; only the base class has `kind = 0`.
+fn make<'py>(
+    py: Python<'py>,
+    name: &str,
+    bases: Bound<'py, PyTuple>,
+    doc: &str,
+    base: bool,
+) -> PyResult<Bound<'py, PyAny>> {
+    let body = PyDict::new(py);
+    body.set_item("__module__", MODULE)?;
+    body.set_item("__doc__", doc)?;
+    if base {
+        body.set_item("kind", 0)?;
+    }
+    py.get_type::<PyType>().call1((name, bases, body))
+}
+
 /// Makes the error classes and stores them in `m`, with the dict `_CLASSES` (kind to class).
 fn add_classes(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
-    let make = |name: &str, bases: Bound<'_, PyTuple>, doc: &str, base: bool| {
-        let body = PyDict::new(py);
-        body.set_item("__module__", MODULE)?;
-        body.set_item("__doc__", doc)?;
-        if base {
-            body.set_item("kind", 0)?;
-        }
-        py.get_type::<PyType>().call1((name, bases, body))
-    };
     let base = make(
+        py,
         BASE,
         PyTuple::new(py, [py.get_type::<PyException>()])?,
         "A C call returned a status other than 0.",
@@ -95,7 +134,13 @@ fn add_classes(m: &Bound<'_, PyModule>) -> PyResult<()> {
             Builtin::Arithmetic => py.get_type::<PyArithmeticError>(),
             Builtin::Runtime => py.get_type::<PyRuntimeError>(),
         };
-        let class = make(name, PyTuple::new(py, [base.clone(), second.into_any()])?, doc, false)?;
+        let class = make(
+            py,
+            name,
+            PyTuple::new(py, [base.clone(), second.into_any()])?,
+            doc,
+            false,
+        )?;
         m.add(name, &class)?;
         classes.set_item(kind, class)?;
     }
@@ -221,7 +266,8 @@ const CORE_ERRORS: [(&str, Error); 4] = [
 /// Raises the mapped error of a named core error with C parameter names `inputs` (a test hook).
 #[pyfunction]
 #[pyo3(name = "_raise_core")]
-fn raise_core(py: Python<'_>, which: &str, inputs: Vec<String>) -> PyResult<()> {
+fn raise_core(py: Python<'_>, which: &str, inputs: &Bound<'_, PyAny>) -> PyResult<()> {
+    let inputs: Vec<String> = inputs.extract()?;
     let names: Vec<&str> = inputs.iter().map(String::as_str).collect();
     match CORE_ERRORS.iter().find(|(n, _)| *n == which) {
         Some((_, e)) => Err(map_error(py, e, &names)),
@@ -231,7 +277,8 @@ fn raise_core(py: Python<'_>, which: &str, inputs: Vec<String>) -> PyResult<()> 
 
 /// The module `pyrmcubiceos._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
     m.add_function(wrap_pyfunction!(error_for_status_py, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core, m)?)?;
