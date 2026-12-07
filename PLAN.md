@@ -37,6 +37,8 @@ Mole fractions are slices; every function uses `x_i / sum(x)`.
 | `wilson` | `wilson_k`, `wilson_ln_k`, `wilson_pressure` | WILSON-K-VALUES |
 | `flash` | `FLASH_WORK`, `FlashPhase`, `Flash`, `pt_flash` | PT-FLASH-SUCCESSIVE-SUBSTITUTION |
 
+The table lists the crate-root re-exports. The module-only extensions are listed in scope cut 1.
+
 ## Scope cuts (decisions the owner can change)
 
 1. The PH flash is deferred to a later release (seed brief). The stability test (Michelsen tangent plane
