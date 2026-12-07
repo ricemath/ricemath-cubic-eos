@@ -5,11 +5,13 @@
 //! layer raises for the C status of the same call: the C parameter names below give the
 //! argument position of the status, as in the C library.
 
-use pyo3::buffer::PyBuffer;
 use pyo3::buffer::Element;
+use pyo3::buffer::PyBuffer;
 use pyo3::prelude::*;
 use pyo3::types::{PyFloat, PyInt, PyTuple};
-use ricemath_cubic_eos::{Component, Error, Family, Phase, eos, rachford_rice, roots, volume, wilson};
+use ricemath_cubic_eos::{
+    Component, Error, Family, Phase, eos, rachford_rice as rr, roots, volume, wilson,
+};
 use ricemath_cubic_eos_capi::{family, phase};
 
 use crate::map_error;
@@ -51,7 +53,14 @@ fn fail(py: Python<'_>, name: &str, e: &Error) -> PyErr {
 
 /// The error of an argument that the C adapter rejects before the core call.
 fn invalid(py: Python<'_>, name: &str, field: &'static str, reason: &'static str) -> PyErr {
-    fail(py, name, &Error::InvalidInput { name: field, reason })
+    fail(
+        py,
+        name,
+        &Error::InvalidInput {
+            name: field,
+            reason,
+        },
+    )
 }
 
 /// The C code of an argument, as `int(value)` of the ctypes layer.
@@ -124,7 +133,7 @@ macro_rules! pair {
             Ok(())
         }
     };
-    (@one $doc:literal $n:ident $t:ty $py:ident ($($a:ident),*) $body:block) => {
+    (@one $doc:literal $n:ident $t:ident $py:ident ($($a:ident),*) $body:block) => {
         #[doc = $doc]
         #[pyfunction]
         #[pyo3(signature = ($($a),*))]
@@ -208,6 +217,6 @@ pair! {
     // Source module `rachford_rice`: the vapor fraction.
     "The unconstrained Rachford-Rice vapor fraction." rachford_rice rachford_rice_f32 py (z, k) {
         let (z, k) = (slice::<R>(z)?, slice::<R>(k)?);
-        result(py, "rachford_rice", py.detach(|| rachford_rice::rachford_rice(&z, &k)))
+        result(py, "rachford_rice", py.detach(|| rr::rachford_rice(&z, &k)))
     }
 }
