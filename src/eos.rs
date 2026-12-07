@@ -227,16 +227,17 @@ pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error> {
     Ok(m_of(family, omega))
 }
 
+/// Published coefficient polynomial: evaluated in `f64` (Horner) and rounded once to `T`.
 fn m_of<T: Float>(family: Family, w: T) -> T {
-    let c = T::from_f64;
-    match family {
-        Family::VanDerWaals => T::ZERO,
-        Family::Srk => (c(-0.176) * w + c(1.574)) * w + c(0.480),
-        Family::Pr78 if w > c(0.491) => {
-            ((c(0.016_666) * w + c(-0.164_423)) * w + c(1.485_03)) * w + c(0.379_642)
+    let v = w.to_f64();
+    T::from_f64(match family {
+        Family::VanDerWaals => 0.0,
+        Family::Srk => (-0.176 * v + 1.574) * v + 0.480,
+        Family::Pr78 if v > 0.491 => {
+            ((0.016_666 * v + -0.164_423) * v + 1.485_03) * v + 0.379_642
         }
-        Family::Pr | Family::Pr78 => (c(-0.269_92) * w + c(1.542_26)) * w + c(0.374_64),
-    }
+        Family::Pr | Family::Pr78 => (-0.269_92 * v + 1.542_26) * v + 0.374_64,
+    })
 }
 
 /// `s = 1 + m (1 - sqrt(tr))`, the square root of alpha; an error (named `name`) when
