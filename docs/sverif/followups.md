@@ -1,54 +1,56 @@
-KEY_TAIL: SVERIF-FIX-R2-1-FRESH-EXTENDED-FUNCTIONS
-TITLE: Fresh oracle points for the extended functions and vector outputs
+KEY_TAIL: SVERIF-FIX-R3-1-MIXTURE-CRITICAL-REJECTION
+TITLE: Reject mixture saturation of a pure component at its critical point
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2 (D2.1 to D2.15, D4.1 to D4.3, D4.8). No ignored test to turn on. Extend tools/sverif/fresh_points.py to emit fresh rows for the 17 functions without fresh rows (rachford_rice, saturation, stability, Wilson flash and saturation, mixing derivatives) and for every element of vector and root outputs, in both types, with O/S agreement checked before a row is written. Spread the inputs over every spec range end and regime side. Keep the existing bounds; type no reference value; document the constant functions (omega_a, omega_b) as having no novel input.
+F2 (D3.17). Turns on the ignored tests mixture_critical_f64 and mixture_critical_f32 in tests/sverif.rs. One-component bubble_pressure and dew_pressure at t = tc return Ok(pc) in f32 and f64; saturation_pressure gives NoValue for the same state. Make the mixture saturation functions give the documented NoValue rejection, as spec/mix_saturation.yaml states, and remove the two #[ignore] lines. Change no other numerical result.
+Files it may change: src/fugacity.rs, tests/sverif.rs.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given a one-component mixture at t = tc in each family, when bubble_pressure and dew_pressure are called in f32 and f64, then each returns NoValue; tests/sverif.rs mixture_critical_f64 and mixture_critical_f32 prove this without #[ignore].
+2. Given the existing mixture saturation fixtures, when tests/mix_saturation.rs runs, then every replay passes with unchanged bounds.
+3. Given the head, when `cargo test --offline --test sverif` runs, then no test is ignored and all pass.
+KEY_TAIL: SVERIF-FIX-R3-2-FRESH-SATURATION-STABILITY
+TITLE: Fresh oracle points for saturation, stability and Rachford-Rice
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F2 (D2.1 to D2.15, D4.1 to D4.3, D4.8). No ignored test to turn on. CUBICEOS-SVERIF-FIX-R2-1 added fresh rows only for wilson_flash. Extend tools/sverif/fresh_points.py to emit fresh rows, O/S agreement checked before a row is written, for rachford_rice, wilson_vapor_fraction, the four Wilson saturation functions, saturation_pressure, saturation_temperature, saturation_z, bubble_pressure, dew_pressure, tangent_plane_distance, stability_test and mixture_d2a_dt2, and for every vector element of z_roots, ln_phi and mixture_params, in both types. Add decreasing-pressure rows for ln_phi and the three residual quantities. Keep the existing bounds; type no reference value.
 Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given tools/sverif/fresh_points.py, when it runs with mpmath installed, then tests/sverif/generated/fresh_points.tsv has rows for all 37 spec functions except the two constants, in f32 and f64.
+1. Given tools/sverif/fresh_points.py, when it runs with mpmath installed, then tests/sverif/generated/fresh_points.tsv has rows for all 37 spec functions except omega_a and omega_b, in f32 and f64.
 2. Given the generated rows, when tests/sverif.rs fresh_f64 and fresh_f32 run, then every output element agrees with its reference within the unchanged fixture bound.
-3. Given the spec range of each function, when the generated inputs are listed, then each range end and each regime side has at least one row; tests/sverif.rs asserts this coverage.
-4. Given the new tests, when `cargo test --offline --test sverif` runs, then each test finishes in under 5 seconds.
-KEY_TAIL: SVERIF-FIX-R2-2-EXTENDED-ERROR-MATRIX
-TITLE: Special-value and error-order matrix for flash, saturation and stability
+3. Given the generated inputs, when tests/sverif.rs lists them, then each spec range end and each regime side of each function has at least one row.
+4. Given decreasing pressures on a vapor branch, when ln_phi, residual_enthalpy, residual_entropy and residual_gibbs are evaluated, then they tend to zero; a tests/sverif.rs test proves this in both types.
+5. Given the new tests, when `cargo test --offline --test sverif` runs, then each test finishes in under 5 seconds.
+KEY_TAIL: SVERIF-FIX-R3-3-ROOT-AND-THRESHOLD-MATRIX
+TITLE: Root transitions, f32 limits and stability thresholds
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2 (D3.1, D3.2, D3.8, D3.10, D3.11, D3.13, D3.14, D3.16 to D3.18, D3.20 to D3.22, D4.4). No ignored test to turn on. Add both-type tests that put NaN, infinities, zero, negative values and range neighbors in every input position of the mixture, flash, saturation and stability functions, check the documented error name and order, check critical-point rejection, and check component splitting and permutation. If a test shows wrong code, mark it #[ignore] with the finding and do not fix src/.
+F2 (D3.1, D3.10, D3.11, D3.13, D3.14, D3.18, D3.20 to D3.22). No ignored test to turn on. Add both-type tests for subnormal and largest finite inputs in each position, root discriminant transitions and Gibbs ties, low pressure and 1.0001b, 2b and 100b volumes, flash phase classes and 500-step exhaustion, f32 overflow and underflow, Wilson saturation degeneracy, stability convergence and trivial thresholds, and each range_note endpoint with its neighbor. If a test shows wrong code, mark it #[ignore] with the finding and do not fix src/.
 Files it may change: tests/sverif.rs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given each mixture, flash, saturation and stability function, when a special value is put in each input position, then the documented error and input name are returned in f32 and f64; tests/sverif.rs proves this.
-2. Given two bad inputs at once, when the function is called, then the error names the input that the spec checks first.
-3. Given a pure component at its critical point, when pure and mixture saturation are called, then both types return the documented rejection.
-4. Given a mixture whose components are permuted or one component is split in two equal parts, when the properties are computed, then the results agree within the existing bounds.
-KEY_TAIL: SVERIF-FIX-R2-3-BINDING-WITNESSES
-TITLE: Named binding witnesses for errors and direct methods
+1. Given each scalar input position, when subnormal and largest finite values are passed, then the documented result or error occurs in f32 and f64.
+2. Given a root discriminant transition and a Gibbs tie, when approached from both sides, then root count and phase follow G8 and a tie chooses the first root.
+3. Given stability and flash inputs near their thresholds, when evaluated, then the 500-step limit, log thresholds and trivial threshold follow the spec.
+4. Given each spec range_note endpoint and its adjacent representable input, when evaluated, then the documented acceptance or error holds.
+5. Given the new tests, when `cargo test --offline --test sverif` runs, then each test finishes in under 5 seconds.
+KEY_TAIL: SVERIF-FIX-R3-4-BINDING-SURFACE-AND-DOCS
+TITLE: Wasm raw surface, Go pure replay and documentation audit
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2 (D5.2 to D5.8, D5.11). No ignored test to turn on. Add tests for the binding gaps in report.md: C forced panic and unknown error details and an end-to-end NoConvergence detail; direct tests of the wasm JavaScript convenience methods; Go cgo replay dispatch of the TPD and Stability entry points with public NoConvergence witnesses; malformed-shape calls in each binding. Exclude absent or unfinished binding APIs.
-Files it may change: capi/tests/, wasm/tests/, go/ test files, python/tests/.
+F2 (D5.3, D5.5, D5.6, D5.11, D6.1, D6.2, D6.5, D7.2). No ignored test to turn on. Add tests for each raw wasm export and the CubicEosError mapping of every status, a Go pure replay of the extended saturation and stability functions in f32 and f64, malformed-shape calls in each binding not yet covered, and a test that checks units, ranges, errors and an example for each public item and that no comparison exceeds its spec bound. Exclude absent or unfinished binding APIs.
+Files it may change: wasm/tests/, go/ test files, capi/tests/, tests/sverif.rs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the C API, when a forced panic, an unknown kind and a NoConvergence call run, then each detail record has the documented kind and fields.
-2. Given each wasm convenience method, when it is called with a fixture input, then its result equals the dispatch result; a Node script in wasm/tests/ proves this.
-3. Given the Go cgo binding, when TestAgreement runs, then the TPD and Stability entry points are dispatched and a NoConvergence call returns the documented error.
-4. Given a malformed shape (wrong length or wrong type), when each binding is called, then it returns its documented protocol error.
-KEY_TAIL: SVERIF-FIX-R2-4-RELEASE-SCOPE-DOCS
-TITLE: Classify release scope and align root docs with module exports
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F3 (D1.14, D1.16, D6.6). No ignored test to turn on. This row needs the owner's release-scope classification first (deferred in CUBICEOS-SVERIF-FIX-1-COEFFICIENT-PRECISION, Option 3): root re-export or module-only for the stability, saturation and Wilson bubble, dew and flash functions. Then make the src/lib.rs root docs and the PLAN.md scope cuts agree with the exports. Change no numerical code.
-Files it may change: src/lib.rs, PLAN.md (owner authorization), tests/sverif.rs.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the owner's classification, when src/lib.rs root docs are read, then every statement about root exports agrees with the actual exports; a Rust doctest or tests/sverif.rs test calls each function by the documented path.
-2. Given PLAN.md scope cuts, when compared with spec/ and the module exports, then no implemented function is listed as deferred.
-3. Given the head, when `cargo test --offline` runs, then all doctests pass.
+1. Given each raw wasm export, when a Node script in wasm/tests/ calls it, then its result agrees with the public protocol, and each status maps to CubicEosError with code, input and reason.
+2. Given the Go pure binding, when its tests run, then the extended saturation and stability functions replay the fixtures in f32 and f64.
+3. Given a malformed shape, when each present binding is called, then it returns its documented protocol error.
+4. Given each public core item, when a tests/sverif.rs test reads its documentation, then units, valid range, errors and an example are present.
