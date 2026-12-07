@@ -137,11 +137,17 @@ fn omega_endpoints_and_neighbors() {
 
 /// The name of an `InvalidInput` error, or a panic message naming the call.
 fn bad_name<T>(r: Result<T, Error>, what: &str) -> &'static str {
-    match r {
-        Err(Error::InvalidInput { name, .. }) => name,
-        Err(e) => panic!("{what}: expected InvalidInput, got {e:?}"),
-        Ok(_) => panic!("{what}: expected InvalidInput, got a value"),
+    match r.err() {
+        Some(Error::InvalidInput { name, .. }) => name,
+        Some(e) => panic!("{what}: expected InvalidInput, got {e:?}"),
+        None => panic!("{what}: expected InvalidInput, got a value"),
     }
+}
+
+/// Asserts that a call fails with `InvalidInput` for the input `want`.
+#[track_caller]
+fn expect<T>(r: Result<T, Error>, want: &str) {
+    assert_eq!(bad_name(r, want), want);
 }
 
 /// Values that a "finite and greater than 0" check must reject.
@@ -149,64 +155,76 @@ fn not_positive<T: Float>() -> [T; 6] {
     [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -0.0, -1.0].map(T::from_f64)
 }
 
+/// One non-positive value `bad` in each position of the component functions and `z_roots`.
+#[rustfmt::skip]
+fn bad_positive_input<T: Float>(family: Family, c: Component<T>, bad: T, omega_out: T) {
+    let ok_t = c.tc;
+    expect(alpha(family, c.omega, bad), "tr");
+    // omega is checked before tr.
+    expect(alpha(family, omega_out, bad), "omega");
+    let tc = Component { tc: bad, ..c };
+    let pc = Component { pc: bad, ..c };
+    for (name, comp) in [("tc", tc), ("pc", pc)] {
+        expect(pure_a(family, &comp, ok_t), name);
+        expect(pure_da_dt(family, &comp, ok_t), name);
+        expect(pure_b(family, &comp), name);
+        // A bad component is reported before a bad temperature.
+        expect(pure_a(family, &comp, bad), name);
+    }
+    // tc is checked before pc, pc before omega.
+    let all = Component { tc: bad, pc: bad, omega: omega_out };
+    expect(pure_b(family, &all), "tc");
+    let pc_omega = Component { pc: bad, omega: omega_out, ..c };
+    expect(pure_b(family, &pc_omega), "pc");
+    expect(pure_a(family, &c, bad), "t");
+    expect(pure_da_dt(family, &c, bad), "t");
+    // z_roots: a must be finite and >= 0, b finite and > 0; a is checked first.
+    expect(z_roots(family, T::from_f64(0.1), bad), "b");
+    if !(bad.is_finite() && bad >= T::ZERO) {
+        expect(z_roots(family, bad, T::from_f64(0.01)), "a");
+        expect(z_roots(family, bad, bad), "a");
+    }
+}
+
+/// One non-positive value `bad` in each position of the Wilson functions.
+#[rustfmt::skip]
+fn wilson_order<T: Float>(c: &Component<T>, bad: T) {
+    let (ok_t, ok_p) = (c.tc, c.pc);
+    expect(wilson_k(c, bad, ok_p), "t");
+    expect(wilson_k(c, ok_t, bad), "p");
+    expect(wilson_k(c, bad, bad), "t");
+    expect(wilson_ln_k(c, bad, ok_p), "t");
+    expect(wilson_ln_k(c, ok_t, bad), "p");
+    expect(wilson_ln_k(c, bad, bad), "t");
+    expect(wilson_pressure(c, bad), "t");
+    let tc = Component { tc: bad, ..*c };
+    expect(wilson_k(&tc, bad, bad), "tc");
+    expect(wilson_pressure(&tc, bad), "tc");
+}
+
 /// All-position special values and the error order of the scalar functions, in one type.
 #[rustfmt::skip]
 fn special_values_and_order<T: Float>(omega_out: [T; 2], omega_in: [T; 2]) {
     let c = common::case(1.0).comps::<T>()[0];
-    let ok_t = c.tc;
-    let ok_p = c.pc;
     for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
         for w in omega_in {
             assert!(m_factor(family, w).is_ok());
             assert!(alpha(family, w, T::ONE).is_ok());
         }
         for w in omega_out.into_iter().chain([f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64)) {
-            assert_eq!(bad_name(m_factor(family, w), "m_factor omega"), "omega");
-            assert_eq!(bad_name(alpha(family, w, T::ONE), "alpha omega"), "omega");
+            expect(m_factor(family, w), "omega");
+            expect(alpha(family, w, T::ONE), "omega");
             let comp = Component { omega: w, ..c };
-            assert_eq!(bad_name(pure_b(family, &comp), "pure_b omega"), "omega");
+            expect(pure_b(family, &comp), "omega");
         }
         for bad in not_positive::<T>() {
-            assert_eq!(bad_name(alpha(family, c.omega, bad), "alpha tr"), "tr");
-            // omega is checked before tr.
-            assert_eq!(bad_name(alpha(family, omega_out[0], bad), "alpha order"), "omega");
-            let tc = Component { tc: bad, ..c };
-            let pc = Component { pc: bad, ..c };
-            for (name, comp) in [("tc", tc), ("pc", pc)] {
-                assert_eq!(bad_name(pure_a(family, &comp, ok_t), "pure_a"), name);
-                assert_eq!(bad_name(pure_da_dt(family, &comp, ok_t), "pure_da_dt"), name);
-                assert_eq!(bad_name(pure_b(family, &comp), "pure_b"), name);
-                // A bad component is reported before a bad temperature.
-                assert_eq!(bad_name(pure_a(family, &comp, bad), "pure_a order"), name);
-            }
-            // tc is checked before pc, pc before omega.
-            let all = Component { tc: bad, pc: bad, omega: omega_out[1] };
-            assert_eq!(bad_name(pure_b(family, &all), "pure_b order"), "tc");
-            let pc_omega = Component { pc: bad, omega: omega_out[1], ..c };
-            assert_eq!(bad_name(pure_b(family, &pc_omega), "pure_b order"), "pc");
-            assert_eq!(bad_name(pure_a(family, &c, bad), "pure_a t"), "t");
-            assert_eq!(bad_name(pure_da_dt(family, &c, bad), "pure_da_dt t"), "t");
-            // z_roots: a must be finite and >= 0, b finite and > 0; a is checked first.
-            assert_eq!(bad_name(z_roots(family, T::from_f64(0.1), bad), "z_roots b"), "b");
-            if !(bad.is_finite() && bad >= T::ZERO) {
-                assert_eq!(bad_name(z_roots(family, bad, T::from_f64(0.01)), "z_roots a"), "a");
-                assert_eq!(bad_name(z_roots(family, bad, bad), "z_roots order"), "a");
-            }
+            bad_positive_input(family, c, bad, omega_out[1]);
         }
         assert!(z_roots(family, T::ZERO, T::from_f64(0.01)).is_ok());
         assert!(z_roots(family, T::from_f64(0.1), T::from_f64(0.01)).is_ok());
     }
     for bad in not_positive::<T>() {
-        assert_eq!(bad_name(wilson_k(&c, bad, ok_p), "wilson_k t"), "t");
-        assert_eq!(bad_name(wilson_k(&c, ok_t, bad), "wilson_k p"), "p");
-        assert_eq!(bad_name(wilson_k(&c, bad, bad), "wilson_k order"), "t");
-        assert_eq!(bad_name(wilson_ln_k(&c, bad, ok_p), "wilson_ln_k t"), "t");
-        assert_eq!(bad_name(wilson_ln_k(&c, ok_t, bad), "wilson_ln_k p"), "p");
-        assert_eq!(bad_name(wilson_ln_k(&c, bad, bad), "wilson_ln_k order"), "t");
-        assert_eq!(bad_name(wilson_pressure(&c, bad), "wilson_pressure t"), "t");
-        let tc = Component { tc: bad, ..c };
-        assert_eq!(bad_name(wilson_k(&tc, bad, bad), "wilson_k comp order"), "tc");
-        assert_eq!(bad_name(wilson_pressure(&tc, bad), "wilson_pressure comp order"), "tc");
+        wilson_order(&c, bad);
     }
 }
 
@@ -233,27 +251,15 @@ fn pressure_order_and_storage<T: Float>() {
     let mut work = vec![T::ZERO; 6 * n];
     assert!(pressure(&mix, &x, t, v, &mut work).is_ok());
     let mut short = vec![T::ZERO; 0];
-    assert_eq!(
-        bad_name(pressure(&mix, &x, t, v, &mut short), "work"),
-        "work"
-    );
+    expect(pressure(&mix, &x, t, v, &mut short), "work");
     for bad in not_positive::<T>() {
-        assert_eq!(bad_name(pressure(&mix, &x, bad, v, &mut work), "t"), "t");
-        assert_eq!(bad_name(pressure(&mix, &x, t, bad, &mut work), "v"), "v");
-        assert_eq!(
-            bad_name(pressure(&mix, &x, bad, bad, &mut short), "t order"),
-            "t"
-        );
-        assert_eq!(
-            bad_name(pressure(&mix, &x, t, bad, &mut short), "v order"),
-            "v"
-        );
+        expect(pressure(&mix, &x, bad, v, &mut work), "t");
+        expect(pressure(&mix, &x, t, bad, &mut work), "v");
+        expect(pressure(&mix, &x, bad, bad, &mut short), "t");
+        expect(pressure(&mix, &x, t, bad, &mut short), "v");
         let mut bad_x = x.clone();
         bad_x[0] = T::from_f64(-1.0);
-        assert_eq!(
-            bad_name(pressure(&mix, &bad_x, bad, bad, &mut short), "x order"),
-            "x"
-        );
+        expect(pressure(&mix, &bad_x, bad, bad, &mut short), "x");
     }
 }
 
