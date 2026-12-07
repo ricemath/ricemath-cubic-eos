@@ -119,31 +119,28 @@ fn malformed_shapes() {
     let m = mix(&comps);
     let z = field(&cs, "x").to_vec();
     let n = z.len();
-    let mut out = vec![7.0; n];
-    let mut tm = 7.0;
-    let run = |call: &dyn Fn(*mut D) -> i32| {
-        let mut d = dirty();
-        let r = call(&raw mut d);
+    let run = |zn: usize, outn: usize| {
+        let (mut out, mut tm, mut d) = (vec![7.0; n], 7.0, dirty());
+        // SAFETY: pointers borrow live locals of at least the stated lengths.
+        let r = unsafe { c::rm_cubiceos_stability_test(&raw const m, z.as_ptr(), zn, 300.0, 1e6, out.as_mut_ptr(), outn, &raw mut tm, &raw mut d) };
         assert_eq!(r, d.code);
+        assert!(out.iter().all(|&v| v.to_bits() == 7.0_f64.to_bits()) && tm.to_bits() == 7.0_f64.to_bits());
         (r, text(&d.field))
     };
-    // SAFETY (all calls below): pointers borrow live locals of at least the stated lengths.
-    let short_feed = run(&|d| unsafe {
-        c::rm_cubiceos_stability_test(&raw const m, z.as_ptr(), n - 1, 300.0, 1e6, out.clone().as_mut_ptr(), n, &raw mut tm.clone(), d)
-    });
-    // SAFETY: as above.
-    let short_out = run(&|d| unsafe {
-        c::rm_cubiceos_stability_test(&raw const m, z.as_ptr(), n, 300.0, 1e6, out.as_mut_ptr(), n - 1, &raw mut tm.clone(), d)
-    });
-    // SAFETY: as above.
-    let short_trial = run(&|d| unsafe {
-        let mut g = 7.0;
-        c::rm_cubiceos_tangent_plane_distance(&raw const m, z.as_ptr(), n, z.as_ptr(), n - 1, 300.0, 1e6, &raw mut g, d)
-    });
+    let short_feed = run(n - 1, n);
+    let short_out = run(n, n - 1);
+    let (mut g, mut d) = (7.0, dirty());
+    // SAFETY: pointers borrow live locals of at least the stated lengths.
+    let r = unsafe { c::rm_cubiceos_tangent_plane_distance(&raw const m, z.as_ptr(), n, z.as_ptr(), n - 1, 300.0, 1e6, &raw mut g, &raw mut d) };
+    assert_eq!((r, g.to_bits()), (d.code, 7.0_f64.to_bits()));
+    let short_trial = (r, text(&d.field));
     for (r, f) in [&short_feed, &short_out, &short_trial] {
         assert_eq!(c::rm_cubiceos_error_kind(*r), c::RM_CUBICEOS_INVALID_INPUT, "{f}");
         assert_eq!(kind_name(*r), "invalid_input");
         assert!(!f.is_empty(), "the detail names the argument");
     }
-    println!("{short_feed:?} {short_out:?} {short_trial:?}");
+    // Code = kind 1 + 256 * (1-based C parameter position).
+    assert_eq!(short_feed, (1 + 256 * 2, "z".to_owned()));
+    assert_eq!(short_out, (1 + 256 * 6, "out".to_owned()));
+    assert_eq!(short_trial, (1 + 256 * 4, "w".to_owned()));
 }
