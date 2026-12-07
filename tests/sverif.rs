@@ -34,7 +34,24 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             phase_compositions(&c.x::<T>(), &c.k::<T>(), a[1], &mut x, &mut y)?;
             Ok(x.into_iter().chain(y).nth(common::index(a[2].to_f64())).unwrap())
         }
+        "wilson_flash" => {
+            let c = common::case(a[0].to_f64());
+            let comps = c.comps::<T>();
+            let n = comps.len();
+            let (mut k, mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
+            let v = ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?;
+            let i = common::index(a[3].to_f64());
+            Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
+        }
         _ => mixture_value(name, a),
+    }
+}
+/// The scale of the fresh bound: Wilson flash rows use `max(|o|, 1)`, as its fixture does.
+fn scale(name: &str, o: f64) -> f64 {
+    if name == "wilson_flash" {
+        o.abs().max(1.0)
+    } else {
+        o.abs()
     }
 }
 #[rustfmt::skip]
@@ -92,7 +109,7 @@ fn fresh<T: Float>(label: &str) {
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
-        let bound = k * T::EPSILON.to_f64() * o.abs();
+        let bound = k * T::EPSILON.to_f64() * scale(v[1], o);
         assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
@@ -109,6 +126,47 @@ fn fresh_f64() {
 #[test]
 fn fresh_f32() {
     fresh::<f32>("f32");
+}
+/// Every Wilson flash output element (v, each K, x and y) and both vapor-fraction sides have
+/// fresh rows in both types, and each run of the fresh table stays fast.
+#[test]
+fn fresh_wilson_flash_coverage() {
+    for label in ["f64", "f32"] {
+        let start = std::time::Instant::now();
+        let mut seen: std::collections::BTreeMap<(usize, usize), Vec<f64>> = Default::default();
+        let mut cases: std::collections::BTreeMap<usize, f64> = Default::default();
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(3)
+        {
+            let v: Vec<_> = line.split('\t').collect();
+            if v[0] != label || v[1] != "wilson_flash" {
+                continue;
+            }
+            let a: Vec<f64> = v[2].split(',').map(|s| s.parse().unwrap()).collect();
+            cases.insert(common::index(a[0]), a[0]);
+            seen.entry((common::index(a[0]), common::index(a[3])))
+                .or_default()
+                .push(v[3].parse().unwrap());
+        }
+        assert!(cases.len() >= 4, "{label}: {cases:?}");
+        for (c, code) in &cases {
+            let n = common::case(*code).comps::<f64>().len();
+            for i in 0..=3 * n {
+                assert!(
+                    seen.contains_key(&(*c, i)),
+                    "{label}: case {c} element {i} has no row"
+                );
+            }
+        }
+        let fractions: Vec<f64> = seen
+            .iter()
+            .filter(|(k, _)| k.1 == 0)
+            .flat_map(|(_, v)| v.clone())
+            .collect();
+        assert!(fractions.iter().any(|v| *v < 0.5) && fractions.iter().any(|v| *v > 0.5));
+        assert!(start.elapsed().as_secs() < 5);
+    }
 }
 #[test]
 fn published_coefficients_round_once() {
