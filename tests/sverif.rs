@@ -1100,10 +1100,16 @@ fn low_pressure_limit<T: Float>(tol: f64) {
             if first == 0.0 {
                 first = size;
             }
-            assert!(size <= previous * (1.0 + tol), "{family:?} p {p}: {size} > {previous}");
+            assert!(
+                size <= previous * (1.0 + tol),
+                "{family:?} p {p}: {size} > {previous}"
+            );
             previous = size;
         }
-        assert!(first > 0.0 && previous <= 1e-3 * first, "{family:?}: {previous} vs {first}");
+        assert!(
+            first > 0.0 && previous <= 1e-3 * first,
+            "{family:?}: {previous} vs {first}"
+        );
     }
 }
 /// On a vapor branch, ln phi and the three residual quantities tend to zero as p decreases.
