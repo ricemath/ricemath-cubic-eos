@@ -1,0 +1,10 @@
+CUBICEOS-SVERIF-FIX-R2-4: module-only release scope; root docs and PLAN.md match exports
+
+src/lib.rs root docs no longer claim every 0.1 function is at the crate root; they list the
+stability, saturation, bubble/dew, Wilson estimate functions and mixture_d2a_dt2 as
+module-only, with a doctest importing each by module path. PLAN.md scope cut 1 and
+"Later" no longer list the implemented stability test or saturation pressure as deferred.
+tests/sverif.rs calls every extension function by module path and checks the docs.
+No numerical code changed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
