@@ -104,10 +104,9 @@ for (const f of [m.f64, m.f32]) {
   badCall(() => f.call("no_such_function", [1]), "unknown function");
   badCall(() => f.call("alpha", [2, 0.1]), "short dispatch list");
   badCall(() => f.call("alpha", [2, 0.1, 1, 4]), "long dispatch list");
-  const wrongType = outcome(() => f.wilsonK(comp, "300", 1e6));
-  assert.ok(wrongType.value === undefined || Number.isFinite(wrongType.value), "a numeric string is a number");
-  const notNumber = outcome(() => f.wilsonK(comp, "warm", 1e6));
-  assert.equal(notNumber.status & 255, STATUS.INVALID_INPUT, "NaN from a wrong type is invalid input");
-  assert.equal(notNumber.input, "t");
+  badCall(() => f.wilsonK(comp, "warm", 1e6), "a string argument");
+  badCall(() => f.wilsonK(comp, "300", 1e6), "a numeric string argument");
+  const nan = outcome(() => f.wilsonK(comp, Number.NaN, 1e6));
+  assert.deepEqual([nan.status, nan.input], [STATUS.INVALID_INPUT + 256 * 2, "t"], "NaN is invalid input at t");
 }
 console.log(`wasm methods: ${rows} fixture rows (${errors} error rows; ${skipped} malformed rows left to replay.mjs) equal the dispatch results`);

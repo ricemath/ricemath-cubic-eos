@@ -222,6 +222,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm target/was
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm > target/wasm/example.actual
