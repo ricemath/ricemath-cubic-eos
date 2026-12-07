@@ -43,12 +43,25 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             let i = common::index(a[3].to_f64());
             Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
         }
+        "wilson_bubble_pressure" | "wilson_dew_pressure" | "wilson_bubble_temperature" | "wilson_dew_temperature" => {
+            let c = common::case(a[0].to_f64());
+            let (comps, x) = (c.comps::<T>(), c.x::<T>());
+            match name {
+                "wilson_bubble_pressure" => ricemath_cubic_eos::wilson::wilson_bubble_pressure(&comps, &x, a[1]),
+                "wilson_dew_pressure" => ricemath_cubic_eos::wilson::wilson_dew_pressure(&comps, &x, a[1]),
+                "wilson_bubble_temperature" => ricemath_cubic_eos::wilson::wilson_bubble_temperature(&comps, &x, a[1]),
+                _ => ricemath_cubic_eos::wilson::wilson_dew_temperature(&comps, &x, a[1]),
+            }
+        }
         _ => mixture_value(name, a),
     }
 }
-/// The scale of the fresh bound: Wilson flash rows use `max(|o|, 1)`, as its fixture does.
-fn scale(name: &str, o: f64) -> f64 {
-    if name == "wilson_flash" {
+/// The scale of the fresh bound: a row with a scale column uses it (the d2a/dT2 fixture scale);
+/// Wilson flash rows use `max(|o|, 1)`, as its fixture does.
+fn scale(name: &str, o: f64, column: Option<&str>) -> f64 {
+    if let Some(s) = column.filter(|s| *s != "-") {
+        s.parse().unwrap()
+    } else if name == "wilson_flash" {
         o.abs().max(1.0)
     } else {
         o.abs()
@@ -64,6 +77,7 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let x = c.x::<T>();
     let mut work = vec![T::ZERO; 6 * n];
     match name {
+        "mixture_d2a_dt2" => ricemath_cubic_eos::mixing::mixture_d2a_dt2(&mix, &x, a[2], &mut work),
         "mixture_params" => {
             let p = mixture_params(&mix, &x, a[2], &mut work)?;
             Ok(match common::index(a[3].to_f64()) { 0 => p.a, 1 => p.b, 2 => p.da_dt, i => work[2 * n + i - 3] })
@@ -109,7 +123,7 @@ fn fresh<T: Float>(label: &str) {
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
-        let bound = k * T::EPSILON.to_f64() * scale(v[1], o);
+        let bound = k * T::EPSILON.to_f64() * scale(v[1], o, v.get(6).copied());
         assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
