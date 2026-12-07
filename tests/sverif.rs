@@ -133,8 +133,8 @@ fn fresh_f32() {
 fn fresh_wilson_flash_coverage() {
     for label in ["f64", "f32"] {
         let start = std::time::Instant::now();
-        let mut seen: std::collections::BTreeMap<(usize, usize), Vec<f64>> = Default::default();
-        let mut cases: std::collections::BTreeMap<usize, f64> = Default::default();
+        let mut seen = std::collections::BTreeMap::<(usize, usize), Vec<f64>>::new();
+        let mut cases = std::collections::BTreeMap::<usize, f64>::new();
         for line in include_str!("sverif/generated/fresh_points.tsv")
             .lines()
             .skip(3)

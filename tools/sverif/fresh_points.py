@@ -87,6 +87,19 @@ WILSON_FLASH_TP = ((150.0, 2e5), (180.0, 1e5), (250.0, 1e6), (320.0, 8e5),
                    (400.0, 3e6), (600.0, 1e7))
 
 
+def mixture_cases(typ: type) -> list[tuple[int, dict]]:
+    """Return the first four multi-component cases with every value rounded to the type."""
+    cases: dict[int, dict] = {}
+    for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
+        if line.startswith(("#", "case")):
+            continue
+        key, field, values = line.split("\t")
+        if values != "-":
+            cases.setdefault(int(key), {})[field] = [float(typ(float(v)))
+                                                     for v in values.split(",")]
+    return [(k, c) for k, c in cases.items() if len(c.get("tc", [])) >= 2][:4]
+
+
 def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     """Emit every element of the Wilson flash outputs (v, K, x, y) at fresh (T, P) inputs.
 
@@ -96,19 +109,8 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     Wilson flash fixture. Only two-phase points are kept (the Rust function contract).
     """
     w = sys.modules["gen_wilson_flash"]
-    entries = []
-    for line in (ROOT / "tests/fixtures/cases.tsv").read_text().splitlines():
-        if line.startswith(("#", "case")):
-            continue
-        key, field, values = line.split("\t")
-        if values != "-":
-            entries.append((int(key), field, [float(typ(float(v))) for v in values.split(",")]))
-    cases: dict[int, dict] = {}
-    for key, field, values in entries:
-        cases.setdefault(key, {})[field] = values
-    chosen = [(k, c) for k, c in cases.items() if len(c.get("tc", [])) >= 2][:4]
     out = []
-    for key, case in chosen:
+    for key, case in mixture_cases(typ):
         for t0, p0 in WILSON_FLASH_TP:
             t, p = (float(typ(v * 1.00037)) for v in (t0, p0))
             with g.mpmath.workdps(50):
