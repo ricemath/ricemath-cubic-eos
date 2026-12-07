@@ -14,6 +14,7 @@ from pyrmcubiceos._functions import Phase as Phase
 from pyrmcubiceos._functions import Roots as Roots
 from pyrmcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
 
+BACKEND: str
 __version__: str
 __all__ = [
     "Component",
