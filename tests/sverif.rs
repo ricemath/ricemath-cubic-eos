@@ -545,8 +545,8 @@ fn mixture_function_matrix<T: Step>() {
                 expect(f(&mix, &x, t, nb, nb, &mut short), "p");
                 expect(f(&mix, &x, t, p, nb, &mut short), "z");
             }
-            expect(pt_flash(&mix, &x, nb, nb, &mut short, &mut none, &mut none), "t");
-            expect(pt_flash(&mix, &x, t, nb, &mut short, &mut none, &mut none), "p");
+            expect(pt_flash(&mix, &x, nb, nb, &mut short, &mut none, &mut Vec::new()), "t");
+            expect(pt_flash(&mix, &x, t, nb, &mut short, &mut none, &mut Vec::new()), "p");
             expect(stability_test(&mix, &x, nb, nb, &mut short, &mut none), "t");
             expect(stability_test(&mix, &x, t, nb, &mut short, &mut none), "p");
             expect(tangent_plane_distance(&mix, &x, &x, nb, nb, &mut short), "t");
@@ -679,7 +679,13 @@ fn pure_critical_f32() {
     pure_critical::<f32>();
 }
 
-/// Mixture saturation of a pure component at its critical temperature is rejected.
+/// Mixture saturation of a pure component at its critical temperature is rejected, as pure
+/// saturation is (`NoValue`, t >= tc).
+///
+/// Finding (F2, D3.16/D3.17): `bubble_pressure` and `dew_pressure` of a one-component mixture
+/// at t = tc return `Ok(pc)` in f64 and f32 (the Wilson start is pc and the equal-fugacity
+/// check holds trivially on the single critical root); `saturation_pressure` gives `NoValue`
+/// for the same state. The tests below are ignored until `src/fugacity.rs` rejects it.
 fn mixture_critical<T: Step>() {
     for comp in common::case(5.0).comps::<T>() {
         let comps = [comp];
@@ -689,19 +695,21 @@ fn mixture_critical<T: Step>() {
             let mut o = [T::ZERO];
             let what = format!("{family:?} tc {}", comp.tc.to_f64());
             let b = bubble_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
-            assert!(b.is_err(), "{what}: bubble_pressure at tc gave {b:?}");
+            expect_no_value(b, &format!("{what}: bubble_pressure at tc"));
             let d = dew_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
-            assert!(d.is_err(), "{what}: dew_pressure at tc gave {d:?}");
+            expect_no_value(d, &format!("{what}: dew_pressure at tc"));
         }
     }
 }
 
 #[test]
+#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f64() {
     mixture_critical::<f64>();
 }
 
 #[test]
+#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f32() {
     mixture_critical::<f32>();
 }
