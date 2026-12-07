@@ -1172,7 +1172,7 @@ fn doc_audit_rejects_incomplete_docs() {
     );
     let full = "/// Pressure in Pa for a finite positive `t` in K.\n/// # Errors\n/// `InvalidInput`.\n/// # Examples\n/// ```\n/// ```\n#[must_use]\npub fn full(\n    t: f64,\n) -> Result<f64, Error> {\n";
     let (_, signature, doc) = &public_functions(full)[0];
-    assert!(missing_doc_parts(signature, doc).is_empty());
+    assert_eq!(missing_doc_parts(signature, doc), Vec::<&str>::new());
     let linked = " # Examples\n Use the [`bubble`] example with `dew`.\n # See also\n";
     assert_eq!(linked_example(linked).as_deref(), Some("bubble"));
     assert_eq!(
