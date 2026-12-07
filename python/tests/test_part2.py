@@ -4,8 +4,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmcubiceos as eos
+import pytest
 from pyrmcubiceos._functions import FUNCTIONS
 from pyrmcubiceos._native import ROOT
 

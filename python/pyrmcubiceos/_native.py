@@ -135,10 +135,7 @@ def load() -> ctypes.CDLL:
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = ROOT / "target" / "release" / name
     given = os.environ.get(ENV)
-    if given:
-        path = Path(given)
-    else:
-        path = bundled if bundled.is_file() else default
+    path = Path(given) if given else bundled if bundled.is_file() else default
     if not path.is_file():
         msg = f"C library not found: {ENV}={given!r}, wheel {bundled}, default {default}"
         raise LibraryNotFoundError(msg)

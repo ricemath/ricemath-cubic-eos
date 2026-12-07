@@ -9,8 +9,8 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 
-import pytest
 import pyrmcubiceos as eos
+import pytest
 from pyrmcubiceos._errors import check
 from pyrmcubiceos._functions import FUNCTIONS, LIB
 from pyrmcubiceos._native import ROOT, ErrorDetail
