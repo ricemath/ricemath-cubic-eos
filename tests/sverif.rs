@@ -491,6 +491,54 @@ fn mixture_new_matrix_f32() {
     mixture_new_matrix::<f32>();
 }
 
+/// A bad composition `xb` with every later input bad too (`nb`, empty slices): the
+/// composition is named first.
+#[rustfmt::skip]
+fn bad_fraction_first<T: Step>(mix: &Mixture<'_, T>, x: &[T], xb: &[T], nb: T) {
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    let what = format!("{:?} x {:?} with {nb:?}", mix.family(), xb.iter().map(|v| v.to_f64()).collect::<Vec<_>>());
+    let (mut short, mut none, mut none2) = (Vec::new(), Vec::new(), Vec::new());
+    assert_eq!(bad_name(mixture_params(mix, xb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(mixture_d2a_dt2(mix, xb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(ln_phi(mix, xb, nb, nb, nb, &mut short, &mut none), &what), "x");
+    for f in residuals {
+        assert_eq!(bad_name(f(mix, xb, nb, nb, nb, &mut short), &what), "x");
+    }
+    assert_eq!(bad_name(pressure(mix, xb, nb, nb, &mut short), &what), "x");
+    assert_eq!(bad_name(pt_flash(mix, xb, nb, nb, &mut short, &mut none, &mut none2), &what), "z");
+    assert_eq!(bad_name(stability_test(mix, xb, nb, nb, &mut short, &mut none), &what), "z");
+    assert_eq!(bad_name(tangent_plane_distance(mix, xb, xb, nb, nb, &mut short), &what), "z");
+    assert_eq!(bad_name(tangent_plane_distance(mix, x, xb, nb, nb, &mut short), &what), "w");
+    assert_eq!(bad_name(bubble_pressure(mix, xb, nb, &mut short, &mut none), &what), "x");
+    assert_eq!(bad_name(dew_pressure(mix, xb, nb, &mut short, &mut none), &what), "y");
+}
+
+/// A bad scalar `nb` in each position, with every later input bad: t before p, p before z,
+/// both before the slices.
+#[rustfmt::skip]
+fn bad_scalar_order<T: Step>(mix: &Mixture<'_, T>, x: &[T], nb: T, t: T, p: T) {
+    let residuals = [residual_enthalpy::<T>, residual_entropy::<T>, residual_gibbs::<T>];
+    let (mut short, mut none, mut none2) = (Vec::new(), Vec::new(), Vec::new());
+    expect(mixture_params(mix, x, nb, &mut short), "t");
+    expect(mixture_d2a_dt2(mix, x, nb, &mut short), "t");
+    expect(ln_phi(mix, x, nb, nb, nb, &mut short, &mut none), "t");
+    expect(ln_phi(mix, x, t, nb, nb, &mut short, &mut none), "p");
+    expect(ln_phi(mix, x, t, p, nb, &mut short, &mut none), "z");
+    for f in residuals {
+        expect(f(mix, x, nb, nb, nb, &mut short), "t");
+        expect(f(mix, x, t, nb, nb, &mut short), "p");
+        expect(f(mix, x, t, p, nb, &mut short), "z");
+    }
+    expect(pt_flash(mix, x, nb, nb, &mut short, &mut none, &mut none2), "t");
+    expect(pt_flash(mix, x, t, nb, &mut short, &mut none, &mut none2), "p");
+    expect(stability_test(mix, x, nb, nb, &mut short, &mut none), "t");
+    expect(stability_test(mix, x, t, nb, &mut short, &mut none), "p");
+    expect(tangent_plane_distance(mix, x, x, nb, nb, &mut short), "t");
+    expect(tangent_plane_distance(mix, x, x, t, nb, &mut short), "p");
+    expect(bubble_pressure(mix, x, nb, &mut short, &mut none), "t");
+    expect(dew_pressure(mix, x, nb, &mut short, &mut none), "t");
+}
+
 /// Mixture, flash, saturation and stability functions: special values in each input position
 /// and two or more bad inputs at once (the input checked first is named).
 #[rustfmt::skip]
@@ -508,8 +556,6 @@ fn mixture_function_matrix<T: Step>() {
         let mix = Mixture::new(family, &comps, &kij).unwrap();
         let mut w = vec![T::ZERO; 16 * n];
         let mut o = vec![T::ZERO; n];
-        let mut short: Vec<T> = Vec::new();
-        let mut none: Vec<T> = Vec::new();
         assert!(mixture_params(&mix, &x, t, &mut w).is_ok());
         assert!(mixture_d2a_dt2(&mix, &x, t, &mut w).is_ok());
         assert!(ln_phi(&mix, &x, t, p, z, &mut w, &mut o).is_ok());
@@ -618,7 +664,7 @@ fn pure_saturation_matrix_f32() {
 
 /// Asserts a `NoValue` error.
 #[track_caller]
-fn expect_no_value<V: core::fmt::Debug>(r: Result<V, Error>, what: &str) {
+fn expect_no_value<V: core::fmt::Debug>(r: &Result<V, Error>, what: &str) {
     assert!(
         matches!(r, Err(Error::NoValue { .. })),
         "{what}: expected NoValue, got {r:?}"
@@ -630,12 +676,15 @@ fn pure_critical<T: Step>() {
     for comp in common::case(5.0).comps::<T>() {
         for family in FAMILIES {
             for t in [comp.tc, comp.tc.up(), comp.tc * T::TWO] {
-                expect_no_value(saturation_pressure(family, &comp, t), "saturation_pressure");
-                expect_no_value(saturation_z(family, &comp, t), "saturation_z");
+                expect_no_value(
+                    &saturation_pressure(family, &comp, t),
+                    "saturation_pressure",
+                );
+                expect_no_value(&saturation_z(family, &comp, t), "saturation_z");
             }
             for p in [comp.pc, comp.pc.up(), comp.pc * T::TWO] {
                 expect_no_value(
-                    saturation_temperature(family, &comp, p),
+                    &saturation_temperature(family, &comp, p),
                     "saturation_temperature",
                 );
             }
@@ -669,9 +718,9 @@ fn mixture_critical<T: Step>() {
             let mut o = [T::ZERO];
             let what = format!("{family:?} tc {}", comp.tc.to_f64());
             let b = bubble_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
-            expect_no_value(b, &format!("{what}: bubble_pressure at tc"));
+            expect_no_value(&b, &format!("{what}: bubble_pressure at tc"));
             let d = dew_pressure(&mix, &[T::ONE], comp.tc, &mut w, &mut o);
-            expect_no_value(d, &format!("{what}: dew_pressure at tc"));
+            expect_no_value(&d, &format!("{what}: dew_pressure at tc"));
         }
     }
 }
