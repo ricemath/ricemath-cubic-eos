@@ -119,10 +119,16 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
                 s_mp = [s[0], *s[1], *s[2], *s[3]]
             if min(o[1]) >= 1 or max(o[1]) <= 1:
                 continue
-            for a, b in zip(o_mp, s_mp, strict=True):
-                assert abs(g.mpmath.mpf(a) - b) <= g.mpmath.mpf("1e-40") * max(abs(b), 1)
-            xr = w.evaluate(case, t, p)
-            x_vals = [xr[0], *xr[1], *xr[2], *xr[3]]
+            with g.mpmath.workdps(90):
+                # the generator returns the vapor fraction as a float: compare it at 1e-15
+                for i, (a, b) in enumerate(zip(o_mp, s_mp, strict=True)):
+                    tol = g.mpmath.mpf("1e-15" if i == 0 else "1e-40")
+                    assert abs(g.mpmath.mpf(a) - b) <= tol * max(abs(b), 1)
+            try:
+                xr = w.evaluate(case, t, p)
+                x_vals = [xr[0], *xr[1], *xr[2], *xr[3]]
+            except ZeroDivisionError:  # the float bracket end is a pole: no route X here
+                x_vals = [float("nan")] * len(s_mp)
             for i, (ov, xv) in enumerate(zip(s_mp, x_vals, strict=True)):
                 of = float(ov)
                 xs = f"{float(xv):.17g}" if abs(float(xv) - of) <= 1e-9 * max(abs(of), 1) else "-"
