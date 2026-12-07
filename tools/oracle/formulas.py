@@ -880,7 +880,7 @@ def vector_cached(name: str, a: tuple[float, ...], route: str) -> tuple:
     fam, c = int(a[0]), case(a[1])
     if name == "ln_phi":
         f = ln_phi_o if route == "O" else ln_phi_s
-        return tuple(f(fam, c, a[2], a[3], m(a[4])))
+        return tuple(f(fam, c, (a[2], a[3]), m(a[4])))
     f = mix_o if route == "O" else mix_s
     aa, b, da, sxa = f(fam, c, a[2])
     return (aa, b, da, *sxa)
