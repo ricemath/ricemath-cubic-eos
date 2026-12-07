@@ -86,7 +86,7 @@ fn to_f32(v: f64) -> f32 {
 }
 
 /// Given the oscillating f32 trial of tests/stability.rs `convergence_limit` (case 3, PR, 120 K,
-/// 9 MPa), when the C stability test runs, then code 3 and a `NoConvergence` detail come back and the
+/// 9 `MPa`), when the C stability test runs, then code 3 and a `NoConvergence` detail come back and the
 /// outputs keep their marker.
 #[test]
 fn no_convergence_detail_end_to_end() {
