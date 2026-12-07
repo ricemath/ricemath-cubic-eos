@@ -13,7 +13,7 @@ NAMES = tuple(PUBLIC)
 
 
 def fake_module(names: tuple[str, ...]) -> types.ModuleType:
-    """A module object that holds the given names and the error classes."""
+    """Make a module object that holds the given names and the error classes."""
     module = types.ModuleType("fake_native_pyo3")
     for name in (*names, *_backend.ERROR_NAMES):
         setattr(module, name, object())
