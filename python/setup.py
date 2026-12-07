@@ -1,14 +1,13 @@
 """Build the platform wheel `pyrmcubiceos`: compile the C library with cargo and bundle it.
 
 The metadata is in `pyproject.toml`. This file adds two things: `build_py` runs
-`cargo build --release --locked -p ricemath-cubic-eos-capi` in the repository root and copies the
-shared library into `pyrmcubiceos/_lib/` of the build copy, and the distribution reports native
+`cargo build --release --locked -p ricemath-cubic-eos-capi` on the repository manifest and
+copies the shared library into `pyrmcubiceos/_lib/` of the build copy, and the distribution reports native
 content, so the wheel is `py3-none-<platform>` and never `-any`.
 """
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -38,13 +37,12 @@ class BuildWithLibrary(build_py):
     """Build the pure Python files, then the C library into `pyrmcubiceos/_lib/`."""
 
     def run(self) -> None:
-        """Run cargo in the repository root and copy the library into the build copy."""
+        """Run cargo on the repository manifest and copy the library into the build copy."""
         super().run()
-        cargo = shutil.which("cargo")
-        if cargo is None:
-            msg = "cargo is not on PATH: it builds the C library of the wheel"
-            raise RuntimeError(msg)
-        subprocess.run([cargo, "build", "--release", "--locked", "-p", CRATE], cwd=ROOT, check=True)
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            ["cargo", "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE]
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET", "")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
