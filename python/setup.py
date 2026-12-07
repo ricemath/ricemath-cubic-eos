@@ -2,8 +2,8 @@
 
 The metadata is in `pyproject.toml`. This file adds two things: `build_py` runs
 `cargo build --release --locked -p ricemath-cubic-eos-capi` on the repository manifest and
-copies the shared library into `pyrmcubiceos/_lib/` of the build copy, and the distribution reports native
-content, so the wheel is `py3-none-<platform>` and never `-any`.
+copies the shared library into `pyrmcubiceos/_lib/` of the build copy, and the distribution
+reports native content, so the wheel is `py3-none-<platform>` and never `-any`.
 """
 
 import os
