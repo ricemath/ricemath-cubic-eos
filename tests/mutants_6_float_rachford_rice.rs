@@ -29,7 +29,10 @@ fn nan_low_payload_bits_are_dropped() {
     assert_eq!(f32_bits(0x7ff0_0000_2000_0000), 0x7fc0_0001);
     // Infinities stay infinities with their sign.
     assert_eq!(f32_bits(f64::INFINITY.to_bits()), f32::INFINITY.to_bits());
-    assert_eq!(f32_bits(f64::NEG_INFINITY.to_bits()), f32::NEG_INFINITY.to_bits());
+    assert_eq!(
+        f32_bits(f64::NEG_INFINITY.to_bits()),
+        f32::NEG_INFINITY.to_bits()
+    );
 }
 
 /// Given a temperature far above the critical temperature, where `1 + m (1 - sqrt(T / Tc)) < 0`,
