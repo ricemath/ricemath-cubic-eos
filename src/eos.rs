@@ -251,9 +251,7 @@ fn m_of<T: Float>(family: Family, w: T) -> T {
     T::from_f64(match family {
         Family::VanDerWaals => 0.0,
         Family::Srk => (-0.176 * v + 1.574) * v + 0.480,
-        Family::Pr78 if v > 0.491 => {
-            ((0.016_666 * v + -0.164_423) * v + 1.485_03) * v + 0.379_642
-        }
+        Family::Pr78 if v > 0.491 => ((0.016_666 * v + -0.164_423) * v + 1.485_03) * v + 0.379_642,
         Family::Pr | Family::Pr78 => (-0.269_92 * v + 1.542_26) * v + 0.374_64,
     })
 }
