@@ -1033,3 +1033,85 @@ fn permutation_and_split_f64() {
 fn permutation_and_split_f32() {
     permutation_and_split::<f32>();
 }
+/// The new fresh functions have rows in both types, on both sides of each argument range.
+#[test]
+fn fresh_saturation_and_d2a_coverage() {
+    let start = std::time::Instant::now();
+    let names = [
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "mixture_d2a_dt2",
+    ];
+    for label in ["f64", "f32"] {
+        for name in names {
+            let args: Vec<f64> = include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(3)
+                .map(|line| line.split('\t').collect::<Vec<_>>())
+                .filter(|v| v[0] == label && v[1] == name)
+                .map(|v| v[2].split(',').next_back().unwrap().parse().unwrap())
+                .collect();
+            let (lo, hi) = args
+                .iter()
+                .fold((f64::MAX, 0.0_f64), |(l, h), v| (l.min(*v), h.max(*v)));
+            let (want_lo, want_hi) = if name.ends_with("temperature") {
+                (2e4, 5e6)
+            } else if name == "mixture_d2a_dt2" {
+                (150.0, 600.0)
+            } else {
+                (200.0, 450.0)
+            };
+            assert!(lo < want_lo && hi > want_hi, "{label} {name}: {lo} {hi}");
+        }
+    }
+    assert!(start.elapsed().as_secs() < 5);
+}
+fn low_pressure_size<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T) -> f64 {
+    let n = mix.count();
+    let mut work = vec![T::ZERO; 6 * n];
+    let mut out = vec![T::ZERO; n];
+    let rt = T::from_f64(ricemath_cubic_eos::GAS_CONSTANT) * t;
+    let m = mixture_params(mix, x, t, &mut work).unwrap();
+    let (aa, bb) = (m.a * p / (rt * rt), m.b * p / rt);
+    let z = z_phase(mix.family(), aa, bb, ricemath_cubic_eos::Phase::Vapor).unwrap();
+    ln_phi(mix, x, t, p, z, &mut work, &mut out).unwrap();
+    let residual = [
+        residual_enthalpy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_entropy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_gibbs(mix, x, t, p, z, &mut work).unwrap(),
+    ];
+    out.iter()
+        .chain(residual.iter())
+        .map(|v| v.to_f64().abs())
+        .fold(0.0, f64::max)
+}
+fn low_pressure_limit<T: Float>(tol: f64) {
+    let c = common::case(1.0);
+    let (comps, kij, x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+    for family in FAMILIES {
+        let mix = Mixture::new(family, &comps, &kij).unwrap();
+        let t = T::from_f64(400.0);
+        let mut previous = f64::MAX;
+        let mut first = 0.0;
+        for p in [1e6, 1e5, 1e4, 1e3, 1e2, 1e1] {
+            let size = low_pressure_size(&mix, &x, t, T::from_f64(p));
+            if first == 0.0 {
+                first = size;
+            }
+            assert!(size <= previous * (1.0 + tol), "{family:?} p {p}: {size} > {previous}");
+            previous = size;
+        }
+        assert!(first > 0.0 && previous <= 1e-3 * first, "{family:?}: {previous} vs {first}");
+    }
+}
+/// On a vapor branch, ln phi and the three residual quantities tend to zero as p decreases.
+#[test]
+fn low_pressure_limit_f64() {
+    low_pressure_limit::<f64>(1e-9);
+}
+#[test]
+fn low_pressure_limit_f32() {
+    low_pressure_limit::<f32>(1e-3);
+}
