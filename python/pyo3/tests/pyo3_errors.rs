@@ -29,16 +29,15 @@ fn table<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Copies the built module to `<target>/pyo3-stage/_native_pyo3.abi3.so`; returns the folder.
+/// Copies the built module to `<target>/tmp/pyo3-stage/_native_pyo3.abi3.so`; returns the folder.
 fn stage() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable path");
-    let profile = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("target profile folder");
-    let built = profile.join("lib_native_pyo3.so");
-    assert!(built.is_file(), "the module {} is not built", built.display());
-    let dir = profile.join("pyo3-stage");
+    let built = exe
+        .ancestors()
+        .map(|d| d.join("lib_native_pyo3.so"))
+        .find(|f| f.is_file())
+        .expect("the module lib_native_pyo3.so is built in a folder above the test");
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("pyo3-stage");
     fs::create_dir_all(&dir).expect("stage folder");
     fs::copy(&built, dir.join("_native_pyo3.abi3.so")).expect("copy of the module");
     dir
@@ -59,7 +58,7 @@ fn capi() -> PathBuf {
 }
 
 /// The start of each Python check: import the package and add the staged module to it.
-const PRELUDE: &str = r#"
+const PRELUDE: &str = r"
 import sys
 sys.path.insert(0, sys.argv[1])
 import pyrmcubiceos
@@ -67,7 +66,7 @@ pyrmcubiceos.__path__.append(sys.argv[2])
 import pyrmcubiceos._native_pyo3 as nat
 from pyrmcubiceos import _errors as ref
 from pyrmcubiceos._native import ErrorDetail
-"#;
+";
 
 /// Runs `PRELUDE` and `body` under `python3 -I`; panics with the output when it fails.
 fn python(body: &str) -> String {
@@ -93,19 +92,35 @@ fn python(body: &str) -> String {
 #[test]
 fn pyo3_package_is_outside_the_root_workspace() {
     let out = Command::new(env!("CARGO"))
-        .args(["metadata", "--offline", "--format-version", "1", "--no-deps"])
+        .args([
+            "metadata",
+            "--offline",
+            "--format-version",
+            "1",
+            "--no-deps",
+        ])
         .current_dir(root())
         .output()
         .expect("cargo metadata runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let meta = String::from_utf8_lossy(&out.stdout);
-    assert!(!meta.contains("pyrmcubiceos-pyo3"), "python/pyo3 is a root workspace member");
+    assert!(
+        !meta.contains("pyrmcubiceos-pyo3"),
+        "python/pyo3 is a root workspace member"
+    );
     assert!(meta.contains("ricemath-cubic-eos-capi"));
 
     let text = fs::read_to_string(root().join("Cargo.toml")).expect("root Cargo.toml");
     assert_eq!(
         table(&text, "workspace"),
-        ["members = [\"capi\", \"wasm\"]", "exclude = [\"python/pyo3\"]"]
+        [
+            "members = [\"capi\", \"wasm\"]",
+            "exclude = [\"python/pyo3\"]"
+        ]
     );
     assert_eq!(text.matches("python/pyo3").count(), 1);
 }
@@ -116,16 +131,22 @@ fn pyo3_package_builds_clean() {
     let theirs = fs::read_to_string(root().join("Cargo.toml")).expect("root Cargo.toml");
     for kind in ["rust", "clippy"] {
         let copied = table(&ours, &format!("lints.{kind}"));
-        assert!(!copied.is_empty());
+        assert_ne!(copied.len(), 0);
         assert_eq!(copied, table(&theirs, &format!("workspace.lints.{kind}")));
     }
     let pins: Vec<&str> = ours.lines().filter(|l| l.starts_with("pyo3 ")).collect();
     assert_eq!(pins.len(), 1);
     let pin = pins[0];
     assert!(pin.contains("version = \"=0.30.1\""), "{pin}");
-    assert!(pin.contains("\"abi3-py311\"") && pin.contains("\"extension-module\""), "{pin}");
+    assert!(
+        pin.contains("\"abi3-py311\"") && pin.contains("\"extension-module\""),
+        "{pin}"
+    );
     assert!(!ours.contains("numpy"));
-    assert_eq!(table(&ours, "lib"), ["name = \"_native_pyo3\"", "crate-type = [\"cdylib\"]"]);
+    assert_eq!(
+        table(&ours, "lib"),
+        ["name = \"_native_pyo3\"", "crate-type = [\"cdylib\"]"]
+    );
 
     let lock = fs::read_to_string(package().join("Cargo.lock")).expect("package Cargo.lock");
     let versions: Vec<&str> = lock
@@ -136,13 +157,19 @@ fn pyo3_package_builds_clean() {
     assert!(versions[0].contains("\nversion = \"0.30.1\"\n"));
 
     let source = fs::read_to_string(package().join("src/lib.rs")).expect("lib.rs");
-    assert!(!source.contains("unsafe"), "the pyo3 module has unsafe code");
+    assert!(
+        !source.contains("unsafe"),
+        "the pyo3 module has unsafe code"
+    );
 }
 
 #[test]
 fn pyo3_module_imports() {
     let out = python("print(nat.__name__, nat.CubicEosError.__module__)\n");
-    assert_eq!(out.trim(), "pyrmcubiceos._native_pyo3 pyrmcubiceos._native_pyo3");
+    assert_eq!(
+        out.trim(),
+        "pyrmcubiceos._native_pyo3 pyrmcubiceos._native_pyo3"
+    );
 }
 
 #[test]
