@@ -15,3 +15,4 @@ then fix the gate failure around `linked_example` reported by review, and run to
 - 2026-12-07T22:25:34Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
 - 2026-12-07T22:26:37Z launcher: no commit for 61 s; 549 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
 - 2026-12-07T22:27:39Z launcher: no commit for 61 s; 611 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
+- gate passed fmt/clippy/tests/wasm, waiting on XLL stages
