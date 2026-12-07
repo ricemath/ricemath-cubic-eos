@@ -1,0 +1,10 @@
+CUBICEOS-PYTHON-PYO3-PYRMCUBICEOS-3: worker notes on the refurb report-error
+
+The refurb post-check finding is a report-error ("Structured report
+unavailable: ValueError"), and the base findings were unavailable too.
+So the tool failed and gave no code finding. A manual read of the
+changed Python files found no refurb idiom to fix. The pyo3 module is
+still missing most functions, so the maturin wheel and the replay
+through pyo3 remain open. No code change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
