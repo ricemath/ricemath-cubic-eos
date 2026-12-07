@@ -6,3 +6,4 @@ Project rules: no pytest files; criteria proved by Rust tests in python/pyo3/tes
 - module builds; wrote python/pyo3/tests/pyo3_errors.rs (Rust tests that run python3); next: run them and add gate step
 - 6 Rust tests pass (about 1 s); added gate pyo3 step; next: full gate run
 - check_lints needs [lints] workspace=true: pyo3 Cargo.toml now has its own [workspace] with copied lint tables; rerunning gate
+- 2026-12-07T20:07:15Z launcher: no commit for 60 s; 400 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-bb9ce734f6fc4525b01bec527f7c48a7.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/pyo3/tests/pyo3_errors.rs, tools/gate.sh.
