@@ -71,18 +71,17 @@ fn saturation_sweep_f32() {
     assert!(fails.is_empty(), "{fails:#?}");
 }
 
-/// Given `omega` below -1, when the start estimate leaves `(0, tc)`, then the guard start
-/// at `tc / 2` still gives the temperature of the forward pressure.
+/// Given van der Waals (alpha has no omega) and `omega` -1, when the start estimate is `tc / inf = 0` (outside `(0, tc)`), then the guard
+/// start `tc / 2` still gives the temperature of the forward pressure.
 #[test]
 fn saturation_temperature_guarded_start() {
-    for family in FAMILIES {
-        for omega in [-1.5, -3.0] {
+    for family in [Family::VanDerWaals] {
+        for omega in [-1.0] {
             let c = component::<f64>(omega);
             for tr in [0.5, 0.8, 0.95] {
                 let t = c.tc * tr;
-                let Ok(p) = saturation_pressure(family, &c, t) else {
-                    continue;
-                };
+                let p = saturation_pressure(family, &c, t)
+                    .unwrap_or_else(|e| panic!("{family:?} {omega} {tr}: {e}"));
                 let back = saturation_temperature(family, &c, p).unwrap();
                 assert!((back / t - 1.0).abs() < 1e-12, "{family:?} {omega} {tr}: {back}");
             }
