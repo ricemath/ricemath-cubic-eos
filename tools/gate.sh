@@ -319,6 +319,13 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
 else
   printf 'SKIPPED: setuptools or wheel is not installed\n'
 fi
+step "Python: pyo3 package python/pyo3 (fmt, build and clippy with the root lints, tests)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST"
+cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
+RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" PYTHONDONTWRITEBYTECODE=1 \
+  cargo test --offline --locked $J --manifest-path "$PYO3_MANIFEST"
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
