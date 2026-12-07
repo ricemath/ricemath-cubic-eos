@@ -7,3 +7,4 @@ then fix the gate failure around `linked_example` reported by review, and run to
 - cargo fmt applied, sverif 41/41 pass; running tools/gate.sh
 - fixed clippy assert_is_empty in doc_audit_rejects_incomplete_docs; rerunning gate
 - 2026-12-07T22:19:28Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
+- 2026-12-07T22:20:30Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
