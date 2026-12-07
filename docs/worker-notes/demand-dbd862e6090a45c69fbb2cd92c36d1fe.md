@@ -4,3 +4,4 @@ regenerate tests/sverif/generated/fresh_points.tsv, add range/regime coverage + 
 Why: task CUBICEOS-SVERIF-FIX-R3-2 (F2 findings).
 - 21:36 patching fresh_points.py: wilson saturation (4 fns) + mixture_d2a_dt2 rows, scale column
 - 21:37 generator ok for wilson sat + d2a; next: rust evaluate + scale column
+- 21:38 sverif 25 pass (coverage + low-pressure limit tests added); running gate. Remaining: RR, wilson_vapor_fraction, saturation_*, bubble/dew, tpd, stability, vector elements, decreasing-p rows -> continuation
