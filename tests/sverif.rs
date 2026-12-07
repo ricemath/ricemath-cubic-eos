@@ -1084,6 +1084,14 @@ fn missing_doc_parts(signature: &str, doc: &str) -> Vec<&'static str> {
     missing
 }
 
+/// The function named by "Use the [`name`] example" in the `# Examples` section, if any.
+fn linked_example(doc: &str) -> Option<String> {
+    let section = doc.split("# Examples").nth(1)?.split("\n #").next()?;
+    let rest = section.split("Use the [`").nth(1)?;
+    let (name, tail) = rest.split_once("`]")?;
+    tail.trim_start().starts_with("example").then(|| name.to_string())
+}
+
 /// D6.1, D6.2, D6.5: each public core function documents its units, its valid input range,
 /// its errors (each fallible function has `# Errors`) and an example.
 #[test]
@@ -1093,8 +1101,17 @@ fn public_core_docs_have_units_range_errors_and_example() {
     let mut gaps = Vec::new();
     for file in CORE_FILES {
         let source = std::fs::read_to_string(src.join(file)).unwrap();
-        for (name, signature, doc) in public_functions(&source) {
-            let missing = missing_doc_parts(&signature, &doc);
+        let fns = public_functions(&source);
+        for (name, signature, doc) in &fns {
+            let mut missing = missing_doc_parts(signature, doc);
+            // An example section that only links the example of a function of the same file
+            // passes when that function has a code example (dew_pressure -> bubble_pressure).
+            if let Some(linked) = linked_example(doc) {
+                let has_code = fns.iter().any(|(n, s, d)| *n == linked && missing_doc_parts(s, d).is_empty());
+                if has_code {
+                    missing.retain(|m| *m != "example");
+                }
+            }
             if !missing.is_empty() {
                 gaps.push(format!("{file}: {name}: {}", missing.join(", ")));
             }
@@ -1120,4 +1137,8 @@ fn doc_audit_rejects_incomplete_docs() {
     let full = "/// Pressure in Pa for a finite positive `t` in K.\n/// # Errors\n/// `InvalidInput`.\n/// # Examples\n/// ```\n/// ```\n#[must_use]\npub fn full(\n    t: f64,\n) -> Result<f64, Error> {\n";
     let (_, signature, doc) = &public_functions(full)[0];
     assert!(missing_doc_parts(signature, doc).is_empty());
+    let linked = " # Examples\n Use the [`bubble`] example with `dew`.\n # See also\n";
+    assert_eq!(linked_example(linked).as_deref(), Some("bubble"));
+    assert_eq!(linked_example(" # See also\n Use the [`bubble`] example.\n"), None);
+    assert_eq!(linked_example(" # Examples\n See [`bubble`].\n"), None);
 }
