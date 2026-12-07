@@ -41,7 +41,9 @@ fn case(code: u32) -> Vec<(String, Vec<f64>)> {
                 let v = if f[2] == "-" {
                     Vec::new()
                 } else {
-                    f[2].split(',').map(|s| s.parse().expect("number")).collect()
+                    f[2].split(',')
+                        .map(|s| s.parse().expect("number"))
+                        .collect()
                 };
                 (f[1].to_owned(), v)
             })
@@ -53,16 +55,32 @@ fn field<'a>(c: &'a [(String, Vec<f64>)], name: &str) -> &'a [f64] {
         .find(|(n, _)| n == name)
         .map_or(&[], |(_, v)| v.as_slice())
 }
-fn comps<T: From<f32>>(cs: &[(String, Vec<f64>)], cast: fn(f64) -> T) -> Vec<c::RmCubiceosComponent<T>> {
+fn comps<T: From<f32>>(
+    cs: &[(String, Vec<f64>)],
+    cast: fn(f64) -> T,
+) -> Vec<c::RmCubiceosComponent<T>> {
     let (tc, pc, om) = (field(cs, "tc"), field(cs, "pc"), field(cs, "omega"));
     (0..tc.len())
-        .map(|i| c::RmCubiceosComponent { tc: cast(tc[i]), pc: cast(pc[i]), omega: cast(om[i]) })
+        .map(|i| c::RmCubiceosComponent {
+            tc: cast(tc[i]),
+            pc: cast(pc[i]),
+            omega: cast(om[i]),
+        })
         .collect()
 }
 fn mix<T>(comps: &[c::RmCubiceosComponent<T>]) -> c::RmCubiceosMixture<T> {
-    c::RmCubiceosMixture { comps: comps.as_ptr(), comps_len: comps.len(), kij: null(), kij_len: 0, family: 2 }
+    c::RmCubiceosMixture {
+        comps: comps.as_ptr(),
+        comps_len: comps.len(),
+        kij: null(),
+        kij_len: 0,
+        family: 2,
+    }
 }
-#[expect(clippy::cast_possible_truncation, reason = "the f32 suite reads the f64 fixture text into f32")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the f32 suite reads the f64 fixture text into f32"
+)]
 fn to_f32(v: f64) -> f32 {
     v as f32
 }
@@ -81,7 +99,17 @@ fn no_convergence_detail_end_to_end() {
     let mut d = dirty();
     // SAFETY: pointers borrow live locals of the stated lengths.
     let r = unsafe {
-        c::rm_cubiceos_stability_test_f32(&raw const m, z.as_ptr(), z.len(), 120.0, 9e6, out.as_mut_ptr(), out.len(), &raw mut tm, &raw mut d)
+        c::rm_cubiceos_stability_test_f32(
+            &raw const m,
+            z.as_ptr(),
+            z.len(),
+            120.0,
+            9e6,
+            out.as_mut_ptr(),
+            out.len(),
+            &raw mut tm,
+            &raw mut d,
+        )
     };
     assert_eq!(r, c::RM_CUBICEOS_NO_CONVERGENCE);
     assert_eq!((d.code, d.set), (3, 0));
@@ -122,20 +150,51 @@ fn malformed_shapes() {
     let run = |zn: usize, outn: usize| {
         let (mut out, mut tm, mut d) = (vec![7.0; n], 7.0, dirty());
         // SAFETY: pointers borrow live locals of at least the stated lengths.
-        let r = unsafe { c::rm_cubiceos_stability_test(&raw const m, z.as_ptr(), zn, 300.0, 1e6, out.as_mut_ptr(), outn, &raw mut tm, &raw mut d) };
+        let r = unsafe {
+            c::rm_cubiceos_stability_test(
+                &raw const m,
+                z.as_ptr(),
+                zn,
+                300.0,
+                1e6,
+                out.as_mut_ptr(),
+                outn,
+                &raw mut tm,
+                &raw mut d,
+            )
+        };
         assert_eq!(r, d.code);
-        assert!(out.iter().all(|&v| v.to_bits() == 7.0_f64.to_bits()) && tm.to_bits() == 7.0_f64.to_bits());
+        assert!(
+            out.iter().all(|&v| v.to_bits() == 7.0_f64.to_bits())
+                && tm.to_bits() == 7.0_f64.to_bits()
+        );
         (r, text(&d.field))
     };
     let short_feed = run(n - 1, n);
     let short_out = run(n, n - 1);
     let (mut g, mut d) = (7.0, dirty());
     // SAFETY: pointers borrow live locals of at least the stated lengths.
-    let r = unsafe { c::rm_cubiceos_tangent_plane_distance(&raw const m, z.as_ptr(), n, z.as_ptr(), n - 1, 300.0, 1e6, &raw mut g, &raw mut d) };
+    let r = unsafe {
+        c::rm_cubiceos_tangent_plane_distance(
+            &raw const m,
+            z.as_ptr(),
+            n,
+            z.as_ptr(),
+            n - 1,
+            300.0,
+            1e6,
+            &raw mut g,
+            &raw mut d,
+        )
+    };
     assert_eq!((r, g.to_bits()), (d.code, 7.0_f64.to_bits()));
     let short_trial = (r, text(&d.field));
     for (r, f) in [&short_feed, &short_out, &short_trial] {
-        assert_eq!(c::rm_cubiceos_error_kind(*r), c::RM_CUBICEOS_INVALID_INPUT, "{f}");
+        assert_eq!(
+            c::rm_cubiceos_error_kind(*r),
+            c::RM_CUBICEOS_INVALID_INPUT,
+            "{f}"
+        );
         assert_eq!(kind_name(*r), "invalid_input");
         assert!(!f.is_empty(), "the detail names the argument");
     }
