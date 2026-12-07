@@ -374,8 +374,8 @@ fn oracle_ln_phi_routes_agree_off_root() {
 #[test]
 fn extension_functions_by_module_path() {
     use ricemath_cubic_eos::fugacity::{
-        SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
-        saturation_z, stability_test, tangent_plane_distance,
+        SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure,
+        saturation_temperature, saturation_z, stability_test, tangent_plane_distance,
     };
     use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
     use ricemath_cubic_eos::wilson::{
@@ -384,12 +384,21 @@ fn extension_functions_by_module_path() {
     };
     // Test inputs (not property data): components near methane and propane.
     let comps = [
-        Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
-        Component { tc: 369.8, pc: 4.25e6, omega: 0.152 },
+        Component {
+            tc: 190.6_f64,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 369.8,
+            pc: 4.25e6,
+            omega: 0.152,
+        },
     ];
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let (t, z) = (300.0, [0.1, 0.9]);
-    let mut work = [0.0; 2 * SATURATION_WORK.max(6)];
+    // Scratch for two components: the largest per-component need (stability needs 6).
+    let mut work = [0.0; 2 * (SATURATION_WORK + 6)];
     let mut out = [0.0; 2];
 
     let ps = saturation_pressure(Family::Pr, &comps[1], t).unwrap();
@@ -429,19 +438,35 @@ fn extension_functions_by_module_path() {
     let roots: Vec<&str> = lib.lines().filter(|l| l.starts_with("pub use ")).collect();
     let plan = include_str!("../PLAN.md");
     for name in [
-        "tangent_plane_distance", "stability_test", "saturation_pressure", "saturation_z",
-        "saturation_temperature", "bubble_pressure", "dew_pressure", "SATURATION_WORK",
-        "mixture_d2a_dt2", "wilson_bubble_pressure", "wilson_dew_pressure",
-        "wilson_bubble_temperature", "wilson_dew_temperature", "wilson_vapor_fraction",
+        "tangent_plane_distance",
+        "stability_test",
+        "saturation_pressure",
+        "saturation_z",
+        "saturation_temperature",
+        "bubble_pressure",
+        "dew_pressure",
+        "SATURATION_WORK",
+        "mixture_d2a_dt2",
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "wilson_vapor_fraction",
         "wilson_flash",
     ] {
-        assert!(roots.iter().all(|l| !l.contains(name)), "{name} is re-exported at the root");
+        assert!(
+            roots.iter().all(|l| !l.contains(name)),
+            "{name} is re-exported at the root"
+        );
         assert!(lib.contains(name), "{name} missing from the root docs");
         assert!(plan.contains(name), "{name} missing from PLAN.md");
     }
     let later = plan.split("## Later, not in 0.1").nth(1).unwrap();
     let later = later.split("\n## ").next().unwrap();
     for deferred in ["saturation pressure", "The stability test and"] {
-        assert!(!later.contains(deferred), "PLAN.md still defers: {deferred}");
+        assert!(
+            !later.contains(deferred),
+            "PLAN.md still defers: {deferred}"
+        );
     }
 }
