@@ -105,7 +105,6 @@ pt_flash = _IMPL["pt_flash"]
 pt_flash_f32 = _IMPL["pt_flash_f32"]
 __version__ = LIB.rm_cubiceos_version().decode("ascii")
 __all__ = [
-    "BACKEND",
     "Component",
     "CubicEosError",
     "Family",

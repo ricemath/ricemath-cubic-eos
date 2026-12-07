@@ -17,7 +17,6 @@ from pyrmcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
 BACKEND: str
 __version__: str
 __all__ = [
-    "BACKEND",
     "Component",
     "CubicEosError",
     "Family",
