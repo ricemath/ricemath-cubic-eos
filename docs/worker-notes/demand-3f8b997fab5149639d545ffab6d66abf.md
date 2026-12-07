@@ -17,3 +17,4 @@ then fix the gate failure around `linked_example` reported by review, and run to
 - 2026-12-07T22:27:39Z launcher: no commit for 61 s; 611 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
 - gate passed fmt/clippy/tests/wasm, waiting on XLL stages
 - 2026-12-07T22:29:46Z launcher: no commit for 60 s; 739 s elapsed. Files changed so far: docs/worker-notes/demand-3f8b997fab5149639d545ffab6d66abf.md, tests/sverif.rs.
+- tools/gate.sh exit 0, last line GATE GREEN. Done; launcher commits the resolved tree.
