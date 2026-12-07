@@ -211,8 +211,10 @@ func errorKind(err error) string {
 func TestAgreement(t *testing.T) {
 	a, b := backends64()
 	agreement(t, a, b, "values.tsv", 0x1p-52)
+	stabilityAgreement(t, a, b, "values.tsv", 0x1p-52)
 	x, y := backends32()
 	agreement(t, x, y, "values_f32.tsv", 0x1p-23)
+	stabilityAgreement(t, x, y, "values_f32.tsv", 0x1p-23)
 }
 
 func agreement[T c.Float](t *testing.T, a, b api[T], file string, eps float64) {
