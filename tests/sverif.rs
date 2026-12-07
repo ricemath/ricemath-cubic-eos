@@ -159,21 +159,34 @@ print(repr(float(o)), mpmath.nstr(s, 20), mpmath.nstr(rel, 5, min_fixed=1, max_f
 fn oracle_ln_phi(args: &[f64]) -> Option<(f64, f64)> {
     let root = env!("CARGO_MANIFEST_DIR");
     let mut cmd = std::process::Command::new("python3");
-    cmd.arg("-I").arg("-c").arg(ORACLE_LN_PHI).arg(format!("{root}/tools/oracle"));
+    cmd.arg("-I")
+        .arg("-c")
+        .arg(ORACLE_LN_PHI)
+        .arg(format!("{root}/tools/oracle"));
     cmd.args(args.iter().map(|v| format!("{v:?}")));
     let out = cmd.output().ok()?;
     let text = String::from_utf8(out.stdout).unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     if text.trim() == "SKIPPED" {
         return None;
     }
-    let v: Vec<f64> = text.split_whitespace().map(|s| s.parse().unwrap()).collect();
+    let v: Vec<f64> = text
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
     Some((v[0], v[2]))
 }
 
 #[test]
 fn oracle_ln_phi_routes_agree_off_root() {
-    let rows: Vec<_> = common::rows::<f64>().into_iter().filter(|r| r.function == "ln_phi").collect();
+    let rows: Vec<_> = common::rows::<f64>()
+        .into_iter()
+        .filter(|r| r.function == "ln_phi")
+        .collect();
     assert!(!rows.is_empty());
     let mut ran = 0;
     for r in rows.iter().take(4) {
