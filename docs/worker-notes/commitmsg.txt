@@ -1,6 +1,0 @@
-capi witness: drop lint exception, parse fixture value into f32
-
-The #[expect(clippy::cast_possible_truncation)] counted as a lint
-exception against a zero baseline. tools/gate.sh now ends GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
