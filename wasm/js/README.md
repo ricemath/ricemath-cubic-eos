@@ -26,7 +26,7 @@ try {
 
 `load(bytes)` still takes module bytes or a compiled `WebAssembly.Module` that you supply.
 The full guide, with all functions and the error protocol, is
-[docs/wasm.md](https://github.com/ricemath/ricemath-cubic-eos-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-cubic-eos-rust/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
