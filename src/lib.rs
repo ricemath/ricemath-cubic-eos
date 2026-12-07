@@ -9,8 +9,8 @@
 //! substitution. Every function is generic over the sealed trait [`Float`] and returns a
 //! value or an [`Error`].
 //!
-//! All release 0.1 functions are available at the crate root and through their modules.
-//! `PLAN.md` in the repository describes the scope and validation routes.
+//! The core functions listed above are available at the crate root and through their
+//! modules. `PLAN.md` in the repository describes the scope and validation routes.
 //!
 //! Crate-root imports cover the phase and flash APIs:
 //!
@@ -20,6 +20,34 @@
 //!     rachford_rice, phase_compositions, wilson_k, pt_flash, Flash, FlashPhase, FLASH_WORK,
 //! };
 //! assert_eq!(FLASH_WORK, 6);
+//! ```
+//!
+//! The extension functions are module-only: they are not re-exported at the crate root.
+//! Import them through their modules:
+//!
+//! - module [`fugacity`]: `tangent_plane_distance`, `stability_test` (Michelsen tangent
+//!   plane distance), `saturation_pressure`, `saturation_z`, `saturation_temperature`
+//!   (pure component), `bubble_pressure`, `dew_pressure` and `SATURATION_WORK` (mixture);
+//! - module [`wilson`]: `wilson_bubble_pressure`, `wilson_dew_pressure`,
+//!   `wilson_bubble_temperature`, `wilson_dew_temperature`, `wilson_vapor_fraction` and
+//!   `wilson_flash` (Wilson K-value estimates);
+//! - module [`mixing`]: `mixture_d2a_dt2`.
+//!
+//! ```
+//! use ricemath_cubic_eos::fugacity::{
+//!     SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
+//!     saturation_z, stability_test, tangent_plane_distance,
+//! };
+//! use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+//! use ricemath_cubic_eos::wilson::{
+//!     wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure,
+//!     wilson_dew_temperature, wilson_flash, wilson_vapor_fraction,
+//! };
+//! use ricemath_cubic_eos::{Component, Family};
+//! let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+//! let p = saturation_pressure(Family::Pr, &c, 150.0).unwrap();
+//! assert!(p > 0.0 && p < c.pc);
+//! assert!(SATURATION_WORK > 0);
 //! ```
 //!
 //! Units: SI. `T` in K, `P` in Pa, molar volume in m^3/mol, `a` in Pa m^6/mol^2, `b` in
@@ -63,7 +91,9 @@ pub use error::Error;
 pub use float::Float;
 pub use mixing::{MIX_WORK, MixParams, Mixture};
 
-// Root-level re-exports of the release 0.1 functions and result types.
+// Root-level re-exports of the release 0.1 core functions and result types. The extension
+// functions (stability, saturation, Wilson bubble, dew and flash, `mixture_d2a_dt2`) stay
+// module-only; see the crate docs.
 pub use eos::{alpha, m_factor, omega_a, omega_b, pure_a, pure_b, pure_da_dt};
 pub use flash::{FLASH_WORK, Flash, FlashPhase, pt_flash};
 pub use fugacity::ln_phi;

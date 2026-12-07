@@ -430,11 +430,113 @@ fn oracle_ln_phi_routes_agree_off_root() {
 // ---- Mixture, flash, saturation and stability: special values, error order, critical
 // rejection, component permutation and splitting (follow-up F2). ----
 
+// The module paths that the root docs give for these extension functions (module-only).
 use ricemath_cubic_eos::fugacity::{
     SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
     saturation_z, stability_test, tangent_plane_distance,
 };
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+
+/// D1.14, D1.16, D6.6: the root docs say the extension functions are module-only. Call each one
+/// by its documented module path and check that the root docs and PLAN.md agree with that.
+#[test]
+fn extension_functions_by_module_path() {
+    use ricemath_cubic_eos::wilson::{
+        wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure,
+        wilson_dew_temperature, wilson_flash, wilson_vapor_fraction,
+    };
+    // Test inputs (not property data): components near methane and propane.
+    let comps = [
+        Component {
+            tc: 190.6_f64,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 369.8,
+            pc: 4.25e6,
+            omega: 0.152,
+        },
+    ];
+    let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+    let (t, z) = (300.0, [0.1, 0.9]);
+    // Scratch for two components: the largest per-component need (stability needs 6).
+    let mut work = [0.0; 2 * (SATURATION_WORK + 6)];
+    let mut out = [0.0; 2];
+
+    let ps = saturation_pressure(Family::Pr, &comps[1], t).unwrap();
+    assert!(ps > 0.0 && ps < comps[1].pc);
+    let [zl, zv] = saturation_z(Family::Pr, &comps[1], t).unwrap();
+    assert!(0.0 < zl && zl < zv && zv < 1.0);
+    let ts = saturation_temperature(Family::Pr, &comps[1], ps).unwrap();
+    assert!((ts - t).abs() < 1e-6 * t, "{ts}");
+
+    let pb = bubble_pressure(&mix, &z, t, &mut work, &mut out).unwrap();
+    assert!(pb.is_finite() && pb > ps);
+    let pd = dew_pressure(&mix, &z, t, &mut work, &mut out).unwrap();
+    assert!(pd.is_finite() && pd > 0.0 && pd < pb);
+
+    let tpd = tangent_plane_distance(&mix, &z, &z, t, 1e5, &mut work).unwrap();
+    assert!(tpd.abs() < 1e-9, "{tpd}");
+    let s = stability_test(&mix, &z, t, 1e5, &mut work, &mut out).unwrap();
+    assert!(s.is_finite());
+    assert!(mixture_d2a_dt2(&mix, &z, t, &mut work).unwrap().is_finite());
+
+    let wb = wilson_bubble_pressure(&comps, &z, t).unwrap();
+    let wd = wilson_dew_pressure(&comps, &z, t).unwrap();
+    assert!(wd > 0.0 && wd < wb);
+    let tb = wilson_bubble_temperature(&comps, &z, wb).unwrap();
+    assert!((tb - t).abs() < 1e-6 * t, "{tb}");
+    let td = wilson_dew_temperature(&comps, &z, wd).unwrap();
+    assert!((td - t).abs() < 1e-6 * t, "{td}");
+    let p_mid = f64::midpoint(wb, wd);
+    let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+    let v = wilson_vapor_fraction(&comps, &z, t, p_mid, &mut k).unwrap();
+    assert!(0.0 < v && v < 1.0, "{v}");
+    let vf = wilson_flash(&comps, &z, t, p_mid, &mut k, &mut x, &mut y).unwrap();
+    assert!((vf - v).abs() < 1e-9, "{vf} {v}");
+}
+
+/// D1.14, D6.6: the root docs and PLAN.md agree with the exports: the extension functions are
+/// module-only, named in both, and PLAN.md no longer lists them as deferred.
+#[test]
+fn root_docs_and_plan_match_module_only_exports() {
+    let lib = include_str!("../src/lib.rs");
+    let roots: Vec<&str> = lib.lines().filter(|l| l.starts_with("pub use ")).collect();
+    let plan = include_str!("../PLAN.md");
+    for name in [
+        "tangent_plane_distance",
+        "stability_test",
+        "saturation_pressure",
+        "saturation_z",
+        "saturation_temperature",
+        "bubble_pressure",
+        "dew_pressure",
+        "SATURATION_WORK",
+        "mixture_d2a_dt2",
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "wilson_vapor_fraction",
+        "wilson_flash",
+    ] {
+        assert!(
+            roots.iter().all(|l| !l.contains(name)),
+            "{name} is re-exported at the root"
+        );
+        assert!(lib.contains(name), "{name} missing from the root docs");
+        assert!(plan.contains(name), "{name} missing from PLAN.md");
+    }
+    let later = plan.split("## Later, not in 0.1").nth(1).unwrap();
+    let later = later.split("\n## ").next().unwrap();
+    for deferred in ["saturation pressure", "The stability test and"] {
+        assert!(
+            !later.contains(deferred),
+            "PLAN.md still defers: {deferred}"
+        );
+    }
+}
 
 /// Adjacent representable values in the test type.
 trait Step: Float {
