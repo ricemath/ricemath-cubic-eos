@@ -20,11 +20,17 @@ fn component<T: Float>(tc: f64, pc: f64, omega: f64) -> Component<T> {
 #[test]
 fn saturation_work_is_mix_work_plus_three() {
     assert_eq!(SATURATION_WORK, MIX_WORK + 3);
-    let c = [component::<f64>(190.6, 4.6e6, 0.011), component(305.3, 4.9e6, 0.1)];
+    let c = [
+        component::<f64>(190.6, 4.6e6, 0.011),
+        component(305.3, 4.9e6, 0.1),
+    ];
     let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
     let mut work = vec![0.0; SATURATION_WORK * 2 - 1];
     let err = bubble_pressure(&mix, &[1.0, 1.0], 180.0, &mut work, &mut [0.0; 2]).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "work", .. }), "{err}");
+    assert!(
+        matches!(err, Error::InvalidInput { name: "work", .. }),
+        "{err}"
+    );
 }
 
 /// Given a temperature so small that `(R t)^2` underflows, when the saturation pressure is
@@ -56,7 +62,10 @@ fn low_temperature_bracket<T: Float>(trs: &[f64]) {
                 let p = saturation_pressure(family, &c, t)
                     .unwrap_or_else(|e| panic!("{family:?} {omega} {tr}: {e}"));
                 let low = floor * (T::ONE - T::from_f64(8.0) * T::EPSILON);
-                assert!(p >= low && p < c.pc, "{family:?} {omega} {tr}: {p} < {floor}");
+                assert!(
+                    p >= low && p < c.pc,
+                    "{family:?} {omega} {tr}: {p} < {floor}"
+                );
             }
         }
     }
