@@ -384,7 +384,7 @@ pub fn saturation_pressure<T: Float>(
     let mut lo = hi - T::MAX.ln() * T::HALF;
     let mut lp = crate::wilson::wilson_pressure(comp, t)?.ln();
     if !lp.is_finite() || lp <= lo || lp >= hi {
-        lp = (lo - hi) * T::HALF;
+        lp = (lo + hi) * T::HALF;
     }
     for _ in 0..100 {
         let p = lp.exp();
@@ -409,7 +409,7 @@ pub fn saturation_pressure<T: Float>(
             .copied()
             .unwrap_or(zl);
         if roots.count > 1 && zv > zl {
-            let phi = |z| ((z - T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
+            let phi = |z| ((z / T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
             let g = value(phi(zl) - phi(zv))?;
             let step = g / (zl - zv);
             let next = lp - step;
