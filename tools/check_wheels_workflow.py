@@ -123,7 +123,7 @@ def main() -> int:
     except OSError as error:
         print(f"gate: ERROR: wheels workflow: {error}", file=sys.stderr)
         return 1
-    errors = check(text)
+    errors = check(text) + retired_runner_errors(WORKFLOW.parent)
     for error in errors:
         print(f"gate: ERROR: wheels workflow: {error}", file=sys.stderr)
     return 1 if errors else 0
