@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyrmathcubiceos"
-version = "0.1.0"
+version = "0.1.1"
 description = "Gas and liquid properties and phase equilibrium from cubic equations of state (SRK, Peng-Robinson)."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

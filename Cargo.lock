@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-cubic-eos-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-cubic-eos",
 ]
 
 [[package]]
 name = "ricemath-cubic-eos-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-cubic-eos",
  "ricemath-cubic-eos-capi",

@@ -8,7 +8,7 @@ use FFI::Platypus::Buffer qw( scalar_to_buffer );
 use Math::RiceMath::CubicEos::Error;
 use Math::RiceMath::CubicEos::FFI;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 # Argument kinds: f family, p phase, r real, c component, m mixture, v vector,
