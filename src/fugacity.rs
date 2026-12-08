@@ -539,7 +539,7 @@ pub fn saturation_temperature<T: Float>(
         if step.abs() <= T::from_f64(4.0) * T::EPSILON * t || next == t {
             return value(t);
         }
-        if residual >= T::ZERO {
+        if residual > T::ZERO {
             hi = t;
         } else {
             lo = t;
@@ -671,7 +671,7 @@ fn mix_pressure<T: Float>(
             let log = value(l - v)?;
             let difference = log - k.ln();
             let delta = difference.abs();
-            if (difference + norm).abs() > residual {
+            if (difference * norm).abs() > residual {
                 residual = (difference + norm).abs();
             }
             if delta > change {
