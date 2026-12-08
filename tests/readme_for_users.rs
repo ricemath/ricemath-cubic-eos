@@ -103,6 +103,9 @@ fn each_language_has_a_header_status_and_link() {
                 || body.contains("Status: partial."),
             "missing status: {heading}"
         );
-        assert!(body.contains(&format!("]({doc})")), "missing link: {heading}");
+        assert!(
+            body.contains(&format!("]({doc})")),
+            "missing link: {heading}"
+        );
     }
 }
