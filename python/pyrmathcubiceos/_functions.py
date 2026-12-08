@@ -260,7 +260,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
             target[:] = array
         return None if out is None else _result(kinds[-1], out)
 
-    # Introspection metadata for inspect and help(); one update keeps the attribute names out of the code body.
+    # Introspection metadata for inspect and help(); one update keeps names out of the body.
     metadata = {
         "__name__": name + suffix,
         "__qualname__": name + suffix,
