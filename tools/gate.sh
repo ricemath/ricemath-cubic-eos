@@ -63,6 +63,9 @@ if (existsSync(folder)) {
 }
 JSWORKFLOW
 
+step "wheels workflow: py-v* publish job, pins, id-token only in publish (standard-library check)"
+python3 -I tools/check_wheels_workflow.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PYRELEASE'
 import json
