@@ -1,0 +1,6 @@
+CUBICEOS-PYPI-NAME-PYRMATH: resolve README merge conflict and old prefix
+
+Keep both sides of the README.md conflict and rename the remaining
+old Python package name in README.md to pyrmathcubiceos.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
