@@ -57,7 +57,7 @@ def test_readme_links_are_absolute_and_text_is_public() -> None:
 
 
 def test_pyproject_readme_and_urls() -> None:
-    """Given pyproject.toml, when read, then it names README.md and the four project URLs."""
+    """Given pyproject.toml, when read, then it names README.md and the project URLs."""
     assert '\nreadme = "README.md"\n' in PYPROJECT
     urls = PYPROJECT.split("[project.urls]\n")[1].split("\n[")[0]
     assert re.findall(r'^(\w+) = "https://', urls, re.MULTILINE) == [
@@ -65,6 +65,9 @@ def test_pyproject_readme_and_urls() -> None:
         "Documentation",
         "Repository",
         "Issues",
+        "Install",
+        "Wheels",
+        "Changelog",
     ]
     description = re.search(r'^description = "(.*)"$', PYPROJECT, re.MULTILINE)
     assert description
