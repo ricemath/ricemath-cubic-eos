@@ -3,8 +3,8 @@
 import ctypes
 import os
 import sys
-from typing import Any
 from pathlib import Path
+from typing import Any, cast
 
 ENV = "RICEMATH_CUBIC_EOS_LIB"
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,7 +69,7 @@ class ErrorDetail(ctypes.Structure):
     )
 
 
-def _structs(real: Any) -> dict[str, type]:
+def _structs(real: type) -> dict[str, type]:
     """Make the result and input structs of one precision."""
 
     class Component(ctypes.Structure):
@@ -91,7 +91,7 @@ def _structs(real: Any) -> dict[str, type]:
         _fields_ = (("a", real), ("b", real))
 
     class Roots(ctypes.Structure):
-        _fields_ = (("count", ctypes.c_size_t), ("z", real * 3))
+        _fields_ = (("count", ctypes.c_size_t), ("z", cast("Any", real) * 3))
 
     class Flash(ctypes.Structure):
         _fields_ = (
