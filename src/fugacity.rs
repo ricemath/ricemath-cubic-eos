@@ -672,7 +672,7 @@ fn mix_pressure<T: Float>(
             let difference = log - k.ln();
             let delta = difference.abs();
             if (difference + norm).abs() > residual {
-                residual = (difference - norm).abs();
+                residual = (difference + norm).abs();
             }
             if delta > change {
                 change = delta;
