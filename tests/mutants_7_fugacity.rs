@@ -157,7 +157,10 @@ fn stability_test_is_scale_invariant_for_unstable_feed() {
 /// feed times 1024, then the pressures and the incipient phases have the same bits.
 #[test]
 fn mixture_saturation_is_scale_invariant() {
-    let comps = [component::<f64>(190.6, 4.6e6, 0.011), component(305.3, 4.9e6, 0.1)];
+    let comps = [
+        component::<f64>(190.6, 4.6e6, 0.011),
+        component(305.3, 4.9e6, 0.1),
+    ];
     for family in FAMILIES {
         let mix = Mixture::new(family, &comps, &[]).unwrap();
         for solve in [bubble_pressure, dew_pressure] {
