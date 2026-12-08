@@ -527,9 +527,9 @@ mod tests {
         let mut wd = [0.0; MIX_WORK * 2];
         mixture_params(&m, &x, 300.0, &mut wp).unwrap();
         super::mixture_d2a_dt2(&m, &x, 300.0, &mut wd).unwrap();
-        for i in 2..4 {
-            assert!(wd[i] < 0.0, "slot {i}: {}", wd[i]);
-            assert_eq!(wd[i].to_bits(), wp[i].to_bits(), "slot {i}");
+        for (d, p) in wd[2..4].iter().zip(&wp[2..4]) {
+            assert!(*d < 0.0, "{d}");
+            assert_eq!(d.to_bits(), p.to_bits(), "{d} {p}");
         }
     }
 }
