@@ -55,7 +55,7 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
     ["CUBICEOS", "WRONG"],
     ["/excel/src/register.js", "/missing.js"],
     ["</Hosts>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["https://localhost:3000/excel/src/register.js", "http://localhost:3000/excel/src/register.js"],
   ]) {
     assert.ok(from !== undefined && to !== undefined);

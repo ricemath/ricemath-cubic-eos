@@ -36,7 +36,7 @@ pkg('load', 'ricemath-cubiceos');
 ```
 
 `build_pkg(out_dir, mex_file)` returns the absolute archive path
-`ricemath-cubiceos-0.1.0.tar.gz`. Its staging directory and archive stay under `out_dir`, which
+`ricemath-cubiceos-0.1.1.tar.gz`. Its staging directory and archive stay under `out_dir`, which
 must be outside the checkout. It removes staging on return or error. It copies the wrapper
 functions, generated namespace, prebuilt MEX, DESCRIPTION, generated INDEX and both licences.
 Python 3 is needed to query the generator's `--list` when building the archive. Installation needs

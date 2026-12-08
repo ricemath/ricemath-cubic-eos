@@ -9,7 +9,7 @@ use File::Spec     ();
 use FFI::Platypus 2.00;
 use Math::RiceMath::CubicEos::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my $FFI;
 my %TYPE = (
