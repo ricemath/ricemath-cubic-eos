@@ -1,53 +1,44 @@
-//! Temporary probe, removed before the end of the row.
-use ricemath_cubic_eos::fugacity::*;
-use ricemath_cubic_eos::{Component, Family, Float, Mixture};
-const F: [Family; 4] = [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78];
-fn c<T: Float>(a: f64, b: f64, w: f64) -> Component<T> { Component { tc: T::from_f64(a), pc: T::from_f64(b), omega: T::from_f64(w) } }
-fn pure<T: Float>(tag: &str, tcs: &[f64], pcs: &[f64]) {
-    for (fi, f) in F.into_iter().enumerate() {
-        for &tc in tcs { for &pc in pcs { for w in [-0.9, -0.5, -0.2, 0.0, 0.011, 0.2, 0.5, 1.2, 2.0, 3.0] {
-            let k = c::<T>(tc, pc, w);
-            for tr in [0.005,0.01,0.02,0.04,0.08,0.1,0.12,0.2,0.3,0.5,0.7,0.9,0.95,0.99,0.999,0.9999,0.99999,0.999999,0.9999999] {
-                println!("P {tag} {fi} {tc} {pc} {w} {tr} {:?}", saturation_pressure(f, &k, k.tc * T::from_f64(tr)));
-            }
-            for pr in [1e-300,1e-100,1e-37,1e-30,1e-20,1e-12,1e-8,1e-5,1e-3,0.03,0.2,0.5,0.8,0.95,0.99,0.999,0.99999,0.9999999] {
-                println!("T {tag} {fi} {tc} {pc} {w} {pr} {:?}", saturation_temperature(f, &k, k.pc * T::from_f64(pr)));
-            }
-        }}}
-    }
-}
-fn mixes<T: Float>(tag: &str) {
-    let sets = [[(190.6,4.6e6,0.011),(305.3,4.9e6,0.1)], [(190.6,4.6e6,0.011),(507.6,3.0e6,0.3)], [(304.1,7.4e6,0.22),(305.3,4.9e6,0.1)], [(300.0,4e6,0.1),(300.0,4e6,0.1)]];
-    for (fi, f) in F.into_iter().enumerate() {
-        for (si, s) in sets.iter().enumerate() {
-            let cs = s.map(|v| c::<T>(v.0, v.1, v.2));
-            for kij in [0.0, 0.1, 0.5] {
-                let k = [T::ZERO, T::from_f64(kij), T::from_f64(kij), T::ZERO];
-                let m = Mixture::new(f, &cs, &k).unwrap();
-                for x in [0.001, 0.05, 0.3, 0.5, 0.8, 0.999] {
-                    let z = [T::from_f64(x), T::from_f64(1.0 - x)];
-                    for t in [100.0, 150.0, 180.0, 200.0, 230.0, 270.0, 290.0, 300.0, 350.0] {
-                        let t = T::from_f64(t);
-                        let mut w = [T::ZERO; 40];
-                        let mut o = [T::ZERO; 2];
-                        let r = bubble_pressure(&m, &z, t, &mut w, &mut o);
-                        println!("B {tag} {fi} {si} {kij} {x} {t} {r:?} {:?}", r.is_ok().then_some(o));
-                        let r = dew_pressure(&m, &z, t, &mut w, &mut o);
-                        println!("D {tag} {fi} {si} {kij} {x} {t} {r:?} {:?}", r.is_ok().then_some(o));
-                        for p in [1e4, 1e6, 3e6, 6e6, 2e7] {
-                            let r = stability_test(&m, &z, t, T::from_f64(p), &mut w, &mut o);
-                            println!("S {tag} {fi} {si} {kij} {x} {t} {p} {r:?} {:?}", r.is_ok().then_some(o));
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-#[test]
-fn probe() {
-    pure::<f64>("d", &[190.6, 1e-150, 1e150], &[4.6e6, 1e-300, 1e-318, 1e300]);
-    pure::<f32>("s", &[190.6, 1e-18, 1e18], &[4.6e6, 1e-36, 1e-44, 1e36]);
-    mixes::<f64>("d");
-    mixes::<f32>("s");
-}
+Mutants not caught before this row: 43; killed by this row: 30; listed as equivalent: 13 (8 by a code fact; 5 are boundary cases with no known input, not proven equal).
+
+# Mutants of `src/fugacity.rs`, row 9
+
+The killing tests are in `tests/mutants_9_fugacity.rs` and in the test module of `src/fugacity.rs`.
+The kills were checked with cargo-mutants 27.1.0 on the listed lines, running only those tests.
+
+## Equivalent by a code fact
+
+| Location | Mutation | Reason |
+|---|---|---|
+| 147 `feed_potential` | col 21 `>` to `>=` | A `d` entry for `zi == 0` is read only under a `zi > 0` guard or after the `zi <= 0` error. |
+| 240 `stability_trial` | col 27 `>` to `>=` | When `change == delta`, the assignment leaves `delta` as it was. |
+| 411 `saturation_pressure` | col 24 `>` to `>=` | With one root `zv` is `zl`, so `zv > zl` is false. |
+| 411 `saturation_pressure` | col 28 `&&` to `\|\|` | `zv > zl` can hold only when `count > 1`, because one root gives `zv == zl`. |
+| 419 `saturation_pressure` | col 18 `>` to `>=` | `g == 0` gives `step == 0`, which returns at the stop test before this line. |
+| 542 `saturation_temperature` | col 21 `>` to `>=` | `residual == 0` gives `step == 0` (`zv > zl` after a pressure solve), which returns at the stop test before this line. |
+| 674 `mix_pressure` | col 42 `>` to `>=` | When the two are equal, `residual` is set to the value it has. |
+| 677 `mix_pressure` | col 22 `>` to `>=` | When the two are equal, `change` is set to the value it has. |
+
+## Boundary cases with no known input (not proven equal)
+
+A test could tell these from the real code at an exact floating-point equality. A search over pure
+and binary states in `f32` and `f64` found no state that changes the result.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| 334 `stability_test` | col 15 `<` to `<=` | It differs only if both trials give the same `tm` bits and different compositions. |
+| 411 `saturation_pressure` | col 34 `>` to `>=` | It differs only if `z_roots` counts two or more roots whose first and last are equal. |
+| 434 `saturation_pressure` | col 25 `>` to `>=` | It differs only if a single root gives `zl / B` equal to `xc` bit for bit. |
+| 547 `saturation_temperature` | col 21 `>` to `>=` | It differs only if a Newton step lands exactly on the older lower bracket. |
+| 680 `mix_pressure` | col 34 `<` to `<=` | It differs only if `\|ln K\|` equals the value of `1e-4` bit for bit. |
+
+## Notes on the real code (not changed in this row)
+
+- `saturation_temperature` (stop test, line 539) returns `NoConvergence` for some valid pressures
+  near `pc`, where a changed start estimate converges (example: van der Waals, `tc` 190.6 K,
+  `pc` 4.6 MPa, `omega` -0.5, `p = 0.99999 pc`, `f64`).
+- `mix_pressure` (stop test, line 690) returns `NoConvergence` for some dilute states where a
+  looser test returns a pressure (example: SRK, methane 0.001 with hexane, 100 K, `f64`).
+- The tests `mixture_pressure_requires_every_residual` and `saturation_temperature_stays_below_tc`
+  expect `NoConvergence`. A later change that makes those states converge must replace them.
+- Several killing states depend on the rounding path of the iteration. A change of the solver's
+  order of operations can make such a test stop killing its mutant.
