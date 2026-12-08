@@ -515,4 +515,21 @@ mod tests {
             Err(Error::InvalidInput { name: "work", .. })
         ));
     }
+
+    /// Given a two-component Peng-Robinson mixture, when `mixture_d2a_dt2` runs, then the
+    /// `d sqrt(a_i)/dT` slots of its scratch slice hold the same bits as the documented slots of
+    /// `mixture_params`, and are negative (alpha falls with temperature when `m > 0`).
+    #[test]
+    fn d2a_dt2_scratch_holds_negative_first_derivative() {
+        let m = Mixture::new(Family::Pr, &C, &[]).unwrap();
+        let x = [0.4, 0.6];
+        let mut wp = [0.0; MIX_WORK * 2];
+        let mut wd = [0.0; MIX_WORK * 2];
+        mixture_params(&m, &x, 300.0, &mut wp).unwrap();
+        super::mixture_d2a_dt2(&m, &x, 300.0, &mut wd).unwrap();
+        for i in 2..4 {
+            assert!(wd[i] < 0.0, "slot {i}: {}", wd[i]);
+            assert_eq!(wd[i].to_bits(), wp[i].to_bits(), "slot {i}");
+        }
+    }
 }
