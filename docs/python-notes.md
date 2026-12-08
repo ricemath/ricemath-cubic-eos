@@ -24,8 +24,8 @@ The package copies the values for each call.
 
 ## Output buffers
 
-Some functions write results into arguments such as `x`, `y`, `out` or `work`.
-Give a `list` for each of these arguments.
+Some functions write results into arguments such as `x`, `y`, `k` or `out`.
+Give a `list` for each argument that receives results.
 A `tuple`, an `array.array` or a `memoryview` raises an error there.
 A call that raises `CubicEosError` does not change your lists.
 
