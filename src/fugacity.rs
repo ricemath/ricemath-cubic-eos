@@ -513,8 +513,8 @@ pub fn saturation_temperature<T: Float>(
     let mut lo = T::ZERO;
     let mut hi = comp.tc;
     let mut t =
-        comp.tc / (T::ONE - (target / comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
-    if !(t > lo && t < hi) {
+        comp.tc / (T::ONE - (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
+    if !(t < lo && t < hi) {
         t = hi * T::HALF;
     }
     for _ in 0..100 {
