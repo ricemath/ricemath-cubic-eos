@@ -1,9 +1,18 @@
 {
   "name": "@ricemath/cubic-eos",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Cubic equations of state in WebAssembly, with a small JavaScript wrapper.",
   "type": "module",
   "main": "./cubic-eos.js",
   "types": "./cubic-eos.d.ts",
   "exports": { ".": { "types": "./cubic-eos.d.ts", "import": "./cubic-eos.js" } },
+  "files": ["cubic-eos.js", "cubic-eos.d.ts", "cubic-eos.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-cubic-eos-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

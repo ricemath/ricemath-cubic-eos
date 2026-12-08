@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_cubic_eos as eos
+import pyrmcubiceos as eos
 
 
 def main() -> None:

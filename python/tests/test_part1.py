@@ -9,11 +9,11 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 
+import pyrmcubiceos as eos
 import pytest
-import ricemath_cubic_eos as eos
-from ricemath_cubic_eos._errors import check
-from ricemath_cubic_eos._functions import FUNCTIONS, LIB
-from ricemath_cubic_eos._native import ROOT, ErrorDetail
+from pyrmcubiceos._errors import check
+from pyrmcubiceos._functions import FUNCTIONS, LIB
+from pyrmcubiceos._native import ROOT, ErrorDetail
 
 
 def _unpack(text: str) -> list[float]:
@@ -90,7 +90,7 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
 
 def test_public_api() -> None:
     """Given the package, when inspected, then exports, stubs and version agree."""
-    tree = ast.parse((ROOT / "python/ricemath_cubic_eos/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmcubiceos/__init__.pyi").read_text())
     names = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     imported = {
         a.asname or a.name for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names
@@ -109,10 +109,10 @@ def test_public_api() -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, when imported, then the error names both places."""
+    """Given a missing override, when imported, then the error names all three places."""
     env = os.environ | {"RICEMATH_CUBIC_EOS_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_cubic_eos"],
+        [sys.executable, "-c", "import pyrmcubiceos"],
         env=env,
         capture_output=True,
         text=True,
@@ -122,6 +122,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(tmp_path / "missing.so") in result.stderr
     assert "target/release" in result.stderr
+    assert "_lib" in result.stderr
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])

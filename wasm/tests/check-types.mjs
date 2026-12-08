@@ -10,7 +10,7 @@ const names = text => [...text.matchAll(/^export (?:async )?(?:const|class|funct
 assert.deepEqual(names(source), Object.keys(js).sort());
 assert.deepEqual(names(types), Object.keys(js).sort());
 const pkg = JSON.parse(await readFile(new URL("../js/package.json", import.meta.url), "utf8"));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined);
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"])
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 const m = await js.load(await readFile(process.argv[2] ?? "target/wasm/ricemath_cubic_eos_wasm.wasm"));

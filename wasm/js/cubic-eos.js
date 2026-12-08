@@ -114,11 +114,34 @@ const unpack = (name, r) => {
   }
 };
 
+/** File name of the module packaged next to this file by wasm/build-npm.sh. */
+const PACKAGED = "cubic-eos.wasm";
+
+/**
+ * Read the packaged module: with node:fs for a file: URL (Node), else with fetch (browser).
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+const packaged = async () => {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the browser and the type check never resolve the Node modules.
+    /** @type {string} */ const fsName = "node:fs/promises";
+    /** @type {string} */ const urlName = "node:url";
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new CubicEosError(100, "bad_call", "", `cannot fetch ${url.href}`);
+  return response.arrayBuffer();
+};
+
 /**
  * Instantiate caller-supplied bytes or a compiled module without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * With no argument, load the module packaged next to this file (cubic-eos.wasm).
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packaged();
   const bytes = ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module);

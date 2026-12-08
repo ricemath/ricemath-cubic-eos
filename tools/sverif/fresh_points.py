@@ -50,7 +50,7 @@ def generate(g: ModuleType, date: str) -> None:
     lines = [(f"# generator: tools/sverif/fresh_points.py {date} "
              f"mpmath {g.mpmath.__version__} upstream none"),
              "# X is repository numpy/scipy, not an external EOS implementation.",
-             "type\tfunction\targs\to\tk\tx"]
+             "type\tfunction\targs\to\tk\tx\tscale"]
     for typ, label, fixture in ((g.np.float64, "f64", "values.tsv"),
                                 (g.np.float32, "f32", "values_f32.tsv")):
         original, bounds = set(), {}
@@ -78,8 +78,10 @@ def generate(g: ModuleType, date: str) -> None:
                 assert row.error is None
                 lines.append("\t".join((label, name, ",".join(f"{v:.17g}" for v in args),
                                          f"{row.o:.17g}", f"{bounds[name]:.0f}",
-                                         "-" if row.x is None else f"{row.x:.17g}")))
+                                         "-" if row.x is None else f"{row.x:.17g}", "-")))
         lines.extend(wilson_flash_rows(g, typ, label))
+        lines.extend(wilson_saturation_rows(g, typ, label))
+        lines.extend(d2a_rows(g, typ, label))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
 
 
@@ -135,7 +137,109 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
                 of = float(ov)
                 xs = f"{float(xv):.17g}" if abs(float(xv) - of) <= 1e-9 * max(abs(of), 1) else "-"
                 out.append(f"{label}\twilson_flash\t{key},{t:.17g},{p:.17g},{i}\t"
-                           f"{of:.17g}\t64\t{xs}")
+                           f"{of:.17g}\t64\t{xs}\t-")
+    return out
+
+
+def fixture_k(name: str, label: str) -> int:
+    """Return the largest bound k of one function in its tests/data fixture (unchanged bound)."""
+    stem = "mixing_d2a" if name == "mixture_d2a_dt2" else "wilson_saturation"
+    suffix = "" if label == "f64" else "_f32"
+    text = (ROOT / "tests/data" / f"{stem}{suffix}.tsv").read_text()
+    return max(int(cells[6]) for cells in (line.split("\t") for line in text.splitlines())
+               if cells[0] == name and len(cells) > 6 and cells[6] != "-")
+
+
+WILSON_SAT_ARGS = {"pressure": (150.0, 300.0, 600.0), "temperature": (1e4, 1e6, 1e7)}
+
+
+def wilson_saturation_rows(g: ModuleType, typ: type, label: str) -> list[str]:
+    """Emit the four Wilson saturation functions at fresh arguments.
+
+    Route O runs at 50 digits and route S at 90 digits; a row is written only when they agree
+    to 1e-40. The bound k is the fixture bound of the function; the scale is |o|.
+    """
+    w = sys.modules["gen_wilson_saturation"]
+    out = []
+    for name in w.FUNCTIONS:
+        dew, temperature = "dew" in name, "temperature" in name
+        k = fixture_k(name, label)
+        for key, case in mixture_cases(typ):
+            for a0 in WILSON_SAT_ARGS["temperature" if temperature else "pressure"]:
+                arg = float(typ(a0 * 1.00037))
+                with g.mpmath.workdps(50):
+                    o = w.oracle(case, arg, dew=dew, temperature=temperature)
+                with g.mpmath.workdps(90):
+                    s = w.oracle(case, arg, dew=dew, temperature=temperature)
+                    assert abs(o - s) <= g.mpmath.mpf("1e-40") * abs(s)
+                x = w.reference_x(case, arg, dew=dew, temperature=temperature)
+                of = float(s)
+                xs = f"{x:.17g}" if abs(x - of) <= 1e-9 * abs(of) else "-"
+                out.append(f"{label}\t{name}\t{key},{arg:.17g}\t{of:.17g}\t{k}\t{xs}\t-")
+    return out
+
+
+def rounded_case(value: object, typ: type) -> object:
+    """Round every number of a case to the type, keeping its structure."""
+    if isinstance(value, dict):
+        return {k: rounded_case(v, typ) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [rounded_case(v, typ) for v in value]
+    if isinstance(value, float):
+        return float(typ(value))
+    return value
+
+
+def d2a_scale(f: ModuleType, fam: int, case: dict, temp: float) -> float:
+    """Return the sum of |terms| of the d2a/dT2 double sum (the fixture scale without |o|)."""
+    mp = sys.modules["gen_fixtures"].mpmath
+    with mp.workdps(60):
+        xs = f.fractions(case["x"])
+        tt = f.m(temp)
+        oa, _ = f.omegas_o(fam)
+        sq, one, two = [], [], []
+        for tc, pc, om in f.comps(case):
+            root = mp.sqrt(oa * (f.gas() * tc) ** 2 / pc)
+            mm = f.m_o(fam, om)
+            st = mp.sqrt(tt / tc)
+            sq.append(root * (1 + mm * (1 - st)))
+            one.append(-root * mm / (2 * tc * st))
+            two.append(root * mm / (4 * tt * tc * st))
+        n = len(xs)
+        return float(mp.fsum(
+            abs(xs[i] * xs[j] * (1 - f.kij_of(case, i, j))
+                * (two[i] * sq[j] + 2 * one[i] * one[j] + sq[i] * two[j]))
+            for i in range(n) for j in range(n)))
+
+
+def d2a_rows(g: ModuleType, typ: type, label: str) -> list[str]:
+    """Emit mixture_d2a_dt2 at fresh temperatures for every family and cases 1 to 8.
+
+    Route O runs at 60 digits and route S at 90 digits; a row is written only when they agree
+    to 1e-40. Case values are rounded to the type. The bound is the fixture k times eps times
+    the fixture scale |o| + sum |terms|, written in the scale column.
+    """
+    d = sys.modules["gen_mixing_d2a"]
+    k = fixture_k("mixture_d2a_dt2", label)
+    out = []
+    for fam in range(4):
+        for cid in range(1, 9):
+            case = rounded_case(g.CASES[cid], typ)
+            assert isinstance(case, dict)
+            for t0 in (100.0, 300.0, 800.0):
+                t = float(typ(t0 * 1.00037))
+                o = d.d2_o(fam, case, t)
+                scale = abs(float(o)) + d2a_scale(g.F, fam, case, t)
+                with g.mpmath.workdps(90):
+                    # route S: the second derivative of the route S mixture a(T) (double sum)
+                    s = g.mpmath.diff(lambda tt, c=case, f=fam: g.F.mix_s(f, c, tt)[0],
+                                      g.mpmath.mpf(t), 2)
+                    assert abs(o - s) <= g.mpmath.mpf("1e-40") * max(abs(o), scale)
+                x = d.route_x(fam, case, t)
+                of = float(o)
+                xs = f"{x:.17g}" if abs(x - of) <= 1e-6 * abs(of) else "-"
+                out.append(f"{label}\tmixture_d2a_dt2\t{fam},{cid},{t:.17g}\t{of:.17g}\t{k}"
+                           f"\t{xs}\t{scale:.17g}")
     return out
 
 

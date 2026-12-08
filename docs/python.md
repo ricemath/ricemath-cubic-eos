@@ -2,8 +2,26 @@
 
 ## Status
 
-The package `ricemath_cubic_eos` in `python/` is not published. There is no wheel and no upload to PyPI.
-It loads the shared C library of [docs/c-api.md](c-api.md); you build that library yourself.
+The import package is `pyrmcubiceos` in `python/`. It is not published yet. The PyPI name is
+`pyrmcubiceos`: platform wheels (`py3-none-<platform>`) hold the C library of
+[docs/c-api.md](c-api.md) in `pyrmcubiceos/_lib/`. `.github/workflows/wheels.yml` builds them for Linux
+x86_64 and aarch64, macOS x86_64 and arm64 and Windows AMD64 and keeps them as a workflow artifact.
+
+## Install
+
+```sh
+pip install pyrmcubiceos
+```
+
+```python
+import pyrmcubiceos
+```
+
+To build the wheel from the checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Why ctypes
 
@@ -21,8 +39,9 @@ PYTHONPATH=python python3 python/examples/example.py
 ```
 
 The package looks for `libricemath_cubic_eos_capi.so` (or the `.dylib` or `.dll` of the system) in
-`target/release`. Set `RICEMATH_CUBIC_EOS_LIB` to the full path of the library to use another file.
-If no library is found, the import raises `LibraryNotFoundError` and names both places.
+this order: the full path in `RICEMATH_CUBIC_EOS_LIB`, then `_lib/` next to `_native.py` (the installed
+wheel), then `target/release` of the checkout. If no library is found, the import raises
+`LibraryNotFoundError` and names all three places.
 
 ## API
 
@@ -110,3 +129,23 @@ pt_flash 2 0.216015949467019 14 0.241156093641489 0.976490251838746
 pt_flash_f32 0.216029
 pure_a(t=-1) 769 1 invalid_input 2 t
 ```
+
+## pyo3 module (in progress)
+
+`python/pyo3` builds `pyrmcubiceos._native_pyo3`. It has the functions of the source modules `eos`,
+`wilson` (one component), `volume` (`translated_volume`, `ln_phi_shift`), `roots` and `rachford_rice`
+(`rachford_rice`), each in the f64 and the `_f32` form, with the names and parameters of the ctypes
+package. Slice inputs come through the buffer protocol (an item type of `d` or `f`), else item by item as
+the ctypes layer reads them. The core call runs with the GIL released. `python/pyrmcubiceos/_native_pyo3.pyi`
+describes the module; `python/pyo3/tests/pyo3_functions.rs` compares it with the ctypes layer.
+The functions with a mixture, a component list or an output list come in a later row.
+
+### Layer switch
+
+`import pyrmcubiceos` imports `pyrmcubiceos._native_pyo3` and uses it only when the module has every
+public function name and every error class. Otherwise it uses the ctypes layer. `pyrmcubiceos.BACKEND`
+names the layer in use: `"pyrmcubiceos._native_pyo3"` or `"ctypes"`. The package does not mix a partial
+pyo3 module with the ctypes layer, because each layer has its own error classes, and one
+`except CubicEosError` must catch the errors of all functions. The pyo3 module is not complete yet, so the
+package and the wheel still use the ctypes layer. `python/tests/test_backend.py` tests the switch and the
+fallback.

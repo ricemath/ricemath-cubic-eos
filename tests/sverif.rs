@@ -43,12 +43,25 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             let i = common::index(a[3].to_f64());
             Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
         }
+        "wilson_bubble_pressure" | "wilson_dew_pressure" | "wilson_bubble_temperature" | "wilson_dew_temperature" => {
+            let c = common::case(a[0].to_f64());
+            let (comps, x) = (c.comps::<T>(), c.x::<T>());
+            match name {
+                "wilson_bubble_pressure" => ricemath_cubic_eos::wilson::wilson_bubble_pressure(&comps, &x, a[1]),
+                "wilson_dew_pressure" => ricemath_cubic_eos::wilson::wilson_dew_pressure(&comps, &x, a[1]),
+                "wilson_bubble_temperature" => ricemath_cubic_eos::wilson::wilson_bubble_temperature(&comps, &x, a[1]),
+                _ => ricemath_cubic_eos::wilson::wilson_dew_temperature(&comps, &x, a[1]),
+            }
+        }
         _ => mixture_value(name, a),
     }
 }
-/// The scale of the fresh bound: Wilson flash rows use `max(|o|, 1)`, as its fixture does.
-fn scale(name: &str, o: f64) -> f64 {
-    if name == "wilson_flash" {
+/// The scale of the fresh bound: a row with a scale column uses it (the d2a/dT2 fixture scale);
+/// Wilson flash rows use `max(|o|, 1)`, as its fixture does.
+fn scale(name: &str, o: f64, column: Option<&str>) -> f64 {
+    if let Some(s) = column.filter(|s| *s != "-") {
+        s.parse().unwrap()
+    } else if name == "wilson_flash" {
         o.abs().max(1.0)
     } else {
         o.abs()
@@ -64,6 +77,7 @@ fn mixture_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let x = c.x::<T>();
     let mut work = vec![T::ZERO; 6 * n];
     match name {
+        "mixture_d2a_dt2" => mixture_d2a_dt2(&mix, &x, a[2], &mut work),
         "mixture_params" => {
             let p = mixture_params(&mix, &x, a[2], &mut work)?;
             Ok(match common::index(a[3].to_f64()) { 0 => p.a, 1 => p.b, 2 => p.da_dt, i => work[2 * n + i - 3] })
@@ -109,7 +123,7 @@ fn fresh<T: Float>(label: &str) {
         let o: f64 = v[3].parse().unwrap();
         let k: f64 = v[4].parse().unwrap();
         let got = evaluate(v[1], &a).unwrap().to_f64();
-        let bound = k * T::EPSILON.to_f64() * scale(v[1], o);
+        let bound = k * T::EPSILON.to_f64() * scale(v[1], o, v.get(6).copied());
         assert!((got - o).abs() <= bound, "{line}: got {got:.17e}, bound {bound:e}");
         if v[5] != "-" {
             let x: f64 = v[5].parse().unwrap();
@@ -430,11 +444,113 @@ fn oracle_ln_phi_routes_agree_off_root() {
 // ---- Mixture, flash, saturation and stability: special values, error order, critical
 // rejection, component permutation and splitting (follow-up F2). ----
 
+// The module paths that the root docs give for these extension functions (module-only).
 use ricemath_cubic_eos::fugacity::{
     SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
     saturation_z, stability_test, tangent_plane_distance,
 };
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+
+/// D1.14, D1.16, D6.6: the root docs say the extension functions are module-only. Call each one
+/// by its documented module path and check that the root docs and PLAN.md agree with that.
+#[test]
+fn extension_functions_by_module_path() {
+    use ricemath_cubic_eos::wilson::{
+        wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure,
+        wilson_dew_temperature, wilson_flash, wilson_vapor_fraction,
+    };
+    // Test inputs (not property data): components near methane and propane.
+    let comps = [
+        Component {
+            tc: 190.6_f64,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 369.8,
+            pc: 4.25e6,
+            omega: 0.152,
+        },
+    ];
+    let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+    let (t, z) = (300.0, [0.1, 0.9]);
+    // Scratch for two components: the largest per-component need (stability needs 6).
+    let mut work = [0.0; 2 * (SATURATION_WORK + 6)];
+    let mut out = [0.0; 2];
+
+    let ps = saturation_pressure(Family::Pr, &comps[1], t).unwrap();
+    assert!(ps > 0.0 && ps < comps[1].pc);
+    let [zl, zv] = saturation_z(Family::Pr, &comps[1], t).unwrap();
+    assert!(0.0 < zl && zl < zv && zv < 1.0);
+    let ts = saturation_temperature(Family::Pr, &comps[1], ps).unwrap();
+    assert!((ts - t).abs() < 1e-6 * t, "{ts}");
+
+    let pb = bubble_pressure(&mix, &z, t, &mut work, &mut out).unwrap();
+    assert!(pb.is_finite() && pb > ps);
+    let pd = dew_pressure(&mix, &z, t, &mut work, &mut out).unwrap();
+    assert!(pd.is_finite() && pd > 0.0 && pd < pb);
+
+    let tpd = tangent_plane_distance(&mix, &z, &z, t, 1e5, &mut work).unwrap();
+    assert!(tpd.abs() < 1e-9, "{tpd}");
+    let s = stability_test(&mix, &z, t, 1e5, &mut work, &mut out).unwrap();
+    assert!(s.is_finite());
+    assert!(mixture_d2a_dt2(&mix, &z, t, &mut work).unwrap().is_finite());
+
+    let wb = wilson_bubble_pressure(&comps, &z, t).unwrap();
+    let wd = wilson_dew_pressure(&comps, &z, t).unwrap();
+    assert!(wd > 0.0 && wd < wb);
+    let tb = wilson_bubble_temperature(&comps, &z, wb).unwrap();
+    assert!((tb - t).abs() < 1e-6 * t, "{tb}");
+    let td = wilson_dew_temperature(&comps, &z, wd).unwrap();
+    assert!((td - t).abs() < 1e-6 * t, "{td}");
+    let p_mid = f64::midpoint(wb, wd);
+    let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+    let v = wilson_vapor_fraction(&comps, &z, t, p_mid, &mut k).unwrap();
+    assert!(0.0 < v && v < 1.0, "{v}");
+    let vf = wilson_flash(&comps, &z, t, p_mid, &mut k, &mut x, &mut y).unwrap();
+    assert!((vf - v).abs() < 1e-9, "{vf} {v}");
+}
+
+/// D1.14, D6.6: the root docs and PLAN.md agree with the exports: the extension functions are
+/// module-only, named in both, and PLAN.md no longer lists them as deferred.
+#[test]
+fn root_docs_and_plan_match_module_only_exports() {
+    let lib = include_str!("../src/lib.rs");
+    let roots: Vec<&str> = lib.lines().filter(|l| l.starts_with("pub use ")).collect();
+    let plan = include_str!("../PLAN.md");
+    for name in [
+        "tangent_plane_distance",
+        "stability_test",
+        "saturation_pressure",
+        "saturation_z",
+        "saturation_temperature",
+        "bubble_pressure",
+        "dew_pressure",
+        "SATURATION_WORK",
+        "mixture_d2a_dt2",
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "wilson_vapor_fraction",
+        "wilson_flash",
+    ] {
+        assert!(
+            roots.iter().all(|l| !l.contains(name)),
+            "{name} is re-exported at the root"
+        );
+        assert!(lib.contains(name), "{name} missing from the root docs");
+        assert!(plan.contains(name), "{name} missing from PLAN.md");
+    }
+    let later = plan.split("## Later, not in 0.1").nth(1).unwrap();
+    let later = later.split("\n## ").next().unwrap();
+    for deferred in ["saturation pressure", "The stability test and"] {
+        assert!(
+            !later.contains(deferred),
+            "PLAN.md still defers: {deferred}"
+        );
+    }
+}
 
 /// Adjacent representable values in the test type.
 trait Step: Float {
@@ -766,7 +882,7 @@ fn pure_critical_f32() {
 /// Finding (F2, D3.16/D3.17): `bubble_pressure` and `dew_pressure` of a one-component mixture
 /// at t = tc return `Ok(pc)` in f64 and f32 (the Wilson start is pc and the equal-fugacity
 /// check holds trivially on the single critical root); `saturation_pressure` gives `NoValue`
-/// for the same state. The tests below are ignored until `src/fugacity.rs` rejects it.
+/// for the same state. `src/fugacity.rs` now rejects it.
 fn mixture_critical<T: Step>() {
     for comp in common::case(5.0).comps::<T>() {
         let comps = [comp];
@@ -784,13 +900,11 @@ fn mixture_critical<T: Step>() {
 }
 
 #[test]
-#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f64() {
     mixture_critical::<f64>();
 }
 
 #[test]
-#[ignore = "finding F2: one-component bubble_pressure/dew_pressure at t = tc return Ok(pc), not NoValue"]
 fn mixture_critical_f32() {
     mixture_critical::<f32>();
 }
@@ -886,7 +1000,7 @@ fn permutation_and_split<T: Float>() {
                     close(got_vec[0], base_vec[0], 64.0, &format!("{what} vector split"));
                 }
                 close(mixture_d2a_dt2(m, xs, t, &mut w).unwrap(), d2, 64.0, &format!("{what} d2a"));
-                for phase in [ricemath_cubic_eos::Phase::Liquid, ricemath_cubic_eos::Phase::Vapor] {
+                for phase in [Phase::Liquid, Phase::Vapor] {
                     let Ok(z) = z_phase(family, r.a, r.b, phase) else { continue };
                     let (mut o, mut og) = (vec![T::ZERO; n], vec![T::ZERO; mn]);
                     ln_phi(&mix, &x, t, p, z, &mut w, &mut o).unwrap();
@@ -916,4 +1030,711 @@ fn permutation_and_split_f64() {
 #[test]
 fn permutation_and_split_f32() {
     permutation_and_split::<f32>();
+}
+
+// ---- Documentation audit (D6.1, D6.2, D6.5): units, valid range, errors and an example for
+// each public core function. ----
+
+/// The source files of the public core modules.
+const CORE_FILES: [&str; 9] = [
+    "eos.rs",
+    "flash.rs",
+    "fugacity.rs",
+    "mixing.rs",
+    "rachford_rice.rs",
+    "residual.rs",
+    "roots.rs",
+    "volume.rs",
+    "wilson.rs",
+];
+
+/// Each top-level public function of `source`: its name, its signature up to the body, and
+/// the text of its doc comment.
+fn public_functions(source: &str) -> Vec<(String, String, String)> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        let Some(rest) = line.strip_prefix("pub fn ") else {
+            continue;
+        };
+        let name: String = rest
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
+        let signature: String = lines[i..]
+            .iter()
+            .take_while(|l| !l.ends_with('{') && !l.ends_with('}'))
+            .chain(
+                lines[i..]
+                    .iter()
+                    .find(|l| l.ends_with('{') || l.ends_with('}')),
+            )
+            .copied()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let mut doc: Vec<&str> = lines[..i]
+            .iter()
+            .rev()
+            .take_while(|l| l.starts_with("///") || l.starts_with("#["))
+            .filter_map(|l| l.strip_prefix("///"))
+            .collect();
+        doc.reverse();
+        found.push((name, signature, doc.join("\n")));
+    }
+    found
+}
+
+/// The missing documentation parts of one public function.
+fn missing_doc_parts(signature: &str, doc: &str) -> Vec<&'static str> {
+    let mut missing = Vec::new();
+    let units = [
+        " K",
+        "Pa",
+        "mol",
+        "J/",
+        "dimensionless",
+        "fraction",
+        "m^3",
+        "m³",
+        "family",
+    ];
+    if !units.iter().any(|u| doc.contains(u)) {
+        missing.push("units");
+    }
+    let range = [
+        "finite",
+        "positive",
+        "> 0",
+        ">= 0",
+        "range",
+        "between",
+        "< tc",
+        "sum",
+        "subcritical",
+        "family",
+        "length",
+    ];
+    if !range.iter().any(|r| doc.contains(r)) {
+        missing.push("valid range");
+    }
+    if signature.contains("Result<") && !doc.contains("# Errors") {
+        missing.push("# Errors");
+    }
+    if !doc.contains("# Examples") || !doc.contains("```") {
+        missing.push("example");
+    }
+    missing
+}
+
+/// The function named by "Use the [`name`] example" in the `# Examples` section, if any.
+fn linked_example(doc: &str) -> Option<String> {
+    let section = doc.split("# Examples").nth(1)?.split("\n #").next()?;
+    let rest = section.split("Use the [`").nth(1)?;
+    let (name, tail) = rest.split_once("`]")?;
+    tail.trim_start()
+        .starts_with("example")
+        .then(|| name.to_string())
+}
+
+/// D6.1, D6.2, D6.5: each public core function documents its units, its valid input range,
+/// its errors (each fallible function has `# Errors`) and an example.
+#[test]
+fn public_core_docs_have_units_range_errors_and_example() {
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut checked = 0;
+    let mut gaps = Vec::new();
+    for file in CORE_FILES {
+        let source = std::fs::read_to_string(src.join(file)).unwrap();
+        let fns = public_functions(&source);
+        for (name, signature, doc) in &fns {
+            let mut missing = missing_doc_parts(signature, doc);
+            // An example section that only links the example of a function of the same file
+            // passes when that function has a code example (dew_pressure -> bubble_pressure).
+            if let Some(linked) = linked_example(doc) {
+                let has_code = fns
+                    .iter()
+                    .any(|(n, s, d)| *n == linked && missing_doc_parts(s, d).is_empty());
+                if has_code {
+                    missing.retain(|m| *m != "example");
+                }
+            }
+            if !missing.is_empty() {
+                gaps.push(format!("{file}: {name}: {}", missing.join(", ")));
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked >= 30, "only {checked} public functions found");
+    assert!(
+        gaps.is_empty(),
+        "{checked} checked; gaps:\n{}",
+        gaps.join("\n")
+    );
+}
+
+/// The audit itself rejects a doc comment without units, range, errors or an example.
+#[test]
+fn doc_audit_rejects_incomplete_docs() {
+    let source = "/// Returns a value.\npub fn bare<T>(x: T) -> Result<T, Error> {\n    Ok(x)\n}\n";
+    let fns = public_functions(source);
+    assert_eq!(fns.len(), 1);
+    let (name, signature, doc) = &fns[0];
+    assert_eq!(name, "bare");
+    assert_eq!(
+        missing_doc_parts(signature, doc),
+        ["units", "valid range", "# Errors", "example"]
+    );
+    let full = "/// Pressure in Pa for a finite positive `t` in K.\n/// # Errors\n/// `InvalidInput`.\n/// # Examples\n/// ```\n/// ```\n#[must_use]\npub fn full(\n    t: f64,\n) -> Result<f64, Error> {\n";
+    let (_, signature, doc) = &public_functions(full)[0];
+    assert_eq!(missing_doc_parts(signature, doc), Vec::<&str>::new());
+    let linked = " # Examples\n Use the [`bubble`] example with `dew`.\n # See also\n";
+    assert_eq!(linked_example(linked).as_deref(), Some("bubble"));
+    assert_eq!(
+        linked_example(" # See also\n Use the [`bubble`] example.\n"),
+        None
+    );
+    assert_eq!(linked_example(" # Examples\n See [`bubble`].\n"), None);
+}
+
+/// The new fresh functions have rows in both types, on both sides of each argument range.
+#[test]
+fn fresh_saturation_and_d2a_coverage() {
+    let start = std::time::Instant::now();
+    let names = [
+        "wilson_bubble_pressure",
+        "wilson_dew_pressure",
+        "wilson_bubble_temperature",
+        "wilson_dew_temperature",
+        "mixture_d2a_dt2",
+    ];
+    for label in ["f64", "f32"] {
+        for name in names {
+            let args: Vec<f64> = include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(3)
+                .map(|line| line.split('\t').collect::<Vec<_>>())
+                .filter(|v| v[0] == label && v[1] == name)
+                .map(|v| v[2].split(',').next_back().unwrap().parse().unwrap())
+                .collect();
+            let (lo, hi) = args
+                .iter()
+                .fold((f64::MAX, 0.0_f64), |(l, h), v| (l.min(*v), h.max(*v)));
+            let (want_lo, want_hi) = if name.ends_with("temperature") {
+                (2e4, 5e6)
+            } else if name == "mixture_d2a_dt2" {
+                (150.0, 600.0)
+            } else {
+                (200.0, 450.0)
+            };
+            assert!(lo < want_lo && hi > want_hi, "{label} {name}: {lo} {hi}");
+        }
+    }
+    assert!(start.elapsed().as_secs() < 5);
+}
+fn low_pressure_size<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T) -> f64 {
+    let n = mix.count();
+    let mut work = vec![T::ZERO; 6 * n];
+    let mut out = vec![T::ZERO; n];
+    let rt = T::from_f64(ricemath_cubic_eos::GAS_CONSTANT) * t;
+    let m = mixture_params(mix, x, t, &mut work).unwrap();
+    let (aa, bb) = (m.a * p / (rt * rt), m.b * p / rt);
+    let z = z_phase(mix.family(), aa, bb, Phase::Vapor).unwrap();
+    ln_phi(mix, x, t, p, z, &mut work, &mut out).unwrap();
+    let residual = [
+        residual_enthalpy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_entropy(mix, x, t, p, z, &mut work).unwrap(),
+        residual_gibbs(mix, x, t, p, z, &mut work).unwrap(),
+    ];
+    out.iter()
+        .chain(residual.iter())
+        .map(|v| v.to_f64().abs())
+        .fold(0.0, f64::max)
+}
+fn low_pressure_limit<T: Float>(tol: f64) {
+    let c = common::case(1.0);
+    let (comps, kij, x) = (c.comps::<T>(), c.kij::<T>(), c.x::<T>());
+    for family in FAMILIES {
+        let mix = Mixture::new(family, &comps, &kij).unwrap();
+        let t = T::from_f64(400.0);
+        let mut previous = f64::MAX;
+        let mut first = 0.0;
+        for p in [1e6, 1e5, 1e4, 1e3, 1e2, 1e1] {
+            let size = low_pressure_size(&mix, &x, t, T::from_f64(p));
+            if first == 0.0 {
+                first = size;
+            }
+            assert!(
+                size <= previous * (1.0 + tol),
+                "{family:?} p {p}: {size} > {previous}"
+            );
+            previous = size;
+        }
+        assert!(
+            first > 0.0 && previous <= 1e-3 * first,
+            "{family:?}: {previous} vs {first}"
+        );
+    }
+}
+/// On a vapor branch, ln phi and the three residual quantities tend to zero as p decreases.
+#[test]
+fn low_pressure_limit_f64() {
+    low_pressure_limit::<f64>(1e-9);
+}
+#[test]
+fn low_pressure_limit_f32() {
+    low_pressure_limit::<f32>(1e-3);
+}
+
+// F2 (D3.1, D3.10, D3.11, D3.13, D3.14, D3.18, D3.20 to D3.22): boundary and threshold matrix.
+use ricemath_cubic_eos::Phase;
+
+/// A documented result for a valid-domain input: a finite value, `NoValue`, or `InvalidInput`
+/// with one of the documented derived-input names (`allowed`); never a panic.
+#[track_caller]
+fn domain<V: Into<f64>>(r: Result<V, Error>, allowed: &[&str], what: &str) {
+    match r {
+        Ok(v) => assert!(v.into().is_finite(), "{what}: nonfinite Ok"),
+        Err(Error::NoValue { .. }) => {}
+        Err(Error::InvalidInput { name, .. }) => {
+            assert!(
+                allowed.contains(&name),
+                "{what}: undocumented InvalidInput {name}"
+            );
+        }
+        Err(e) => panic!("{what}: unexpected {e:?}"),
+    }
+}
+
+/// D3.1, D3.14: subnormal and largest finite values in each scalar position of the scalar functions.
+#[rustfmt::skip]
+fn extreme_scalar_inputs<T: Step + Into<f64>>() {
+    let c = common::case(1.0).comps::<T>()[0];
+    let extremes = [T::TINY, T::MAX];
+    for family in FAMILIES {
+        // omega: the subnormal is inside [-1, 3]; the largest finite value is outside.
+        assert!(m_factor(family, T::TINY).is_ok());
+        expect(m_factor(family, T::MAX), "omega");
+        for v in extremes {
+            // tr: positive and finite, so only the alpha-root rule (tr) or a nonfinite result applies.
+            domain(alpha(family, c.omega, v), &["tr"], "alpha tr");
+            for comp in [Component { tc: v, ..c }, Component { pc: v, ..c }] {
+                domain(pure_b(family, &comp), &[], "pure_b");
+                domain(pure_a(family, &comp, c.tc), &["t"], "pure_a");
+                domain(pure_da_dt(family, &comp, c.tc), &["t"], "pure_da_dt");
+            }
+            domain(pure_a(family, &c, v), &["t"], "pure_a t");
+            domain(pure_da_dt(family, &c, v), &["t"], "pure_da_dt t");
+            for (a, b) in [(v, T::from_f64(0.01)), (T::from_f64(0.1), v), (v, v), (T::ZERO, v)] {
+                match z_roots(family, a, b) {
+                    Ok(r) => {
+                        assert!((1..=3).contains(&r.count));
+                        for i in 0..r.count {
+                            assert!(r.z[i] > b && r.z[i].is_finite());
+                            if i > 0 { assert!(r.z[i] >= r.z[i - 1]); }
+                        }
+                    }
+                    Err(e) => assert!(matches!(e, Error::NoValue { .. }), "z_roots {e:?}"),
+                }
+                for ph in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
+                    domain(z_phase(family, a, b, ph), &[], "z_phase");
+                }
+            }
+        }
+    }
+    for v in extremes {
+        let (t, p) = (c.tc, c.pc);
+        for comp in [Component { tc: v, ..c }, Component { pc: v, ..c }] {
+            domain(wilson_k(&comp, t, p), &[], "wilson_k comp");
+            domain(wilson_ln_k(&comp, t, p), &[], "wilson_ln_k comp");
+            domain(wilson_pressure(&comp, t), &[], "wilson_pressure comp");
+        }
+        domain(wilson_k(&c, v, p), &[], "wilson_k t");
+        domain(wilson_k(&c, t, v), &[], "wilson_k p");
+        domain(wilson_ln_k(&c, v, p), &[], "wilson_ln_k t");
+        domain(wilson_ln_k(&c, t, v), &[], "wilson_ln_k p");
+        domain(wilson_pressure(&c, v), &[], "wilson_pressure t");
+        for (cs, t1, p1) in [(v, t, p), (-v, t, p), (T::ONE, v, p), (T::ONE, t, v)] {
+            domain(ln_phi_shift(cs, t1, p1), &[], "ln_phi_shift");
+        }
+    }
+}
+
+#[test]
+fn extreme_scalar_inputs_f64() {
+    extreme_scalar_inputs::<f64>();
+}
+
+#[test]
+fn extreme_scalar_inputs_f32() {
+    extreme_scalar_inputs::<f32>();
+}
+
+/// D3.14: an f32 result that overflows while the f64 one is finite is an error, not infinity.
+#[test]
+fn f32_overflow_and_underflow() {
+    let c = common::case(1.0).comps::<f64>()[0];
+    let omega = f32::from_f64(c.omega);
+    for family in FAMILIES {
+        // a ~ (R tc)^2 / pc: tc near the f32 limit and a small pc overflow in f32 only.
+        let big = Component {
+            tc: 1e30,
+            pc: 1e-3,
+            ..c
+        };
+        assert!(pure_a(family, &big, 1e30).unwrap().is_finite());
+        let big32 = Component {
+            tc: 1e30_f32,
+            pc: 1e-3,
+            omega,
+        };
+        assert!(matches!(
+            pure_a(family, &big32, 1e30_f32),
+            Err(Error::NoValue { .. })
+        ));
+        // b ~ R tc / pc underflows in f32; the result is finite and not negative.
+        let small32 = Component {
+            tc: 1e-30_f32,
+            pc: 1e30,
+            omega,
+        };
+        domain(pure_b(family, &small32), &[], "pure_b underflow");
+        if let Ok(b) = pure_b(family, &small32) {
+            assert!(b >= 0.0);
+        }
+    }
+}
+
+/// The reduced Gibbs energy of root `z`, by the formula of the module doc (route P).
+fn gibbs<T: Float>(family: Family, a: T, b: T, z: T) -> T {
+    let r = ricemath_cubic_eos::Reduced { a, b };
+    ((z - T::ONE) - r.ln_z_minus_b(z)) - (a / b) * r.log_term(family, z)
+}
+
+/// G8 at one (A, B): ascending roots above B, Liquid first, Vapor last, Stable is the first root
+/// of least Gibbs energy (a tie keeps the first root).
+#[track_caller]
+fn check_g8<T: Float>(family: Family, a: T, b: T) {
+    let r = z_roots(family, a, b).unwrap();
+    assert!((1..=3).contains(&r.count));
+    let z = &r.z[..r.count];
+    assert!(z.windows(2).all(|w| w[0] <= w[1]) && z.iter().all(|&v| v > b));
+    assert_eq!(z_phase(family, a, b, Phase::Liquid).unwrap(), z[0]);
+    assert_eq!(z_phase(family, a, b, Phase::Vapor).unwrap(), z[r.count - 1]);
+    let mut first = 0;
+    for i in 1..r.count {
+        if gibbs(family, a, b, z[i]) < gibbs(family, a, b, z[first]) {
+            first = i;
+        }
+    }
+    assert_eq!(z_phase(family, a, b, Phase::Stable).unwrap(), z[first]);
+}
+
+/// Bisects `[lo, hi]` to adjacent representable values on the two sides of a change of `key`.
+fn bisect<T: Step, K: PartialEq>(mut lo: T, mut hi: T, key: impl Fn(T) -> K) -> (T, T) {
+    let k_lo = key(lo);
+    for _ in 0..200 {
+        let mid = T::from_f64(lo.to_f64().midpoint(hi.to_f64()));
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        if key(mid) == k_lo {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    (lo, hi)
+}
+
+/// D3.10: the discriminant transitions (1 to 3 roots and back) and the Gibbs tie along A at fixed B,
+/// approached from both sides by bisection to adjacent representable values.
+#[rustfmt::skip]
+fn root_transitions<T: Step>() {
+    let b = T::from_f64(0.01);
+    for family in FAMILIES {
+        let count = |a: T| z_roots(family, a, b).unwrap().count;
+        let steps = 4000;
+        let grid: Vec<T> = (0..=steps).map(|i| T::from_f64(0.4 * f64::from(i) / f64::from(steps))).collect();
+        let mut transitions = 0;
+        for w in grid.windows(2) {
+            if count(w[0]) == count(w[1]) { continue; }
+            transitions += 1;
+            let (lo, hi) = bisect(w[0], w[1], count);
+            // Both sides of the transition, the adjacent values and the bracket satisfy G8.
+            for a in [lo.down(), lo, hi, hi.up()] {
+                check_g8(family, a, b);
+            }
+        }
+        assert!(transitions >= 2, "{family:?}: {transitions} root count transitions on the grid");
+        // Gibbs tie: the sign change of G(liquid) - G(vapor) inside the three-root region.
+        let above = |a: T| {
+            let r = z_roots(family, a, b).unwrap();
+            gibbs(family, a, b, r.z[0]) < gibbs(family, a, b, r.z[r.count - 1])
+        };
+        let three: Vec<T> = grid.iter().copied().filter(|&a| count(a) == 3).collect();
+        let tie = three.windows(2).find(|w| above(w[0]) != above(w[1]));
+        let w = tie.unwrap_or_else(|| panic!("{family:?}: no Gibbs tie in the three-root region"));
+        let (lo, hi) = bisect(w[0], w[1], above);
+        for a in [lo.down(), lo, hi, hi.up()] {
+            if count(a) == 3 { check_g8(family, a, b); }
+        }
+        // Below the tie the vapor root is stable, above it the liquid root.
+        let (zl, zh) = (z_phase(family, lo, b, Phase::Stable).unwrap(), z_phase(family, hi, b, Phase::Stable).unwrap());
+        assert!(zl > zh, "{family:?}: stable root does not switch at the tie");
+    }
+}
+
+#[test]
+fn root_transitions_f64() {
+    root_transitions::<f64>();
+}
+
+#[test]
+fn root_transitions_f32() {
+    root_transitions::<f32>();
+}
+
+/// D3.11: v at 1.0001 b, 2 b and 100 b; v = b and its lower neighbor are rejected (`v`);
+/// ln phi and the residual Gibbs energy go to zero toward the ideal gas.
+#[rustfmt::skip]
+fn low_pressure_and_volumes<T: Step>() {
+    let c = common::case(2.0);
+    let comps = c.comps::<T>();
+    let kij = c.kij::<T>();
+    let x = c.x::<T>();
+    let n = comps.len();
+    let t = T::from_f64(300.0);
+    for family in FAMILIES {
+        let mix = Mixture::new(family, &comps, &kij).unwrap();
+        let mut w = vec![T::ZERO; 6 * n];
+        let b = mixture_params(&mix, &x, t, &mut w).unwrap().b;
+        for k in [1.0001, 2.0, 100.0] {
+            let v = T::from_f64(k) * b;
+            assert!(pressure(&mix, &x, t, v, &mut w).unwrap().is_finite());
+        }
+        assert!(pressure(&mix, &x, t, b.up(), &mut w).is_ok());
+        for v in [b, b.down()] {
+            expect(pressure(&mix, &x, t, v, &mut w), "v");
+        }
+        let mut prev = f64::INFINITY;
+        for p in [1e5, 1e3, 1.0, 1e-3].map(T::from_f64) {
+            let r = mixture_params(&mix, &x, t, &mut w).unwrap().reduced(t, p);
+            let z = z_phase(family, r.a, r.b, Phase::Vapor).unwrap();
+            let mut o = vec![T::ZERO; n];
+            ln_phi(&mix, &x, t, p, z, &mut w, &mut o).unwrap();
+            let g = residual_gibbs(&mix, &x, t, p, z, &mut w).unwrap().to_f64();
+            let m = o.iter().map(|v| v.to_f64().abs()).fold(0.0, f64::max);
+            assert!(m.is_finite() && g.is_finite());
+            assert!(m <= prev * (1.0 + 1e-3) + 1e3 * T::EPSILON.to_f64(), "ln phi grows toward p -> 0");
+            prev = m;
+        }
+        assert!(prev <= 1e-3, "{family:?}: ln phi at 1e-3 Pa is {prev}");
+    }
+}
+
+#[test]
+fn low_pressure_and_volumes_f64() {
+    low_pressure_and_volumes::<f64>();
+}
+
+#[test]
+fn low_pressure_and_volumes_f32() {
+    low_pressure_and_volumes::<f32>();
+}
+
+/// D3.13: flash phase classes over a (t, p) grid, the V rule of each class, and at most 500 steps.
+#[rustfmt::skip]
+fn flash_classes<T: Step>() {
+    use ricemath_cubic_eos::{FLASH_WORK, FlashPhase};
+    let mut seen = [false; 4];
+    for case in [1.0, 2.0, 3.0] {
+        let c = common::case(case);
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let z = c.x::<T>();
+        let n = comps.len();
+        let mix = Mixture::new(Family::Pr, &comps, &kij).unwrap();
+        let mut work = vec![T::ZERO; FLASH_WORK.max(16 * n)];
+        for t in [100.0, 150.0, 200.0, 250.0, 300.0, 400.0, 600.0] {
+            for p in [1e4, 1e5, 1e6, 3e6, 1e7, 5e7] {
+                let (mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+                match pt_flash(&mix, &z, T::from_f64(t), T::from_f64(p), &mut work, &mut x, &mut y) {
+                    Ok(f) => {
+                        assert!(f.iterations <= 500);
+                        let v = f.v.to_f64();
+                        match f.phase {
+                            FlashPhase::Liquid => { seen[0] = true; assert_eq!(v.to_bits(), 0.0_f64.to_bits()); }
+                            FlashPhase::Vapor => { seen[1] = true; assert_eq!(v.to_bits(), 1.0_f64.to_bits()); }
+                            FlashPhase::TwoPhase => { seen[2] = true; assert!(v > 0.0 && v < 1.0); }
+                            FlashPhase::Single => { seen[3] = true; assert!(v.is_nan()); }
+                            _ => panic!("unknown phase class"),
+                        }
+                    }
+                    Err(e) => assert!(matches!(e, Error::NoConvergence { .. } | Error::NoValue { .. }), "{e:?}"),
+                }
+            }
+        }
+    }
+    assert!(seen[0] && seen[1] && seen[2], "phase classes seen: {seen:?}");
+}
+
+#[test]
+fn flash_classes_f64() {
+    flash_classes::<f64>();
+}
+
+#[test]
+fn flash_classes_f32() {
+    flash_classes::<f32>();
+}
+
+/// D3.20: a zero stability result returns the normalized feed (trivial threshold); other results
+/// are finite with nonnegative trial amounts; a pure component is trivial.
+#[rustfmt::skip]
+fn stability_thresholds<T: Step>() {
+    for case in [1.0, 2.0, 3.0] {
+        let c = common::case(case);
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let z = c.x::<T>();
+        let n = comps.len();
+        let sum: f64 = z.iter().map(|v| v.to_f64()).sum();
+        for family in FAMILIES {
+            let mix = Mixture::new(family, &comps, &kij).unwrap();
+            let mut w = vec![T::ZERO; 6 * n];
+            for t in [150.0, 300.0, 600.0] {
+                for p in [1e5, 1e6, 1e7] {
+                    let mut out = vec![T::ZERO; n];
+                    match stability_test(&mix, &z, T::from_f64(t), T::from_f64(p), &mut w, &mut out) {
+                        Ok(d) if d == T::ZERO => {
+                            for (o, zi) in out.iter().zip(&z) {
+                                let want = zi.to_f64() / sum;
+                                assert!((o.to_f64() - want).abs() <= 4.0 * T::EPSILON.to_f64());
+                            }
+                        }
+                        Ok(d) => {
+                            assert!(d.to_f64().is_finite());
+                            assert!(out.iter().all(|o| o.to_f64().is_finite() && o.to_f64() >= 0.0));
+                        }
+                        Err(e) => assert!(matches!(e, Error::NoConvergence { .. } | Error::NoValue { .. }), "{e:?}"),
+                    }
+                }
+            }
+        }
+    }
+    let c = common::case(1.0).comps::<T>();
+    let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+    let mut out = [T::ZERO];
+    let d = stability_test(&mix, &[T::ONE], T::from_f64(300.0), T::from_f64(1e5), &mut [T::ZERO; 6], &mut out).unwrap();
+    assert!(d == T::ZERO && out[0] == T::ONE);
+}
+
+#[test]
+fn stability_thresholds_f64() {
+    stability_thresholds::<f64>();
+}
+
+/// D3.20 in f32, with the 500-step exhaustion witness of tests/stability.rs (owner decision D45).
+#[test]
+fn stability_thresholds_f32() {
+    stability_thresholds::<f32>();
+    let c = common::case(3.0);
+    let comps = c.comps::<f32>();
+    let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+    let r = stability_test(
+        &mix,
+        &c.x::<f32>(),
+        120.0,
+        9e6,
+        &mut [0.0; 30],
+        &mut [0.0; 5],
+    );
+    assert!(matches!(r, Err(Error::NoConvergence { .. })));
+}
+
+/// D3.18: Wilson saturation: omega = -1 gives a constant K = pc / p, so no temperature exists;
+/// empty components name x and y; zero fractions are ignored.
+#[rustfmt::skip]
+fn wilson_saturation_degeneracy<T: Step>() {
+    use ricemath_cubic_eos::wilson::{wilson_bubble_temperature, wilson_dew_temperature};
+    let c = common::case(1.0).comps::<T>()[0];
+    let flat = Component { omega: -T::ONE, ..c };
+    for p in [c.pc.down(), c.pc.up(), c.pc * T::HALF] {
+        assert!(matches!(wilson_bubble_temperature(&[flat], &[T::ONE], p), Err(Error::NoValue { .. })));
+        assert!(matches!(wilson_dew_temperature(&[flat], &[T::ONE], p), Err(Error::NoValue { .. })));
+    }
+    let empty: [Component<T>; 0] = [];
+    expect(wilson_bubble_temperature(&empty, &[], c.pc), "x");
+    expect(wilson_dew_temperature(&empty, &[], c.pc), "y");
+    let comps = common::case(2.0).comps::<T>();
+    let mut x = vec![T::ZERO; comps.len()];
+    x[0] = T::ONE;
+    let p = T::from_f64(1e5);
+    let one = wilson_bubble_temperature(&comps[..1], &[T::ONE], p).unwrap().to_f64();
+    let with_zero = wilson_bubble_temperature(&comps, &x, p).unwrap().to_f64();
+    assert!((one - with_zero).abs() <= 64.0 * T::EPSILON.to_f64() * one, "zero fractions change the result");
+}
+
+#[test]
+fn wilson_saturation_degeneracy_f64() {
+    wilson_saturation_degeneracy::<f64>();
+}
+
+#[test]
+fn wilson_saturation_degeneracy_f32() {
+    wilson_saturation_degeneracy::<f32>();
+}
+
+/// D3.22: `range_note` endpoints and their adjacent representable inputs.
+#[rustfmt::skip]
+fn range_note_endpoints<T: Step + Into<f64>>() {
+    // spec/roots.yaml: a finite >= 0, b finite > 0; fixture domain B 1e-6..0.1, A 0..2.
+    for family in FAMILIES {
+        for a in [T::ZERO, -T::ZERO, T::TINY, T::from_f64(2.0), T::from_f64(2.0).up()] {
+            for b in [T::TINY, T::from_f64(1e-6), T::from_f64(1e-6).down(), T::from_f64(0.1), T::from_f64(0.1).up()] {
+                domain(z_phase(family, a, b, Phase::Stable), &[], "z_phase endpoint");
+                assert!(!matches!(z_roots(family, a, b), Err(Error::InvalidInput { .. })));
+            }
+        }
+        expect(z_roots(family, -T::TINY, T::from_f64(0.1)), "a");
+        expect(z_roots(family, T::ZERO, -T::TINY), "b");
+        expect(z_roots(family, T::ZERO, T::ZERO), "b");
+    }
+    // spec/wilson.yaml: T/Tc 0.6, 1, 2 and p 1e3, 1e5, 5e6 Pa, each with its neighbors.
+    for comp in common::case(2.0).comps::<T>() {
+        for tr in [0.6, 1.0, 2.0] {
+            let t = T::from_f64(tr) * comp.tc;
+            for p in [1e3, 1e5, 5e6].map(T::from_f64) {
+                let k = [p.down(), p, p.up()].map(|q| wilson_k(&comp, t, q).unwrap());
+                assert!(k.iter().all(|v| v.is_finite() && *v > T::ZERO));
+                assert!(k[0] >= k[1] && k[1] >= k[2], "K must not rise with p");
+                let kt = [t.down(), t, t.up()].map(|s| wilson_ln_k(&comp, s, p).unwrap());
+                assert!(kt[0] <= kt[1] && kt[1] <= kt[2], "ln K must not fall with t");
+            }
+        }
+    }
+    // spec/stability.yaml: work 6n (5n for TPD) and out n pass; one short is named.
+    let c = common::case(2.0);
+    let comps = c.comps::<T>();
+    let n = comps.len();
+    let kij = c.kij::<T>();
+    let z = c.x::<T>();
+    let mix = Mixture::new(Family::Pr, &comps, &kij).unwrap();
+    let (t, p) = (T::from_f64(300.0), T::from_f64(1e6));
+    let mut out = vec![T::ZERO; n];
+    domain(stability_test(&mix, &z, t, p, &mut vec![T::ZERO; 6 * n], &mut out), &[], "stability 6n");
+    expect(stability_test(&mix, &z, t, p, &mut vec![T::ZERO; 6 * n - 1], &mut out), "work");
+    expect(stability_test(&mix, &z, t, p, &mut vec![T::ZERO; 6 * n], &mut out[..n - 1]), "out");
+    domain(tangent_plane_distance(&mix, &z, &z, t, p, &mut vec![T::ZERO; 5 * n]), &[], "tpd 5n");
+    expect(tangent_plane_distance(&mix, &z, &z, t, p, &mut vec![T::ZERO; 5 * n - 1]), "work");
+}
+
+#[test]
+fn range_note_endpoints_f64() {
+    range_note_endpoints::<f64>();
+}
+
+#[test]
+fn range_note_endpoints_f32() {
+    range_note_endpoints::<f32>();
 }

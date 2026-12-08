@@ -102,6 +102,61 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(1)
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I <<'PYPACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+ALLOWED_DIRS = ("src/", "tests/", "examples/")
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def stop(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+try:
+    run = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    stop(f"cargo package --list cannot run: {error}")
+if run.returncode != 0:
+    stop(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if path not in ALLOWED and path not in EXTRA and not path.startswith(ALLOWED_DIRS):
+        stop(f"path {path} is not allowed in the package")
+for path in REQUIRED:
+    if path not in paths:
+        stop(f"required path {path} is not in the package")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    stop(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -223,6 +278,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
+node wasm/tests/raw.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm > target/wasm/example.actual
@@ -237,6 +293,40 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=(target/wheels/pyrmcubiceos-0.1.0-py3-none-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmcubiceos-0.1.0-py3-none-*.whl in target/wheels"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+  case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
+    || fail "the wheel ${WHEELS[0]} has no pyrmcubiceos/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    REPO="$PWD"
+    WHEEL_PY="$REPO/target/wheel-venv/bin/python"
+    cd target/wheel-run
+    unset RICEMATH_CUBIC_EOS_LIB PYTHONPATH
+    VENV_SITE=$("$WHEEL_PY" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    WHERE=$("$WHEEL_PY" -c 'import pyrmcubiceos; print(pyrmcubiceos.__file__)')
+    case "$WHERE" in "$VENV_SITE"/pyrmcubiceos/*) ;; *) fail "pyrmcubiceos imported from $WHERE, not the wheel" ;; esac
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_RESULTS="$REPO/target/python/fixture_results.tsv" \
+      "$WHEEL_PY" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
+  )
+else
+  printf 'SKIPPED: setuptools or wheel is not installed\n'
+fi
+step "Python: pyo3 package python/pyo3 (fmt, build and clippy with the root lints, tests)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST"
+cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
+RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" PYTHONDONTWRITEBYTECODE=1 \
+  cargo test --offline --locked $J --manifest-path "$PYO3_MANIFEST"
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(

@@ -7,8 +7,8 @@ import inspect
 import typing
 from dataclasses import dataclass
 
-from ricemath_cubic_eos._errors import check
-from ricemath_cubic_eos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
+from pyrmcubiceos._errors import check
+from pyrmcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
 
 LIB = load()
 

@@ -49,7 +49,7 @@ FIXED = {
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is at neither of the two places that `load` looks."""
+    """The C library is at none of the three places that `load` looks."""
 
 
 class ErrorDetail(ctypes.Structure):
@@ -131,11 +131,13 @@ def load() -> ctypes.CDLL:
     """Find, open and prototype the library."""
     suffix = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
     prefix = "" if sys.platform == "win32" else "lib"
-    default = ROOT / "target" / "release" / f"{prefix}ricemath_cubic_eos_capi{suffix}"
+    name = f"{prefix}ricemath_cubic_eos_capi{suffix}"
+    bundled = Path(__file__).resolve().parent / "_lib" / name
+    default = ROOT / "target" / "release" / name
     given = os.environ.get(ENV)
-    path = Path(given) if given else default
+    path = Path(given) if given else bundled if bundled.is_file() else default
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}, default {default}"
+        msg = f"C library not found: {ENV}={given!r}, wheel {bundled}, default {default}"
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path.resolve()))
     detail = ctypes.POINTER(ErrorDetail)

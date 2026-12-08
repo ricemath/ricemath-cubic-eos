@@ -1,19 +1,20 @@
-from ricemath_cubic_eos._errors import CubicEosError as CubicEosError
-from ricemath_cubic_eos._errors import InvalidInputError as InvalidInputError
-from ricemath_cubic_eos._errors import NoConvergenceError as NoConvergenceError
-from ricemath_cubic_eos._errors import NoValueError as NoValueError
-from ricemath_cubic_eos._errors import NullPointerError as NullPointerError
-from ricemath_cubic_eos._errors import PanicError as PanicError
-from ricemath_cubic_eos._errors import UnknownError as UnknownError
-from ricemath_cubic_eos._functions import Component as Component
-from ricemath_cubic_eos._functions import Family as Family
-from ricemath_cubic_eos._functions import Flash as Flash
-from ricemath_cubic_eos._functions import MixParams as MixParams
-from ricemath_cubic_eos._functions import Mixture as Mixture
-from ricemath_cubic_eos._functions import Phase as Phase
-from ricemath_cubic_eos._functions import Roots as Roots
-from ricemath_cubic_eos._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmcubiceos._errors import CubicEosError as CubicEosError
+from pyrmcubiceos._errors import InvalidInputError as InvalidInputError
+from pyrmcubiceos._errors import NoConvergenceError as NoConvergenceError
+from pyrmcubiceos._errors import NoValueError as NoValueError
+from pyrmcubiceos._errors import NullPointerError as NullPointerError
+from pyrmcubiceos._errors import PanicError as PanicError
+from pyrmcubiceos._errors import UnknownError as UnknownError
+from pyrmcubiceos._functions import Component as Component
+from pyrmcubiceos._functions import Family as Family
+from pyrmcubiceos._functions import Flash as Flash
+from pyrmcubiceos._functions import MixParams as MixParams
+from pyrmcubiceos._functions import Mixture as Mixture
+from pyrmcubiceos._functions import Phase as Phase
+from pyrmcubiceos._functions import Roots as Roots
+from pyrmcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
 
+BACKEND: str
 __version__: str
 __all__ = [
     "Component",

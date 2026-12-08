@@ -565,8 +565,8 @@ pub const SATURATION_WORK: usize = MIX_WORK + 3;
 /// residuals stop at 64 eps, with an additional equal-fugacity check.
 /// # Errors
 /// `InvalidInput` names invalid `x`, `t`, short `work`, or short `y`, in that order.
-/// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
-/// for mixtures; `NoConvergence` reports failure after 500 steps.
+/// Mixture errors pass through. `NoValue` reports nonfinite results, trivial K
+/// for mixtures, or `t >= tc` for one component; `NoConvergence` reports failure after 500 steps.
 /// # Examples
 /// ```
 /// use ricemath_cubic_eos::{Component, Family, Mixture};
@@ -594,8 +594,8 @@ pub fn bubble_pressure<T: Float>(
 /// entries and at least `n` output entries. Mirrors [`bubble_pressure`] using 1/K.
 /// # Errors
 /// `InvalidInput` names invalid `y`, `t`, short `work`, or short `x`, in that order.
-/// Mixture errors pass through. `NoValue` reports nonfinite results or trivial K
-/// for mixtures; `NoConvergence` reports failure after 500 steps.
+/// Mixture errors pass through. `NoValue` reports nonfinite results, trivial K
+/// for mixtures, or `t >= tc` for one component; `NoConvergence` reports failure after 500 steps.
 /// # Examples
 /// Use the [`bubble_pressure`] example with `dew_pressure` for a vapor feed.
 /// # See also
@@ -623,6 +623,13 @@ fn mix_pressure<T: Float>(
     check_positive("t", t)?;
     check_min_len("work", work.len(), SATURATION_WORK * n)?;
     check_min_len(if dew { "x" } else { "y" }, out.len(), n)?;
+    if let [only] = mix.components() {
+        if t >= only.tc {
+            return Err(Error::NoValue {
+                reason: "saturation requires t < tc",
+            });
+        }
+    }
     let (scratch, rest) = work.split_at_mut(MIX_WORK * n);
     let (ks, rest) = rest.split_at_mut(n);
     let (fl, rest) = rest.split_at_mut(n);

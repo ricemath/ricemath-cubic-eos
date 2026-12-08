@@ -1,4 +1,5 @@
 /target
+target/
 **/*.rs.bk
 /.venv
 __pycache__/
@@ -7,3 +8,8 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Copied by wasm/build-npm.sh; never committed.
+/wasm/js/cubic-eos.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
