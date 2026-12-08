@@ -1,10 +1,52 @@
 # ricemath-cubic-eos
 
-Cubic equations of state in Rust for engineers and scientists compute pressure (Pa), molar volume
-(m³/mol) and vapor–liquid equilibrium with van der Waals, Soave-Redlich-Kwong (SRK),
+This Rust crate calculates properties of gases and liquids with cubic equations of state.
+It is for engineers and scientists who need pressure (Pa), molar volume (m³/mol) and
+vapor–liquid equilibrium. It has the van der Waals, Soave-Redlich-Kwong (SRK),
 Peng-Robinson (PR) and Peng-Robinson 1978 (PR78) methods.
 
-## What you can compute
+- `no_std`: disable the default `std` feature.
+- No allocation: the caller supplies all work and output slices.
+- No unsafe code.
+- `f32` and `f64` through the sealed `Float` trait.
+- Same bits on every platform: all transcendental math uses `libm`, the only dependency.
+- No component data: the caller supplies all component constants.
+
+## Install
+
+```sh
+cargo add ricemath-cubic-eos
+```
+
+Or add this line to `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-cubic-eos = "0.1"
+```
+
+For `no_std`, use `default-features = false` in the dependency.
+
+## Example
+
+This example calculates the Peng-Robinson vapor compressibility factor `Z` (dimensionless).
+The component constants are example inputs from the rustdoc of the crate. They are not a property database.
+Run the body in a function that returns `Result<(), eos::Error>`:
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42, };
+let comps = [comp];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6); // temperature K, pressure Pa
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+assert!(z > r.b); // molar volume is Z R T / P in m³/mol
+Ok::<(), eos::Error>(())
+```
+
+## What you can calculate
 
 - [Compute pure and mixture EOS parameters](docs/guide/compute-pure-and-mixture-eos-parameters.md)
   with van der Waals one-fluid mixing and caller-supplied binary interactions.
@@ -19,32 +61,8 @@ Peng-Robinson (PR) and Peng-Robinson 1978 (PR78) methods.
 The [guide index](docs/guide/index.md) maps questions and synonyms to these pages.
 The function index below covers the current API.
 
-## Install and compute a compressibility factor
-
-Version 0.1.0 is ready for the owner's first publication; it is not yet on crates.io.
-For a local checkout, add this dependency and adjust the path:
-
-```toml
-[dependencies]
-ricemath-cubic-eos = { path = "../ricemath-cubic-eos" }
-```
-
-Compute the Peng-Robinson vapor compressibility factor `Z` (dimensionless).
-The component constants below are example inputs from the crate's rustdoc, not a property database.
-Run the body in a function returning `Result<(), eos::Error>`:
-
-```rust
-use ricemath_cubic_eos as eos;
-let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42, };
-let comps = [comp];
-let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
-let mut work = [0.0; eos::MIX_WORK];
-let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
-let r = params.reduced(300.0, 5e6); // temperature K, pressure Pa
-let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
-assert!(z > r.b); // molar volume is Z R T / P in m³/mol
-Ok::<(), eos::Error>(())
-```
+The [guide index](docs/guide/index.md) maps questions and synonyms to these pages.
+The function index below covers the current API.
 
 ## Find a function
 
@@ -124,7 +142,7 @@ Model validity ranges are documented in [spec/](spec/), not enforced by input ch
 Use `f32` or `f64` through the sealed `Float` trait; an `_f32` or `_f64` input literal chooses
 the type. The crate allocates nothing. Mixture, fugacity and residual work slices need
 `MIX_WORK × n` entries; flash needs `FLASH_WORK × n`. Component output slices need at least n.
-Disable default features for `no_std`: use `default-features = false` in the dependency.
+For `no_std`, use `default-features = false` in the dependency.
 All transcendental math uses `libm`, the only library dependency.
 
 `pt_flash` does not run a stability test. Its single-phase labels come from K signs or the
@@ -140,29 +158,49 @@ route X uses numpy/scipy float64 forms, while route P checks properties and mate
 `worst` measures error in units of eps × |oracle|; `k` is the fixture bound in those units.
 These are fixture measurements, not global accuracy guarantees; near-double roots and Gibbs ties are excluded.
 
-## C library
+## Other languages
 
-The C library `capi/` gives C callers the functions with the results of the Rust crate; see
-[docs/c-api.md](docs/c-api.md). It uses `unsafe` only at the C boundary, the Rust crate has no
-unsafe code, and the C library is not published.
+### Python
 
-A pure Go port of every function is in `go/` (package `cubiceos`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python
+(package `pyrmcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The WebAssembly module and JavaScript wrapper provide f64 and f32 calls from Node and browsers.
-They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
+The repository of this crate also contains a C library over this crate (`capi/`), with the same results and bits.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Python
+### WebAssembly and JavaScript
 
-The package `pyrmcubiceos` in `python/` calls the C library through `ctypes`, with the
-standard library only. The PyPI package is `pyrmcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-A Perl binding `Math::RiceMath::CubicEos` in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
+### Go
 
-- MATLAB/Octave functions `ricemath.cubiceos` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a complete port for Go (package `cubiceos`, standard library only,
+`float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl
+(`Math::RiceMath::CubicEos`, FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel (`CUBICEOS` functions, `f64` only).
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave
+(`ricemath.cubiceos`, one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
