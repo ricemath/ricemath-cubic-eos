@@ -6,11 +6,13 @@ fn readme_has_task_sections_in_order() {
     let readme = include_str!("../README.md");
     let mut rest = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute a compressibility factor",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Check inputs and handle errors",
         "## Understand accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         let found = rest.find(heading);
