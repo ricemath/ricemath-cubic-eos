@@ -409,7 +409,7 @@ pub fn saturation_pressure<T: Float>(
             .copied()
             .unwrap_or(zl);
         if roots.count > 1 && zv > zl {
-            let phi = |z| ((z / T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
+            let phi = |z| ((z - T::ONE) - r.ln_z_minus_b(z)) - (r.a / r.b) * r.log_term(family, z);
             let g = value(phi(zl) - phi(zv))?;
             let step = g / (zl - zv);
             let next = lp - step;
@@ -513,7 +513,7 @@ pub fn saturation_temperature<T: Float>(
     let mut lo = T::ZERO;
     let mut hi = comp.tc;
     let mut t =
-        comp.tc / (T::ONE - (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
+        comp.tc / (T::ONE + (target - comp.pc.ln()) / (T::from_f64(5.373) * (T::ONE + comp.omega)));
     if !(t > lo && t < hi) {
         t = hi * T::HALF;
     }
