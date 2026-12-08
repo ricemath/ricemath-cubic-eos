@@ -72,20 +72,6 @@ fn saturation_pressure_low_temperature_bracket_f32() {
     low_temperature_bracket::<f32>(&[0.05, 0.1, 0.2, 0.3]);
 }
 
-/// Given van der Waals with `omega = -2` (the start estimate leaves `(0, tc)`: above `tc` near
-/// `pc`, below zero far under `pc`), when `t` is solved, then the guard start gives the forward `t`.
-#[test]
-fn saturation_temperature_start_outside_range() {
-    let c = component::<f64>(190.6, 4.6e6, -2.0);
-    for tr in [0.3, 0.5, 0.9, 0.99, 0.999] {
-        let t = c.tc * tr;
-        let p = saturation_pressure(Family::VanDerWaals, &c, t).unwrap();
-        let back = saturation_temperature(Family::VanDerWaals, &c, p)
-            .unwrap_or_else(|e| panic!("{tr}: {e}"));
-        assert!((back / t - 1.0).abs() < 1e-12, "{tr}: {back}");
-    }
-}
-
 /// Given a round trip `t -> p -> t`, when the temperature is solved from the forward
 /// pressure, then it comes back within 4 eps (the Newton stop is `4 eps t`).
 #[test]
@@ -103,6 +89,39 @@ fn saturation_temperature_round_trip_tight() {
         }
     }
     assert!(worst <= 4.0, "worst round trip {worst} eps");
+}
+
+/// Returns the worst `|got / o - 1| / eps` of `function` over the f64 fixture rows with no error.
+fn worst_fixture_error(function: &str) -> f64 {
+    let text = include_str!("data/pure_saturation.tsv");
+    let mut worst = 0.0_f64;
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let v: Vec<&str> = line.split('\t').collect();
+        if v[0] != function || v[7] != "-" || v[6] != "0" {
+            continue;
+        }
+        let f = |i: usize| v[i].parse::<f64>().unwrap();
+        let c = component::<f64>(f(2), f(3), f(4));
+        let family = common::family(f(1));
+        let got = match function {
+            "saturation_pressure" => saturation_pressure(family, &c, f(5)),
+            _ => saturation_temperature(family, &c, f(5)),
+        }
+        .unwrap_or_else(|e| panic!("{line}: {e}"));
+        worst = worst.max((got / f(8) - 1.0).abs() / f64::EPSILON);
+    }
+    worst
+}
+
+mod common;
+
+/// Given the f64 pure saturation fixture, when the pressure and the temperature are solved,
+/// then each is within 8 eps of the 60-digit reference (Newton ends on a step under 4 eps).
+#[test]
+fn pure_saturation_tight_against_fixture() {
+    let p = worst_fixture_error("saturation_pressure");
+    let t = worst_fixture_error("saturation_temperature");
+    assert!(p <= 8.0 && t <= 8.0, "worst p {p} eps, t {t} eps");
 }
 
 fn unstable_mixture() -> [Component<f64>; 2] {
