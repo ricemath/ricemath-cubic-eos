@@ -50,7 +50,7 @@ fn low_temperature_bracket<T: Float>(trs: &[f64]) {
     for family in FAMILIES {
         for omega in [0.011, 0.5, 1.2] {
             let c = component::<T>(190.6, 4.6e6, omega);
-            let floor = c.pc * (T::MAX.ln() * T::HALF).neg_exp();
+            let floor = c.pc / (T::MAX.ln() * T::HALF).exp();
             for &tr in trs {
                 let t = c.tc * T::from_f64(tr);
                 let p = saturation_pressure(family, &c, t)
@@ -120,13 +120,14 @@ fn stability_test_is_scale_invariant_for_unstable_feed() {
         for (t, p) in [(200.0, 3e6), (250.0, 5e6), (300.0, 6e6), (220.0, 2e6)] {
             for z in [[0.5, 0.5], [0.7, 0.3], [0.9, 0.1]] {
                 let mut out = [0.0; 2];
-                let r = stability_test(&mix, &z, t, p, &mut [0.0; 12], &mut out).unwrap();
+                let r = stability_test(&mix, &z, t, p, &mut [0.0; 12], &mut out);
                 let scaled = z.map(|v| v * 1024.0);
                 let mut out2 = [0.0; 2];
-                let r2 = stability_test(&mix, &scaled, t, p, &mut [0.0; 12], &mut out2).unwrap();
-                assert_eq!(r.to_bits(), r2.to_bits(), "{family:?} {t} {p} {z:?}");
+                let r2 = stability_test(&mix, &scaled, t, p, &mut [0.0; 12], &mut out2);
+                let bits = |r: Result<f64, Error>| r.map(f64::to_bits);
+                assert_eq!(bits(r.clone()), bits(r2), "{family:?} {t} {p} {z:?}");
                 assert_eq!(out.map(f64::to_bits), out2.map(f64::to_bits));
-                seen += usize::from(r < 0.0);
+                seen += usize::from(r.is_ok_and(|v| v < 0.0));
             }
         }
     }
