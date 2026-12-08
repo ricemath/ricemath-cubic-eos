@@ -17,6 +17,8 @@ pip install pyrmathcubiceos
 - A wheel has no runtime dependency.
 - A wheel holds the C library of the Rust core, and the package calls it through `ctypes`.
 
+Read the [install guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates a flash of two components at 250 K and 3 MPa.
