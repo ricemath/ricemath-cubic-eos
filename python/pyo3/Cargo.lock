@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathcubiceos-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-cubic-eos",
@@ -118,14 +118,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-cubic-eos"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-cubic-eos-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-cubic-eos",
 ]

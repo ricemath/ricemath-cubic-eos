@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Carp qw( croak );
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 use overload
     q{""}    => \&message,
