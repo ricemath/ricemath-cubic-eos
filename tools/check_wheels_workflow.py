@@ -89,6 +89,22 @@ def pin_errors(lines: list[str]) -> list[str]:
     return errors
 
 
+RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9-])")
+
+
+def retired_runner_errors(folder: Path) -> list[str]:
+    """Return an error for each workflow file under folder that names a retired macOS runner."""
+    errors = []
+    for path in sorted(folder.glob("*.yml")) + sorted(folder.glob("*.yaml")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if RETIRED_RUNNER.search(line):
+                errors.append(
+                    f"{path}:{number}: retired runner macos-13 or macos-14 "
+                    "(use macos-15-intel or macos-15)"
+                )
+    return errors
+
+
 def check(text: str) -> list[str]:
     """Return every error of the workflow text; an empty list means it passes."""
     lines = text.splitlines()
