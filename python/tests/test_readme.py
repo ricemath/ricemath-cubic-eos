@@ -1,34 +1,29 @@
 """The PyPI page: python/README.md and the package metadata."""
 
-import os
 import re
-import subprocess
-import sys
+import runpy
 from pathlib import Path
 
 import pyrmathcubiceos as eos
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
 PYPROJECT = (ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8")
 
 
-def test_readme_example_prints_the_output_block() -> None:
+def test_readme_example_prints_the_output_block(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Given the README, when its first Python block runs, then it prints the next text block."""
     found = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", README, re.DOTALL)
     assert found
     code, expected = found.groups()
-    env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-        timeout=30,
-    )
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    runpy.run_path(str(script))
     assert expected.strip()
-    assert done.stdout == expected
+    assert capsys.readouterr().out == expected
 
 
 def test_readme_sections_and_names() -> None:
@@ -51,7 +46,9 @@ def test_readme_sections_and_names() -> None:
 
 def test_readme_links_are_absolute_and_text_is_public() -> None:
     """Given the README, when read, then each link is https and no internal text occurs."""
-    links = re.findall(r"\]\(([^)]*)\)|<([^<>\s]+[/.][^<>\s]*)>|^\[[^\]]+\]:\s*(\S+)", README, re.M)
+    links = re.findall(
+        r"\]\(([^)]*)\)|<([^<>\s]+[/.][^<>\s]*)>|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE
+    )
     targets = ["".join(groups) for groups in links]
     assert targets
     assert all(target.startswith("https://") for target in targets), targets

@@ -43,6 +43,9 @@ print(f"methane in vapor {y[0]:.4f}")
 The example prints:
 
 ```text
+vapor fraction 0.2160
+methane in liquid 0.2412
+methane in vapor 0.9765
 ```
 
 ## What you can calculate

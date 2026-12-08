@@ -2,10 +2,9 @@
 
 ## Status
 
-The import package is `pyrmathcubiceos` in `python/`. It is not published yet. The PyPI name is
-`pyrmathcubiceos`: platform wheels (`py3-none-<platform>`) hold the C library of
-[docs/c-api.md](c-api.md) in `pyrmathcubiceos/_lib/`. `.github/workflows/wheels.yml` builds them for Linux
-x86_64 and aarch64, macOS x86_64 and arm64 and Windows AMD64 and keeps them as a workflow artifact.
+The package is in `python/`. The PyPI name and the import name are `pyrmathcubiceos`.
+Each platform wheel (`py3-none-<platform>`) holds the C library of [docs/c-api.md](c-api.md).
+The library is in `pyrmathcubiceos/_lib/`.
 
 ## Install
 
@@ -17,11 +16,21 @@ pip install pyrmathcubiceos
 import pyrmathcubiceos
 ```
 
-To build the wheel from the checkout (needs cargo, setuptools and wheel):
+You need Python 3.10 or later. A wheel has no runtime dependency.
+`.github/workflows/wheels.yml` builds wheels for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+To build from source, you need cargo, setuptools and wheel.
+Run this command in the root folder of the repository:
 
 ```sh
 python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
+
+Then use `pip install` to install the wheel file from `target/wheels`.
 
 ## Why ctypes
 
