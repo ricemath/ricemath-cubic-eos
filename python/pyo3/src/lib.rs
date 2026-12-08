@@ -1,6 +1,6 @@
-//! The pyo3 module `pyrmcubiceos._native_pyo3`.
+//! The pyo3 module `pyrmathcubiceos._native_pyo3`.
 //!
-//! The module defines the exception classes of `pyrmcubiceos/_errors.py` with the same names,
+//! The module defines the exception classes of `pyrmathcubiceos/_errors.py` with the same names,
 //! bases, fields and status numbers, and maps a core [`Error`] to the class that the ctypes
 //! layer raises for the same C status. The C status and the detail come from the C library
 //! crate (`fault_of`), so both layers see the same numbers.
@@ -16,7 +16,7 @@ use ricemath_cubic_eos_capi::{RmCubiceosErrorDetail, fault_of};
 mod functions;
 
 /// The full name of the module.
-pub const MODULE: &str = "pyrmcubiceos._native_pyo3";
+pub const MODULE: &str = "pyrmathcubiceos._native_pyo3";
 
 /// The name of the base class of all errors.
 const BASE: &str = "CubicEosError";
@@ -277,7 +277,7 @@ fn raise_core(py: Python<'_>, which: &str, inputs: &Bound<'_, PyAny>) -> PyResul
     }
 }
 
-/// The module `pyrmcubiceos._native_pyo3`.
+/// The module `pyrmathcubiceos._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

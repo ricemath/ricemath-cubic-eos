@@ -1,6 +1,6 @@
 """Errors that mirror the status code and the detail struct of the C library."""
 
-from pyrmcubiceos._native import ErrorDetail
+from pyrmathcubiceos._native import ErrorDetail
 
 KIND_NAMES = {
     1: "invalid_input",

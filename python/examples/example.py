@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 
 
 def main() -> None:

@@ -3,7 +3,7 @@
 import importlib
 import types
 
-PYO3_MODULE = "pyrmcubiceos._native_pyo3"
+PYO3_MODULE = "pyrmathcubiceos._native_pyo3"
 ERROR_NAMES = (
     "CubicEosError",
     "InvalidInputError",

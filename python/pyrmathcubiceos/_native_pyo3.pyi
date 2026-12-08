@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Protocol, SupportsFloat, SupportsIndex, SupportsInt, TypeAlias
 
-from pyrmcubiceos._functions import Roots
+from pyrmathcubiceos._functions import Roots
 
 class _Component(Protocol):
     tc: float
