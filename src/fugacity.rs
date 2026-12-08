@@ -544,7 +544,7 @@ pub fn saturation_temperature<T: Float>(
         } else {
             lo = t;
         }
-        t = if next > lo && next <= hi {
+        t = if next > lo && next < hi {
             next
         } else {
             (lo + hi) * T::HALF
