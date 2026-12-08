@@ -153,7 +153,7 @@ fn stability_test_is_scale_invariant_for_unstable_feed() {
                 let mut out2 = [0.0; 2];
                 let r2 = stability_test(&mix, &scaled, t, p, &mut [0.0; 12], &mut out2);
                 let bits = |r: Result<f64, Error>| r.map(f64::to_bits);
-                assert_eq!(bits(r.clone()), bits(r2), "{family:?} {t} {p} {z:?}");
+                assert_eq!(bits(r), bits(r2), "{family:?} {t} {p} {z:?}");
                 assert_eq!(out.map(f64::to_bits), out2.map(f64::to_bits));
                 seen += usize::from(r.is_ok_and(|v| v < 0.0));
             }
