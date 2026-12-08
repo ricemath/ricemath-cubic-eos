@@ -1032,6 +1032,170 @@ fn permutation_and_split_f32() {
     permutation_and_split::<f32>();
 }
 
+// ---- Documentation audit (D6.1, D6.2, D6.5): units, valid range, errors and an example for
+// each public core function. ----
+
+/// The source files of the public core modules.
+const CORE_FILES: [&str; 9] = [
+    "eos.rs",
+    "flash.rs",
+    "fugacity.rs",
+    "mixing.rs",
+    "rachford_rice.rs",
+    "residual.rs",
+    "roots.rs",
+    "volume.rs",
+    "wilson.rs",
+];
+
+/// Each top-level public function of `source`: its name, its signature up to the body, and
+/// the text of its doc comment.
+fn public_functions(source: &str) -> Vec<(String, String, String)> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        let Some(rest) = line.strip_prefix("pub fn ") else {
+            continue;
+        };
+        let name: String = rest
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
+        let signature: String = lines[i..]
+            .iter()
+            .take_while(|l| !l.ends_with('{') && !l.ends_with('}'))
+            .chain(
+                lines[i..]
+                    .iter()
+                    .find(|l| l.ends_with('{') || l.ends_with('}')),
+            )
+            .copied()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let mut doc: Vec<&str> = lines[..i]
+            .iter()
+            .rev()
+            .take_while(|l| l.starts_with("///") || l.starts_with("#["))
+            .filter_map(|l| l.strip_prefix("///"))
+            .collect();
+        doc.reverse();
+        found.push((name, signature, doc.join("\n")));
+    }
+    found
+}
+
+/// The missing documentation parts of one public function.
+fn missing_doc_parts(signature: &str, doc: &str) -> Vec<&'static str> {
+    let mut missing = Vec::new();
+    let units = [
+        " K",
+        "Pa",
+        "mol",
+        "J/",
+        "dimensionless",
+        "fraction",
+        "m^3",
+        "m³",
+        "family",
+    ];
+    if !units.iter().any(|u| doc.contains(u)) {
+        missing.push("units");
+    }
+    let range = [
+        "finite",
+        "positive",
+        "> 0",
+        ">= 0",
+        "range",
+        "between",
+        "< tc",
+        "sum",
+        "subcritical",
+        "family",
+        "length",
+    ];
+    if !range.iter().any(|r| doc.contains(r)) {
+        missing.push("valid range");
+    }
+    if signature.contains("Result<") && !doc.contains("# Errors") {
+        missing.push("# Errors");
+    }
+    if !doc.contains("# Examples") || !doc.contains("```") {
+        missing.push("example");
+    }
+    missing
+}
+
+/// The function named by "Use the [`name`] example" in the `# Examples` section, if any.
+fn linked_example(doc: &str) -> Option<String> {
+    let section = doc.split("# Examples").nth(1)?.split("\n #").next()?;
+    let rest = section.split("Use the [`").nth(1)?;
+    let (name, tail) = rest.split_once("`]")?;
+    tail.trim_start()
+        .starts_with("example")
+        .then(|| name.to_string())
+}
+
+/// D6.1, D6.2, D6.5: each public core function documents its units, its valid input range,
+/// its errors (each fallible function has `# Errors`) and an example.
+#[test]
+fn public_core_docs_have_units_range_errors_and_example() {
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut checked = 0;
+    let mut gaps = Vec::new();
+    for file in CORE_FILES {
+        let source = std::fs::read_to_string(src.join(file)).unwrap();
+        let fns = public_functions(&source);
+        for (name, signature, doc) in &fns {
+            let mut missing = missing_doc_parts(signature, doc);
+            // An example section that only links the example of a function of the same file
+            // passes when that function has a code example (dew_pressure -> bubble_pressure).
+            if let Some(linked) = linked_example(doc) {
+                let has_code = fns
+                    .iter()
+                    .any(|(n, s, d)| *n == linked && missing_doc_parts(s, d).is_empty());
+                if has_code {
+                    missing.retain(|m| *m != "example");
+                }
+            }
+            if !missing.is_empty() {
+                gaps.push(format!("{file}: {name}: {}", missing.join(", ")));
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked >= 30, "only {checked} public functions found");
+    assert!(
+        gaps.is_empty(),
+        "{checked} checked; gaps:\n{}",
+        gaps.join("\n")
+    );
+}
+
+/// The audit itself rejects a doc comment without units, range, errors or an example.
+#[test]
+fn doc_audit_rejects_incomplete_docs() {
+    let source = "/// Returns a value.\npub fn bare<T>(x: T) -> Result<T, Error> {\n    Ok(x)\n}\n";
+    let fns = public_functions(source);
+    assert_eq!(fns.len(), 1);
+    let (name, signature, doc) = &fns[0];
+    assert_eq!(name, "bare");
+    assert_eq!(
+        missing_doc_parts(signature, doc),
+        ["units", "valid range", "# Errors", "example"]
+    );
+    let full = "/// Pressure in Pa for a finite positive `t` in K.\n/// # Errors\n/// `InvalidInput`.\n/// # Examples\n/// ```\n/// ```\n#[must_use]\npub fn full(\n    t: f64,\n) -> Result<f64, Error> {\n";
+    let (_, signature, doc) = &public_functions(full)[0];
+    assert_eq!(missing_doc_parts(signature, doc), Vec::<&str>::new());
+    let linked = " # Examples\n Use the [`bubble`] example with `dew`.\n # See also\n";
+    assert_eq!(linked_example(linked).as_deref(), Some("bubble"));
+    assert_eq!(
+        linked_example(" # See also\n Use the [`bubble`] example.\n"),
+        None
+    );
+    assert_eq!(linked_example(" # Examples\n See [`bubble`].\n"), None);
+}
+
 /// The new fresh functions have rows in both types, on both sides of each argument range.
 #[test]
 fn fresh_saturation_and_d2a_coverage() {
