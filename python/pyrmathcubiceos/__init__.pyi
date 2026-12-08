@@ -1,18 +1,18 @@
-from pyrmcubiceos._errors import CubicEosError as CubicEosError
-from pyrmcubiceos._errors import InvalidInputError as InvalidInputError
-from pyrmcubiceos._errors import NoConvergenceError as NoConvergenceError
-from pyrmcubiceos._errors import NoValueError as NoValueError
-from pyrmcubiceos._errors import NullPointerError as NullPointerError
-from pyrmcubiceos._errors import PanicError as PanicError
-from pyrmcubiceos._errors import UnknownError as UnknownError
-from pyrmcubiceos._functions import Component as Component
-from pyrmcubiceos._functions import Family as Family
-from pyrmcubiceos._functions import Flash as Flash
-from pyrmcubiceos._functions import MixParams as MixParams
-from pyrmcubiceos._functions import Mixture as Mixture
-from pyrmcubiceos._functions import Phase as Phase
-from pyrmcubiceos._functions import Roots as Roots
-from pyrmcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathcubiceos._errors import CubicEosError as CubicEosError
+from pyrmathcubiceos._errors import InvalidInputError as InvalidInputError
+from pyrmathcubiceos._errors import NoConvergenceError as NoConvergenceError
+from pyrmathcubiceos._errors import NoValueError as NoValueError
+from pyrmathcubiceos._errors import NullPointerError as NullPointerError
+from pyrmathcubiceos._errors import PanicError as PanicError
+from pyrmathcubiceos._errors import UnknownError as UnknownError
+from pyrmathcubiceos._functions import Component as Component
+from pyrmathcubiceos._functions import Family as Family
+from pyrmathcubiceos._functions import Flash as Flash
+from pyrmathcubiceos._functions import MixParams as MixParams
+from pyrmathcubiceos._functions import Mixture as Mixture
+from pyrmathcubiceos._functions import Phase as Phase
+from pyrmathcubiceos._functions import Roots as Roots
+from pyrmathcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
 
 BACKEND: str
 __version__: str

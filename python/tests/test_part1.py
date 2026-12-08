@@ -9,11 +9,11 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 import pytest
-from pyrmcubiceos._errors import check
-from pyrmcubiceos._functions import FUNCTIONS, LIB
-from pyrmcubiceos._native import ROOT, ErrorDetail
+from pyrmathcubiceos._errors import check
+from pyrmathcubiceos._functions import FUNCTIONS, LIB
+from pyrmathcubiceos._native import ROOT, ErrorDetail
 
 
 def _unpack(text: str) -> list[float]:
@@ -90,7 +90,7 @@ def test_core_bits(precision: str, name: str, label: str, values: list, want: li
 
 def test_public_api() -> None:
     """Given the package, when inspected, then exports, stubs and version agree."""
-    tree = ast.parse((ROOT / "python/pyrmcubiceos/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathcubiceos/__init__.pyi").read_text())
     names = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     imported = {
         a.asname or a.name for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names
@@ -112,7 +112,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the error names all three places."""
     env = os.environ | {"RICEMATH_CUBIC_EOS_LIB": str(tmp_path / "missing.so")}
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmcubiceos"],
+        [sys.executable, "-c", "import pyrmathcubiceos"],
         env=env,
         capture_output=True,
         text=True,

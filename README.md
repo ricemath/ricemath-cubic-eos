@@ -163,7 +163,7 @@ These are fixture measurements, not global accuracy guarantees; near-double root
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python
-(package `pyrmcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
+(package `pyrmathcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
 ### C
@@ -172,6 +172,9 @@ The repository of this crate also contains a C library over this crate (`capi/`)
 Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
+
+The package `pyrmathcubiceos` in `python/` calls the C library through `ctypes`, with the
+standard library only. The PyPI package is `pyrmathcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).

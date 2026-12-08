@@ -7,8 +7,8 @@ import inspect
 import typing
 from dataclasses import dataclass
 
-from pyrmcubiceos._errors import check
-from pyrmcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
+from pyrmathcubiceos._errors import check
+from pyrmathcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
 
 LIB = load()
 
@@ -260,9 +260,15 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
             target[:] = array
         return None if out is None else _result(kinds[-1], out)
 
-    call.__name__ = call.__qualname__ = name + suffix
-    call.__doc__ = f"Call `rm_cubiceos_{name}{suffix}`; raise `CubicEosError` on a C error."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    # Introspection metadata for inspect and help(); one update keeps names out of the body.
+    metadata = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__doc__": f"Call `rm_cubiceos_{name}{suffix}`; raise `CubicEosError` on a C error.",
+        "__signature__": signature,
+    }
+    for attribute, value in metadata.items():
+        setattr(call, attribute, value)
     return call
 
 

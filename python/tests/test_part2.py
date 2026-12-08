@@ -4,10 +4,10 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 import pytest
-from pyrmcubiceos._functions import FUNCTIONS
-from pyrmcubiceos._native import ROOT
+from pyrmathcubiceos._functions import FUNCTIONS
+from pyrmathcubiceos._native import ROOT
 
 
 def _unpack(text: str) -> list[float]:

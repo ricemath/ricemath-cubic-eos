@@ -12,9 +12,9 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 import pytest
-from pyrmcubiceos._functions import FUNCTIONS
+from pyrmathcubiceos._functions import FUNCTIONS
 
 VARIABLE = "RICEMATH_CUBIC_EOS_RESULTS"
 MAX_REPORTED = 10

@@ -1,13 +1,13 @@
-"""The layer switch of `pyrmcubiceos/__init__.py`: pyo3 when complete, else the ctypes layer."""
+"""The layer switch of `pyrmathcubiceos/__init__.py`: pyo3 when complete, else the ctypes layer."""
 
 import importlib
 import sys
 import types
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 import pytest
-from pyrmcubiceos import _backend, _errors
-from pyrmcubiceos._functions import PUBLIC
+from pyrmathcubiceos import _backend, _errors
+from pyrmathcubiceos._functions import PUBLIC
 
 NAMES = tuple(PUBLIC)
 
@@ -34,7 +34,7 @@ def test_partial_module_is_not_chosen() -> None:
 def test_missing_module_is_not_chosen() -> None:
     """Given no module, when chosen, then the ctypes layer is used."""
     assert _backend.choose(None, NAMES) is None
-    assert _backend.load_pyo3("pyrmcubiceos._no_such_module") is None
+    assert _backend.load_pyo3("pyrmathcubiceos._no_such_module") is None
 
 
 def test_fallback_to_ctypes_has_same_public_names(monkeypatch: pytest.MonkeyPatch) -> None:
