@@ -4,3 +4,4 @@ update docs/sverif/report.md (statements, findings, last SVERIF line), rewrite f
 - read report/followups; no #[ignore] left in tests/sverif.rs; running sverif tests and listing R3 changes
 - cargo test --offline --test sverif: 44 passed, 0 ignored (1.10s). Checking coverage of fresh tsv and binding tests
 - grading: D3.x matrix + D3.17 + D4.8 + D5.3/D5.5 + D2.10/D2.13 close; rest stays F2 B; writing report
+- report and followups written (grade B, 3 R4 rows); running gate
