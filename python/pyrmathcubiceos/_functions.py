@@ -261,12 +261,14 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         return None if out is None else _result(kinds[-1], out)
 
     # Introspection metadata for inspect and help(); one update keeps the attribute names out of the code body.
-    vars(call).update(
-        __name__=name + suffix,
-        __qualname__=name + suffix,
-        __doc__=f"Call `rm_cubiceos_{name}{suffix}`; raise `CubicEosError` on a C error.",
-        __signature__=signature,
-    )
+    metadata = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__doc__": f"Call `rm_cubiceos_{name}{suffix}`; raise `CubicEosError` on a C error.",
+        "__signature__": signature,
+    }
+    for attribute, value in metadata.items():
+        setattr(call, attribute, value)
     return call
 
 
