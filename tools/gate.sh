@@ -192,6 +192,13 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -297,12 +304,12 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=(target/wheels/pyrmcubiceos-0.1.0-py3-none-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmcubiceos-0.1.0-py3-none-*.whl in target/wheels"
+  WHEELS=(target/wheels/pyrmathcubiceos-0.1.0-py3-none-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.0-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
-    || fail "the wheel ${WHEELS[0]} has no pyrmcubiceos/_lib/ C library"
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
+    || fail "the wheel ${WHEELS[0]} has no pyrmathcubiceos/_lib/ C library"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
   mkdir -p target/wheel-run
@@ -312,8 +319,8 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
     cd target/wheel-run
     unset RICEMATH_CUBIC_EOS_LIB PYTHONPATH
     VENV_SITE=$("$WHEEL_PY" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-    WHERE=$("$WHEEL_PY" -c 'import pyrmcubiceos; print(pyrmcubiceos.__file__)')
-    case "$WHERE" in "$VENV_SITE"/pyrmcubiceos/*) ;; *) fail "pyrmcubiceos imported from $WHERE, not the wheel" ;; esac
+    WHERE=$("$WHEEL_PY" -c 'import pyrmathcubiceos; print(pyrmathcubiceos.__file__)')
+    case "$WHERE" in "$VENV_SITE"/pyrmathcubiceos/*) ;; *) fail "pyrmathcubiceos imported from $WHERE, not the wheel" ;; esac
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_RESULTS="$REPO/target/python/fixture_results.tsv" \
       "$WHEEL_PY" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
   )

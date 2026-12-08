@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyrmcubiceos"
+name = "pyrmathcubiceos"
 version = "0.1.0"
 description = "Cubic equations of state (SRK, Peng-Robinson): ctypes binding of the ricemath-cubic-eos C library."
 readme = "README.md"
@@ -28,8 +28,8 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-cubic-eos-rust"
 
 [tool.setuptools]
-packages = ["pyrmcubiceos"]
+packages = ["pyrmathcubiceos"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-pyrmcubiceos = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi"]
+pyrmathcubiceos = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi"]

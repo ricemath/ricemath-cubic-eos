@@ -157,8 +157,8 @@ They are not published; see [docs/wasm.md](docs/wasm.md) for build instructions 
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
-The package `pyrmcubiceos` in `python/` calls the C library through `ctypes`, with the
-standard library only. The PyPI package is `pyrmcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+The package `pyrmathcubiceos` in `python/` calls the C library through `ctypes`, with the
+standard library only. The PyPI package is `pyrmathcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 A Perl binding `Math::RiceMath::CubicEos` in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
 

@@ -1,8 +1,8 @@
-"""Build the platform wheel `pyrmcubiceos`: compile the C library with cargo and bundle it.
+"""Build the platform wheel `pyrmathcubiceos`: compile the C library with cargo and bundle it.
 
 The metadata is in `pyproject.toml`. This file adds two things: `build_py` runs
 `cargo build --release --locked -p ricemath-cubic-eos-capi` on the repository manifest and
-copies the shared library into `pyrmcubiceos/_lib/` of the build copy, and the distribution
+copies the shared library into `pyrmathcubiceos/_lib/` of the build copy, and the distribution
 reports native content, so the wheel is `py3-none-<platform>` and never `-any`.
 """
 
@@ -34,7 +34,7 @@ def library_name() -> str:
 
 
 class BuildWithLibrary(build_py):
-    """Build the pure Python files, then the C library into `pyrmcubiceos/_lib/`."""
+    """Build the pure Python files, then the C library into `pyrmathcubiceos/_lib/`."""
 
     def run(self) -> None:
         """Run cargo on the repository manifest and copy the library into the build copy."""
@@ -49,7 +49,7 @@ class BuildWithLibrary(build_py):
         if not source.is_file():
             msg = f"C library not built: {source}"
             raise FileNotFoundError(msg)
-        folder = Path(self.build_lib) / "pyrmcubiceos" / "_lib"
+        folder = Path(self.build_lib) / "pyrmathcubiceos" / "_lib"
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, folder / library_name())
 

@@ -68,11 +68,11 @@ fn capi() -> PathBuf {
 const PRELUDE: &str = r"
 import sys
 sys.path.insert(0, sys.argv[1])
-import pyrmcubiceos
-pyrmcubiceos.__path__.append(sys.argv[2])
-import pyrmcubiceos._native_pyo3 as nat
-from pyrmcubiceos import _errors as ref
-from pyrmcubiceos._native import ErrorDetail
+import pyrmathcubiceos
+pyrmathcubiceos.__path__.append(sys.argv[2])
+import pyrmathcubiceos._native_pyo3 as nat
+from pyrmathcubiceos import _errors as ref
+from pyrmathcubiceos._native import ErrorDetail
 ";
 
 /// Runs `PRELUDE` and `body` under `python3 -I`; panics with the output when it fails.
@@ -116,7 +116,7 @@ fn pyo3_package_is_outside_the_root_workspace() {
     );
     let meta = String::from_utf8_lossy(&out.stdout);
     assert!(
-        !meta.contains("pyrmcubiceos-pyo3"),
+        !meta.contains("pyrmathcubiceos-pyo3"),
         "python/pyo3 is a root workspace member"
     );
     assert!(meta.contains("ricemath-cubic-eos-capi"));
@@ -175,7 +175,7 @@ fn pyo3_module_imports() {
     let out = python("print(nat.__name__, nat.CubicEosError.__module__)\n");
     assert_eq!(
         out.trim(),
-        "pyrmcubiceos._native_pyo3 pyrmcubiceos._native_pyo3"
+        "pyrmathcubiceos._native_pyo3 pyrmathcubiceos._native_pyo3"
     );
 }
 

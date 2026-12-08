@@ -7,8 +7,8 @@ import inspect
 import typing
 from dataclasses import dataclass
 
-from pyrmcubiceos._errors import check
-from pyrmcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
+from pyrmathcubiceos._errors import check
+from pyrmathcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
 
 LIB = load()
 

@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmcubiceos, built with cibuildwheel.
+# Platform wheels of the Python package pyrmathcubiceos, built with cibuildwheel.
 # The wheels are py3-none-<platform>: one Python (cp312) builds each platform.
 # This workflow uploads the wheels as a workflow artifact only: no publish step and no secret.
 name: wheels

@@ -56,13 +56,13 @@ fn capi() -> PathBuf {
 const PRELUDE: &str = r#"
 import sys
 sys.path.insert(0, sys.argv[1])
-import pyrmcubiceos
-pyrmcubiceos.__path__.append(sys.argv[2])
-import pyrmcubiceos._native_pyo3 as nat
-from pyrmcubiceos import _errors as ref
+import pyrmathcubiceos
+pyrmathcubiceos.__path__.append(sys.argv[2])
+import pyrmathcubiceos._native_pyo3 as nat
+from pyrmathcubiceos import _errors as ref
 import array, ast, inspect, pathlib, struct
-import pyrmcubiceos as api
-from pyrmcubiceos._functions import FUNCTIONS, Component, Roots
+import pyrmathcubiceos as api
+from pyrmathcubiceos._functions import FUNCTIONS, Component, Roots
 DONE = [
     "omega_a", "omega_b", "m_factor", "alpha", "pure_a", "pure_da_dt", "pure_b",
     "wilson_k", "wilson_ln_k", "wilson_pressure", "translated_volume", "ln_phi_shift",

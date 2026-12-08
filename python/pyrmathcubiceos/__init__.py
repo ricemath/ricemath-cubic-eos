@@ -1,10 +1,10 @@
 """Cubic equations of state in SI units: the pyo3 module when it is complete, else ctypes.
 
-`BACKEND` names the layer in use: `"pyrmcubiceos._native_pyo3"` or `"ctypes"`.
+`BACKEND` names the layer in use: `"pyrmathcubiceos._native_pyo3"` or `"ctypes"`.
 """
 
-from pyrmcubiceos import _backend, _errors
-from pyrmcubiceos._functions import (
+from pyrmathcubiceos import _backend, _errors
+from pyrmathcubiceos._functions import (
     LIB,
     PUBLIC,
     Component,
@@ -15,7 +15,7 @@ from pyrmcubiceos._functions import (
     Phase,
     Roots,
 )
-from pyrmcubiceos._native import LibraryNotFoundError
+from pyrmathcubiceos._native import LibraryNotFoundError
 
 _PYO3 = _backend.choose(_backend.load_pyo3(), tuple(PUBLIC))
 _LAYER = _errors if _PYO3 is None else _PYO3

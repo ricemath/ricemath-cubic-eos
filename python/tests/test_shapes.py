@@ -3,7 +3,7 @@
 import ctypes
 from pathlib import Path
 
-import pyrmcubiceos as eos
+import pyrmathcubiceos as eos
 import pytest
 
 CASES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "cases.tsv"

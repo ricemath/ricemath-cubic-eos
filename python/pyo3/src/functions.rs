@@ -205,7 +205,7 @@ pair! {
         let (a, b) = (real::<R>(a)?, real::<R>(b)?);
         let r = py.detach(|| roots::z_roots(f, a, b)).map_err(|e| fail(py, "z_roots", &e))?;
         let z = PyTuple::new(py, r.z.iter().take(r.count).map(|v| float(py, *v)))?;
-        py.import("pyrmcubiceos._functions")?.getattr("Roots")?.call1((r.count, z))
+        py.import("pyrmathcubiceos._functions")?.getattr("Roots")?.call1((r.count, z))
     }
     "The root of the selected phase." z_phase z_phase_f32 py (family, a, b, phase) {
         let f = fam(py, "z_phase", family)?;
