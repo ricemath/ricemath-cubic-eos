@@ -696,3 +696,54 @@ fn mix_pressure<T: Float>(
         reason: "mixture saturation pressure exceeded 500 steps",
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{stability_trial, stable_phi};
+    use crate::eos::{Component, Family};
+    use crate::float::Float;
+    use crate::mixing::Mixture;
+
+    /// Given a converged trial whose squared log-ratio norm is exactly `1e-6`, when it is
+    /// judged, then it is not trivial: only a norm below `1e-6` is.
+    #[test]
+    fn trivial_limit_is_exclusive() {
+        let comp = Component {
+            tc: 190.6_f64,
+            pc: 4.6e6,
+            omega: 0.011,
+        };
+        let comps = [comp, comp];
+        let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+        let (t, p, half) = (300.0, 1e5, 0.5_f64);
+        let mut phi = [0.0; 2];
+        stable_phi(&mix, &[half, half], t, p, &mut [0.0; 6], &mut phi).unwrap();
+        // Two identical components: `ln phi` does not depend on the composition, so the
+        // trial settles at `exp(d - ln phi)`, and `d` steers the norm one bit at a time.
+        let limit = 1e-6_f64.to_bits();
+        let square = |w: f64| {
+            let r = Float::ln(w / half);
+            r * r
+        };
+        for i in 0..400 {
+            let r0 = Float::sqrt(1e-6 - 1e-10);
+            let d0 = phi[0] + Float::ln(half) + r0 + (f64::from(i) - 200.0) * f64::EPSILON;
+            for j in 0..2000 {
+                let d1 = phi[1] + Float::ln(half) + 1e-5 + f64::from(j) * f64::EPSILON;
+                let guess = square(Float::exp(d0 - phi[0])) + square(Float::exp(d1 - phi[1]));
+                if guess.to_bits() != limit {
+                    continue;
+                }
+                let mut work = [0.0; 10];
+                work[6] = half;
+                work[7] = half;
+                let tm = stability_trial(&mix, &[half, half], &[d0, d1], t, p, &mut work).unwrap();
+                if (square(work[6]) + square(work[7])).to_bits() == limit {
+                    assert!(tm < 0.0, "{tm}");
+                    return;
+                }
+            }
+        }
+        panic!("no trial with a norm of exactly 1e-6");
+    }
+}
