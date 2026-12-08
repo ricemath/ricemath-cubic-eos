@@ -3,6 +3,7 @@
 import ctypes
 import os
 import sys
+from typing import Any
 from pathlib import Path
 
 ENV = "RICEMATH_CUBIC_EOS_LIB"
@@ -68,7 +69,7 @@ class ErrorDetail(ctypes.Structure):
     )
 
 
-def _structs(real: type) -> dict[str, type]:
+def _structs(real: Any) -> dict[str, type]:
     """Make the result and input structs of one precision."""
 
     class Component(ctypes.Structure):
