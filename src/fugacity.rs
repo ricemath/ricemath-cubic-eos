@@ -392,7 +392,7 @@ pub fn saturation_pressure<T: Float>(
             a: a * p / (rt * rt),
             b: b * p / rt,
         };
-        if !(r.a.is_finite() && r.b.is_finite() && r.b > T::ZERO) {
+        if !(r.a.is_finite() && r.b.is_finite() && r.b >= T::ZERO) {
             return Err(Error::NoValue {
                 reason: "saturation parameters not representable",
             });
