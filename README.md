@@ -163,7 +163,7 @@ These are fixture measurements, not global accuracy guarantees; near-double root
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python
-(package `pyrmcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
+(package `pyrmathcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
 ### C
