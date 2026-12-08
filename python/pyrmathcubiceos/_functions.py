@@ -30,20 +30,6 @@ class Phase(enum.IntEnum):
     STABLE = 2
 
 
-# Lookup by lowercase name, so callers can pass a family or phase as a string.
-FAMILY_BY_NAME: dict[str, Family] = {
-    "van_der_waals": Family.VAN_DER_WAALS,
-    "srk": Family.SRK,
-    "pr": Family.PR,
-    "pr78": Family.PR78,
-}
-PHASE_BY_NAME: dict[str, Phase] = {
-    "liquid": Phase.LIQUID,
-    "vapor": Phase.VAPOR,
-    "stable": Phase.STABLE,
-}
-
-
 @dataclass(frozen=True)
 class Component:
     """Critical temperature (K), critical pressure (Pa) and acentric factor."""
