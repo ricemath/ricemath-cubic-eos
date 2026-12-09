@@ -1,5 +1,6 @@
 # Publishes wasm/js/ as the npm package @ricemath/cubic-eos.
 # Publishing uses npm trusted publishing (OIDC): no token and no secret is stored or read.
+# A tag npm-v<version> publishes from the environment npm. A manual run is a dry run only.
 name: npm
 on:
   push:
@@ -7,9 +8,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -22,12 +22,15 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       # npm trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@11
+      - run: npm install -g npm@11.5.1
       - name: Tag equals the package version
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         run: |
           v="$(node -p 'require("./wasm/js/package.json").version')"
-          test "${GITHUB_REF_NAME}" = "npm-v${v}"
+          if test "${GITHUB_REF_NAME}" != "npm-v${v}"; then
+            echo "::error::tag ${GITHUB_REF_NAME} must be npm-v${v} (the version in wasm/js/package.json)"
+            exit 1
+          fi
       - run: bash wasm/build-npm.sh
       - name: Node tests of wasm/tests/
         run: |
@@ -38,5 +41,42 @@ jobs:
           node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
           node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
           node --test wasm/tests/package.mjs
-      - run: npm publish --access public
+      - name: Dry run of the package (manual run only, publishes nothing)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+        working-directory: wasm/js
+      - name: Upload the built package for the publish job
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # npm trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.5.1
+      - name: Tag equals the package version
+        run: |
+          v="$(node -p 'require("./wasm/js/package.json").version')"
+          if test "${GITHUB_REF_NAME}" != "npm-v${v}"; then
+            echo "::error::tag ${GITHUB_REF_NAME} must be npm-v${v} (the version in wasm/js/package.json)"
+            exit 1
+          fi
+      - run: npm publish --provenance --access public
         working-directory: wasm/js

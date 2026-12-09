@@ -66,6 +66,10 @@ JSWORKFLOW
 step "wheels workflow: py-v* publish job, pins, id-token only in publish (standard-library check)"
 python3 -I tools/check_wheels_workflow.py
 
+step "npm workflow: publish only on tag npm-v*, environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
