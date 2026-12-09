@@ -46,14 +46,29 @@ fn rachford_rice_equal_k_values_give_the_same_root() {
 #[test]
 fn residual_work_length_at_the_limit() {
     let c = [
-        Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
-        Component { tc: 305.3, pc: 4.9e6, omega: 0.099 },
+        Component {
+            tc: 190.6_f64,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 305.3,
+            pc: 4.9e6,
+            omega: 0.099,
+        },
     ];
     let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
     let x = [0.5, 0.5];
     let mut short = [0.0; 2 * MIX_WORK - 1];
     let err = residual_enthalpy(&mix, &x, 300.0, 1.0e5, 0.99, &mut short).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "work", .. }), "{err:?}");
+    assert!(
+        matches!(err, Error::InvalidInput { name: "work", .. }),
+        "{err:?}"
+    );
     let mut exact = [0.0; 2 * MIX_WORK];
-    assert!(residual_enthalpy(&mix, &x, 300.0, 1.0e5, 0.99, &mut exact).unwrap().is_finite());
+    assert!(
+        residual_enthalpy(&mix, &x, 300.0, 1.0e5, 0.99, &mut exact)
+            .unwrap()
+            .is_finite()
+    );
 }
