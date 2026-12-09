@@ -62,7 +62,7 @@ func close64(x, y, eps float64) bool {
 	return math.Abs(x-y) <= 1024*eps*math.Max(1, math.Max(math.Abs(x), math.Abs(y)))
 }
 
-func stabilityCall[T c.Float](a api[T], f c.Family, d caseData, t, p T) (T, []T, error) {
+func stabilityCall[T c.Float](a api[T], f c.Family, d caseData, t, p T) (val T, out []T, err error) {
 	mix, err := mixture(a, f, d)
 	if err != nil {
 		return 0, nil, err

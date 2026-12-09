@@ -49,7 +49,7 @@ func pure[T c.Float]() api[T] {
 	}
 }
 
-func backends64() (api[float64], api[float64]) {
+func backends64() (native, cgo api[float64]) {
 	return pure[float64](), api[float64]{
 		OmegaA: OmegaA, OmegaB: OmegaB, MFactor: MFactor, Alpha: Alpha, PureA: PureA, PureDaDt: PureDaDt,
 		PureB: PureB, WilsonK: WilsonK, WilsonLnK: WilsonLnK, WilsonPressure: WilsonPressure, NewMixture: NewMixture, MixtureParams: MixtureParams,
@@ -59,7 +59,7 @@ func backends64() (api[float64], api[float64]) {
 	}
 }
 
-func backends32() (api[float32], api[float32]) {
+func backends32() (native, cgo api[float32]) {
 	return pure[float32](), api[float32]{
 		OmegaA: OmegaAF32, OmegaB: OmegaBF32, MFactor: MFactorF32, Alpha: AlphaF32, PureA: PureAF32, PureDaDt: PureDaDtF32,
 		PureB: PureBF32, WilsonK: WilsonKF32, WilsonLnK: WilsonLnKF32, WilsonPressure: WilsonPressureF32, NewMixture: NewMixtureF32, MixtureParams: MixtureParamsF32,

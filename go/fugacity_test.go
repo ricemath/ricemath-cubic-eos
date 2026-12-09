@@ -240,7 +240,7 @@ func TestStabilityTestTangentPlaneDistance(t *testing.T) {
 		t, p float64
 		work int
 	}{{"z", nil, nil, nan, nan, 0}, {"w", x, nil, nan, nan, 0}, {"t", x, x, nan, nan, 0}, {"p", x, x, 300, nan, 0}, {"work", x, x, 300, 5e6, 9}} {
-		_, err := TangentPlaneDistance(mix, v.z, v.w, v.t, v.p, make([]float64, v.work))
+		_, err = TangentPlaneDistance(mix, v.z, v.w, v.t, v.p, make([]float64, v.work))
 		require(t, errorMatches("InvalidInput:"+v.want, err), v.want, err)
 	}
 	for _, v := range []struct {
@@ -250,7 +250,7 @@ func TestStabilityTestTangentPlaneDistance(t *testing.T) {
 		work int
 		out  int
 	}{{"z", nil, nan, nan, 0, 0}, {"t", x, nan, nan, 0, 0}, {"p", x, 300, nan, 0, 0}, {"work", x, 300, 5e6, 11, 0}, {"out", x, 300, 5e6, 12, 1}} {
-		_, err := StabilityTest(mix, v.z, v.t, v.p, make([]float64, v.work), make([]float64, v.out))
+		_, err = StabilityTest(mix, v.z, v.t, v.p, make([]float64, v.work), make([]float64, v.out))
 		require(t, errorMatches("InvalidInput:"+v.want, err), v.want, err)
 	}
 	trial := make([]float64, 2)
