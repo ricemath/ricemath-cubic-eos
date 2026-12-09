@@ -5,3 +5,4 @@ Plan: read the 6 source files at the listed mutant lines, write tests that kill 
 list equivalent mutants in docs/mutants/10-float-rachford-rice.md, run cargo mutants if present, then tools/gate.sh.
 
 - start: reading AGENTS.md and the source lines.
+- wrote tests/mutants_10_float_rachford_rice.rs (boundary tests) and docs/mutants/10-float-rachford-rice.md (19 equivalent); cargo mutants call refused; running gate next.
