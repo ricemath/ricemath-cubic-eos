@@ -35,7 +35,7 @@ func (p Phase) String() string { return [...]string{"Liquid", "Vapor", "Stable"}
 var familyData = [3][5]float64{{0.421875, 0.125, 0, 0, 0}, {0.4274802335403414, 0.08664034996495772, 1, 0, 1}, {0.4572355289213822, 0.07779607390388846, 2.414213562373095, -0.41421356237309505, 2.82842712474619}}
 
 func coefficient[T Float](f Family, i int) T { return fromF64[T](familyData[min(f, FamilyPr)][i]) }
-func deltas[T Float](f Family) (T, T)        { return coefficient[T](f, 2), coefficient[T](f, 3) }
+func deltas[T Float](f Family) (d1, d2 T)    { return coefficient[T](f, 2), coefficient[T](f, 3) }
 func deltaDiff[T Float](f Family) T          { return coefficient[T](f, 4) }
 func checkOmega[T Float](w T) error {
 	return badInput(!isFinite(w) || w < -1 || w > 3, "omega", "must be finite and in [-1, 3]")
@@ -69,7 +69,7 @@ func mOf[T Float](f Family, w T) T {
 	return T(T(T(c(coeff[0])*w)+c(coeff[1]))*w) + c(coeff[2])
 }
 
-func rootFactor[T Float](name string, f Family, w, tr T) (T, T, T, error) {
+func rootFactor[T Float](name string, f Family, w, tr T) (a, b, c T, err error) {
 	m, st := mOf(f, w), sqrt(tr)
 	s := 1 + T(m*(1-st))
 	return s, st, m, choose[error](s > 0, nil, &InvalidInputError{name, "1 + m (1 - sqrt(T / Tc)) must be > 0 (far above the critical temperature)"})

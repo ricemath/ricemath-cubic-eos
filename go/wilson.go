@@ -46,7 +46,8 @@ func wilsonSaturationInputs[T Float](comps []Component[T], f []T, dew bool) (T, 
 
 func wilsonSaturationPressure[T Float](comps []Component[T], f []T, t T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
-	if err := firstError(err, checkPositive("t", t)); err != nil {
+	err = firstError(err, checkPositive("t", t))
+	if err != nil {
 		return 0, err
 	}
 	var sum T
@@ -119,7 +120,8 @@ func wilsonTemperatureBracket[T Float](comps []Component[T], f []T, total, p T, 
 
 func wilsonSaturationTemperature[T Float](comps []Component[T], f []T, p T, dew bool) (T, error) {
 	total, err := wilsonSaturationInputs(comps, f, dew)
-	if err := firstError(err, checkPositive("p", p)); err != nil {
+	err = firstError(err, checkPositive("p", p))
+	if err != nil {
 		return 0, err
 	}
 	hi, err := wilsonTemperatureBracket(comps, f, total, p, dew)
