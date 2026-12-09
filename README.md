@@ -177,6 +177,7 @@ The package `pyrmathcubiceos` in `python/` calls the C library through `ctypes`,
 standard library only. The PyPI package is `pyrmathcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers.
+Install the JavaScript package from npm with `npm install @ricemath/cubic-eos`.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
