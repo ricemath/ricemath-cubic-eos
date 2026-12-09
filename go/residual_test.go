@@ -26,7 +26,7 @@ func replayResidual[T Float](t *testing.T) {
 
 func phaseCase(code float64, f Family) (mix *Mixture[float64], x, work []float64) {
 	c := caseOf(code)
-	return mix, caseSlice[float64](c, "x"), make([]float64, 3*mix.Count())
+	mix = must(caseMixture[float64](f, c))
 	return mix, caseSlice[float64](c, "x"), make([]float64, 3*mix.Count())
 }
 
