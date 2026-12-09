@@ -297,6 +297,7 @@ cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fix
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/raw.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
+node --test wasm/tests/readme.mjs target/wasm/ricemath_cubic_eos_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm > target/wasm/example.actual

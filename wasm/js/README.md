@@ -23,7 +23,7 @@ console.log(m.f64.zPhase(2, 0.1, 0.02, 1)); // -> 0.9178253554651576
 try {
   m.f64.mFactor(2, NaN);
 } catch (error) {
-  console.log(error.status, error.code, error.input); // -> 513 invalid_input omega must be finite and in [-1, 3]
+  console.log(error.status, error.code, error.input, error.reason); // -> 513 invalid_input omega must be finite and in [-1, 3]
 }
 ```
 
