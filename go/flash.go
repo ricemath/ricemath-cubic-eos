@@ -138,7 +138,8 @@ func flashUpdate[T Float](lk, lpl, lpv []T) (delta, magnitude T, err error) {
 func PtFlash[T Float](mix *Mixture[T], z []T, t, p T, work, x, y []T) (Flash[T], error) {
 	n := mix.Count()
 	_, err := checkFractions("z", z, n)
-	if err = firstError(err, checkPositive("t", t), checkPositive("p", p), checkMinLen("work", len(work), FlashWork*n), checkMinLen("x", len(x), n), checkMinLen("y", len(y), n)); err != nil {
+	err = firstError(err, checkPositive("t", t), checkPositive("p", p), checkMinLen("work", len(work), FlashWork*n), checkMinLen("x", len(x), n), checkMinLen("y", len(y), n))
+	if err != nil {
 		return Flash[T]{}, err
 	}
 	x, y = x[:n], y[:n]
@@ -163,10 +164,12 @@ func PtFlash[T Float](mix *Mixture[T], z []T, t, p T, work, x, y []T) (Flash[T],
 		if err != nil {
 			return Flash[T]{}, err
 		}
-		if err = LnPhi(mix, x, t, p, zl, mw, lpl); err != nil {
+		err = LnPhi(mix, x, t, p, zl, mw, lpl)
+		if err != nil {
 			return Flash[T]{}, err
 		}
-		if err = LnPhi(mix, y, t, p, zv, mw, lpv); err != nil {
+		err = LnPhi(mix, y, t, p, zv, mw, lpv)
+		if err != nil {
 			return Flash[T]{}, err
 		}
 		delta, magnitude, err := flashUpdate(lk, lpl, lpv)
