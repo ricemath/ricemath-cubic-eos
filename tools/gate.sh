@@ -66,6 +66,10 @@ JSWORKFLOW
 step "wheels workflow: py-v* publish job, pins, id-token only in publish (standard-library check)"
 python3 -I tools/check_wheels_workflow.py
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
