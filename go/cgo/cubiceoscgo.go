@@ -2,8 +2,6 @@
 
 package cubiceoscgo
 
-import "unsafe"
-
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm
@@ -52,10 +50,13 @@ import "C"
 
 import (
 	"fmt"
+	"unsafe"
 
 	cubiceos "github.com/ricemath/ricemath-cubic-eos-rust/go"
 )
+
 // cast is confined to pointer-free Go/C boundary values with identical field layouts.
+
 func cast[V, W any](v *V) *W { return (*W)(unsafe.Pointer(v)) }
 
 func pointer[V, W any](s []V) *W {
