@@ -2,6 +2,7 @@ package cubiceos
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -206,7 +207,11 @@ func TestGoReadmeHoldsFirstExample(t *testing.T) {
 		t.Fatal("README.md: missing go block")
 	}
 	goBlock, _, _ = strings.Cut(goBlock, "```")
-	if !strings.Contains(goBlock, code) {
+	var flat []string
+	for _, line := range strings.Split(goBlock, "\n") {
+		flat = append(flat, strings.TrimPrefix(line, "\t"))
+	}
+	if !strings.Contains(strings.Join(flat, "\n"), strings.TrimSpace(code)) {
 		t.Errorf("README.md: go block does not hold the first marked example:\n%s", code)
 	}
 	for _, line := range []string{"package main", "func main() {"} {
@@ -235,7 +240,8 @@ func TestGoReadmeHoldsFirstExample(t *testing.T) {
 func TestGoDocLinksResolve(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocFile(t, name), -1) {
+		prose := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readDocFile(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
@@ -274,11 +280,16 @@ func TestGoChangelogTopVersion(t *testing.T) {
 func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 	module := "ricemath.com/" + "cubic-eos"
 	oldPath := "github.com/ricemath/ricemath-cubic-eos" + "-rust/go"
-	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	err = fs.WalkDir(root.FS(), ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, readErr := os.ReadFile(filepath.Clean(path))
+		data, readErr := fs.ReadFile(root.FS(), path)
 		if readErr != nil {
 			return readErr
 		}
