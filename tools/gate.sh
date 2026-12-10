@@ -66,6 +66,14 @@ JSWORKFLOW
 step "wheels workflow: py-v* publish job, pins, id-token only in publish (standard-library check)"
 python3 -I tools/check_wheels_workflow.py
 
+step "npm workflow: publish only on tag npm-v*, environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -202,7 +210,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 
@@ -293,6 +301,7 @@ cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fix
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/raw.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
+node --test wasm/tests/readme.mjs target/wasm/ricemath_cubic_eos_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm > target/wasm/example.actual

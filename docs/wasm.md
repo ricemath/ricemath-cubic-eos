@@ -163,7 +163,19 @@ argument position), `code` is its module status name, `input` is the original de
 and `reason` is the detail reason. Unknown names throw `bad_call`, status 100, before any
 module call. ABI shape errors also use status 100; their module detail strings may be empty.
 
+## Install from npm
+
+The package is on npm. Install it with:
+
+```sh
+npm install @ricemath/cubic-eos
+```
+
+Use Node 22 or later. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/cubic-eos
+
 ## Build
+
+To build from source, follow the steps below.
 
 From the repository root, the owner installs the target once:
 

@@ -8,7 +8,7 @@ type residualTerms[T Float] struct {
 func departureTerms[T Float](mix *Mixture[T], x []T, t, p, z T, work []T) (residualTerms[T], error) {
 	var s residualTerms[T]
 	_, err := checkFractions("x", x, mix.Count())
-	if err = firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
+	if err := firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
 		return s, err
 	}
 	params, err := MixtureParams(mix, x, t, work)

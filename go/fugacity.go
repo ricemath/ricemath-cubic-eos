@@ -17,8 +17,9 @@ func maxValue[T Float]() T { return fromF64[T](choose(is32[T](), math.MaxFloat32
 func LnPhi[T Float](mix *Mixture[T], x []T, t, p, z T, work, out []T) error {
 	n := mix.Count()
 	_, err := checkFractions("x", x, n)
-	if err := firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z),
-		checkMinLen("work", len(work), mixWork*n), checkMinLen("out", len(out), n)); err != nil {
+	err = firstError(err, checkPositive("t", t), checkPositive("p", p), checkPositive("z", z),
+		checkMinLen("work", len(work), mixWork*n), checkMinLen("out", len(out), n))
+	if err != nil {
 		return err
 	}
 	params, err := MixtureParams(mix, x, t, work)
@@ -173,8 +174,9 @@ func stabilityTrial[T Float](mix *Mixture[T], z, d []T, t, p T, work []T) (T, er
 func StabilityTest[T Float](mix *Mixture[T], z []T, t, p T, work, out []T) (T, error) {
 	n := mix.Count()
 	sz, err := checkFractions("z", z, n)
-	if err := firstError(err, checkPositive("t", t), checkPositive("p", p),
-		checkMinLen("work", len(work), 6*n), checkMinLen("out", len(out), n)); err != nil {
+	err = firstError(err, checkPositive("t", t), checkPositive("p", p),
+		checkMinLen("work", len(work), 6*n), checkMinLen("out", len(out), n))
+	if err != nil {
 		return 0, err
 	}
 	d, trial := work[:n], work[n:]
@@ -508,8 +510,9 @@ func (m *mixSat[T]) update(norm T) (sum, change, residual T, trivial bool, err e
 func newMixSat[T Float](mix *Mixture[T], feed []T, t T, work, out []T, dew bool) (*mixSat[T], T, error) {
 	n := mix.Count()
 	total, err := checkFractions(choose(dew, "y", "x"), feed, n)
-	if err := firstError(err, checkPositive("t", t), checkMinLen("work", len(work), SaturationWork*n),
-		checkMinLen(choose(dew, "x", "y"), len(out), n)); err != nil {
+	err = firstError(err, checkPositive("t", t), checkMinLen("work", len(work), SaturationWork*n),
+		checkMinLen(choose(dew, "x", "y"), len(out), n))
+	if err != nil {
 		return nil, 0, err
 	}
 	m := &mixSat[T]{

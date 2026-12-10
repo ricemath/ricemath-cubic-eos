@@ -5,7 +5,7 @@
 // Usage: node --test wasm/tests/package.mjs [fixture_results.tsv]
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -58,6 +58,31 @@ test("package.json is publishable and its version equals the root Cargo.toml ver
   assert.deepEqual([...pkg.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md",
     "cubic-eos.d.ts", "cubic-eos.js", "cubic-eos.wasm"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
+});
+
+// Given the root Cargo.toml and wasm/js/package.json, when the npm metadata is compared with the Cargo metadata,
+// then the repository, homepage, bugs and version fields name the same GitHub repository and version.
+test("package.json repository, homepage, bugs and version name the repository of the root Cargo.toml", () => {
+  const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+  const repository = cargo.match(/^repository = "([^"]+)"/m)?.[1];
+  assert.ok(repository, "root Cargo.toml repository");
+  const version = cargo.match(/^version = "([^"]+)"/m)?.[1];
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, "package.json field repository.url");
+  assert.equal(pkg.repository?.directory, "wasm/js", "package.json field repository.directory");
+  assert.ok(pkg.homepage?.startsWith(repository), "package.json field homepage");
+  assert.ok(pkg.bugs?.url?.startsWith(repository), "package.json field bugs.url");
+  assert.equal(pkg.version, version, "package.json field version");
+});
+
+// Given the packed tarball, when its files are extracted and read, then no file names the old repository.
+test("no file of the packed tarball names ricemath-cubic-eos-rust", () => {
+  const dir = join(work, "unpacked");
+  mkdirSync(dir);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", dir]);
+  for (const file of packed.files) {
+    const text = readFileSync(join(dir, "package", file.path), "latin1");
+    assert.ok(!text.includes("ricemath-cubic-eos-rust"), `tarball file ${file.path} names ricemath-cubic-eos-rust`);
+  }
 });
 
 test("the tarball lists the .wasm file and no file outside the files list", () => {
