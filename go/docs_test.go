@@ -207,7 +207,7 @@ func TestGoReadmeHoldsFirstExample(t *testing.T) {
 		t.Fatal("README.md: missing go block")
 	}
 	goBlock, _, _ = strings.Cut(goBlock, "```")
-	var flat []string
+	flat := make([]string, 0, 16)
 	for _, line := range strings.Split(goBlock, "\n") {
 		flat = append(flat, strings.TrimPrefix(line, "\t"))
 	}
