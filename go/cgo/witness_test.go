@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cubiceoscgo
 
@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	c "github.com/ricemath/ricemath-cubic-eos-rust/go"
+	c "ricemath.com/cubic-eos"
 )
 
 // stabilityAgreement dispatches TangentPlaneDistance and StabilityTest on both backends at each

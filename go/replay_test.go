@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cubic-eos-rust/go/internal/fixture"
+	"ricemath.com/cubic-eos/internal/fixture"
 )
 
 type report struct {
@@ -27,7 +27,7 @@ func must[V any](v V, err error) V {
 	return v
 }
 
-func table(name string) *fixture.Table { return must(fixture.Read(filepath.Join("..", "tests", name))) }
+func table(name string) *fixture.Table { return must(fixture.Read(filepath.Join("testdata", name))) }
 func number(s string) float64          { return must(strconv.ParseFloat(s, 64)) }
 func assert(ok bool, message string) {
 	if !ok {

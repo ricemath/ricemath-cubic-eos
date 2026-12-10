@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	cubiceos "github.com/ricemath/ricemath-cubic-eos-rust/go"
+	cubiceos "ricemath.com/cubic-eos"
 )
 
 func ExampleOmegaA() {

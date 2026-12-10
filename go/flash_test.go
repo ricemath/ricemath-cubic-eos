@@ -169,7 +169,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"eos", "flash", "fugacity", "mixing", "rachford_rice", "residual", "roots", "volume", "wilson"} {
-		content, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		content, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		require(t, err == nil, module, err)
 		source := strings.SplitN(string(content), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {

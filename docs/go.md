@@ -21,7 +21,7 @@ is included. The function comments give parameter lists and validation order.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-cubic-eos-rust/go`; the package
+The module path is `ricemath.com/cubic-eos`; the package
 name is `cubiceos`. Use Go 1.24 or newer. The module has no third-party dependency,
 no `require` directive and no `go.sum`.
 
@@ -29,15 +29,15 @@ Until publication, use a clone and add these lines to your application's `go.mod
 adjusting the local path to the clone:
 
 ```go
-require github.com/ricemath/ricemath-cubic-eos-rust/go v0.0.0
+require ricemath.com/cubic-eos v0.0.0
 
-replace github.com/ricemath/ricemath-cubic-eos-rust/go => ../ricemath-cubic-eos-rust/go
+replace ricemath.com/cubic-eos => ../ricemath-cubic-eos-rust/go
 ```
 
 Import it as:
 
 ```go
-import "github.com/ricemath/ricemath-cubic-eos-rust/go"
+import "ricemath.com/cubic-eos"
 ```
 
 Generic functions accept `float32` and `float64`, including defined types with those
@@ -255,7 +255,7 @@ error: invalid input omega: must be finite and in [-1, 3]
 ## cgo package
 
 The optional package imports as
-`github.com/ricemath/ricemath-cubic-eos-rust/go/cgo` (package name `cubiceoscgo`).
+`ricemath.com/cubic-eos/cgo` (package name `cubiceoscgo`).
 It calls the Rust implementation through the C library and gives the Rust results.
 Build the static library from the repository root before building Go with cgo:
 
