@@ -2,16 +2,33 @@ package cubiceos
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"testing"
 )
+
+// readLocal reads a file of the module folder through a root, so the name cannot leave the folder.
+func readLocal(t *testing.T, name string) ([]byte, error) {
+	t.Helper()
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return io.ReadAll(f)
+}
 
 var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
 // TestLicenceFilesPresent checks that each licence file is in the module folder and not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := readLocal(t, name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -27,7 +44,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		root := repoFile(t, name)
-		copyData, err := os.ReadFile(name)
+		copyData, err := readLocal(t, name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
