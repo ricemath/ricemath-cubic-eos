@@ -183,8 +183,8 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `cubiceos`, standard library only,
-`float32` and `float64`). Install with `go get ricemath.com/cubic-eos@latest`.
-See https://pkg.go.dev/ricemath.com/cubic-eos and [docs/go.md](docs/go.md).
+`float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install with `go get ricemath.com/cubic-eos@latest`; see https://pkg.go.dev/ricemath.com/cubic-eos.
 
 ### Perl
 
