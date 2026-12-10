@@ -11,7 +11,7 @@ import pytest
 
 
 def test_build_hook_runs_on_clean_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given a copy of python/ with no target folder, the build hook returns a list and makes the build folder."""
+    """Given a clean copy of python/, the build hook returns a list and makes the build folder."""
     build_meta = pytest.importorskip("setuptools.build_meta")
     source = Path(__file__).resolve().parents[1]
     repo = tmp_path / "repo"

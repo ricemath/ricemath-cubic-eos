@@ -4,445 +4,445 @@ TAP version 13
 # Subtest: Given missing c++, when the gate runs, then it fails before builds
 ok 1 - Given missing c++, when the gate runs, then it fails before builds
   ---
-  duration_ms: 15.023179
+  duration_ms: 15.515728
   type: 'test'
   ...
 # Subtest: Given missing cargo, when the gate runs, then it fails before builds
 ok 2 - Given missing cargo, when the gate runs, then it fails before builds
   ---
-  duration_ms: 5.733231
+  duration_ms: 8.471991
   type: 'test'
   ...
 # Subtest: Given missing cc, when the gate runs, then it fails before builds
 ok 3 - Given missing cc, when the gate runs, then it fails before builds
   ---
-  duration_ms: 4.860078
+  duration_ms: 7.526911
   type: 'test'
   ...
 # Subtest: Given missing clang-tidy, when the gate runs, then it fails before builds
 ok 4 - Given missing clang-tidy, when the gate runs, then it fails before builds
   ---
-  duration_ms: 5.880124
+  duration_ms: 8.56676
   type: 'test'
   ...
 # Subtest: Given missing cppcheck, when the gate runs, then it fails before builds
 ok 5 - Given missing cppcheck, when the gate runs, then it fails before builds
   ---
-  duration_ms: 5.04866
+  duration_ms: 8.016687
   type: 'test'
   ...
 # Subtest: Given missing g++, when the gate runs, then it fails before builds
 ok 6 - Given missing g++, when the gate runs, then it fails before builds
   ---
-  duration_ms: 4.918802
+  duration_ms: 9.292537
   type: 'test'
   ...
 # Subtest: Given missing gcc, when the gate runs, then it fails before builds
 ok 7 - Given missing gcc, when the gate runs, then it fails before builds
   ---
-  duration_ms: 4.842137
+  duration_ms: 8.518942
   type: 'test'
   ...
 # Subtest: Given missing go, when the gate runs, then it fails before builds
 ok 8 - Given missing go, when the gate runs, then it fails before builds
   ---
-  duration_ms: 6.592771
+  duration_ms: 9.30899
   type: 'test'
   ...
 # Subtest: Given missing gofumpt, when the gate runs, then it fails before builds
 ok 9 - Given missing gofumpt, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.803854
+  duration_ms: 8.618895
   type: 'test'
   ...
 # Subtest: Given missing goimports, when the gate runs, then it fails before builds
 ok 10 - Given missing goimports, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.83762
+  duration_ms: 8.697196
   type: 'test'
   ...
 # Subtest: Given missing golangci-lint, when the gate runs, then it fails before builds
 ok 11 - Given missing golangci-lint, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.15689
+  duration_ms: 7.230442
   type: 'test'
   ...
 # Subtest: Given missing mh_lint, when the gate runs, then it fails before builds
 ok 12 - Given missing mh_lint, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.065781
+  duration_ms: 7.690217
   type: 'test'
   ...
 # Subtest: Given missing mh_metric, when the gate runs, then it fails before builds
 ok 13 - Given missing mh_metric, when the gate runs, then it fails before builds
   ---
-  duration_ms: 8.12024
+  duration_ms: 7.453342
   type: 'test'
   ...
 # Subtest: Given missing mh_style, when the gate runs, then it fails before builds
 ok 14 - Given missing mh_style, when the gate runs, then it fails before builds
   ---
-  duration_ms: 6.540528
+  duration_ms: 6.167847
   type: 'test'
   ...
 # Subtest: Given missing mkoctfile, when the gate runs, then it fails before builds
 ok 15 - Given missing mkoctfile, when the gate runs, then it fails before builds
   ---
-  duration_ms: 8.071543
+  duration_ms: 7.14797
   type: 'test'
   ...
 # Subtest: Given missing nm, when the gate runs, then it fails before builds
 ok 16 - Given missing nm, when the gate runs, then it fails before builds
   ---
-  duration_ms: 12.392707
+  duration_ms: 10.22878
   type: 'test'
   ...
 # Subtest: Given missing node, when the gate runs, then it fails before builds
 ok 17 - Given missing node, when the gate runs, then it fails before builds
   ---
-  duration_ms: 11.093273
+  duration_ms: 8.267784
   type: 'test'
   ...
 # Subtest: Given missing octave, when the gate runs, then it fails before builds
 ok 18 - Given missing octave, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.12045
+  duration_ms: 7.878446
   type: 'test'
   ...
 # Subtest: Given missing perl, when the gate runs, then it fails before builds
 ok 19 - Given missing perl, when the gate runs, then it fails before builds
   ---
-  duration_ms: 5.918276
+  duration_ms: 9.340896
   type: 'test'
   ...
 # Subtest: Given missing perlcritic, when the gate runs, then it fails before builds
 ok 20 - Given missing perlcritic, when the gate runs, then it fails before builds
   ---
-  duration_ms: 6.441769
+  duration_ms: 11.210423
   type: 'test'
   ...
 # Subtest: Given missing perltidy, when the gate runs, then it fails before builds
 ok 21 - Given missing perltidy, when the gate runs, then it fails before builds
   ---
-  duration_ms: 6.635545
+  duration_ms: 12.821926
   type: 'test'
   ...
 # Subtest: Given missing podchecker, when the gate runs, then it fails before builds
 ok 22 - Given missing podchecker, when the gate runs, then it fails before builds
   ---
-  duration_ms: 6.89015
+  duration_ms: 9.960641
   type: 'test'
   ...
 # Subtest: Given missing prove, when the gate runs, then it fails before builds
 ok 23 - Given missing prove, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.157263
+  duration_ms: 9.562287
   type: 'test'
   ...
 # Subtest: Given missing python3, when the gate runs, then it fails before builds
 ok 24 - Given missing python3, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.981726
+  duration_ms: 10.629292
   type: 'test'
   ...
 # Subtest: Given missing ruff, when the gate runs, then it fails before builds
 ok 25 - Given missing ruff, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.981626
+  duration_ms: 8.346066
   type: 'test'
   ...
 # Subtest: Given missing rustup, when the gate runs, then it fails before builds
 ok 26 - Given missing rustup, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.443706
+  duration_ms: 10.205556
   type: 'test'
   ...
 # Subtest: Given missing staticcheck, when the gate runs, then it fails before builds
 ok 27 - Given missing staticcheck, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.440214
+  duration_ms: 9.10859
   type: 'test'
   ...
 # Subtest: Given missing tsc, when the gate runs, then it fails before builds
 ok 28 - Given missing tsc, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.536063
+  duration_ms: 9.556734
   type: 'test'
   ...
 # Subtest: Given missing wine, when the gate runs, then it fails before builds
 ok 29 - Given missing wine, when the gate runs, then it fails before builds
   ---
-  duration_ms: 8.904085
+  duration_ms: 13.469651
   type: 'test'
   ...
 # Subtest: Given missing x86_64-w64-mingw32-gcc, when the gate runs, then it fails before builds
 ok 30 - Given missing x86_64-w64-mingw32-gcc, when the gate runs, then it fails before builds
   ---
-  duration_ms: 7.537127
+  duration_ms: 10.520271
   type: 'test'
   ...
 # Subtest: Given missing eslint, when the gate runs, then it fails before builds
 ok 31 - Given missing eslint, when the gate runs, then it fails before builds
   ---
-  duration_ms: 9.173409
+  duration_ms: 7.886725
   type: 'test'
   ...
 # Subtest: Given missing prettier, when the gate runs, then it fails before builds
 ok 32 - Given missing prettier, when the gate runs, then it fails before builds
   ---
-  duration_ms: 11.108707
+  duration_ms: 8.566423
   type: 'test'
   ...
 # Subtest: Given missing thumbv7em-none-eabihf, when the gate runs, then it names the target
 ok 33 - Given missing thumbv7em-none-eabihf, when the gate runs, then it names the target
   ---
-  duration_ms: 13.182256
+  duration_ms: 10.217575
   type: 'test'
   ...
 # Subtest: Given missing wasm32-unknown-unknown, when the gate runs, then it names the target
 ok 34 - Given missing wasm32-unknown-unknown, when the gate runs, then it names the target
   ---
-  duration_ms: 17.618591
+  duration_ms: 17.93613
   type: 'test'
   ...
 # Subtest: Given missing x86_64-pc-windows-gnu, when the gate runs, then it names the target
 ok 35 - Given missing x86_64-pc-windows-gnu, when the gate runs, then it names the target
   ---
-  duration_ms: 15.633995
+  duration_ms: 33.682402
   type: 'test'
   ...
 # Subtest: Given failing rustup, when the gate runs, then it reports the listing failure
 ok 36 - Given failing rustup, when the gate runs, then it reports the listing failure
   ---
-  duration_ms: 10.709264
+  duration_ms: 18.286241
   type: 'test'
   ...
 # Subtest: Given missing FFI::Platypus, when the gate runs, then it names the module
 ok 37 - Given missing FFI::Platypus, when the gate runs, then it names the module
   ---
-  duration_ms: 17.091162
+  duration_ms: 51.854885
   type: 'test'
   ...
 # Subtest: Given missing Test2::V0, when the gate runs, then it names the module
 ok 38 - Given missing Test2::V0, when the gate runs, then it names the module
   ---
-  duration_ms: 18.458367
+  duration_ms: 22.515694
   type: 'test'
   ...
 # Subtest: Given missing pytest, when the gate runs, then it names the module
 ok 39 - Given missing pytest, when the gate runs, then it names the module
   ---
-  duration_ms: 22.130764
+  duration_ms: 21.566052
   type: 'test'
   ...
 # Subtest: Given missing @types/node, when the gate runs, then it names the module
 ok 40 - Given missing @types/node, when the gate runs, then it names the module
   ---
-  duration_ms: 30.849773
+  duration_ms: 23.648359
   type: 'test'
   ...
 # Subtest: Given missing typescript-eslint, when the gate runs, then it names the module
 ok 41 - Given missing typescript-eslint, when the gate runs, then it names the module
   ---
-  duration_ms: 28.121464
+  duration_ms: 27.126791
   type: 'test'
   ...
 # Subtest: Given missing rustfmt, when the gate runs, then it names the component
 ok 42 - Given missing rustfmt, when the gate runs, then it names the component
   ---
-  duration_ms: 30.394188
+  duration_ms: 24.437488
   type: 'test'
   ...
 # Subtest: Given missing clippy, when the gate runs, then it names the component
 ok 43 - Given missing clippy, when the gate runs, then it names the component
   ---
-  duration_ms: 32.100271
+  duration_ms: 24.025765
   type: 'test'
   ...
 # Subtest: Given an unpinned workflow action, when checked, then the gate fails
 ok 44 - Given an unpinned workflow action, when checked, then the gate fails
   ---
-  duration_ms: 90.29726
+  duration_ms: 93.256257
   type: 'test'
   ...
 # Subtest: Given no workflow, when checked, then builds are reached
 ok 45 - Given no workflow, when checked, then builds are reached
   ---
-  duration_ms: 133.931748
+  duration_ms: 110.401436
   type: 'test'
   ...
 # Subtest: Given a pinned action, when checked, then builds are reached
 ok 46 - Given a pinned action, when checked, then builds are reached
   ---
-  duration_ms: 103.924641
+  duration_ms: 114.358483
   type: 'test'
   ...
 # Subtest: Given the language checks, when inspected, then only repository-file skips remain
 ok 47 - Given the language checks, when inspected, then only repository-file skips remain
   ---
-  duration_ms: 0.824096
+  duration_ms: 1.419856
   type: 'test'
   ...
 # Subtest: Given invalid action actions/checkout@v4, when checked, then the gate fails
 ok 48 - Given invalid action actions/checkout@v4, when checked, then the gate fails
   ---
-  duration_ms: 83.294117
+  duration_ms: 82.506296
   type: 'test'
   ...
 # Subtest: Given invalid action actions/checkout@0123456789abcdef0123456789abcdef01234567, when checked, then the gate fails
 ok 49 - Given invalid action actions/checkout@0123456789abcdef0123456789abcdef01234567, when checked, then the gate fails
   ---
-  duration_ms: 116.886758
+  duration_ms: 83.094154
   type: 'test'
   ...
 # Subtest: Given invalid action actions/checkout@0123456789abcdef0123456789abcdef0123456 \# v4, when checked, then the gate fails
 ok 50 - Given invalid action actions/checkout@0123456789abcdef0123456789abcdef0123456 \# v4, when checked, then the gate fails
   ---
-  duration_ms: 83.229788
+  duration_ms: 96.755333
   type: 'test'
   ...
 # Subtest: Given invalid action actions/checkout@0123456789abcdef0123456789abcdef012345678 \# v4, when checked, then the gate fails
 ok 51 - Given invalid action actions/checkout@0123456789abcdef0123456789abcdef012345678 \# v4, when checked, then the gate fails
   ---
-  duration_ms: 83.352906
+  duration_ms: 85.030586
   type: 'test'
   ...
 # Subtest: Given invalid action ./local-action, when checked, then the gate fails
 ok 52 - Given invalid action ./local-action, when checked, then the gate fails
   ---
-  duration_ms: 103.486195
+  duration_ms: 87.316943
   type: 'test'
   ...
 # Subtest: Given real release files, when validated, then empty owner fields pass
 ok 53 - Given real release files, when validated, then empty owner fields pass
   ---
-  duration_ms: 51.25814
+  duration_ms: 80.416764
   type: 'test'
   ...
 # Subtest: Given filled CFF doi, when validated, then release files fail
 ok 54 - Given filled CFF doi, when validated, then release files fail
   ---
-  duration_ms: 50.8151
+  duration_ms: 49.901823
   type: 'test'
   ...
 # Subtest: Given filled CFF orcid, when validated, then release files fail
 ok 55 - Given filled CFF orcid, when validated, then release files fail
   ---
-  duration_ms: 49.572541
+  duration_ms: 47.992779
   type: 'test'
   ...
 # Subtest: Given filled CFF date-released, when validated, then release files fail
 ok 56 - Given filled CFF date-released, when validated, then release files fail
   ---
-  duration_ms: 42.471521
+  duration_ms: 54.211224
   type: 'test'
   ...
 # Subtest: Given invalid Zenodo doi, when validated, then release files fail
 ok 57 - Given invalid Zenodo doi, when validated, then release files fail
   ---
-  duration_ms: 67.885363
+  duration_ms: 50.461398
   type: 'test'
   ...
 # Subtest: Given invalid Zenodo publication_date, when validated, then release files fail
 ok 58 - Given invalid Zenodo publication_date, when validated, then release files fail
   ---
-  duration_ms: 48.52904
+  duration_ms: 50.412446
   type: 'test'
   ...
 # Subtest: Given invalid Zenodo orcid, when validated, then release files fail
 ok 59 - Given invalid Zenodo orcid, when validated, then release files fail
   ---
-  duration_ms: 72.833571
+  duration_ms: 42.073814
   type: 'test'
   ...
 # Subtest: Given invalid Zenodo title, when validated, then release files fail
 ok 60 - Given invalid Zenodo title, when validated, then release files fail
   ---
-  duration_ms: 49.904591
+  duration_ms: 48.933143
   type: 'test'
   ...
 # Subtest: Given invalid Zenodo license, when validated, then release files fail
 ok 61 - Given invalid Zenodo license, when validated, then release files fail
   ---
-  duration_ms: 48.58649
+  duration_ms: 50.979294
   type: 'test'
   ...
 # Subtest: Given malformed Zenodo JSON, when validated, then release files fail
 ok 62 - Given malformed Zenodo JSON, when validated, then release files fail
   ---
-  duration_ms: 47.927763
+  duration_ms: 54.097324
   type: 'test'
   ...
 # Subtest: Given explicitly empty CFF owner fields, when validated, then release files pass
 ok 63 - Given explicitly empty CFF owner fields, when validated, then release files pass
   ---
-  duration_ms: 49.851179
+  duration_ms: 50.260808
   type: 'test'
   ...
 # Subtest: Given a filled author ORCID, when validated, then release files fail
 ok 64 - Given a filled author ORCID, when validated, then release files fail
   ---
-  duration_ms: 55.387193
+  duration_ms: 52.572275
   type: 'test'
   ...
 # Subtest: Given a second creator with an ORCID, when validated, then release files fail
 ok 65 - Given a second creator with an ORCID, when validated, then release files fail
   ---
-  duration_ms: 41.998913
+  duration_ms: 49.791015
   type: 'test'
   ...
 # Subtest: Given missing CFF cff-version, when validated, then release files fail
 ok 66 - Given missing CFF cff-version, when validated, then release files fail
   ---
-  duration_ms: 78.255576
+  duration_ms: 44.196849
   type: 'test'
   ...
 # Subtest: Given missing CFF title, when validated, then release files fail
 ok 67 - Given missing CFF title, when validated, then release files fail
   ---
-  duration_ms: 49.419596
+  duration_ms: 49.639836
   type: 'test'
   ...
 # Subtest: Given missing CFF license, when validated, then release files fail
 ok 68 - Given missing CFF license, when validated, then release files fail
   ---
-  duration_ms: 68.879994
+  duration_ms: 60.723291
   type: 'test'
   ...
 # Subtest: Given CI workflow, when inspected, then push and pull requests run the prepared gate
 ok 69 - Given CI workflow, when inspected, then push and pull requests run the prepared gate
   ---
-  duration_ms: 1.913816
+  duration_ms: 1.916429
   type: 'test'
   ...
 # Subtest: Given the package list of this repository, when checked, then the package step passes
 ok 70 - Given the package list of this repository, when checked, then the package step passes
   ---
-  duration_ms: 198.387613
+  duration_ms: 149.372055
   type: 'test'
   ...
 # Subtest: Given an extra tools/gate.sh path, when checked, then the package step names it and fails
 ok 71 - Given an extra tools/gate.sh path, when checked, then the package step names it and fails
   ---
-  duration_ms: 73.64421
+  duration_ms: 62.400434
   type: 'test'
   ...
 # Subtest: Given a list without LICENSE-MIT, when checked, then the package step fails
 ok 72 - Given a list without LICENSE-MIT, when checked, then the package step fails
   ---
-  duration_ms: 76.076186
+  duration_ms: 101.518522
   type: 'test'
   ...
 # Subtest: Given a cargo that exits 1, when checked, then the package step fails
 ok 73 - Given a cargo that exits 1, when checked, then the package step fails
   ---
-  duration_ms: 72.173257
+  duration_ms: 113.122404
   type: 'test'
   ...
 # Subtest: Given the release workflow, when inspected, then it publishes only from a checked tag
 ok 74 - Given the release workflow, when inspected, then it publishes only from a checked tag
   ---
-  duration_ms: 1.018995
+  duration_ms: 2.586172
   type: 'test'
   ...
 1..74
@@ -453,7 +453,7 @@ ok 74 - Given the release workflow, when inspected, then it publishes only from 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2737.042371
+# duration_ms 2784.18424
 
 == workflow actions are pinned by full commit hash
 
@@ -491,7 +491,7 @@ lint standard v1: ok, 1 baseline exceptions
 lint standard v1: ok, 1 baseline exceptions
 
 == C lint v1
-    Finished `release` profile [optimized] target(s) in 0.06s
+    Finished `release` profile [optimized] target(s) in 0.05s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/capi/examples/example.c.
 1512 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/capi/tests/smoke.c.
@@ -507,15 +507,15 @@ All checks passed!
 == shell lint v1
 
 == cargo test
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
      Running unittests src/lib.rs (target/debug/build/ricemath-cubic-eos/003ec74b34f34463/out/ricemath_cubic_eos-003ec74b34f34463)
 
 running 25 tests
 test eos::tests::deltas_and_their_difference ... ok
 test eos::tests::pr78_switches_above_0_491 ... ok
 test eos::tests::reduced_terms ... ok
-test error::tests::errors_display ... ok
 test error::tests::checks ... ok
+test error::tests::errors_display ... ok
 test error::tests::fractions ... ok
 test float::tests::conversions_constants_and_flags ... ok
 test float::tests::libm_functions_are_used ... ok
@@ -537,7 +537,7 @@ test wilson::tests::exponent_is_zero_at_the_critical_temperature ... ok
 test wilson::tests::exponent_uses_the_stated_product ... ok
 test fugacity::tests::trivial_limit_is_exclusive ... ok
 
-test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
      Running tests/doc_examples.rs (target/debug/build/ricemath-cubic-eos/ed52e52e9b4b1324/out/doc_examples-ed52e52e9b4b1324)
 
@@ -546,13 +546,13 @@ test compute_compressibility_factors_and_fugacity_block_1 ... ok
 test compute_pressure_and_translated_volume_block_1 ... ok
 test compute_pure_and_mixture_eos_parameters_block_1 ... ok
 test compute_residual_properties_block_1 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_1 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_2 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_3 ... ok
 test compute_pt_flash_block_1 ... ok
+test estimate_k_values_and_solve_rachford_rice_block_2 ... ok
+test estimate_k_values_and_solve_rachford_rice_block_1 ... ok
+test estimate_k_values_and_solve_rachford_rice_block_3 ... ok
 test package_and_repository_metadata_obey_limits ... ok
-test readme_has_task_sections_in_order ... ok
 test readme_quick_start_block_1 ... ok
+test readme_has_task_sections_in_order ... ok
 test guide_pages_and_readme_links_resolve ... ok
 test readme_indexes_every_root_function_with_units ... ok
 test readme_rust_blocks_match_executable_tests ... ok
@@ -564,21 +564,21 @@ test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 6 tests
 test co_volume_scale ... ok
-test critical_point_and_van_der_waals ... ok
-test input_checks ... ok
 test derivative_matches_a_difference ... ok
+test input_checks ... ok
+test critical_point_and_van_der_waals ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running tests/fixtures.rs (target/debug/build/ricemath-cubic-eos/ae80c96ef576a10e/out/fixtures-ae80c96ef576a10e)
 
 running 4 tests
 test the_constants_replay ... ok
+test the_hard_cases_have_rows ... ok
 test value_rows_have_a_bound_and_error_rows_have_none ... ok
 test both_files_hold_the_plan ... ok
-test the_hard_cases_have_rows ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
@@ -590,7 +590,7 @@ test equilibrium_balance_and_scale ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
 
      Running tests/fn_docs.rs (target/debug/build/ricemath-cubic-eos/473f8fa6e29973ab/out/fn_docs-473f8fa6e29973ab)
 
@@ -600,19 +600,19 @@ test crate_passes_and_gate_enforces_docs ... ok
 test comments_strings_private_items_and_fenced_headings ... ok
 test result_requires_errors_and_attributes_preserve_docs ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
 
      Running tests/fugacity.rs (target/debug/build/ricemath-cubic-eos/f496a83cacf2d1e2/out/fugacity-f496a83cacf2d1e2)
 
 running 6 tests
-test invalid_inputs_and_check_order ... ok
 test pure_component_amount ... ok
-test weighted_sum_at_arbitrary_z ... ok
+test invalid_inputs_and_check_order ... ok
 test ideal_gas_and_composition_scale ... ok
-test replay_f32 ... ok
+test weighted_sum_at_arbitrary_z ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/lint_standard.rs (target/debug/build/ricemath-cubic-eos/2fe1ebba9ffc6cee/out/lint_standard-2fe1ebba9ffc6cee)
 
@@ -622,1057 +622,3 @@ test validation_report_has_no_lint_exceptions ... ok
 test rationale_text_does_not_change_lint_counts ... ok
 test repository_conforms_to_standard ... ok
 test counts_lints_and_rejects_forbidden_attributes ... ok
-test self_test_rejects_policy_regressions ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
-
-     Running tests/mix_saturation.rs (target/debug/build/ricemath-cubic-eos/6856429126aa661b/out/mix_saturation-6856429126aa661b)
-
-running 2 tests
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/mixing.rs (target/debug/build/ricemath-cubic-eos/9cfef87befe9068e/out/mixing-9cfef87befe9068e)
-
-running 4 tests
-test kij_and_order ... ok
-test composition_scale_and_sum ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/mixing_d2a.rs (target/debug/build/ricemath-cubic-eos/0e912206b2668358/out/mixing_d2a-0e912206b2668358)
-
-running 4 tests
-test derivative_is_finite_and_checks_work ... ok
-test route_x_central_difference_and_properties ... ok
-test route_o_f32 ... ok
-test route_o_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_10_float_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/91cad765d9f546f1/out/mutants_10_float_rachford_rice-91cad765d9f546f1)
-
-running 3 tests
-test f32_from_f64_at_smallest_normal_exponent ... ok
-test rachford_rice_equal_k_values_give_the_same_root ... ok
-test residual_work_length_at_the_limit ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_1_roots_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/d4373ecc076b3698/out/mutants_1_roots_rachford_rice-d4373ecc076b3698)
-
-running 11 tests
-test flash_exact_trivial_cutoff ... ok
-test flash_ignores_zero_feed_sign ... ok
-test flash_trivial_solution ... ok
-test rachford_rice_absent_component_pole ... ok
-test rachford_rice_exact_endpoint_bits ... ok
-test rachford_rice_inert_component_bits ... ok
-test rachford_rice_zero_residual_and_derivative ... ok
-test rounded_root_equal_to_b ... ok
-test stable_gibbs_rounding_and_tie ... ok
-test deflated_root_oracle_bits ... ok
-test binary_both_poles ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_2_eos_residual.rs (target/debug/build/ricemath-cubic-eos/7fb5052528d8670e/out/mutants_2_eos_residual-7fb5052528d8670e)
-
-running 2 tests
-test alpha_rejects_root_factor_exactly_zero ... ok
-test ln_z_minus_b_at_half_uses_ln ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_3_fugacity.rs (target/debug/build/ricemath-cubic-eos/b77226b21f575949/out/mutants_3_fugacity-b77226b21f575949)
-
-running 6 tests
-test unnormalized_single_component_is_trivial ... ok
-test saturation_round_trip_from_temperature ... ok
-test work_length_is_five_and_six_per_component ... ok
-test stable_mixture_returns_zero_and_feed ... ok
-test stability_is_scale_invariant_bit_for_bit ... ok
-test saturation_temperature_near_critical_and_low ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_4_wilson.rs (target/debug/build/ricemath-cubic-eos/a6790b880cd6db7c/out/mutants_4_wilson-a6790b880cd6db7c)
-
-running 11 tests
-test bracket_end_grows_by_doubling ... ok
-test bubble_pressure_exactly_at_the_floor_has_no_temperature ... ok
-test bubble_floor_uses_normalized_fraction_times_pc ... ok
-test constant_component_does_not_set_the_bracket ... ok
-test large_tc_uses_the_inverse_for_the_bracket ... ok
-test first_point_is_half_the_bracket_end ... ok
-test wide_bracket_bubble_needs_newton_steps ... ok
-test zero_fraction_does_not_set_the_bracket ... ok
-test wide_bracket_dew_needs_newton_steps ... ok
-test zero_fraction_with_overflowing_term_is_skipped ... ok
-test moderate_bubble_and_dew_temperatures_meet_their_sums ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_5_fugacity.rs (target/debug/build/ricemath-cubic-eos/ad9b940ce3163748/out/mutants_5_fugacity-ad9b940ce3163748)
-
-running 4 tests
-test saturation_temperature_guarded_start ... ok
-test saturation_sweep_f32 ... ok
-test stable_three_component_feeds_are_exactly_trivial ... ok
-test saturation_sweep_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_6_float_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/04b6a46f5bd98a84/out/mutants_6_float_rachford_rice-04b6a46f5bd98a84)
-
-running 3 tests
-test d2a_dt2_rejects_negative_sqrt_alpha ... ok
-test nan_low_payload_bits_are_dropped ... ok
-test quiet_nan_keeps_its_quiet_bit ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_7_fugacity.rs (target/debug/build/ricemath-cubic-eos/87583f92973e5052/out/mutants_7_fugacity-87583f92973e5052)
-
-running 8 tests
-test saturation_pressure_unrepresentable_parameters ... ok
-test saturation_work_is_mix_work_plus_three ... ok
-test saturation_pressure_low_temperature_bracket_f32 ... ok
-test saturation_pressure_low_temperature_bracket_f64 ... ok
-test saturation_temperature_round_trip_tight ... ok
-test mixture_saturation_is_scale_invariant ... ok
-test pure_saturation_tight_against_fixture ... ok
-test stability_test_is_scale_invariant_for_unstable_feed ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/mutants_9_fugacity.rs (target/debug/build/ricemath-cubic-eos/61538399d13087d1/out/mutants_9_fugacity-61538399d13087d1)
-
-running 8 tests
-test saturation_pressure_zero_b_is_not_representable ... ok
-test dew_pressure_converges_with_a_tiny_incipient_fraction ... ok
-test saturation_temperature_with_reset_pressure_start ... ok
-test saturation_temperature_converges_near_critical ... ok
-test stability_test_accepts_very_large_amounts ... ok
-test saturation_temperature_stays_below_tc ... ok
-test dew_pressure_reports_the_trivial_solution ... ok
-test mixture_pressure_requires_every_residual ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/pure_saturation.rs (target/debug/build/ricemath-cubic-eos/2b9991eaa731ad3b/out/pure_saturation-2b9991eaa731ad3b)
-
-running 4 tests
-test equilibrium_f32 ... ok
-test equilibrium_f64 ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/rachford_rice.rs (target/debug/build/ricemath-cubic-eos/4d7fbbea225922eb/out/rachford_rice-4d7fbbea225922eb)
-
-running 7 tests
-test input_checks ... ok
-test invalid_inputs_and_precedence ... ok
-test reciprocal_k_and_negative_flash ... ok
-test zero_feed_scaling_and_output_tails ... ok
-test material_balance_and_phase_sums ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-cubic-eos/a141b1817c9d2f17/out/readme_for_users-a141b1817c9d2f17)
-
-running 7 tests
-test first_line_is_the_crate_name ... ok
-test each_language_has_a_header_status_and_link ... ok
-test install_has_cargo_add ... ok
-test install_example_and_citations_are_in_order ... ok
-test introduction_comes_before_install ... ok
-test other_languages_come_after_example ... ok
-test no_repository_work_text ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-cubic-eos/dde1c77638647c3d/out/replay_guard-dde1c77638647c3d)
-
-running 7 tests
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_a_wrong_direction - should panic ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test helper_accepts_the_f64_oracle ... ok
-test helper_accepts_the_f32_oracle ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
-
-     Running tests/residual.rs (target/debug/build/ricemath-cubic-eos/4a6c2bda76d74cf9/out/residual-4a6c2bda76d74cf9)
-
-running 5 tests
-test input_checks_and_order ... ok
-test ideal_gas_limit ... ok
-test phase_identities_and_composition_scale ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/roots.rs (target/debug/build/ricemath-cubic-eos/7ea7f0aca12d57bc/out/roots-7ea7f0aca12d57bc)
-
-running 7 tests
-test cubic_residual_and_order ... ok
-test input_checks ... ok
-test ideal_gas_root ... ok
-test phase_order_and_stability ... ok
-test small_liquid_roots_f32 ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/stability.rs (target/debug/build/ricemath-cubic-eos/210975b0dd059bf0/out/stability-210975b0dd059bf0)
-
-running 6 tests
-test validation_order ... ok
-test feed_identity ... ok
-test split_feed ... ok
-test pure_and_zero_support ... ok
-test convergence_limit ... ok
-test references ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-cubic-eos/71b473442dc10ec5/out/sverif-71b473442dc10ec5)
-
-running 44 tests
-test doc_audit_rejects_incomplete_docs ... ok
-test f32_overflow_and_underflow ... ok
-test extreme_scalar_inputs_f64 ... ok
-test extreme_scalar_inputs_f32 ... ok
-test extension_functions_by_module_path ... ok
-test low_pressure_and_volumes_f32 ... ok
-test low_pressure_and_volumes_f64 ... ok
-test low_pressure_limit_f32 ... ok
-test low_pressure_limit_f64 ... ok
-test mixture_critical_f64 ... ok
-test mixture_critical_f32 ... ok
-test mixture_function_matrix_f32 ... ok
-test mixture_new_matrix_f32 ... ok
-test mixture_function_matrix_f64 ... ok
-test mixture_new_matrix_f64 ... ok
-test omega_endpoints_and_neighbors ... ok
-test flash_classes_f32 ... ok
-test fresh_wilson_flash_coverage ... ok
-test pressure_order_and_storage_f32 ... ok
-test pressure_order_and_storage_f64 ... ok
-test fresh_saturation_and_d2a_coverage ... ok
-test published_coefficients_round_once ... ok
-test permutation_and_split_f32 ... ok
-test pure_critical_f32 ... ok
-test pure_critical_f64 ... ok
-test pure_saturation_matrix_f64 ... ok
-test pure_saturation_matrix_f32 ... ok
-test range_note_endpoints_f32 ... ok
-test range_note_endpoints_f64 ... ok
-test root_docs_and_plan_match_module_only_exports ... ok
-test permutation_and_split_f64 ... ok
-test special_values_and_order_f32 ... ok
-test public_core_docs_have_units_range_errors_and_example ... ok
-test special_values_and_order_f64 ... ok
-test flash_classes_f64 ... ok
-test wilson_saturation_degeneracy_f32 ... ok
-test wilson_saturation_degeneracy_f64 ... ok
-test stability_thresholds_f32 ... ok
-test stability_thresholds_f64 ... ok
-test root_transitions_f64 ... ok
-test root_transitions_f32 ... ok
-test fresh_f32 ... ok
-test fresh_f64 ... ok
-test oracle_ln_phi_routes_agree_off_root ... ok
-
-test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
-
-     Running tests/thermo_identities.rs (target/debug/build/ricemath-cubic-eos/357e0f736c1b54fb/out/thermo_identities-357e0f736c1b54fb)
-
-running 8 tests
-test thermal_wilson_f64 ... ok
-test thermal_wilson_f32 ... ok
-test flash_f32 ... ok
-test flash_f64 ... ok
-test algebra_f64 ... ok
-test algebra_f32 ... ok
-test differentials_f32 ... ok
-test differentials_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/volume.rs (target/debug/build/ricemath-cubic-eos/f5429f3b078ee571/out/volume-f5429f3b078ee571)
-
-running 7 tests
-test ln_phi_shift_zero_and_pressure_scale ... ok
-test ideal_gas_pressure_at_large_volume ... ok
-test pressure_falls_as_volume_rises ... ok
-test translated_volume_zero_and_uniform_shift ... ok
-test rejects_volume_at_or_below_b_and_bad_shift_length ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/wilson.rs (target/debug/build/ricemath-cubic-eos/fd4b8c06844146a0/out/wilson-fd4b8c06844146a0)
-
-running 10 tests
-test k_at_critical_temperature_is_pc_over_p ... ok
-test checks_follow_the_signature_order ... ok
-test k_is_one_at_wilson_pressure ... ok
-test ln_of_k_matches_wilson_ln_k ... ok
-test omega_above_three_is_invalid ... ok
-test overflow_is_no_value ... ok
-test pressure_rises_with_temperature ... ok
-test zero_temperature_is_invalid ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/wilson_flash.rs (target/debug/build/ricemath-cubic-eos/c0a5de38807e46bc/out/wilson_flash-c0a5de38807e46bc)
-
-running 3 tests
-test validation_errors ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/wilson_saturation.rs (target/debug/build/ricemath-cubic-eos/76df93aa04f08ea1/out/wilson_saturation-76df93aa04f08ea1)
-
-running 6 tests
-test bubble_temperature_rejects_constant_pressure_floor ... ok
-test invalid_inputs ... ok
-test properties_f32 ... ok
-test properties_f64 ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-cubic-eos-capi/ce11bd0607f9e517/out/ricemath_cubic_eos_capi-ce11bd0607f9e517)
-
-running 40 tests
-test tests::detail_layout ... ok
-test tests::error_code_rules ... ok
-test tests::f32_tests::bits_of_the_core ... ok
-test tests::f32_tests::error_codes ... ok
-test tests::f32_tests::exact_values ... ok
-test tests::f32_tests::error_details_and_clearing ... ok
-test tests::f32_tests::null_pointers ... ok
-test tests::f64_tests::bits_of_the_core ... ok
-test tests::f64_tests::error_codes ... ok
-test tests::f64_tests::exact_values ... ok
-test tests::f64_tests::null_pointers ... ok
-test tests::f64_tests::error_details_and_clearing ... ok
-test tests::kinds_and_version ... ok
-test tests::fault_mapping_and_text ... ok
-test tests::layout ... ok
-test tests::mixture_f32::mixture_layout ... ok
-test tests::mixture_f32::mixture_errors_preserve_outputs ... ok
-test tests::mixture_f32::mixture_fields_and_details ... ok
-test tests::mixture_f64::mixture_errors_preserve_outputs ... ok
-test tests::f32_tests::independent_threads ... ok
-test tests::f64_tests::independent_threads ... ok
-test tests::mixture_f32::mixture_bits_of_the_core ... ok
-test tests::mixture_f64::mixture_fields_and_details ... ok
-test tests::mixture_f64::mixture_layout ... ok
-test tests::mixture_f64::mixture_bits_of_the_core ... ok
-test tests::mixture_f64::maximum_mixture_and_large_work ... ok
-test tests::panic_details ... ok
-test tests::thermo_f32::flash_layout_and_phase_codes ... ok
-test tests::mixture_f32::maximum_mixture_and_large_work ... ok
-test tests::thermo_f32::coefficients_residuals_and_pressure_match_core_bits ... ok
-test tests::thermo_f32::nulls_and_error_detail ... ok
-test tests::thermo_f32::phase_compositions_match_core_and_endpoint ... ok
-test tests::thermo_f32::errors_preserve_every_output ... ok
-test tests::thermo_f64::coefficients_residuals_and_pressure_match_core_bits ... ok
-test tests::thermo_f64::flash_layout_and_phase_codes ... ok
-test tests::thermo_f64::phase_compositions_match_core_and_endpoint ... ok
-test tests::thermo_f64::nulls_and_error_detail ... ok
-test tests::thermo_f64::errors_preserve_every_output ... ok
-test tests::thermo_f32::stability_and_flash_match_core_bits ... ok
-test tests::thermo_f64::stability_and_flash_match_core_bits ... ok
-
-test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/details.rs (target/debug/build/ricemath-cubic-eos-capi/ca93f154f0f11f15/out/details-ca93f154f0f11f15)
-
-running 4 tests
-test double::errors_fill_detail ... ok
-test single::errors_fill_detail ... ok
-test single::success_clears_detail ... ok
-test double::success_clears_detail ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/replay.rs (target/debug/build/ricemath-cubic-eos-capi/66900ef736f0e0fd/out/replay-66900ef736f0e0fd)
-
-running 2 tests
-test single::replay ... ok
-test double::replay ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
-
-     Running tests/threads.rs (target/debug/build/ricemath-cubic-eos-capi/04d8e30b1a642d67/out/threads-04d8e30b1a642d67)
-
-running 1 test
-test independent_threads ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/witness.rs (target/debug/build/ricemath-cubic-eos-capi/6890b8ac96afdd58/out/witness-6890b8ac96afdd58)
-
-running 3 tests
-test panic_and_unknown_kinds ... ok
-test malformed_shapes ... ok
-test no_convergence_detail_end_to_end ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-cubic-eos-wasm/21377adc31819ffc/out/ricemath_cubic_eos_wasm-21377adc31819ffc)
-
-running 4 tests
-test tests::a_wrong_call_gives_100_and_an_empty_result ... ok
-test tests::core_errors_give_the_c_code_and_field ... ok
-test tests::every_function_gives_the_core_bits_f32 ... ok
-test tests::every_function_gives_the_core_bits_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_cubic_eos
-
-running 53 tests
-test src/eos.rs - eos::m_factor (line 213) ... ok
-test src/eos.rs - eos::alpha (line 298) ... ok
-test src/eos.rs - eos::m_factor (line 234) ... ok
-test src/eos.rs - eos::Family::deltas (line 70) ... ok
-test src/eos.rs - eos::Reduced<T>::ln_z_minus_b (line 496) ... ok
-test src/eos.rs - eos::omega_a (line 157) ... ok
-test src/eos.rs - eos::Reduced<T>::log_term (line 461) ... ok
-test src/eos.rs - eos::omega_b (line 186) ... ok
-test src/eos.rs - eos::pure_da_dt (line 385) ... ok
-test src/eos.rs - eos::pure_b (line 421) ... ok
-test src/flash.rs - flash::Flash (line 104) ... ok
-test src/flash.rs - flash::pt_flash (line 197) ... ok
-test src/eos.rs - eos::pure_a (line 337) ... ok
-test src/flash.rs - flash::FLASH_WORK (line 72) ... ok
-test src/fugacity.rs - fugacity::bubble_pressure (line 571) ... ok
-test src/flash.rs - flash::FlashPhase (line 82) ... ok
-test src/fugacity.rs - fugacity::ln_phi (line 75) ... ok
-test src/fugacity.rs - fugacity::saturation_pressure (line 357) ... ok
-test src/fugacity.rs - fugacity::saturation_z (line 454) ... ok
-test src/fugacity.rs - fugacity::tangent_plane_distance (line 171) ... ok
-test src/fugacity.rs - fugacity::stability_test (line 294) ... ok
-test src/fugacity.rs - fugacity::saturation_temperature (line 492) ... ok
-test src/lib.rs - (line 61) ... ok
-test src/lib.rs - (line 36) ... ok
-test src/lib.rs - (line 17) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::components (line 132) ... ok
-test src/mixing.rs - mixing::MixParams<T>::reduced (line 229) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::family (line 106) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::count (line 158) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::kij (line 185) ... ok
-test src/mixing.rs - mixing::mixture_d2a_dt2 (line 374) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::new (line 51) ... ok
-test src/mixing.rs - mixing::mixture_params (line 280) ... ok
-test src/rachford_rice.rs - rachford_rice::rachford_rice (line 90) ... ok
-test src/rachford_rice.rs - rachford_rice::phase_compositions (line 187) ... ok
-test src/residual.rs - residual::residual_enthalpy (line 104) ... ok
-test src/residual.rs - residual::residual_entropy (line 156) ... ok
-test src/residual.rs - residual::residual_gibbs (line 208) ... ok
-test src/roots.rs - roots::Roots (line 71) ... ok
-test src/roots.rs - roots::z_phase (line 241) ... ok
-test src/roots.rs - roots::z_roots (line 106) ... ok
-test src/volume.rs - volume::ln_phi_shift (line 185) ... ok
-test src/volume.rs - volume::translated_volume (line 139) ... ok
-test src/volume.rs - volume::pressure (line 76) ... ok
-test src/wilson.rs - wilson::wilson_bubble_pressure (line 331) ... ok
-test src/wilson.rs - wilson::wilson_bubble_temperature (line 383) ... ok
-test src/wilson.rs - wilson::wilson_dew_temperature (line 414) ... ok
-test src/wilson.rs - wilson::wilson_dew_pressure (line 356) ... ok
-test src/wilson.rs - wilson::wilson_k (line 77) ... ok
-test src/wilson.rs - wilson::wilson_flash (line 498) ... ok
-test src/wilson.rs - wilson::wilson_ln_k (line 117) ... ok
-test src/wilson.rs - wilson::wilson_pressure (line 157) ... ok
-test src/wilson.rs - wilson::wilson_vapor_fraction (line 443) ... ok
-
-test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-all doctests ran in 0.73s; merged doctests compilation took 0.71s
-   Doc-tests ricemath_cubic_eos_capi
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_cubic_eos_wasm
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-
-== validation report equals docs/validation-report.json
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
-     Running `target/debug/examples/validation_report target/validation-report.json`
-
-== cargo test --no-default-features (no_std mode on the host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
-     Running unittests src/lib.rs (target/debug/build/ricemath-cubic-eos/ecdfc2c13c3f75cd/out/ricemath_cubic_eos-ecdfc2c13c3f75cd)
-
-running 24 tests
-test eos::tests::deltas_and_their_difference ... ok
-test eos::tests::pr78_switches_above_0_491 ... ok
-test error::tests::checks ... ok
-test eos::tests::reduced_terms ... ok
-test error::tests::fractions ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::libm_functions_are_used ... ok
-test float::tests::narrowing_has_no_lint_exception ... ok
-test float::tests::narrowing_rounds_boundaries_and_preserves_special_values ... ok
-test mixing::tests::d2a_dt2_scratch_holds_negative_first_derivative ... ok
-test mixing::tests::input_checks ... ok
-test mixing::tests::kij_rules ... ok
-test roots::tests::largest_at_double_root ... ok
-test roots::tests::largest_avoids_cardano_cancellation ... ok
-test roots::tests::largest_clamps_roundoff ... ok
-test roots::tests::polish_four_steps ... ok
-test mixing::tests::pure_limits ... ok
-test roots::tests::polish_simple_root ... ok
-test roots::tests::polish_small_relative_steps ... ok
-test roots::tests::polish_zero_derivative ... ok
-test wilson::tests::exponent_uses_the_stated_product ... ok
-test wilson::tests::exponent_is_zero_at_the_critical_temperature ... ok
-test tests::version_is_set ... ok
-test fugacity::tests::trivial_limit_is_exclusive ... ok
-
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-cubic-eos/8903e49da1fdab4d/out/doc_examples-8903e49da1fdab4d)
-
-running 15 tests
-test compute_compressibility_factors_and_fugacity_block_1 ... ok
-test compute_pressure_and_translated_volume_block_1 ... ok
-test compute_pure_and_mixture_eos_parameters_block_1 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_1 ... ok
-test compute_residual_properties_block_1 ... ok
-test compute_pt_flash_block_1 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_2 ... ok
-test estimate_k_values_and_solve_rachford_rice_block_3 ... ok
-test readme_has_task_sections_in_order ... ok
-test package_and_repository_metadata_obey_limits ... ok
-test readme_quick_start_block_1 ... ok
-test guide_pages_and_readme_links_resolve ... ok
-test readme_rust_blocks_match_executable_tests ... ok
-test readme_indexes_every_root_function_with_units ... ok
-test guides_have_task_sections_and_tested_blocks ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/eos.rs (target/debug/build/ricemath-cubic-eos/b7ed09dff2302a86/out/eos-b7ed09dff2302a86)
-
-running 6 tests
-test co_volume_scale ... ok
-test critical_point_and_van_der_waals ... ok
-test derivative_matches_a_difference ... ok
-test input_checks ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
-
-     Running tests/fixtures.rs (target/debug/build/ricemath-cubic-eos/3dd65c8857d23f8e/out/fixtures-3dd65c8857d23f8e)
-
-running 4 tests
-test the_constants_replay ... ok
-test value_rows_have_a_bound_and_error_rows_have_none ... ok
-test the_hard_cases_have_rows ... ok
-test both_files_hold_the_plan ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/flash.rs (target/debug/build/ricemath-cubic-eos/1b8b898bbbb479a9/out/flash-1b8b898bbbb479a9)
-
-running 4 tests
-test vapor_and_slice_checks ... ok
-test equilibrium_balance_and_scale ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-cubic-eos/4b3bbfea5a933833/out/fn_docs-4b3bbfea5a933833)
-
-running 4 tests
-test missing_sections_are_reported ... ok
-test crate_passes_and_gate_enforces_docs ... ok
-test comments_strings_private_items_and_fenced_headings ... ok
-test result_requires_errors_and_attributes_preserve_docs ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
-
-     Running tests/fugacity.rs (target/debug/build/ricemath-cubic-eos/189cac5d9195c0cf/out/fugacity-189cac5d9195c0cf)
-
-running 6 tests
-test invalid_inputs_and_check_order ... ok
-test pure_component_amount ... ok
-test weighted_sum_at_arbitrary_z ... ok
-test ideal_gas_and_composition_scale ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/lint_standard.rs (target/debug/build/ricemath-cubic-eos/dc20694886ae4350/out/lint_standard-dc20694886ae4350)
-
-running 6 tests
-test gate_runs_all_lint_steps ... ok
-test validation_report_has_no_lint_exceptions ... ok
-test repository_conforms_to_standard ... ok
-test rationale_text_does_not_change_lint_counts ... ok
-test counts_lints_and_rejects_forbidden_attributes ... ok
-test self_test_rejects_policy_regressions ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
-
-     Running tests/mix_saturation.rs (target/debug/build/ricemath-cubic-eos/4bf96a88d8a7d135/out/mix_saturation-4bf96a88d8a7d135)
-
-running 2 tests
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/mixing.rs (target/debug/build/ricemath-cubic-eos/47514db0dbe6bf58/out/mixing-47514db0dbe6bf58)
-
-running 4 tests
-test composition_scale_and_sum ... ok
-test kij_and_order ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/mixing_d2a.rs (target/debug/build/ricemath-cubic-eos/9603b9520493e272/out/mixing_d2a-9603b9520493e272)
-
-running 4 tests
-test derivative_is_finite_and_checks_work ... ok
-test route_x_central_difference_and_properties ... ok
-test route_o_f64 ... ok
-test route_o_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_10_float_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/d2d1a7e0af889be3/out/mutants_10_float_rachford_rice-d2d1a7e0af889be3)
-
-running 3 tests
-test f32_from_f64_at_smallest_normal_exponent ... ok
-test rachford_rice_equal_k_values_give_the_same_root ... ok
-test residual_work_length_at_the_limit ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_1_roots_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/4408623936a18904/out/mutants_1_roots_rachford_rice-4408623936a18904)
-
-running 11 tests
-test flash_exact_trivial_cutoff ... ok
-test flash_trivial_solution ... ok
-test rachford_rice_exact_endpoint_bits ... ok
-test rachford_rice_inert_component_bits ... ok
-test rachford_rice_absent_component_pole ... ok
-test flash_ignores_zero_feed_sign ... ok
-test rachford_rice_zero_residual_and_derivative ... ok
-test rounded_root_equal_to_b ... ok
-test stable_gibbs_rounding_and_tie ... ok
-test deflated_root_oracle_bits ... ok
-test binary_both_poles ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_2_eos_residual.rs (target/debug/build/ricemath-cubic-eos/51a52e85fa4ce7c3/out/mutants_2_eos_residual-51a52e85fa4ce7c3)
-
-running 2 tests
-test alpha_rejects_root_factor_exactly_zero ... ok
-test ln_z_minus_b_at_half_uses_ln ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_3_fugacity.rs (target/debug/build/ricemath-cubic-eos/9b82752ac4e23a60/out/mutants_3_fugacity-9b82752ac4e23a60)
-
-running 6 tests
-test saturation_round_trip_from_temperature ... ok
-test work_length_is_five_and_six_per_component ... ok
-test saturation_temperature_near_critical_and_low ... ok
-test stable_mixture_returns_zero_and_feed ... ok
-test unnormalized_single_component_is_trivial ... ok
-test stability_is_scale_invariant_bit_for_bit ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_4_wilson.rs (target/debug/build/ricemath-cubic-eos/530130080bbbfbcb/out/mutants_4_wilson-530130080bbbfbcb)
-
-running 11 tests
-test bracket_end_grows_by_doubling ... ok
-test bubble_floor_uses_normalized_fraction_times_pc ... ok
-test bubble_pressure_exactly_at_the_floor_has_no_temperature ... ok
-test constant_component_does_not_set_the_bracket ... ok
-test first_point_is_half_the_bracket_end ... ok
-test large_tc_uses_the_inverse_for_the_bracket ... ok
-test wide_bracket_dew_needs_newton_steps ... ok
-test zero_fraction_does_not_set_the_bracket ... ok
-test zero_fraction_with_overflowing_term_is_skipped ... ok
-test wide_bracket_bubble_needs_newton_steps ... ok
-test moderate_bubble_and_dew_temperatures_meet_their_sums ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_5_fugacity.rs (target/debug/build/ricemath-cubic-eos/a9ff2342ff92ff14/out/mutants_5_fugacity-a9ff2342ff92ff14)
-
-running 4 tests
-test saturation_temperature_guarded_start ... ok
-test saturation_sweep_f32 ... ok
-test stable_three_component_feeds_are_exactly_trivial ... ok
-test saturation_sweep_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_6_float_rachford_rice.rs (target/debug/build/ricemath-cubic-eos/6f937ded0baf8390/out/mutants_6_float_rachford_rice-6f937ded0baf8390)
-
-running 3 tests
-test d2a_dt2_rejects_negative_sqrt_alpha ... ok
-test nan_low_payload_bits_are_dropped ... ok
-test quiet_nan_keeps_its_quiet_bit ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_7_fugacity.rs (target/debug/build/ricemath-cubic-eos/a5b7eb385bee5f48/out/mutants_7_fugacity-a5b7eb385bee5f48)
-
-running 8 tests
-test saturation_pressure_unrepresentable_parameters ... ok
-test saturation_work_is_mix_work_plus_three ... ok
-test saturation_pressure_low_temperature_bracket_f32 ... ok
-test saturation_pressure_low_temperature_bracket_f64 ... ok
-test saturation_temperature_round_trip_tight ... ok
-test pure_saturation_tight_against_fixture ... ok
-test mixture_saturation_is_scale_invariant ... ok
-test stability_test_is_scale_invariant_for_unstable_feed ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/mutants_9_fugacity.rs (target/debug/build/ricemath-cubic-eos/f3e17f70a5235ce9/out/mutants_9_fugacity-f3e17f70a5235ce9)
-
-running 8 tests
-test dew_pressure_converges_with_a_tiny_incipient_fraction ... ok
-test saturation_pressure_zero_b_is_not_representable ... ok
-test saturation_temperature_with_reset_pressure_start ... ok
-test saturation_temperature_converges_near_critical ... ok
-test stability_test_accepts_very_large_amounts ... ok
-test saturation_temperature_stays_below_tc ... ok
-test dew_pressure_reports_the_trivial_solution ... ok
-test mixture_pressure_requires_every_residual ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/pure_saturation.rs (target/debug/build/ricemath-cubic-eos/b5fb8e12a5787023/out/pure_saturation-b5fb8e12a5787023)
-
-running 4 tests
-test equilibrium_f32 ... ok
-test equilibrium_f64 ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/rachford_rice.rs (target/debug/build/ricemath-cubic-eos/4b13fb9525580c0f/out/rachford_rice-4b13fb9525580c0f)
-
-running 7 tests
-test invalid_inputs_and_precedence ... ok
-test input_checks ... ok
-test reciprocal_k_and_negative_flash ... ok
-test zero_feed_scaling_and_output_tails ... ok
-test material_balance_and_phase_sums ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-cubic-eos/ec8c2afced15baa4/out/readme_for_users-ec8c2afced15baa4)
-
-running 7 tests
-test first_line_is_the_crate_name ... ok
-test each_language_has_a_header_status_and_link ... ok
-test install_example_and_citations_are_in_order ... ok
-test install_has_cargo_add ... ok
-test introduction_comes_before_install ... ok
-test other_languages_come_after_example ... ok
-test no_repository_work_text ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-cubic-eos/7aae1e0b5d0cf213/out/replay_guard-7aae1e0b5d0cf213)
-
-running 7 tests
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
-test replay_rejects_a_wrong_direction - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test helper_accepts_the_f32_oracle ... ok
-test helper_accepts_the_f64_oracle ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
-
-     Running tests/residual.rs (target/debug/build/ricemath-cubic-eos/1510ff1789bfd536/out/residual-1510ff1789bfd536)
-
-running 5 tests
-test input_checks_and_order ... ok
-test ideal_gas_limit ... ok
-test phase_identities_and_composition_scale ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/roots.rs (target/debug/build/ricemath-cubic-eos/e524b660835dcde4/out/roots-e524b660835dcde4)
-
-running 7 tests
-test cubic_residual_and_order ... ok
-test ideal_gas_root ... ok
-test input_checks ... ok
-test phase_order_and_stability ... ok
-test small_liquid_roots_f32 ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/stability.rs (target/debug/build/ricemath-cubic-eos/a1df1a458bb54691/out/stability-a1df1a458bb54691)
-
-running 6 tests
-test validation_order ... ok
-test feed_identity ... ok
-test pure_and_zero_support ... ok
-test split_feed ... ok
-test convergence_limit ... ok
-test references ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-cubic-eos/c45e49a2bd1e00f0/out/sverif-c45e49a2bd1e00f0)
-
-running 44 tests
-test doc_audit_rejects_incomplete_docs ... ok
-test f32_overflow_and_underflow ... ok
-test extreme_scalar_inputs_f32 ... ok
-test extreme_scalar_inputs_f64 ... ok
-test extension_functions_by_module_path ... ok
-test low_pressure_and_volumes_f32 ... ok
-test low_pressure_and_volumes_f64 ... ok
-test low_pressure_limit_f64 ... ok
-test low_pressure_limit_f32 ... ok
-test mixture_critical_f32 ... ok
-test mixture_critical_f64 ... ok
-test mixture_function_matrix_f32 ... ok
-test mixture_new_matrix_f32 ... ok
-test mixture_function_matrix_f64 ... ok
-test mixture_new_matrix_f64 ... ok
-test omega_endpoints_and_neighbors ... ok
-test fresh_wilson_flash_coverage ... ok
-test flash_classes_f32 ... ok
-test pressure_order_and_storage_f32 ... ok
-test pressure_order_and_storage_f64 ... ok
-test public_core_docs_have_units_range_errors_and_example ... ok
-test permutation_and_split_f64 ... ok
-test pure_critical_f32 ... ok
-test published_coefficients_round_once ... ok
-test pure_critical_f64 ... ok
-test pure_saturation_matrix_f32 ... ok
-test pure_saturation_matrix_f64 ... ok
-test fresh_saturation_and_d2a_coverage ... ok
-test range_note_endpoints_f64 ... ok
-test range_note_endpoints_f32 ... ok
-test root_docs_and_plan_match_module_only_exports ... ok
-test special_values_and_order_f32 ... ok
-test special_values_and_order_f64 ... ok
-test permutation_and_split_f32 ... ok
-test flash_classes_f64 ... ok
-test wilson_saturation_degeneracy_f32 ... ok
-test wilson_saturation_degeneracy_f64 ... ok
-test stability_thresholds_f64 ... ok
-test root_transitions_f64 ... ok
-test stability_thresholds_f32 ... ok
-test root_transitions_f32 ... ok
-test fresh_f32 ... ok
-test fresh_f64 ... ok
-test oracle_ln_phi_routes_agree_off_root ... ok
-
-test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
-
-     Running tests/thermo_identities.rs (target/debug/build/ricemath-cubic-eos/489c6648a6ddc613/out/thermo_identities-489c6648a6ddc613)
-
-running 8 tests
-test thermal_wilson_f64 ... ok
-test thermal_wilson_f32 ... ok
-test flash_f32 ... ok
-test algebra_f64 ... ok
-test algebra_f32 ... ok
-test flash_f64 ... ok
-test differentials_f64 ... ok
-test differentials_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/volume.rs (target/debug/build/ricemath-cubic-eos/b182dfaa9fb5fe38/out/volume-b182dfaa9fb5fe38)
-
-running 7 tests
-test ln_phi_shift_zero_and_pressure_scale ... ok
-test ideal_gas_pressure_at_large_volume ... ok
-test pressure_falls_as_volume_rises ... ok
-test translated_volume_zero_and_uniform_shift ... ok
-test rejects_volume_at_or_below_b_and_bad_shift_length ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/wilson.rs (target/debug/build/ricemath-cubic-eos/f9b902cc27fa96f5/out/wilson-f9b902cc27fa96f5)
-
-running 10 tests
-test checks_follow_the_signature_order ... ok
-test k_is_one_at_wilson_pressure ... ok
-test k_at_critical_temperature_is_pc_over_p ... ok
-test omega_above_three_is_invalid ... ok
-test ln_of_k_matches_wilson_ln_k ... ok
-test overflow_is_no_value ... ok
-test pressure_rises_with_temperature ... ok
-test zero_temperature_is_invalid ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/wilson_flash.rs (target/debug/build/ricemath-cubic-eos/bcd021a8cceaae83/out/wilson_flash-bcd021a8cceaae83)
-
-running 3 tests
-test validation_errors ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/wilson_saturation.rs (target/debug/build/ricemath-cubic-eos/95499e3dd39d65d9/out/wilson_saturation-95499e3dd39d65d9)
-
-running 6 tests
-test invalid_inputs ... ok
-test bubble_temperature_rejects_constant_pressure_floor ... ok
-test properties_f64 ... ok
-test properties_f32 ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-   Doc-tests ricemath_cubic_eos
-
-running 53 tests
-test src/eos.rs - eos::Family::deltas (line 70) ... ok
-test src/eos.rs - eos::omega_b (line 186) ... ok
-test src/eos.rs - eos::omega_a (line 157) ... ok
-test src/eos.rs - eos::Reduced<T>::ln_z_minus_b (line 496) ... ok
-test src/eos.rs - eos::m_factor (line 213) ... ok
-test src/eos.rs - eos::alpha (line 298) ... ok
-test src/eos.rs - eos::Reduced<T>::log_term (line 461) ... ok
-test src/eos.rs - eos::m_factor (line 234) ... ok
-test src/eos.rs - eos::pure_a (line 337) ... ok
-test src/eos.rs - eos::pure_b (line 421) ... ok
-test src/eos.rs - eos::pure_da_dt (line 385) ... ok
-test src/flash.rs - flash::FLASH_WORK (line 72) ... ok
-test src/flash.rs - flash::FlashPhase (line 82) ... ok
-test src/flash.rs - flash::Flash (line 104) ... ok
-test src/flash.rs - flash::pt_flash (line 197) ... ok
-test src/fugacity.rs - fugacity::bubble_pressure (line 571) ... ok
-test src/fugacity.rs - fugacity::ln_phi (line 75) ... ok
-test src/fugacity.rs - fugacity::saturation_temperature (line 492) ... ok
-test src/fugacity.rs - fugacity::saturation_pressure (line 357) ... ok
-test src/fugacity.rs - fugacity::stability_test (line 294) ... ok
-test src/fugacity.rs - fugacity::tangent_plane_distance (line 171) ... ok
-test src/lib.rs - (line 36) ... ok
-test src/lib.rs - (line 17) ... ok
-test src/fugacity.rs - fugacity::saturation_z (line 454) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::components (line 132) ... ok
-test src/lib.rs - (line 61) ... ok
-test src/mixing.rs - mixing::MixParams<T>::reduced (line 229) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::count (line 158) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::kij (line 185) ... ok
-test src/mixing.rs - mixing::mixture_params (line 280) ... ok
-test src/mixing.rs - mixing::mixture_d2a_dt2 (line 374) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::new (line 51) ... ok
-test src/rachford_rice.rs - rachford_rice::rachford_rice (line 90) ... ok
-test src/rachford_rice.rs - rachford_rice::phase_compositions (line 187) ... ok
-test src/mixing.rs - mixing::Mixture<'a,T>::family (line 106) ... ok
-test src/residual.rs - residual::residual_enthalpy (line 104) ... ok
-test src/residual.rs - residual::residual_entropy (line 156) ... ok
-test src/residual.rs - residual::residual_gibbs (line 208) ... ok
-test src/volume.rs - volume::ln_phi_shift (line 185) ... ok
-test src/volume.rs - volume::pressure (line 76) ... ok
-test src/roots.rs - roots::z_phase (line 241) ... ok
-test src/roots.rs - roots::z_roots (line 106) ... ok
-test src/volume.rs - volume::translated_volume (line 139) ... ok
-test src/roots.rs - roots::Roots (line 71) ... ok
-test src/wilson.rs - wilson::wilson_bubble_pressure (line 331) ... ok
-test src/wilson.rs - wilson::wilson_flash (line 498) ... ok
-test src/wilson.rs - wilson::wilson_dew_pressure (line 356) ... ok
-test src/wilson.rs - wilson::wilson_dew_temperature (line 414) ... ok
-test src/wilson.rs - wilson::wilson_bubble_temperature (line 383) ... ok
-test src/wilson.rs - wilson::wilson_k (line 77) ... ok
-test src/wilson.rs - wilson::wilson_pressure (line 157) ... ok
-test src/wilson.rs - wilson::wilson_vapor_fraction (line 443) ... ok
-test src/wilson.rs - wilson::wilson_ln_k (line 117) ... ok
-
-test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-all doctests ran in 0.63s; merged doctests compilation took 0.62s
-
-== cargo doc, warnings are errors
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-   Generated /home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/target/doc/ricemath_cubic_eos/index.html and 2 other files
-
-== no_std build for a microcontroller target (thumbv7em-none-eabihf)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-
-== C library: header is generated
-
-== C library: release build
-    Finished `release` profile [optimized] target(s) in 0.02s
-
-== C library: header is valid C99 and C++11
-
-== C library: no_std static library for thumbv7em-none-eabihf
-    Finished `release` profile [optimized] target(s) in 0.01s
-
-== C library: header names equal the exported symbols
-
-== C library: C99 smoke test
-304 checks
-
-== C library: example of docs/c-api.md, static and shared library, output as in the document
-
-== Go: build, vet, standard library only (go/)
-
-== Go: gofumpt -l and goimports -l print nothing
-
-== Go: staticcheck and golangci-lint
