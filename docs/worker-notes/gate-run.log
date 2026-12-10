@@ -1989,3 +1989,21 @@ skipped stability_f32:49: buffer length covered by tests/stability.rs::reference
 skipped stability_f32:77: buffer length covered by tests/stability.rs::references
 skipped stability_f32:78: buffer length covered by tests/stability.rs::references
 test_docs.m: 2/2 tests passed
+MATLAB replay: 8198 R lines, 0 differences (errors)
+test_errors.m: 5/5 tests passed
+test_part1.m: 6/6 tests passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_cubiceos_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 41 column 5
+
+test_pkg.m: 1/1 tests passed
+MATLAB replay: 8198 R lines, 0 differences (all)
+test_replay.m: 2/2 tests passed
