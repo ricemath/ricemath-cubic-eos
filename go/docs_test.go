@@ -2,6 +2,7 @@ package cubiceos
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -137,7 +138,7 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
 	for _, text := range []string{
 		"## Status\n", "## Use\n", "## API\n", "## Errors\n", "## Results and bits\n", "## Tests\n", "## Example\n",
-		"Go 1.24 or newer", "standard library", "not published", "replace ", "fixture row's tolerance",
+		"Go 1.24 or newer", "standard library", "go get ricemath.com/cubic-eos@latest", "fixture row's tolerance",
 		"same bounds as the Rust tests", "not bit-identical", "`T(x*y) + z`", "FMA",
 	} {
 		if !strings.Contains(strings.Join(strings.Fields(doc), " "), strings.Join(strings.Fields(text), " ")) {
@@ -146,5 +147,165 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 	}
 	if strings.Contains(doc, "TODO") {
 		t.Error("docs/go.md contains TODO")
+	}
+}
+
+// firstExampleDoc returns the first marked example code and the output lines of go/example_test.go.
+func firstExampleDoc(t *testing.T) (string, []string) {
+	t.Helper()
+	source := readDocFile(t, "example_test.go")
+	_, part, ok := strings.Cut(source, "// docs:start\n")
+	if !ok {
+		t.Fatal("example_test.go: missing docs:start")
+	}
+	code, rest, ok := strings.Cut(part, "// docs:end")
+	if !ok {
+		t.Fatal("example_test.go: missing docs:end")
+	}
+	lines := strings.Split(strings.TrimSuffix(code, "\t"), "\n")
+	for i := range lines {
+		lines[i] = strings.TrimPrefix(lines[i], "\t")
+	}
+	_, output, ok := strings.Cut(rest, "// Output:\n")
+	if !ok {
+		t.Fatal("example_test.go: missing Output")
+	}
+	var outputs []string
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimPrefix(line, "\t")
+		if !strings.HasPrefix(line, "// ") {
+			break
+		}
+		outputs = append(outputs, strings.TrimPrefix(line, "// "))
+	}
+	return strings.Join(lines, "\n"), outputs
+}
+
+// Given go/README.md, when read, then its sections are in the required order.
+func TestGoReadmeSectionsInOrder(t *testing.T) {
+	doc := readDocFile(t, "README.md")
+	at := 0
+	for _, heading := range []string{
+		"# cubiceos\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/cubic-eos.svg)](https://pkg.go.dev/ricemath.com/cubic-eos)",
+		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n",
+		"## Documentation\n", "## Licence\n",
+	} {
+		i := strings.Index(doc[at:], heading)
+		if i < 0 {
+			t.Fatalf("README.md: missing or out of order: %q", heading)
+		}
+		at += i + len(heading)
+	}
+}
+
+// Given go/README.md and the first example, when compared, then code and output agree and a diff names the line.
+func TestGoReadmeHoldsFirstExample(t *testing.T) {
+	doc := readDocFile(t, "README.md")
+	code, outputs := firstExampleDoc(t)
+	_, goBlock, ok := strings.Cut(doc, "```go\n")
+	if !ok {
+		t.Fatal("README.md: missing go block")
+	}
+	goBlock, _, _ = strings.Cut(goBlock, "```")
+	flat := make([]string, 0, 16)
+	for _, line := range strings.Split(goBlock, "\n") {
+		flat = append(flat, strings.TrimPrefix(line, "\t"))
+	}
+	if !strings.Contains(strings.Join(flat, "\n"), strings.TrimSpace(code)) {
+		t.Errorf("README.md: go block does not hold the first marked example:\n%s", code)
+	}
+	for _, line := range []string{"package main", "func main() {"} {
+		if !strings.Contains(goBlock, line) {
+			t.Errorf("README.md: go block missing %q", line)
+		}
+	}
+	before, textBlock, ok := strings.Cut(doc, "```text\n")
+	if !ok {
+		t.Fatal("README.md: missing text block")
+	}
+	textBlock, _, _ = strings.Cut(textBlock, "```")
+	lines := strings.Split(strings.TrimSuffix(textBlock, "\n"), "\n")
+	first := strings.Count(before, "\n") + 2
+	if len(lines) != len(outputs) {
+		t.Fatalf("README.md:%d: output has %d lines, want %d", first, len(lines), len(outputs))
+	}
+	for i, want := range outputs {
+		if lines[i] != want {
+			t.Errorf("README.md:%d: got %q, want %q", first+i, lines[i], want)
+		}
+	}
+}
+
+// Given the module documents, when their links are read, then each is relative to a file in go/ or https.
+func TestGoDocLinksResolve(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		prose := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readDocFile(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
+			target := m[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") {
+				t.Errorf("%s: link %q is neither relative nor https", name, target)
+				continue
+			}
+			file, _, _ := strings.Cut(target, "#")
+			if file == "" {
+				continue
+			}
+			if _, err := os.Stat(filepath.Clean(file)); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when read, then its top version equals Version.
+func TestGoChangelogTopVersion(t *testing.T) {
+	doc := readDocFile(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(doc)
+	if m == nil {
+		t.Fatal("CHANGELOG.md: no version entry")
+	}
+	if m[1] != Version {
+		t.Errorf("CHANGELOG.md: top version %q, want %q", m[1], Version)
+	}
+	if !strings.Contains(doc, "go/v<version>") {
+		t.Error("CHANGELOG.md: missing tag form go/v<version>")
+	}
+}
+
+// Given the files in go/, when read, then none uses a replace line for this module.
+func TestGoFilesHaveNoReplaceLine(t *testing.T) {
+	module := "ricemath.com/" + "cubic-eos"
+	oldPath := "github.com/ricemath/ricemath-cubic-eos" + "-rust/go"
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	err = fs.WalkDir(root.FS(), ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, readErr := fs.ReadFile(root.FS(), path)
+		if readErr != nil {
+			return readErr
+		}
+		text := string(data)
+		if strings.Contains(text, oldPath) {
+			t.Errorf("%s: names %s", path, oldPath)
+		}
+		for _, line := range strings.Split(text, "\n") {
+			if strings.Contains(line, "replace") && strings.Contains(line, module) &&
+				(strings.HasPrefix(strings.TrimSpace(line), "replace") || strings.Contains(line, "=>")) {
+				t.Errorf("%s: replace line for %s: %q", path, module, line)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

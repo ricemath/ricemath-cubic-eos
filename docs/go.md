@@ -1,7 +1,7 @@
 # Pure Go library
 
 `go/` ports the Rust public API in package `cubiceos`, using only the Go standard
-library. It has no C dependency and is not published. Component constants,
+library. It has no C dependency. Component constants,
 compositions, interactions and volume shifts are caller inputs; no property database
 is included. The function comments give parameter lists and validation order.
 
@@ -25,14 +25,13 @@ The module path is `ricemath.com/cubic-eos`; the package
 name is `cubiceos`. Use Go 1.24 or newer. The module has no third-party dependency,
 no `require` directive and no `go.sum`.
 
-Until publication, use a clone and add these lines to your application's `go.mod`,
-adjusting the local path to the clone:
+Install it from the module proxy:
 
-```go
-require ricemath.com/cubic-eos v0.0.0
-
-replace ricemath.com/cubic-eos => ../ricemath-cubic-eos-rust/go
+```sh
+go get ricemath.com/cubic-eos@latest
 ```
+
+See [go/README.md](../go/README.md) for a short guide.
 
 Import it as:
 
