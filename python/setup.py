@@ -71,11 +71,14 @@ class NativeDistribution(Distribution):
         return True
 
 
+BUILD_BASE = ROOT / "target" / "python-build"
+BUILD_BASE.mkdir(parents=True, exist_ok=True)
+
 setup(
     distclass=NativeDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={
-        "build": {"build_base": str(ROOT / "target" / "python-build")},
-        "egg_info": {"egg_base": str(ROOT / "target" / "python-build")},
+        "build": {"build_base": str(BUILD_BASE)},
+        "egg_info": {"egg_base": str(BUILD_BASE)},
     },
 )
