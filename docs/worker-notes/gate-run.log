@@ -2007,3 +2007,163 @@ warning: called from
 test_pkg.m: 1/1 tests passed
 MATLAB replay: 8198 R lines, 0 differences (all)
 test_replay.m: 2/2 tests passed
+test_shapes.m: 2/2 tests passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then 37 scalar and matrix functions match
+ok 1 - Given JSDoc, when metadata is checked, then 37 scalar and matrix functions match
+  ---
+  duration_ms: 52.423511
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the first differing line names OMEGA_A
+ok 2 - Given changed param text, when checked, then the first differing line names OMEGA_A
+  ---
+  duration_ms: 61.876684
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, when generated, then the function is named
+ok 3 - Given missing descriptions, when generated, then the function is named
+  ---
+  duration_ms: 144.529148
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then namespace, resources and XML are validated
+ok 4 - Given a manifest, when checked, then namespace, resources and XML are validated
+  ---
+  duration_ms: 416.002416
+  type: 'test'
+  ...
+# Subtest: Given a build, when emitted, then its page, wrapper and resource files exist
+ok 5 - Given a build, when emitted, then its page, wrapper and resource files exist
+  ---
+  duration_ms: 2120.591286
+  type: 'test'
+  ...
+# Subtest: Given Office ready, when wasm loads, then every function is associated and errors use Office codes
+ok 6 - Given Office ready, when wasm loads, then every function is associated and errors use Office codes
+  ---
+  duration_ms: 79.904451
+  type: 'test'
+  ...
+# Subtest: Given no engine, when read, then initialization is required
+ok 7 - Given no engine, when read, then initialization is required
+  ---
+  duration_ms: 1.965172
+  type: 'test'
+  ...
+# Subtest: Given the engine, when functions dispatch, then f64 bits match
+ok 8 - Given the engine, when functions dispatch, then f64 bits match
+  ---
+  duration_ms: 5.58999
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when called, then NUM names the input
+ok 9 - Given invalid inputs, when called, then NUM names the input
+  ---
+  duration_ms: 3.559816
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then kinds and messages survive
+ok 10 - Given wrapper errors, when mapped, then kinds and messages survive
+  ---
+  duration_ms: 1.637054
+  type: 'test'
+  ...
+# Subtest: Given absent tools, when the Excel gate runs, then it fails without writes
+ok 11 - Given absent tools, when the Excel gate runs, then it fails without writes
+  ---
+  duration_ms: 14.768623
+  type: 'test'
+  ...
+# Subtest: Given malformed lint exceptions, when the gate runs, then file and line are named
+ok 12 - Given malformed lint exceptions, when the gate runs, then file and line are named
+  ---
+  duration_ms: 169.710037
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the Node example runs, then output and source match
+ok 13 - Given the guide, when the Node example runs, then output and source match
+  ---
+  duration_ms: 218.466435
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then failure names that line
+ok 14 - Given a changed output line, when compared, then failure names that line
+  ---
+  duration_ms: 4.91238
+  type: 'test'
+  ...
+# Subtest: Given the guide, when inspected, then sections, owner steps and every id exist
+ok 15 - Given the guide, when inspected, then sections, owner steps and every id exist
+  ---
+  duration_ms: 3.012823
+  type: 'test'
+  ...
+# Subtest: Given part 3, when exports are inspected, then all 16 bindings exist
+ok 16 - Given part 3, when exports are inspected, then all 16 bindings exist
+  ---
+  duration_ms: 1.562326
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per binding, when called, then wrapper bits and spill shapes match
+ok 17 - Given two valid inputs per binding, when called, then wrapper bits and spill shapes match
+  ---
+  duration_ms: 14.235428
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel NUM names the argument
+ok 18 - Given invalid inputs in each module, when called, then Excel NUM names the argument
+  ---
+  duration_ms: 1.566563
+  type: 'test'
+  ...
+# Subtest: Given part 2, when exports are inspected, then all 17 bindings exist
+ok 19 - Given part 2, when exports are inspected, then all 17 bindings exist
+  ---
+  duration_ms: 2.491441
+  type: 'test'
+  ...
+# Subtest: Given native results, when bound functions replay, then bits and mapped errors match
+ok 20 - Given native results, when bound functions replay, then bits and mapped errors match
+  ---
+  duration_ms: 363.970626
+  type: 'test'
+  ...
+# Excel replay: 4097 f64 rows with equal bits/errors; zero unbound rows
+# Subtest: Given malformed ranges and codes, when called, then NUM prevents coercion
+ok 21 - Given malformed ranges and codes, when called, then NUM prevents coercion
+  ---
+  duration_ms: 1.153887
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3041.424427
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-cubic-eos v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work)
+   Compiling ricemath-cubic-eos-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.77s
+
+== XLL: cross build with -Werror
