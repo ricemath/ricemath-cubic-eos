@@ -137,7 +137,7 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
 	for _, text := range []string{
 		"## Status\n", "## Use\n", "## API\n", "## Errors\n", "## Results and bits\n", "## Tests\n", "## Example\n",
-		"Go 1.24 or newer", "standard library", "not published", "replace ", "fixture row's tolerance",
+		"Go 1.24 or newer", "standard library", "go get ricemath.com/cubic-eos@latest", "fixture row's tolerance",
 		"same bounds as the Rust tests", "not bit-identical", "`T(x*y) + z`", "FMA",
 	} {
 		if !strings.Contains(strings.Join(strings.Fields(doc), " "), strings.Join(strings.Fields(text), " ")) {
