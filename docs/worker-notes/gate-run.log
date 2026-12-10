@@ -2167,3 +2167,38 @@ ok 21 - Given malformed ranges and codes, when called, then NUM prevents coercio
     Finished `release` profile [optimized] target(s) in 5.77s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/excel-xll/src/xll.c.
+78308 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/excel-xll/tests/harness.c.
+159616 warnings generated.
+
+== XLL: UDF harness under wine
+skipped values:979: buffer length covered by tests/mixing.rs::replay_f64
+skipped values:1958: buffer length covered by tests/fugacity.rs::replay_f64
+skipped values:2415: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2428: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2429: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2725: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values:2870: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values_f32:978: buffer length covered by tests/mixing.rs::replay_f32
+skipped values_f32:1957: buffer length covered by tests/fugacity.rs::replay_f32
+skipped values_f32:2414: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2427: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2428: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2724: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped values_f32:2869: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped mix_saturation:31: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation:32: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation_f32:31: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mix_saturation_f32:32: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mixing_d2a:169: buffer length covered by tests/mixing_d2a.rs::route_o_f64
+skipped mixing_d2a_f32:169: buffer length covered by tests/mixing_d2a.rs::route_o_f32
+skipped stability:49: buffer length covered by tests/stability.rs::references
+skipped stability:77: buffer length covered by tests/stability.rs::references
+skipped stability:78: buffer length covered by tests/stability.rs::references
+skipped stability_f32:49: buffer length covered by tests/stability.rs::references
+skipped stability_f32:77: buffer length covered by tests/stability.rs::references
+skipped stability_f32:78: buffer length covered by tests/stability.rs::references
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/target/xll/wine'
