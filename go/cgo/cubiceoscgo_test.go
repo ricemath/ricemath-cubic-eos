@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cubiceoscgo
 
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	c "github.com/ricemath/ricemath-cubic-eos-rust/go"
-	"github.com/ricemath/ricemath-cubic-eos-rust/go/internal/fixture"
+	c "ricemath.com/cubic-eos"
+	"ricemath.com/cubic-eos/internal/fixture"
 )
 
 type api[T c.Float] struct {
@@ -76,7 +76,7 @@ func must[V any](v V, err error) V {
 	return v
 }
 func number(s string) float64      { return must(strconv.ParseFloat(s, 64)) }
-func table(name string) [][]string { return must(fixture.Read("../../tests/fixtures/" + name)).Rows }
+func table(name string) [][]string { return must(fixture.Read("../testdata/fixtures/" + name)).Rows }
 
 type caseData map[string][]float64
 

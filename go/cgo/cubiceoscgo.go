@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cubiceoscgo
 
@@ -52,7 +52,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	cubiceos "github.com/ricemath/ricemath-cubic-eos-rust/go"
+	cubiceos "ricemath.com/cubic-eos"
 )
 
 // cast is confined to pointer-free Go/C boundary values with identical field layouts.

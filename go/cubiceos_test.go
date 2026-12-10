@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cubic-eos-rust/go/internal/fixture"
+	"ricemath.com/cubic-eos/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "version = \""+Version+"\"\n") {
 		t.Fatalf("version %q differs from Cargo.toml", Version)
 	}
@@ -71,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values_f32.tsv", "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup", 3153},
 	} {
 		t.Run(tc.file, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + tc.file)
+			table, err := fixture.Read("testdata/fixtures/" + tc.file)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -155,7 +152,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-cubic-eos-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/cubic-eos\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %s", data)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-cubic-eos-rust/go
+module ricemath.com/cubic-eos
 
 go 1.24
