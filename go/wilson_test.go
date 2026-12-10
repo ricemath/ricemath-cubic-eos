@@ -29,7 +29,7 @@ func testWilson[T Float](t *testing.T) {
 	for _, stem := range []string{"wilson_saturation", "wilson_flash"} {
 		name := stem + choose(is32[T](), "_f32.tsv", ".tsv")
 		counts := map[string]int{}
-		for _, row := range table("data/" + name).Rows {
+		for _, row := range dataTable(t, name).Rows {
 			c := caseOf(number(row[1]))
 			comps := make([]Component[T], len(c["tc"]))
 			for i := range comps {

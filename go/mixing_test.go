@@ -52,7 +52,7 @@ func replayMixRR[T Float](t *testing.T) {
 	}
 	name := choose(is32[T](), "mixing_d2a_f32.tsv", "mixing_d2a.tsv")
 	values, errors := 0, 0
-	for _, row := range table("data/" + name).Rows {
+	for _, row := range dataTable(t, name).Rows {
 		mix, err := caseMixture[T](family(number(row[1])), caseOf(number(row[2])))
 		var got T
 		if err == nil {

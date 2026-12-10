@@ -79,7 +79,7 @@ func outputDocProblems(doc string, outputs []string) []string {
 
 // Given the document and examples, when compared, then marked code and output agree.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	for _, problem := range exampleDocProblems(doc, source) {
 		t.Error(problem)
@@ -88,7 +88,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given changed example output, when checked, then the diagnostic names the document line.
 func TestDocsGoRejectsChangedOutput(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	const prefix = "omega_a "
 	start := strings.Index(doc, "<!-- expected output of go/example_test.go -->")
@@ -112,7 +112,7 @@ func TestDocsGoRejectsChangedOutput(t *testing.T) {
 
 // Given the Rust-to-Go coverage map, when read, then each mapped function appears in the document.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "flash_test.go")
 	_, mapping, ok := strings.Cut(source, "ports := map[string]any{")
 	if !ok {
@@ -134,7 +134,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // Given the user document, when read, then required usage and accuracy guidance is present.
 func TestDocsGoRequiredGuidance(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	for _, text := range []string{
 		"## Status\n", "## Use\n", "## API\n", "## Errors\n", "## Results and bits\n", "## Tests\n", "## Example\n",
 		"Go 1.24 or newer", "standard library", "not published", "replace ", "fixture row's tolerance",

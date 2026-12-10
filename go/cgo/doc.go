@@ -1,6 +1,12 @@
 // Package cubiceoscgo calls the Rust cubic EOS implementation through its C API.
 // It needs cgo, a C compiler, and target/release/libricemath_cubic_eos_capi.a;
 // build the static library with cargo build --release -p ricemath-cubic-eos-capi.
+//
+// This package is for tests in a clone of the repository. Build the C library
+// first (cargo build --release of the capi crate, as tools/gate.sh does). Then
+// run go test -tags ricemath_capi ./cgo/... in go/. It does not work from the
+// module cache.
+//
 // The pure Go default cubiceos supplies Family, Phase, Component, Mixture,
 // MixParams, Reduced, Roots and Flash.
 // Unsuffixed functions use float64; F32 functions use float32. Reduced is the
