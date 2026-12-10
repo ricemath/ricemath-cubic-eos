@@ -1850,3 +1850,142 @@ tests/test_clean_build.py::test_build_hook_runs_on_clean_copy
     Checking pyrmathcubiceos-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/python/pyo3)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.89s
    Compiling pyrmathcubiceos-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120520-46454e2142d6464c9bd879e41b765888/demand-c2df36327d6042fcb579cf796e97c199-20261209-234139/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running unittests src/lib.rs (python/pyo3/target/debug/build/pyrmathcubiceos-pyo3/08f597c56388b90c/out/_native_pyo3-08f597c56388b90c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pyo3_errors.rs (python/pyo3/target/debug/build/pyrmathcubiceos-pyo3/7dcb0c039896c2ac/out/pyo3_errors-7dcb0c039896c2ac)
+
+running 6 tests
+test pyo3_package_builds_clean ... ok
+test pyo3_package_is_outside_the_root_workspace ... ok
+test each_status_maps_to_the_same_class ... ok
+test error_classes_match_the_ctypes_layer ... ok
+test pyo3_module_imports ... ok
+test core_errors_have_the_c_status ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/pyo3_functions.rs (python/pyo3/target/debug/build/pyrmathcubiceos-pyo3/ca9fc6e72337facf/out/pyo3_functions-ca9fc6e72337facf)
+
+running 6 tests
+test no_unsafe_and_no_numpy ... ok
+test errors_match_per_function ... ok
+test slice_inputs_use_the_buffer_protocol ... ok
+test f64_and_f32_results_match_the_ctypes_layer ... ok
+test stubs_match_the_module ... ok
+test public_names_and_signatures_match ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/CubicEos.pm syntax OK
+perl/lib/Math/RiceMath/CubicEos/Error.pm syntax OK
+perl/lib/Math/RiceMath/CubicEos/FFI.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/CubicEos.pm source OK
+perl/lib/Math/RiceMath/CubicEos/Error.pm source OK
+perl/lib/Math/RiceMath/CubicEos/FFI.pm source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/02-part2.t source OK
+perl/t/00-dist.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+skipped values:979: buffer length covered by tests/mixing.rs::replay_f64
+skipped values:1958: buffer length covered by tests/fugacity.rs::replay_f64
+skipped values:2415: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2428: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2429: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2725: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values:2870: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values_f32:978: buffer length covered by tests/mixing.rs::replay_f32
+skipped values_f32:1957: buffer length covered by tests/fugacity.rs::replay_f32
+skipped values_f32:2414: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2427: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2428: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2724: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped values_f32:2869: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped mix_saturation:31: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation:32: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation_f32:31: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mix_saturation_f32:32: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mixing_d2a:169: buffer length covered by tests/mixing_d2a.rs::route_o_f64
+skipped mixing_d2a_f32:169: buffer length covered by tests/mixing_d2a.rs::route_o_f32
+skipped stability:49: buffer length covered by tests/stability.rs::references
+skipped stability:77: buffer length covered by tests/stability.rs::references
+skipped stability:78: buffer length covered by tests/stability.rs::references
+skipped stability_f32:49: buffer length covered by tests/stability.rs::references
+skipped stability_f32:77: buffer length covered by tests/stability.rs::references
+skipped stability_f32:78: buffer length covered by tests/stability.rs::references
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=709,  2 wallclock secs ( 0.10 usr  0.01 sys +  2.33 cusr  0.34 csys =  2.78 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+skipped values:979: buffer length covered by tests/mixing.rs::replay_f64
+skipped values:1958: buffer length covered by tests/fugacity.rs::replay_f64
+skipped values:2415: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2428: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2429: buffer length covered by tests/volume.rs::replay_f64
+skipped values:2725: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values:2870: buffer length covered by tests/rachford_rice.rs::replay_f64
+skipped values_f32:978: buffer length covered by tests/mixing.rs::replay_f32
+skipped values_f32:1957: buffer length covered by tests/fugacity.rs::replay_f32
+skipped values_f32:2414: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2427: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2428: buffer length covered by tests/volume.rs::replay_f32
+skipped values_f32:2724: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped values_f32:2869: buffer length covered by tests/rachford_rice.rs::replay_f32
+skipped mix_saturation:31: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation:32: buffer length covered by tests/mix_saturation.rs::replay_f64
+skipped mix_saturation_f32:31: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mix_saturation_f32:32: buffer length covered by tests/mix_saturation.rs::replay_f32
+skipped mixing_d2a:169: buffer length covered by tests/mixing_d2a.rs::route_o_f64
+skipped mixing_d2a_f32:169: buffer length covered by tests/mixing_d2a.rs::route_o_f32
+skipped stability:49: buffer length covered by tests/stability.rs::references
+skipped stability:77: buffer length covered by tests/stability.rs::references
+skipped stability:78: buffer length covered by tests/stability.rs::references
+skipped stability_f32:49: buffer length covered by tests/stability.rs::references
+skipped stability_f32:77: buffer length covered by tests/stability.rs::references
+skipped stability_f32:78: buffer length covered by tests/stability.rs::references
+test_docs.m: 2/2 tests passed
