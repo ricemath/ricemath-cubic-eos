@@ -17,8 +17,8 @@ fn pair() -> [Component<f64>; 2] {
     ]
 }
 
-fn is_work_error<T>(r: Result<T, Error>) -> bool {
-    matches!(r, Err(Error::InvalidInput { name: "work", .. }))
+fn is_work_error<T>(r: &Result<T, Error>) -> bool {
+    matches!(*r, Err(Error::InvalidInput { name: "work", .. }))
 }
 
 /// Given two components, when `work` has 5 entries (less than 3 n), then the residual call rejects `work`.
@@ -27,7 +27,7 @@ fn residual_work_needs_three_per_component() {
     let comps = pair();
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let r = residual_enthalpy(&mix, &[0.5, 0.5], 300.0, 1e5, 0.99, &mut [0.0; 5]);
-    assert!(is_work_error(r));
+    assert!(is_work_error(&r));
     let ok = residual_enthalpy(&mix, &[0.5, 0.5], 300.0, 1e5, 0.99, &mut [0.0; 6]);
     assert!(ok.is_ok());
 }
@@ -38,7 +38,7 @@ fn pressure_work_needs_three_per_component() {
     let comps = pair();
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
     let r = pressure(&mix, &[0.5, 0.5], 300.0, 1e-3, &mut [0.0; 5]);
-    assert!(is_work_error(r));
+    assert!(is_work_error(&r));
     let ok = pressure(&mix, &[0.5, 0.5], 300.0, 1e-3, &mut [0.0; 6]);
     assert!(ok.is_ok());
 }
