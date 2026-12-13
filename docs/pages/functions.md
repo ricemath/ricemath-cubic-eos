@@ -103,12 +103,9 @@ These functions are in `eos`; the free functions are also at the crate root.
 Call `deltas` as a method on a Family value.
 
 ### deltas
-
 **In plain words:** Gives the two constants that set the shape of the chosen pressure model. Use them when you build your own calculation.
 
-**Inputs:**
-
-- `self` (no unit): any Family choice.
+**Inputs:** `self` (no unit): any Family choice.
 
 **Result:** Two dimensionless constants, d1 and d2.
 
@@ -117,12 +114,9 @@ Call `deltas` as a method on a Family value.
 **Method:** Selects stored constants for the family.
 
 ### omega_a
-
 **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
+**Inputs:** `family` (no unit): any Family choice.
 
 **Result:** The dimensionless attraction constant.
 
@@ -131,12 +125,9 @@ Call `deltas` as a method on a Family value.
 **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### omega_b
-
 **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
+**Inputs:** `family` (no unit): any Family choice.
 
 **Result:** The dimensionless co-volume constant.
 
@@ -145,13 +136,9 @@ Call `deltas` as a method on a Family value.
 **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### m_factor
-
 **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `omega` (1): finite acentric factor in [-1, 3].
+**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3].
 
 **Result:** The dimensionless factor m.
 
@@ -160,14 +147,9 @@ Call `deltas` as a method on a Family value.
 **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 
 ### alpha
-
 **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `omega` (1): finite acentric factor in [-1, 3].
-- `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
+**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
 
 **Result:** The dimensionless attraction multiplier.
 
@@ -176,7 +158,6 @@ Call `deltas` as a method on a Family value.
 **Method:** Squares the temperature root factor.
 
 ### pure_a
-
 **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
 
 **Inputs:**
@@ -193,7 +174,6 @@ Call `deltas` as a method on a Family value.
 **Method:** Scales the critical attraction parameter by alpha.
 
 ### pure_da_dt
-
 **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
 
 **Inputs:**
@@ -210,13 +190,9 @@ Call `deltas` as a method on a Family value.
 **Method:** Differentiates the attraction rule analytically.
 
 ### pure_b
-
 **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
 
 **Result:** Co-volume b in m³/mol.
 
@@ -232,14 +208,9 @@ Call `reduced` on MixParams, and the two logarithm methods on Reduced.
 Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate root.
 
 ### new
-
 **In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
+**Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
 
 **Result:** A Mixture that borrows the input slices.
 
@@ -248,12 +219,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Validates the component fields and interaction table before borrowing them.
 
 ### family
-
 **In plain words:** Tells you which model a mixture uses. Use it to select matching root calculations.
 
-**Inputs:**
-
-- `self` (no unit): a checked Mixture.
+**Inputs:** `self` (no unit): a checked Mixture.
 
 **Result:** The stored Family choice.
 
@@ -262,12 +230,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Reads the stored mixture data.
 
 ### components
-
 **In plain words:** Gives you the original substance data in their input order. Use it to inspect the mixture inputs.
 
-**Inputs:**
-
-- `self` (no unit): a checked Mixture.
+**Inputs:** `self` (no unit): a checked Mixture.
 
 **Result:** A borrowed slice of the checked Component values.
 
@@ -276,12 +241,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Reads the stored mixture data.
 
 ### count
-
 **In plain words:** Tells you how many substances the mixture contains. Use it to size your arrays.
 
-**Inputs:**
-
-- `self` (no unit): a checked Mixture.
+**Inputs:** `self` (no unit): a checked Mixture.
 
 **Result:** An integer n >= 1 (no unit).
 
@@ -290,13 +252,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Reads the stored mixture data.
 
 ### kij
-
 **In plain words:** Gives the adjustment for attraction between two substances. Use it to inspect one pair in your mixture.
 
-**Inputs:**
-
-- `self` (no unit): a checked Mixture.
-- `i`, `j` (no unit): zero-based indices; use each in 0..n.
+**Inputs:** `self` (no unit): a checked Mixture. `i`, `j` (no unit): zero-based indices; use each in 0..n.
 
 **Result:** The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
 
@@ -305,7 +263,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Looks up the flattened row-order offset, with zero for a missing entry.
 
 ### mixture_params
-
 **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
 
 **Inputs:**
@@ -323,7 +280,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 
 ### mixture_d2a_dt2
-
 **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
 
 **Inputs:**
@@ -341,14 +297,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 
 ### reduced
-
 **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
 
-**Inputs:**
-
-- `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** Reduced with dimensionless A and B.
 
@@ -357,14 +308,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Scales a and b with temperature, pressure and the gas constant.
 
 ### log_term
-
 **In plain words:** Gives the attraction part of a property calculation without losing small changes at low pressure. Use it when you build a residual-property calculation.
 
-**Inputs:**
-
-- `self`: Reduced with finite dimensionless B >= 0; A is unused.
-- `family` (no unit): any Family choice.
-- `z` (1): finite compressibility factor > B.
+**Inputs:** `self`: Reduced with finite dimensionless B >= 0; A is unused. `family` (no unit): any Family choice. `z` (1): finite compressibility factor > B.
 
 **Result:** The dimensionless attraction logarithm L.
 
@@ -373,13 +319,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Uses ln_1p for the log ratio, with the van der Waals limit handled directly.
 
 ### ln_z_minus_b
-
 **In plain words:** Gives the particle-space part of a property calculation with care near ideal-gas behavior. Use it when you build a residual-property calculation.
 
-**Inputs:**
-
-- `self`: Reduced with finite dimensionless B >= 0; A is unused.
-- `z` (1): finite compressibility factor > B.
+**Inputs:** `self`: Reduced with finite dimensionless B >= 0; A is unused. `z` (1): finite compressibility factor > B.
 
 **Result:** The dimensionless natural logarithm of Z minus B.
 
@@ -390,14 +332,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ## Volumes and phase roots
 
 ### z_roots
-
 **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `a` (1): finite reduced attraction A >= 0.
-- `b` (1): finite reduced co-volume B > 0.
+**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0.
 
 **Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
 
@@ -406,7 +343,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 
 ### z_phase
-
 **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
 
 **Inputs:**
@@ -423,7 +359,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Selects from z_roots by size or residual Gibbs energy.
 
 ### pressure
-
 **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
 
 **Inputs:**
@@ -441,14 +376,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Evaluates the chosen cubic pressure model without volume translation.
 
 ### translated_volume
-
 **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
 
-**Inputs:**
-
-- `x` (1 or mol): finite amounts >= 0, with a finite sum > 0.
-- `c` (m³/mol): one finite shift per entry of x; either sign.
-- `v` (m³/mol): finite unshifted volume; either sign.
+**Inputs:** `x` (1 or mol): finite amounts >= 0, with a finite sum > 0. `c` (m³/mol): one finite shift per entry of x; either sign. `v` (m³/mol): finite unshifted volume; either sign.
 
 **Result:** The shifted molar volume in m³/mol; it can be zero or negative.
 
@@ -457,14 +387,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Subtracts the composition-weighted shift from v.
 
 ### ln_phi_shift
-
 **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
 
-**Inputs:**
-
-- `c` (m³/mol): finite component shift; either sign.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** An additive dimensionless correction to ln phi.
 
@@ -475,7 +400,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ## Fugacity and residual properties
 
 ### ln_phi
-
 **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
 
 **Inputs:**
@@ -495,7 +419,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 
 ### residual_enthalpy
-
 **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
 
 **Inputs:**
@@ -514,7 +437,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### residual_entropy
-
 **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
 
 **Inputs:**
@@ -533,7 +455,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### residual_gibbs
-
 **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
 
 **Inputs:**
@@ -554,13 +475,9 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ## Phase amounts from supplied ratios
 
 ### rachford_rice
-
 **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
 
-**Inputs:**
-
-- `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0.
-- `k` (1): exactly one finite K value > 0 per feed entry.
+**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry.
 
 **Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 
@@ -569,7 +486,6 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 
 ### phase_compositions
-
 **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
 
 **Inputs:**
@@ -591,14 +507,9 @@ These functions are in `wilson`.
 Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 ### wilson_k
-
 **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
 
-**Inputs:**
-
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** A dimensionless K estimate.
 
@@ -607,14 +518,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### wilson_ln_k
-
 **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
 
-**Inputs:**
-
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** The dimensionless natural logarithm of the K estimate.
 
@@ -623,13 +529,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### wilson_pressure
-
 **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
 
-**Inputs:**
-
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0.
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0.
 
 **Result:** An estimated vapor pressure in Pa.
 
@@ -638,14 +540,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### wilson_bubble_pressure
-
 **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
 
-**Inputs:**
-
-- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
 
 **Result:** The estimated bubble pressure in Pa.
 
@@ -654,14 +551,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Combines pure Wilson pressures with composition weights.
 
 ### wilson_bubble_temperature
-
 **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
 
-**Inputs:**
-
-- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** The estimated bubble temperature in K.
 
@@ -670,14 +562,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### wilson_dew_pressure
-
 **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
 
-**Inputs:**
-
-- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
 
 **Result:** The estimated dew pressure in Pa.
 
@@ -686,14 +573,9 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Combines pure Wilson pressures with composition weights.
 
 ### wilson_dew_temperature
-
 **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
 
-**Inputs:**
-
-- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `p` (Pa): finite pressure > 0.
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** The estimated dew temperature in K.
 
@@ -702,7 +584,6 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### wilson_vapor_fraction
-
 **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
 
 **Inputs:**
@@ -720,7 +601,6 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 
 ### wilson_flash
-
 **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
 
 **Inputs:**
@@ -744,7 +624,6 @@ Import `pt_flash` from the crate root.
 Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
 ### pt_flash
-
 **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
 
 **Inputs:**
@@ -763,7 +642,6 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
 ### tangent_plane_distance
-
 **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
 
 **Inputs:**
@@ -782,7 +660,6 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 
 ### stability_test
-
 **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
 
 **Inputs:**
@@ -805,14 +682,9 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 Import these functions from `fugacity`.
 
 ### saturation_pressure
-
 **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0 and < tc.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
 
 **Result:** Saturation pressure in Pa.
 
@@ -821,14 +693,9 @@ Import these functions from `fugacity`.
 **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 
 ### saturation_z
-
 **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0 and < tc.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
 
 **Result:** Two dimensionless Z values in liquid, vapor order.
 
@@ -837,14 +704,9 @@ Import these functions from `fugacity`.
 **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 
 ### saturation_temperature
-
 **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `p` (Pa): finite pressure > 0 and < pc.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `p` (Pa): finite pressure > 0 and < pc.
 
 **Result:** Saturation temperature in K.
 
@@ -853,7 +715,6 @@ Import these functions from `fugacity`.
 **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 
 ### bubble_pressure
-
 **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
 
 **Inputs:**
@@ -871,7 +732,6 @@ Import these functions from `fugacity`.
 **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
 ### dew_pressure
-
 **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
 
 **Inputs:**
@@ -894,12 +754,9 @@ These are methods of the Float trait.
 Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64(value)`.
 
 ### from_f64
-
 **In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
 
-**Inputs:**
-
-- `v` (units unchanged): any f64 value, including NaN and infinity.
+**Inputs:** `v` (units unchanged): any f64 value, including NaN and infinity.
 
 **Result:** The nearest value in the target f32 or f64 type.
 
@@ -908,12 +765,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Rounds f64 once to the target type.
 
 ### to_f64
-
 **In plain words:** Converts a stored number to f64. Use it to inspect or report a generic result.
 
-**Inputs:**
-
-- `self` (units unchanged): any f32 or f64 value.
+**Inputs:** `self` (units unchanged): any f32 or f64 value.
 
 **Result:** The value as f64, exact for finite input.
 
@@ -922,12 +776,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Widens f32 exactly or keeps f64 unchanged.
 
 ### abs
-
 **In plain words:** Gives the size of a number without its sign. Use it to compare errors.
 
-**Inputs:**
-
-- `self` (units unchanged): any number.
+**Inputs:** `self` (units unchanged): any number.
 
 **Result:** The absolute value.
 
@@ -936,12 +787,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Clears the sign through the number type.
 
 ### sqrt
-
 **In plain words:** Finds the nonnegative number whose square is your input. Use it in model calculations.
 
-**Inputs:**
-
-- `self` (input units): use a value >= 0 for a real result.
+**Inputs:** `self` (input units): use a value >= 0 for a real result.
 
 **Result:** The square root; its units are the square root of the input units.
 
@@ -950,12 +798,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm square root.
 
 ### cbrt
-
 **In plain words:** Finds the number whose cube is your input. Use it when solving cubic expressions.
 
-**Inputs:**
-
-- `self` (input units): any number, including negative values.
+**Inputs:** `self` (input units): any number, including negative values.
 
 **Result:** The cube root; its units are the cube root of the input units.
 
@@ -964,12 +809,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm cube root.
 
 ### exp
-
 **In plain words:** Converts a natural logarithm back to its value. Use it to recover K or phi from a log value.
 
-**Inputs:**
-
-- `self` (1): any exponent.
+**Inputs:** `self` (1): any exponent.
 
 **Result:** The dimensionless exponential.
 
@@ -978,12 +820,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm exponential.
 
 ### ln
-
 **In plain words:** Finds the natural logarithm of a positive value. Use it to work with large ratios.
 
-**Inputs:**
-
-- `self` (1): use a value > 0 for a finite result.
+**Inputs:** `self` (1): use a value > 0 for a finite result.
 
 **Result:** The dimensionless natural logarithm.
 
@@ -992,12 +831,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm natural logarithm.
 
 ### ln_1p
-
 **In plain words:** Finds the logarithm of one plus a small change. Use it to keep small changes accurate.
 
-**Inputs:**
-
-- `self` (1): use a value > -1 for a finite result.
+**Inputs:** `self` (1): use a value > -1 for a finite result.
 
 **Result:** The dimensionless natural logarithm of one plus the input.
 
@@ -1006,12 +842,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm log-one-plus.
 
 ### cos
-
 **In plain words:** Finds the cosine of an angle. Use it in the three-root cubic calculation.
 
-**Inputs:**
-
-- `self` (rad): any finite angle for a defined result.
+**Inputs:** `self` (rad): any finite angle for a defined result.
 
 **Result:** A dimensionless value in [-1, 1] for finite input.
 
@@ -1020,12 +853,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm cosine.
 
 ### acos
-
 **In plain words:** Finds the angle with a given cosine. Use it in the three-root cubic calculation.
 
-**Inputs:**
-
-- `self` (1): use a finite value in [-1, 1].
+**Inputs:** `self` (1): use a finite value in [-1, 1].
 
 **Result:** An angle in rad in [0, pi].
 
@@ -1034,13 +864,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm inverse cosine.
 
 ### mul_add
-
 **In plain words:** Multiplies two numbers and adds a third with one final rounding. Use it to keep a small balance accurate.
 
-**Inputs:**
-
-- `self`, `a`: numbers with any units whose product has the units of b.
-- `b`: number with the same units as the product; all numeric values are accepted.
+**Inputs:** `self`, `a`: numbers with any units whose product has the units of b. `b`: number with the same units as the product; all numeric values are accepted.
 
 **Result:** The rounded product plus b, in the units of b.
 
@@ -1049,12 +875,9 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **Method:** Calls libm fused multiply-add.
 
 ### is_finite
-
 **In plain words:** Tells you whether a number can be used as a finite value. Use it to detect infinity or an undefined result.
 
-**Inputs:**
-
-- `self` (any units): any number.
+**Inputs:** `self` (any units): any number.
 
 **Result:** True for finite values and false for infinity or NaN.
 
