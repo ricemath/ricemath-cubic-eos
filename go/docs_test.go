@@ -151,7 +151,7 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 }
 
 // firstExampleDoc returns the first marked example code and the output lines of go/example_test.go.
-func firstExampleDoc(t *testing.T) (code string, output []string) {
+func firstExampleDoc(t *testing.T) (doc string, want []string) {
 	t.Helper()
 	source := readDocFile(t, "example_test.go")
 	_, part, ok := strings.Cut(source, "// docs:start\n")
