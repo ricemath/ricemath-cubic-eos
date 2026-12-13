@@ -160,12 +160,7 @@ Call `deltas` as a method on a Family value.
 ### pure_a
 **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0.
-- The root factor must be positive.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
 
 **Result:** Attraction a in Pa m⁶/mol².
 
@@ -176,12 +171,7 @@ Call `deltas` as a method on a Family value.
 ### pure_da_dt
 **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-- `t` (K): finite temperature > 0.
-- The root factor must be positive.
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
 
 **Result:** The derivative da/dT in Pa m⁶/(mol² K).
 
@@ -265,13 +255,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### mixture_params
 **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
 
-**Inputs:**
-
-- `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
-- The root factor must be positive for every component.
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
 
 **Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 
@@ -282,13 +266,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### mixture_d2a_dt2
 **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
 
-**Inputs:**
-
-- `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
-- The root factor must be positive for every component.
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
 
 **Result:** The second derivative of a in Pa m⁶/(mol² K²).
 
@@ -345,12 +323,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### z_phase
 **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
 
-**Inputs:**
-
-- `family` (no unit): any Family choice.
-- `a` (1): finite reduced attraction A >= 0.
-- `b` (1): finite reduced co-volume B > 0.
-- `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
+**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
 
 **Result:** One dimensionless compressibility factor Z > B.
 
@@ -361,13 +334,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### pressure
 **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
 
-**Inputs:**
-
-- `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `v` (m³/mol): finite volume > 0 and > the computed co-volume b.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `v` (m³/mol): finite volume > 0 and > the computed co-volume b. `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 
 **Result:** Pressure in Pa; the returned finite value can be negative.
 
@@ -488,12 +455,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### phase_compositions
 **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
 
-**Inputs:**
-
-- `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0.
-- `k` (1): exactly one finite K value > 0 per feed entry.
-- `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0.
-- `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
+**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry. `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
 
 **Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
 
@@ -586,13 +548,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_vapor_fraction
 **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
 
-**Inputs:**
-
-- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `k` (1): writable K output with at least n entries.
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. `k` (1): writable K output with at least n entries.
 
 **Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 
@@ -717,13 +673,7 @@ Import these functions from `fugacity`.
 ### bubble_pressure
 **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
 
-**Inputs:**
-
-- `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n.
-- `y` (1): writable new-phase composition with at least n entries.
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries.
 
 **Result:** Pressure in Pa and the normalized new-phase composition in y.
 
@@ -734,13 +684,7 @@ Import these functions from `fugacity`.
 ### dew_pressure
 **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
 
-**Inputs:**
-
-- `mix` (no unit): a checked Mixture, made with new.
-- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n.
-- `x` (1): writable new-phase composition with at least n entries.
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `x` (1): writable new-phase composition with at least n entries.
 
 **Result:** Pressure in Pa and the normalized new-phase composition in x.
 
