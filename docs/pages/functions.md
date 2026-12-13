@@ -1,0 +1,1041 @@
+# ricemath-cubic-eos
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library helps you calculate how gases and liquids behave.
+It helps you find the pressure in a tank or the space that a fluid needs.
+It can also estimate how much of a mixture becomes gas when you cool it.
+Engineers and scientists can use it in their own programs.
+For example, an engineer can estimate how much liquid forms when a gas mixture cools in a separator.
+You must supply the properties of each substance in the mixture.
+The library has no table of substance properties.
+
+## Words to know
+
+- **Fluid:** a gas or a liquid.
+- **Component:** one substance in a mixture.
+- **Mole (mol):** a unit for an amount of substance, based on the number of particles.
+- **Mole fraction:** a component's share of the total amount, counted in moles.
+- **Composition:** the amounts or mole fractions of all components.
+- **Feed:** the mixture before it separates.
+- **Phase:** a part of a fluid with one physical form, such as liquid or gas.
+- **Vapor:** the gas phase of a substance that can also be liquid.
+- **Equilibrium:** a state with no net transfer of a component between phases.
+- **Equation of state (EOS):** a mathematical model that relates pressure, temperature and volume.
+- **Cubic:** a model whose volume equation has a highest power of three.
+- **Family:** one model choice, named van der Waals, SRK, PR or PR78 in this library.
+- **SRK:** the Soave-Redlich-Kwong model.
+- **PR:** the Peng-Robinson model.
+- **PR78:** the Peng-Robinson model with a revised rule for some substances.
+- **Critical point:** the temperature and pressure where liquid and vapor become the same phase.
+- **Acentric factor (omega):** a number that describes a substance's vapor-pressure behavior.
+- **Attraction parameter (a):** a model value that describes forces that draw particles together.
+- **Co-volume (b):** a model value that accounts for the space taken by particles.
+- **Alpha:** the multiplier that changes attraction with temperature.
+- **Root factor:** the positive square root of alpha used by this model.
+- **Binary interaction (kij):** a supplied adjustment for the attraction between two components.
+- **Reduced parameters (A and B):** versions of a and b scaled by pressure and temperature, with no units.
+- **Compressibility factor (Z):** a ratio that compares a fluid's molar volume with that of an ideal gas.
+- **Ideal gas:** a reference model that ignores particle size and attraction.
+- **Root:** a value that satisfies an equation.
+- **Stable root:** the available root with the least Gibbs energy in the model.
+- **Fugacity coefficient (phi):** a factor that corrects ideal-gas behavior in phase-equilibrium calculations.
+- **Natural logarithm (ln):** a logarithm with base e, where e is about 2.718.
+- **Enthalpy:** an energy measure used to calculate heat transfer at constant pressure.
+- **Entropy:** a property used to track energy spread and reversible heat transfer.
+- **Gibbs energy:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
+- **Residual property:** the difference from the ideal gas at the same temperature and pressure.
+- **Derivative:** the rate at which one value changes as another value changes.
+- **Tangent-plane distance:** a dimensionless energy test that compares a trial composition with the feed.
+- **Bubble point:** the state where the first vapor forms from a liquid.
+- **Dew point:** the state where the first liquid forms from a vapor.
+- **Saturation:** the state where liquid and vapor coexist in equilibrium.
+- **K value:** the ratio of a component's vapor mole fraction to its liquid mole fraction.
+- **Wilson estimate:** a quick estimate of K values from supplied critical properties and omega.
+- **Rachford-Rice equation:** the amount balance used to find the vapor share from K values.
+- **Flash:** a calculation of the liquid and vapor shares and their compositions.
+- **PT flash:** a flash at a specified pressure and temperature.
+- **Negative flash:** an extended balance calculation whose vapor share can be outside zero to one.
+- **Successive substitution:** a method that repeatedly updates estimates from the previous result.
+- **Newton step:** a solver update that uses a derivative to choose the next estimate.
+- **Bisection:** a solver step that halves an interval containing a solution.
+- **Volume translation:** a supplied shift of the model's molar volume.
+- **Molar volume:** volume per mole, in cubic metres per mole (m³/mol).
+- **Kelvin (K):** the unit of absolute temperature; do not supply degrees Celsius.
+- **Pascal (Pa):** the pressure unit; do not supply bar.
+- **Joule (J):** a unit of energy.
+- **Radian (rad):** an angle unit, with a full turn equal to twice pi.
+- **Dimensionless (1):** a value with no physical unit.
+- **Finite:** a value that is neither infinity nor NaN, which means an undefined number.
+- **Slice:** a borrowed array of values supplied by the caller.
+- **Work slice:** a caller-owned slice used for temporary values.
+- **f32 and f64:** Rust number types with about seven and sixteen significant decimal digits.
+- **Float:** the library trait that provides number operations for f32 and f64.
+- **libm:** the math library used for the elementary number operations.
+
+All numeric inputs use f32 or f64 through Float.
+Use one precision for all numbers in a call.
+A family input accepts any of the four Family choices and has no unit.
+A component input has finite tc > 0 K, finite pc > 0 Pa, and finite omega in [-1, 3].
+A composition has one finite nonnegative entry per component and a finite positive sum.
+It can contain mole fractions (1) or amounts (mol); the function normalizes them.
+In the sections below, n is the number of components.
+For temperature-dependent attraction, the root factor must satisfy `1 + m (1 - sqrt(t / tc)) > 0` for every component.
+The input checks do not establish the physical accuracy of a model for a substance.
+Functions that return Error can report InvalidInput for bad inputs, NoValue for unavailable or nonfinite results, and NoConvergence for an iteration limit.
+Output and work slices can be partly written when a call fails.
+
+## Model choices and pure substances
+
+### deltas
+
+**In plain words:** Gives the two constants that set the shape of the chosen pressure model. Use them when you build your own calculation.
+
+**Inputs:**
+
+- `self` (no unit): any Family choice.
+
+**Result:** Two dimensionless constants, d1 and d2.
+
+**It fails when:** It has no error return.
+
+**Method:** Selects stored constants for the family.
+
+### omega_a
+
+**In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+
+**Result:** The dimensionless attraction constant.
+
+**It fails when:** It has no error return.
+
+**Method:** Selects the family constant and rounds it to the chosen precision.
+
+### omega_b
+
+**In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+
+**Result:** The dimensionless co-volume constant.
+
+**It fails when:** It has no error return.
+
+**Method:** Selects the family constant and rounds it to the chosen precision.
+
+### m_factor
+
+**In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `omega` (1): finite acentric factor in [-1, 3].
+
+**Result:** The dimensionless factor m.
+
+**It fails when:** Omega is nonfinite or outside [-1, 3].
+
+**Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
+
+### alpha
+
+**In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `omega` (1): finite acentric factor in [-1, 3].
+- `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
+
+**Result:** The dimensionless attraction multiplier.
+
+**It fails when:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
+
+**Method:** Squares the temperature root factor.
+
+### pure_a
+
+**In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0.
+- The root factor must be positive.
+
+**Result:** Attraction a in Pa m⁶/mol².
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Scales the critical attraction parameter by alpha.
+
+### pure_da_dt
+
+**In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0.
+- The root factor must be positive.
+
+**Result:** The derivative da/dT in Pa m⁶/(mol² K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Differentiates the attraction rule analytically.
+
+### pure_b
+
+**In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+
+**Result:** Co-volume b in m³/mol.
+
+**It fails when:** A component field breaks a stated rule or the result is not finite.
+
+**Method:** Scales the critical molar volume by the family constant.
+
+## Mixtures and scaled parameters
+
+### new
+
+**In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
+
+**Result:** A Mixture that borrows the input slices.
+
+**It fails when:** Components are empty, a component is invalid, or kij breaks a stated rule.
+
+**Method:** Validates the component fields and interaction table before borrowing them.
+
+### family
+
+**In plain words:** Tells you which model a mixture uses. Use it to select matching root calculations.
+
+**Inputs:**
+
+- `self` (no unit): a checked Mixture.
+
+**Result:** The stored Family choice.
+
+**It fails when:** It has no error return.
+
+**Method:** Reads the stored mixture data.
+
+### components
+
+**In plain words:** Gives you the original substance data in their input order. Use it to inspect the mixture inputs.
+
+**Inputs:**
+
+- `self` (no unit): a checked Mixture.
+
+**Result:** A borrowed slice of the checked Component values.
+
+**It fails when:** It has no error return.
+
+**Method:** Reads the stored mixture data.
+
+### count
+
+**In plain words:** Tells you how many substances the mixture contains. Use it to size your arrays.
+
+**Inputs:**
+
+- `self` (no unit): a checked Mixture.
+
+**Result:** An integer n >= 1 (no unit).
+
+**It fails when:** It has no error return.
+
+**Method:** Reads the stored mixture data.
+
+### kij
+
+**In plain words:** Gives the adjustment for attraction between two substances. Use it to inspect one pair in your mixture.
+
+**Inputs:**
+
+- `self` (no unit): a checked Mixture.
+- `i`, `j` (no unit): zero-based indices; use each in 0..n.
+
+**Result:** The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
+
+**It fails when:** It does not validate indices; index arithmetic can overflow and panic, and an oversized column can access another row.
+
+**Method:** Looks up the flattened row-order offset, with zero for a missing entry.
+
+### mixture_params
+
+**In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+- The root factor must be positive for every component.
+
+**Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
+
+### mixture_d2a_dt2
+
+**In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+- The root factor must be positive for every component.
+
+**Result:** The second derivative of a in Pa m⁶/(mol² K²).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
+
+### reduced
+
+**In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+
+**Inputs:**
+
+- `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** Reduced with dimensionless A and B.
+
+**It fails when:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
+
+**Method:** Scales a and b with temperature, pressure and the gas constant.
+
+### log_term
+
+**In plain words:** Gives the attraction part of a property calculation without losing small changes at low pressure. Use it when you build a residual-property calculation.
+
+**Inputs:**
+
+- `self`: Reduced with finite dimensionless B >= 0; A is unused.
+- `family` (no unit): any Family choice.
+- `z` (1): finite compressibility factor > B.
+
+**Result:** The dimensionless attraction logarithm L.
+
+**It fails when:** It has no checks or error return; invalid inputs can give NaN or infinity.
+
+**Method:** Uses ln_1p for the log ratio, with the van der Waals limit handled directly.
+
+### ln_z_minus_b
+
+**In plain words:** Gives the particle-space part of a property calculation with care near ideal-gas behavior. Use it when you build a residual-property calculation.
+
+**Inputs:**
+
+- `self`: Reduced with finite dimensionless B >= 0; A is unused.
+- `z` (1): finite compressibility factor > B.
+
+**Result:** The dimensionless natural logarithm of Z minus B.
+
+**It fails when:** It has no checks or error return; invalid inputs can give NaN or infinity.
+
+**Method:** Uses ln_1p near the ideal-gas limit and the ordinary logarithm elsewhere.
+
+## Volumes and phase roots
+
+### z_roots
+
+**In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `a` (1): finite reduced attraction A >= 0.
+- `b` (1): finite reduced co-volume B > 0.
+
+**Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+
+**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+
+**Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
+
+### z_phase
+
+**In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `a` (1): finite reduced attraction A >= 0.
+- `b` (1): finite reduced co-volume B > 0.
+- `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
+
+**Result:** One dimensionless compressibility factor Z > B.
+
+**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+
+**Method:** Selects from z_roots by size or residual Gibbs energy.
+
+### pressure
+
+**In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `v` (m³/mol): finite volume > 0 and > the computed co-volume b.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Pressure in Pa; the returned finite value can be negative.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Evaluates the chosen cubic pressure model without volume translation.
+
+### translated_volume
+
+**In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
+**Inputs:**
+
+- `x` (1 or mol): finite amounts >= 0, with a finite sum > 0.
+- `c` (m³/mol): one finite shift per entry of x; either sign.
+- `v` (m³/mol): finite unshifted volume; either sign.
+
+**Result:** The shifted molar volume in m³/mol; it can be zero or negative.
+
+**It fails when:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
+
+**Method:** Subtracts the composition-weighted shift from v.
+
+### ln_phi_shift
+
+**In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
+**Inputs:**
+
+- `c` (m³/mol): finite component shift; either sign.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** An additive dimensionless correction to ln phi.
+
+**It fails when:** An input breaks a stated rule or the result is not finite.
+
+**Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
+
+## Fugacity and residual properties
+
+### ln_phi
+
+**In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+- `out` (1): writable output with at least n entries.
+
+**Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
+
+### residual_enthalpy
+
+**In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual enthalpy in J/mol.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### residual_entropy
+
+**In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual entropy in J/(mol K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### residual_gibbs
+
+**In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual Gibbs energy in J/mol.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+## Phase amounts from supplied ratios
+
+### rachford_rice
+
+**In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
+**Inputs:**
+
+- `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0.
+- `k` (1): exactly one finite K value > 0 per feed entry.
+
+**Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
+
+**Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
+
+### phase_compositions
+
+**In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
+**Inputs:**
+
+- `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0.
+- `k` (1): exactly one finite K value > 0 per feed entry.
+- `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0.
+- `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
+
+**Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
+
+**It fails when:** An input breaks a stated rule or an output value is not finite.
+
+**Method:** Uses the component amount balance and multiplies liquid fractions by K.
+
+## Wilson estimates
+
+### wilson_k
+
+**In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
+**Inputs:**
+
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** A dimensionless K estimate.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_ln_k
+
+**In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
+**Inputs:**
+
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** The dimensionless natural logarithm of the K estimate.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_pressure
+
+**In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
+**Inputs:**
+
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0.
+
+**Result:** An estimated vapor pressure in Pa.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_bubble_pressure
+
+**In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+
+**Result:** The estimated bubble pressure in Pa.
+
+**It fails when:** An input breaks a stated rule, no finite result exists.
+
+**Method:** Combines pure Wilson pressures with composition weights.
+
+### wilson_bubble_temperature
+
+**In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** The estimated bubble temperature in K.
+
+**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+
+**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### wilson_dew_pressure
+
+**In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+
+**Result:** The estimated dew pressure in Pa.
+
+**It fails when:** An input breaks a stated rule, no finite result exists.
+
+**Method:** Combines pure Wilson pressures with composition weights.
+
+### wilson_dew_temperature
+
+**In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `p` (Pa): finite pressure > 0.
+
+**Result:** The estimated dew temperature in K.
+
+**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+
+**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### wilson_vapor_fraction
+
+**In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `k` (1): writable K output with at least n entries.
+
+**Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+
+**Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
+
+### wilson_flash
+
+**In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `k` (1): writable K output with at least n entries.
+- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+
+**Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+
+**Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
+
+## Equilibrium flash and stability
+
+### pt_flash
+
+**In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 6 * n entries (FLASH_WORK * n).
+- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+
+**Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. A single phase gives both compositions as the normalized feed.
+
+**It fails when:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point.
+
+**Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### tangent_plane_distance
+
+**In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `w` (1 or mol): trial composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 5 * n entries.
+
+**Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+
+**It fails when:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
+
+**Method:** Compares the feed and trial using stable-root log fugacity coefficients.
+
+### stability_test
+
+**In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 6 * n entries.
+- `out` (1): writable trial-composition output with at least n entries.
+
+**Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+
+**It fails when:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps.
+
+**Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
+
+## Saturation and first drops or bubbles
+
+### saturation_pressure
+
+**In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0 and < tc.
+
+**Result:** Saturation pressure in Pa.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
+
+### saturation_z
+
+**In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `t` (K): finite temperature > 0 and < tc.
+
+**Result:** Two dimensionless Z values in liquid, vapor order.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Solves saturation pressure, then selects the smallest and largest roots.
+
+### saturation_temperature
+
+**In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
+**Inputs:**
+
+- `family` (no unit): any Family choice.
+- `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- `p` (Pa): finite pressure > 0 and < pc.
+
+**Result:** Saturation temperature in K.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
+
+### bubble_pressure
+
+**In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n.
+- `y` (1): writable new-phase composition with at least n entries.
+
+**Result:** Pressure in Pa and the normalized new-phase composition in y.
+
+**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+
+**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### dew_pressure
+
+**In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n.
+- `x` (1): writable new-phase composition with at least n entries.
+
+**Result:** Pressure in Pa and the normalized new-phase composition in x.
+
+**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+
+**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+## Number operations through Float
+
+### from_f64
+
+**In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
+
+**Inputs:**
+
+- `v` (units unchanged): any f64 value, including NaN and infinity.
+
+**Result:** The nearest value in the target f32 or f64 type.
+
+**It fails when:** It has no error return; values beyond the target range can become infinity.
+
+**Method:** Rounds f64 once to the target type.
+
+### to_f64
+
+**In plain words:** Converts a stored number to f64. Use it to inspect or report a generic result.
+
+**Inputs:**
+
+- `self` (units unchanged): any f32 or f64 value.
+
+**Result:** The value as f64, exact for finite input.
+
+**It fails when:** It has no error return; special values remain special values.
+
+**Method:** Widens f32 exactly or keeps f64 unchanged.
+
+### abs
+
+**In plain words:** Gives the size of a number without its sign. Use it to compare errors.
+
+**Inputs:**
+
+- `self` (units unchanged): any number.
+
+**Result:** The absolute value.
+
+**It fails when:** It has no error return; NaN stays NaN.
+
+**Method:** Clears the sign through the number type.
+
+### sqrt
+
+**In plain words:** Finds the nonnegative number whose square is your input. Use it in model calculations.
+
+**Inputs:**
+
+- `self` (input units): use a value >= 0 for a real result.
+
+**Result:** The square root; its units are the square root of the input units.
+
+**It fails when:** It has no error return; negative input gives NaN.
+
+**Method:** Calls libm square root.
+
+### cbrt
+
+**In plain words:** Finds the number whose cube is your input. Use it when solving cubic expressions.
+
+**Inputs:**
+
+- `self` (input units): any number, including negative values.
+
+**Result:** The cube root; its units are the cube root of the input units.
+
+**It fails when:** It has no error return; NaN stays NaN.
+
+**Method:** Calls libm cube root.
+
+### exp
+
+**In plain words:** Converts a natural logarithm back to its value. Use it to recover K or phi from a log value.
+
+**Inputs:**
+
+- `self` (1): any exponent.
+
+**Result:** The dimensionless exponential.
+
+**It fails when:** It has no error return; overflow gives infinity, underflow can give zero, and NaN stays NaN.
+
+**Method:** Calls libm exponential.
+
+### ln
+
+**In plain words:** Finds the natural logarithm of a positive value. Use it to work with large ratios.
+
+**Inputs:**
+
+- `self` (1): use a value > 0 for a finite result.
+
+**Result:** The dimensionless natural logarithm.
+
+**It fails when:** It has no error return; zero gives negative infinity, negative input gives NaN, and infinity stays infinity.
+
+**Method:** Calls libm natural logarithm.
+
+### ln_1p
+
+**In plain words:** Finds the logarithm of one plus a small change. Use it to keep small changes accurate.
+
+**Inputs:**
+
+- `self` (1): use a value > -1 for a finite result.
+
+**Result:** The dimensionless natural logarithm of one plus the input.
+
+**It fails when:** It has no error return; -1 gives negative infinity, smaller input gives NaN, and positive infinity stays infinity.
+
+**Method:** Calls libm log-one-plus.
+
+### cos
+
+**In plain words:** Finds the cosine of an angle. Use it in the three-root cubic calculation.
+
+**Inputs:**
+
+- `self` (rad): any finite angle for a defined result.
+
+**Result:** A dimensionless value in [-1, 1] for finite input.
+
+**It fails when:** It has no error return; infinite or NaN input gives NaN.
+
+**Method:** Calls libm cosine.
+
+### acos
+
+**In plain words:** Finds the angle with a given cosine. Use it in the three-root cubic calculation.
+
+**Inputs:**
+
+- `self` (1): use a finite value in [-1, 1].
+
+**Result:** An angle in rad in [0, pi].
+
+**It fails when:** It has no error return; input outside [-1, 1] or NaN gives NaN.
+
+**Method:** Calls libm inverse cosine.
+
+### mul_add
+
+**In plain words:** Multiplies two numbers and adds a third with one final rounding. Use it to keep a small balance accurate.
+
+**Inputs:**
+
+- `self`, `a`: numbers with any units whose product has the units of b.
+- `b`: number with the same units as the product; all numeric values are accepted.
+
+**Result:** The rounded product plus b, in the units of b.
+
+**It fails when:** It has no error return; undefined operations give NaN and overflow can give infinity.
+
+**Method:** Calls libm fused multiply-add.
+
+### is_finite
+
+**In plain words:** Tells you whether a number can be used as a finite value. Use it to detect infinity or an undefined result.
+
+**Inputs:**
+
+- `self` (any units): any number.
+
+**Result:** True for finite values and false for infinity or NaN.
+
+**It fails when:** It has no error return.
+
+**Method:** Uses the number type's finite-value test.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
