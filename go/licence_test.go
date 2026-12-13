@@ -25,7 +25,7 @@ func readLocal(t *testing.T, name string) ([]byte, error) {
 
 var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesPresent checks that each licence file is in the module folder and not empty.
+// TestLicenceFilesPresent checks that each license file is in the module folder and not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
 		data, err := readLocal(t, name)
