@@ -8,7 +8,7 @@ This library helps you calculate how gases and liquids behave.
 It helps you find the pressure in a tank or the space that a fluid needs.
 It can also estimate how much of a mixture becomes gas when you cool it.
 Engineers and scientists can use it in their own programs.
-For example, an engineer can estimate how much liquid forms when a gas mixture cools in a separator.
+For example, an engineer can estimate how much liquid forms when a gas mixture cools in a tank.
 You must supply the properties of each substance in the mixture.
 The library has no table of substance properties.
 
