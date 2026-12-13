@@ -732,7 +732,7 @@ Output and work slices can be partly written when a call fails.
 - `work` (temporary values): at least 6 * n entries (FLASH_WORK * n).
 - `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
 
-**Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. A single phase gives both compositions as the normalized feed.
+**Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 
 **It fails when:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point.
 

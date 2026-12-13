@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Build the C static or shared library from a checkout. It provides f64 and f32
+  calculations, error codes, and caller-owned error details.
+  See the [C guide](docs/c-api.md) for build instructions.
+
 ## 0.1.1 — Python — 2026-12-13
 
 - Install the Python package as `pyrmathcubiceos` from PyPI.

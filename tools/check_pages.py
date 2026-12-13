@@ -42,7 +42,7 @@ def public_functions(root: Path) -> set[str]:
     """Find explicit public functions, methods, and the exported Float trait methods."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     modules = re.findall(r"^pub mod (\w+);", lib, re.MULTILINE)
-    names = set()
+    names = set(re.findall(r"^pub fn (\w+)", lib, re.MULTILINE))
     for module in modules:
         source = (root / f"src/{module}.rs").read_text(encoding="utf-8")
         names.update(re.findall(r"^\s*pub fn (\w+)", source, re.MULTILINE))
@@ -77,7 +77,8 @@ def page_errors(name: str, text: str, canonical: dict[str, str]) -> list[str]:
         errors.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
         errors.append("missing footer")
-    if name not in {"functions.md", "under-construction.md"} and "## Release notes" not in text.splitlines():
+    reference_page = name in {"functions.md", "under-construction.md"}
+    if not reference_page and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
     main, separator, technical = text.partition("\n## Technical notes\n")
     if separator and re.search(r"(?m)^## ", technical):
@@ -85,6 +86,12 @@ def page_errors(name: str, text: str, canonical: dict[str, str]) -> list[str]:
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in main.lower())
     if name == "under-construction.md":
         return errors
+    return errors + function_errors(main, canonical)
+
+
+def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
+    """Compare documented function paragraphs and require explicit omissions."""
+    errors = []
     aliases = {normalize(key): key for key in canonical}
     omitted = set()
     for line in re.findall(r"(?m)^Not in this language: (.+)$", main):
@@ -101,7 +108,8 @@ def page_errors(name: str, text: str, canonical: dict[str, str]) -> list[str]:
             found.add(key)
             if not plain_words(body) or plain_words(body) != canonical[function]:
                 errors.append(f"changed or missing In plain words: {function}")
-    errors.extend(f"missing function: {aliases[key]}" for key in sorted(aliases.keys() - found - omitted))
+    missing = aliases.keys() - found - omitted
+    errors.extend(f"missing function: {aliases[key]}" for key in sorted(missing))
     return errors
 
 
@@ -116,10 +124,11 @@ def check(root: Path) -> list[str]:
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:
-        for label in LABELS:
-            if not re.search(rf"\*\*{label}:\*\*\s*\S", body):
-                errors.append(f"docs/pages/functions.md: {heading}: missing {label}")
-    paths = [root / path for path in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+        errors.extend(f"docs/pages/functions.md: {heading}: missing {label}"
+                      for label in LABELS
+                      if not re.search(rf"\*\*{label}:\*\*\s*(?!\s|\*\*)\S", body))
+    paths = [root / path for path in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.is_file():
@@ -141,9 +150,11 @@ def self_test() -> None:
         (LANGUAGES, "", "Languages"),
         ("## Release notes", "## Changes", "Release notes"),
     ):
-        assert any(fault in error for error in page_errors("test.md", page.replace(before, after), canonical))
+        faults = page_errors("test.md", page.replace(before, after), canonical)
+        assert any(fault in error for error in faults)
     for word in BANNED:
-        assert any("banned text" in error for error in page_errors("test.md", word + "\n" + page, canonical))
+        faults = page_errors("test.md", word + "\n" + page, canonical)
+        assert any("banned text" in error for error in faults)
         technical = page.replace(FOOTER, f"## Technical notes\n{word}\n\n{FOOTER}")
         assert not page_errors("test.md", technical, canonical)
     for alias in ("rafter_length", "rafterLength", "NewRafterLength"):
