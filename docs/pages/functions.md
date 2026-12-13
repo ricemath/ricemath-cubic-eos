@@ -5,7 +5,7 @@
 ## In plain words
 
 This library helps you calculate how gases and liquids behave.
-It helps you find the pressure in a tank or the space that a fluid needs.
+It helps you find the pressure in a tank or the space that a gas or liquid needs.
 It can also estimate how much of a mixture becomes gas when you cool it.
 Engineers and scientists can use it in their own programs.
 For example, an engineer can estimate how much liquid forms when a gas mixture cools in a tank.
@@ -20,6 +20,7 @@ The library has no table of substance properties.
 - **Mole fraction:** a component's share of the total amount, counted in moles.
 - **Composition:** the amounts or mole fractions of all components.
 - **Feed:** the mixture before it separates.
+- **Separator:** a container with separate outlets for liquid and vapor.
 - **Phase:** a part of a fluid with one physical form, such as liquid or gas.
 - **Vapor:** the gas phase of a substance that can also be liquid.
 - **Equilibrium:** a state with no net transfer of a component between phases.
