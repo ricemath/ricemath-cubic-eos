@@ -73,6 +73,8 @@ The library has no table of substance properties.
 - **Kelvin (K):** the unit of absolute temperature; do not supply degrees Celsius.
 - **Pascal (Pa):** the pressure unit; do not supply bar.
 - **Joule (J):** a unit of energy.
+- **Cosine:** a ratio of the side next to an angle to the longest side in a right triangle.
+- **Pi:** the ratio of a circle's circumference to its diameter.
 - **Radian (rad):** an angle unit, with a full turn equal to twice pi.
 - **Dimensionless (1):** a value with no physical unit.
 - **Finite:** a value that is neither infinity nor NaN, which means an undefined number.
