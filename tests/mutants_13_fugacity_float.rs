@@ -26,7 +26,11 @@ fn zero_amount_component_does_not_change_the_bits() {
         let r2 = run(&base, &x2);
         for tc in [10.0, 50.0, 300.0, 5000.0] {
             let c3 = [base[0], base[1], comp(tc, 4.0e6, 0.1)];
-            assert_eq!(run(&c3, &x3).to_bits(), r2.to_bits(), "tc {tc} dew {want_dew}");
+            assert_eq!(
+                run(&c3, &x3).to_bits(),
+                r2.to_bits(),
+                "tc {tc} dew {want_dew}"
+            );
         }
     }
 }
@@ -50,7 +54,11 @@ fn rachford_rice_root_is_stable_when_the_bracket_is_asymmetric() {
     let z = [0.3, 0.3, 0.4];
     let k = [1.1, 0.5, 0.8];
     let v = rachford_rice(&z, &k).unwrap();
-    let f: f64 = z.iter().zip(&k).map(|(zi, ki)| zi * (ki - 1.0) / (1.0 + v * (ki - 1.0))).sum();
+    let f: f64 = z
+        .iter()
+        .zip(&k)
+        .map(|(zi, ki)| zi * (ki - 1.0) / (1.0 + v * (ki - 1.0)))
+        .sum();
     assert!(f.abs() < 1e-14, "residual {f}");
     // Permuting the components must not move the bits.
     let v2 = rachford_rice(&[0.4, 0.3, 0.3], &[0.8, 1.1, 0.5]).unwrap();
