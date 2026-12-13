@@ -2,6 +2,7 @@
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,6 +172,16 @@ def self_test() -> None:
     assert any("duplicate" in fault for fault in page_errors("test.md", duplicate, canonical))
     early_notes = page.replace("### RafterLength", "## Technical notes\n\n### RafterLength")
     assert any("last section" in fault for fault in page_errors("test.md", early_notes, canonical))
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "src").mkdir()
+        (root / "docs/pages").mkdir(parents=True)
+        (root / "src/lib.rs").write_text("pub mod model;", encoding="utf-8")
+        (root / "src/model.rs").write_text("pub fn absent() {}", encoding="utf-8")
+        (root / "src/float.rs").write_text("", encoding="utf-8")
+        (root / "docs/pages/functions.md").write_text(page, encoding="utf-8")
+        assert public_functions(root) == {"absent"}
+        assert "docs/pages/functions.md: missing function: absent" in check(root)
     print("check_pages: self-test passed")
 
 
