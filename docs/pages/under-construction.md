@@ -6,73 +6,55 @@
 
 ## R
 
-Under construction.
-The planned package will let R programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let R programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="java"></a>
 
 ## Java
 
-Under construction.
-The planned package will let Java programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Java programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="ada"></a>
 
 ## Ada
 
-Under construction.
-The planned package will let Ada programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Ada programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="kotlin"></a>
 
 ## Kotlin
 
-Under construction.
-The planned package will let Kotlin programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Kotlin programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="fortran"></a>
 
 ## Fortran
 
-Under construction.
-The planned package will let Fortran programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Fortran programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="csharp"></a>
 
 ## C# and .NET
 
-Under construction.
-The planned package will let C# and .NET programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let C# and .NET programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="php"></a>
 
 ## PHP
 
-Under construction.
-The planned package will let PHP programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let PHP programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="swift"></a>
 
 ## Swift
 
-Under construction.
-The planned package will let Swift programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Swift programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 <a id="vb"></a>
 
 ## Visual Basic
 
-Under construction.
-The planned package will let Visual Basic programs calculate gas and liquid properties and phase splits.
-For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
+Under construction. The planned package will let Visual Basic programs calculate gas and liquid properties and phase splits. For now, use the [C page](../c-api.md) to build the library from a checkout and see its callable interface.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
