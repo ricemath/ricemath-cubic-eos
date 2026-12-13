@@ -2,15 +2,17 @@
 
 ## Unreleased
 
-- Build the C static or shared library from a checkout. It provides f64 and f32
-  calculations, error codes, and caller-owned error details.
-  See the [C guide](docs/c-api.md) for build instructions.
+- Read the new [function reference](docs/pages/functions.md) for plain explanations,
+  input limits, units, results and errors.
+- Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
 
 ## 0.1.1 — Python — 2026-12-13
 
 - Install the Python package as `pyrmathcubiceos` from PyPI.
 - Call the C library from Python through ctypes, with f64 and f32 calculations.
 - Receive error details for invalid inputs and failed calculations.
+- Build the C static or shared library directly from a checkout for f64 and f32
+  calculations with caller-owned error details; see the [C guide](docs/c-api.md).
 - See the [Python guide](docs/python.md) for installation and examples.
 
 ## 0.1.1 — JavaScript — 2026-12-10
