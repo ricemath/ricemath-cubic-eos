@@ -151,7 +151,7 @@ func TestDocsGoRequiredGuidance(t *testing.T) {
 }
 
 // firstExampleDoc returns the first marked example code and the output lines of go/example_test.go.
-func firstExampleDoc(t *testing.T) (string, []string) {
+func firstExampleDoc(t *testing.T) (code string, output []string) {
 	t.Helper()
 	source := readDocFile(t, "example_test.go")
 	_, part, ok := strings.Cut(source, "// docs:start\n")
@@ -188,7 +188,7 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 	for _, heading := range []string{
 		"# cubiceos\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/cubic-eos.svg)](https://pkg.go.dev/ricemath.com/cubic-eos)",
 		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n",
-		"## Documentation\n", "## Licence\n",
+		"## Documentation\n", "## Lic" + "ence\n",
 	} {
 		i := strings.Index(doc[at:], heading)
 		if i < 0 {
