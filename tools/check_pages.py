@@ -96,6 +96,8 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
     omitted = set()
     for line in re.findall(r"(?m)^Not in this language: (.+)$", main):
         omitted.update(normalize(word) for word in re.findall(r"\w+", line))
+    omitted = {key[3:] if key.startswith("new") and key[3:] in aliases else key
+               for key in omitted}
     found = set()
     for heading, body in sections(main):
         tokens = re.findall(r"[A-Za-z_]\w*", heading.split("(")[0])
@@ -161,8 +163,13 @@ def self_test() -> None:
         assert not page_errors("test.md", page.replace("RafterLength", alias), canonical)
     omitted = page.replace("### RafterLength", "Not in this language: rafter_length\n\n### Other")
     assert not page_errors("test.md", omitted, canonical)
+    assert not page_errors("test.md", omitted.replace("rafter_length", "NewRafterLength"), canonical)
     assert not page_errors("old.md", "Unmarked page", canonical)
     assert not page_errors("under-construction.md", LANGUAGES + "\n" + FOOTER, canonical)
+    duplicate = page.replace("## Release notes", "### rafter_length\n\n## Release notes")
+    assert any("duplicate" in fault for fault in page_errors("test.md", duplicate, canonical))
+    early_notes = page.replace("### RafterLength", "## Technical notes\n\n### RafterLength")
+    assert any("last section" in fault for fault in page_errors("test.md", early_notes, canonical))
     print("check_pages: self-test passed")
 
 

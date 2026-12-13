@@ -45,6 +45,13 @@ The library has no table of substance properties.
 - **Natural logarithm (ln):** a logarithm with base e, where e is about 2.718.
 - **Enthalpy:** an energy measure used to calculate heat transfer at constant pressure.
 - **Entropy:** a property used to track energy spread and reversible heat transfer.
+- **Helmholtz energy:** an energy measure used at fixed temperature and volume.
+- **Gas constant:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
+- **Geometric mean:** the square root of the product of two values.
+- **Deflation:** removal of a known root to reduce the degree of an equation.
+- **Polynomial:** a sum of terms with whole-number powers of a variable.
+- **Iteration:** one repeat of a solver update.
+- **Convergence:** a solver reaching its required small change or error.
 - **Gibbs energy:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
 - **Residual property:** the difference from the ideal gas at the same temperature and pressure.
 - **Derivative:** the rate at which one value changes as another value changes.
@@ -597,7 +604,7 @@ Output and work slices can be partly written when a call fails.
 
 **Result:** The dimensionless natural logarithm of the K estimate.
 
-**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+**It fails when:** A component or state input breaks a stated rule or the result is not finite.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
