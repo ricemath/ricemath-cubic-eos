@@ -96,6 +96,9 @@ Output and work slices can be partly written when a call fails.
 
 ## Model choices and pure substances
 
+These functions are in `eos`; the free functions are also at the crate root.
+Call `deltas` as a method on a Family value.
+
 ### deltas
 
 **In plain words:** Gives the two constants that set the shape of the chosen pressure model. Use them when you build your own calculation.
@@ -219,6 +222,11 @@ Output and work slices can be partly written when a call fails.
 **Method:** Scales the critical molar volume by the family constant.
 
 ## Mixtures and scaled parameters
+
+Call `new` as `Mixture::new`.
+Call `family`, `components`, `count` and `kij` on a Mixture value.
+Call `reduced` on MixParams, and the two logarithm methods on Reduced.
+Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate root.
 
 ### new
 
@@ -576,6 +584,9 @@ Output and work slices can be partly written when a call fails.
 
 ## Wilson estimates
 
+These functions are in `wilson`.
+Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
+
 ### wilson_k
 
 **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
@@ -726,6 +737,9 @@ Output and work slices can be partly written when a call fails.
 
 ## Equilibrium flash and stability
 
+Import `pt_flash` from the crate root.
+Import `tangent_plane_distance` and `stability_test` from `fugacity`.
+
 ### pt_flash
 
 **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
@@ -784,6 +798,8 @@ Output and work slices can be partly written when a call fails.
 **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 
 ## Saturation and first drops or bubbles
+
+Import these functions from `fugacity`.
 
 ### saturation_pressure
 
@@ -870,6 +886,9 @@ Output and work slices can be partly written when a call fails.
 **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
 ## Number operations through Float
+
+These are methods of the Float trait.
+Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64(value)`.
 
 ### from_f64
 
