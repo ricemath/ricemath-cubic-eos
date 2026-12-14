@@ -1,3 +1,5 @@
+//! Capture helper.
+#![allow(dead_code)]
 
 thread_local! {
     static PRINTED: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
@@ -49,7 +51,7 @@ macro_rules! readme_program {
             mod program {
                 use super::PRINTED;
                 $($body)*
-                pub fn run() -> Result<(), ricemath_cubic_eos::Error> {
+                pub(crate) fn run() -> Result<(), ricemath_cubic_eos::Error> {
                     main()
                 }
             }
