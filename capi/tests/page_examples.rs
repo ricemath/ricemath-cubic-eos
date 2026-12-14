@@ -1,4 +1,5 @@
 //! Given docs/c-api.md, when each C example block is compiled and run, then its output is the text block after it.
+#![cfg(test)]
 
 use std::fs;
 use std::path::PathBuf;
