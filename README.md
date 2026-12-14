@@ -2567,9 +2567,15 @@ is_finite = false
 pub fn m_factor_batch<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `family`, `omega` (slice, each in [-1, 3]), `out` (same length as `omega`).
+- **Inputs:**
 
-- **Result:** Each lane of `out` holds the value or the error of `m_factor`.
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | the equation family. |
+| `omega` | `&[T]` | none | acentric factors, each finite in [-1, 3]. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `omega`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `m_factor`.
 
 - **It fails when:** `out` has a different length; nothing is written.
 
@@ -2600,9 +2606,16 @@ first = Ok(0.37464)
 pub fn alpha_batch<T: Float>(family: Family, omega: &[T], tr: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `family`, `omega`, `tr`, `out` (all the same length).
+- **Inputs:**
 
-- **Result:** Each lane of `out` holds the value or the error of `alpha`.
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | the equation family. |
+| `omega` | `&[T]` | none | acentric factors, each finite in [-1, 3]. |
+| `tr` | `&[T]` | none | reduced temperatures, each finite and > 0; same length as `omega`. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `omega`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `alpha`.
 
 - **It fails when:** A slice has a different length; nothing is written.
 
@@ -2633,9 +2646,16 @@ alpha = Ok(1.0)
 pub fn ln_phi_shift_batch<T: Float>(c: &[T], t: &[T], p: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `c`, `t`, `p`, `out` (all the same length).
+- **Inputs:**
 
-- **Result:** Each lane of `out` holds the value or the error of `ln_phi_shift`.
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `c` | `&[T]` | m^3/mol | volume shifts, each finite. |
+| `t` | `&[T]` | K | temperatures, each finite and > 0; same length as `c`. |
+| `p` | `&[T]` | Pa | pressures, each finite and > 0; same length as `c`. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `c`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `ln_phi_shift`.
 
 - **It fails when:** A slice has a different length; nothing is written.
 
