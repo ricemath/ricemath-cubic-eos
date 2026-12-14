@@ -1,5 +1,7 @@
 # Excel XLL
 
+The main page, with a section for every function, is [Excel](excel.md). This page keeps the XLL install and technical text.
+
 ## Status
 
 The native add-in supports **64-bit Excel for Windows only**. It is not signed and not
