@@ -14,6 +14,9 @@ use lib "$Bin/lib";
 use Replay;
 
 my $path = $ENV{RICEMATH_CUBIC_EOS_RESULTS};
+if ( ( !defined $path || !length $path ) && !-e "$Bin/../../.git" ) {
+    plan skip_all => 'repository checkout required: RICEMATH_CUBIC_EOS_RESULTS is unset';
+}
 die "RICEMATH_CUBIC_EOS_RESULTS must name the Rust fixture results file\n"
     if !defined $path || !length $path;
 

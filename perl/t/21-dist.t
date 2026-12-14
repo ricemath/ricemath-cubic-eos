@@ -13,6 +13,9 @@ use FindBin    qw( $Bin );
 use IPC::Open3 qw( open3 );
 use Symbol     qw( gensym );
 
+if ( !-e "$Bin/../../.git" ) {
+    plan skip_all => 'repository checkout required';
+}
 my $make = $Config{make} || 'make';
 
 sub find_program {
@@ -54,7 +57,7 @@ unlike $output, qr/^(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/xms, 'distcheck fin
 ( $status, $output ) = run( $make, 'dist' );
 is $status, 0, 'make dist works' or diag $output;
 
-my ($tarball) = glob 'Math-RiceMath-CubicEos-*.tar.gz';
+my ($tarball) = glob 'Math-RiceMath-CubicEos-v0.1.1.tar.gz';
 ok defined $tarball, 'make dist made a tarball';
 SKIP: {
     skip 'tar is not installed', 2 if !find_program('tar') || !defined $tarball;
