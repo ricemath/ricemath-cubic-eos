@@ -18,3 +18,5 @@ The full Perl prove stage exposed that `perltidy -b` artifacts inside `perl/t` w
 I removed those generated artifacts; the focused test had already passed with them temporarily out of the distribution directory.
 I am rerunning the gate to confirm the Perl stage and final status.
 - 2026-12-14T23:21:12Z launcher: no commit for 60 s; 823 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_cubic_eos.gpr, ada/src/ricemath_cubic_eos.adb, ada/src/ricemath_cubic_eos.ads, ada/tests/ada_tests.gpr, ada/tests/run_tests.adb, docs/worker-notes/demand-ac68416f3ffb4b62ae5eb390ae8eadf1.md, perl/t/00-dist.t, tools/gate.sh.
+Guarded the workflow assertion with the repository marker so unpacked archives skip it; focused Perl critic, tidy, and `00-dist.t` checks pass.
+The final gate rerun is underway; current Rust tests are passing, with Perl checks still pending.
