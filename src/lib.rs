@@ -70,11 +70,19 @@
 //! let r = p.reduced(300.0, 5e6); // A and B of the cubic in Z
 //! assert!(r.a > 0.0 && r.b > 0.0 && p.da_dt < 0.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics need unsafe; each block has a SAFETY comment"
+)]
+#[path = "simd/x86_64.rs"]
+mod simd_x86_64;
 
 pub mod batch;
 pub mod eos;

@@ -69,6 +69,21 @@ fn lanes_match_scalar_f32() {
     run::<f32>();
 }
 
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[test]
+fn avx2_and_forced_scalar_match_scalar_functions() {
+    use ricemath_cubic_eos::batch::force_scalar_kernel;
+    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    run::<f64>();
+    run::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    run::<f64>();
+    run::<f32>();
+    force_scalar_kernel(false);
+}
+
 #[test]
 fn length_errors_write_nothing() {
     let mark = Ok(7.0_f64);
@@ -109,5 +124,12 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_is_scalar() {
+    if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) {
+        return;
+    }
     assert_eq!(batch_kernel(), "scalar");
 }

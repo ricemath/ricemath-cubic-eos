@@ -49,6 +49,10 @@ pub(super) fn alpha_lanes<T: Float>(
     tr: &[T],
     out: &mut [Result<T, Error>],
 ) {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::simd_x86_64::active() {
+        return crate::simd_x86_64::alpha_lanes(family, omega, tr, out);
+    }
     for ((o, t), r) in omega.iter().zip(tr).zip(out) {
         *r = alpha(family, *o, *t);
     }
@@ -60,6 +64,10 @@ pub(super) fn ln_phi_shift_lanes<T: Float>(
     p: &[T],
     out: &mut [Result<T, Error>],
 ) {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::simd_x86_64::active() {
+        return crate::simd_x86_64::ln_phi_shift_lanes(c, t, p, out);
+    }
     for (((c, t), p), r) in c.iter().zip(t).zip(p).zip(out) {
         *r = ln_phi_shift(*c, *t, *p);
     }

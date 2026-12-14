@@ -8,6 +8,8 @@ use crate::{Error, Family, Float};
 use core::fmt;
 
 pub use kernel::batch_kernel;
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+pub use kernel::force_scalar_kernel;
 
 /// The most lanes that one kernel call handles.
 pub const CHUNK: usize = 64;
