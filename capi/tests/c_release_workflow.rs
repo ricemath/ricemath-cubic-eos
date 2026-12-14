@@ -55,7 +55,7 @@ fn check(text: &str) -> Result<(), String> {
 #[test]
 fn workflow_passes_the_check() {
     let t = read(".github/workflows/c-release.yml");
-    assert!(!t.is_empty());
+    assert_ne!(t, "");
     assert_eq!(check(&t), Ok(()));
 }
 
