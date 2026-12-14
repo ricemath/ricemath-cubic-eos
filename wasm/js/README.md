@@ -141,16 +141,22 @@ const z = [0.4, 0.6]; // mole fractions of methane and butane
 
 ### `omegaA`
 
+
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** `m.f64.omegaA(family: number): number`. The member `m.f32.omegaA` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 | --- | --- | --- | --- |
 | `family` | `number` | no unit | any Family choice. |
 
+
 - **Result:** `number`. The dimensionless attraction constant.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: it has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -161,20 +167,27 @@ show(m.f64.omegaA(2));
 0.4572355289213822
 ```
 
+
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### `omegaB`
 
+
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** `m.f64.omegaB(family: number): number`. The member `m.f32.omegaB` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 | --- | --- | --- | --- |
 | `family` | `number` | no unit | any Family choice. |
 
+
 - **Result:** `number`. The dimensionless co-volume constant.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: it has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -185,12 +198,16 @@ show(m.f64.omegaB(2));
 0.07779607390388846
 ```
 
+
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### `mFactor`
 
+
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
 - **Call:** `m.f64.mFactor(family: number, omega: number): number`. The member `m.f32.mFactor` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -198,8 +215,11 @@ show(m.f64.omegaB(2));
 | `family` | `number` | no unit | any Family choice. |
 | `omega` | `number` | 1 | finite acentric factor in [-1, 3]. |
 
+
 - **Result:** `number`. The dimensionless factor m.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: omega is nonfinite or outside [-1, 3]. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -210,12 +230,16 @@ show(m.f64.mFactor(2, 0.01142));
 0.39221740720531195
 ```
 
+
 - **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 
 ### `alpha`
 
+
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
 - **Call:** `m.f64.alpha(family: number, omega: number, tr: number): number`. The member `m.f32.alpha` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -224,8 +248,11 @@ show(m.f64.mFactor(2, 0.01142));
 | `omega` | `number` | 1 | finite acentric factor in [-1, 3]. |
 | `tr` | `number` | 1 | finite temperature ratio T/Tc > 0; its root factor must be positive. |
 
+
 - **Result:** `number`. The dimensionless attraction multiplier.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -236,12 +263,16 @@ show(m.f64.alpha(2, 0.01142, 0.8));
 1.084529567345901
 ```
 
+
 - **Method:** Squares the temperature root factor.
 
 ### `pureA`
 
+
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
 - **Call:** `m.f64.pureA(family: number, comp: Component, t: number): number`. The member `m.f32.pureA` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -250,8 +281,11 @@ show(m.f64.alpha(2, 0.01142, 0.8));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `number` | K | finite temperature > 0. The root factor must be positive. |
 
+
 - **Result:** `number`. Attraction a in Pa m⁶/mol².
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -262,12 +296,16 @@ show(m.f64.pureA(2, methane, 250));
 0.22192806471008755
 ```
 
+
 - **Method:** Scales the critical attraction parameter by alpha.
 
 ### `pureDaDt`
 
+
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
 - **Call:** `m.f64.pureDaDt(family: number, comp: Component, t: number): number`. The member `m.f32.pureDaDt` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -276,8 +314,11 @@ show(m.f64.pureA(2, methane, 250));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `number` | K | finite temperature > 0. The root factor must be positive. |
 
+
 - **Result:** `number`. The derivative da/dT in Pa m⁶/(mol² K).
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -288,12 +329,16 @@ show(m.f64.pureDaDt(2, methane, 250));
 -0.0004229085107181259
 ```
 
+
 - **Method:** Differentiates the attraction rule analytically.
 
 ### `pureB`
 
+
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
 - **Call:** `m.f64.pureB(family: number, comp: Component): number`. The member `m.f32.pureB` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -301,8 +346,11 @@ show(m.f64.pureDaDt(2, methane, 250));
 | `family` | `number` | no unit | any Family choice. |
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 
+
 - **Result:** `number`. Co-volume b in m³/mol.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component field breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -313,12 +361,16 @@ show(m.f64.pureB(2, methane));
 0.00002680096489317975
 ```
 
+
 - **Method:** Scales the critical molar volume by the family constant.
 
 ### `mixtureParams`
 
+
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
 - **Call:** `m.f64.mixtureParams(mix: Mixture, x: Values, t: number): MixParams`. The member `m.f32.mixtureParams` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -327,8 +379,11 @@ show(m.f64.pureB(2, methane));
 | `x` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `MixParams`. MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -339,12 +394,16 @@ show(m.f64.mixtureParams(mix, z, 250));
 {"a":1.0818242397405422,"b":0.000054184772748876255,"da_dt":-0.001955627773485927}
 ```
 
+
 - **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 
 ### `mixtureD2aDt2`
 
+
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
 - **Call:** `m.f64.mixtureD2aDt2(mix: Mixture, x: Values, t: number): number`. The member `m.f32.mixtureD2aDt2` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -353,8 +412,11 @@ show(m.f64.mixtureParams(mix, z, 250));
 | `x` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `number`. The second derivative of a in Pa m⁶/(mol² K²).
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -365,12 +427,16 @@ show(m.f64.mixtureD2aDt2(mix, z, 250));
 0.000005678862450172118
 ```
 
+
 - **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 
 ### `zRoots`
 
+
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
 - **Call:** `m.f64.zRoots(family: number, a: number, b: number): Roots`. The member `m.f32.zRoots` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -379,8 +445,11 @@ show(m.f64.mixtureD2aDt2(mix, z, 250));
 | `a` | `number` | 1 | finite reduced attraction A >= 0. |
 | `b` | `number` | 1 | finite reduced co-volume B > 0. |
 
+
 - **Result:** `Roots`. Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -391,12 +460,16 @@ show(m.f64.zRoots(2, 1.2, 0.05));
 {"count":1,"z":[0.05499485998619926,0,0]}
 ```
 
+
 - **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 
 ### `zPhase`
 
+
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
 - **Call:** `m.f64.zPhase(family: number, a: number, b: number, phase: number): number`. The member `m.f32.zPhase` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -406,8 +479,11 @@ show(m.f64.zRoots(2, 1.2, 0.05));
 | `b` | `number` | 1 | finite reduced co-volume B > 0. |
 | `phase` | `number` | no unit | Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie. |
 
+
 - **Result:** `number`. One dimensionless compressibility factor Z > B.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -418,12 +494,16 @@ show(m.f64.zPhase(2, 1.2, 0.05, 1));
 0.05499485998619926
 ```
 
+
 - **Method:** Selects from z_roots by size or residual Gibbs energy.
 
 ### `pressure`
 
+
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
 - **Call:** `m.f64.pressure(mix: Mixture, x: Values, t: number, v: number): number`. The member `m.f32.pressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -433,8 +513,11 @@ show(m.f64.zPhase(2, 1.2, 0.05, 1));
 | `t` | `number` | K | finite temperature > 0. |
 | `v` | `number` | m³/mol | finite volume > 0 and > the computed co-volume b. |
 
+
 - **Result:** `number`. Pressure in Pa; the returned finite value can be negative.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -445,12 +528,16 @@ show(m.f64.pressure(mix, z, 250, 1e-3));
 1219054.9052604353
 ```
 
+
 - **Method:** Evaluates the chosen cubic pressure model without volume translation.
 
 ### `translatedVolume`
 
+
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
 - **Call:** `m.f64.translatedVolume(x: Values, c: Values, v: number): number`. The member `m.f32.translatedVolume` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -459,8 +546,11 @@ show(m.f64.pressure(mix, z, 250, 1e-3));
 | `c` | `Values` | m³/mol | one finite shift per entry of x; either sign. |
 | `v` | `number` | m³/mol | finite unshifted volume; either sign. |
 
+
 - **Result:** `number`. The shifted molar volume in m³/mol; it can be zero or negative.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: the composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -471,12 +561,16 @@ show(m.f64.translatedVolume(z, [1e-6, 2e-6], 1e-3));
 0.0009984
 ```
 
+
 - **Method:** Subtracts the composition-weighted shift from v.
 
 ### `lnPhiShift`
 
+
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
 - **Call:** `m.f64.lnPhiShift(c: number, t: number, p: number): number`. The member `m.f32.lnPhiShift` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -485,8 +579,11 @@ show(m.f64.translatedVolume(z, [1e-6, 2e-6], 1e-3));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. An additive dimensionless correction to ln phi.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -497,12 +594,16 @@ show(m.f64.lnPhiShift(1e-6, 250, 3e6));
 -0.0014432682605127125
 ```
 
+
 - **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 
 ### `lnPhi`
 
+
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
 - **Call:** `m.f64.lnPhi(mix: Mixture, x: Values, t: number, p: number, z: number): Values`. The member `m.f32.lnPhi` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -513,8 +614,11 @@ show(m.f64.lnPhiShift(1e-6, 250, 3e6));
 | `p` | `number` | Pa | finite pressure > 0. |
 | `z` | `number` | 1 | finite compressibility factor > 0 and > B at this state. |
 
+
 - **Result:** `Values`. Writes n dimensionless natural logarithms of fugacity coefficients.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -525,12 +629,16 @@ show(m.f64.lnPhi(mix, z, 250, 3e6, 0.8));
 [-0.3656178163497821,-1.785024421760171]
 ```
 
+
 - **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 
 ### `residualEnthalpy`
 
+
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
 - **Call:** `m.f64.residualEnthalpy(mix: Mixture, x: Values, t: number, p: number, z: number): number`. The member `m.f32.residualEnthalpy` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -541,8 +649,11 @@ show(m.f64.lnPhi(mix, z, 250, 3e6, 0.8));
 | `p` | `number` | Pa | finite pressure > 0. |
 | `z` | `number` | 1 | finite compressibility factor > 0 and > B at this state. |
 
+
 - **Result:** `number`. Residual enthalpy in J/mol.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -553,12 +664,16 @@ show(m.f64.residualEnthalpy(mix, z, 250, 3e6, 0.8));
 -3010.8927992070435
 ```
 
+
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `residualEntropy`
 
+
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
 - **Call:** `m.f64.residualEntropy(mix: Mixture, x: Values, t: number, p: number, z: number): number`. The member `m.f32.residualEntropy` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -569,8 +684,11 @@ show(m.f64.residualEnthalpy(mix, z, 250, 3e6, 0.8));
 | `p` | `number` | Pa | finite pressure > 0. |
 | `z` | `number` | 1 | finite compressibility factor > 0 and > B at this state. |
 
+
 - **Result:** `number`. Residual entropy in J/(mol K).
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -581,12 +699,16 @@ show(m.f64.residualEntropy(mix, z, 250, 3e6, 0.8));
 -5.941708678337869
 ```
 
+
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `residualGibbs`
 
+
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
 - **Call:** `m.f64.residualGibbs(mix: Mixture, x: Values, t: number, p: number, z: number): number`. The member `m.f32.residualGibbs` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -597,8 +719,11 @@ show(m.f64.residualEntropy(mix, z, 250, 3e6, 0.8));
 | `p` | `number` | Pa | finite pressure > 0. |
 | `z` | `number` | 1 | finite compressibility factor > 0 and > B at this state. |
 
+
 - **Result:** `number`. Residual Gibbs energy in J/mol.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -609,12 +734,16 @@ show(m.f64.residualGibbs(mix, z, 250, 3e6, 0.8));
 -1525.4656296225767
 ```
 
+
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `rachfordRice`
 
+
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
 - **Call:** `m.f64.rachfordRice(z: Values, k: Values): number`. The member `m.f32.rachfordRice` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -622,8 +751,11 @@ show(m.f64.residualGibbs(mix, z, 250, 3e6, 0.8));
 | `z` | `Values` | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
 | `k` | `Values` | 1 | exactly one finite K value > 0 per feed entry. |
 
+
 - **Result:** `number`. A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -634,12 +766,16 @@ show(m.f64.rachfordRice(z, [3, 0.1]));
 0.1444444444444445
 ```
 
+
 - **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 
 ### `phaseCompositions`
 
+
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
 - **Call:** `m.f64.phaseCompositions(z: Values, k: Values, v: number): PhaseCompositions`. The member `m.f32.phaseCompositions` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -648,8 +784,11 @@ show(m.f64.rachfordRice(z, [3, 0.1]));
 | `k` | `Values` | 1 | exactly one finite K value > 0 per feed entry. |
 | `v` | `number` | 1 | finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. |
 
+
 - **Result:** `PhaseCompositions`. Writes liquid x and vapor y; with a balance root, each phase sums to one.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule or an output value is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -660,12 +799,16 @@ show(m.f64.phaseCompositions(z, [3, 0.1], 0.3));
 {"x":[0.25,0.821917808219178],"y":[0.75,0.0821917808219178]}
 ```
 
+
 - **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 
 ### `wilsonK`
 
+
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
 - **Call:** `m.f64.wilsonK(comp: Component, t: number, p: number): number`. The member `m.f32.wilsonK` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -674,8 +817,11 @@ show(m.f64.phaseCompositions(z, [3, 0.1], 0.3));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. A dimensionless K estimate.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -686,12 +832,16 @@ show(m.f64.wilsonK(methane, 250, 3e6));
 5.580377852854099
 ```
 
+
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilsonLnK`
 
+
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
 - **Call:** `m.f64.wilsonLnK(comp: Component, t: number, p: number): number`. The member `m.f32.wilsonLnK` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -700,8 +850,11 @@ show(m.f64.wilsonK(methane, 250, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. The dimensionless natural logarithm of the K estimate.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -712,12 +865,16 @@ show(m.f64.wilsonLnK(methane, 250, 3e6));
 1.7192564896658749
 ```
 
+
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilsonPressure`
 
+
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
 - **Call:** `m.f64.wilsonPressure(comp: Component, t: number): number`. The member `m.f32.wilsonPressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -725,8 +882,11 @@ show(m.f64.wilsonLnK(methane, 250, 3e6));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `number`. An estimated vapor pressure in Pa.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -737,12 +897,16 @@ show(m.f64.wilsonPressure(methane, 150));
 1057900.842083184
 ```
 
+
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilsonBubblePressure`
 
+
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `m.f64.wilsonBubblePressure(comps: readonly Component[], x: Values, t: number): number`. The member `m.f32.wilsonBubblePressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -751,8 +915,11 @@ show(m.f64.wilsonPressure(methane, 150));
 | `x` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `number`. The estimated bubble pressure in Pa.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -763,12 +930,16 @@ show(m.f64.wilsonBubblePressure(mix.comps, z, 250));
 6721246.636501828
 ```
 
+
 - **Method:** Combines pure Wilson pressures with composition weights.
 
 ### `wilsonBubbleTemperature`
 
+
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `m.f64.wilsonBubbleTemperature(comps: readonly Component[], x: Values, p: number): number`. The member `m.f32.wilsonBubbleTemperature` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -777,8 +948,11 @@ show(m.f64.wilsonBubblePressure(mix.comps, z, 250));
 | `x` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. The estimated bubble temperature in K.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -789,12 +963,16 @@ show(m.f64.wilsonBubbleTemperature(mix.comps, z, 3e6));
 209.36633923779638
 ```
 
+
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### `wilsonDewPressure`
 
+
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `m.f64.wilsonDewPressure(comps: readonly Component[], y: Values, t: number): number`. The member `m.f32.wilsonDewPressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -803,8 +981,11 @@ show(m.f64.wilsonBubbleTemperature(mix.comps, z, 3e6));
 | `y` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `number`. The estimated dew pressure in Pa.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -815,12 +996,16 @@ show(m.f64.wilsonDewPressure(mix.comps, z, 250));
 68756.89488586452
 ```
 
+
 - **Method:** Combines pure Wilson pressures with composition weights.
 
 ### `wilsonDewTemperature`
 
+
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `m.f64.wilsonDewTemperature(comps: readonly Component[], y: Values, p: number): number`. The member `m.f32.wilsonDewTemperature` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -829,8 +1014,11 @@ show(m.f64.wilsonDewPressure(mix.comps, z, 250));
 | `y` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. The estimated dew temperature in K.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -841,12 +1029,16 @@ show(m.f64.wilsonDewTemperature(mix.comps, z, 3e6));
 381.9794031066895
 ```
 
+
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### `wilsonVaporFraction`
 
+
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
 - **Call:** `m.f64.wilsonVaporFraction(comps: readonly Component[], z: Values, t: number, p: number): number`. The member `m.f32.wilsonVaporFraction` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -856,8 +1048,11 @@ show(m.f64.wilsonDewTemperature(mix.comps, z, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -868,12 +1063,16 @@ show(m.f64.wilsonVaporFraction(mix.comps, z, 250, 3e6));
 0.27459299235348733
 ```
 
+
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 
 ### `wilsonFlash`
 
+
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
 - **Call:** `m.f64.wilsonFlash(comps: readonly Component[], z: Values, t: number, p: number): WilsonFlash`. The member `m.f32.wilsonFlash` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -883,8 +1082,11 @@ show(m.f64.wilsonVaporFraction(mix.comps, z, 250, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `WilsonFlash`. A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -895,12 +1097,16 @@ show(m.f64.wilsonFlash(mix.comps, z, 250, 3e6));
 {"v":0.27459299235348733,"x":[0.17716834538468437,0.8228316546153156],"y":[0.9886663108114984,0.011333689188501762]}
 ```
 
+
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 
 ### `ptFlash`
 
+
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
 - **Call:** `m.f64.ptFlash(mix: Mixture, z: Values, t: number, p: number): Flash`. The member `m.f32.ptFlash` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -910,8 +1116,11 @@ show(m.f64.wilsonFlash(mix.comps, z, 250, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `Flash`. Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -922,12 +1131,16 @@ show(m.f64.ptFlash(mix, z, 250, 3e6));
 {"phase":2,"v":0.21601594946701871,"z_liquid":0.11362123704068768,"z_vapor":0.8703438593783941,"iterations":14,"x":[0.24115609364148852,0.7588439063585115],"y":[0.9764902518387459,0.023509748161253986]}
 ```
 
+
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
 ### `tangentPlaneDistance`
 
+
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
 - **Call:** `m.f64.tangentPlaneDistance(mix: Mixture, z: Values, w: Values, t: number, p: number): number`. The member `m.f32.tangentPlaneDistance` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -938,8 +1151,11 @@ show(m.f64.ptFlash(mix, z, 250, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `number`. A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -950,12 +1166,16 @@ show(m.f64.tangentPlaneDistance(mix, z, [0.5, 0.5], 250, 3e6));
 0.01400097382461618
 ```
 
+
 - **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 
 ### `stabilityTest`
 
+
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
 - **Call:** `m.f64.stabilityTest(mix: Mixture, z: Values, t: number, p: number): Stability`. The member `m.f32.stabilityTest` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -965,8 +1185,11 @@ show(m.f64.tangentPlaneDistance(mix, z, [0.5, 0.5], 250, 3e6));
 | `t` | `number` | K | finite temperature > 0. |
 | `p` | `number` | Pa | finite pressure > 0. |
 
+
 - **Result:** `Stability`. The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -977,12 +1200,16 @@ show(m.f64.stabilityTest(mix, z, 250, 3e6));
 {"tm":-0.4970836022924313,"w":[0.9872453747322079,0.012754625267792075]}
 ```
 
+
 - **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 
 ### `saturationPressure`
 
+
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
 - **Call:** `m.f64.saturationPressure(family: number, comp: Component, t: number): number`. The member `m.f32.saturationPressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -991,8 +1218,11 @@ show(m.f64.stabilityTest(mix, z, 250, 3e6));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `number` | K | finite temperature > 0 and < tc. |
 
+
 - **Result:** `number`. Saturation pressure in Pa.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -1003,12 +1233,16 @@ show(m.f64.saturationPressure(2, methane, 150));
 1046929.9909660994
 ```
 
+
 - **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 
 ### `saturationZ`
 
+
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
 - **Call:** `m.f64.saturationZ(family: number, comp: Component, t: number): Values`. The member `m.f32.saturationZ` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1017,8 +1251,11 @@ show(m.f64.saturationPressure(2, methane, 150));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `number` | K | finite temperature > 0 and < tc. |
 
+
 - **Result:** `Values`. Two dimensionless Z values in liquid, vapor order.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -1029,12 +1266,16 @@ show(m.f64.saturationZ(2, methane, 150));
 [0.034652611976999335,0.8152987030599984]
 ```
 
+
 - **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 
 ### `saturationTemperature`
 
+
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
 - **Call:** `m.f64.saturationTemperature(family: number, comp: Component, p: number): number`. The member `m.f32.saturationTemperature` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1043,8 +1284,11 @@ show(m.f64.saturationZ(2, methane, 150));
 | `comp` | `Component` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `p` | `number` | Pa | finite pressure > 0 and < pc. |
 
+
 - **Result:** `number`. Saturation temperature in K.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -1055,12 +1299,16 @@ show(m.f64.saturationTemperature(2, methane, 2e6));
 165.65811966447703
 ```
 
+
 - **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 
 ### `bubblePressure`
 
+
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** `m.f64.bubblePressure(mix: Mixture, x: Values, t: number): BubblePressure`. The member `m.f32.bubblePressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1069,8 +1317,11 @@ show(m.f64.saturationTemperature(2, methane, 2e6));
 | `x` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `BubblePressure`. Pressure in Pa and the normalized new-phase composition in y.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -1081,12 +1332,16 @@ show(m.f64.bubblePressure(mix, [0.05, 0.95], 300));
 {"p":1104434.187362977,"y":[0.734062319399337,0.2659376806006629]}
 ```
 
+
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
 ### `dewPressure`
 
+
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** `m.f64.dewPressure(mix: Mixture, y: Values, t: number): DewPressure`. The member `m.f32.dewPressure` has the same form and rounds each input to f32 first.
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1095,8 +1350,11 @@ show(m.f64.bubblePressure(mix, [0.05, 0.95], 300));
 | `y` | `Values` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `number` | K | finite temperature > 0. |
 
+
 - **Result:** `DewPressure`. Pressure in Pa and the normalized new-phase composition in x.
+
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
+
 - **Example:**
 
 ```js
@@ -1106,6 +1364,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 ```text
 {"p":271047.4120344608,"x":[0.0008685026866532841,0.9991314973133467]}
 ```
+
 
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
