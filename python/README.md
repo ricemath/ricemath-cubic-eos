@@ -27,7 +27,7 @@ pip install pyrmathcubiceos
 - The package has no other Python package to install.
 - Use this line to import the package:
 
-```python
+```py
 import pyrmathcubiceos as eos
 ```
 
