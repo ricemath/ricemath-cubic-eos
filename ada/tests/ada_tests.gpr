@@ -1,0 +1,10 @@
+with "aunit";
+with "../ricemath_cubic_eos.gpr";
+project Ada_Tests is
+   Build_Root := external ("ADA_BUILD_ROOT", "../../target/ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Build_Root & "/tests";
+   for Exec_Dir use Build_Root & "/bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Cubic_Eos.Compiler;
+end Ada_Tests;
