@@ -5,7 +5,10 @@ with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Foundation_Tests;
 procedure Run_Tests is
+   use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;

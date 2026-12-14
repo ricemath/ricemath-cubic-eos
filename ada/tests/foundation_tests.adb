@@ -52,6 +52,7 @@ package body Foundation_Tests is
    procedure Check_Numerics;
    procedure Check_Numerics is
       package N is new Ricemath_Cubic_Eos.Numerics (Real);
+      use type N.Iteration_Count;
       C64 : constant Long_Float := 8.314_462_618_153_24;
       C : constant N.Component := (Tc => 1.0, Pc => 2.0, Omega => 0.0);
       R : constant N.Reduced := (A => 1.0, B => 2.0);
