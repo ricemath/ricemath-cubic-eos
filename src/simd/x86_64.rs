@@ -4,11 +4,11 @@
 //! the `f32` operation. A lane that the scalar code rejects, and the tail of a chunk, use the
 //! scalar function.
 
-use crate::error::{check_finite, check_positive};
 use crate::eos::{check_omega, gas};
+use crate::error::{check_finite, check_positive};
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 use core::arch::x86_64::{
-    _CMP_GT_OQ, __m256d, _mm256_add_pd, _mm256_blendv_pd, _mm256_cmp_pd, _mm256_cvtpd_ps,
+    __m256d, _CMP_GT_OQ, _mm256_add_pd, _mm256_blendv_pd, _mm256_cmp_pd, _mm256_cvtpd_ps,
     _mm256_cvtps_pd, _mm256_div_pd, _mm256_mul_pd, _mm256_set_pd, _mm256_set1_pd, _mm256_sqrt_pd,
     _mm256_storeu_pd, _mm256_sub_pd,
 };
