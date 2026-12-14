@@ -1,0 +1,121 @@
+name: c-release
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_cubic_eos_capi.so
+            static: libricemath_cubic_eos_capi.a
+            ext: tar.gz
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_cubic_eos_capi.so
+            static: libricemath_cubic_eos_capi.a
+            ext: tar.gz
+          - target: x86_64-apple-darwin
+            os: macos-14
+            shared: libricemath_cubic_eos_capi.dylib
+            static: libricemath_cubic_eos_capi.a
+            ext: tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-14
+            shared: libricemath_cubic_eos_capi.dylib
+            static: libricemath_cubic_eos_capi.a
+            ext: tar.gz
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_cubic_eos_capi.dll
+            static: ricemath_cubic_eos_capi.dll.lib
+            ext: zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Add the Rust target
+        shell: bash
+        run: rustup target add "${{ matrix.target }}"
+      - name: Build
+        shell: bash
+        run: cargo build --locked --release --target "${{ matrix.target }}" -p ricemath-cubic-eos-capi
+      - name: Stage and pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          name="ricemath-cubic-eos-capi-${ver}-${{ matrix.target }}"
+          out="target/${{ matrix.target }}/release"
+          mkdir -p "$name/include" "$name/lib"
+          cp capi/include/ricemath_cubiceos.h "$name/include/"
+          cp "$out/${{ matrix.shared }}" "$name/lib/"
+          cp "$out/${{ matrix.static }}" "$name/lib/"
+          if [ -f "$out/ricemath_cubic_eos_capi.lib" ]; then cp "$out/ricemath_cubic_eos_capi.lib" "$name/lib/"; fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE "$name/"
+          if [ "${{ matrix.ext }}" = zip ]; then
+            7z a "$name.zip" "$name"
+          else
+            tar -czf "$name.tar.gz" "$name"
+          fi
+          echo "ARCHIVE=$name.${{ matrix.ext }}" >> "$GITHUB_ENV"
+          echo "STAGE=$name" >> "$GITHUB_ENV"
+      - name: Smoke compile/link check (native hosts)
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu' || matrix.target == 'aarch64-apple-darwin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c99 -I "$STAGE/include" capi/tests/smoke.c "$STAGE/lib/libricemath_cubic_eos_capi.a" -lm -lpthread -o smoke-check
+          ./smoke-check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Check the tag version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#c-}"
+          tag="${tag#v}"
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          if [ "$tag" != "$ver" ]; then echo "tag $tag does not match Cargo.toml $ver"; exit 1; fi
+      - name: Write checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum ricemath-cubic-eos-capi-* > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Upload to the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.ref_name }}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "$tag" --notes "Prebuilt C archives. Verify with sha256sum -c SHA256SUMS.txt."
+          fi
+          gh release upload "$tag" dist/* --clobber
