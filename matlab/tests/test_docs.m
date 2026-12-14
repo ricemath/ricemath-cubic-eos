@@ -28,7 +28,9 @@ end
 
 function check_function_examples(doc)
     % CHECK_FUNCTION_EXAMPLES Run each function example and compare its printed result.
-    pairs = regexp(doc, '```matlab\n([^`]*?)```\s*Printed result:\s*```text\n([^`]*?)```', 'tokens');
+    pattern = ['```matlab\n([^`]*?)```\s*Printed result:\s*', ...
+               '```text\n([^`]*?)```'];
+    pairs = regexp(doc, pattern, 'tokens');
     assert(numel(pairs) >= 5, 'Missing function examples');
     for item = 1:numel(pairs)
         code = regexprep(pairs{item}{1}, '(?m)^  ', '');
