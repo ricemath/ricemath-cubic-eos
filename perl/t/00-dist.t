@@ -65,8 +65,10 @@ if ( -f $workflow ) {
     like $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish job uses the cpan environment';
     like $workflow_text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-CubicEos-}xms,
         'publish job checks MetaCPAN for an existing release';
-    like $workflow_text,
-        qr/if:\s*github[.]event_name\s*==\s*'push'.*?startsWith\(github[.]ref,\s*'refs\/tags\/v'\).*?startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xs,
+    my $push_event = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
+    my $v_tag      = qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms;
+    my $perl_tag   = qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms;
+    like $workflow_text, qr/$push_event.*?$v_tag.*?$perl_tag/xs,
         'publish job requires a tagged push';
     like $workflow_text, qr/run:\s*cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
         'workflow uploads with the PAUSE credentials';
