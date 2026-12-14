@@ -92,7 +92,7 @@ sub library_candidates {
                 \@names );
         },
         sub { return _checklib_path() },
-        sub { return _first_in( [ _search_dirs( $os // $OSNAME ) ], \@names ) },
+        sub { return _first_in( [ _search_dirs( $os // $OSNAME ) ],                   \@names ) },
         sub { return _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names ) },
     );
     return @sources;
