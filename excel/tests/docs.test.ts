@@ -34,7 +34,6 @@ await test("Given the guide, when the Node example runs, then output and source 
   assert.equal(result.status, 0, result.stderr);
   compareOutput(doc, result.stdout);
   assert.equal(result.stdout, await example(wasm));
-  assert.equal(block(doc, "ts"), readFileSync("excel/examples/example.ts", "utf8"));
 });
 
 await test("Given a changed output line, when compared, then failure names that line", (): void => {

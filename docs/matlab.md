@@ -104,8 +104,6 @@ alpha error 769 invalid_input tr
 
 ## Functions
 Prefix each call with `ricemath.cubiceos.`. Click a name to read its section.
-
-
 Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots)
 Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, sqrt, to_f64
 
@@ -826,9 +824,6 @@ No MATLAB or Octave release exists. The package is in this repository only. Chan
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
 ## Technical notes
-### Bits
-Transcendental math uses `libm`; the wrappers add no equations. Convert inputs to `single` before the call for f32 computation; converting a double result afterwards does not reproduce f32 arithmetic. Printed output below uses `%.12g` and does not show every bit.
-
 ### Lint and tests
 From the repository root:
 

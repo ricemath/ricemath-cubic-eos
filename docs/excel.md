@@ -74,8 +74,6 @@ same family code, then tc, pc, omega. It has four columns for zero binary intera
 must be exactly symmetric, with zero diagonal and finite entries less than one.
 Fraction ranges flatten row-major, have one nonnegative finite entry per component and a finite
 positive sum, and are normalized by the core. Shift and K ranges must have matching lengths.
-
-
 Index: [CUBICEOS.OMEGA_A](#cubiceosomega_a), [CUBICEOS.OMEGA_B](#cubiceosomega_b), [CUBICEOS.M_FACTOR](#cubiceosm_factor), [CUBICEOS.ALPHA](#cubiceosalpha), [CUBICEOS.PURE_A](#cubiceospure_a), [CUBICEOS.PURE_DA_DT](#cubiceospure_da_dt), [CUBICEOS.PURE_B](#cubiceospure_b), [CUBICEOS.MIXTURE_PARAMS](#cubiceosmixture_params), [CUBICEOS.MIXTURE_D2A_DT2](#cubiceosmixture_d2a_dt2), [CUBICEOS.RACHFORD_RICE](#cubiceosrachford_rice), [CUBICEOS.PHASE_COMPOSITIONS](#cubiceosphase_compositions), [CUBICEOS.RESIDUAL_ENTHALPY](#cubiceosresidual_enthalpy), [CUBICEOS.RESIDUAL_ENTROPY](#cubiceosresidual_entropy), [CUBICEOS.RESIDUAL_GIBBS](#cubiceosresidual_gibbs), [CUBICEOS.Z_ROOTS](#cubiceosz_roots), [CUBICEOS.Z_PHASE](#cubiceosz_phase), [CUBICEOS.PRESSURE](#cubiceospressure), [CUBICEOS.TRANSLATED_VOLUME](#cubiceostranslated_volume), [CUBICEOS.LN_PHI_SHIFT](#cubiceosln_phi_shift), [CUBICEOS.WILSON_K](#cubiceoswilson_k), [CUBICEOS.WILSON_LN_K](#cubiceoswilson_ln_k), [CUBICEOS.WILSON_PRESSURE](#cubiceoswilson_pressure), [CUBICEOS.WILSON_BUBBLE_PRESSURE](#cubiceoswilson_bubble_pressure), [CUBICEOS.WILSON_DEW_PRESSURE](#cubiceoswilson_dew_pressure), [CUBICEOS.WILSON_BUBBLE_TEMPERATURE](#cubiceoswilson_bubble_temperature), [CUBICEOS.WILSON_DEW_TEMPERATURE](#cubiceoswilson_dew_temperature), [CUBICEOS.WILSON_VAPOR_FRACTION](#cubiceoswilson_vapor_fraction), [CUBICEOS.WILSON_FLASH](#cubiceoswilson_flash), [CUBICEOS.LN_PHI](#cubiceosln_phi), [CUBICEOS.TANGENT_PLANE_DISTANCE](#cubiceostangent_plane_distance), [CUBICEOS.STABILITY_TEST](#cubiceosstability_test), [CUBICEOS.SATURATION_PRESSURE](#cubiceossaturation_pressure), [CUBICEOS.SATURATION_Z](#cubiceossaturation_z), [CUBICEOS.SATURATION_TEMPERATURE](#cubiceossaturation_temperature), [CUBICEOS.BUBBLE_PRESSURE](#cubiceosbubble_pressure), [CUBICEOS.DEW_PRESSURE](#cubiceosdew_pressure), [CUBICEOS.PT_FLASH](#cubiceospt_flash)
 Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, reduced, sqrt, to_f64
 
@@ -87,9 +85,9 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 - **Result:** One cell with a number. Meaning: The dimensionless attraction constant.
-- **Errors:** `#NUM!` when i Correct the input that breaks a limit in the table.t has no error return.
+- **Errors:** `#NUM!` when it has no error return. Correct the input that breaks a limit in the table.
 - **Example:**
   ```text
   =CUBICEOS.OMEGA_A(2) | 0.457235528921
@@ -103,9 +101,9 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 - **Result:** One cell with a number. Meaning: The dimensionless co-volume constant.
-- **Errors:** `#NUM!` when i Correct the input that breaks a limit in the table.t has no error return.
+- **Errors:** `#NUM!` when it has no error return. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 ### `CUBICEOS.M_FACTOR`
@@ -116,10 +114,10 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `omega` | cell, number | no unit | Dimensionless acentric factor | Dimensionless acentric factor, finite in [-1, 3] |
 - **Result:** One cell with a number. Meaning: The dimensionless factor m.
-- **Errors:** `#NUM!` when o Correct the input that breaks a limit in the table.mega is nonfinite or outside [-1, 3].
+- **Errors:** `#NUM!` when omega is nonfinite or outside [-1, 3]. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 ### `CUBICEOS.ALPHA`
@@ -130,11 +128,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `omega` | cell, number | no unit | Dimensionless acentric factor | Dimensionless acentric factor, finite in [-1, 3] |
 | `tr` | cell, number | no unit | Dimensionless T/Tc | Dimensionless T/Tc, finite > 0; 1 + m (1 - sqrt(tr)) must be > 0 |
 - **Result:** One cell with a number. Meaning: The dimensionless attraction multiplier.
-- **Errors:** `#NUM!` when o Correct the input that breaks a limit in the table.mega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
+- **Errors:** `#NUM!` when omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Squares the temperature root factor.
 ### `CUBICEOS.PURE_A`
@@ -145,11 +143,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 - **Result:** One cell with a number. Meaning: Attraction a in Pa m⁶/mol².
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Scales the critical attraction parameter by alpha.
 ### `CUBICEOS.PURE_DA_DT`
@@ -160,11 +158,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 - **Result:** One cell with a number. Meaning: The derivative da/dT in Pa m⁶/(mol² K).
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Differentiates the attraction rule analytically.
 ### `CUBICEOS.PURE_B`
@@ -175,10 +173,10 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 - **Result:** One cell with a number. Meaning: Co-volume b in m³/mol.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component field breaks a stated rule or the result is not finite.
+- **Errors:** `#NUM!` when a component field breaks a stated rule or the result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Scales the critical molar volume by the family constant.
 ### `CUBICEOS.MIXTURE_PARAMS`
@@ -193,7 +191,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 - **Result:** Spills over cells: One row: a (Pa m⁶/mol²), b (m³/mol), da_dt (Pa m⁶/(mol² K)). Meaning: MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 ### `CUBICEOS.MIXTURE_D2A_DT2`
@@ -208,7 +206,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 - **Result:** Spills over cells: Scalar second derivative (Pa m⁶/(mol² K²)). Meaning: The second derivative of a in Pa m⁶/(mol² K²).
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 ### `CUBICEOS.RACHFORD_RICE`
@@ -222,7 +220,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `k` | range, one value per component | K | Dimensionless K range, one | Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed |
 - **Result:** One cell with a number. Meaning: A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
+- **Errors:** `#NUM!` when an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Correct the input that breaks a limit in the table.
 - **Example:**
   ```text
   =CUBICEOS.RACHFORD_RICE({0.5,0.5},{2,0.5}) | 0.500000000000
@@ -240,7 +238,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `k` | range, one value per component | K | Dimensionless K range, one | Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed |
 | `v` | cell, number | K | Dimensionless | Dimensionless finite vapor fraction; 1+v(K-1)>0 over positive feed |
 - **Result:** Spills over cells: One row: all liquid x, then all vapor y. Meaning: Writes liquid x and vapor y; with a balance root, each phase sums to one.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule or an output value is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule or an output value is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 ### `CUBICEOS.RESIDUAL_ENTHALPY`
@@ -257,7 +255,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
 - **Result:** One cell with a number. Meaning: Residual enthalpy in J/mol.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.RESIDUAL_ENTROPY`
@@ -274,7 +272,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
 - **Result:** One cell with a number. Meaning: Residual entropy in J/(mol K).
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.RESIDUAL_GIBBS`
@@ -291,7 +289,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
 - **Result:** One cell with a number. Meaning: Residual Gibbs energy in J/mol.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.Z_ROOTS`
@@ -302,11 +300,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `a` | cell, number | no unit | Reduced attraction A, dimensionless | Reduced attraction A, dimensionless finite >=0 |
 | `b` | cell, number | no unit | Reduced co-volume B, dimensionless | Reduced co-volume B, dimensionless finite >0 |
 - **Result:** Spills over cells: One row: count, z0, z1, z2. Roots are ascending and > B; unused slots are zero. Meaning: Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+- **Errors:** `#NUM!` when a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 ### `CUBICEOS.Z_PHASE`
@@ -317,12 +315,12 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `a` | cell, number | no unit | Reduced attraction A, dimensionless | Reduced attraction A, dimensionless finite >=0 |
 | `b` | cell, number | no unit | Reduced co-volume B, dimensionless | Reduced co-volume B, dimensionless finite >0 |
 | `phase` | cell, whole number | no unit | phase | Dimensionless enum: 0 liquid, 1 vapor, 2 stable (least residual Gibbs) |
 - **Result:** One cell with a number. Meaning: One dimensionless compressibility factor Z > B.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+- **Errors:** `#NUM!` when a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Correct the input that breaks a limit in the table.
 - **Example:**
   ```text
   =CUBICEOS.Z_PHASE(2,0.1,0.02,1) | 0.917825355465
@@ -341,7 +339,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 | `v` | cell, number | m³/mol | Untranslated molar volume in m^3/mol | Untranslated molar volume in m^3/mol, finite >0 and > mixture b |
 - **Result:** One cell with a number. Meaning: Pressure in Pa; the returned finite value can be negative.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Evaluates the chosen cubic pressure model without volume translation.
 ### `CUBICEOS.TRANSLATED_VOLUME`
@@ -356,7 +354,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `c` | range, one value per component | m³/mol | Shift range in m^3/mol | Shift range in m^3/mol, finite, one per x entry; either sign |
 | `v` | cell, number | m³/mol | Molar volume in m^3/mol | Molar volume in m^3/mol, finite; either sign |
 - **Result:** One cell with a number. Meaning: The shifted molar volume in m³/mol; it can be zero or negative.
-- **Errors:** `#NUM!` when t Correct the input that breaks a limit in the table.he composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
+- **Errors:** `#NUM!` when the composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Subtracts the composition-weighted shift from v.
 ### `CUBICEOS.LN_PHI_SHIFT`
@@ -371,7 +369,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: An additive dimensionless correction to ln phi.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule or the result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule or the result is not finite. Correct the input that breaks a limit in the table.
 - **Example:**
   ```text
   =CUBICEOS.LN_PHI_SHIFT(0.00001,300,100000) | -0.000400907850142
@@ -389,7 +387,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: A dimensionless K estimate.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+- **Errors:** `#NUM!` when a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Correct the input that breaks a limit in the table.
 - **Example:**
   ```text
   =CUBICEOS.WILSON_K({190.564,4599200,0.01142},300,100000) | 333.902626872
@@ -407,7 +405,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: The dimensionless natural logarithm of the K estimate.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite.
+- **Errors:** `#NUM!` when a component or state input breaks a stated rule or the result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `CUBICEOS.WILSON_PRESSURE`
@@ -421,7 +419,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 - **Result:** One cell with a number. Meaning: An estimated vapor pressure in Pa.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+- **Errors:** `#NUM!` when a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `CUBICEOS.WILSON_BUBBLE_PRESSURE`
@@ -436,7 +434,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 - **Result:** One cell with a number. Meaning: The estimated bubble pressure in Pa.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists.
+- **Errors:** `#NUM!` when an input breaks a stated rule, no finite result exists. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `CUBICEOS.WILSON_DEW_PRESSURE`
@@ -451,7 +449,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 - **Result:** One cell with a number. Meaning: The estimated dew pressure in Pa.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists.
+- **Errors:** `#NUM!` when an input breaks a stated rule, no finite result exists. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `CUBICEOS.WILSON_BUBBLE_TEMPERATURE`
@@ -466,7 +464,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: The estimated bubble temperature in K.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `CUBICEOS.WILSON_DEW_TEMPERATURE`
@@ -481,7 +479,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: The estimated dew temperature in K.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `CUBICEOS.WILSON_VAPOR_FRACTION`
@@ -497,7 +495,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 ### `CUBICEOS.WILSON_FLASH`
@@ -513,7 +511,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** Spills over cells: One row: vapor fraction v, all x, all y. Meaning: A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 ### `CUBICEOS.LN_PHI`
@@ -530,7 +528,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Dimensionless compressibility | Dimensionless compressibility, finite >0 and > reduced co-volume B |
 - **Result:** Spills over cells: One column of natural log fugacity coefficients. Meaning: Writes n dimensionless natural logarithms of fugacity coefficients.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 ### `CUBICEOS.TANGENT_PLANE_DISTANCE`
@@ -547,7 +545,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** One cell with a number. Meaning: A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
+- **Errors:** `#NUM!` when an input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 ### `CUBICEOS.STABILITY_TEST`
@@ -563,7 +561,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** Spills over cells: One row: tm, then trial w; negative tm indicates instability. Meaning: The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 ### `CUBICEOS.SATURATION_PRESSURE`
@@ -574,11 +572,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 and <tc |
 - **Result:** One cell with a number. Meaning: Saturation pressure in Pa.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 ### `CUBICEOS.SATURATION_Z`
@@ -589,11 +587,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 and <tc |
 - **Result:** Spills over cells: One column: liquid Z, then vapor Z. Meaning: Two dimensionless Z values in liquid, vapor order.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 ### `CUBICEOS.SATURATION_TEMPERATURE`
@@ -604,11 +602,11 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
+| `family` | cell, whole number | no unit | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 and <pc |
 - **Result:** One cell with a number. Meaning: Saturation temperature in K.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 ### `CUBICEOS.BUBBLE_PRESSURE`
@@ -623,7 +621,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 - **Result:** Spills over cells: One row: pressure (Pa), then vapor y or liquid x. Meaning: Pressure in Pa and the normalized new-phase composition in y.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `CUBICEOS.DEW_PRESSURE`
@@ -638,7 +636,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 - **Result:** Spills over cells: One row: pressure (Pa), then vapor y or liquid x. Meaning: Pressure in Pa and the normalized new-phase composition in x.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `CUBICEOS.PT_FLASH`
@@ -654,7 +652,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 - **Result:** Spills over cells: One row: phase (0 liquid, 1 vapor, 2 two-phase, 3 single), v, liquid Z, vapor Z, iterations, all x, all y. Meaning: Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
-- **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. `#VALUE!` when the solver does not converge: try values away from the critical point.
+- **Errors:** `#NUM!` when an input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. `#VALUE!` when the solver does not converge: try values away from the critical point. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
@@ -752,61 +750,8 @@ RICEMATH_CUBIC_EOS_WASM="$PWD/target/wasm/ricemath_cubic_eos_wasm.wasm" \
   node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-The checks execute the example, compare every output line with the block below, compare its source
-with the `ts` block, and require a table entry for every generated id. A mutation check changes each
+The checks execute the example, compare every output line with the block below, and require a table entry for every generated id. A mutation check changes each
 output line in memory and verifies that the assertion names the differing line.
-
-### Example program
-The complete source of `excel/examples/example.ts`:
-
-```ts
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { load } from "../../wasm/js/cubic-eos.js";
-import { call, engine, setEngine } from "../src/engine.ts";
-import { ln_phi_shift, omega_a, rachford_rice, wilson_k, z_phase } from "../src/functions.ts";
-
-function errorCell(fn: () => unknown): string {
-  try {
-    fn();
-  } catch (error: unknown) {
-    if (error instanceof Error && /^#(?:NUM|VALUE)!:/.test(error.message)) return error.message;
-    throw error;
-  }
-  throw new Error("Expected an Excel error cell");
-}
-
-export async function example(modulePath: string): Promise<string> {
-  setEngine(await load(await readFile(modulePath)));
-  const rows: [string, number][] = [
-    ["=CUBICEOS.OMEGA_A(2)", omega_a(2)],
-    ["=CUBICEOS.Z_PHASE(2,0.1,0.02,1)", z_phase(2, 0.1, 0.02, 1)],
-    ["=CUBICEOS.RACHFORD_RICE({0.5,0.5},{2,0.5})", rachford_rice([[0.5, 0.5]], [[2, 0.5]])],
-    ["=CUBICEOS.LN_PHI_SHIFT(0.00001,300,100000)", ln_phi_shift(0.00001, 300, 100000)],
-    [
-      "=CUBICEOS.WILSON_K({190.564,4599200,0.01142},300,100000)",
-      wilson_k([[190.564, 4599200, 0.01142]], 300, 100000),
-    ],
-  ];
-  const lines = ["Formula / demonstration | Cell value (12 significant digits)"];
-  for (const [formula, value] of rows) lines.push(`${formula} | ${value.toPrecision(12)}`);
-  lines.push(`=CUBICEOS.OMEGA_A(-1) | ${errorCell((): number => omega_a(-1))}`);
-  // Exercise the adapter's bad-call mapping without inventing a worksheet function.
-  lines.push(
-    `Adapter bad_call demonstration | ${errorCell((): number[] =>
-      call((): number[] => engine().f64.call("unknown", [])),
-    )}`,
-  );
-  return lines.join("\n") + "\n";
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const modulePath = process.argv[2];
-  if (!modulePath) throw new Error("Usage: node excel/examples/example.ts <module.wasm>");
-  process.stdout.write(await example(modulePath));
-}
-```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
