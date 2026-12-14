@@ -42,8 +42,8 @@ func TestGoReadmeFunctionExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	examples := readmeExamples()
-	if len(examples) != 47 || len(blocks) != len(examples) {
-		t.Fatalf("want 47 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
+	if len(examples) != 45 || len(blocks) != len(examples) {
+		t.Fatalf("want 45 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
 	}
 	for key, run := range examples {
 		block, ok := blocks[key]

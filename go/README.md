@@ -26,11 +26,7 @@ go -C myapp work init . ../ricemath-cubic-eos/go
 - Supported Go version: Go 1.24 or newer (the `go` line of `go.mod`).
 - Supported platforms: all platforms that Go supports. The package is pure Go. It needs no cgo and no C compiler.
 - The module has no other dependency.
-- Import line:
-
-```go
-import cubiceos "ricemath.com/cubic-eos"
-```
+- Import line: `import cubiceos "ricemath.com/cubic-eos"`.
 
 ## Quick start
 
@@ -878,21 +874,13 @@ fmt.Printf("%.6g\n", v)
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `z` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `out` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `z` (1): finite compressibility factor > 0 and > B at this state.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
-- `out` (1): writable output with at least n entries.
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `x` | `[]T` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | none | finite compressibility factor > 0 and > B at this state. |
+| `work` | `[]T` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `out` | `[]T` | none | writable output with at least n entries. |
 
 - **Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
 
@@ -923,19 +911,12 @@ fmt.Printf("%.6g %.6g\n", out[0], out[1])
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `z` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `z` (1): finite compressibility factor > 0 and > B at this state.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `x` | `[]T` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | none | finite compressibility factor > 0 and > B at this state. |
+| `work` | `[]T` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Residual enthalpy in J/mol.
 
@@ -966,19 +947,12 @@ fmt.Printf("%.6g\n", v)
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `z` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `z` (1): finite compressibility factor > 0 and > B at this state.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `x` | `[]T` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | none | finite compressibility factor > 0 and > B at this state. |
+| `work` | `[]T` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Residual entropy in J/(mol K).
 
@@ -1009,19 +983,12 @@ fmt.Printf("%.6g\n", v)
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `z` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `z` (1): finite compressibility factor > 0 and > B at this state.
-- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `x` | `[]T` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | none | finite compressibility factor > 0 and > B at this state. |
+| `work` | `[]T` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Residual Gibbs energy in J/mol.
 
@@ -1384,20 +1351,13 @@ fmt.Printf("%.6g\n", v)
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `[]Component[T]` | see text | see the Call line and the limits in the reference text below |
-| `z` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `k` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `y` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
-- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `k` (1): writable K output with at least n entries.
-- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+| `comps` | `[]Component[T]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `z` | `[]T` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `k` | `[]T` | none | writable K output with at least n entries. |
+| `x` | `[]T` | none | writable liquid and vapor outputs, each with at least n entries. |
+| `y` | `[]T` | none | writable liquid and vapor outputs, each with at least n entries. |
 
 - **Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 
@@ -1428,20 +1388,13 @@ fmt.Printf("%.6g %.6g\n", v, xo[0])
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `z` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `x` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `y` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `work` (temporary values): at least 6 * n entries (FLASH_WORK * n).
-- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `z` | `[]T` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `[]T` | temporary values | at least 6 * n entries (FLASH_WORK * n). |
+| `x` | `[]T` | none | writable liquid and vapor outputs, each with at least n entries. |
+| `y` | `[]T` | none | writable liquid and vapor outputs, each with at least n entries. |
 
 - **Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 
@@ -1472,19 +1425,12 @@ fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterat
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `z` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `w` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
-- `w` (1 or mol): trial composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `work` (temporary values): at least 5 * n entries.
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `z` | `[]T` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `w` | `[]T` | 1 or mol | trial composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `[]T` | temporary values | at least 5 * n entries. |
 
 - **Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 
@@ -1515,19 +1461,12 @@ fmt.Printf("%.6g\n", v)
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `mix` | `*Mixture[T]` | see text | see the Call line and the limits in the reference text below |
-| `z` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `t` | `T` | see text | see the Call line and the limits in the reference text below |
-| `p` | `T` | see text | see the Call line and the limits in the reference text below |
-| `work` | `[]T` | see text | see the Call line and the limits in the reference text below |
-| `out` | `[]T` | see text | see the Call line and the limits in the reference text below |
-
-Limits: - `mix` (no unit): a checked Mixture, made with new.
-- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
-- `t` (K): finite temperature > 0.
-- `p` (Pa): finite pressure > 0.
-- `work` (temporary values): at least 6 * n entries.
-- `out` (1): writable trial-composition output with at least n entries.
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `z` | `[]T` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `[]T` | temporary values | at least 6 * n entries. |
+| `out` | `[]T` | none | writable trial-composition output with at least n entries. |
 
 - **Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 
