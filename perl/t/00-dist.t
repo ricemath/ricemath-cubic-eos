@@ -60,9 +60,11 @@ if ( -f $workflow ) {
     local $INPUT_RECORD_SEPARATOR = undef;
     my $workflow_text = <$workflow_fh>;
     close $workflow_fh or croak "Cannot close $workflow: $OS_ERROR";
-    like $workflow_text, qr/tags:\s*\['v\*',\s*'perl-v\*'\]/xms, 'workflow includes both release tag patterns';
+    like $workflow_text, qr/tags:\s*\['v\*',\s*'perl-v\*'\]/xms,
+        'workflow includes both release tag patterns';
     like $workflow_text, qr/^\s*workflow_dispatch:\s*$/xms, 'workflow supports manual test runs';
-    like $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish job uses the cpan environment';
+    like $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms,
+        'publish job uses the cpan environment';
     like $workflow_text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-CubicEos-}xms,
         'publish job checks MetaCPAN for an existing release';
     my $push_event = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
@@ -70,7 +72,10 @@ if ( -f $workflow ) {
     my $perl_tag   = qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms;
     like $workflow_text, qr/$push_event.*?$v_tag.*?$perl_tag/xs,
         'publish job requires a tagged push';
-    like $workflow_text, qr/run:\s*cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+    my $upload = qr/run:\s*cpan-upload/xms;
+    my $user   = qr/-u\s+"\$PAUSE_USER"/xms;
+    my $pass   = qr/-p\s+"\$PAUSE_PASSWORD"/xms;
+    like $workflow_text, qr/$upload.*?$user.*?$pass/xs,
         'workflow uploads with the PAUSE credentials';
 }
 
