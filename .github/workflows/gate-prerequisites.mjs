@@ -453,3 +453,16 @@ for (const file of ['ci.yml', 'release.yml']) {
     assert.doesNotMatch(prepared, /secrets\./);
   });
 }
+
+test('Given tracked Rust lockfiles, when setup runs, then each has a locked fetch', () => {
+  const result = spawnSync('git', ['ls-files', '-z', '--', '*Cargo.lock'], {
+    cwd: repoRoot, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const calls = setupCalls(setupSource);
+  for (const lock of result.stdout.split('\0').filter(Boolean)) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    assert.ok(calls.includes(`cargo fetch --locked --manifest-path ${manifest}\n`),
+      `setup must fetch ${lock}`);
+  }
+});
