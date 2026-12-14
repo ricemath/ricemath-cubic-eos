@@ -1669,7 +1669,7 @@ Test a kind with `errors.Is(err, cubiceos.ErrInvalidInput)`. Read the fields wit
 ## Number types
 
 - Generic functions take `float32` or `float64`. They also take your own types whose underlying type is one of these. The constraint is `Float` (`~float32 | ~float64`).
-- Name the type when no argument gives it, for example `cubiceos.OmegaA[float64](cubiceos.FamilyPr)`.
+- Name the type when no argument gives it, for example `OmegaA` with the type argument `float64`.
 - `float32` gives single precision: about 7 digits. `float64` gives double precision: about 15 digits.
 - Families are the constants `FamilyVanDerWaals`, `FamilySrk`, `FamilyPr` and `FamilyPr78`. Phases are `PhaseLiquid`, `PhaseVapor` and `PhaseStable`.
 - `Component[T]` has the fields `Tc` (K), `Pc` (Pa) and `Omega` (no unit).
