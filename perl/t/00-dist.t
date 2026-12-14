@@ -19,6 +19,7 @@ chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
 open my $manifest, '<', 'MANIFEST' or croak "Cannot read MANIFEST: $OS_ERROR";
 my @listed = <$manifest>;
 chomp @listed;
+s/\s+.*\z//xms for @listed;
 my $meta      = qr{(?:META[.](?:yml|json)|MYMETA[.].*)}xms;
 my $built     = qr{(?:Makefile|Makefile[.]old|pm_to_blib|blib/.*)}xms;
 my $generated = qr{\A(?:$meta|$built)\z}xms;
@@ -57,7 +58,7 @@ if ( -f 'META.json' ) {
     my $release_meta = CPAN::Meta->load_file('META.json');
     my $data         = $release_meta->as_struct;
     my $validator    = CPAN::Meta::Validator->new($data);
-    ok $validator->validate, 'META.json validates' or diag [ $validator->errors ];
+    ok $validator->is_valid, 'META.json validates' or diag [ $validator->errors ];
     is $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2';
     is $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author';
     is $data->{license}, [qw( mit apache_2_0 )],                'metadata has both licences';
