@@ -82,7 +82,8 @@ SKIP: {
     if ( !defined $path ) {
         my $override = grep { defined $ENV{$_} && length $ENV{$_} }
             qw( RICEMATH_CUBICEOS_LIB RICEMATH_CUBIC_EOS_LIB );
-        ok !$override, 'an explicit native library path must resolve' or diag "$error";
+        is $override, 0, 'an explicit native library path must resolve' or diag "$error";
+        isa_ok $error, ['Math::RiceMath::CubicEos::Error::LibraryNotFound'];
         skip 'native library not installed', 2;
     }
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );

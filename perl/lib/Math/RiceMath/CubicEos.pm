@@ -295,8 +295,7 @@ The family must be an integer from 0 to 3. Invalid codes throw C<InvalidInput>.
 
 =head2 omega_a_f32
 
-C<omega_a_f32( 2 )>. Binary32 form of L</omega_a>; same domains, return shape, output effects,
-and errors.
+C<omega_a_f32( 2 )>. Uses binary32. See L</omega_a> for inputs, limits, results, and errors.
 
 =head2 omega_b
 
@@ -307,8 +306,7 @@ The family must be an integer from 0 to 3. Invalid codes throw C<InvalidInput>.
 
 =head2 omega_b_f32
 
-C<omega_b_f32( 2 )>. Binary32 form of L</omega_b>; same domains, return shape, output effects,
-and errors.
+C<omega_b_f32( 2 )>. Uses binary32. See L</omega_b> for inputs, limits, results, and errors.
 
 =head2 m_factor
 
@@ -320,8 +318,7 @@ PR78 changes its polynomial above omega = 0.491.
 
 =head2 m_factor_f32
 
-C<m_factor_f32( 2, 0.1 )>. Binary32 form of L</m_factor>; same domains, return shape, output
-effects, and errors.
+C<m_factor_f32( 2, 0.1 )>. Uses binary32. See L</m_factor> for inputs, limits, results, and errors.
 
 =head2 alpha
 
@@ -334,8 +331,7 @@ Overflow can produce infinity without an exception.
 
 =head2 alpha_f32
 
-C<alpha_f32( 2, 0.1, 0.9 )>. Binary32 form of L</alpha>; same domains, return shape, output
-effects, and errors.
+C<alpha_f32( 2, 0.1, 0.9 )>. Uses binary32. See L</alpha> for inputs, limits, results, and errors.
 
 =head2 pure_a
 
@@ -347,8 +343,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 pure_a_f32
 
-C<pure_a_f32( 2, $comp, 250.0 )>. Binary32 form of L</pure_a>; same domains, return shape,
-output effects, and errors.
+C<pure_a_f32( 2, $comp, 250.0 )>. Uses binary32. See L</pure_a> for inputs, limits, results, and
+errors.
 
 =head2 pure_da_dt
 
@@ -360,8 +356,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 pure_da_dt_f32
 
-C<pure_da_dt_f32( 2, $comp, 250.0 )>. Binary32 form of L</pure_da_dt>; same domains, return
-shape, output effects, and errors.
+C<pure_da_dt_f32( 2, $comp, 250.0 )>. Uses binary32. See L</pure_da_dt> for inputs, limits, results,
+and errors.
 
 =head2 pure_b
 
@@ -373,8 +369,7 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 pure_b_f32
 
-C<pure_b_f32( 2, $comp )>. Binary32 form of L</pure_b>; same domains, return shape, output
-effects, and errors.
+C<pure_b_f32( 2, $comp )>. Uses binary32. See L</pure_b> for inputs, limits, results, and errors.
 
 =head2 mixture_params
 
@@ -387,8 +382,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 mixture_params_f32
 
-C<mixture_params_f32( $mix, $x, 250.0, $work )>. Binary32 form of L</mixture_params>; same
-domains, return shape, output effects, and errors.
+C<mixture_params_f32( $mix, $x, 250.0, $work )>. Uses binary32. See L</mixture_params> for inputs,
+limits, results, and errors.
 
 =head2 mixture_d2a_dt2
 
@@ -401,8 +396,8 @@ nonfinite results throw C<NoValue>.
 
 =head2 mixture_d2a_dt2_f32
 
-C<mixture_d2a_dt2_f32( $mix, $x, 250.0, $work )>. Binary32 form of L</mixture_d2a_dt2>; same
-domains, return shape, output effects, and errors.
+C<mixture_d2a_dt2_f32( $mix, $x, 250.0, $work )>. Uses binary32. See L</mixture_d2a_dt2> for inputs,
+limits, results, and errors.
 
 =head2 rachford_rice
 
@@ -416,8 +411,8 @@ steps; failure to converge throws C<NoConvergence>.
 
 =head2 rachford_rice_f32
 
-C<rachford_rice_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ] )>. Binary32 form of L</rachford_rice>; same
-domains, return shape, output effects, and errors.
+C<rachford_rice_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ] )>. Uses binary32. See L</rachford_rice> for inputs,
+limits, results, and errors.
 
 =head2 phase_compositions
 
@@ -431,8 +426,8 @@ nonfinite results throw C<NoValue>.
 
 =head2 phase_compositions_f32
 
-C<phase_compositions_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ], 0.5, $out, $y )>. Binary32 form of
-L</phase_compositions>; same domains, return shape, output effects, and errors.
+C<phase_compositions_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ], 0.5, $out, $y )>. Uses binary32. See
+L</phase_compositions> for inputs, limits, results, and errors.
 
 =head2 residual_enthalpy
 
@@ -445,8 +440,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 residual_enthalpy_f32
 
-C<residual_enthalpy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Binary32 form of
-L</residual_enthalpy>; same domains, return shape, output effects, and errors.
+C<residual_enthalpy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Uses binary32. See
+L</residual_enthalpy> for inputs, limits, results, and errors.
 
 =head2 residual_entropy
 
@@ -459,8 +454,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 residual_entropy_f32
 
-C<residual_entropy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Binary32 form of
-L</residual_entropy>; same domains, return shape, output effects, and errors.
+C<residual_entropy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Uses binary32. See
+L</residual_entropy> for inputs, limits, results, and errors.
 
 =head2 residual_gibbs
 
@@ -473,8 +468,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 residual_gibbs_f32
 
-C<residual_gibbs_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Binary32 form of
-L</residual_gibbs>; same domains, return shape, output effects, and errors.
+C<residual_gibbs_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work )>. Uses binary32. See L</residual_gibbs>
+for inputs, limits, results, and errors.
 
 =head2 z_roots
 
@@ -487,8 +482,8 @@ C<InvalidInput>. No usable root or a nonfinite result throws C<NoValue>.
 
 =head2 z_roots_f32
 
-C<z_roots_f32( 2, 0.1, 0.01 )>. Binary32 form of L</z_roots>; same domains, return shape, output
-effects, and errors.
+C<z_roots_f32( 2, 0.1, 0.01 )>. Uses binary32. See L</z_roots> for inputs, limits, results, and
+errors.
 
 =head2 z_phase
 
@@ -501,8 +496,8 @@ Invalid selectors or inputs throw C<InvalidInput>. No root throws C<NoValue>.
 
 =head2 z_phase_f32
 
-C<z_phase_f32( 2, 0.1, 0.01, 1 )>. Binary32 form of L</z_phase>; same domains, return shape,
-output effects, and errors.
+C<z_phase_f32( 2, 0.1, 0.01, 1 )>. Uses binary32. See L</z_phase> for inputs, limits, results, and
+errors.
 
 =head2 pressure
 
@@ -515,8 +510,8 @@ C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 pressure_f32
 
-C<pressure_f32( $mix, $x, 250.0, 1.0e-3, $work )>. Binary32 form of L</pressure>; same domains,
-return shape, output effects, and errors.
+C<pressure_f32( $mix, $x, 250.0, 1.0e-3, $work )>. Uses binary32. See L</pressure> for inputs,
+limits, results, and errors.
 
 =head2 translated_volume
 
@@ -529,8 +524,8 @@ shift. Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>
 
 =head2 translated_volume_f32
 
-C<translated_volume_f32( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 )>. Binary32 form of
-L</translated_volume>; same domains, return shape, output effects, and errors.
+C<translated_volume_f32( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 )>. Uses binary32. See
+L</translated_volume> for inputs, limits, results, and errors.
 
 =head2 ln_phi_shift
 
@@ -542,8 +537,8 @@ Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 ln_phi_shift_f32
 
-C<ln_phi_shift_f32( 1.0e-6, 250.0, 1.0e6 )>. Binary32 form of L</ln_phi_shift>; same domains,
-return shape, output effects, and errors.
+C<ln_phi_shift_f32( 1.0e-6, 250.0, 1.0e6 )>. Uses binary32. See L</ln_phi_shift> for inputs, limits,
+results, and errors.
 
 =head2 wilson_k
 
@@ -555,8 +550,8 @@ C<InvalidInput>; nonfinite results throw C<NoValue>. Underflow can give zero.
 
 =head2 wilson_k_f32
 
-C<wilson_k_f32( $comp, 250.0, 1.0e6 )>. Binary32 form of L</wilson_k>; same domains, return
-shape, output effects, and errors.
+C<wilson_k_f32( $comp, 250.0, 1.0e6 )>. Uses binary32. See L</wilson_k> for inputs, limits, results,
+and errors.
 
 =head2 wilson_ln_k
 
@@ -568,8 +563,8 @@ C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 wilson_ln_k_f32
 
-C<wilson_ln_k_f32( $comp, 250.0, 1.0e6 )>. Binary32 form of L</wilson_ln_k>; same domains,
-return shape, output effects, and errors.
+C<wilson_ln_k_f32( $comp, 250.0, 1.0e6 )>. Uses binary32. See L</wilson_ln_k> for inputs, limits,
+results, and errors.
 
 =head2 wilson_pressure
 
@@ -581,8 +576,8 @@ nonfinite results throw C<NoValue>. Underflow can give zero.
 
 =head2 wilson_pressure_f32
 
-C<wilson_pressure_f32( $comp, 250.0 )>. Binary32 form of L</wilson_pressure>; same domains,
-return shape, output effects, and errors.
+C<wilson_pressure_f32( $comp, 250.0 )>. Uses binary32. See L</wilson_pressure> for inputs, limits,
+results, and errors.
 
 =head2 wilson_bubble_pressure
 
@@ -594,8 +589,8 @@ Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>.
 
 =head2 wilson_bubble_pressure_f32
 
-C<wilson_bubble_pressure_f32( $comps, $x, 250.0 )>. Binary32 form of L</wilson_bubble_pressure>;
-same domains, return shape, output effects, and errors.
+C<wilson_bubble_pressure_f32( $comps, $x, 250.0 )>. Uses binary32. See L</wilson_bubble_pressure>
+for inputs, limits, results, and errors.
 
 =head2 wilson_bubble_temperature
 
@@ -608,8 +603,8 @@ and throws C<NoConvergence> if it does not converge.
 
 =head2 wilson_bubble_temperature_f32
 
-C<wilson_bubble_temperature_f32( $comps, $x, 1.0e6 )>. Binary32 form of
-L</wilson_bubble_temperature>; same domains, return shape, output effects, and errors.
+C<wilson_bubble_temperature_f32( $comps, $x, 1.0e6 )>. Uses binary32. See
+L</wilson_bubble_temperature> for inputs, limits, results, and errors.
 
 =head2 wilson_dew_pressure
 
@@ -621,8 +616,8 @@ Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>.
 
 =head2 wilson_dew_pressure_f32
 
-C<wilson_dew_pressure_f32( $comps, $x, 250.0 )>. Binary32 form of L</wilson_dew_pressure>; same
-domains, return shape, output effects, and errors.
+C<wilson_dew_pressure_f32( $comps, $x, 250.0 )>. Uses binary32. See L</wilson_dew_pressure> for
+inputs, limits, results, and errors.
 
 =head2 wilson_dew_temperature
 
@@ -635,8 +630,8 @@ and throws C<NoConvergence> if it does not converge.
 
 =head2 wilson_dew_temperature_f32
 
-C<wilson_dew_temperature_f32( $comps, $x, 1.0e6 )>. Binary32 form of L</wilson_dew_temperature>;
-same domains, return shape, output effects, and errors.
+C<wilson_dew_temperature_f32( $comps, $x, 1.0e6 )>. Uses binary32. See L</wilson_dew_temperature>
+for inputs, limits, results, and errors.
 
 =head2 wilson_vapor_fraction
 
@@ -648,8 +643,8 @@ The domains and errors of L</rachford_rice> and L</wilson_k> apply.
 
 =head2 wilson_vapor_fraction_f32
 
-C<wilson_vapor_fraction_f32( $comps, $x, 250.0, 1.0e6, $k )>. Binary32 form of
-L</wilson_vapor_fraction>; same domains, return shape, output effects, and errors.
+C<wilson_vapor_fraction_f32( $comps, $x, 250.0, 1.0e6, $k )>. Uses binary32. See
+L</wilson_vapor_fraction> for inputs, limits, results, and errors.
 
 =head2 wilson_flash
 
@@ -662,8 +657,8 @@ L</phase_compositions> apply. The fraction can be outside [0, 1].
 
 =head2 wilson_flash_f32
 
-C<wilson_flash_f32( $comps, $x, 250.0, 1.0e6, $k, $out, $y )>. Binary32 form of
-L</wilson_flash>; same domains, return shape, output effects, and errors.
+C<wilson_flash_f32( $comps, $x, 250.0, 1.0e6, $k, $out, $y )>. Uses binary32. See L</wilson_flash>
+for inputs, limits, results, and errors.
 
 =head2 ln_phi
 
@@ -676,8 +671,8 @@ C<InvalidInput>; nonfinite results throw C<NoValue>.
 
 =head2 ln_phi_f32
 
-C<ln_phi_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work, $out )>. Binary32 form of L</ln_phi>; same
-domains, return shape, output effects, and errors.
+C<ln_phi_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work, $out )>. Uses binary32. See L</ln_phi> for inputs,
+limits, results, and errors.
 
 =head2 tangent_plane_distance
 
@@ -690,8 +685,8 @@ throw C<InvalidInput>; unavailable or nonfinite model states throw C<NoValue>.
 
 =head2 tangent_plane_distance_f32
 
-C<tangent_plane_distance_f32( $mix, $x, $x, 250.0, 1.0e6, $work )>. Binary32 form of
-L</tangent_plane_distance>; same domains, return shape, output effects, and errors.
+C<tangent_plane_distance_f32( $mix, $x, $x, 250.0, 1.0e6, $work )>. Uses binary32. See
+L</tangent_plane_distance> for inputs, limits, results, and errors.
 
 =head2 stability_test
 
@@ -705,8 +700,8 @@ throw C<NoValue>. Trials have a 500-step limit and can throw C<NoConvergence>.
 
 =head2 stability_test_f32
 
-C<stability_test_f32( $mix, $x, 250.0, 1.0e6, $work, $out )>. Binary32 form of
-L</stability_test>; same domains, return shape, output effects, and errors.
+C<stability_test_f32( $mix, $x, 250.0, 1.0e6, $work, $out )>. Uses binary32. See L</stability_test>
+for inputs, limits, results, and errors.
 
 =head2 saturation_pressure
 
@@ -719,8 +714,8 @@ C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
 
 =head2 saturation_pressure_f32
 
-C<saturation_pressure_f32( 2, $comp, 150.0 )>. Binary32 form of L</saturation_pressure>; same
-domains, return shape, output effects, and errors.
+C<saturation_pressure_f32( 2, $comp, 150.0 )>. Uses binary32. See L</saturation_pressure> for
+inputs, limits, results, and errors.
 
 =head2 saturation_z
 
@@ -733,8 +728,8 @@ C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
 
 =head2 saturation_z_f32
 
-C<saturation_z_f32( 2, $comp, 150.0 )>. Binary32 form of L</saturation_z>; same domains, return
-shape, output effects, and errors.
+C<saturation_z_f32( 2, $comp, 150.0 )>. Uses binary32. See L</saturation_z> for inputs, limits,
+results, and errors.
 
 =head2 saturation_temperature
 
@@ -747,8 +742,8 @@ C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
 
 =head2 saturation_temperature_f32
 
-C<saturation_temperature_f32( 2, $comp, 1.0e6 )>. Binary32 form of L</saturation_temperature>;
-same domains, return shape, output effects, and errors.
+C<saturation_temperature_f32( 2, $comp, 1.0e6 )>. Uses binary32. See L</saturation_temperature> for
+inputs, limits, results, and errors.
 
 =head2 bubble_pressure
 
@@ -762,8 +757,8 @@ The 500-update limit can throw C<NoConvergence>.
 
 =head2 bubble_pressure_f32
 
-C<bubble_pressure_f32( $mix, $x, 250.0, $work, $y )>. Binary32 form of L</bubble_pressure>; same
-domains, return shape, output effects, and errors.
+C<bubble_pressure_f32( $mix, $x, 250.0, $work, $y )>. Uses binary32. See L</bubble_pressure> for
+inputs, limits, results, and errors.
 
 =head2 dew_pressure
 
@@ -777,8 +772,8 @@ The 500-update limit can throw C<NoConvergence>.
 
 =head2 dew_pressure_f32
 
-C<dew_pressure_f32( $mix, $x, 250.0, $work, $out )>. Binary32 form of L</dew_pressure>; same
-domains, return shape, output effects, and errors.
+C<dew_pressure_f32( $mix, $x, 250.0, $work, $out )>. Uses binary32. See L</dew_pressure> for inputs,
+limits, results, and errors.
 
 =head2 pt_flash
 
@@ -794,8 +789,8 @@ This call does not run the stability test. Convergence can be slow near critical
 
 =head2 pt_flash_f32
 
-C<pt_flash_f32( $mix, $x, 250.0, 1.0e6, $work, $out, $y )>. Binary32 form of L</pt_flash>; same
-domains, return shape, output effects, and errors.
+C<pt_flash_f32( $mix, $x, 250.0, 1.0e6, $work, $out, $y )>. Uses binary32. See L</pt_flash> for
+inputs, limits, results, and errors.
 
 =head1 ERRORS
 
