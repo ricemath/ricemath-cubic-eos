@@ -23,3 +23,4 @@ The gate rerun continues with a writable local cache. No new fault has been repo
 The gate rerun continues with a writable local cache. No new fault has been reported.
 The gate rerun continues with a writable local cache. No new fault has been reported.
 The gate rerun continues with a writable local cache. No new fault has been reported.
+Go lint, race tests and cross builds passed. The gate stopped when git archive produced input that tar rejected. I will check the command wrapper and rerun with the system git if that is the cause.
