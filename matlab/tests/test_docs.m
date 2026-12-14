@@ -22,7 +22,7 @@ function test_docs(doc)
     [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     for name = strsplit(strtrim(names))
-        assert(~isempty(strfind(doc, ['`', name{1}, '('])), name{1});
+        assert(~isempty(strfind(doc, ['ricemath.cubiceos.', name{1}, '('])), name{1});
     end
 end
 
