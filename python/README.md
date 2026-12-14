@@ -31,6 +31,7 @@ pip install pyrmathcubiceos
 import pyrmathcubiceos as eos
 ```
 
+Read the [install guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-notes.md).
 The [Python guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python.md) has the notes for builds from source and for the C library search.
 
 ## Quick start
