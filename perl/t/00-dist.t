@@ -54,9 +54,9 @@ is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74, 'the 37 functions and their 
 
 # Given generated release metadata, it validates as meta-spec 2 with the CPAN fields.
 if ( -f 'META.json' ) {
-    my $meta      = CPAN::Meta->load_file('META.json');
-    my $data      = $release_meta->as_struct;
-    my $validator = CPAN::Meta::Validator->new($data);
+    my $release_meta = CPAN::Meta->load_file('META.json');
+    my $data         = $release_meta->as_struct;
+    my $validator    = CPAN::Meta::Validator->new($data);
     ok $validator->validate, 'META.json validates' or diag [ $validator->errors ];
     is $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2';
     is $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author';
