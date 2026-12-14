@@ -197,195 +197,774 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::CubicEos - Cubic equations of state through the RiceMath C library
+Math::RiceMath::CubicEos - Gas and liquid properties from cubic equations of state
+
+=head1 VERSION
+
+Version v0.1.1.
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::CubicEos qw( alpha z_roots );
-    my $alpha = alpha( 2, 0.1, 0.9 );
-    my $roots = z_roots( 2, 0.5, 0.02 );    # { count => 3, z => [...] }
+    use strict;
+    use warnings;
+    use Math::RiceMath::CubicEos qw( omega_a z_roots rachford_rice );
+    printf "PR attraction constant: %.4f\n", omega_a(2);
+    my $roots = z_roots( 2, 0.1, 0.01 );
+    printf "PR root count: %d\n", $roots->{count};
+    printf "Vapor fraction: %.4f\n", rachford_rice( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
 
 =head1 DESCRIPTION
 
-This distribution is a Perl binding to the RiceMath cubic equation of state C
-library using FFI::Platypus 2.x. Each function has an C<_f32> twin that uses
-single precision. A family is 0 (van der Waals), 1 (SRK), 2 (PR) or 3 (PR78).
-A component is a hash ref C<{ tc, pc, omega }>. A mixture is a hash ref
-C<{ family, comps, kij }> with C<kij> a flat row-major array ref or undef. A
-vector is an array ref. A result struct is a hash ref. C<work> and the C<x>
-and C<y> of C<phase_compositions> are array refs: C<work> needs 3 entries per
-component, and C<x> and C<y> are filled in place. The residual and pressure
-functions accept C<work> and ignore it.
+This module calculates gas and liquid properties with cubic equations of state.
+It provides pure and mixture parameters, phase roots, fugacity coefficients,
+residual properties, volume shifts, Wilson estimates, and phase equilibrium.
+You supply all component data. The library has no component database.
+It calls the verified Rust core through the C<ricemath-cubic-eos-capi> shared
+library with L<FFI::Platypus>. It does not repeat the equations in Perl.
+
+Use SI units: temperature in K, pressure in Pa, and molar volume in m^3/mol.
+A family code is 0 (van der Waals), 1 (SRK), 2 (PR), or 3 (PR78).
+A phase selector is 0 (liquid), 1 (vapor), or 2 (stable).
+A component is a hash reference with C<tc>, C<pc>, and C<omega>.
+C<tc> and C<pc> must be finite and positive. C<omega> must be finite in [-1, 3].
+A mixture is C<{ family =E<gt> 2, comps =E<gt> $comps, kij =E<gt> undef }>.
+It has 1 to 64 components. C<kij> is undef, empty, or a flat row-major
+n by n array. Its entries must be finite, less than 1, symmetric, and zero
+on the diagonal.
+
+Vectors are array references. Compositions have one finite, nonnegative entry
+per component and a finite positive sum. Calls normalize them by that sum.
+Temperatures C<t>, pressures C<p>, and state factors C<z> must be finite
+and positive. Temperature-dependent EOS parameters require a positive alpha
+root factor. The models' physical validity ranges are not checked.
+Output arrays must have enough slots before the call. They change only on
+success. Multiple output arrays must have equal lengths.
+C<work> is an array reference. Only C<mixture_params> and C<mixture_d2a_dt2>
+pass it to the C library; these need at least 3 entries per component.
+Other functions accept it for the Perl API and ignore it.
+
+The function examples use this shared setup. Import each function you call.
+The component values are example inputs, not a property table.
+
+    my $comp = { tc => 190.0, pc => 4.0e6, omega => 0.1 };
+    my $comps = [ $comp, { tc => 425.0, pc => 3.8e6, omega => 0.2 } ];
+    my $mix = { family => 2, comps => $comps, kij => undef };
+    my $x = [ 0.4, 0.6 ];
+    my $work = [ (0) x 6 ];
+    my $out = [ 0, 0 ];
+    my $y = [ 0, 0 ];
+    my $k = [ 0, 0 ];
+
+=head1 INSTALLATION
+
+Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
+Install the prebuilt C<ricemath-cubic-eos-capi> shared library from
+L<https://github.com/ricemath/ricemath-cubic-eos/releases>.
+Set C<RICEMATH_CUBICEOS_LIB> to its full path if it is outside the search path.
+Then install the Perl distribution:
+
+    cpanm Math::RiceMath::CubicEos
+
+For a source build, run C<cargo build --release -p ricemath-cubic-eos-capi>
+in a repository checkout. The loader also checks C<target/release> there.
+A missing library throws C<Math::RiceMath::CubicEos::Error::LibraryNotFound>.
+See L<Math::RiceMath::CubicEos::FFI> for the search order.
+
+=head1 EXPORTS
+
+Nothing is exported by default. Request functions from C<@EXPORT_OK>:
+
+    use Math::RiceMath::CubicEos qw( pure_a pure_a_f32 );
+
+All functions below are in C<@EXPORT_OK>. Each has an C<_f32> twin.
 
 =head1 FUNCTIONS
 
-=head2 omega_a, omega_a_f32
+Shared domains and data shapes are in L</DESCRIPTION>.
+All calls can throw the loader and C boundary errors in L</ERRORS>.
+C<InvalidInput>, C<NoValue>, and C<NoConvergence> below mean subclasses of
+C<Math::RiceMath::CubicEos::Error>. Wrong argument counts and unequal output
+lengths cause a plain Perl exception. Use the documented reference shapes.
 
-C<omega_a($family)>: the constant Omega_a.
+=head2 omega_a
 
-=head2 omega_b, omega_b_f32
+C<omega_a($family)>. Returns the dimensionless attraction constant as a number.
+The family must be an integer from 0 to 3. Invalid codes throw C<InvalidInput>.
 
-C<omega_b($family)>: the constant Omega_b.
+    my $result = omega_a( 2 );
 
-=head2 m_factor, m_factor_f32
+=head2 omega_a_f32
 
-C<m_factor($family, $omega)>: the alpha root factor.
+Single-precision form of L</omega_a>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 alpha, alpha_f32
+    my $result = omega_a_f32( 2 );
 
-C<alpha($family, $omega, $tr)>: the alpha function.
+=head2 omega_b
 
-=head2 pure_a, pure_a_f32
+C<omega_b($family)>. Returns the dimensionless co-volume constant as a number.
+The family must be an integer from 0 to 3. Invalid codes throw C<InvalidInput>.
 
-C<pure_a($family, $comp, $t)>: the attraction parameter a in Pa m^6/mol^2.
+    my $result = omega_b( 2 );
 
-=head2 pure_da_dt, pure_da_dt_f32
+=head2 omega_b_f32
 
-C<pure_da_dt($family, $comp, $t)>: the derivative of a with temperature.
+Single-precision form of L</omega_b>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 pure_b, pure_b_f32
+    my $result = omega_b_f32( 2 );
 
-C<pure_b($family, $comp)>: the covolume b in m^3/mol.
+=head2 m_factor
 
-=head2 mixture_params, mixture_params_f32
+C<m_factor($family, $omega)>. Returns the dimensionless alpha polynomial factor as a number.
+Use a valid family and omega in [-1, 3]. Bad inputs throw C<InvalidInput>.
+PR78 changes its polynomial above omega = 0.491.
 
-C<mixture_params($mix, $x, $t, $work)>: the hash ref C<{ a, b, da_dt }>.
+    my $result = m_factor( 2, 0.1 );
 
-=head2 mixture_d2a_dt2, mixture_d2a_dt2_f32
+=head2 m_factor_f32
 
-C<mixture_d2a_dt2($mix, $x, $t, $work)>: the second derivative of a.
+Single-precision form of L</m_factor>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 rachford_rice, rachford_rice_f32
+    my $result = m_factor_f32( 2, 0.1 );
 
-C<rachford_rice($z, $k)>: the vapor fraction.
+=head2 alpha
 
-=head2 phase_compositions, phase_compositions_f32
+C<alpha($family, $omega, $tr)>. Returns the dimensionless attraction multiplier as a number.
+Use a valid family, omega in [-1, 3], and finite C<tr = T/Tc> greater than zero.
+The root factor must be positive. Violations throw C<InvalidInput>.
+Overflow can produce infinity without an exception.
 
-C<phase_compositions($z, $k, $v, $x, $y)>: the hash ref C<{ x, y }> of phase compositions.
+    my $result = alpha( 2, 0.1, 0.9 );
 
-=head2 residual_enthalpy, residual_enthalpy_f32
+=head2 alpha_f32
 
-C<residual_enthalpy($mix, $x, $t, $p, $z, $work)>: J/mol.
+Single-precision form of L</alpha>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 residual_entropy, residual_entropy_f32
+    my $result = alpha_f32( 2, 0.1, 0.9 );
 
-C<residual_entropy($mix, $x, $t, $p, $z, $work)>: J/(mol K).
+=head2 pure_a
 
-=head2 residual_gibbs, residual_gibbs_f32
+C<pure_a($family, $comp, $t)>. Returns the pure attraction parameter in Pa m^6/mol^2 as a number.
+Use a valid family, component, and positive temperature.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
-C<residual_gibbs($mix, $x, $t, $p, $z, $work)>: J/mol.
+    my $result = pure_a( 2, $comp, 250.0 );
 
-=head2 z_roots, z_roots_f32
+=head2 pure_a_f32
 
-C<z_roots($family, $a, $b)>: the hash ref C<{ count, z }> of the real roots.
+Single-precision form of L</pure_a>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 z_phase, z_phase_f32
+    my $result = pure_a_f32( 2, $comp, 250.0 );
 
-C<z_phase($family, $a, $b, $phase)>: the root of a phase (0 liquid, 1 vapor, 2 stable).
+=head2 pure_da_dt
 
-=head2 pressure, pressure_f32
+C<pure_da_dt($family, $comp, $t)>. Returns the temperature derivative of attraction in Pa m^6/(mol^2 K).
+Use a valid family, component, and positive temperature. The result is a number.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
-C<pressure($mix, $x, $t, $v, $work)>: Pa.
+    my $result = pure_da_dt( 2, $comp, 250.0 );
 
-=head2 translated_volume, translated_volume_f32
+=head2 pure_da_dt_f32
 
-C<translated_volume($x, $c, $v)>: the shifted volume in m^3/mol.
+Single-precision form of L</pure_da_dt>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 ln_phi_shift, ln_phi_shift_f32
+    my $result = pure_da_dt_f32( 2, $comp, 250.0 );
 
-C<ln_phi_shift($c, $t, $p)>: the volume shift term of ln phi.
+=head2 pure_b
 
-=head2 wilson_k, wilson_k_f32
+C<pure_b($family, $comp)>. Returns the pure co-volume in m^3/mol as a number.
+Use a valid family and component. Temperature is not needed.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
-C<wilson_k($comp, $t, $p)>: the scalar result.
+    my $result = pure_b( 2, $comp );
 
-=head2 wilson_ln_k, wilson_ln_k_f32
+=head2 pure_b_f32
 
-C<wilson_ln_k($comp, $t, $p)>: the scalar result.
+Single-precision form of L</pure_b>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 wilson_pressure, wilson_pressure_f32
+    my $result = pure_b_f32( 2, $comp );
 
-C<wilson_pressure($comp, $t)>: the scalar result.
+=head2 mixture_params
 
-=head2 wilson_bubble_pressure, wilson_bubble_pressure_f32
+C<mixture_params($mix, $x, $t, $work)>. Returns a hash reference with C<a>, C<b>, and C<da_dt>.
+The units are Pa m^6/mol^2, m^3/mol, and Pa m^6/(mol^2 K).
+Use a valid mixture, composition, positive temperature, and at least 3*n work slots.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
-C<wilson_bubble_pressure($comps, $x, $t)>: the scalar result.
+    my $result = mixture_params( $mix, $x, 250.0, $work );
 
-=head2 wilson_dew_pressure, wilson_dew_pressure_f32
+=head2 mixture_params_f32
 
-C<wilson_dew_pressure($comps, $y, $t)>: the scalar result.
+Single-precision form of L</mixture_params>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 wilson_bubble_temperature, wilson_bubble_temperature_f32
+    my $result = mixture_params_f32( $mix, $x, 250.0, $work );
 
-C<wilson_bubble_temperature($comps, $x, $p)>: the scalar result.
+=head2 mixture_d2a_dt2
 
-=head2 wilson_dew_temperature, wilson_dew_temperature_f32
+C<mixture_d2a_dt2($mix, $x, $t, $work)>. Returns the second temperature derivative of mixture attraction as a number.
+Units are Pa m^6/(mol^2 K^2). Use a valid mixture, composition, positive
+temperature, and at least 3*n work slots. Invalid domains throw C<InvalidInput>;
+nonfinite results throw C<NoValue>.
 
-C<wilson_dew_temperature($comps, $y, $p)>: the scalar result.
+    my $result = mixture_d2a_dt2( $mix, $x, 250.0, $work );
 
-=head2 wilson_vapor_fraction, wilson_vapor_fraction_f32
+=head2 mixture_d2a_dt2_f32
 
-C<wilson_vapor_fraction($comps, $z, $t, $p, $k)>: the scalar result.
+Single-precision form of L</mixture_d2a_dt2>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 wilson_flash, wilson_flash_f32
+    my $result = mixture_d2a_dt2_f32( $mix, $x, 250.0, $work );
 
-C<wilson_flash($comps, $z, $t, $p, $k, $x, $y)>: the scalar result.
+=head2 rachford_rice
 
-=head2 ln_phi, ln_phi_f32
+C<rachford_rice($z, $k)>. Returns the unconstrained vapor fraction as a number. It can be outside [0, 1].
+Feed C<z> is a nonempty composition. Each K must be finite and positive.
+Positive feed entries need K values both above and below 1. Invalid inputs
+throw C<InvalidInput>. A missing root throws C<NoValue>. The limit is 200
+steps; failure to converge throws C<NoConvergence>.
 
-C<ln_phi($mix, $x, $t, $p, $z, $work, $out)>: the output array ref.
+    my $result = rachford_rice( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
 
-=head2 tangent_plane_distance, tangent_plane_distance_f32
+=head2 rachford_rice_f32
 
-C<tangent_plane_distance($mix, $z, $w, $t, $p, $work)>: the scalar result.
+Single-precision form of L</rachford_rice>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 stability_test, stability_test_f32
+    my $result = rachford_rice_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ] );
 
-C<stability_test($mix, $z, $t, $p, $work, $out)>: the scalar result.
+=head2 phase_compositions
 
-=head2 saturation_pressure, saturation_pressure_f32
+C<phase_compositions($z, $k, $v, $x, $y)>. Fills liquid C<x> and vapor C<y>. Returns their hash reference C<{ x, y }>.
+Use a nonempty feed and one finite positive K per feed entry. C<v> must be
+finite; 1+v*(K-1) must be positive for each positive feed entry. Output arrays
+need at least one slot per feed entry. Invalid domains throw C<InvalidInput>;
+nonfinite results throw C<NoValue>.
 
-C<saturation_pressure($family, $comp, $t)>: the scalar result.
+    my $result = phase_compositions( [ 0.5, 0.5 ], [ 2.0, 0.5 ], 0.5, $out, $y );
 
-=head2 saturation_z, saturation_z_f32
+=head2 phase_compositions_f32
 
-C<saturation_z($family, $comp, $t)>: the array ref C<[ z_liquid, z_vapor ]>.
+Single-precision form of L</phase_compositions>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 saturation_temperature, saturation_temperature_f32
+    my $result = phase_compositions_f32( [ 0.5, 0.5 ], [ 2.0, 0.5 ], 0.5, $out, $y );
 
-C<saturation_temperature($family, $comp, $p)>: the scalar result.
+=head2 residual_enthalpy
 
-=head2 bubble_pressure, bubble_pressure_f32
+C<residual_enthalpy($mix, $x, $t, $p, $z, $work)>. Returns departure enthalpy in J/mol as a number.
+The reference is ideal gas at the same T and P. Use a valid mixture,
+composition, and positive T, P, Z with Z greater than reduced B. Work is ignored.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
 
-C<bubble_pressure($mix, $x, $t, $work, $y)>: the scalar result.
+    my $result = residual_enthalpy( $mix, $x, 250.0, 1.0e5, 1.0, $work );
 
-=head2 dew_pressure, dew_pressure_f32
+=head2 residual_enthalpy_f32
 
-C<dew_pressure($mix, $y, $t, $work, $x)>: the scalar result.
+Single-precision form of L</residual_enthalpy>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
 
-=head2 pt_flash, pt_flash_f32
+    my $result = residual_enthalpy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work );
 
-C<pt_flash($mix, $z, $t, $p, $work, $x, $y)>: the hash ref C<{ v, z_liquid, z_vapor, phase, iterations }>.
+=head2 residual_entropy
 
-Wilson pressures and bubble/dew pressures are in Pa; temperatures are in K.
-K values, vapor fractions, fugacity logarithms, stability distance and roots
-are dimensionless. Output array refs are filled in place; C<work> is accepted
-and ignored because the C adapters supply scratch storage. The C<k>, C<x> and
-C<y> output arrays of C<wilson_flash> must have equal lengths, as must the
-C<x> and C<y> arrays of C<pt_flash>. C<stability_test> returns the distance
-and fills C<out> with the trial composition. C<pt_flash> phase codes are 0
-(liquid), 1 (vapor), 2 (two phase), 3 (single); C<v> can be NaN for a trivial
-solution. Outputs are copied back only on success.
+C<residual_entropy($mix, $x, $t, $p, $z, $work)>. Returns departure entropy in J/(mol K) as a number.
+The reference is ideal gas at the same T and P. Use a valid mixture,
+composition, and positive T, P, Z with Z greater than reduced B. Work is ignored.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = residual_entropy( $mix, $x, 250.0, 1.0e5, 1.0, $work );
+
+=head2 residual_entropy_f32
+
+Single-precision form of L</residual_entropy>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = residual_entropy_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work );
+
+=head2 residual_gibbs
+
+C<residual_gibbs($mix, $x, $t, $p, $z, $work)>. Returns departure Gibbs energy in J/mol as a number.
+The reference is ideal gas at the same T and P. Use a valid mixture,
+composition, and positive T, P, Z with Z greater than reduced B. Work is ignored.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = residual_gibbs( $mix, $x, 250.0, 1.0e5, 1.0, $work );
+
+=head2 residual_gibbs_f32
+
+Single-precision form of L</residual_gibbs>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = residual_gibbs_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work );
+
+=head2 z_roots
+
+C<z_roots($family, $a, $b)>. Returns a hash reference C<{ count, z }> of real compressibility roots.
+C<z> is an ascending array of roots greater than B. Use a valid family,
+finite reduced A >= 0, and finite reduced B > 0. Invalid inputs throw
+C<InvalidInput>. No usable root or a nonfinite result throws C<NoValue>.
+
+    my $result = z_roots( 2, 0.1, 0.01 );
+
+=head2 z_roots_f32
+
+Single-precision form of L</z_roots>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = z_roots_f32( 2, 0.1, 0.01 );
+
+=head2 z_phase
+
+C<z_phase($family, $a, $b, $phase)>. Returns the selected compressibility root as a number.
+Use the domains of L</z_roots>. Phase 0 selects the smallest root; 1 selects
+the largest; 2 selects the least residual Gibbs energy, with the first on a tie.
+Invalid selectors or inputs throw C<InvalidInput>. No root throws C<NoValue>.
+
+    my $result = z_phase( 2, 0.1, 0.01, 1 );
+
+=head2 z_phase_f32
+
+Single-precision form of L</z_phase>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = z_phase_f32( 2, 0.1, 0.01, 1 );
+
+=head2 pressure
+
+C<pressure($mix, $x, $t, $v, $work)>. Returns the untranslated pressure in Pa as a number. It can be negative.
+Use a valid mixture, composition, positive T, and finite positive volume
+greater than mixture co-volume b. Work is ignored. Invalid domains throw
+C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = pressure( $mix, $x, 250.0, 1.0e-3, $work );
+
+=head2 pressure_f32
+
+Single-precision form of L</pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = pressure_f32( $mix, $x, 250.0, 1.0e-3, $work );
+
+=head2 translated_volume
+
+C<translated_volume($x, $c, $v)>. Returns the shifted molar volume in m^3/mol as a number.
+Use a nonempty composition and one finite shift per entry. Shifts and finite
+unshifted volume can have either sign. The result is v minus the weighted
+shift. Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = translated_volume( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 );
+
+=head2 translated_volume_f32
+
+Single-precision form of L</translated_volume>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = translated_volume_f32( [ 0.5, 0.5 ], [ 1.0e-6, 2.0e-6 ], 1.0e-3 );
+
+=head2 ln_phi_shift
+
+C<ln_phi_shift($c, $t, $p)>. Returns the dimensionless correction -c*P/(R*T) to ln(phi) as a number.
+C<c> is a finite shift in m^3/mol of either sign. T and P must be positive.
+Invalid domains throw C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = ln_phi_shift( 1.0e-6, 250.0, 1.0e6 );
+
+=head2 ln_phi_shift_f32
+
+Single-precision form of L</ln_phi_shift>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = ln_phi_shift_f32( 1.0e-6, 250.0, 1.0e6 );
+
+=head2 wilson_k
+
+C<wilson_k($comp, $t, $p)>. Returns the dimensionless Wilson vapor/liquid ratio K as a number.
+Use a valid component and positive T and P. Invalid domains throw
+C<InvalidInput>; nonfinite results throw C<NoValue>. Underflow can give zero.
+
+    my $result = wilson_k( $comp, 250.0, 1.0e6 );
+
+=head2 wilson_k_f32
+
+Single-precision form of L</wilson_k>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_k_f32( $comp, 250.0, 1.0e6 );
+
+=head2 wilson_ln_k
+
+C<wilson_ln_k($comp, $t, $p)>. Returns the natural logarithm of the Wilson K estimate as a number.
+Use a valid component and positive T and P. Invalid domains throw
+C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = wilson_ln_k( $comp, 250.0, 1.0e6 );
+
+=head2 wilson_ln_k_f32
+
+Single-precision form of L</wilson_ln_k>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_ln_k_f32( $comp, 250.0, 1.0e6 );
+
+=head2 wilson_pressure
+
+C<wilson_pressure($comp, $t)>. Returns the Wilson pure-component pressure estimate in Pa as a number.
+Use a valid component and positive T. Invalid domains throw C<InvalidInput>;
+nonfinite results throw C<NoValue>. Underflow can give zero.
+
+    my $result = wilson_pressure( $comp, 250.0 );
+
+=head2 wilson_pressure_f32
+
+Single-precision form of L</wilson_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_pressure_f32( $comp, 250.0 );
+
+=head2 wilson_bubble_pressure
+
+C<wilson_bubble_pressure($comps, $x, $t)>. Returns the Wilson bubble pressure estimate in Pa as a number.
+Use a nonempty component array, matching composition, and positive T.
+Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>.
+
+    my $result = wilson_bubble_pressure( $comps, $x, 250.0 );
+
+=head2 wilson_bubble_pressure_f32
+
+Single-precision form of L</wilson_bubble_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_bubble_pressure_f32( $comps, $x, 250.0 );
+
+=head2 wilson_bubble_temperature
+
+C<wilson_bubble_temperature($comps, $x, $p)>. Returns the Wilson bubble temperature estimate in K as a number.
+Use a nonempty component array, matching composition, and positive P.
+Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>. The temperature solver has a 100-step limit
+and throws C<NoConvergence> if it does not converge.
+
+    my $result = wilson_bubble_temperature( $comps, $x, 1.0e6 );
+
+=head2 wilson_bubble_temperature_f32
+
+Single-precision form of L</wilson_bubble_temperature>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_bubble_temperature_f32( $comps, $x, 1.0e6 );
+
+=head2 wilson_dew_pressure
+
+C<wilson_dew_pressure($comps, $y, $t)>. Returns the Wilson dew pressure estimate in Pa as a number.
+Use a nonempty component array, matching composition, and positive T.
+Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>.
+
+    my $result = wilson_dew_pressure( $comps, $x, 250.0 );
+
+=head2 wilson_dew_pressure_f32
+
+Single-precision form of L</wilson_dew_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_dew_pressure_f32( $comps, $x, 250.0 );
+
+=head2 wilson_dew_temperature
+
+C<wilson_dew_temperature($comps, $y, $p)>. Returns the Wilson dew temperature estimate in K as a number.
+Use a nonempty component array, matching composition, and positive P.
+Invalid domains throw C<InvalidInput>; unavailable results throw C<NoValue>. The temperature solver has a 100-step limit
+and throws C<NoConvergence> if it does not converge.
+
+    my $result = wilson_dew_temperature( $comps, $x, 1.0e6 );
+
+=head2 wilson_dew_temperature_f32
+
+Single-precision form of L</wilson_dew_temperature>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_dew_temperature_f32( $comps, $x, 1.0e6 );
+
+=head2 wilson_vapor_fraction
+
+C<wilson_vapor_fraction($comps, $z, $t, $p, $k)>. Fills K estimates in C<k>. Returns an unconstrained vapor fraction as a number.
+Use nonempty components, matching feed, positive T and P, and n output slots.
+The domains and errors of L</rachford_rice> and L</wilson_k> apply.
+
+    my $result = wilson_vapor_fraction( $comps, $x, 250.0, 1.0e6, $k );
+
+=head2 wilson_vapor_fraction_f32
+
+Single-precision form of L</wilson_vapor_fraction>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_vapor_fraction_f32( $comps, $x, 250.0, 1.0e6, $k );
+
+=head2 wilson_flash
+
+C<wilson_flash($comps, $z, $t, $p, $k, $x, $y)>. Fills K values, liquid C<x>, and vapor C<y>. Returns a vapor fraction number.
+Use nonempty components, matching feed, positive T and P, and n slots in each
+output. The domains and errors of L</wilson_vapor_fraction> and
+L</phase_compositions> apply. The fraction can be outside [0, 1].
+
+    my $result = wilson_flash( $comps, $x, 250.0, 1.0e6, $k, $out, $y );
+
+=head2 wilson_flash_f32
+
+Single-precision form of L</wilson_flash>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = wilson_flash_f32( $comps, $x, 250.0, 1.0e6, $k, $out, $y );
+
+=head2 ln_phi
+
+C<ln_phi($mix, $x, $t, $p, $z, $work, $out)>. Fills ln(phi) for each component. Returns the supplied C<out> array reference.
+Use a valid mixture, matching composition, and positive T, P, Z with Z > B.
+C<out> needs at least n slots. Work is ignored. Invalid domains throw
+C<InvalidInput>; nonfinite results throw C<NoValue>.
+
+    my $result = ln_phi( $mix, $x, 250.0, 1.0e5, 1.0, $work, $out );
+
+=head2 ln_phi_f32
+
+Single-precision form of L</ln_phi>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = ln_phi_f32( $mix, $x, 250.0, 1.0e5, 1.0, $work, $out );
+
+=head2 tangent_plane_distance
+
+C<tangent_plane_distance($mix, $z, $w, $t, $p, $work)>. Returns a dimensionless tangent-plane distance as a number.
+Use a valid mixture, matching feed and trial compositions, and positive T and P.
+Each positive trial entry needs positive feed. Work is ignored. Invalid domains
+throw C<InvalidInput>; unavailable or nonfinite model states throw C<NoValue>.
+
+    my $result = tangent_plane_distance( $mix, $x, $x, 250.0, 1.0e6, $work );
+
+=head2 tangent_plane_distance_f32
+
+Single-precision form of L</tangent_plane_distance>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = tangent_plane_distance_f32( $mix, $x, $x, 250.0, 1.0e6, $work );
+
+=head2 stability_test
+
+C<stability_test($mix, $z, $t, $p, $work, $out)>. Returns the lowest trial tangent-plane distance as a number.
+Negative distance indicates instability. Fills C<out> with the trial composition.
+Use a valid mixture, matching feed, positive T and P, and n output slots. Work
+is ignored. Invalid domains throw C<InvalidInput>; unavailable model states
+throw C<NoValue>. Trials have a 500-step limit and can throw C<NoConvergence>.
+
+    my $result = stability_test( $mix, $x, 250.0, 1.0e6, $work, $out );
+
+=head2 stability_test_f32
+
+Single-precision form of L</stability_test>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = stability_test_f32( $mix, $x, 250.0, 1.0e6, $work, $out );
+
+=head2 saturation_pressure
+
+C<saturation_pressure($family, $comp, $t)>. Returns the pure saturation pressure in Pa as a number.
+Use a valid family and component, with 0 < T < tc. Invalid domains throw
+C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
+100-step limit and can throw C<NoConvergence>.
+
+    my $result = saturation_pressure( 2, $comp, 150.0 );
+
+=head2 saturation_pressure_f32
+
+Single-precision form of L</saturation_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = saturation_pressure_f32( 2, $comp, 150.0 );
+
+=head2 saturation_z
+
+C<saturation_z($family, $comp, $t)>. Returns an array reference C<[ z_liquid, z_vapor ]> at pure saturation.
+Use a valid family and component, with 0 < T < tc. Invalid domains throw
+C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
+100-step limit and can throw C<NoConvergence>.
+
+    my $result = saturation_z( 2, $comp, 150.0 );
+
+=head2 saturation_z_f32
+
+Single-precision form of L</saturation_z>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = saturation_z_f32( 2, $comp, 150.0 );
+
+=head2 saturation_temperature
+
+C<saturation_temperature($family, $comp, $p)>. Returns the pure saturation temperature in K as a number.
+Use a valid family and component, with 0 < P < pc. Invalid domains throw
+C<InvalidInput>; missing phase states throw C<NoValue>. The solver has a
+100-step limit and can throw C<NoConvergence>.
+
+    my $result = saturation_temperature( 2, $comp, 1.0e6 );
+
+=head2 saturation_temperature_f32
+
+Single-precision form of L</saturation_temperature>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = saturation_temperature_f32( 2, $comp, 1.0e6 );
+
+=head2 bubble_pressure
+
+C<bubble_pressure($mix, $x, $t, $work, $y)>. Returns bubble pressure in Pa as a number. Fills vapor composition C<y>.
+Use a valid mixture, matching liquid composition, positive T, and n output
+slots. For one component, T < tc. Work is ignored. Invalid domains throw
+C<InvalidInput>; missing states or trivial mixture K values throw C<NoValue>.
+The 500-update limit can throw C<NoConvergence>.
+
+    my $result = bubble_pressure( $mix, $x, 250.0, $work, $y );
+
+=head2 bubble_pressure_f32
+
+Single-precision form of L</bubble_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = bubble_pressure_f32( $mix, $x, 250.0, $work, $y );
+
+=head2 dew_pressure
+
+C<dew_pressure($mix, $y, $t, $work, $x)>. Returns dew pressure in Pa as a number. Fills liquid composition C<x>.
+Use a valid mixture, matching vapor composition, positive T, and n output
+slots. For one component, T < tc. Work is ignored. Invalid domains throw
+C<InvalidInput>; missing states or trivial mixture K values throw C<NoValue>.
+The 500-update limit can throw C<NoConvergence>.
+
+    my $result = dew_pressure( $mix, $x, 250.0, $work, $out );
+
+=head2 dew_pressure_f32
+
+Single-precision form of L</dew_pressure>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = dew_pressure_f32( $mix, $x, 250.0, $work, $out );
+
+=head2 pt_flash
+
+C<pt_flash($mix, $z, $t, $p, $work, $x, $y)>. Returns a hash reference C<{ v, z_liquid, z_vapor, phase, iterations }>.
+C<v> is vapor fraction; Z values are dimensionless. Phase is 0 (liquid),
+1 (vapor), 2 (two-phase), or 3 (single, trivial). Fills C<x> and C<y>.
+Use a valid mixture, matching feed, positive T and P, and n slots per output.
+Work is ignored. Invalid domains throw C<InvalidInput>; unavailable states
+throw C<NoValue>. The 500-step limit can throw C<NoConvergence>.
+This call does not run the stability test. Convergence can be slow near critical points.
+
+    my $result = pt_flash( $mix, $x, 250.0, 1.0e6, $work, $out, $y );
+
+=head2 pt_flash_f32
+
+Single-precision form of L</pt_flash>. Uses the same inputs,
+return shape, output effects, and errors, with binary32 rounding. Example:
+
+    my $result = pt_flash_f32( $mix, $x, 250.0, 1.0e6, $work, $out, $y );
 
 =head1 ERRORS
 
-A non-zero code of the C library throws an object of a subclass of
-L<Math::RiceMath::CubicEos::Error>, with the status, kind, kind name, field,
-reason, position and the number fields of the C detail. A missing library
-throws C<Math::RiceMath::CubicEos::Error::LibraryNotFound>.
+Catch errors with C<eval>. Test object classes with C<< $error->isa(...) >>.
+All classes below inherit from L<Math::RiceMath::CubicEos::Error>.
 
-=head1 LICENSE
+=over 4
 
-MIT OR Apache-2.0. You may use this distribution under either license.
+=item C<Math::RiceMath::CubicEos::Error::InvalidInput>
+
+An argument breaks a stated domain, length, or selector rule. C<kind> is 1.
+
+=item C<Math::RiceMath::CubicEos::Error::NoValue>
+
+A required finite value or phase root is unavailable. C<kind> is 2.
+
+=item C<Math::RiceMath::CubicEos::Error::NoConvergence>
+
+An iterative solver reaches its step limit. C<kind> is 3.
+
+=item C<Math::RiceMath::CubicEos::Error::NullPointer>
+
+The C boundary detects a null pointer. C<kind> is 4.
+
+=item C<Math::RiceMath::CubicEos::Error::Panic>
+
+The C panic guard catches a Rust panic. C<kind> is 5.
+
+=item C<Math::RiceMath::CubicEos::Error::UnknownError>
+
+The C library reports an unknown error kind. C<kind> is 6 for unknown_error.
+
+=item C<Math::RiceMath::CubicEos::Error::LibraryNotFound>
+
+The loader cannot find the shared library. C<kind_name> is library_not_found.
+C<reason> gives the search failure and installation advice. C status and number
+fields are absent for this loader error.
+
+=back
+
+C<status> is the full C code. C<kind> is its low-byte error kind.
+C<kind_name> is its text name. C<field> is the original core argument name.
+C<reason> explains the fault. C<position> is the zero-based C argument position,
+or undef when the code has only a kind. This can differ from the Perl position.
+C<set> is a mask: 1 marks C<expected>, 2 C<found>, 4 C<index>,
+8 C<expected_value>, and 16 C<found_value>. Unmarked numeric fields are undef.
+All these names are accessor methods. C<message> returns the error text.
+Objects stringify to that message. C<new(%fields)> constructs an object;
+C<throw(%fields)> throws it. C<class_for_kind($kind)> returns the subclass name.
+
+Wrong argument counts and unequal output lengths cause plain Perl exceptions,
+not these objects. Malformed references can also cause Perl exceptions.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+The binding uses Perl numeric conversion. Family and phase selectors pass
+through C<int> and then a signed 32-bit C argument. Supply exact integer codes
+in the documented ranges. Fractional selectors are truncated before validation.
+There is no separate exact-integer or numeric-string validation layer.
+Numeric strings follow Perl conversion rules. Invalid strings can warn and
+convert to zero; they are not a way to preserve decimal precision.
+
+The ordinary functions pack real inputs as C<double> (binary64).
+The C<_f32> forms pack them as C<float> (binary32), then return Perl numbers.
+Rounding occurs at that boundary. Use a Perl build that can represent the
+needed precision. Binary32 and binary64 give about seven and sixteen
+significant decimal digits. Large integers used as real inputs can lose bits.
+NaN and infinities fail the stated finite-input checks in the core.
+
+The binding returns the same result bits and C error details as the Rust core
+for the same packed inputs. It adds no accuracy guarantee for every valid input.
+The core uses libm for elementary math. Fixture tolerances are measured per
+function and precision; they are not a fixed decimal-digit guarantee.
+Cancellation and slow convergence can reduce accuracy near difficult states.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::CubicEos::Error>, L<Math::RiceMath::CubicEos::FFI>,
+L<Math::RiceMath>, L<FFI::Platypus>,
+L<https://github.com/ricemath/ricemath-cubic-eos/blob/HEAD/docs/perl.md>,
+and L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report issues at L<https://github.com/ricemath/ricemath-cubic-eos/issues>.
+Read the package page at L<https://metacpan.org/pod/Math::RiceMath::CubicEos>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice.
+Licensed under MIT OR Apache-2.0. See the distribution LICENSE file.
+See also L<https://justanyone.com>.
 
 =cut

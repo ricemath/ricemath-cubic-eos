@@ -51,9 +51,11 @@ my ($pod) = $text =~ /\n__END__\n(.*)\z/xms;
 $pod //= q{};
 my @sections = $pod =~ /^=head1[ ]([^\n]+)$/xmsg;
 is \@sections,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-        'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-        'AUTHOR', 'COPYRIGHT AND LICENSE',
+    [
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
     ],
     'all 13 required sections appear in order';
 like $pod, qr{https://justanyone[.]com}xms, 'POD includes the required licence link';
@@ -67,16 +69,15 @@ for my $name (@Math::RiceMath::CubicEos::EXPORT_OK) {
 # Given the SYNOPSIS, when extracted, then it is useful executable Perl.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ])/xms;
 $synopsis //= q{};
-my $code = join q{}, map { s/^[ ]{4}//xmsr } grep { /^[ ]{4}/xms } split /(?<=\n)/xms,
-    $synopsis;
-like $code, qr/use[ ]strict;/xms, 'SYNOPSIS enables strict';
-like $code, qr/use[ ]warnings;/xms, 'SYNOPSIS enables warnings';
-like $code, qr/use[ ]Math::RiceMath::CubicEos[ ]qw\(/xms, 'SYNOPSIS imports functions';
-unlike $code, qr/\$VERSION/xms, 'SYNOPSIS does more than print the version';
-like $code, qr/\b(?:printf|print)\b/xms, 'SYNOPSIS prints results';
+my $code = join q{}, map {s/^[ ]{4}//xmsr} grep {/^[ ]{4}/xms} split /(?<=\n)/xms, $synopsis;
+like $code,   qr/use[ ]strict;/xms,                         'SYNOPSIS enables strict';
+like $code,   qr/use[ ]warnings;/xms,                       'SYNOPSIS enables warnings';
+like $code,   qr/use[ ]Math::RiceMath::CubicEos[ ]qw\(/xms, 'SYNOPSIS imports functions';
+unlike $code, qr/\$VERSION/xms,            'SYNOPSIS does more than print the version';
+like $code,   qr/\b(?:printf|print)\b/xms, 'SYNOPSIS prints results';
 
 SKIP: {
-    my $path = eval { Math::RiceMath::CubicEos::FFI::find_library() };
+    my $path  = eval { Math::RiceMath::CubicEos::FFI::find_library() };
     my $error = $EVAL_ERROR;
     if ( !defined $path ) {
         my $override = grep { defined $ENV{$_} && length $ENV{$_} }
@@ -86,7 +87,7 @@ SKIP: {
     }
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $code or croak "Cannot write SYNOPSIS: $OS_ERROR";
-    close $fh or croak "Cannot close SYNOPSIS: $OS_ERROR";
+    close $fh         or croak "Cannot close SYNOPSIS: $OS_ERROR";
     open my $out, '-|', $EXECUTABLE_NAME, '-I', $lib, $script
         or croak "Cannot run SYNOPSIS: $OS_ERROR";
     my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$out> };
