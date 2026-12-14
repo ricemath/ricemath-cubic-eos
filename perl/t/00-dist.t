@@ -53,6 +53,25 @@ if ( -f '../Cargo.toml' ) {
 }
 is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74, 'the 37 functions and their f32 twins';
 
+my $workflow = '../../.github/workflows/cpan.yml';
+ok -f $workflow, 'CPAN workflow exists';
+if ( -f $workflow ) {
+    open my $workflow_fh, '<', $workflow or croak "Cannot read $workflow: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $workflow_text = <$workflow_fh>;
+    close $workflow_fh or croak "Cannot close $workflow: $OS_ERROR";
+    like $workflow_text, qr/tags:\s*\['v\*',\s*'perl-v\*'\]/xms, 'workflow includes both release tag patterns';
+    like $workflow_text, qr/^\s*workflow_dispatch:\s*$/xms, 'workflow supports manual test runs';
+    like $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish job uses the cpan environment';
+    like $workflow_text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-CubicEos-}xms,
+        'publish job checks MetaCPAN for an existing release';
+    like $workflow_text,
+        qr/if:\s*github[.]event_name\s*==\s*'push'.*?startsWith\(github[.]ref,\s*'refs\/tags\/v'\).*?startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xs,
+        'publish job requires a tagged push';
+    like $workflow_text, qr/run:\s*cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+        'workflow uploads with the PAUSE credentials';
+}
+
 # Given generated release metadata, it validates as meta-spec 2 with the CPAN fields.
 if ( -f 'META.json' ) {
     my $release_meta = CPAN::Meta->load_file('META.json');
