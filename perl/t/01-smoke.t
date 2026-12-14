@@ -4,11 +4,11 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Carp qw( croak );
-use English qw( -no_match_vars );
-use File::Path qw( make_path );
-use File::Spec ();
-use File::Temp qw( tempdir );
+use Carp                          qw( croak );
+use English                       qw( -no_match_vars );
+use File::Path                    qw( make_path );
+use File::Spec                    ();
+use File::Temp                    qw( tempdir );
 use version 0.77                  ();
 use Math::RiceMath::CubicEos      qw( omega_a omega_b );
 use Math::RiceMath::CubicEos::FFI ();
@@ -38,7 +38,7 @@ is [ Math::RiceMath::CubicEos::FFI::library_names('linux') ],
 
 # Given optional providers and installed files, discovery uses the first existing file.
 {
-    my $temp = tempdir( CLEANUP => 1 );
+    my $temp  = tempdir( CLEANUP => 1 );
     my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-CubicEos' );
     make_path( "$temp/Alien", "$temp/FFI", $share );
     my ($name) = Math::RiceMath::CubicEos::FFI::library_names();
@@ -54,7 +54,7 @@ is [ Math::RiceMath::CubicEos::FFI::library_names('linux') ],
     local %ENV = %ENV;
     delete @ENV{qw( RICEMATH_CUBICEOS_LIB RICEMATH_CUBIC_EOS_LIB )};
     $ENV{RICEMATH_TEST_ALIEN_LIB} = "$temp/alien";
-    $ENV{RICEMATH_TEST_CHECKLIB} = "$temp/checklib";
+    $ENV{RICEMATH_TEST_CHECKLIB}  = "$temp/checklib";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/alien", 'Alien returns a library file';
     $ENV{RICEMATH_CUBICEOS_LIB} = "$temp/checklib";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/checklib", 'override precedes Alien';
@@ -64,7 +64,7 @@ is [ Math::RiceMath::CubicEos::FFI::library_names('linux') ],
     unlink $shared or croak "Cannot remove sample: $OS_ERROR";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/checklib", 'CheckLib finds a file';
     $ENV{RICEMATH_TEST_CHECKLIB} = "$temp/missing";
-    $ENV{LD_LIBRARY_PATH} = $temp;
+    $ENV{LD_LIBRARY_PATH}        = $temp;
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/$name",
         'missing optional result falls through to the system path';
 }
@@ -73,7 +73,7 @@ sub write_file {
     my ( $path, $text ) = @_;
     open my $fh, '>', $path or croak "Cannot write $path: $OS_ERROR";
     print {$fh} $text or croak "Cannot write $path: $OS_ERROR";
-    close $fh or croak "Cannot close $path: $OS_ERROR";
+    close $fh         or croak "Cannot close $path: $OS_ERROR";
     return;
 }
 

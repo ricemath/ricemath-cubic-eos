@@ -55,12 +55,13 @@ sub _env_override {
     return;
 }
 
-sub _alien_dirs {
+sub _alien_path {
     my @dirs = eval {
         require Alien::RiceMath;
         Alien::RiceMath->dynamic_libs;
     };
-    return grep { defined && length } @dirs;
+    my ($path) = grep { defined && length && -f $_ } @dirs;
+    return $path;
 }
 
 sub _checklib_path {
@@ -68,7 +69,7 @@ sub _checklib_path {
         require FFI::CheckLib;
         FFI::CheckLib::find_lib( lib => $LIB_BASE );
     };
-    return $path;
+    return defined $path && -f $path ? $path : undef;
 }
 
 sub _search_dirs {
@@ -85,7 +86,7 @@ sub library_candidates {
     my @names   = library_names($os);
     my $root    = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my @sources = (
-        sub { return _first_in( [ _alien_dirs() ], \@names ) },
+        sub { return _alien_path() },
         sub {
             return _first_in(
                 [   map {
