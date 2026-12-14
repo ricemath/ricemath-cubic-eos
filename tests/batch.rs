@@ -1,5 +1,7 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
-use ricemath_cubic_eos::batch::{BatchError, alpha_batch, batch_kernel, ln_phi_shift_batch, m_factor_batch};
+use ricemath_cubic_eos::batch::{
+    BatchError, alpha_batch, batch_kernel, ln_phi_shift_batch, m_factor_batch,
+};
 use ricemath_cubic_eos::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 
 const LANES: [usize; 6] = [0, 1, 63, 64, 65, 200];
@@ -19,7 +21,9 @@ fn series<T: Float>(n: usize, lo: f64, hi: f64, bad: f64) -> Vec<T> {
             3 => T::from_f64(f64::NAN),
             5 => T::from_f64(f64::INFINITY),
             7 => T::from_f64(bad),
-            _ => T::from_f64(lo + (hi - lo) * ((i * 37 % 101) as f64) / 101.0),
+            _ => T::from_f64(
+                lo + (hi - lo) * f64::from(u32::try_from(i * 37 % 101).unwrap_or(0)) / 101.0,
+            ),
         })
         .collect()
 }
@@ -69,13 +73,37 @@ fn lanes_match_scalar_f32() {
 fn length_errors_write_nothing() {
     let mark = Ok(7.0_f64);
     let mut out = [mark; 3];
-    let e = |name, expected, got| Err(BatchError { name, expected, got });
-    assert_eq!(m_factor_batch(Family::Pr, &[0.1; 2], &mut out), e("out", 2, 3));
-    assert_eq!(alpha_batch(Family::Pr, &[0.1; 3], &[1.0; 2], &mut out), e("tr", 3, 2));
-    assert_eq!(alpha_batch(Family::Pr, &[0.1; 2], &[1.0; 2], &mut out), e("out", 2, 3));
-    assert_eq!(ln_phi_shift_batch(&[0.0; 3], &[1.0; 2], &[1.0; 3], &mut out), e("t", 3, 2));
-    assert_eq!(ln_phi_shift_batch(&[0.0; 3], &[1.0; 3], &[1.0; 4], &mut out), e("p", 3, 4));
-    assert_eq!(ln_phi_shift_batch(&[0.0; 2], &[1.0; 2], &[1.0; 2], &mut out), e("out", 2, 3));
+    let e = |name, expected, got| {
+        Err(BatchError {
+            name,
+            expected,
+            got,
+        })
+    };
+    assert_eq!(
+        m_factor_batch(Family::Pr, &[0.1; 2], &mut out),
+        e("out", 2, 3)
+    );
+    assert_eq!(
+        alpha_batch(Family::Pr, &[0.1; 3], &[1.0; 2], &mut out),
+        e("tr", 3, 2)
+    );
+    assert_eq!(
+        alpha_batch(Family::Pr, &[0.1; 2], &[1.0; 2], &mut out),
+        e("out", 2, 3)
+    );
+    assert_eq!(
+        ln_phi_shift_batch(&[0.0; 3], &[1.0; 2], &[1.0; 3], &mut out),
+        e("t", 3, 2)
+    );
+    assert_eq!(
+        ln_phi_shift_batch(&[0.0; 3], &[1.0; 3], &[1.0; 4], &mut out),
+        e("p", 3, 4)
+    );
+    assert_eq!(
+        ln_phi_shift_batch(&[0.0; 2], &[1.0; 2], &[1.0; 2], &mut out),
+        e("out", 2, 3)
+    );
     assert!(out.iter().all(|r| *r == mark));
 }
 

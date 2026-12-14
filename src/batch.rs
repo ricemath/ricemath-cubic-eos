@@ -25,12 +25,24 @@ pub struct BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "slice {}: length {} (need {})", self.name, self.got, self.expected)
+        write!(
+            f,
+            "slice {}: length {} (need {})",
+            self.name, self.got, self.expected
+        )
     }
 }
 
 fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchError> {
-    if expected == got { Ok(()) } else { Err(BatchError { name, expected, got }) }
+    if expected == got {
+        Ok(())
+    } else {
+        Err(BatchError {
+            name,
+            expected,
+            got,
+        })
+    }
 }
 
 /// [`m_factor`](crate::m_factor) for each element of `omega`; lane `i` of `out` is the
@@ -84,7 +96,11 @@ pub fn alpha_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check("tr", omega.len(), tr.len())?;
     check("out", omega.len(), out.len())?;
-    for ((o, t), r) in omega.chunks(CHUNK).zip(tr.chunks(CHUNK)).zip(out.chunks_mut(CHUNK)) {
+    for ((o, t), r) in omega
+        .chunks(CHUNK)
+        .zip(tr.chunks(CHUNK))
+        .zip(out.chunks_mut(CHUNK))
+    {
         kernel::alpha_lanes(family, o, t, r);
     }
     Ok(())
