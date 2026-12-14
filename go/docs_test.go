@@ -186,9 +186,8 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 	doc := readDocFile(t, "README.md")
 	at := 0
 	for _, heading := range []string{
-		"# cubiceos\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/cubic-eos.svg)](https://pkg.go.dev/ricemath.com/cubic-eos)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n",
-		"## Documentation\n", "## Lic" + "ence\n",
+		"# cubiceos, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n",
+		"## Release notes\n", "## Help\n", "## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(doc[at:], heading)
 		if i < 0 {
