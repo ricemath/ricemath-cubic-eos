@@ -168,7 +168,7 @@ double zs = 0.0;
 | [`rm_cubiceos_error_kind_name`](#error_kind_name) | Gets the name of the error kind of a return code. |
 | [`rm_cubiceos_version`](#version) | Gets the version of the library. |
 
-Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch.
 
 ### `omega_a`
 

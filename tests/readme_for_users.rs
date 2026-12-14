@@ -87,7 +87,7 @@ fn every_function_section_has_all_parts_in_order() {
         }
         count += 1;
     }
-    assert_eq!(count, 58);
+    assert_eq!(count, 61);
 }
 
 #[test]

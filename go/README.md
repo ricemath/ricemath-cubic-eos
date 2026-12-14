@@ -134,7 +134,7 @@ Each function has its own section. Use this table as an index.
 | [`BubblePressure`](#bubblepressure) | Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature. |
 | [`DewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature. |
 
-Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch.
 
 Go has no separate functions for these. The package keeps its number helpers private. Use the `math` package and the types `float32` and `float64`.
 

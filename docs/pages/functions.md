@@ -692,6 +692,43 @@ Import these functions from `fugacity`.
 
 **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
+## Batch functions
+
+These functions are in `batch`. Each takes slices and fills a slice of results. Each lane gives the same bits as the single-value function.
+
+### m_factor_batch
+**In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
+
+**Inputs:** `family`, `omega` (slice, each finite in [-1, 3]), `out` (slice of results, same length as `omega`).
+
+**Result:** Each lane of `out` holds the value or the error of `m_factor` for that element.
+
+**It fails when:** `out` has a different length than `omega`; then nothing is written. A bad element gives its error in its own lane.
+
+**Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### alpha_batch
+**In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
+
+**Inputs:** `family`, `omega` (slice), `tr` (slice, same length), `out` (slice of results, same length).
+
+**Result:** Each lane of `out` holds the value or the error of `alpha` for that pair.
+
+**It fails when:** A slice has a different length than `omega`; then nothing is written. A bad pair gives its error in its own lane.
+
+**Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### ln_phi_shift_batch
+**In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
+
+**Inputs:** `c`, `t`, `p` (slices of the same length) and `out` (slice of results, same length).
+
+**Result:** Each lane of `out` holds the value or the error of `ln_phi_shift` for that triple.
+
+**It fails when:** A slice has a different length than `c`; then nothing is written. A bad triple gives its error in its own lane.
+
+**Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
 ## Number operations through Float
 
 These are methods of the Float trait.

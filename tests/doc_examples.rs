@@ -791,7 +791,7 @@ readme_example!("### `ln_phi`", readme_example_ln_phi, {
     let r = params.reduced(300.0, 5e6);
     let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
     let mut out = [0.0];
-    eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out)?;
+    eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out).unwrap();
     println!("ln(phi) = {}", out[0]);
 });
 
@@ -888,6 +888,31 @@ readme_example!("### `wilson_ln_k`", readme_example_wilson_ln_k, {
     let k = eos::wilson_ln_k(&comp, 150.0, 1e5)?;
     println!("ln K = {k}");
 });
+
+readme_example!("### `m_factor_batch`", readme_example_m_factor_batch, {
+    use ricemath_cubic_eos as eos;
+    let mut out = [Ok(0.0_f64); 2];
+    eos::batch::m_factor_batch(eos::Family::Pr, &[0.0, 0.1], &mut out).unwrap();
+    println!("first = {:?}", out[0]);
+});
+
+readme_example!("### `alpha_batch`", readme_example_alpha_batch, {
+    use ricemath_cubic_eos as eos;
+    let mut out = [Ok(0.0_f64); 1];
+    eos::batch::alpha_batch(eos::Family::Pr, &[0.2], &[1.0], &mut out).unwrap();
+    println!("alpha = {:?}", out[0]);
+});
+
+readme_example!(
+    "### `ln_phi_shift_batch`",
+    readme_example_ln_phi_shift_batch,
+    {
+        use ricemath_cubic_eos as eos;
+        let mut out = [Ok(0.0_f64); 1];
+        eos::batch::ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out).unwrap();
+        println!("negative = {}", out[0].is_ok_and(|v| v < 0.0));
+    }
+);
 
 readme_example!("### `wilson_pressure`", readme_example_wilson_pressure, {
     use ricemath_cubic_eos as eos;
@@ -1273,5 +1298,5 @@ fn readme_has_one_tested_example_for_each_function_section() {
     let sections = readme.matches("\n### `").count();
     let examples = readme.matches("- **Example:**").count();
     assert_eq!(sections, examples);
-    assert_eq!(sections, 58);
+    assert_eq!(sections, 61);
 }
