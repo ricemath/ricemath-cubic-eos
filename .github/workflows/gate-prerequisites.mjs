@@ -314,3 +314,50 @@ test('Given the release workflow, when inspected, then it publishes only from a 
     assert.match(tag, /^ # v\d+\.\d+\.\d+$/);
   }
 });
+
+// Execute only command stubs. The setup must supply every offline prerequisite.
+function setupCalls(source) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    const trace = join(root, 'calls');
+    for (const name of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(bin, name), `#!/bin/bash\nprintf '%s' ${quote(name)} >> ${quote(trace)}\nprintf ' %s' "$@" >> ${quote(trace)}\nprintf '\\n' >> ${quote(trace)}\n`, { mode: 0o755 });
+    }
+    const script = join(root, 'setup.sh');
+    // Keep the real working directory. No stub must install or fetch a package.
+    writeFileSync(script, source.replace(/^cd .*$/m, ''));
+    const result = spawnSync('/bin/bash', [script], {
+      encoding: 'utf8', timeout: 5000, env: { HOME: root, PATH: bin },
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return readFileSync(trace, 'utf8');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function checkSetup(calls) {
+  for (const requirement of [
+    'setuptools==78.1.1', 'wheel==0.46.3', 'pip==25.1.1',
+    'ruff==0.17.6', 'pytest==9.2.0', 'miss_hit==0.9.44',
+    'python3-venv', 'python3-dev', 'python3-pip',
+  ]) {
+    assert.ok(calls.split('\n').some((line) => line.split(' ').includes(requirement)),
+      `setup must install ${requirement}`);
+  }
+  for (const target of targets) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith('rustup target add ') && line.split(' ').includes(target)),
+      `setup must install ${target}`);
+  }
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    assert.ok(calls.includes(`cargo fetch --locked --manifest-path ${manifest}\n`),
+      `setup must fetch ${manifest.replace('Cargo.toml', 'Cargo.lock')}`);
+  }
+}
+
+const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+test('Given the Python build and offline lockfiles, when setup runs, then prerequisites are installed', () => {
+  checkSetup(setupCalls(setupSource));
+});
