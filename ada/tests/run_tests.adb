@@ -132,8 +132,10 @@ package body Foundation_Tests is
    procedure Fixture_Reader (Object : in out Test) is
       pragma Unreferenced (Object);
       use Fixture_Tables;
+      use type Fixture_Tables.Fields.Vector;
       File : Ada.Text_IO.File_Type;
       Tab  : constant Character := Character'Val (9);
+      procedure Compare (Name : String);
       procedure Compare (Name : String) is
          A : constant Table := Read ("tests/fixtures/" & Name);
          B : constant Table := Read ("go/testdata/fixtures/" & Name);
