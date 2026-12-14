@@ -10,11 +10,11 @@ For example, an engineer can estimate how much liquid forms when a gas mixture c
 You must supply the properties of each substance in the mixture.
 The library has no table of substance properties.
 
-- `no_std`: disable the default `std` feature.
-- No allocation: the caller supplies all work and output slices.
+- `no_std` means the crate can run without the Rust standard library. Disable the default `std` feature.
+- No memory allocation: you supply all work and output slices. A slice borrows a sequence of values.
 - No unsafe code.
-- `f32` and `f64` through the sealed `Float` trait.
-- Same bits on every platform: all transcendental math uses `libm`, the only dependency.
+- `f32` and `f64` give about seven and sixteen significant digits. The sealed `Float` trait supplies their number operations. You cannot implement it for other types.
+- Same bits on every platform: logarithms, roots and other elementary math use `libm`, the only dependency.
 - No component data: the caller supplies all component constants.
 
 ## Install
@@ -50,7 +50,11 @@ The component constants in these programs are example inputs. They are not a pro
 
 ### A program that gets a result
 
-This program calculates the Peng-Robinson vapor compressibility factor `Z` (dimensionless) at 300 K and 5 MPa.
+This program uses the Peng-Robinson pressure model. It calculates the vapor (gas) compressibility factor `Z`.
+This factor compares the molar volume with that of an ideal gas, which ignores particle size and attraction.
+Molar volume means volume per mole (amount of substance).
+The factor has no unit; this is called dimensionless.
+The temperature is 300 kelvin (K). The pressure is 5 million pascals (Pa), or 5 MPa.
 
 ```rust
 use ricemath_cubic_eos as eos;
@@ -93,6 +97,80 @@ error: invalid input t: must be finite and greater than 0
 ```
 
 ## Functions
+
+Words used in this reference:
+
+- **Fluid:** a gas or a liquid.
+- **Component:** one substance in a mixture.
+- **Mole (mol):** a unit for an amount of substance, based on the number of particles.
+- **Mole fraction:** a component's share of the total amount, counted in moles.
+- **Composition:** the amounts or mole fractions of all components.
+- **Feed:** the mixture before it separates.
+- **Separator:** a container with separate outlets for liquid and vapor.
+- **Phase:** a part of a fluid with one physical form, such as liquid or gas.
+- **Vapor:** the gas phase of a substance that can also be liquid.
+- **Equilibrium:** a state with no net transfer of a component between phases.
+- **Equation of state (EOS):** a mathematical model that relates pressure, temperature and volume.
+- **Cubic:** a model whose volume equation has a highest power of three.
+- **Family:** one model choice, named van der Waals, SRK, PR or PR78 in this library.
+- **SRK:** the Soave-Redlich-Kwong model.
+- **PR:** the Peng-Robinson model.
+- **PR78:** the Peng-Robinson model with a revised rule for some substances.
+- **Critical point:** the temperature and pressure where liquid and vapor become the same phase.
+- **Acentric factor (omega):** a number that describes a substance's vapor-pressure behavior.
+- **Attraction parameter (a):** a model value that describes forces that draw particles together.
+- **Co-volume (b):** a model value that accounts for the space taken by particles.
+- **Alpha:** the multiplier that changes attraction with temperature.
+- **Root factor:** the positive square root of alpha used by this model.
+- **Binary interaction (kij):** a supplied adjustment for the attraction between two components.
+- **Reduced parameters (A and B):** versions of a and b scaled by pressure and temperature, with no units.
+- **Compressibility factor (Z):** a ratio that compares a fluid's molar volume with that of an ideal gas.
+- **Ideal gas:** a reference model that ignores particle size and attraction.
+- **Root:** a value that satisfies an equation.
+- **Stable root:** the available root with the least Gibbs energy in the model.
+- **Fugacity coefficient (phi):** a factor that corrects ideal-gas behavior in phase-equilibrium calculations.
+- **Natural logarithm (ln):** a logarithm with base e, where e is about 2.718.
+- **Enthalpy:** an energy measure used to calculate heat transfer at constant pressure.
+- **Entropy:** a property used to track energy spread and reversible heat transfer.
+- **Helmholtz energy:** an energy measure used at fixed temperature and volume.
+- **Gas constant:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
+- **Geometric mean:** the square root of the product of two values.
+- **Deflation:** removal of a known root to reduce the degree of an equation.
+- **Polynomial:** a sum of terms with whole-number powers of a variable.
+- **Iteration:** one repeat of a solver update.
+- **Convergence:** a solver reaching its required small change or error.
+- **Gibbs energy:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
+- **Residual property:** the difference from the ideal gas at the same temperature and pressure.
+- **Derivative:** the rate at which one value changes as another value changes.
+- **Tangent-plane distance:** a dimensionless energy test that compares a trial composition with the feed.
+- **Bubble point:** the state where the first vapor forms from a liquid.
+- **Dew point:** the state where the first liquid forms from a vapor.
+- **Saturation:** the state where liquid and vapor coexist in equilibrium.
+- **K value:** the ratio of a component's vapor mole fraction to its liquid mole fraction.
+- **Wilson estimate:** a quick estimate of K values from supplied critical properties and omega.
+- **Rachford-Rice equation:** the amount balance used to find the vapor share from K values.
+- **Flash:** a calculation of the liquid and vapor shares and their compositions.
+- **PT flash:** a flash at a specified pressure and temperature.
+- **Negative flash:** an extended balance calculation whose vapor share can be outside zero to one.
+- **Successive substitution:** a method that repeatedly updates estimates from the previous result.
+- **Newton step:** a solver update that uses a derivative to choose the next estimate.
+- **Bisection:** a solver step that halves an interval containing a solution.
+- **Volume translation:** a supplied shift of the model's molar volume.
+- **Molar volume:** volume per mole, in cubic metres per mole (m³/mol).
+- **Kelvin (K):** the unit of absolute temperature; do not supply degrees Celsius.
+- **Pascal (Pa):** the pressure unit; do not supply bar.
+- **Joule (J):** a unit of energy.
+- **Cosine:** a ratio of the side next to an angle to the longest side in a right triangle.
+- **Pi:** the ratio of a circle's circumference to its diameter.
+- **Radian (rad):** an angle unit, with a full turn equal to twice pi.
+- **Dimensionless (1):** a value with no physical unit.
+- **Finite:** a value that is neither infinity nor NaN, which means an undefined number.
+- **Slice:** a borrowed array of values supplied by the caller.
+- **Work slice:** a caller-owned slice used for temporary values.
+- **f32 and f64:** Rust number types with about seven and sixteen significant decimal digits.
+- **Float:** the library trait that provides number operations for f32 and f64.
+- **libm:** the math library used for the elementary number operations.
+
 
 The tables below are the index. Each name links to its section. `1` means dimensionless; `T` is temperature, `P` pressure, `v` molar volume, `x` composition, and `K` the vapor/liquid mole-fraction ratio. All free functions are re-exported by the crate root. Some functions are in a module (`fugacity`, `wilson` or `mixing`); the section names the module.
 
@@ -181,6 +259,13 @@ These guides show common tasks:
 - [Compute a PT flash](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-pt-flash.md) by successive substitution.
 
 The [guide index](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/index.md) maps questions and synonyms to these pages.
+
+Each section below has the same form. All numeric values in a call use the same type.
+A work slice holds temporary numbers; its entries have the units of the intermediate calculation.
+Output slices can be partly written if a function returns an error.
+The attraction root factor is `1 + m (1 - sqrt(t / tc))`; it must be positive when a function checks it.
+`GAS_CONSTANT` is 8.31446261815324 J/(mol K).
+`Family`, `Phase` and `FlashPhase` are non-exhaustive enums; keep a fallback arm when you match them.
 
 Each section below has the same form. `f32` and `f64` work in every function through `Float`; `T` stands for either type.
 
@@ -309,7 +394,7 @@ pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error>
 
 - **Result:** Type: `T`. The dimensionless factor m.
 
-- **Errors:** Omega is nonfinite or outside [-1, 3]. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: omega is not finite or is outside [-1, 3]. Supply a finite acentric factor in that range. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -345,7 +430,7 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error>
 
 - **Result:** Type: `T`. The dimensionless attraction multiplier.
 
-- **Errors:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: omega or tr breaks a stated limit, or the root factor is not positive. Correct omega or the temperature ratio. Overflow can give infinity without an error. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -376,14 +461,14 @@ pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
 
 - **Result:** Type: `T`. Attraction a in Pa m⁶/mol².
 
   Types: `Component<T>` has three public fields: `tc: T` (critical temperature, K), `pc: T` (critical pressure, Pa) and `omega: T` (acentric factor, 1).
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -415,12 +500,12 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
 
 - **Result:** Type: `T`. The derivative da/dT in Pa m⁶/(mol² K).
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -452,11 +537,11 @@ pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error>
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 
 - **Result:** Type: `T`. Co-volume b in m³/mol.
 
-- **Errors:** A component field breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -490,14 +575,14 @@ Method of `Mixture`.
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comps` | `&'a [Component<T>]` | components | at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&'a [Component<T>]` | mixed; see fields | at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `kij` | `&'a [T]` | 1 | empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal. |
 
 - **Result:** Type: `Mixture<'a, T>`. A Mixture that borrows the input slices. It has no physical unit. Its fields are private; use `family`, `components`, `count` and `kij` to inspect it.
 
   Types: `Mixture` holds the family, the components and `kij`. Its fields are private. Read them with `family`, `components`, `count` and `kij`.
 
-- **Errors:** Components are empty, a component is invalid, or kij breaks a stated rule. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: the component slice is empty, a component field is invalid, or kij breaks a stated limit. Supply at least one valid component and correct the interaction table. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -648,7 +733,7 @@ Method of `Mixture`.
 
 - **Result:** Type: `T`. The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
 
-- **Errors:** It does not validate indices; index arithmetic can overflow and panic, and an oversized column can access another row.
+- **Errors:** It does not check indices. Keep i and j below `count()`. Larger values can overflow the index calculation and panic, or read a different row. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -683,13 +768,13 @@ pub fn mixture_params<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut 
 | `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
 
 - **Result:** Type: `MixParams<T>`. MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 
   Types: `MixParams<T>` has three public fields: `a: T` (attraction, Pa m⁶/mol²), `b: T` (co-volume, m³/mol) and `da_dt: T` (temperature derivative of attraction, Pa m⁶/(mol² K)).
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -727,11 +812,11 @@ Module `ricemath_cubic_eos::mixing`.
 | `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
 
 - **Result:** Type: `T`. The second derivative of a in Pa m⁶/(mol² K²).
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -766,6 +851,7 @@ Method of `MixParams`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
+| `self` | `&MixParams<T>` | mixed; see fields | finite a >= 0, b > 0 and finite da_dt; see mixture_params. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
@@ -809,6 +895,7 @@ Method of `Reduced`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
+| `self` | `&Reduced<T>` | mixed; see fields | finite reduced A >= 0 and B > 0; use the same state as z. |
 | `family` | `Family` | none | any Family choice. |
 | `z` | `T` | 1 | finite compressibility factor > B. |
 
@@ -851,6 +938,7 @@ Method of `Reduced`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
+| `self` | `&Reduced<T>` | mixed; see fields | finite reduced A >= 0 and B > 0; use the same state as z. |
 | `z` | `T` | 1 | finite compressibility factor > B. |
 
 - **Result:** Type: `T`. The dimensionless natural logarithm of Z minus B.
@@ -898,7 +986,7 @@ pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error>
 
   Types: `Roots<T>` has two public fields: `count: usize` (the number of real roots kept, no unit) and `z: [T; 3]` (three Z values, 1). A successful call keeps 1 to 3 roots. Only the first `count` entries are roots, in ascending order.
 
-- **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: A or B breaks a stated limit. Correct the reduced parameters. `NoValue`: no root is greater than B, or a required value is not finite. Change A or B, or use f64. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -937,7 +1025,7 @@ pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, 
 
   Types: `Phase` is an enum with the choices `Liquid`, `Vapor` and `Stable`.
 
-- **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: A or B breaks a stated limit. Correct the reduced parameters. `NoValue`: no root is greater than B, or a required value is not finite. Change A or B, or use f64. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -971,11 +1059,11 @@ pub fn pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, v: T, work: &mut 
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `v` | `T` | m³/mol | finite volume > 0 and > the computed co-volume b. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Type: `T`. Pressure in Pa; the returned finite value can be negative.
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1014,7 +1102,7 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error>
 
 - **Result:** Type: `T`. The shifted molar volume in m³/mol; it can be zero or negative.
 
-- **Errors:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: x, c or v breaks a stated limit. Correct the composition, the shift slice or the volume. `NoValue`: the result is not finite. Use less extreme shifts or volume, or use f64. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1050,7 +1138,7 @@ pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error>
 
 - **Result:** Type: `T`. An additive dimensionless correction to ln phi.
 
-- **Errors:** An input breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1085,12 +1173,12 @@ pub fn ln_phi<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
 | `out` | `&mut [T]` | 1 | writable output with at least n entries. |
 
 - **Result:** Type: `()`. Writes n dimensionless natural logarithms of fugacity coefficients.
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1132,11 +1220,11 @@ pub fn residual_enthalpy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z:
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Type: `T`. Residual enthalpy in J/mol.
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1177,11 +1265,11 @@ pub fn residual_entropy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: 
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Type: `T`. Residual entropy in J/(mol K).
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1222,11 +1310,11 @@ pub fn residual_gibbs<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T,
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
-| `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
 
 - **Result:** Type: `T`. Residual Gibbs energy in J/mol.
 
-- **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1267,7 +1355,7 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error>
 
 - **Result:** Type: `T`. A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 
-- **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1304,7 +1392,7 @@ pub fn phase_compositions<T: Float>(z: &[T], k: &[T], v: T, x: &mut [T], y: &mut
 
 - **Result:** Type: `()`. Writes liquid x and vapor y; with a balance root, each phase sums to one.
 
-- **Errors:** An input breaks a stated rule or an output value is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1339,13 +1427,13 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
 - **Result:** Type: `T`. A dimensionless K estimate.
 
-- **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. An exponential can become zero without an error. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1376,13 +1464,13 @@ pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
 - **Result:** Type: `T`. The dimensionless natural logarithm of the K estimate.
 
-- **Errors:** A component or state input breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1413,12 +1501,12 @@ pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. |
 
 - **Result:** Type: `T`. An estimated vapor pressure in Pa.
 
-- **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. An exponential can become zero without an error. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1451,13 +1539,13 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 
 - **Result:** Type: `T`. The estimated bubble pressure in Pa.
 
-- **Errors:** An input breaks a stated rule, no finite result exists. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1490,13 +1578,13 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
 - **Result:** Type: `T`. The estimated bubble temperature in K.
 
-- **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: a component, composition or pressure breaks a stated limit. Correct that input. `NoValue`: no finite positive temperature is found. Change the pressure or composition. `NoConvergence`: the solver reaches 100 steps. Try a different state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1529,13 +1617,13 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 
 - **Result:** Type: `T`. The estimated dew pressure in Pa.
 
-- **Errors:** An input breaks a stated rule, no finite result exists. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1568,13 +1656,13 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
 - **Result:** Type: `T`. The estimated dew temperature in K.
 
-- **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: a component, composition or pressure breaks a stated limit. Correct that input. `NoValue`: no finite positive temperature is found. Change the pressure or composition. `NoConvergence`: the solver reaches 100 steps. Try a different state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1607,7 +1695,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
@@ -1615,7 +1703,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Result:** Type: `T`. A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 
-- **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. Component and state errors from the Wilson calculation also pass through. Check the supplied critical properties, temperature and pressure. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1651,7 +1739,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `comps` | `&[Component<T>]` | components | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
@@ -1660,7 +1748,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Result:** Type: `T`. A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 
-- **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. Component and state errors from the Wilson calculation also pass through. Check the supplied critical properties, temperature and pressure. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1700,14 +1788,14 @@ pub fn pt_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut 
 | `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
-| `work` | `&mut [T]` | temporary values | at least 6 * n entries (FLASH_WORK * n). |
+| `work` | `&mut [T]` | varies | at least 6 * n entries (FLASH_WORK * n). |
 | `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least n entries. |
 
 - **Result:** Type: `Flash<T>`. Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 
   Types: `Flash<T>` has the public fields `phase` (a `FlashPhase`), `v: T` (vapor fraction, 1), `z_liquid: T` (liquid compressibility factor, 1), `z_vapor: T` (vapor compressibility factor, 1) and `iterations: u32` (update count, no unit). `FlashPhase` is an enum with the choices `Liquid`, `Vapor`, `TwoPhase` and `Single`.
 
-- **Errors:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoConvergence`: the flash reaches 500 updates, or a Rachford-Rice solve reaches 200. Change temperature, pressure or feed. Convergence can be slow near a critical point. This function does not run `stability_test`. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1752,11 +1840,11 @@ Module `ricemath_cubic_eos::fugacity`.
 | `w` | `&[T]` | 1 or mol | trial composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
-| `work` | `&mut [T]` | temporary values | at least 5 * n entries. |
+| `work` | `&mut [T]` | varies | at least 5 * n entries. |
 
 - **Result:** Type: `T`. A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 
-- **Errors:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs when a positive trial amount has zero feed amount. Set that trial amount to zero. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1795,12 +1883,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
-| `work` | `&mut [T]` | temporary values | at least 6 * n entries. |
+| `work` | `&mut [T]` | varies | at least 6 * n entries. |
 | `out` | `&mut [T]` | 1 | writable trial-composition output with at least n entries. |
 
 - **Result:** Type: `T`. The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 
-- **Errors:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs when a trial amount becomes zero through underflow; try f64 or a different state. `NoConvergence`: a trial reaches 500 updates. Change temperature, pressure or feed. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1839,12 +1927,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0 and < tc. |
 
 - **Result:** Type: `T`. Saturation pressure in Pa.
 
-- **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: temperature at or above tc, or no finite phase state is available. Use a temperature below tc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1878,12 +1966,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0 and < tc. |
 
 - **Result:** Type: `[T; 2]`. Two dimensionless Z values in liquid, vapor order.
 
-- **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: temperature at or above tc, or no finite phase state is available. Use a temperature below tc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1917,12 +2005,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
-| `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `p` | `T` | Pa | finite pressure > 0 and < pc. |
 
 - **Result:** Type: `T`. Saturation temperature in K.
 
-- **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: pressure at or above pc, or no finite phase state is available. Use a pressure below pc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -1958,12 +2046,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
-| `work` | `&mut [T]` | temporary values | at least SATURATION_WORK * n entries, which is 6 * n. |
+| `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `y` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
 - **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in y.
 
-- **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -2004,12 +2092,12 @@ Module `ricemath_cubic_eos::fugacity`.
 | `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
 | `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
-| `work` | `&mut [T]` | temporary values | at least SATURATION_WORK * n entries, which is 6 * n. |
+| `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `x` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
 - **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in x.
 
-- **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. The `Error` type is described in [Errors](#errors).
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
 
 - **Example:**
 
@@ -2474,7 +2562,7 @@ Fallible functions return `Result<_, Error>`; `omega_a` and `omega_b` return sca
 |---|---|
 | `InvalidInput { name, reason }` | Nonfinite or out-of-domain arguments, wrong slice lengths, or insufficient work/output space. |
 | `NoValue { reason }` | A nonfinite computed result or no admissible cubic root. |
-| `NoConvergence { reason }` | Rachford-Rice or PT flash reaches its iteration limit. |
+| `NoConvergence { reason }` | A balance, flash, stability or saturation solver reaches its iteration limit. |
 
 What to correct:
 
