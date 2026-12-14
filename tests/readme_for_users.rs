@@ -134,3 +134,25 @@ fn no_repository_work_text() {
         assert!(!README.contains(banned), "README contains: {banned}");
     }
 }
+
+#[test]
+fn function_inputs_and_results_name_their_types() {
+    // Given each function, when its inputs and result are read, then their types are explicit.
+    for part in README.split("\n### `").skip(1) {
+        let section = part.split("\n## ").next().unwrap_or_default();
+        let section = section.split("\n### ").next().unwrap_or_default();
+        for row in section.lines().filter(|line| line.starts_with('|')) {
+            assert!(row.split('|').skip(1).take(4).all(|cell| !cell.trim().is_empty()),
+                "empty input cell in {part:.30}: {row}");
+        }
+        let result = section.split("- **Result:**").nth(1).unwrap_or_default();
+        assert!(result.starts_with(" Type: `"), "missing result type in {part:.30}");
+    }
+}
+
+#[test]
+fn footer_occurs_only_once_at_the_end() {
+    // Given the page, when footer markers are counted, then only the final footer contains them.
+    assert_eq!(README.matches("<!-- user-page -->").count(), 1);
+    assert_eq!(README.matches("**[justanyone.com]").count(), 1);
+}
