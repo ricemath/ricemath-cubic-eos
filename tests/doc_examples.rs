@@ -1,7 +1,7 @@
 //! Executable README examples and checks for the documentation landing page.
 
 thread_local! {
-    static PRINTED: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static PRINTED: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
 
 macro_rules! println {
@@ -77,18 +77,18 @@ macro_rules! readme_example {
 }
 
 macro_rules! readme_program {
-    ($heading:literal, $test:ident, { $($body:tt)* }) => {
+    ($heading:literal, $test:ident, { $($body:tt)* }, $result:ty, [$($propagate:tt)*], $($run:tt)*) => {
         #[test]
         fn $test() -> Result<(), ricemath_cubic_eos::Error> {
             mod program {
                 use super::PRINTED;
                 $($body)*
-                pub(crate) fn run() -> Result<(), ricemath_cubic_eos::Error> {
-                    main()
+                pub(crate) fn run() -> $result {
+                    $($run)*
                 }
             }
             clear_printed();
-            program::run()?;
+            program::run() $($propagate)*;
             check_example($heading, stringify!($($body)*));
             Ok(())
         }
@@ -468,7 +468,10 @@ readme_program!(
             println!("Z = {z}");
             Ok(())
         }
-    }
+    },
+    Result<(), ricemath_cubic_eos::Error>,
+    [?],
+    main()
 );
 
 readme_program!(
@@ -477,7 +480,7 @@ readme_program!(
     {
         use ricemath_cubic_eos as eos;
 
-        fn main() -> Result<(), eos::Error> {
+        fn main() {
             let comp = eos::Component {
                 tc: 190.564_f64,
                 pc: 4.5992e6,
@@ -487,9 +490,11 @@ readme_program!(
                 Ok(a) => println!("a = {a}"),
                 Err(e) => println!("error: {e}"),
             }
-            Ok(())
         }
-    }
+    },
+    (),
+    [],
+    main()
 );
 
 readme_example!("### `deltas`", readme_example_deltas, {

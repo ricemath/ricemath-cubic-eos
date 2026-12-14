@@ -82,13 +82,12 @@ This program gives a negative temperature. The function returns an error, and th
 ```rust
 use ricemath_cubic_eos as eos;
 
-fn main() -> Result<(), eos::Error> {
+fn main() {
     let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
     match eos::pure_a(eos::Family::Pr, &comp, -5.0) {
         Ok(a) => println!("a = {a}"),
         Err(e) => println!("error: {e}"),
     }
-    Ok(())
 }
 ```
 
