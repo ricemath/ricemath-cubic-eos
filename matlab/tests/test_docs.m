@@ -18,10 +18,22 @@ function test_docs(doc)
     for line = 1:numel(want)
         assert(strcmp(got{line}, want{line}), sprintf('Example output line %d differs', line));
     end
+    check_function_examples(doc);
     [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     for name = strsplit(strtrim(names))
         assert(~isempty(strfind(doc, ['`', name{1}, '('])), name{1});
+    end
+end
+
+function check_function_examples(doc)
+    % CHECK_FUNCTION_EXAMPLES Run each function example and compare its printed result.
+    pairs = regexp(doc, '```matlab\n([^`]*?)```\s*Printed result:\s*```text\n([^`]*?)```', 'tokens');
+    assert(numel(pairs) >= 5, 'Missing function examples');
+    for item = 1:numel(pairs)
+        code = regexprep(pairs{item}{1}, '(?m)^  ', '');
+        assert(strcmp(evalc(code), regexprep(pairs{item}{2}, '(?m)^  ', '')), ...
+               sprintf('Function example %d differs', item));
     end
 end
 
