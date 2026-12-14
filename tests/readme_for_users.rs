@@ -21,22 +21,37 @@ fn first_line_is_the_crate_name() {
 }
 
 #[test]
-fn introduction_comes_before_install() {
-    // Given README.md, when the text after the title is read, then a description comes first.
-    let after_title = README.lines().skip(1).find(|line| !line.trim().is_empty());
-    let first = after_title.unwrap_or_default();
-    assert!(!first.starts_with('#'), "no description after the title");
-    assert!(first.contains("calculates"), "description: {first}");
+fn languages_line_and_description_come_before_install() {
+    // Given README.md, when the start is read, then the Languages line and a description precede Install.
+    let languages = README.find("**Languages:**");
+    let description = README.find("This library helps you calculate");
+    let install = position("## Install");
+    assert!(languages.is_some() && description.is_some() && install.is_some());
+    assert!(languages < description && description < install);
 }
 
 #[test]
-fn install_example_and_citations_are_in_order() {
-    // Given README.md, when headings are found, then Install, Example and Citations are in order.
-    let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
+fn sections_are_in_the_planned_order() {
+    // Given README.md, when headings are found, then they are in the planned order.
+    let mut previous = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let found = position(heading);
+        assert!(found.is_some(), "missing: {heading}");
+        let found = found.unwrap_or_default();
+        assert!(found > previous, "out of order: {heading}");
+        previous = found;
+    }
+    assert!(position("## Other languages").is_none());
 }
 
 #[test]
@@ -44,6 +59,61 @@ fn install_has_cargo_add() {
     // Given README.md, when searched, then it shows the cargo add command and version line.
     assert!(README.contains("cargo add ricemath-cubic-eos"));
     assert!(README.contains("ricemath-cubic-eos = \"0.1\""));
+    assert!(README.contains("use ricemath_cubic_eos as eos;"));
+}
+
+#[test]
+fn every_function_section_has_all_parts_in_order() {
+    // Given each function section, when read, then it has the seven parts in order.
+    let mut count = 0;
+    for part in README.split("\n### `").skip(1) {
+        let section = part.split("\n## ").next().unwrap_or_default();
+        let section = section.split("\n### ").next().unwrap_or_default();
+        let mut previous = 0;
+        for label in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            let found = section.find(label);
+            assert!(found.is_some(), "missing {label} in `{part:.30}`");
+            let found = found.unwrap_or_default();
+            assert!(found >= previous, "out of order {label} in `{part:.30}`");
+            previous = found;
+        }
+        count += 1;
+    }
+    assert_eq!(count, 58);
+}
+
+#[test]
+fn release_notes_footer_and_licence_are_present() {
+    // Given README.md, when searched, then release notes, footer and licence are present.
+    let notes = position("## Release notes").unwrap_or_default();
+    let notes = &README[notes..];
+    assert!(notes.contains("0.1.1 — 2026-12-08"));
+    assert!(notes.contains("0.1.0 — 2026-12-07"));
+    assert!(notes.find("0.1.1 — 2026-12-08") < notes.find("0.1.0 — 2026-12-07"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+#[test]
+fn every_link_is_absolute_or_inside_the_page() {
+    // Given README.md, when links are read, then each is absolute or a # link.
+    for part in README.split("](").skip(1) {
+        let target = part.split(')').next().unwrap_or_default();
+        assert!(
+            target.starts_with("https://") || target.starts_with('#'),
+            "link: {target}"
+        );
+    }
 }
 
 #[test]
@@ -59,53 +129,38 @@ fn no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
     ] {
         assert!(!README.contains(banned), "README contains: {banned}");
     }
 }
 
 #[test]
-fn other_languages_come_after_example() {
-    // Given README.md, when Other languages exists, then it comes after Example.
-    if let Some(other) = position("## Other languages") {
-        assert!(position("## Example").is_some_and(|example| example < other));
+fn function_inputs_and_results_name_their_types() {
+    // Given each function, when its inputs and result are read, then their types are explicit.
+    for part in README.split("\n### `").skip(1) {
+        let section = part.split("\n## ").next().unwrap_or_default();
+        let section = section.split("\n### ").next().unwrap_or_default();
+        for row in section.lines().filter(|line| line.starts_with('|')) {
+            assert!(
+                row.split('|')
+                    .skip(1)
+                    .take(4)
+                    .all(|cell| !cell.trim().is_empty()),
+                "empty input cell in {part:.30}: {row}"
+            );
+        }
+        let result = section.split("- **Result:**").nth(1).unwrap_or_default();
+        assert!(
+            result.starts_with(" Type: `"),
+            "missing result type in {part:.30}"
+        );
     }
 }
 
 #[test]
-fn each_language_has_a_header_status_and_link() {
-    // Given Other languages, when each header is read, then it has a status and its document link.
-    let other = position("## Other languages").unwrap_or_default();
-    assert!(other > 0, "missing ## Other languages");
-    let section = &README[other..];
-    let section = section.split("\n## ").next().unwrap_or_default();
-    let mut previous = 0;
-    for (heading, doc) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let marker = format!("\n{heading}\n");
-        let start = section.find(&marker);
-        assert!(start.is_some(), "missing header: {heading}");
-        let start = start.unwrap_or_default();
-        assert!(start > previous, "out of order: {heading}");
-        previous = start;
-        let body = &section[start + marker.len()..];
-        let body = body.split("\n### ").next().unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "missing status: {heading}"
-        );
-        assert!(
-            body.contains(&format!("]({doc})")),
-            "missing link: {heading}"
-        );
-    }
+fn footer_occurs_only_once_at_the_end() {
+    // Given the page, when footer markers are counted, then only the final footer contains them.
+    assert_eq!(README.matches("<!-- user-page -->").count(), 1);
+    assert_eq!(README.matches("**[justanyone.com]").count(), 1);
 }

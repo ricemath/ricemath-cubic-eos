@@ -1,18 +1,25 @@
 # ricemath-cubic-eos
 
-This Rust crate calculates properties of gases and liquids with cubic equations of state.
-It is for engineers and scientists who need pressure (Pa), molar volume (m³/mol) and
-vapor–liquid equilibrium. It has the van der Waals, Soave-Redlich-Kwong (SRK),
-Peng-Robinson (PR) and Peng-Robinson 1978 (PR78) methods.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
 
-- `no_std`: disable the default `std` feature.
-- No allocation: the caller supplies all work and output slices.
+This library helps you calculate how gases and liquids behave.
+It helps you find the pressure in a tank or the space that a gas or liquid needs.
+It can also estimate how much of a mixture becomes gas when you cool it.
+Engineers and scientists can use it in their own programs.
+For example, an engineer can estimate how much liquid forms when a gas mixture cools in a tank.
+You must supply the properties of each substance in the mixture.
+The library has no table of substance properties.
+
+- `no_std` means the crate can run without the Rust standard library. Disable the default `std` feature.
+- No memory allocation: you supply all work and output slices. A slice borrows a sequence of values.
 - No unsafe code.
-- `f32` and `f64` through the sealed `Float` trait.
-- Same bits on every platform: all transcendental math uses `libm`, the only dependency.
+- `f32` and `f64` give about seven and sixteen significant digits. The sealed `Float` trait supplies their number operations. You cannot implement it for other types.
+- Same bits on every platform: logarithms, roots and other elementary math use `libm`, the only dependency.
 - No component data: the caller supplies all component constants.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-cubic-eos
@@ -25,98 +32,2532 @@ Or add this line to `Cargo.toml`:
 ricemath-cubic-eos = "0.1"
 ```
 
-For `no_std`, use `default-features = false` in the dependency.
+- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release on crates.io is 0.1.1.
+- Platforms: the crate is plain Rust with no unsafe code. It gives the same bits on every platform.
+- `no_std`: use `default-features = false` in the dependency.
 
-## Example
-
-This example calculates the Peng-Robinson vapor compressibility factor `Z` (dimensionless).
-The component constants are example inputs from the rustdoc of the crate. They are not a property database.
-Run the body in a function that returns `Result<(), eos::Error>`:
+Import the crate in your code:
 
 ```rust
 use ricemath_cubic_eos as eos;
-let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42, };
-let comps = [comp];
-let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
-let mut work = [0.0; eos::MIX_WORK];
-let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
-let r = params.reduced(300.0, 5e6); // temperature K, pressure Pa
-let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
-assert!(z > r.b); // molar volume is Z R T / P in m³/mol
-Ok::<(), eos::Error>(())
 ```
 
-## What you can calculate
+Other languages use the same method in the same repository. Use the Languages line at the top of this page. Python: `pip install pyrmathcubiceos`. JavaScript: `npm install @ricemath/cubic-eos`. Go, C, Perl, MATLAB, Octave and Excel are not in a package registry. Build them from a checkout of the repository; see the [Go guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md) and the other guides in the `docs/` folder.
 
-- [Compute pure and mixture EOS parameters](docs/guide/compute-pure-and-mixture-eos-parameters.md)
-  with van der Waals one-fluid mixing and caller-supplied binary interactions.
-- [Compute compressibility factors and fugacity](docs/guide/compute-compressibility-factors-and-fugacity.md)
-  for liquid, vapor or the root with least residual Gibbs energy.
-- [Compute residual enthalpy, entropy and Gibbs energy](docs/guide/compute-residual-properties.md).
-- [Compute pressure and translated molar volume](docs/guide/compute-pressure-and-translated-volume.md)
-  with the Peneloux volume shift.
-- [Estimate Wilson K values and solve Rachford-Rice](docs/guide/estimate-k-values-and-solve-rachford-rice.md).
-- [Compute a PT flash](docs/guide/compute-pt-flash.md) by successive substitution.
+## Quick start
 
-The [guide index](docs/guide/index.md) maps questions and synonyms to these pages.
-The function index below covers the current API.
+The component constants in these programs are example inputs. They are not a property database.
 
-The [guide index](docs/guide/index.md) maps questions and synonyms to these pages.
-The function index below covers the current API.
+### A program that gets a result
 
-## Find a function
+This program uses the Peng-Robinson pressure model. It calculates the vapor (gas) compressibility factor `Z`.
+This factor compares the molar volume with that of an ideal gas, which ignores particle size and attraction.
+Molar volume means volume per mole (amount of substance).
+The factor has no unit; this is called dimensionless.
+The temperature is 300 kelvin (K). The pressure is 5 million pascals (Pa), or 5 MPa.
 
-All 23 free functions re-exported by [src/lib.rs](src/lib.rs) are listed here.
-`1` means dimensionless; `T` is temperature, `P` pressure, `v` molar volume,
-`x` composition, and `K` the vapor/liquid mole-fraction ratio.
-Component inputs are `tc` (K), `pc` (Pa) and acentric factor `omega` (1).
-`mix` holds the family, components and `kij` (1); work and output slices are caller-owned.
+```rust
+use ricemath_cubic_eos as eos;
+
+fn main() -> Result<(), eos::Error> {
+    let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+    let mut work = [0.0; eos::MIX_WORK];
+    let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+    let r = params.reduced(300.0, 5e6);
+    let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+    println!("Z = {z}");
+    Ok(())
+}
+```
+
+```text
+Z = 0.9018278227398957
+```
+
+### A program that shows an error
+
+This program gives a negative temperature. The function returns an error, and the program prints it.
+
+```rust
+use ricemath_cubic_eos as eos;
+
+fn main() {
+    let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+    match eos::pure_a(eos::Family::Pr, &comp, -5.0) {
+        Ok(a) => println!("a = {a}"),
+        Err(e) => println!("error: {e}"),
+    }
+}
+```
+
+```text
+error: invalid input t: must be finite and greater than 0
+```
+
+## Functions
+
+Words used in this reference:
+
+- **Fluid:** a gas or a liquid.
+- **Component:** one substance in a mixture.
+- **Mole (mol):** a unit for an amount of substance, based on the number of particles.
+- **Mole fraction:** a component's share of the total amount, counted in moles.
+- **Composition:** the amounts or mole fractions of all components.
+- **Feed:** the mixture before it separates.
+- **Separator:** a container with separate outlets for liquid and vapor.
+- **Phase:** a part of a fluid with one physical form, such as liquid or gas.
+- **Vapor:** the gas phase of a substance that can also be liquid.
+- **Equilibrium:** a state with no net transfer of a component between phases.
+- **Equation of state (EOS):** a mathematical model that relates pressure, temperature and volume.
+- **Cubic:** a model whose volume equation has a highest power of three.
+- **Family:** one model choice, named van der Waals, SRK, PR or PR78 in this library.
+- **SRK:** the Soave-Redlich-Kwong model.
+- **PR:** the Peng-Robinson model.
+- **PR78:** the Peng-Robinson model with a revised rule for some substances.
+- **Critical point:** the temperature and pressure where liquid and vapor become the same phase.
+- **Acentric factor (omega):** a number that describes a substance's vapor-pressure behavior.
+- **Attraction parameter (a):** a model value that describes forces that draw particles together.
+- **Co-volume (b):** a model value that accounts for the space taken by particles.
+- **Alpha:** the multiplier that changes attraction with temperature.
+- **Root factor:** the positive square root of alpha used by this model.
+- **Binary interaction (kij):** a supplied adjustment for the attraction between two components.
+- **Reduced parameters (A and B):** versions of a and b scaled by pressure and temperature, with no units.
+- **Compressibility factor (Z):** a ratio that compares a fluid's molar volume with that of an ideal gas.
+- **Ideal gas:** a reference model that ignores particle size and attraction.
+- **Root:** a value that satisfies an equation.
+- **Stable root:** the available root with the least Gibbs energy in the model.
+- **Fugacity coefficient (phi):** a factor that corrects ideal-gas behavior in phase-equilibrium calculations.
+- **Natural logarithm (ln):** a logarithm with base e, where e is about 2.718.
+- **Enthalpy:** an energy measure used to calculate heat transfer at constant pressure.
+- **Entropy:** a property used to track energy spread and reversible heat transfer.
+- **Helmholtz energy:** an energy measure used at fixed temperature and volume.
+- **Gas constant:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
+- **Geometric mean:** the square root of the product of two values.
+- **Deflation:** removal of a known root to reduce the degree of an equation.
+- **Polynomial:** a sum of terms with whole-number powers of a variable.
+- **Iteration:** one repeat of a solver update.
+- **Convergence:** a solver reaching its required small change or error.
+- **Gibbs energy:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
+- **Residual property:** the difference from the ideal gas at the same temperature and pressure.
+- **Derivative:** the rate at which one value changes as another value changes.
+- **Tangent-plane distance:** a dimensionless energy test that compares a trial composition with the feed.
+- **Bubble point:** the state where the first vapor forms from a liquid.
+- **Dew point:** the state where the first liquid forms from a vapor.
+- **Saturation:** the state where liquid and vapor coexist in equilibrium.
+- **K value:** the ratio of a component's vapor mole fraction to its liquid mole fraction.
+- **Wilson estimate:** a quick estimate of K values from supplied critical properties and omega.
+- **Rachford-Rice equation:** the amount balance used to find the vapor share from K values.
+- **Flash:** a calculation of the liquid and vapor shares and their compositions.
+- **PT flash:** a flash at a specified pressure and temperature.
+- **Negative flash:** an extended balance calculation whose vapor share can be outside zero to one.
+- **Successive substitution:** a method that repeatedly updates estimates from the previous result.
+- **Newton step:** a solver update that uses a derivative to choose the next estimate.
+- **Bisection:** a solver step that halves an interval containing a solution.
+- **Volume translation:** a supplied shift of the model's molar volume.
+- **Molar volume:** volume per mole, in cubic metres per mole (m³/mol).
+- **Kelvin (K):** the unit of absolute temperature; do not supply degrees Celsius.
+- **Pascal (Pa):** the pressure unit; do not supply bar.
+- **Joule (J):** a unit of energy.
+- **Cosine:** a ratio of the side next to an angle to the longest side in a right triangle.
+- **Pi:** the ratio of a circle's circumference to its diameter.
+- **Radian (rad):** an angle unit, with a full turn equal to twice pi.
+- **Dimensionless (1):** a value with no physical unit.
+- **Finite:** a value that is neither infinity nor NaN, which means an undefined number.
+- **Slice:** a borrowed array of values supplied by the caller.
+- **Work slice:** a caller-owned slice used for temporary values.
+- **f32 and f64:** Rust number types with about seven and sixteen significant decimal digits.
+- **Float:** the library trait that provides number operations for f32 and f64.
+- **libm:** the math library used for the elementary number operations.
+
+
+The tables below are the index. Each name links to its section. `1` means dimensionless; `T` is temperature, `P` pressure, `v` molar volume, `x` composition, and `K` the vapor/liquid mole-fraction ratio. All free functions are re-exported by the crate root. Some functions are in a module (`fugacity`, `wilson` or `mixing`); the section names the module.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `omega_a` | Attraction constant Ωa (1) | Family | Critical cubic triple-root constant; returns a scalar. |
-| `omega_b` | Covolume constant Ωb (1) | Family | Critical cubic triple-root constant; returns a scalar. |
-| `m_factor` | Alpha factor m (1) | Family, omega (1) | PR78 switches polynomial above omega = 0.491. |
-| `alpha` | Attraction multiplier (1) | Family, omega (1), T/Tc (1) | Soave or Peng-Robinson alpha; van der Waals gives one. |
-| `pure_a` | Attraction a (Pa m⁶/mol²) | Family, component, T (K) | Includes alpha(T). |
-| `pure_da_dt` | da/dT (Pa m⁶/(mol² K)) | Family, component, T (K) | Analytic temperature derivative. |
-| `pure_b` | Covolume b (m³/mol) | Family, component | Independent of temperature. |
-| `mixture_params` | a (Pa m⁶/mol²), b (m³/mol), da/dT (Pa m⁶/(mol² K)) | mix, x (1), T (K), work | One-fluid geometric-mean mixing; work ≥ MIX_WORK × n. |
-| `z_roots` | Root count and Z roots (1) | Family, reduced A and B (1) | Keeps real roots Z > B, ascending; Cardano/trigonometric method. |
-| `z_phase` | Selected Z (1) | Family, reduced A and B (1), phase | Liquid: smallest; vapor: largest; stable: least residual Gibbs energy. |
-| `ln_phi` | Writes ln φᵢ (1) | mix, x (1), T (K), P (Pa), Z (1), work, out | Natural log of component fugacity coefficients; requires Z > B. |
-| `residual_enthalpy` | Departure enthalpy (J/mol) | mix, x (1), T (K), P (Pa), Z (1), work | Relative to ideal gas at the same T and P. |
-| `residual_entropy` | Departure entropy (J/(mol K)) | mix, x (1), T (K), P (Pa), Z (1), work | Relative to ideal gas at the same T and P. |
-| `residual_gibbs` | Departure Gibbs energy (J/mol) | mix, x (1), T (K), P (Pa), Z (1), work | On a root, g_res/(RT) = sum xᵢ ln φᵢ. |
-| `pressure` | P (Pa) | mix, x (1), T (K), v (m³/mol), work | Untranslated EOS; requires v > b. |
-| `translated_volume` | Shifted v (m³/mol) | x (1), shifts cᵢ (m³/mol), v (m³/mol) | Peneloux form v − sum xᵢ cᵢ; shifts are caller inputs. |
-| `ln_phi_shift` | Additive correction to ln φᵢ (1) | cᵢ (m³/mol), T (K), P (Pa) | −cᵢ P/(RT). |
-| `rachford_rice` | Vapor fraction V (1) | Feed z (1), Kᵢ (1) | Guarded Newton/bisection; unconstrained V may lie outside [0, 1]. |
-| `phase_compositions` | Writes liquid x and vapor y (1) | Feed z (1), Kᵢ (1), V (1), out x/y | Rachford-Rice material balance; output slices need n entries. |
-| `wilson_k` | K estimate (1) | Component, T (K), P (Pa) | Wilson correlation; starts the flash. |
-| `wilson_ln_k` | Natural log of K estimate (1) | Component, T (K), P (Pa) | Logarithmic Wilson form. |
-| `wilson_pressure` | Estimated vapor pressure (Pa) | Component, T (K) | Pressure where the Wilson K estimate is one. |
-| `pt_flash` | Phase, V (1), liquid/vapor Z (1), iteration count; writes x/y (1) | mix, feed z (1), T (K), P (Pa), work, out x/y | Successive substitution; work ≥ FLASH_WORK × n. |
+| [`omega_a`](#omega_a) | Attraction constant Ωa (1) | Family | Critical cubic triple-root constant; returns a scalar. |
+| [`omega_b`](#omega_b) | Covolume constant Ωb (1) | Family | Critical cubic triple-root constant; returns a scalar. |
+| [`m_factor`](#m_factor) | Alpha factor m (1) | Family, omega (1) | PR78 switches polynomial above omega = 0.491. |
+| [`alpha`](#alpha) | Attraction multiplier (1) | Family, omega (1), T/Tc (1) | Soave or Peng-Robinson alpha; van der Waals gives one. |
+| [`pure_a`](#pure_a) | Attraction a (Pa m⁶/mol²) | Family, component, T (K) | Includes alpha(T). |
+| [`pure_da_dt`](#pure_da_dt) | da/dT (Pa m⁶/(mol² K)) | Family, component, T (K) | Analytic temperature derivative. |
+| [`pure_b`](#pure_b) | Covolume b (m³/mol) | Family, component | Independent of temperature. |
+| [`mixture_params`](#mixture_params) | a (Pa m⁶/mol²), b (m³/mol), da/dT (Pa m⁶/(mol² K)) | mix, x (1), T (K), work | One-fluid geometric-mean mixing; work ≥ MIX_WORK × n. |
+| [`z_roots`](#z_roots) | Root count and Z roots (1) | Family, reduced A and B (1) | Keeps real roots Z > B, ascending; Cardano/trigonometric method. |
+| [`z_phase`](#z_phase) | Selected Z (1) | Family, reduced A and B (1), phase | Liquid: smallest; vapor: largest; stable: least residual Gibbs energy. |
+| [`ln_phi`](#ln_phi) | Writes ln φᵢ (1) | mix, x (1), T (K), P (Pa), Z (1), work, out | Natural log of component fugacity coefficients; requires Z > B. |
+| [`residual_enthalpy`](#residual_enthalpy) | Departure enthalpy (J/mol) | mix, x (1), T (K), P (Pa), Z (1), work | Relative to ideal gas at the same T and P. |
+| [`residual_entropy`](#residual_entropy) | Departure entropy (J/(mol K)) | mix, x (1), T (K), P (Pa), Z (1), work | Relative to ideal gas at the same T and P. |
+| [`residual_gibbs`](#residual_gibbs) | Departure Gibbs energy (J/mol) | mix, x (1), T (K), P (Pa), Z (1), work | On a root, g_res/(RT) = sum xᵢ ln φᵢ. |
+| [`pressure`](#pressure) | P (Pa) | mix, x (1), T (K), v (m³/mol), work | Untranslated EOS; requires v > b. |
+| [`translated_volume`](#translated_volume) | Shifted v (m³/mol) | x (1), shifts cᵢ (m³/mol), v (m³/mol) | Peneloux form v − sum xᵢ cᵢ; shifts are caller inputs. |
+| [`ln_phi_shift`](#ln_phi_shift) | Additive correction to ln φᵢ (1) | cᵢ (m³/mol), T (K), P (Pa) | −cᵢ P/(RT). |
+| [`rachford_rice`](#rachford_rice) | Vapor fraction V (1) | Feed z (1), Kᵢ (1) | Guarded Newton/bisection; unconstrained V may lie outside [0, 1]. |
+| [`phase_compositions`](#phase_compositions) | Writes liquid x and vapor y (1) | Feed z (1), Kᵢ (1), V (1), out x/y | Rachford-Rice material balance; output slices need n entries. |
+| [`wilson_k`](#wilson_k) | K estimate (1) | Component, T (K), P (Pa) | Wilson correlation; starts the flash. |
+| [`wilson_ln_k`](#wilson_ln_k) | Natural log of K estimate (1) | Component, T (K), P (Pa) | Logarithmic Wilson form. |
+| [`wilson_pressure`](#wilson_pressure) | Estimated vapor pressure (Pa) | Component, T (K) | Pressure where the Wilson K estimate is one. |
+| [`pt_flash`](#pt_flash) | Phase, V (1), liquid/vapor Z (1), iteration count; writes x/y (1) | mix, feed z (1), T (K), P (Pa), work, out x/y | Successive substitution; work ≥ FLASH_WORK × n. |
 
 The root also exports supporting types, `Float`, `GAS_CONSTANT` (J/(mol K)), `MIX_WORK`,
 `FLASH_WORK` and `VERSION`. Public methods on those types are:
 
 | Method | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `Family::deltas` | d1, d2 (1) | Family | Shape constants. |
-| `Reduced::log_term` | L (1) | Reduced A/B (1), family, Z (1) | Stable logarithmic attraction term. |
-| `Reduced::ln_z_minus_b` | ln(Z − B) (1) | Reduced B (1), Z (1) | Stable logarithm near the ideal gas. |
-| `Mixture::new` | Validated mixture | Family, components, kij (1) | Borrows caller slices. |
-| `Mixture::family` | Family | Mixture | EOS family. |
-| `Mixture::components` | Components: tc (K), pc (Pa), omega (1) | Mixture | Borrowed component slice. |
-| `Mixture::count` | Component count | Mixture | Number of components. |
-| `Mixture::kij` | Interaction parameter (1) | Mixture, indices i/j | Zero for an omitted interaction matrix. |
-| `MixParams::reduced` | A, B (1) | Parameters, T (K), P (Pa) | A = aP/(RT)²; B = bP/(RT). |
+| [`Family::deltas`](#deltas) | d1, d2 (1) | Family | Shape constants. |
+| [`Reduced::log_term`](#log_term) | L (1) | Reduced A/B (1), family, Z (1) | Stable logarithmic attraction term. |
+| [`Reduced::ln_z_minus_b`](#ln_z_minus_b) | ln(Z − B) (1) | Reduced B (1), Z (1) | Stable logarithm near the ideal gas. |
+| [`Mixture::new`](#new) | Validated mixture | Family, components, kij (1) | Borrows caller slices. |
+| [`Mixture::family`](#family) | Family | Mixture | EOS family. |
+| [`Mixture::components`](#components) | Components: tc (K), pc (Pa), omega (1) | Mixture | Borrowed component slice. |
+| [`Mixture::count`](#count) | Component count | Mixture | Number of components. |
+| [`Mixture::kij`](#kij) | Interaction parameter (1) | Mixture, indices i/j | Zero for an omitted interaction matrix. |
+| [`MixParams::reduced`](#reduced) | A, B (1) | Parameters, T (K), P (Pa) | A = aP/(RT)²; B = bP/(RT). |
 
-`Float` supplies `from_f64`, `to_f64`, `abs`, `sqrt`, `cbrt`, `exp`, `ln`, `ln_1p`,
-`cos`, `acos`, `mul_add` and `is_finite` as scalar support operations.
+More functions:
 
-## Check inputs and handle errors
+| Function | What it does |
+|---|---|
+| [`mixture_d2a_dt2`](#mixture_d2a_dt2) | Finds how the temperature rate of attraction itself changes. |
+| [`wilson_bubble_pressure`](#wilson_bubble_pressure) | Estimates the pressure where the first vapor forms from a liquid. |
+| [`wilson_bubble_temperature`](#wilson_bubble_temperature) | Estimates the temperature where the first vapor forms from a liquid. |
+| [`wilson_dew_pressure`](#wilson_dew_pressure) | Estimates the pressure where the first liquid forms from a vapor. |
+| [`wilson_dew_temperature`](#wilson_dew_temperature) | Estimates the temperature where the first liquid forms from a vapor. |
+| [`wilson_vapor_fraction`](#wilson_vapor_fraction) | Estimates the vapor share from temperature, pressure and substance data. |
+| [`wilson_flash`](#wilson_flash) | Estimates the vapor share and the contents of both phases. |
+| [`tangent_plane_distance`](#tangent_plane_distance) | Tests whether a proposed composition has an energy advantage over the feed. |
+| [`stability_test`](#stability_test) | Checks two trial splits for evidence that the feed can separate. |
+| [`saturation_pressure`](#saturation_pressure) | Finds the pressure where a pure substance has liquid and vapor together. |
+| [`saturation_z`](#saturation_z) | Finds the liquid and vapor volume factors where a pure substance boils. |
+| [`saturation_temperature`](#saturation_temperature) | Finds the boiling temperature of a pure substance at a pressure. |
+| [`bubble_pressure`](#bubble_pressure) | Finds the pressure where the first vapor forms from a liquid mixture. |
+| [`dew_pressure`](#dew_pressure) | Finds the pressure where the first liquid forms from a vapor mixture. |
+| [`from_f64`](#from_f64) | Converts a number to the precision used by your calculation. |
+| [`to_f64`](#to_f64) | Converts a stored number to f64. |
+| [`abs`](#abs) | Gives the size of a number without its sign. |
+| [`sqrt`](#sqrt) | Finds the nonnegative number whose square is your input. |
+| [`cbrt`](#cbrt) | Finds the number whose cube is your input. |
+| [`exp`](#exp) | Converts a natural logarithm back to its value. |
+| [`ln`](#ln) | Finds the natural logarithm of a positive value. |
+| [`ln_1p`](#ln_1p) | Finds the logarithm of one plus a small change. |
+| [`cos`](#cos) | Finds the cosine of an angle. |
+| [`acos`](#acos) | Finds the angle with a given cosine. |
+| [`mul_add`](#mul_add) | Multiplies two numbers and adds a third with one final rounding. |
+| [`is_finite`](#is_finite) | Tells you whether a number can be used as a finite value. |
+
+These guides show common tasks:
+
+- [Compute pure and mixture EOS parameters](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-pure-and-mixture-eos-parameters.md)
+  with van der Waals one-fluid mixing and caller-supplied binary interactions.
+- [Compute compressibility factors and fugacity](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-compressibility-factors-and-fugacity.md)
+  for liquid, vapor or the root with least residual Gibbs energy.
+- [Compute residual enthalpy, entropy and Gibbs energy](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-residual-properties.md).
+- [Compute pressure and translated molar volume](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-pressure-and-translated-volume.md)
+  with the Peneloux volume shift.
+- [Estimate Wilson K values and solve Rachford-Rice](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/estimate-k-values-and-solve-rachford-rice.md).
+- [Compute a PT flash](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/compute-pt-flash.md) by successive substitution.
+
+The [guide index](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/index.md) maps questions and synonyms to these pages.
+
+Use `f32` or `f64` for physical values in a call. Counts and indices use integer types.
+A work slice holds temporary numbers; its entries have the units of the intermediate calculation.
+Output slices can be partly written if a function returns an error.
+The attraction root factor is `1 + m (1 - sqrt(t / tc))`; it must be positive when a function checks it.
+`GAS_CONSTANT` is 8.31446261815324 J/(mol K).
+`Family`, `Phase` and `FlashPhase` are non-exhaustive enums; keep a fallback arm when you match them.
+
+Each section below has the same form. `f32` and `f64` work in every function through `Float`; `T` stands for either type.
+
+### `deltas`
+
+- **In plain words:** Gives the two constants that set the shape of the chosen pressure model. Use them when you build your own calculation.
+
+- **Call:**
+
+```rust
+pub fn deltas<T: Float>(self) -> (T, T)
+```
+
+Method of `Family`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `Family` | none | any Family choice. |
+
+- **Result:** Type: `(T, T)`. Two dimensionless constants, d1 and d2.
+
+  Types: `Family` is an enum with the choices `VanDerWaals`, `Srk`, `Pr` and `Pr78`. It has no unit.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let (d1, d2) = eos::Family::Pr.deltas::<f64>();
+println!("d1 = {d1}, d2 = {d2}");
+```
+
+```text
+d1 = 2.414213562373095, d2 = -0.41421356237309503
+```
+
+- **Method:** Selects stored constants for the family.
+
+### `omega_a`
+
+- **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
+- **Call:**
+
+```rust
+pub fn omega_a<T: Float>(family: Family) -> T
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+
+- **Result:** Type: `T`. The dimensionless attraction constant.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let oa: f64 = eos::omega_a(eos::Family::Pr);
+println!("omega_a = {oa}");
+```
+
+```text
+omega_a = 0.4572355289213822
+```
+
+- **Method:** Selects the family constant and rounds it to the chosen precision.
+
+### `omega_b`
+
+- **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
+- **Call:**
+
+```rust
+pub fn omega_b<T: Float>(family: Family) -> T
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+
+- **Result:** Type: `T`. The dimensionless co-volume constant.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let ob: f64 = eos::omega_b(eos::Family::Pr);
+println!("omega_b = {ob}");
+```
+
+```text
+omega_b = 0.07779607390388846
+```
+
+- **Method:** Selects the family constant and rounds it to the chosen precision.
+
+### `m_factor`
+
+- **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
+- **Call:**
+
+```rust
+pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `omega` | `T` | 1 | finite acentric factor in [-1, 3]. |
+
+- **Result:** Type: `T`. The dimensionless factor m.
+
+  Types: fallible calls return `Result<value type, Error>`. `Ok` holds the result; `Err` holds an `Error`.
+  `Error::InvalidInput` has `name: &'static str` (the input name) and `reason: &'static str` (what is wrong).
+  `Error::NoValue` and `Error::NoConvergence` each have `reason: &'static str`. These text fields have no unit.
+  `Error` is non-exhaustive; keep a fallback arm when you match its variants.
+
+- **Errors:** `InvalidInput`: omega is not finite or is outside [-1, 3]. Supply a finite acentric factor in that range. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let m = eos::m_factor(eos::Family::Pr, 0.011_42_f64)?;
+println!("m = {m}");
+```
+
+```text
+m = 0.39221740720531195
+```
+
+- **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
+
+### `alpha`
+
+- **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
+- **Call:**
+
+```rust
+pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `omega` | `T` | 1 | finite acentric factor in [-1, 3]. |
+| `tr` | `T` | 1 | finite temperature ratio T/Tc > 0; its root factor must be positive. |
+
+- **Result:** Type: `T`. The dimensionless attraction multiplier.
+
+- **Errors:** `InvalidInput`: omega or tr breaks a stated limit, or the root factor is not positive. Correct omega or the temperature ratio. Overflow can give infinity without an error. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let a = eos::alpha(eos::Family::Pr, 0.011_42_f64, 0.8)?;
+println!("alpha = {a}");
+```
+
+```text
+alpha = 1.084529567345901
+```
+
+- **Method:** Squares the temperature root factor.
+
+### `pure_a`
+
+- **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
+- **Call:**
+
+```rust
+pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
+
+- **Result:** Type: `T`. Attraction a in Pa m⁶/mol².
+
+  Types: `Component<T>` has three public fields: `tc: T` (critical temperature, K), `pc: T` (critical pressure, Pa) and `omega: T` (acentric factor, 1).
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let a = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
+println!("a = {a} Pa m^6/mol^2");
+```
+
+```text
+a = 0.20220463615294132 Pa m^6/mol^2
+```
+
+- **Method:** Scales the critical attraction parameter by alpha.
+
+### `pure_da_dt`
+
+- **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
+- **Call:**
+
+```rust
+pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
+
+- **Result:** Type: `T`. The derivative da/dT in Pa m⁶/(mol² K).
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let d = eos::pure_da_dt(eos::Family::Pr, &comp, 300.0)?;
+println!("da/dT = {d} Pa m^6/(mol^2 K)");
+```
+
+```text
+da/dT = -0.0003685065770772211 Pa m^6/(mol^2 K)
+```
+
+- **Method:** Differentiates the attraction rule analytically.
+
+### `pure_b`
+
+- **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
+- **Call:**
+
+```rust
+pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+
+- **Result:** Type: `T`. Co-volume b in m³/mol.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let b = eos::pure_b(eos::Family::Pr, &comp)?;
+println!("b = {b} m^3/mol");
+```
+
+```text
+b = 0.00002680096489317975 m^3/mol
+```
+
+- **Method:** Scales the critical molar volume by the family constant.
+
+### `new`
+
+- **In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
+
+- **Call:**
+
+```rust
+pub fn new(family: Family, comps: &'a [Component<T>], kij: &'a [T]) -> Result<Self, Error>
+```
+
+Method of `Mixture`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comps` | `&'a [Component<T>]` | mixed; see fields | at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `kij` | `&'a [T]` | 1 | empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal. |
+
+- **Result:** Type: `Mixture<'a, T>`. A Mixture that borrows the input slices. It has no physical unit. Its fields are private; use `family`, `components`, `count` and `kij` to inspect it.
+
+  Types: `Mixture` holds the family, the components and `kij`. Its fields are private. Read them with `family`, `components`, `count` and `kij`.
+
+- **Errors:** `InvalidInput`: the component slice is empty, a component field is invalid, or kij breaks a stated limit. Supply at least one valid component and correct the interaction table. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let kij = [0.0, 0.02, 0.02, 0.0];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &kij)?;
+println!("{} components", mix.count());
+```
+
+```text
+2 components
+```
+
+- **Method:** Validates the component fields and interaction table before borrowing them.
+
+### `family`
+
+- **In plain words:** Tells you which model a mixture uses. Use it to select matching root calculations.
+
+- **Call:**
+
+```rust
+pub fn family(&self) -> Family
+```
+
+Method of `Mixture`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `Mixture` | none | a checked Mixture. |
+
+- **Result:** Type: `Family`. The stored Family choice. No physical unit.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+println!("family = {:?}", mix.family());
+```
+
+```text
+family = Pr
+```
+
+- **Method:** Reads the stored mixture data.
+
+### `components`
+
+- **In plain words:** Gives you the original substance data in their input order. Use it to inspect the mixture inputs.
+
+- **Call:**
+
+```rust
+pub fn components(&self) -> &'a [Component<T>]
+```
+
+Method of `Mixture`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `Mixture` | none | a checked Mixture. |
+
+- **Result:** Type: `&'a [Component<T>]`. A borrowed slice of the checked Component values. No physical unit.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let c = mix.components();
+println!("tc of component 1 = {} K", c[1].tc);
+```
+
+```text
+tc of component 1 = 425.12 K
+```
+
+- **Method:** Reads the stored mixture data.
+
+### `count`
+
+- **In plain words:** Tells you how many substances the mixture contains. Use it to size your arrays.
+
+- **Call:**
+
+```rust
+pub fn count(&self) -> usize
+```
+
+Method of `Mixture`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `Mixture` | none | a checked Mixture. |
+
+- **Result:** Type: `usize`. An integer n >= 1 (no unit).
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+println!("count = {}", mix.count());
+```
+
+```text
+count = 2
+```
+
+- **Method:** Reads the stored mixture data.
+
+### `kij`
+
+- **In plain words:** Gives the adjustment for attraction between two substances. Use it to inspect one pair in your mixture.
+
+- **Call:**
+
+```rust
+pub fn kij(&self, i: usize, j: usize) -> T
+```
+
+Method of `Mixture`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `Mixture` | none | a checked Mixture. |
+| `i`, `j` | `usize`, `usize` | none | zero-based indices; use each in 0..n. |
+
+- **Result:** Type: `T`. The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
+
+- **Errors:** It does not check indices. Keep i and j below `count()`. Larger values can overflow the index calculation and panic, or read a different row. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let kij = [0.0, 0.02, 0.02, 0.0];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &kij)?;
+println!("kij(0, 1) = {}", mix.kij(0, 1));
+```
+
+```text
+kij(0, 1) = 0.02
+```
+
+- **Method:** Looks up the flattened row-order offset, with zero for a missing entry.
+
+### `mixture_params`
+
+- **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
+- **Call:**
+
+```rust
+pub fn mixture_params<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T]) -> Result<MixParams<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
+
+- **Result:** Type: `MixParams<T>`. MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+
+  Types: `MixParams<T>` has three public fields: `a: T` (attraction, Pa m⁶/mol²), `b: T` (co-volume, m³/mol) and `da_dt: T` (temperature derivative of attraction, Pa m⁶/(mol² K)).
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::MIX_WORK];
+let p = eos::mixture_params(&mix, &[0.4, 0.6], 300.0, &mut work)?;
+println!("{p:?}");
+```
+
+```text
+MixParams { a: 0.9901495099055153, b: 5.418426155350088e-5, da_dt: -0.001704971211962825 }
+```
+
+- **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
+
+### `mixture_d2a_dt2`
+
+- **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
+- **Call:**
+
+```rust
+pub fn mixture_d2a_dt2<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::mixing`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
+
+- **Result:** Type: `T`. The second derivative of a in Pa m⁶/(mol² K²).
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::MIX_WORK];
+let d2 = eos::mixing::mixture_d2a_dt2(&mix, &[0.4, 0.6], 300.0, &mut work)?;
+println!("d2a/dT2 = {d2} Pa m^6/(mol^2 K^2)");
+```
+
+```text
+d2a/dT2 = 0.000004309541866155328 Pa m^6/(mol^2 K^2)
+```
+
+- **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
+
+### `reduced`
+
+- **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+
+- **Call:**
+
+```rust
+pub fn reduced(&self, t: T, p: T) -> Reduced<T>
+```
+
+Method of `MixParams`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `&MixParams<T>` | mixed; see fields | finite a >= 0, b > 0 and finite da_dt; see mixture_params. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `Reduced<T>`. Reduced with dimensionless A and B.
+
+  Types: `Reduced<T>` has two public fields: `a: T` (reduced attraction A, 1) and `b: T` (reduced co-volume B, 1).
+
+- **Errors:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+println!("A = {}, B = {}", r.a, r.b);
+```
+
+```text
+A = 0.16249882823036804, B = 0.05372358608533586
+```
+
+- **Method:** Scales a and b with temperature, pressure and the gas constant.
+
+### `log_term`
+
+- **In plain words:** Gives the attraction part of a property calculation without losing small changes at low pressure. Use it when you build a residual-property calculation.
+
+- **Call:**
+
+```rust
+pub fn log_term(&self, family: Family, z: T) -> T
+```
+
+Method of `Reduced`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `&Reduced<T>` | mixed; see fields | finite reduced A >= 0 and B > 0; use the same state as z. |
+| `family` | `Family` | none | any Family choice. |
+| `z` | `T` | 1 | finite compressibility factor > B. |
+
+- **Result:** Type: `T`. The dimensionless attraction logarithm L.
+
+- **Errors:** It has no checks or error return; invalid inputs can give NaN or infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+println!("L = {}", r.log_term(eos::Family::Pr, z));
+```
+
+```text
+L = 0.05634153201344375
+```
+
+- **Method:** Uses ln_1p for the log ratio, with the van der Waals limit handled directly.
+
+### `ln_z_minus_b`
+
+- **In plain words:** Gives the particle-space part of a property calculation with care near ideal-gas behavior. Use it when you build a residual-property calculation.
+
+- **Call:**
+
+```rust
+pub fn ln_z_minus_b(&self, z: T) -> T
+```
+
+Method of `Reduced`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `&Reduced<T>` | mixed; see fields | finite reduced A >= 0 and B > 0; use the same state as z. |
+| `z` | `T` | 1 | finite compressibility factor > B. |
+
+- **Result:** Type: `T`. The dimensionless natural logarithm of Z minus B.
+
+- **Errors:** It has no checks or error return; invalid inputs can give NaN or infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+println!("ln(Z - B) = {}", r.ln_z_minus_b(z));
+```
+
+```text
+ln(Z - B) = -0.16475173016114247
+```
+
+- **Method:** Uses ln_1p near the ideal-gas limit and the ordinary logarithm elsewhere.
+
+### `z_roots`
+
+- **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
+- **Call:**
+
+```rust
+pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `a` | `T` | 1 | finite reduced attraction A >= 0. |
+| `b` | `T` | 1 | finite reduced co-volume B > 0. |
+
+- **Result:** Type: `Roots<T>`. Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+
+  Types: `Roots<T>` has two public fields: `count: usize` (the number of real roots kept, no unit) and `z: [T; 3]` (three Z values, 1). A successful call keeps 1 to 3 roots. Only the first `count` entries are roots, in ascending order.
+
+- **Errors:** `InvalidInput`: A or B breaks a stated limit. Correct the reduced parameters. `NoValue`: no root is greater than B, or a required value is not finite. Change A or B, or use f64. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let roots = eos::z_roots(eos::Family::Pr, 0.3_f64, 0.03)?;
+println!("{} roots: {:?}", roots.count, &roots.z[..roots.count]);
+```
+
+```text
+3 roots: [0.04042036551251, 0.33710456824275953, 0.5924750662447305]
+```
+
+- **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
+
+### `z_phase`
+
+- **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
+- **Call:**
+
+```rust
+pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `a` | `T` | 1 | finite reduced attraction A >= 0. |
+| `b` | `T` | 1 | finite reduced co-volume B > 0. |
+| `phase` | `Phase` | none | Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie. |
+
+- **Result:** Type: `T`. One dimensionless compressibility factor Z > B.
+
+  Types: `Phase` is an enum with the choices `Liquid`, `Vapor` and `Stable`.
+
+- **Errors:** `InvalidInput`: A or B breaks a stated limit. Correct the reduced parameters. `NoValue`: no root is greater than B, or a required value is not finite. Change A or B, or use f64. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let z = eos::z_phase(eos::Family::Pr, 0.3_f64, 0.03, eos::Phase::Vapor)?;
+println!("Z = {z}");
+```
+
+```text
+Z = 0.5924750662447305
+```
+
+- **Method:** Selects from z_roots by size or residual Gibbs energy.
+
+### `pressure`
+
+- **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
+- **Call:**
+
+```rust
+pub fn pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, v: T, work: &mut [T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `v` | `T` | m³/mol | finite volume > 0 and > the computed co-volume b. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
+
+- **Result:** Type: `T`. Pressure in Pa; the returned finite value can be negative.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let p = eos::pressure(&mix, &[1.0], 300.0, 4.0e-4, &mut work)?;
+println!("P = {p} Pa");
+```
+
+```text
+P = 5564800.70245336 Pa
+```
+
+- **Method:** Evaluates the chosen cubic pressure model without volume translation.
+
+### `translated_volume`
+
+- **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
+- **Call:**
+
+```rust
+pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `&[T]` | 1 or mol | finite amounts >= 0, with a finite sum > 0. |
+| `c` | `&[T]` | m³/mol | one finite shift per entry of x; either sign. |
+| `v` | `T` | m³/mol | finite unshifted volume; either sign. |
+
+- **Result:** Type: `T`. The shifted molar volume in m³/mol; it can be zero or negative.
+
+- **Errors:** `InvalidInput`: x, c or v breaks a stated limit. Correct the composition, the shift slice or the volume. `NoValue`: the result is not finite. Use less extreme shifts or volume, or use f64. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let v = eos::translated_volume(&[0.4_f64, 0.6], &[1.0e-6, 2.0e-6], 1.0e-4)?;
+println!("v = {v} m^3/mol");
+```
+
+```text
+v = 0.0000984 m^3/mol
+```
+
+- **Method:** Subtracts the composition-weighted shift from v.
+
+### `ln_phi_shift`
+
+- **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
+- **Call:**
+
+```rust
+pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `c` | `T` | m³/mol | finite component shift; either sign. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `T`. An additive dimensionless correction to ln phi.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let d = eos::ln_phi_shift(1.0e-6_f64, 300.0, 5e6)?;
+println!("shift = {d}");
+```
+
+```text
+shift = -0.002004539250712101
+```
+
+- **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
+
+### `ln_phi`
+
+- **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
+- **Call:**
+
+```rust
+pub fn ln_phi<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T], out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
+| `out` | `&mut [T]` | 1 | writable output with at least n entries. |
+
+- **Result:** Type: `()`. Writes n dimensionless natural logarithms of fugacity coefficients.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+let mut out = [0.0];
+eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out)?;
+println!("ln(phi) = {}", out[0]);
+```
+
+```text
+ln(phi) = -0.10383782985419461
+```
+
+- **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
+
+### `residual_enthalpy`
+
+- **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
+- **Call:**
+
+```rust
+pub fn residual_enthalpy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
+
+- **Result:** Type: `T`. Residual enthalpy in J/mol.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+let h = eos::residual_enthalpy(&mix, &[1.0], 300.0, 5e6, z, &mut work)?;
+println!("h_res = {h} J/mol");
+```
+
+```text
+h_res = -902.3579571828144 J/mol
+```
+
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### `residual_entropy`
+
+- **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
+- **Call:**
+
+```rust
+pub fn residual_entropy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
+
+- **Result:** Type: `T`. Residual entropy in J/(mol K).
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+let s = eos::residual_entropy(&mix, &[1.0], 300.0, 5e6, z, &mut work)?;
+println!("s_res = {s} J/(mol K)");
+```
+
+```text
+s_res = -2.1445041026031904 J/(mol K)
+```
+
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### `residual_gibbs`
+
+- **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
+- **Call:**
+
+```rust
+pub fn residual_gibbs<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &mut [T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
+| `work` | `&mut [T]` | varies | at least 3 * n entries (MIX_WORK * n). |
+
+- **Result:** Type: `T`. Residual Gibbs energy in J/mol.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; eos::MIX_WORK];
+let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
+let r = params.reduced(300.0, 5e6);
+let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
+let g = eos::residual_gibbs(&mix, &[1.0], 300.0, 5e6, z, &mut work)?;
+println!("g_res = {g} J/mol");
+```
+
+```text
+g_res = -259.0067264018573 J/mol
+```
+
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### `rachford_rice`
+
+- **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
+- **Call:**
+
+```rust
+pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `z` | `&[T]` | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
+| `k` | `&[T]` | 1 | exactly one finite K value > 0 per feed entry. |
+
+- **Result:** Type: `T`. A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let v = eos::rachford_rice(&[0.5_f64, 0.5], &[2.0, 0.5])?;
+println!("V = {v}");
+```
+
+```text
+V = 0.5
+```
+
+- **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
+
+### `phase_compositions`
+
+- **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
+- **Call:**
+
+```rust
+pub fn phase_compositions<T: Float>(z: &[T], k: &[T], v: T, x: &mut [T], y: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `z` | `&[T]` | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
+| `k` | `&[T]` | 1 | exactly one finite K value > 0 per feed entry. |
+| `v` | `T` | 1 | finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. |
+| `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least one slot per feed entry. |
+
+- **Result:** Type: `()`. Writes dimensionless liquid x and vapor y into the first n output entries. With a balance root, each phase sums to one.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let (z, k) = ([0.5_f64, 0.5], [2.0, 0.5]);
+let v = eos::rachford_rice(&z, &k)?;
+let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
+eos::phase_compositions(&z, &k, v, &mut x, &mut y)?;
+println!("x = {x:?}");
+println!("y = {y:?}");
+```
+
+```text
+x = [0.3333333333333333, 0.6666666666666666]
+y = [0.6666666666666666, 0.3333333333333333]
+```
+
+- **Method:** Uses the component amount balance and multiplies liquid fractions by K.
+
+### `wilson_k`
+
+- **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
+- **Call:**
+
+```rust
+pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `T`. A dimensionless K estimate.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. An exponential can become zero without an error. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let k = eos::wilson_k(&comp, 150.0, 1e5)?;
+println!("K = {k}");
+```
+
+```text
+K = 10.579008420831839
+```
+
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### `wilson_ln_k`
+
+- **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
+- **Call:**
+
+```rust
+pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `T`. The dimensionless natural logarithm of the K estimate.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let k = eos::wilson_ln_k(&comp, 150.0, 1e5)?;
+println!("ln K = {k}");
+```
+
+```text
+ln K = 2.35887169999939
+```
+
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### `wilson_pressure`
+
+- **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
+- **Call:**
+
+```rust
+pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0. |
+
+- **Result:** Type: `T`. An estimated vapor pressure in Pa.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. An exponential can become zero without an error. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let p = eos::wilson_pressure(&comp, 150.0)?;
+println!("P = {p} Pa");
+```
+
+```text
+P = 1057900.842083184 Pa
+```
+
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### `wilson_bubble_pressure`
+
+- **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+- **Call:**
+
+```rust
+pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+
+- **Result:** Type: `T`. The estimated bubble pressure in Pa.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let p = eos::wilson::wilson_bubble_pressure(&comps, &[0.4, 0.6], 300.0)?;
+println!("P = {p} Pa");
+```
+
+```text
+P = 13510853.153575536 Pa
+```
+
+- **Method:** Combines pure Wilson pressures with composition weights.
+
+### `wilson_bubble_temperature`
+
+- **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+- **Call:**
+
+```rust
+pub fn wilson_bubble_temperature<T: Float>(comps: &[Component<T>], x: &[T], p: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `T`. The estimated bubble temperature in K.
+
+- **Errors:** `InvalidInput`: a component, composition or pressure breaks a stated limit. Correct that input. `NoValue`: no finite positive temperature is found. Change the pressure or composition. `NoConvergence`: the solver reaches 100 steps. Try a different state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let t = eos::wilson::wilson_bubble_temperature(&comps, &[0.4, 0.6], 2e6)?;
+println!("T = {t} K");
+```
+
+```text
+T = 193.52139918867172 K
+```
+
+- **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### `wilson_dew_pressure`
+
+- **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+- **Call:**
+
+```rust
+pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+
+- **Result:** Type: `T`. The estimated dew pressure in Pa.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let p = eos::wilson::wilson_dew_pressure(&comps, &[0.4, 0.6], 300.0)?;
+println!("P = {p} Pa");
+```
+
+```text
+P = 427653.58289664367 Pa
+```
+
+- **Method:** Combines pure Wilson pressures with composition weights.
+
+### `wilson_dew_temperature`
+
+- **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+- **Call:**
+
+```rust
+pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+
+- **Result:** Type: `T`. The estimated dew temperature in K.
+
+- **Errors:** `InvalidInput`: a component, composition or pressure breaks a stated limit. Correct that input. `NoValue`: no finite positive temperature is found. Change the pressure or composition. `NoConvergence`: the solver reaches 100 steps. Try a different state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let t = eos::wilson::wilson_dew_temperature(&comps, &[0.4, 0.6], 2e6)?;
+println!("T = {t} K");
+```
+
+```text
+T = 361.33343574847527 K
+```
+
+- **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### `wilson_vapor_fraction`
+
+- **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
+- **Call:**
+
+```rust
+pub fn wilson_vapor_fraction<T: Float>(comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `k` | `&mut [T]` | 1 | writable K output with at least n entries. |
+
+- **Result:** Type: `T`. A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. Component and state errors from the Wilson calculation also pass through. Check the supplied critical properties, temperature and pressure. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mut k = [0.0; 2];
+let v = eos::wilson::wilson_vapor_fraction(&comps, &[0.5, 0.5], 300.0, 2e6, &mut k)?;
+println!("V = {v}");
+println!("K = {k:?}");
+```
+
+```text
+V = 0.5421672848638713
+K = [16.695131343597307, 0.12895673224807602]
+```
+
+- **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
+
+### `wilson_flash`
+
+- **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
+- **Call:**
+
+```rust
+pub fn wilson_flash<T: Float>(comps: &[Component<T>], z: &[T], t: T, p: T, k: &mut [T], x: &mut [T], y: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::wilson`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `comps` | `&[Component<T>]` | mixed; see fields | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
+| `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `k` | `&mut [T]` | 1 | writable K output with at least n entries. |
+| `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least n entries. |
+
+- **Result:** Type: `T`. A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+
+- **Errors:** `InvalidInput`: the feed or K values break a stated limit, including the need for active K values on both sides of one. Correct the named slice. `NoValue`: the result is not finite; try less extreme K values or f64. `NoConvergence`: 200 steps do not meet the stop rule; change the K values or state. Component and state errors from the Wilson calculation also pass through. Check the supplied critical properties, temperature and pressure. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let (mut k, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+let v = eos::wilson::wilson_flash(&comps, &[0.5, 0.5], 300.0, 2e6, &mut k, &mut x, &mut y)?;
+println!("V = {v}");
+println!("x = {x:?}");
+println!("y = {y:?}");
+```
+
+```text
+V = 0.5421672848638713
+x = [0.05257962614707594, 0.9474203738529243]
+y = [0.877823764522676, 0.12217623547732365]
+```
+
+- **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
+
+### `pt_flash`
+
+- **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
+- **Call:**
+
+```rust
+pub fn pt_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut [T], x: &mut [T], y: &mut [T]) -> Result<Flash<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `&mut [T]` | varies | at least 6 * n entries (FLASH_WORK * n). |
+| `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least n entries. |
+
+- **Result:** Type: `Flash<T>`. Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
+
+  Types: `Flash<T>` has the public fields `phase` (a `FlashPhase`), `v: T` (vapor fraction, 1), `z_liquid: T` (liquid compressibility factor, 1), `z_vapor: T` (vapor compressibility factor, 1) and `iterations: u32` (update count, no unit). `FlashPhase` is an enum with the choices `Liquid`, `Vapor`, `TwoPhase` and `Single`.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoConvergence`: the flash reaches 500 updates, or a Rachford-Rice solve reaches 200. Change temperature, pressure or feed. Convergence can be slow near a critical point. This function does not run `stability_test`. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::FLASH_WORK];
+let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
+let f = eos::pt_flash(&mix, &[0.5, 0.5], 300.0, 2e6, &mut work, &mut x, &mut y)?;
+println!("{:?}, V = {}, iterations = {}", f.phase, f.v, f.iterations);
+println!("x = {x:?}");
+println!("y = {y:?}");
+```
+
+```text
+TwoPhase, V = 0.5442038103078857, iterations = 12
+x = [0.10121189358292618, 0.8987881064170737]
+y = [0.8340037242602192, 0.1659962757397809]
+```
+
+- **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### `tangent_plane_distance`
+
+- **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
+- **Call:**
+
+```rust
+pub fn tangent_plane_distance<T: Float>(mix: &Mixture<'_, T>, z: &[T], w: &[T], t: T, p: T, work: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `w` | `&[T]` | 1 or mol | trial composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `&mut [T]` | varies | at least 5 * n entries. |
+
+- **Result:** Type: `T`. A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs when a positive trial amount has zero feed amount. Set that trial amount to zero. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::FLASH_WORK];
+let d = eos::fugacity::tangent_plane_distance(&mix, &[0.5, 0.5], &[0.9, 0.1], 300.0, 2e6, &mut work)?;
+println!("distance = {d}");
+```
+
+```text
+distance = 0.29412107415374134
+```
+
+- **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
+
+### `stability_test`
+
+- **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+- **Call:**
+
+```rust
+pub fn stability_test<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut [T], out: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `z` | `&[T]` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `&mut [T]` | varies | at least 6 * n entries. |
+| `out` | `&mut [T]` | 1 | writable trial-composition output with at least n entries. |
+
+- **Result:** Type: `T`. The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs when a trial amount becomes zero through underflow; try f64 or a different state. `NoConvergence`: a trial reaches 500 updates. Change temperature, pressure or feed. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::FLASH_WORK];
+let mut w = [0.0; 2];
+let d = eos::fugacity::stability_test(&mix, &[0.5, 0.5], 300.0, 2e6, &mut work, &mut w)?;
+println!("distance = {d}");
+println!("trial = {w:?}");
+```
+
+```text
+distance = -1.315529693138261
+trial = [0.027813692196593902, 0.9721863078034062]
+```
+
+- **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
+
+### `saturation_pressure`
+
+- **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
+- **Call:**
+
+```rust
+pub fn saturation_pressure<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0 and < tc. |
+
+- **Result:** Type: `T`. Saturation pressure in Pa.
+
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: temperature at or above tc, or no finite phase state is available. Use a temperature below tc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let p = eos::fugacity::saturation_pressure(eos::Family::Pr, &comp, 150.0)?;
+println!("P = {p} Pa");
+```
+
+```text
+P = 1046929.9909660994 Pa
+```
+
+- **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
+
+### `saturation_z`
+
+- **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+- **Call:**
+
+```rust
+pub fn saturation_z<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<[T; 2], Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `t` | `T` | K | finite temperature > 0 and < tc. |
+
+- **Result:** Type: `[T; 2]`. Two dimensionless Z values in liquid, vapor order.
+
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: temperature at or above tc, or no finite phase state is available. Use a temperature below tc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let z = eos::fugacity::saturation_z(eos::Family::Pr, &comp, 150.0)?;
+println!("Z = {z:?}");
+```
+
+```text
+Z = [0.034652611976999335, 0.8152987030599984]
+```
+
+- **Method:** Solves saturation pressure, then selects the smallest and largest roots.
+
+### `saturation_temperature`
+
+- **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
+- **Call:**
+
+```rust
+pub fn saturation_temperature<T: Float>(family: Family, comp: &Component<T>, p: T) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | any Family choice. |
+| `comp` | `&Component<T>` | mixed; see fields | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
+| `p` | `T` | Pa | finite pressure > 0 and < pc. |
+
+- **Result:** Type: `T`. Saturation temperature in K.
+
+- **Errors:** `InvalidInput`: a component or state input breaks a stated limit, including the attraction root factor. Correct the named input. `NoValue`: pressure at or above pc, or no finite phase state is available. Use a pressure below pc, or try f64. `NoConvergence`: 100 solver steps do not find distinct phases and meet the stop rule. Try a different state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comp = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 };
+let t = eos::fugacity::saturation_temperature(eos::Family::Pr, &comp, 1e6)?;
+println!("T = {t} K");
+```
+
+```text
+T = 148.99505939485744 K
+```
+
+- **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
+
+### `bubble_pressure`
+
+- **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
+- **Call:**
+
+```rust
+pub fn bubble_pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut [T], y: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
+| `y` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
+
+- **Result:** Type: `T`. Pressure in Pa. Writes the normalized dimensionless vapor composition into the first n entries of y.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::FLASH_WORK];
+let mut y = [0.0; 2];
+let p = eos::fugacity::bubble_pressure(&mix, &[0.4, 0.6], 300.0, &mut work, &mut y)?;
+println!("P = {p} Pa");
+println!("y = {y:?}");
+```
+
+```text
+P = 7746756.2323732935 Pa
+y = [0.9021345426144797, 0.09786545738552037]
+```
+
+- **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### `dew_pressure`
+
+- **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+- **Call:**
+
+```rust
+pub fn dew_pressure<T: Float>(mix: &Mixture<'_, T>, y: &[T], t: T, work: &mut [T], x: &mut [T]) -> Result<T, Error>
+```
+
+Module `ricemath_cubic_eos::fugacity`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `&Mixture<'_, T>` | none | a checked Mixture, made with new. |
+| `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
+| `x` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
+
+- **Result:** Type: `T`. Pressure in Pa. Writes the normalized dimensionless liquid composition into the first n entries of x.
+
+- **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let comps = [eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.011_42 }, eos::Component { tc: 425.12, pc: 3.796e6, omega: 0.2 }];
+let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[])?;
+let mut work = [0.0; 2 * eos::FLASH_WORK];
+let mut x = [0.0; 2];
+let p = eos::fugacity::dew_pressure(&mix, &[0.4, 0.6], 300.0, &mut work, &mut x)?;
+println!("P = {p} Pa");
+println!("x = {x:?}");
+```
+
+```text
+P = 445507.90751479135 Pa
+x = [0.011248600685661771, 0.9887513993143382]
+```
+
+- **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### `from_f64`
+
+- **In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
+
+- **Call:**
+
+```rust
+fn from_f64(v: f64) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v` | `f64` | units unchanged | any f64 value, including NaN and infinity. |
+
+- **Result:** Type: `T`. The nearest value in the target f32 or f64 type. Units are the same as the input.
+
+- **Errors:** It has no error return; values beyond the target range can become infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = <f32 as Float>::from_f64(0.1);
+println!("f32 value = {v}");
+```
+
+```text
+f32 value = 0.1
+```
+
+- **Method:** Rounds f64 once to the target type.
+
+### `to_f64`
+
+- **In plain words:** Converts a stored number to f64. Use it to inspect or report a generic result.
+
+- **Call:**
+
+```rust
+fn to_f64(self) -> f64
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | units unchanged | any f32 or f64 value. |
+
+- **Result:** Type: `f64`. The value as f64, exact for finite input. Units are the same as the input.
+
+- **Errors:** It has no error return; special values remain special values.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::to_f64(0.1_f32);
+println!("f64 value = {v}");
+```
+
+```text
+f64 value = 0.10000000149011612
+```
+
+- **Method:** Widens f32 exactly or keeps f64 unchanged.
+
+### `abs`
+
+- **In plain words:** Gives the size of a number without its sign. Use it to compare errors.
+
+- **Call:**
+
+```rust
+fn abs(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | units unchanged | any number. |
+
+- **Result:** Type: `T`. The absolute value. Units are the same as the input.
+
+- **Errors:** It has no error return; NaN stays NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::abs(-2.5_f64);
+println!("abs = {v}");
+```
+
+```text
+abs = 2.5
+```
+
+- **Method:** Clears the sign through the number type.
+
+### `sqrt`
+
+- **In plain words:** Finds the nonnegative number whose square is your input. Use it in model calculations.
+
+- **Call:**
+
+```rust
+fn sqrt(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | input units | use a value >= 0 for a real result. |
+
+- **Result:** Type: `T`. The square root; its units are the square root of the input units.
+
+- **Errors:** It has no error return; negative input gives NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::sqrt(2.0_f64);
+println!("sqrt = {v}");
+```
+
+```text
+sqrt = 1.4142135623730951
+```
+
+- **Method:** Calls libm square root.
+
+### `cbrt`
+
+- **In plain words:** Finds the number whose cube is your input. Use it when solving cubic expressions.
+
+- **Call:**
+
+```rust
+fn cbrt(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | input units | any number, including negative values. |
+
+- **Result:** Type: `T`. The cube root; its units are the cube root of the input units.
+
+- **Errors:** It has no error return; NaN stays NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::cbrt(27.0_f64);
+println!("cbrt = {v}");
+```
+
+```text
+cbrt = 3
+```
+
+- **Method:** Calls libm cube root.
+
+### `exp`
+
+- **In plain words:** Converts a natural logarithm back to its value. Use it to recover K or phi from a log value.
+
+- **Call:**
+
+```rust
+fn exp(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | 1 | any exponent. |
+
+- **Result:** Type: `T`. The dimensionless exponential.
+
+- **Errors:** It has no error return; overflow gives infinity, underflow can give zero, and NaN stays NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::exp(1.0_f64);
+println!("exp = {v}");
+```
+
+```text
+exp = 2.7182818284590455
+```
+
+- **Method:** Calls libm exponential.
+
+### `ln`
+
+- **In plain words:** Finds the natural logarithm of a positive value. Use it to work with large ratios.
+
+- **Call:**
+
+```rust
+fn ln(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | 1 | use a value > 0 for a finite result. |
+
+- **Result:** Type: `T`. The dimensionless natural logarithm.
+
+- **Errors:** It has no error return; zero gives negative infinity, negative input gives NaN, and infinity stays infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::ln(10.0_f64);
+println!("ln = {v}");
+```
+
+```text
+ln = 2.302585092994046
+```
+
+- **Method:** Calls libm natural logarithm.
+
+### `ln_1p`
+
+- **In plain words:** Finds the logarithm of one plus a small change. Use it to keep small changes accurate.
+
+- **Call:**
+
+```rust
+fn ln_1p(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | 1 | use a value > -1 for a finite result. |
+
+- **Result:** Type: `T`. The dimensionless natural logarithm of one plus the input.
+
+- **Errors:** It has no error return; -1 gives negative infinity, smaller input gives NaN, and positive infinity stays infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::ln_1p(1.0e-10_f64);
+println!("ln_1p = {v}");
+```
+
+```text
+ln_1p = 0.00000000009999999999500001
+```
+
+- **Method:** Calls libm log-one-plus.
+
+### `cos`
+
+- **In plain words:** Finds the cosine of an angle. Use it in the three-root cubic calculation.
+
+- **Call:**
+
+```rust
+fn cos(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | rad | any finite angle for a defined result. |
+
+- **Result:** Type: `T`. A dimensionless value in [-1, 1] for finite input.
+
+- **Errors:** It has no error return; infinite or NaN input gives NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::cos(1.0_f64);
+println!("cos = {v}");
+```
+
+```text
+cos = 0.5403023058681398
+```
+
+- **Method:** Calls libm cosine.
+
+### `acos`
+
+- **In plain words:** Finds the angle with a given cosine. Use it in the three-root cubic calculation.
+
+- **Call:**
+
+```rust
+fn acos(self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | 1 | use a finite value in [-1, 1]. |
+
+- **Result:** Type: `T`. An angle in rad in [0, pi].
+
+- **Errors:** It has no error return; input outside [-1, 1] or NaN gives NaN.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::acos(0.5_f64);
+println!("acos = {v}");
+```
+
+```text
+acos = 1.0471975511965979
+```
+
+- **Method:** Calls libm inverse cosine.
+
+### `mul_add`
+
+- **In plain words:** Multiplies two numbers and adds a third with one final rounding. Use it to keep a small balance accurate.
+
+- **Call:**
+
+```rust
+fn mul_add(self, a: Self, b: Self) -> Self
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `T` | any | First factor; any number. |
+| `a` | `T` | any | Second factor; any number. |
+| `b` | `T` | units of self * a | Added value; any number. |
+
+- **Result:** Type: `T`. The rounded product plus b, in the units of b.
+
+- **Errors:** It has no error return; undefined operations give NaN and overflow can give infinity.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::mul_add(2.0_f64, 3.0, 4.0);
+println!("mul_add = {v}");
+```
+
+```text
+mul_add = 10
+```
+
+- **Method:** Calls libm fused multiply-add.
+
+### `is_finite`
+
+- **In plain words:** Tells you whether a number can be used as a finite value. Use it to detect infinity or an undefined result.
+
+- **Call:**
+
+```rust
+fn is_finite(self) -> bool
+```
+
+Method of the `Float` trait.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `self` | `f32` or `f64` | any units | any number. |
+
+- **Result:** Type: `bool`. True for finite values and false for infinity or NaN.
+
+- **Errors:** It has no error return.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos::Float;
+let v = Float::is_finite(f64::NAN);
+println!("is_finite = {v}");
+```
+
+```text
+is_finite = false
+```
+
+- **Method:** Uses the number type's finite-value test.
+
+## Errors
 
 Fallible functions return `Result<_, Error>`; `omega_a` and `omega_b` return scalars.
 `Error` is non-exhaustive. Match specific variants and keep a fallback arm.
@@ -125,7 +2566,15 @@ Fallible functions return `Result<_, Error>`; `omega_a` and `omega_b` return sca
 |---|---|
 | `InvalidInput { name, reason }` | Nonfinite or out-of-domain arguments, wrong slice lengths, or insufficient work/output space. |
 | `NoValue { reason }` | A nonfinite computed result or no admissible cubic root. |
-| `NoConvergence { reason }` | Rachford-Rice or PT flash reaches its iteration limit. |
+| `NoConvergence { reason }` | A balance, flash, stability or saturation solver reaches its iteration limit. |
+
+What to correct:
+
+- `InvalidInput`: read `name` to find the argument and `reason` to see the rule. Fix that argument.
+- `NoValue`: the inputs are valid but no result exists. Move the state, for example change T or P.
+- `NoConvergence`: the solver reached its limit. Change the feed, T or P, or check the K values.
+
+Rules for inputs:
 
 Components require finite tc > 0, pc > 0 and omega in [−1, 3]. Temperatures and pressures
 must be finite and positive. Composition slices need one finite nonnegative entry per component
@@ -137,7 +2586,9 @@ Fugacity and residual functions need Z > B; pressure needs v > b. Rachford-Rice 
 finite K values with values on both sides of one among active feed components.
 Volume translation accepts finite caller shifts; it does not enforce a positive translated volume.
 Helpers such as `MixParams::reduced` and the `Reduced` logarithms do not validate their inputs.
-Model validity ranges are documented in [spec/](spec/), not enforced by input checks.
+Model validity ranges are documented in [spec/](https://github.com/ricemath/ricemath-cubic-eos/blob/main/spec/), not enforced by input checks.
+
+## Number types
 
 Use `f32` or `f64` through the sealed `Float` trait; an `_f32` or `_f64` input literal chooses
 the type. The crate allocates nothing. Mixture, fugacity and residual work slices need
@@ -145,84 +2596,68 @@ the type. The crate allocates nothing. Mixture, fugacity and residual work slice
 For `no_std`, use `default-features = false` in the dependency.
 All transcendental math uses `libm`, the only library dependency.
 
+`Float` supplies `from_f64`, `to_f64`, `abs`, `sqrt`, `cbrt`, `exp`, `ln`, `ln_1p`, `cos`, `acos`, `mul_add` and `is_finite`. For `f64`, the inherent method wins on a plain call. Use `Float::sqrt(x)` or `<f32 as Float>::from_f64(v)` to call the trait method.
+
 `pt_flash` does not run a stability test. Its single-phase labels come from K signs or the
 vapor fraction; a trivial solution returns `FlashPhase::Single` with NaN vapor fraction.
 It may return `NoConvergence` near critical points. PH flash is outside this release.
 
-## Understand accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 23 functions in each float type:
-3,153 rows per type, including 291 error rows; route X covers 2,815 f64 and 2,686 f32 rows.
-Route O uses 60-digit mpmath references checked by independent route S at 80 digits;
-route X uses numpy/scipy float64 forms, while route P checks properties and material balances.
-`worst` measures error in units of eps × |oracle|; `k` is the fixture bound in those units.
-These are fixture measurements, not global accuracy guarantees; near-double roots and Gibbs ties are excluded.
+We compared the 23 core functions with reference values. The [validation report](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/validation-report.json) lists 23 functions in each number type: 3,153 test rows per type, and 291 of them check that an error is returned.
 
-## Other languages
+- The reference values come from 60-digit calculations that a second 80-digit calculation checked.
+- A separate program uses numpy and scipy in float64 to check the same mathematics. Other checks test properties and material balances.
+- The report gives the error in units of machine epsilon times the size of the reference value. The report states a bound for each function.
 
-### Python
+The largest error is in `pressure`. For `f64` it is 152,700 units, about 3.4e-11 of the value (bound: 1,049,000 units). For `f32` it is 61,890 units, about 7.4e-03 of the value (bound: 262,100 units).
 
-The repository of this crate also contains a binding over the C library for Python
-(package `pyrmathcubiceos`, `ctypes`, standard library only). Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+These are measurements on test cases. They are not global accuracy guarantees. Near-double roots and Gibbs energy ties are not in the test set.
 
-### C
+## Sources
 
-The repository of this crate also contains a C library over this crate (`capi/`), with the same results and bits.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+The methods are the cubic equations of state of van der Waals, Soave (SRK) and Peng and Robinson (PR and PR78), the Peneloux volume shift, the Wilson K-value estimate, the Rachford-Rice equation, successive substitution for the flash, textbook cubic-root solutions and van der Waals one-fluid mixing. The code was written new from these formulas as the authors recalled them. No book or paper was read, and no code of another library was ported. Reference values for the tests come from the Python packages mpmath, numpy and scipy, which the authors called but did not read. [PROVENANCE.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/PROVENANCE.md) has the citation table with a Read column, and [NOTICE](https://github.com/ricemath/ricemath-cubic-eos/blob/main/NOTICE) has the licence notices.
 
-### WebAssembly and JavaScript
+## Release notes
 
-The package `pyrmathcubiceos` in `python/` calls the C library through `ctypes`, with the
-standard library only. The PyPI package is `pyrmathcubiceos` (platform wheels with the C library inside). It is not published yet; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+### Next release
 
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers.
-Install the JavaScript package from npm with `npm install @ricemath/cubic-eos`.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+- Read the new [function reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md) for plain explanations,
+  input limits, units, results and errors.
 
-### Go
+### 0.1.1 — 2026-12-08
 
-The repository of this crate also contains a complete port for Go (package `cubiceos`, standard library only,
-`float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
-Install with `go get ricemath.com/cubic-eos@latest`; see https://pkg.go.dev/ricemath.com/cubic-eos.
+- Use the Rust crate at version 0.1.1 from crates.io.
+- The Rust API continues to provide the gas, liquid and phase-split calculations below.
 
-### Perl
+### 0.1.0 — 2026-12-07
 
-The repository of this crate also contains a binding over the C library for Perl
-(`Math::RiceMath::CubicEos`, FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+- Calculate gas and liquid properties with four cubic equations of state:
+  van der Waals, Soave-Redlich-Kwong (SRK), Peng-Robinson (PR), and PR78.
+- Supply your own substance properties and pair interaction values.
+  The crate includes no substance data table.
+- Calculate pure-fluid and mixture attraction and co-volume values.
+- Find liquid and vapor volume states, or select the root with the least residual Gibbs energy.
+- Calculate fugacity coefficients to compare components between phases.
+- Calculate enthalpy, entropy and Gibbs energy differences from an ideal gas.
+- Calculate pressure from molar volume and apply caller-supplied volume shifts.
+- Estimate vapor-to-liquid ratios with Wilson correlations.
+- Solve the Rachford-Rice balance for phase amounts and compositions.
+- Run a pressure-temperature flash by successive substitution.
+  Convergence can be slow near a critical point.
+- Use f32 or f64 numbers, including builds without the Rust standard library.
+  The core allocates no memory and uses caller-owned work slices.
+- Choose either the MIT licence or Apache Licence 2.0.
 
-### Excel (Office add-in)
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
 
-The repository of this crate also contains an Office.js add-in for Excel (`CUBICEOS` functions, `f64` only).
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+## Help
 
-### Excel (XLL add-in)
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-### MATLAB and Octave
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave
-(`ricemath.cubiceos`, one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specifications](spec/) record these recalled sources as `read: none`, locator `missing`:
-
-- Soave (1972), *Equilibrium constants from a modified Redlich-Kwong equation of state*.
-- Peng and Robinson (1976), *A new two-constant equation of state*.
-- Robinson and Peng (1978), GPA research report RR-28 (PR78).
-- Peneloux, Rauzy and Freze (1982), *A consistent correction for Redlich-Kwong-Soave volumes*.
-- Wilson (1968), K-value correlation.
-- Rachford and Rice (1952), *Procedure for use of electronic digital computers in calculating
-  flash vaporization hydrocarbon equilibrium*.
-- Michelsen and Mollerup, *Thermodynamic Models: Fundamentals and Computational Aspects*.
-- Textbook cubic-root/Cardano methods, van der Waals one-fluid mixing and residual Helmholtz
-  departure formulas; no source text was read.
-
-The specs also record mpmath, numpy and scipy reference values as `read: none`, locator
-`route O, S and X values only`. [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) describe
-their use and licences. No cited paper or book was read; no source code was ported.
-
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+<!-- user-page -->

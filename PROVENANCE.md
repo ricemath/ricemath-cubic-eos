@@ -24,3 +24,19 @@ of any GPL or LGPL library while writing this repository, and did not read the b
 Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Citations
+
+The specifications in `spec/` record each source below with `read: none`. No source text was read.
+
+| Source | Locator | Read |
+|---|---|---|
+| Soave (1972), *Equilibrium constants from a modified Redlich-Kwong equation of state* | missing | none |
+| Peng and Robinson (1976), *A new two-constant equation of state* | missing | none |
+| Robinson and Peng (1978), GPA research report RR-28 (PR78) | missing | none |
+| Peneloux, Rauzy and Freze (1982), *A consistent correction for Redlich-Kwong-Soave volumes* | missing | none |
+| Wilson (1968), K-value correlation | missing | none |
+| Rachford and Rice (1952), *Procedure for use of electronic digital computers in calculating flash vaporization hydrocarbon equilibrium* | missing | none |
+| Michelsen and Mollerup, *Thermodynamic Models: Fundamentals and Computational Aspects* | missing | none |
+| Textbook cubic-root (Cardano) methods, van der Waals one-fluid mixing and residual Helmholtz departure formulas | missing | none |
+| mpmath, numpy and scipy reference values | route O, S and X values only | none |
