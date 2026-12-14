@@ -36,3 +36,4 @@ The gate continues with local environment fixes. No gate step is skipped or weak
 The gate continues with local environment fixes. No gate step is skipped or weakened.
 The gate continues with local environment fixes. No gate step is skipped or weakened.
 The gate continues with local environment fixes. No gate step is skipped or weakened.
+Every gate section passed through XLL lint. Wine could not create its socket directory under the read-only runtime path. I am checking a writable XDG_RUNTIME_DIR under target/ before the final gate rerun.
