@@ -100,20 +100,19 @@ fn shift_avx2(c: &[f64; 4], t: &[f64; 4], p: &[f64; 4], r: f64, single: bool) ->
     store(rnd(_mm256_div_pd(neg, den), single))
 }
 
-fn quad<T: Float>(x: &[T]) -> [f64; 4] {
-    [x[0].to_f64(), x[1].to_f64(), x[2].to_f64(), x[3].to_f64()]
+fn quad<T: Float>(x: &[T]) -> Option<[f64; 4]> {
+    x.first_chunk::<4>().map(|a| a.map(|v| v.to_f64()))
 }
 
 /// AVX2 version of `m_factor` for each lane. Call only when [`active`] is true.
 pub(crate) fn m_factor_lanes<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) {
     for (o, r) in omega.chunks(4).zip(out.chunks_mut(4)) {
-        if o.len() < 4 {
+        let Some(w) = quad(o) else {
             for (o, r) in o.iter().zip(r) {
                 *r = m_factor(family, *o);
             }
             continue;
-        }
-        let w = quad(o);
+        };
         // SAFETY: the caller checked that the processor has AVX2 (`active`).
         let m = unsafe { m_avx2(family, &w) };
         for ((o, r), m) in o.iter().zip(r).zip(m) {
@@ -132,17 +131,15 @@ pub(crate) fn alpha_lanes<T: Float>(
     let single = T::MANTISSA_DIGITS == 24;
     let lanes = omega.chunks(4).zip(tr.chunks(4)).zip(out.chunks_mut(4));
     for ((o, t), r) in lanes {
-        let v = if o.len() == 4 {
-            let (w, x) = (quad(o), quad(t));
+        let v = match (quad(o), quad(t)) {
             // SAFETY: the caller checked that the processor has AVX2 (`active`).
-            Some(unsafe { alpha_avx2(family, &w, &x, single) })
-        } else {
-            None
+            (Some(w), Some(x)) => Some(unsafe { alpha_avx2(family, &w, &x, single) }),
+            _ => None,
         };
         for (i, ((o, t), r)) in o.iter().zip(t).zip(r).enumerate() {
             let good = check_omega(*o).is_ok() && check_positive("tr", *t).is_ok();
-            *r = match v {
-                Some((s, a)) if good && s[i] > 0.0 => Ok(T::from_f64(a[i])),
+            *r = match v.and_then(|(s, a)| Some((*s.get(i)?, *a.get(i)?))) {
+                Some((s, a)) if good && s > 0.0 => Ok(T::from_f64(a)),
                 _ => alpha(family, *o, *t),
             };
         }
