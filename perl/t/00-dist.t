@@ -17,7 +17,9 @@ chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
 open my $manifest, '<', 'MANIFEST' or croak "Cannot read MANIFEST: $OS_ERROR";
 my @listed = <$manifest>;
 chomp @listed;
-@listed = sort @listed;
+my $generated
+    = qr{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|Makefile[.]old|pm_to_blib|blib/.*)\z}xms;
+@listed = sort grep { !m{$generated}xms } @listed;
 close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
 my @files;
 find(
@@ -25,7 +27,7 @@ find(
         return if !-f $_;
         my $path = $File::Find::name;
         $path =~ s{\A[.]/}{}xms;
-        return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*)\z}xms;
+        return if $path =~ m{$generated}xms;
         push @files, $path;
     },
     '.'
