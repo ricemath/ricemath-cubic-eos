@@ -1,5 +1,5 @@
-// Given wasm/js/README.md and the built module, when the README is read, then the first `## Example (Node)`
-// code block runs on the package and prints the output of its comments, the sections are in the order of the
+// Given wasm/js/README.md and the built module, when the README is read, then each Quick start program and each
+// function example runs on the package and prints the text block after it, the sections are in the order of the
 // row, every link starts with https:// and no line names the old repository name.
 // Usage: node --test wasm/tests/readme.mjs [module.wasm]
 import assert from "node:assert/strict";
@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const js = join(root, "wasm/js");
 const readme = readFileSync(join(js, "README.md"), "utf8");
-const SECTIONS = ["# @ricemath/cubic-eos", "## Install", "## Example (Node)", "## Example (browser)", "## Functions",
-  "## Errors", "## Numbers and accuracy", "## Documentation", "## Licence"];
+const SECTIONS = ["# @ricemath/cubic-eos, for JavaScript and TypeScript", "## Install", "## Quick start", "## Functions",
+  "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"];
 const OLD_NAME = "ricemath-cubic-eos-rust";
 
 // Throws an error that names the line when a line has the old repository name or a link without https://.
@@ -33,12 +33,12 @@ const wasmPath = () => [process.argv.find((a, i) => i > 1 && a.endsWith(".wasm")
   join(root, "target/wasm32-unknown-unknown/release/ricemath_cubic_eos_wasm.wasm")]
   .find(p => p && existsSync(p));
 
-test("the first Node example runs on the built package and prints the output of its comments", () => {
-  const block = /^## Example \(Node\)\n+```js\n([\s\S]*?)\n```/m.exec(readme);
-  assert.ok(block, "a js block after ## Example (Node)");
-  const code = block[1];
-  const expected = code.split("\n").flatMap(line => { const m = / \/\/ -> (.*)$/.exec(line); return m ? [m[1]] : []; });
-  assert.ok(expected.length >= 2, "expected output in comments");
+// Returns the pairs of a code block and the text block right after it, for the blocks of the given language.
+const pairs = (text, lang) => [...text.matchAll(new RegExp("```" + lang + "\\n([\\s\\S]*?)\\n```\\n\\n```text\\n([\\s\\S]*?)\\n```", "g"))]
+  .map(m => ({ code: m[1], out: m[2] }));
+
+// Runs a program in a copy of the package and returns its printed lines.
+const runOnPackage = code => {
   const wasm = wasmPath();
   assert.ok(wasm, "a built module (run wasm/build-npm.sh or the gate build step)");
   const dir = join(root, "target/readme-test");
@@ -50,7 +50,25 @@ test("the first Node example runs on the built package and prints the output of 
   writeFileSync(join(dir, "example.mjs"), code);
   const out = execFileSync("node", ["example.mjs"], { cwd: dir, encoding: "utf8" });
   rmSync(dir, { recursive: true, force: true });
-  assert.deepEqual(out.trimEnd().split("\n"), expected);
+  return out.trimEnd();
+};
+const part = name => { const i = readme.indexOf(`\n## ${name}\n`); return readme.slice(i, readme.indexOf("\n## ", i + 1)); };
+
+test("the Quick start programs run on the built package and print the text block after each", () => {
+  const found = pairs(part("Quick start"), "js");
+  assert.equal(found.length, 2, "one program with a result and one with an error");
+  for (const { code, out } of found) assert.equal(runOnPackage(code), out);
+});
+
+test("every function example runs on the built package and prints the text block after it", () => {
+  const functions = part("Functions");
+  const setup = /```js setup\n([\s\S]*?)\n```/.exec(functions);
+  assert.ok(setup, "a js setup block");
+  const found = pairs(functions, "js");
+  const names = [...functions.matchAll(/^### `(\w+)`$/gm)].map(m => m[1]);
+  assert.ok(names.length >= 38, "a section for each function");
+  assert.equal(found.length, names.length, "one example for each function section");
+  assert.deepEqual(runOnPackage(`${setup[1]}\n${found.map(f => f.code).join("\n")}\n`).split("\n"), found.map(f => f.out));
 });
 
 test("the sections are in the order of the row", () => {
@@ -63,7 +81,7 @@ test("the sections are in the order of the row", () => {
   }
   assert.ok(found.length > 0);
   assert.deepEqual(headings, SECTIONS);
-  assert.ok(readme.includes("https://github.com/ricemath/ricemath-cubic-eos/blob/HEAD/docs/wasm.md"));
+  assert.ok(readme.includes("https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/wasm.md"));
 });
 
 test("every link starts with https:// and no line names the old repository name", () => {
