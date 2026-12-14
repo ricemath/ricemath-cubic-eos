@@ -2,7 +2,8 @@
 
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 
-/// The name of the kernel in use: always `"scalar"` in this build.
+/// The name of the kernel in use: `"avx2"` when the feature `simd` is on and the processor has
+/// AVX2, else `"scalar"`.
 ///
 /// # Usage
 ///
@@ -11,7 +12,7 @@ use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_cubic_eos::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_cubic_eos::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -28,6 +29,21 @@ pub fn batch_kernel() -> &'static str {
 
 /// Force the scalar kernel on the calling thread (`true`) or let the run-time check choose
 /// (`false`). A test hook: both kernels give the same bits.
+///
+/// # Usage
+///
+/// Call it in a test to compare the two kernels. It exists with the feature `simd` on x86_64.
+///
+/// # Examples
+///
+/// ```
+/// #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+/// ricemath_cubic_eos::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] names the kernel in use.
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd_x86_64::force_scalar(on);
