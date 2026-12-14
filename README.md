@@ -393,6 +393,11 @@ pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error>
 
 - **Result:** Type: `T`. The dimensionless factor m.
 
+  Types: fallible calls return `Result<value type, Error>`. `Ok` holds the result; `Err` holds an `Error`.
+  `Error::InvalidInput` has `name: &'static str` (the input name) and `reason: &'static str` (what is wrong).
+  `Error::NoValue` and `Error::NoConvergence` each have `reason: &'static str`. These text fields have no unit.
+  `Error` is non-exhaustive; keep a fallback arm when you match its variants.
+
 - **Errors:** `InvalidInput`: omega is not finite or is outside [-1, 3]. Supply a finite acentric factor in that range. See [Errors](#errors) for the error fields.
 
 - **Example:**
@@ -1389,7 +1394,7 @@ pub fn phase_compositions<T: Float>(z: &[T], k: &[T], v: T, x: &mut [T], y: &mut
 | `v` | `T` | 1 | finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. |
 | `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least one slot per feed entry. |
 
-- **Result:** Type: `()`. Writes liquid x and vapor y; with a balance root, each phase sums to one.
+- **Result:** Type: `()`. Writes dimensionless liquid x and vapor y into the first n output entries. With a balance root, each phase sums to one.
 
 - **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. See [Errors](#errors) for the error fields.
 
@@ -2048,7 +2053,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `y` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
-- **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in y.
+- **Result:** Type: `T`. Pressure in Pa. Writes the normalized dimensionless vapor composition into the first n entries of y.
 
 - **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
 
@@ -2094,7 +2099,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `work` | `&mut [T]` | varies | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `x` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
-- **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in x.
+- **Result:** Type: `T`. Pressure in Pa. Writes the normalized dimensionless liquid composition into the first n entries of x.
 
 - **Errors:** `InvalidInput`: an input breaks a limit in the Inputs table, including a nonpositive attraction root factor. Correct the named input. `NoValue`: a calculated value is not finite. Try a different state or number type. `NoValue` also occurs for a trivial solution with equal phase ratios, or for one component with t >= tc. Change temperature or composition. `NoConvergence`: 500 updates do not meet the stop rule; change the state. See [Errors](#errors) for the error fields.
 
