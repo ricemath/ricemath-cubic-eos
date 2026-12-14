@@ -206,7 +206,7 @@ test('Given CI workflow, when inspected, then push and pull requests run the pre
   assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: '22\.22\.1'/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const actions = [...workflow.matchAll(/uses: (\S+)(.*)/g)];
   assert.equal(actions.length, 3);
