@@ -706,7 +706,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def ln_phi(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]) -> None: ...
+  def ln_phi(
+      mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]
+  ) -> None: ...
   ```
 
   The form `ln_phi_f32` has the same arguments and calculates in 32-bit floating point.
@@ -756,7 +758,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def residual_enthalpy(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]) -> float: ...
+  def residual_enthalpy(
+      mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]
+  ) -> float: ...
   ```
 
   The form `residual_enthalpy_f32` has the same arguments and calculates in 32-bit floating point.
@@ -803,7 +807,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def residual_entropy(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]) -> float: ...
+  def residual_entropy(
+      mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]
+  ) -> float: ...
   ```
 
   The form `residual_entropy_f32` has the same arguments and calculates in 32-bit floating point.
@@ -850,7 +856,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def residual_gibbs(mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]) -> float: ...
+  def residual_gibbs(
+      mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]
+  ) -> float: ...
   ```
 
   The form `residual_gibbs_f32` has the same arguments and calculates in 32-bit floating point.
@@ -934,7 +942,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def phase_compositions(z: list[float], k: list[float], v: float, x: list[float], y: list[float]) -> None: ...
+  def phase_compositions(
+      z: list[float], k: list[float], v: float, x: list[float], y: list[float]
+  ) -> None: ...
   ```
 
   The form `phase_compositions_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1266,7 +1276,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def wilson_vapor_fraction(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float]) -> float: ...
+  def wilson_vapor_fraction(
+      comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float]
+  ) -> float: ...
   ```
 
   The form `wilson_vapor_fraction_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1312,7 +1324,15 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def wilson_flash(comps: tuple[Component, ...], z: list[float], t: float, p: float, k: list[float], x: list[float], y: list[float]) -> float: ...
+  def wilson_flash(
+      comps: tuple[Component, ...],
+      z: list[float],
+      t: float,
+      p: float,
+      k: list[float],
+      x: list[float],
+      y: list[float],
+  ) -> float: ...
   ```
 
   The form `wilson_flash_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1362,7 +1382,15 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def pt_flash(mix: Mixture, z: list[float], t: float, p: float, work: list[float], x: list[float], y: list[float]) -> Flash: ...
+  def pt_flash(
+      mix: Mixture,
+      z: list[float],
+      t: float,
+      p: float,
+      work: list[float],
+      x: list[float],
+      y: list[float],
+  ) -> Flash: ...
   ```
 
   The form `pt_flash_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1413,7 +1441,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def tangent_plane_distance(mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]) -> float: ...
+  def tangent_plane_distance(
+      mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]
+  ) -> float: ...
   ```
 
   The form `tangent_plane_distance_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1460,7 +1490,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def stability_test(mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]) -> float: ...
+  def stability_test(
+      mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]
+  ) -> float: ...
   ```
 
   The form `stability_test_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1637,7 +1669,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def bubble_pressure(mix: Mixture, x: list[float], t: float, work: list[float], y: list[float]) -> float: ...
+  def bubble_pressure(
+      mix: Mixture, x: list[float], t: float, work: list[float], y: list[float]
+  ) -> float: ...
   ```
 
   The form `bubble_pressure_f32` has the same arguments and calculates in 32-bit floating point.
@@ -1687,7 +1721,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def dew_pressure(mix: Mixture, y: list[float], t: float, work: list[float], x: list[float]) -> float: ...
+  def dew_pressure(
+      mix: Mixture, y: list[float], t: float, work: list[float], x: list[float]
+  ) -> float: ...
   ```
 
   The form `dew_pressure_f32` has the same arguments and calculates in 32-bit floating point.
