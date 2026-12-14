@@ -7,7 +7,7 @@ my %ref;
 while ($fx =~ /^### (\w+)\n(.*?)(?=^#{1,3} |\z)/msg) {
     my ($k, $b) = ($1, $2); my %s;
     my @p = split /\*\*([A-Za-z ]+):\*\*/, $b; shift @p;
-    while (@p) { my ($l, $v) = splice @p, 0, 2; $v =~ s/\s+\z//; $s{$l} = $v }
+    while (@p) { my ($l, $v) = splice @p, 0, 2; $v =~ s/\s+\z//; $v =~ s/^\s+//; $s{$l} = $v }
     $ref{$k} = \%s;
 }
 my $src = slurp('go/readme_examples_test.go');
@@ -70,7 +70,7 @@ sub params {
     my ($sig) = @_;
     my @all; my ($recv) = $sig =~ /^func \((\w+) ([^)]+)\)/;
     if ($sig =~ /^func \((\w+) ([^)]+)\)/) { push @all, [$1, $2] }
-    my $rest = $sig; $rest =~ s/^func \([^)]*\) //;
+    my $rest = $sig; $rest =~ s/^func (?:\([^)]*\) )?//;
     my ($ps) = $rest =~ /^\w+(?:\[[^\]]*\])?\(([^)]*)\)/;
     my @pend;
     for my $part (split /,\s*/, $ps // '') {
@@ -81,9 +81,9 @@ sub params {
 }
 sub items {
     my ($t) = @_; $t = '' unless defined $t;
-    $t =~ s/\n\s*[-*] / /g; $t =~ s/\s+/ /g;
+    $t =~ s/\n\s*[-*] / /g; $t =~ s/\s+/ /g; $t =~ s/^ //;
     my @r;
-    for my $i (split /\s(?=`\w+`(?:, `\w+`)*(?: \([^)]*\))?:)/, $t) {
+    for my $i (split /(?<=[.;:])\s+(?=`\w+`(?:, `\w+`)*(?: \([^)]*\))?:)/, $t) {
         if ($i =~ /^((?:`\w+`(?:, )?)+)(?: \(([^)]*)\))?:\s*(.*)$/s) {
             my ($n, $u, $m) = ($1, $2, $3); my @n = $n =~ /`(\w+)`/g;
             push @r, map { [$_, $u // '', $m] } @n;
@@ -103,7 +103,7 @@ for my $f (@fn) {
     if (@gp == @ri) {
         for my $i (0 .. $#gp) {
             my ($gn, $gt) = @{$gp[$i]}; my ($rn, $u, $m) = @{$ri[$i]};
-            $gt =~ s/\bT\b/T/; $u = $u eq '' ? 'none' : $u;
+            $gt =~ s/\bT\b/T/; $u = ($u eq '' || $u eq '1' || $u eq 'no unit') ? 'none' : $u;
             $rows .= "| `$gn` | `$gt` | $u | $m |\n";
         }
     } else {
