@@ -71,7 +71,7 @@ await test("Given the guide, when inspected, then sections, owner steps and ever
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  const documented = [...doc.matchAll(/^\| `CUBICEOS\.(\w+)`/gm)].map(
+  const documented = [...doc.matchAll(/^### `CUBICEOS\.(\w+)`$/gm)].map(
     (match): string => match[1] ?? "",
   );
   assert.deepEqual(documented.sort(), metadata.functions.map((fn): string => fn.id).sort());
