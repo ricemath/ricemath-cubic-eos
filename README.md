@@ -1195,7 +1195,7 @@ let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
 let r = params.reduced(300.0, 5e6);
 let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
 let mut out = [0.0];
-eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out)?;
+eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out).unwrap();
 println!("ln(phi) = {}", out[0]);
 ```
 
@@ -2556,6 +2556,125 @@ is_finite = false
 ```
 
 - **Method:** Uses the number type's finite-value test.
+
+### `m_factor_batch`
+
+- **In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
+
+- **Call:**
+
+```rust
+pub fn m_factor_batch<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | the equation family. |
+| `omega` | `&[T]` | none | acentric factors, each finite in [-1, 3]. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `omega`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `m_factor`.
+
+- **It fails when:** `out` has a different length; nothing is written.
+
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 2];
+eos::batch::m_factor_batch(eos::Family::Pr, &[0.0, 0.1], &mut out).unwrap();
+println!("first = {:?}", out[0]);
+```
+
+```text
+first = Ok(0.37464)
+```
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### `alpha_batch`
+
+- **In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
+
+- **Call:**
+
+```rust
+pub fn alpha_batch<T: Float>(family: Family, omega: &[T], tr: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `family` | `Family` | none | the equation family. |
+| `omega` | `&[T]` | none | acentric factors, each finite in [-1, 3]. |
+| `tr` | `&[T]` | none | reduced temperatures, each finite and > 0; same length as `omega`. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `omega`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `alpha`.
+
+- **It fails when:** A slice has a different length; nothing is written.
+
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 1];
+eos::batch::alpha_batch(eos::Family::Pr, &[0.2], &[1.0], &mut out).unwrap();
+println!("alpha = {:?}", out[0]);
+```
+
+```text
+alpha = Ok(1.0)
+```
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### `ln_phi_shift_batch`
+
+- **In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
+
+- **Call:**
+
+```rust
+pub fn ln_phi_shift_batch<T: Float>(c: &[T], t: &[T], p: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `c` | `&[T]` | m^3/mol | volume shifts, each finite. |
+| `t` | `&[T]` | K | temperatures, each finite and > 0; same length as `c`. |
+| `p` | `&[T]` | Pa | pressures, each finite and > 0; same length as `c`. |
+| `out` | `&mut [Result<T, Error>]` | none | one result per lane; same length as `c`. |
+
+- **Result:** Type: `Result<(), BatchError>`. Each lane of `out` holds the value or the error of `ln_phi_shift`.
+
+- **It fails when:** A slice has a different length; nothing is written.
+
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 1];
+eos::batch::ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out).unwrap();
+println!("negative = {}", out[0].is_ok_and(|v| v < 0.0));
+```
+
+```text
+negative = true
+```
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
 ## Errors
 

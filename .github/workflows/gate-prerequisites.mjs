@@ -206,7 +206,7 @@ test('Given CI workflow, when inspected, then push and pull requests run the pre
   assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: '22\.22\.1'/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const actions = [...workflow.matchAll(/uses: (\S+)(.*)/g)];
   assert.equal(actions.length, 3);
@@ -312,5 +312,157 @@ test('Given the release workflow, when inspected, then it publishes only from a 
   for (const [, action, tag] of workflow.matchAll(/uses: (\S+)(.*)/g)) {
     assert.match(action, /^[\w.-]+\/[\w.-]+@[a-f0-9]{40}$/);
     assert.match(tag, /^ # v\d+\.\d+\.\d+$/);
+  }
+});
+
+// Execute only command stubs. The setup must supply every offline prerequisite.
+function setupCalls(source) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    const trace = join(root, 'calls');
+    for (const name of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(bin, name), `#!/bin/bash\nprintf '%s' ${quote(name)} >> ${quote(trace)}\nprintf ' %s' "$@" >> ${quote(trace)}\nprintf '\\n' >> ${quote(trace)}\n`, { mode: 0o755 });
+    }
+    const script = join(root, 'setup.sh');
+    // Keep the real working directory. No stub must install or fetch a package.
+    writeFileSync(script, source.replace(/^cd .*$/m, ''));
+    const result = spawnSync('/bin/bash', [script], {
+      encoding: 'utf8', timeout: 5000, env: { HOME: root, PATH: bin },
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return readFileSync(trace, 'utf8');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// System tools use the fixed Ubuntu archive snapshot. Other tools use exact releases.
+const aptTools = {
+  'c++': 'build-essential', cc: 'build-essential', gcc: 'build-essential',
+  'g++': 'build-essential', nm: 'binutils', 'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+};
+const npmTools = {
+  tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.6.2',
+  '@types/node': '@types/node@22.19.1', 'typescript-eslint': 'typescript-eslint@8.48.1',
+};
+const goTools = {
+  gofumpt: 'mvdan.cc/gofumpt@v0.8.0', goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+};
+const pythonTools = {
+  ruff: 'ruff==0.17.6', mh_lint: 'miss_hit==0.9.44',
+  mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
+};
+const perlModules = { 'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl' };
+// Ubuntu 24.04 supplies Perl (including POD and prove), Python, and shell utilities.
+const runnerTools = ['perl', 'podchecker', 'prove', 'python3'];
+const workflowTools = ['cargo', 'rustup', 'node', 'go'];
+
+function checkSetup(calls, gateSource = gate) {
+  const lines = calls.trim().split('\n');
+  function installed(name, prefix, argument) {
+    assert.ok(lines.some((line) => line.startsWith(prefix) && line.split(' ').includes(argument)),
+      `setup must install ${name} (${argument})`);
+  }
+  for (const [name, argument] of Object.entries(aptTools)) {
+    installed(name, 'sudo apt-get --snapshot 20261201T000000Z install -y ', argument);
+  }
+  for (const [name, argument] of Object.entries(perlModules)) {
+    installed(name, 'sudo apt-get --snapshot 20261201T000000Z install -y ', argument);
+  }
+  for (const [name, argument] of Object.entries(npmTools)) installed(name, 'npm install ', argument);
+  for (const [name, argument] of Object.entries(goTools)) installed(name, 'go install ', argument);
+  for (const [name, argument] of Object.entries(pythonTools)) installed(name, 'python3 -m pip install ', argument);
+  const declaredTools = gateSource.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(declaredTools, 'gate must declare its required tools');
+  const covered = new Set([...Object.keys(aptTools), ...Object.keys(npmTools),
+    ...Object.keys(goTools), ...Object.keys(pythonTools), ...runnerTools, ...workflowTools]);
+  for (const name of declaredTools[1].replaceAll('\\', '').trim().split(/\s+/)) {
+    assert.ok(covered.has(name), `setup has no provider for ${name}`);
+  }
+  for (const requirement of [
+    'setuptools==78.1.1', 'wheel==0.46.3', 'pip==25.1.1',
+    'ruff==0.17.6', 'pytest==9.2.0', 'miss_hit==0.9.44',
+    'python3-venv', 'python3-dev', 'python3-pip',
+  ]) {
+    assert.ok(calls.split('\n').some((line) => line.split(' ').includes(requirement)),
+      `setup must install ${requirement}`);
+  }
+  for (const target of targets) {
+    assert.ok(calls.split('\n').some((line) => line.startsWith('rustup target add ') && line.split(' ').includes(target)),
+      `setup must install ${target}`);
+  }
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    assert.ok(calls.includes(`cargo fetch --locked --manifest-path ${manifest}\n`),
+      `setup must fetch ${manifest.replace('Cargo.toml', 'Cargo.lock')}`);
+  }
+}
+
+const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+test('Given the Python build and offline lockfiles, when setup runs, then prerequisites are installed', () => {
+  checkSetup(setupCalls(setupSource));
+});
+
+for (const argument of [
+  ...new Set(Object.values(aptTools)), ...Object.values(perlModules),
+  ...Object.values(npmTools), ...Object.values(goTools),
+  ...new Set(Object.values(pythonTools)), 'setuptools==78.1.1', 'wheel==0.46.3',
+  'pip==25.1.1', 'python3-venv', 'python3-dev', 'python3-pip', ...targets,
+]) {
+  test(`Given setup without ${argument}, when checked, then it fails and names the tool`, () => {
+    const calls = setupCalls(setupSource.replaceAll(argument, 'removed-prerequisite'));
+    assert.throws(() => checkSetup(calls), (error) => {
+      assert.ok(error.message.includes(argument), error.message);
+      return true;
+    });
+  });
+}
+for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+  test(`Given setup without ${manifest}, when checked, then it names the lockfile`, () => {
+    const calls = setupCalls(setupSource.replace(`cargo fetch --locked --manifest-path ${manifest}`, ':'));
+    assert.throws(() => checkSetup(calls), new RegExp(manifest.replace('Cargo.toml', 'Cargo.lock')));
+  });
+}
+test('Given a new required gate tool, when setup has no provider, then it fails and names the tool', () => {
+  const changedGate = gate.replace('for tool in c++', 'for tool in new-gate-tool c++');
+  assert.throws(() => checkSetup(setupCalls(setupSource), changedGate), /setup has no provider for new-gate-tool/);
+});
+
+test('Given system packages, when setup runs, then update and install use the same fixed snapshot', () => {
+  const calls = setupCalls(setupSource);
+  assert.match(calls, /^sudo apt-get --snapshot 20261201T000000Z update$/m);
+  assert.match(calls, /^sudo apt-get --snapshot 20261201T000000Z install -y /m);
+});
+
+for (const file of ['ci.yml', 'release.yml']) {
+  test(`Given ${file}, when inspected, then setup follows fixed Rust, Node and Go installs`, () => {
+    const workflow = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const setup = workflow.indexOf('bash .github/workflows/gate-setup.sh');
+    assert.ok(setup > 0);
+    const prepared = workflow.slice(0, setup);
+    assert.match(prepared, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+    assert.match(prepared, /rustup default 1\.100\.1/);
+    assert.match(prepared, /node-version: '22\.22\.1'/);
+    assert.match(prepared, /go-version: '1\.26\.11'/);
+    assert.doesNotMatch(prepared, /secrets\./);
+  });
+}
+
+test('Given tracked Rust lockfiles, when setup runs, then each has a locked fetch', () => {
+  const result = spawnSync('git', ['ls-files', '-z', '--', '*Cargo.lock'], {
+    cwd: repoRoot, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const calls = setupCalls(setupSource);
+  for (const lock of result.stdout.split('\0').filter(Boolean)) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    assert.ok(calls.includes(`cargo fetch --locked --manifest-path ${manifest}\n`),
+      `setup must fetch ${lock}`);
   }
 });
