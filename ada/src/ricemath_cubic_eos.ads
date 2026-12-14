@@ -28,7 +28,12 @@ is
    function Invalid (Name, Reason : String) return Error;
    subtype Failure_Kind is Status_Kind range No_Value .. No_Convergence;
    function Failure (Kind : Failure_Kind; Reason : String) return Error;
-   function Display (Fault : Error) return String;
+   --  Leave room for prefixes and both fields in a String result.
+   function Display (Fault : Error) return String
+   with
+     Pre =>
+       Fault.Name_Length <= Natural'Last / 2 - 64
+       and Fault.Reason_Length <= Natural'Last / 2 - 64;
 
    type Family is (Van_Der_Waals, Srk, Pr, Pr78);
    type Phase is (Liquid, Vapor, Stable);
@@ -39,5 +44,6 @@ is
       Expected : Natural;
       Got      : Natural;
    end record;
-   function Display (Fault : Batch_Error) return String;
+   function Display (Fault : Batch_Error) return String
+   with Pre => Fault.Name_Length <= Natural'Last / 2 - 64;
 end Ricemath_Cubic_Eos;

@@ -31,7 +31,8 @@ is
       end case;
    end Display;
 
-   function Image (Value : Natural) return String;
+   function Image (Value : Natural) return String
+   with Post => Image'Result'Length <= Natural'Width;
 
    function Image (Value : Natural) return String is
       Text : constant String := Natural'Image (Value);

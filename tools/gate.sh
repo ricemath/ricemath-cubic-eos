@@ -340,14 +340,14 @@ fi
 step "Ada: SPARK silver proof, level 2"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -P ada/ricemath_cubic_eos.gpr -j2 --level=2 --mode=silver \
-    --warnings=error --checks-as-errors=on -u ricemath_cubic_eos.adb
+    --warnings=error --checks-as-errors=on --no-subprojects -U
 else
   echo "SKIPPED: gnatprove"
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
-    gprls -P aunit.gpr >/dev/null 2>&1; then
+    gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/ada_tests.gpr
   timeout 60 target/ada/bin/run_tests
 else
