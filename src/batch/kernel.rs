@@ -19,10 +19,25 @@ use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 /// [`m_factor_batch`](super::m_factor_batch) runs this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::simd_x86_64::active() {
+        return "avx2";
+    }
     "scalar"
 }
 
+/// Force the scalar kernel on the calling thread (`true`) or let the run-time check choose
+/// (`false`). A test hook: both kernels give the same bits.
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd_x86_64::force_scalar(on);
+}
+
 pub(super) fn m_factor_lanes<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::simd_x86_64::active() {
+        return crate::simd_x86_64::m_factor_lanes(family, omega, out);
+    }
     for (o, r) in omega.iter().zip(out) {
         *r = m_factor(family, *o);
     }

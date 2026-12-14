@@ -132,7 +132,7 @@ pub(crate) fn check_component<T: Float>(comp: &Component<T>) -> Result<(), Error
     check_omega(comp.omega)
 }
 
-fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
+pub(crate) fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
     if omega.is_finite() && omega >= -T::ONE && omega <= T::from_f64(3.0) {
         Ok(())
     } else {
