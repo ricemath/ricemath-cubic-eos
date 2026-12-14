@@ -1,0 +1,82 @@
+name: CPAN distribution
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-cubic-eos-capi
+      - name: Install Perl test modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and check the CPAN archive
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked archive
+        run: |
+          archive=$(find perl -maxdepth 1 -name 'Math-RiceMath-CubicEos-*.tar.gz' -print -quit)
+          test -n "$archive"
+          temp_dir=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp_dir"
+          package_dir=$(find "$temp_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          (cd "$package_dir" && perl Makefile.PL && make test)
+        env:
+          RICEMATH_CUBICEOS_LIB: ${{ github.workspace }}/target/release/libricemath_cubic_eos_capi.so
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-CubicEos-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check the tag version and skip existing releases
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tag_version="${TAG#perl-}"
+          expected="${tag_version#v}"
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-CubicEos-*.tar.gz' -print -quit)
+          test -n "$archive"
+          archive_version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-CubicEos-v//')
+          if [ "$archive_version" != "$expected" ]; then
+            echo "Tag version $expected does not match archive version $archive_version" >&2
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-CubicEos-$expected")
+          if [ "$status" = 200 ]; then
+            echo "Math::RiceMath::CubicEos $expected is already on MetaCPAN; skipping upload."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Install CPAN uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        working-directory: dist
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" Math-RiceMath-CubicEos-*.tar.gz
