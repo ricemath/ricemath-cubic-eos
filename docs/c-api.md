@@ -2240,6 +2240,28 @@ These structs exist in both precisions (add `_f32` for `float` fields). Names ha
 
 The tests of the library compared 23 functions, in f64 and in f32, with reference values from independent routes: 3,153 cases for each type, including 291 error cases. The reference values are 60-digit mpmath numbers that a second route checked at 80 digits. Other routes use numpy and scipy in float64. The error is measured in units of eps times the absolute reference value. Here eps is the smallest relative step of the number type. The largest measured error is for `pressure`: 152,700 units for f64 and 61,890 units for f32. The bound in the tests is 1,049,000 units for f64 and 262,100 units for f32. These are measurements on the test cases. They are not a promise for every input. Near-double roots and ties of Gibbs energy are not in the tests. The C library gives the same bits as the Rust functions in the tests of the repository.
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: https://github.com/ricemath/ricemath-cubic-eos/releases
+
+Each archive is named `ricemath-cubic-eos-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_cubiceos.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release has a `SHA256SUMS.txt` file. Download it with the archives. Then run this command:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 The C library has no release of its own yet. It is in this repository only, at version 0.1.1.
