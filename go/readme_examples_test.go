@@ -2,6 +2,7 @@ package cubiceos_test
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"testing"
@@ -149,7 +150,7 @@ func readmeExamples() map[string]func() {
 		},
 		"pressure": func() {
 			// docs:begin pressure
-			v, err := cubiceos.Pressure(mix, x, t, 5.0e-5, work)
+			v, err := cubiceos.Pressure(mix, x, t, 1.0e-4, work)
 			check(err)
 			fmt.Printf("%.6g\n", v)
 			// docs:end
