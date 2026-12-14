@@ -20,7 +20,6 @@ chomp @listed;
 my $meta      = qr{(?:META[.](?:yml|json)|MYMETA[.].*)}xms;
 my $built     = qr{(?:Makefile|Makefile[.]old|pm_to_blib|blib/.*)}xms;
 my $generated = qr{\A(?:$meta|$built)\z}xms;
-= qr{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|Makefile[.]old|pm_to_blib|blib/.*)\z}xms;
 @listed = sort grep { !m{$generated}xms } @listed;
 close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
 my @files;

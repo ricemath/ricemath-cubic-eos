@@ -1,7 +1,0 @@
-Perltidy version is 20260826
-
-perl/t/00-dist.t: Begin Error Output Stream
-
-23: = qr{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|Makefile[.]ol ...
-    ^
-found = where term expected
