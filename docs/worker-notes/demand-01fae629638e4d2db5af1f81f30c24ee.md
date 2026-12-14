@@ -20,3 +20,4 @@ The full offline gate continues. No failing check has been reported.
 The full offline gate continues. No failing check has been reported.
 The first gate run stopped at staticcheck because the shared home cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME under target/. This is a local sandbox limit, not a setup error.
 The gate rerun continues with a writable local cache. No new fault has been reported.
+The gate rerun continues with a writable local cache. No new fault has been reported.
