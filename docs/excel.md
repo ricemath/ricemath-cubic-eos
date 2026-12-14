@@ -132,14 +132,12 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.OMEGA_A`
 
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
-
 - **Call:** type `=CUBICEOS.OMEGA_A(family)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
-
 - **Result:** One cell with a number. Meaning: The dimensionless attraction constant.
 - **Errors:** `#NUM!` when i Correct the input that breaks a limit in the table.t has no error return.
 - **Example:**
@@ -152,14 +150,12 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.OMEGA_B`
 
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
-
 - **Call:** type `=CUBICEOS.OMEGA_B(family)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
-
 - **Result:** One cell with a number. Meaning: The dimensionless co-volume constant.
 - **Errors:** `#NUM!` when i Correct the input that breaks a limit in the table.t has no error return.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -168,7 +164,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.M_FACTOR`
 
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
-
 - **Call:** type `=CUBICEOS.M_FACTOR(family, omega)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -176,7 +171,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `omega` | cell, number | no unit | Dimensionless acentric factor | Dimensionless acentric factor, finite in [-1, 3] |
-
 - **Result:** One cell with a number. Meaning: The dimensionless factor m.
 - **Errors:** `#NUM!` when o Correct the input that breaks a limit in the table.mega is nonfinite or outside [-1, 3].
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -185,7 +179,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.ALPHA`
 
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
-
 - **Call:** type `=CUBICEOS.ALPHA(family, omega, tr)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -194,7 +187,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `omega` | cell, number | no unit | Dimensionless acentric factor | Dimensionless acentric factor, finite in [-1, 3] |
 | `tr` | cell, number | no unit | Dimensionless T/Tc | Dimensionless T/Tc, finite > 0; 1 + m (1 - sqrt(tr)) must be > 0 |
-
 - **Result:** One cell with a number. Meaning: The dimensionless attraction multiplier.
 - **Errors:** `#NUM!` when o Correct the input that breaks a limit in the table.mega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -203,7 +195,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PURE_A`
 
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
-
 - **Call:** type `=CUBICEOS.PURE_A(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -212,7 +203,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
-
 - **Result:** One cell with a number. Meaning: Attraction a in Pa m⁶/mol².
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -221,7 +211,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PURE_DA_DT`
 
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
-
 - **Call:** type `=CUBICEOS.PURE_DA_DT(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -230,7 +219,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
-
 - **Result:** One cell with a number. Meaning: The derivative da/dT in Pa m⁶/(mol² K).
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -239,7 +227,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PURE_B`
 
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
-
 - **Call:** type `=CUBICEOS.PURE_B(family, comp)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -247,7 +234,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
-
 - **Result:** One cell with a number. Meaning: Co-volume b in m³/mol.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component field breaks a stated rule or the result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -256,7 +242,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.MIXTURE_PARAMS`
 
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
-
 - **Call:** type `=CUBICEOS.MIXTURE_PARAMS(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -265,7 +250,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mix` | range, one row per component | Pa | Rows: family,tc,pc,omega, optional kij row | Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0 |
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
-
 - **Result:** Spills over cells: One row: a (Pa m⁶/mol²), b (m³/mol), da_dt (Pa m⁶/(mol² K)). Meaning: MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -274,7 +258,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.MIXTURE_D2A_DT2`
 
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
-
 - **Call:** type `=CUBICEOS.MIXTURE_D2A_DT2(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -283,7 +266,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mix` | range, one row per component | Pa | Rows: family,tc,pc,omega, optional kij row | Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0 |
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
-
 - **Result:** Spills over cells: Scalar second derivative (Pa m⁶/(mol² K²)). Meaning: The second derivative of a in Pa m⁶/(mol² K²).
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -292,7 +274,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.RACHFORD_RICE`
 
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
-
 - **Call:** type `=CUBICEOS.RACHFORD_RICE(z, k)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -300,7 +281,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `k` | range, one value per component | K | Dimensionless K range, one | Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed |
-
 - **Result:** One cell with a number. Meaning: A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
 - **Example:**
@@ -313,7 +293,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PHASE_COMPOSITIONS`
 
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
-
 - **Call:** type `=CUBICEOS.PHASE_COMPOSITIONS(z, k, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -322,7 +301,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `k` | range, one value per component | K | Dimensionless K range, one | Dimensionless K range, one finite >0 per feed entry; for fraction solving, straddle 1 over positive feed |
 | `v` | cell, number | K | Dimensionless | Dimensionless finite vapor fraction; 1+v(K-1)>0 over positive feed |
-
 - **Result:** Spills over cells: One row: all liquid x, then all vapor y. Meaning: Writes liquid x and vapor y; with a balance root, each phase sums to one.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule or an output value is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -331,7 +309,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.RESIDUAL_ENTHALPY`
 
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
-
 - **Call:** type `=CUBICEOS.RESIDUAL_ENTHALPY(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -342,7 +319,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
-
 - **Result:** One cell with a number. Meaning: Residual enthalpy in J/mol.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -351,7 +327,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.RESIDUAL_ENTROPY`
 
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
-
 - **Call:** type `=CUBICEOS.RESIDUAL_ENTROPY(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -362,7 +337,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
-
 - **Result:** One cell with a number. Meaning: Residual entropy in J/(mol K).
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -371,7 +345,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.RESIDUAL_GIBBS`
 
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
-
 - **Call:** type `=CUBICEOS.RESIDUAL_GIBBS(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -382,7 +355,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Compressibility, dimensionless | Compressibility, dimensionless finite > B and >0 |
-
 - **Result:** One cell with a number. Meaning: Residual Gibbs energy in J/mol.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -391,7 +363,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.Z_ROOTS`
 
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
-
 - **Call:** type `=CUBICEOS.Z_ROOTS(family, a, b)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -400,7 +371,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `a` | cell, number | no unit | Reduced attraction A, dimensionless | Reduced attraction A, dimensionless finite >=0 |
 | `b` | cell, number | no unit | Reduced co-volume B, dimensionless | Reduced co-volume B, dimensionless finite >0 |
-
 - **Result:** Spills over cells: One row: count, z0, z1, z2. Roots are ascending and > B; unused slots are zero. Meaning: Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. or B breaks a stated rule, no root is greater than B, or a required result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -409,7 +379,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.Z_PHASE`
 
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
-
 - **Call:** type `=CUBICEOS.Z_PHASE(family, a, b, phase)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -419,7 +388,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `a` | cell, number | no unit | Reduced attraction A, dimensionless | Reduced attraction A, dimensionless finite >=0 |
 | `b` | cell, number | no unit | Reduced co-volume B, dimensionless | Reduced co-volume B, dimensionless finite >0 |
 | `phase` | cell, whole number | no unit | phase | Dimensionless enum: 0 liquid, 1 vapor, 2 stable (least residual Gibbs) |
-
 - **Result:** One cell with a number. Meaning: One dimensionless compressibility factor Z > B.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. or B breaks a stated rule, no root is greater than B, or a required result is not finite.
 - **Example:**
@@ -432,7 +400,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PRESSURE`
 
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
-
 - **Call:** type `=CUBICEOS.PRESSURE(mix, x, t, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -442,7 +409,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; component alpha root factors must stay >0 |
 | `v` | cell, number | m³/mol | Untranslated molar volume in m^3/mol | Untranslated molar volume in m^3/mol, finite >0 and > mixture b |
-
 - **Result:** One cell with a number. Meaning: Pressure in Pa; the returned finite value can be negative.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -451,7 +417,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.TRANSLATED_VOLUME`
 
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
-
 - **Call:** type `=CUBICEOS.TRANSLATED_VOLUME(x, c, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -460,7 +425,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component |
 | `c` | range, one value per component | m³/mol | Shift range in m^3/mol | Shift range in m^3/mol, finite, one per x entry; either sign |
 | `v` | cell, number | m³/mol | Molar volume in m^3/mol | Molar volume in m^3/mol, finite; either sign |
-
 - **Result:** One cell with a number. Meaning: The shifted molar volume in m³/mol; it can be zero or negative.
 - **Errors:** `#NUM!` when t Correct the input that breaks a limit in the table.he composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -469,7 +433,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.LN_PHI_SHIFT`
 
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
-
 - **Call:** type `=CUBICEOS.LN_PHI_SHIFT(c, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -478,7 +441,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `c` | range, one value per component | m³/mol | Component shift in m^3/mol | Component shift in m^3/mol, finite; either sign |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: An additive dimensionless correction to ln phi.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule or the result is not finite.
 - **Example:**
@@ -491,7 +453,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_K`
 
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
-
 - **Call:** type `=CUBICEOS.WILSON_K(comp, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -500,7 +461,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: A dimensionless K estimate.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
 - **Example:**
@@ -513,7 +473,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_LN_K`
 
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
-
 - **Call:** type `=CUBICEOS.WILSON_LN_K(comp, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -522,7 +481,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc > 0, omega in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: The dimensionless natural logarithm of the K estimate.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -531,7 +489,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_PRESSURE`
 
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
-
 - **Call:** type `=CUBICEOS.WILSON_PRESSURE(comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -539,7 +496,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
-
 - **Result:** One cell with a number. Meaning: An estimated vapor pressure in Pa.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -548,7 +504,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_BUBBLE_PRESSURE`
 
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** type `=CUBICEOS.WILSON_BUBBLE_PRESSURE(comps, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -557,7 +512,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | range, one row per component | Pa | One row per component: tc (K), pc (Pa), omega | One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
-
 - **Result:** One cell with a number. Meaning: The estimated bubble pressure in Pa.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -566,7 +520,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_DEW_PRESSURE`
 
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** type `=CUBICEOS.WILSON_DEW_PRESSURE(comps, y, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -575,7 +528,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | range, one row per component | Pa | One row per component: tc (K), pc (Pa), omega | One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
-
 - **Result:** One cell with a number. Meaning: The estimated dew pressure in Pa.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -584,7 +536,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_BUBBLE_TEMPERATURE`
 
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** type `=CUBICEOS.WILSON_BUBBLE_TEMPERATURE(comps, x, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -593,7 +544,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | range, one row per component | Pa | One row per component: tc (K), pc (Pa), omega | One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: The estimated bubble temperature in K.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -602,7 +552,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_DEW_TEMPERATURE`
 
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** type `=CUBICEOS.WILSON_DEW_TEMPERATURE(comps, y, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -611,7 +560,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | range, one row per component | Pa | One row per component: tc (K), pc (Pa), omega | One row per component: tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: The estimated dew temperature in K.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -620,7 +568,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_VAPOR_FRACTION`
 
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
-
 - **Call:** type `=CUBICEOS.WILSON_VAPOR_FRACTION(comps, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -630,7 +577,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -639,7 +585,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.WILSON_FLASH`
 
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
-
 - **Call:** type `=CUBICEOS.WILSON_FLASH(comps, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -649,7 +594,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** Spills over cells: One row: vapor fraction v, all x, all y. Meaning: A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -658,7 +602,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.LN_PHI`
 
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
-
 - **Call:** type `=CUBICEOS.LN_PHI(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -669,7 +612,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
 | `z` | range, one value per component | no unit | Dimensionless compressibility | Dimensionless compressibility, finite >0 and > reduced co-volume B |
-
 - **Result:** Spills over cells: One column of natural log fugacity coefficients. Meaning: Writes n dimensionless natural logarithms of fugacity coefficients.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -678,7 +620,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.TANGENT_PLANE_DISTANCE`
 
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
-
 - **Call:** type `=CUBICEOS.TANGENT_PLANE_DISTANCE(mix, z, w, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -689,7 +630,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `w` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** One cell with a number. Meaning: A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -698,7 +638,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.STABILITY_TEST`
 
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
-
 - **Call:** type `=CUBICEOS.STABILITY_TEST(mix, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -708,7 +647,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** Spills over cells: One row: tm, then trial w; negative tm indicates instability. Meaning: The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -717,7 +655,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.SATURATION_PRESSURE`
 
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
-
 - **Call:** type `=CUBICEOS.SATURATION_PRESSURE(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -726,7 +663,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 and <tc |
-
 - **Result:** One cell with a number. Meaning: Saturation pressure in Pa.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -735,7 +671,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.SATURATION_Z`
 
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
-
 - **Call:** type `=CUBICEOS.SATURATION_Z(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -744,7 +679,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0 and <tc |
-
 - **Result:** Spills over cells: One column: liquid Z, then vapor Z. Meaning: Two dimensionless Z values in liquid, vapor order.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -753,7 +687,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.SATURATION_TEMPERATURE`
 
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
-
 - **Call:** type `=CUBICEOS.SATURATION_TEMPERATURE(family, comp, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -762,7 +695,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | cell, whole number | K | family | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78 |
 | `comp` | range of 3 cells | Pa | Row-major tc (K), pc (Pa), omega | Row-major tc (K), pc (Pa), omega; finite tc,pc >0, omega finite in [-1,3] |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 and <pc |
-
 - **Result:** One cell with a number. Meaning: Saturation temperature in K.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -771,7 +703,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.BUBBLE_PRESSURE`
 
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
-
 - **Call:** type `=CUBICEOS.BUBBLE_PRESSURE(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -780,7 +711,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mix` | range, one row per component | Pa | Rows: family,tc,pc,omega, optional kij row | Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0 |
 | `x` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
-
 - **Result:** Spills over cells: One row: pressure (Pa), then vapor y or liquid x. Meaning: Pressure in Pa and the normalized new-phase composition in y.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -789,7 +719,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.DEW_PRESSURE`
 
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
-
 - **Call:** type `=CUBICEOS.DEW_PRESSURE(mix, y, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -798,7 +727,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mix` | range, one row per component | Pa | Rows: family,tc,pc,omega, optional kij row | Rows: family,tc,pc,omega, optional kij row; family 0 vdW/1 SRK/2 PR/3 PR78; tc(K),pc(Pa) finite >0, omega finite [-1,3]; kij finite <1, symmetric, diagonal 0 |
 | `y` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
-
 - **Result:** Spills over cells: One row: pressure (Pa), then vapor y or liquid x. Meaning: Pressure in Pa and the normalized new-phase composition in x.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
@@ -807,7 +735,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `CUBICEOS.PT_FLASH`
 
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
-
 - **Call:** type `=CUBICEOS.PT_FLASH(mix, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -817,7 +744,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | range, one value per component | no unit | Dimensionless amounts | Dimensionless amounts, finite >=0, finite positive sum, one per component; normalized |
 | `t` | cell, number | K | Temperature in K | Temperature in K, finite >0; EOS alpha root factors must stay >0 |
 | `p` | cell, number | Pa | Pressure in Pa | Pressure in Pa, finite >0 |
-
 - **Result:** Spills over cells: One row: phase (0 liquid, 1 vapor, 2 two-phase, 3 single), v, liquid Z, vapor Z, iterations, all x, all y. Meaning: Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. `#VALUE!` when the solver does not converge: try values away from the critical point.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.

@@ -168,7 +168,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `alpha`
 
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
-
 - **Call:** `ricemath.cubiceos.alpha(family, omega, tr)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -177,7 +176,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `omega` | real scalar (double or single) | 1 | finite acentric factor in [-1, 3]. | finite acentric factor in [-1, 3]. |
 | `tr` | real scalar (double or single) | 1 | finite temperature ratio T/Tc > 0 | finite temperature ratio T/Tc > 0; its root factor must be positive. |
-
 - **Result:** Multiplier (1). Meaning: The dimensionless attraction multiplier.
 - **Errors:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -197,7 +195,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `bubble_pressure`
 
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
-
 - **Call:** `ricemath.cubiceos.bubble_pressure(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -206,19 +203,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mixture` | struct, scalar | no unit | Mixture with fields comps, kij, family. | Mixture with fields comps, kij, family. |
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** `y` vapor fractions, `out` pressure (Pa). Meaning: Pressure in Pa and the normalized new-phase composition in y.
 - **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
 ### `dew_pressure`
 
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
-
 - **Call:** `ricemath.cubiceos.dew_pressure(mixture, y, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -227,33 +219,24 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mixture` | struct, scalar | no unit | Mixture with fields comps, kij, family. | Mixture with fields comps, kij, family. |
 | `y` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** `x` liquid fractions, `out` pressure (Pa). Meaning: Pressure in Pa and the normalized new-phase composition in x.
 - **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
 ### `functions`
 
 - **In plain words:** Lists the names of the functions in the package.
-
 - **Call:** `ricemath.cubiceos.functions()`
 - **Inputs:** none.
 - **Result:** Cell array of gateway names.
 - **Errors:** This call has no C error. A wrong argument count or class throws a MATLAB error.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Reads a stored value from the gateway.
 
 ### `ln_phi`
 
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
-
 - **Call:** `ricemath.cubiceos.ln_phi(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -264,19 +247,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
 | `z` | real vector, n elements | 1 | finite compressibility factor > 0 and > B at this state. | finite compressibility factor > 0 and > B at this state. |
-
 - **Result:** ln φ vector (1). Meaning: Writes n dimensionless natural logarithms of fugacity coefficients.
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 
 ### `ln_phi_shift`
 
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
-
 - **Call:** `ricemath.cubiceos.ln_phi_shift(c, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -285,7 +263,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `c` | real vector, n elements | m³/mol | finite component shift | finite component shift; either sign. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** ln φ correction (1). Meaning: An additive dimensionless correction to ln phi.
 - **Errors:** An input breaks a stated rule or the result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -304,7 +281,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `m_factor`
 
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
-
 - **Call:** `ricemath.cubiceos.m_factor(family, omega)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -312,38 +288,28 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `omega` | real scalar (double or single) | 1 | finite acentric factor in [-1, 3]. | finite acentric factor in [-1, 3]. |
-
 - **Result:** Factor (1). Meaning: The dimensionless factor m.
 - **Errors:** Omega is nonfinite or outside [-1, 3]. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 
 ### `mixture_check`
 
 - **In plain words:** Checks that a mixture is valid before you use it.
-
 - **Call:** `ricemath.cubiceos.mixture_check(mixture)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `mixture` | struct, scalar | no unit | Mixture with fields comps, kij, family. | Mixture with fields comps, kij, family. |
-
 - **Result:** Empty array on success.
 - **Errors:** This call has no C error. A wrong argument count or class throws a MATLAB error.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Reads a stored value from the gateway.
 
 ### `mixture_d2a_dt2`
 
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
-
 - **Call:** `ricemath.cubiceos.mixture_d2a_dt2(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -352,19 +318,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mixture` | struct, scalar | no unit | Mixture with fields comps, kij, family. | Mixture with fields comps, kij, family. |
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** d²a/dT² (a/K²). Meaning: The second derivative of a in Pa m⁶/(mol² K²).
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 
 ### `mixture_params`
 
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
-
 - **Call:** `ricemath.cubiceos.mixture_params(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -373,57 +334,42 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `mixture` | struct, scalar | no unit | Mixture with fields comps, kij, family. | Mixture with fields comps, kij, family. |
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** `a`, `b`, `da_dt`. Meaning: MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 
 ### `omega_a`
 
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
-
 - **Call:** `ricemath.cubiceos.omega_a(family)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
-
 - **Result:** Constant (1). Meaning: The dimensionless attraction constant.
 - **Errors:** It has no error return. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### `omega_b`
 
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
-
 - **Call:** `ricemath.cubiceos.omega_b(family)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
-
 - **Result:** Constant (1). Meaning: The dimensionless co-volume constant.
 - **Errors:** It has no error return. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 
 ### `phase_compositions`
 
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
-
 - **Call:** `ricemath.cubiceos.phase_compositions(z, k, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -432,19 +378,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | real vector, n elements | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
 | `k` | real vector, n elements | 1 | exactly one finite K value > 0 per feed entry. | exactly one finite K value > 0 per feed entry. |
 | `v` | real scalar (double or single) | 1 | finite vapor fraction | finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, |
-
 - **Result:** `x`, `y` liquid/vapor fractions. Meaning: Writes liquid x and vapor y; with a balance root, each phase sums to one.
 - **Errors:** An input breaks a stated rule or an output value is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 
 ### `pressure`
 
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
-
 - **Call:** `ricemath.cubiceos.pressure(mixture, x, t, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -454,19 +395,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `v` | real scalar (double or single) | m³/mol | finite volume > 0 and > the computed co-volume b. | finite volume > 0 and > the computed co-volume b. |
-
 - **Result:** Pressure (Pa). Meaning: Pressure in Pa; the returned finite value can be negative.
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Evaluates the chosen cubic pressure model without volume translation.
 
 ### `pt_flash`
 
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
-
 - **Call:** `ricemath.cubiceos.pt_flash(mixture, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -476,19 +412,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | real vector, n elements | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** `x`, `y`, `out` flash struct. Meaning: Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 - **Errors:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
 ### `pure_a`
 
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
-
 - **Call:** `ricemath.cubiceos.pure_a(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -497,7 +428,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0. The root factor must be positive. | finite temperature > 0. The root factor must be positive. |
-
 - **Result:** a. Meaning: Attraction a in Pa m⁶/mol².
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -517,7 +447,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `pure_b`
 
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
-
 - **Call:** `ricemath.cubiceos.pure_b(family, comp)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -525,19 +454,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
-
 - **Result:** b. Meaning: Co-volume b in m³/mol.
 - **Errors:** A component field breaks a stated rule or the result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Scales the critical molar volume by the family constant.
 
 ### `pure_da_dt`
 
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
-
 - **Call:** `ricemath.cubiceos.pure_da_dt(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -546,19 +470,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0. The root factor must be positive. | finite temperature > 0. The root factor must be positive. |
-
 - **Result:** da/dT. Meaning: The derivative da/dT in Pa m⁶/(mol² K).
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Differentiates the attraction rule analytically.
 
 ### `rachford_rice`
 
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
-
 - **Call:** `ricemath.cubiceos.rachford_rice(z, k)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -566,7 +485,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `z` | real vector, n elements | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
 | `k` | real vector, n elements | 1 | exactly one finite K value > 0 per feed entry. | exactly one finite K value > 0 per feed entry. |
-
 - **Result:** Unconstrained vapor fraction (1). Meaning: A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -585,7 +503,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `reduced`
 
 - **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
-
 - **Call:** `ricemath.cubiceos.reduced(params, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -594,19 +511,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `params` | struct, scalar | no unit | Parameters with fields a, b, da_dt. | Parameters with fields a, b, da_dt. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** `a`, `b` (dimensionless A, B). Meaning: Reduced with dimensionless A and B.
 - **Errors:** It has no checks or error return; bad inputs or overflow can give nonfinite values. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Scales a and b with temperature, pressure and the gas constant.
 
 ### `residual_enthalpy`
 
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
-
 - **Call:** `ricemath.cubiceos.residual_enthalpy(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -617,19 +529,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
 | `z` | real vector, n elements | 1 | finite compressibility factor > 0 and > B at this state. | finite compressibility factor > 0 and > B at this state. |
-
 - **Result:** Enthalpy (J/mol). Meaning: Residual enthalpy in J/mol.
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `residual_entropy`
 
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
-
 - **Call:** `ricemath.cubiceos.residual_entropy(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -640,19 +547,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
 | `z` | real vector, n elements | 1 | finite compressibility factor > 0 and > B at this state. | finite compressibility factor > 0 and > B at this state. |
-
 - **Result:** Entropy (J/(mol K)). Meaning: Residual entropy in J/(mol K).
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `residual_gibbs`
 
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
-
 - **Call:** `ricemath.cubiceos.residual_gibbs(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -663,19 +565,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
 | `z` | real vector, n elements | 1 | finite compressibility factor > 0 and > B at this state. | finite compressibility factor > 0 and > B at this state. |
-
 - **Result:** Gibbs energy (J/mol). Meaning: Residual Gibbs energy in J/mol.
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 
 ### `saturation_pressure`
 
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
-
 - **Call:** `ricemath.cubiceos.saturation_pressure(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -684,19 +581,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0 and < tc. | finite temperature > 0 and < tc. |
-
 - **Result:** Pressure (Pa). Meaning: Saturation pressure in Pa.
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 
 ### `saturation_temperature`
 
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
-
 - **Call:** `ricemath.cubiceos.saturation_temperature(family, comp, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -705,19 +597,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0 and < pc. | finite pressure > 0 and < pc. |
-
 - **Result:** Temperature (K). Meaning: Saturation temperature in K.
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 
 ### `saturation_z`
 
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
-
 - **Call:** `ricemath.cubiceos.saturation_z(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -726,19 +613,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0 and < tc. | finite temperature > 0 and < tc. |
-
 - **Result:** Row vector `[z_liquid, z_vapor]` (1). Meaning: Two dimensionless Z values in liquid, vapor order.
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 
 ### `stability_test`
 
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
-
 - **Call:** `ricemath.cubiceos.stability_test(mixture, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -748,19 +630,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | real vector, n elements | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** `out` trial fractions, `tm` distance (1). Meaning: The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 - **Errors:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 
 ### `tangent_plane_distance`
 
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
-
 - **Call:** `ricemath.cubiceos.tangent_plane_distance(mixture, z, w, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -771,19 +648,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `w` | real vector, n elements | 1 or mol | trial composition with n finite entries >= 0 and a finite sum > 0. | trial composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** Distance (1). Meaning: A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 - **Errors:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 
 ### `translated_volume`
 
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
-
 - **Call:** `ricemath.cubiceos.translated_volume(x, c, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -792,33 +664,24 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `x` | real vector, n elements | 1 or mol | finite amounts >= 0, with a finite sum > 0. | finite amounts >= 0, with a finite sum > 0. |
 | `c` | real vector, n elements | m³/mol | one finite shift per entry of x | one finite shift per entry of x; either sign. |
 | `v` | real scalar (double or single) | m³/mol | finite unshifted volume | finite unshifted volume; either sign. |
-
 - **Result:** Shifted volume (m³/mol). Meaning: The shifted molar volume in m³/mol; it can be zero or negative.
 - **Errors:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Subtracts the composition-weighted shift from v.
 
 ### `version`
 
 - **In plain words:** Tells you which version of the library the package uses.
-
 - **Call:** `ricemath.cubiceos.version()`
 - **Inputs:** none.
 - **Result:** Version string.
 - **Errors:** This call has no C error. A wrong argument count or class throws a MATLAB error.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Reads a stored value from the gateway.
 
 ### `wilson_bubble_pressure`
 
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** `ricemath.cubiceos.wilson_bubble_pressure(comps, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -827,19 +690,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | struct, scalar | components | a nonempty slice | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. Components with fields tc, pc, omega (equal-length vectors). |
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** Pressure (Pa). Meaning: The estimated bubble pressure in Pa.
 - **Errors:** An input breaks a stated rule, no finite result exists. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Combines pure Wilson pressures with composition weights.
 
 ### `wilson_bubble_temperature`
 
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** `ricemath.cubiceos.wilson_bubble_temperature(comps, x, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -848,19 +706,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | struct, scalar | components | a nonempty slice | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. Components with fields tc, pc, omega (equal-length vectors). |
 | `x` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** Temperature (K). Meaning: The estimated bubble temperature in K.
 - **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### `wilson_dew_pressure`
 
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** `ricemath.cubiceos.wilson_dew_pressure(comps, y, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -869,19 +722,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | struct, scalar | components | a nonempty slice | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. Components with fields tc, pc, omega (equal-length vectors). |
 | `y` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** Pressure (Pa). Meaning: The estimated dew pressure in Pa.
 - **Errors:** An input breaks a stated rule, no finite result exists. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Combines pure Wilson pressures with composition weights.
 
 ### `wilson_dew_temperature`
 
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
 - **Call:** `ricemath.cubiceos.wilson_dew_temperature(comps, y, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -890,19 +738,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comps` | struct, scalar | components | a nonempty slice | a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. Components with fields tc, pc, omega (equal-length vectors). |
 | `y` | real vector, n elements | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** Temperature (K). Meaning: The estimated dew temperature in K.
 - **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
 ### `wilson_flash`
 
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
-
 - **Call:** `ricemath.cubiceos.wilson_flash(comps, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -912,19 +755,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | real vector, n elements | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** `k`, `x`, `y`, `out` vapor fraction. Meaning: A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 
 ### `wilson_k`
 
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
-
 - **Call:** `ricemath.cubiceos.wilson_k(comp, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -933,7 +771,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** K ratio (1). Meaning: A dimensionless K estimate.
 - **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -953,7 +790,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `wilson_ln_k`
 
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
-
 - **Call:** `ricemath.cubiceos.wilson_ln_k(comp, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -962,19 +798,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** ln K (1). Meaning: The dimensionless natural logarithm of the K estimate.
 - **Errors:** A component or state input breaks a stated rule or the result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilson_pressure`
 
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
-
 - **Call:** `ricemath.cubiceos.wilson_pressure(comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -982,19 +813,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 |---|---|---|---|---|
 | `comp` | struct, scalar | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3] | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. Component with fields tc, pc, omega (real scalars). |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
-
 - **Result:** Pressure (Pa). Meaning: An estimated vapor pressure in Pa.
 - **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilson_vapor_fraction`
 
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
-
 - **Call:** `ricemath.cubiceos.wilson_vapor_fraction(comps, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -1004,19 +830,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `z` | real vector, n elements | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. | feed composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | real scalar (double or single) | K | finite temperature > 0. | finite temperature > 0. |
 | `p` | real scalar (double or single) | Pa | finite pressure > 0. | finite pressure > 0. |
-
 - **Result:** `k` ratios, `out` vapor fraction. Meaning: A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input, or `ricemath:cubiceos:no_convergence` when the solver does not converge. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 
 ### `z_phase`
 
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
-
 - **Call:** `ricemath.cubiceos.z_phase(family, a, b, phase)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -1026,7 +847,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `a` | real scalar (double or single) | 1 | finite reduced attraction A >= 0. | finite reduced attraction A >= 0. |
 | `b` | real scalar (double or single) | 1 | finite reduced co-volume B > 0. | finite reduced co-volume B > 0. |
 | `phase` | double or single scalar | no unit | Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy | Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie. Phase choice: 0 liquid, 1 vapor, 2 stable. |
-
 - **Result:** Selected Z (1). Meaning: One dimensionless compressibility factor Z > B.
 - **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
@@ -1045,7 +865,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 ### `z_roots`
 
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
-
 - **Call:** `ricemath.cubiceos.z_roots(family, a, b)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -1054,13 +873,9 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 | `family` | double or single scalar | no unit | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | any Family choice. Model choice: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
 | `a` | real scalar (double or single) | 1 | finite reduced attraction A >= 0. | finite reduced attraction A >= 0. |
 | `b` | real scalar (double or single) | 1 | finite reduced co-volume B > 0. | finite reduced co-volume B > 0. |
-
 - **Result:** `count`, `z` (ascending roots > B). Meaning: Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
 - **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
-- **Example:**
-
-  No printed result is recorded for this function yet. Use the call form above.
-
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 
 ## Errors
