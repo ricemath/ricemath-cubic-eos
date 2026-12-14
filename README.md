@@ -42,7 +42,7 @@ Import the crate in your code:
 use ricemath_cubic_eos as eos;
 ```
 
-Other languages use the same method in the same repository. Use the Languages line at the top of this page. Python: `pip install pyrmathcubiceos`. JavaScript: `npm install @ricemath/cubic-eos`. Perl: `cpanm Math::RiceMath::CubicEos` ([install instructions](docs/perl.md)).
+Other languages use the same method in the same repository. Use the Languages line at the top of this page. Python: `pip install pyrmathcubiceos`. JavaScript: `npm install @ricemath/cubic-eos`. Perl: `cpanm Math::RiceMath::CubicEos` ([install instructions](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md)).
 
 ## Quick start
 
