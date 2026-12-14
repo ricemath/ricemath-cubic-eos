@@ -15,3 +15,4 @@ The checker also finds tracked Cargo.lock files, so a new lockfile needs a setup
 Final focused checks pass: bash syntax, Node syntax, prerequisite regressions, and git diff --check. No library or gate step was changed. The full gate is still compiling Rust tests.
 Rust workspace tests are passing. The first full gate run continues through the examples and language bindings. The focused suite remains green after the final checker edits.
 The full offline gate continues. No failing check has been reported.
+The full offline gate continues. No failing check has been reported.
