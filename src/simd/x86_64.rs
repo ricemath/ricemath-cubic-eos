@@ -101,7 +101,7 @@ fn shift_avx2(c: &[f64; 4], t: &[f64; 4], p: &[f64; 4], r: f64, single: bool) ->
 }
 
 fn quad<T: Float>(x: &[T]) -> Option<[f64; 4]> {
-    x.first_chunk::<4>().map(|a| a.map(|v| v.to_f64()))
+    x.first_chunk::<4>().map(|a| a.map(Float::to_f64))
 }
 
 /// AVX2 version of `m_factor` for each lane. Call only when [`active`] is true.
@@ -161,19 +161,17 @@ pub(crate) fn ln_phi_shift_lanes<T: Float>(
         .zip(p.chunks(4))
         .zip(out.chunks_mut(4));
     for (((c, t), p), r) in lanes {
-        let v = if c.len() == 4 {
-            let (a, b, d) = (quad(c), quad(t), quad(p));
+        let v = match (quad(c), quad(t), quad(p)) {
             // SAFETY: the caller checked that the processor has AVX2 (`active`).
-            Some(unsafe { shift_avx2(&a, &b, &d, rg, single) })
-        } else {
-            None
+            (Some(a), Some(b), Some(d)) => Some(unsafe { shift_avx2(&a, &b, &d, rg, single) }),
+            _ => None,
         };
         for (i, (((c, t), p), r)) in c.iter().zip(t).zip(p).zip(r).enumerate() {
             let good = check_finite("c", *c).is_ok()
                 && check_positive("t", *t).is_ok()
                 && check_positive("p", *p).is_ok();
-            *r = match v {
-                Some(q) if good && T::from_f64(q[i]).is_finite() => Ok(T::from_f64(q[i])),
+            *r = match v.and_then(|q| q.get(i).copied()) {
+                Some(q) if good && T::from_f64(q).is_finite() => Ok(T::from_f64(q)),
                 _ => ln_phi_shift(*c, *t, *p),
             };
         }
