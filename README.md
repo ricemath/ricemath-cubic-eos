@@ -202,7 +202,7 @@ Method of `Family`.
 |---|---|---|---|
 | `self` | `Family` | none | any Family choice. |
 
-- **Result:** Two dimensionless constants, d1 and d2.
+- **Result:** Type: `(T, T)`. Two dimensionless constants, d1 and d2.
 
   Types: `Family` is an enum with the choices `VanDerWaals`, `Srk`, `Pr` and `Pr78`. It has no unit.
 
@@ -238,7 +238,7 @@ pub fn omega_a<T: Float>(family: Family) -> T
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
 
-- **Result:** The dimensionless attraction constant.
+- **Result:** Type: `T`. The dimensionless attraction constant.
 
 - **Errors:** It has no error return.
 
@@ -272,7 +272,7 @@ pub fn omega_b<T: Float>(family: Family) -> T
 |---|---|---|---|
 | `family` | `Family` | none | any Family choice. |
 
-- **Result:** The dimensionless co-volume constant.
+- **Result:** Type: `T`. The dimensionless co-volume constant.
 
 - **Errors:** It has no error return.
 
@@ -307,7 +307,7 @@ pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error>
 | `family` | `Family` | none | any Family choice. |
 | `omega` | `T` | 1 | finite acentric factor in [-1, 3]. |
 
-- **Result:** The dimensionless factor m.
+- **Result:** Type: `T`. The dimensionless factor m.
 
 - **Errors:** Omega is nonfinite or outside [-1, 3]. The `Error` type is described in [Errors](#errors).
 
@@ -343,7 +343,7 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error>
 | `omega` | `T` | 1 | finite acentric factor in [-1, 3]. |
 | `tr` | `T` | 1 | finite temperature ratio T/Tc > 0; its root factor must be positive. |
 
-- **Result:** The dimensionless attraction multiplier.
+- **Result:** Type: `T`. The dimensionless attraction multiplier.
 
 - **Errors:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. The `Error` type is described in [Errors](#errors).
 
@@ -379,9 +379,9 @@ pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, 
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
 
-- **Result:** Attraction a in Pa m⁶/mol².
+- **Result:** Type: `T`. Attraction a in Pa m⁶/mol².
 
-  Types: `Component<T>` has three public fields: `tc` (critical temperature, K), `pc` (critical pressure, Pa) and `omega` (acentric factor, 1).
+  Types: `Component<T>` has three public fields: `tc: T` (critical temperature, K), `pc: T` (critical pressure, Pa) and `omega: T` (acentric factor, 1).
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -418,7 +418,7 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. The root factor must be positive. |
 
-- **Result:** The derivative da/dT in Pa m⁶/(mol² K).
+- **Result:** Type: `T`. The derivative da/dT in Pa m⁶/(mol² K).
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -454,7 +454,7 @@ pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error>
 | `family` | `Family` | none | any Family choice. |
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 
-- **Result:** Co-volume b in m³/mol.
+- **Result:** Type: `T`. Co-volume b in m³/mol.
 
 - **Errors:** A component field breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -493,7 +493,7 @@ Method of `Mixture`.
 | `comps` | `&'a [Component<T>]` | components | at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. |
 | `kij` | `&'a [T]` | 1 | empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal. |
 
-- **Result:** A Mixture that borrows the input slices.
+- **Result:** Type: `Mixture<'a, T>`. A Mixture that borrows the input slices. It has no physical unit. Its fields are private; use `family`, `components`, `count` and `kij` to inspect it.
 
   Types: `Mixture` holds the family, the components and `kij`. Its fields are private. Read them with `family`, `components`, `count` and `kij`.
 
@@ -533,7 +533,7 @@ Method of `Mixture`.
 |---|---|---|---|
 | `self` | `Mixture` | none | a checked Mixture. |
 
-- **Result:** The stored Family choice.
+- **Result:** Type: `Family`. The stored Family choice. No physical unit.
 
 - **Errors:** It has no error return.
 
@@ -570,7 +570,7 @@ Method of `Mixture`.
 |---|---|---|---|
 | `self` | `Mixture` | none | a checked Mixture. |
 
-- **Result:** A borrowed slice of the checked Component values.
+- **Result:** Type: `&'a [Component<T>]`. A borrowed slice of the checked Component values. No physical unit.
 
 - **Errors:** It has no error return.
 
@@ -608,7 +608,7 @@ Method of `Mixture`.
 |---|---|---|---|
 | `self` | `Mixture` | none | a checked Mixture. |
 
-- **Result:** An integer n >= 1 (no unit).
+- **Result:** Type: `usize`. An integer n >= 1 (no unit).
 
 - **Errors:** It has no error return.
 
@@ -646,7 +646,7 @@ Method of `Mixture`.
 | `self` | `Mixture` | none | a checked Mixture. |
 | `i`, `j` | `usize`, `usize` | none | zero-based indices; use each in 0..n. |
 
-- **Result:** The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
+- **Result:** Type: `T`. The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
 
 - **Errors:** It does not validate indices; index arithmetic can overflow and panic, and an oversized column can access another row.
 
@@ -685,9 +685,9 @@ pub fn mixture_params<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, work: &mut 
 | `t` | `T` | K | finite temperature > 0. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
 
-- **Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+- **Result:** Type: `MixParams<T>`. MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 
-  Types: `MixParams<T>` has three public fields: `a` (Pa m⁶/mol²), `b` (m³/mol) and `da_dt` (Pa m⁶/(mol² K)).
+  Types: `MixParams<T>` has three public fields: `a: T` (attraction, Pa m⁶/mol²), `b: T` (co-volume, m³/mol) and `da_dt: T` (temperature derivative of attraction, Pa m⁶/(mol² K)).
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -729,7 +729,7 @@ Module `ricemath_cubic_eos::mixing`.
 | `t` | `T` | K | finite temperature > 0. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. |
 
-- **Result:** The second derivative of a in Pa m⁶/(mol² K²).
+- **Result:** Type: `T`. The second derivative of a in Pa m⁶/(mol² K²).
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -769,9 +769,9 @@ Method of `MixParams`.
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** Reduced with dimensionless A and B.
+- **Result:** Type: `Reduced<T>`. Reduced with dimensionless A and B.
 
-  Types: `Reduced<T>` has two public fields: `a` (A, 1) and `b` (B, 1).
+  Types: `Reduced<T>` has two public fields: `a: T` (reduced attraction A, 1) and `b: T` (reduced co-volume B, 1).
 
 - **Errors:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
 
@@ -812,7 +812,7 @@ Method of `Reduced`.
 | `family` | `Family` | none | any Family choice. |
 | `z` | `T` | 1 | finite compressibility factor > B. |
 
-- **Result:** The dimensionless attraction logarithm L.
+- **Result:** Type: `T`. The dimensionless attraction logarithm L.
 
 - **Errors:** It has no checks or error return; invalid inputs can give NaN or infinity.
 
@@ -853,7 +853,7 @@ Method of `Reduced`.
 |---|---|---|---|
 | `z` | `T` | 1 | finite compressibility factor > B. |
 
-- **Result:** The dimensionless natural logarithm of Z minus B.
+- **Result:** Type: `T`. The dimensionless natural logarithm of Z minus B.
 
 - **Errors:** It has no checks or error return; invalid inputs can give NaN or infinity.
 
@@ -894,9 +894,9 @@ pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error>
 | `a` | `T` | 1 | finite reduced attraction A >= 0. |
 | `b` | `T` | 1 | finite reduced co-volume B > 0. |
 
-- **Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+- **Result:** Type: `Roots<T>`. Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
 
-  Types: `Roots<T>` has two public fields: `count` (the number of real roots kept, 0 to 3) and `z` (an array of three Z values, 1). Only the first `count` entries are roots, in ascending order.
+  Types: `Roots<T>` has two public fields: `count: usize` (the number of real roots kept, no unit) and `z: [T; 3]` (three Z values, 1). A successful call keeps 1 to 3 roots. Only the first `count` entries are roots, in ascending order.
 
 - **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -933,7 +933,7 @@ pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, 
 | `b` | `T` | 1 | finite reduced co-volume B > 0. |
 | `phase` | `Phase` | none | Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie. |
 
-- **Result:** One dimensionless compressibility factor Z > B.
+- **Result:** Type: `T`. One dimensionless compressibility factor Z > B.
 
   Types: `Phase` is an enum with the choices `Liquid`, `Vapor` and `Stable`.
 
@@ -973,7 +973,7 @@ pub fn pressure<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, v: T, work: &mut 
 | `v` | `T` | m³/mol | finite volume > 0 and > the computed co-volume b. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
-- **Result:** Pressure in Pa; the returned finite value can be negative.
+- **Result:** Type: `T`. Pressure in Pa; the returned finite value can be negative.
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1012,7 +1012,7 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error>
 | `c` | `&[T]` | m³/mol | one finite shift per entry of x; either sign. |
 | `v` | `T` | m³/mol | finite unshifted volume; either sign. |
 
-- **Result:** The shifted molar volume in m³/mol; it can be zero or negative.
+- **Result:** Type: `T`. The shifted molar volume in m³/mol; it can be zero or negative.
 
 - **Errors:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. The `Error` type is described in [Errors](#errors).
 
@@ -1048,7 +1048,7 @@ pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error>
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** An additive dimensionless correction to ln phi.
+- **Result:** Type: `T`. An additive dimensionless correction to ln phi.
 
 - **Errors:** An input breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1088,7 +1088,7 @@ pub fn ln_phi<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T, work: &
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 | `out` | `&mut [T]` | 1 | writable output with at least n entries. |
 
-- **Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
+- **Result:** Type: `()`. Writes n dimensionless natural logarithms of fugacity coefficients.
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1134,7 +1134,7 @@ pub fn residual_enthalpy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z:
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
-- **Result:** Residual enthalpy in J/mol.
+- **Result:** Type: `T`. Residual enthalpy in J/mol.
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1179,7 +1179,7 @@ pub fn residual_entropy<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: 
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
-- **Result:** Residual entropy in J/(mol K).
+- **Result:** Type: `T`. Residual entropy in J/(mol K).
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1224,7 +1224,7 @@ pub fn residual_gibbs<T: Float>(mix: &Mixture<'_, T>, x: &[T], t: T, p: T, z: T,
 | `z` | `T` | 1 | finite compressibility factor > 0 and > B at this state. |
 | `work` | `&mut [T]` | temporary values | at least 3 * n entries (MIX_WORK * n). |
 
-- **Result:** Residual Gibbs energy in J/mol.
+- **Result:** Type: `T`. Residual Gibbs energy in J/mol.
 
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1265,7 +1265,7 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error>
 | `z` | `&[T]` | 1 or mol | feed composition with one or more finite entries >= 0 and a finite sum > 0. |
 | `k` | `&[T]` | 1 | exactly one finite K value > 0 per feed entry. |
 
-- **Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+- **Result:** Type: `T`. A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1302,7 +1302,7 @@ pub fn phase_compositions<T: Float>(z: &[T], k: &[T], v: T, x: &mut [T], y: &mut
 | `v` | `T` | 1 | finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. |
 | `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least one slot per feed entry. |
 
-- **Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
+- **Result:** Type: `()`. Writes liquid x and vapor y; with a balance root, each phase sums to one.
 
 - **Errors:** An input breaks a stated rule or an output value is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1343,7 +1343,7 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error>
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** A dimensionless K estimate.
+- **Result:** Type: `T`. A dimensionless K estimate.
 
 - **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. The `Error` type is described in [Errors](#errors).
 
@@ -1380,7 +1380,7 @@ pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error
 | `t` | `T` | K | finite temperature > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** The dimensionless natural logarithm of the K estimate.
+- **Result:** Type: `T`. The dimensionless natural logarithm of the K estimate.
 
 - **Errors:** A component or state input breaks a stated rule or the result is not finite. The `Error` type is described in [Errors](#errors).
 
@@ -1416,7 +1416,7 @@ pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error>
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0. |
 
-- **Result:** An estimated vapor pressure in Pa.
+- **Result:** Type: `T`. An estimated vapor pressure in Pa.
 
 - **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. The `Error` type is described in [Errors](#errors).
 
@@ -1455,7 +1455,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 
-- **Result:** The estimated bubble pressure in Pa.
+- **Result:** Type: `T`. The estimated bubble pressure in Pa.
 
 - **Errors:** An input breaks a stated rule, no finite result exists. The `Error` type is described in [Errors](#errors).
 
@@ -1494,7 +1494,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `x` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** The estimated bubble temperature in K.
+- **Result:** Type: `T`. The estimated bubble temperature in K.
 
 - **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1533,7 +1533,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `t` | `T` | K | finite temperature > 0. |
 
-- **Result:** The estimated dew pressure in Pa.
+- **Result:** Type: `T`. The estimated dew pressure in Pa.
 
 - **Errors:** An input breaks a stated rule, no finite result exists. The `Error` type is described in [Errors](#errors).
 
@@ -1572,7 +1572,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `y` | `&[T]` | 1 or mol | composition with n finite entries >= 0 and a finite sum > 0. |
 | `p` | `T` | Pa | finite pressure > 0. |
 
-- **Result:** The estimated dew temperature in K.
+- **Result:** Type: `T`. The estimated dew temperature in K.
 
 - **Errors:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1613,7 +1613,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `p` | `T` | Pa | finite pressure > 0. |
 | `k` | `&mut [T]` | 1 | writable K output with at least n entries. |
 
-- **Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+- **Result:** Type: `T`. A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. The `Error` type is described in [Errors](#errors).
 
@@ -1658,7 +1658,7 @@ Module `ricemath_cubic_eos::wilson`.
 | `k` | `&mut [T]` | 1 | writable K output with at least n entries. |
 | `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least n entries. |
 
-- **Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+- **Result:** Type: `T`. A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. The `Error` type is described in [Errors](#errors).
 
@@ -1703,9 +1703,9 @@ pub fn pt_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut 
 | `work` | `&mut [T]` | temporary values | at least 6 * n entries (FLASH_WORK * n). |
 | `x`, `y` | `&mut [T]`, `&mut [T]` | 1 | writable liquid and vapor outputs, each with at least n entries. |
 
-- **Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
+- **Result:** Type: `Flash<T>`. Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 
-  Types: `Flash<T>` has the public fields `phase` (a `FlashPhase`), `v` (vapor fraction, 1), `z_liquid` (1), `z_vapor` (1) and `iterations` (a `u32` count). `FlashPhase` is an enum with the choices `Liquid`, `Vapor`, `TwoPhase` and `Single`.
+  Types: `Flash<T>` has the public fields `phase` (a `FlashPhase`), `v: T` (vapor fraction, 1), `z_liquid: T` (liquid compressibility factor, 1), `z_vapor: T` (vapor compressibility factor, 1) and `iterations: u32` (update count, no unit). `FlashPhase` is an enum with the choices `Liquid`, `Vapor`, `TwoPhase` and `Single`.
 
 - **Errors:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. The `Error` type is described in [Errors](#errors).
 
@@ -1754,7 +1754,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `p` | `T` | Pa | finite pressure > 0. |
 | `work` | `&mut [T]` | temporary values | at least 5 * n entries. |
 
-- **Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+- **Result:** Type: `T`. A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 
 - **Errors:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. The `Error` type is described in [Errors](#errors).
 
@@ -1798,7 +1798,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `work` | `&mut [T]` | temporary values | at least 6 * n entries. |
 | `out` | `&mut [T]` | 1 | writable trial-composition output with at least n entries. |
 
-- **Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+- **Result:** Type: `T`. The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 
 - **Errors:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1842,7 +1842,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0 and < tc. |
 
-- **Result:** Saturation pressure in Pa.
+- **Result:** Type: `T`. Saturation pressure in Pa.
 
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1881,7 +1881,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `t` | `T` | K | finite temperature > 0 and < tc. |
 
-- **Result:** Two dimensionless Z values in liquid, vapor order.
+- **Result:** Type: `[T; 2]`. Two dimensionless Z values in liquid, vapor order.
 
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1920,7 +1920,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `comp` | `&Component<T>` | component | tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. |
 | `p` | `T` | Pa | finite pressure > 0 and < pc. |
 
-- **Result:** Saturation temperature in K.
+- **Result:** Type: `T`. Saturation temperature in K.
 
 - **Errors:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. The `Error` type is described in [Errors](#errors).
 
@@ -1961,7 +1961,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `work` | `&mut [T]` | temporary values | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `y` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
-- **Result:** Pressure in Pa and the normalized new-phase composition in y.
+- **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in y.
 
 - **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. The `Error` type is described in [Errors](#errors).
 
@@ -2007,7 +2007,7 @@ Module `ricemath_cubic_eos::fugacity`.
 | `work` | `&mut [T]` | temporary values | at least SATURATION_WORK * n entries, which is 6 * n. |
 | `x` | `&mut [T]` | 1 | writable new-phase composition with at least n entries. |
 
-- **Result:** Pressure in Pa and the normalized new-phase composition in x.
+- **Result:** Type: `T`. Pressure in Pa and the normalized new-phase composition in x.
 
 - **Errors:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. The `Error` type is described in [Errors](#errors).
 
@@ -2049,7 +2049,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `v` | `f64` | units unchanged | any f64 value, including NaN and infinity. |
 
-- **Result:** The nearest value in the target f32 or f64 type.
+- **Result:** Type: `T`. The nearest value in the target f32 or f64 type. Units are the same as the input.
 
 - **Errors:** It has no error return; values beyond the target range can become infinity.
 
@@ -2085,7 +2085,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | units unchanged | any f32 or f64 value. |
 
-- **Result:** The value as f64, exact for finite input.
+- **Result:** Type: `f64`. The value as f64, exact for finite input. Units are the same as the input.
 
 - **Errors:** It has no error return; special values remain special values.
 
@@ -2121,7 +2121,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | units unchanged | any number. |
 
-- **Result:** The absolute value.
+- **Result:** Type: `T`. The absolute value. Units are the same as the input.
 
 - **Errors:** It has no error return; NaN stays NaN.
 
@@ -2157,7 +2157,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | input units | use a value >= 0 for a real result. |
 
-- **Result:** The square root; its units are the square root of the input units.
+- **Result:** Type: `T`. The square root; its units are the square root of the input units.
 
 - **Errors:** It has no error return; negative input gives NaN.
 
@@ -2193,7 +2193,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | input units | any number, including negative values. |
 
-- **Result:** The cube root; its units are the cube root of the input units.
+- **Result:** Type: `T`. The cube root; its units are the cube root of the input units.
 
 - **Errors:** It has no error return; NaN stays NaN.
 
@@ -2229,7 +2229,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | 1 | any exponent. |
 
-- **Result:** The dimensionless exponential.
+- **Result:** Type: `T`. The dimensionless exponential.
 
 - **Errors:** It has no error return; overflow gives infinity, underflow can give zero, and NaN stays NaN.
 
@@ -2265,7 +2265,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | 1 | use a value > 0 for a finite result. |
 
-- **Result:** The dimensionless natural logarithm.
+- **Result:** Type: `T`. The dimensionless natural logarithm.
 
 - **Errors:** It has no error return; zero gives negative infinity, negative input gives NaN, and infinity stays infinity.
 
@@ -2301,7 +2301,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | 1 | use a value > -1 for a finite result. |
 
-- **Result:** The dimensionless natural logarithm of one plus the input.
+- **Result:** Type: `T`. The dimensionless natural logarithm of one plus the input.
 
 - **Errors:** It has no error return; -1 gives negative infinity, smaller input gives NaN, and positive infinity stays infinity.
 
@@ -2337,7 +2337,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | rad | any finite angle for a defined result. |
 
-- **Result:** A dimensionless value in [-1, 1] for finite input.
+- **Result:** Type: `T`. A dimensionless value in [-1, 1] for finite input.
 
 - **Errors:** It has no error return; infinite or NaN input gives NaN.
 
@@ -2373,7 +2373,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | 1 | use a finite value in [-1, 1]. |
 
-- **Result:** An angle in rad in [0, pi].
+- **Result:** Type: `T`. An angle in rad in [0, pi].
 
 - **Errors:** It has no error return; input outside [-1, 1] or NaN gives NaN.
 
@@ -2407,9 +2407,11 @@ Method of the `Float` trait.
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| | | | `self`, `a`: numbers with any units whose product has the units of b. `b`: number with the same units as the product; all numeric values are accepted. |
+| `self` | `T` | any | First factor; any number. |
+| `a` | `T` | any | Second factor; any number. |
+| `b` | `T` | units of self * a | Added value; any number. |
 
-- **Result:** The rounded product plus b, in the units of b.
+- **Result:** Type: `T`. The rounded product plus b, in the units of b.
 
 - **Errors:** It has no error return; undefined operations give NaN and overflow can give infinity.
 
@@ -2445,7 +2447,7 @@ Method of the `Float` trait.
 |---|---|---|---|
 | `self` | `f32` or `f64` | any units | any number. |
 
-- **Result:** True for finite values and false for infinity or NaN.
+- **Result:** Type: `bool`. True for finite values and false for infinity or NaN.
 
 - **Errors:** It has no error return.
 
@@ -2461,7 +2463,7 @@ println!("is_finite = {v}");
 is_finite = false
 ```
 
-- **Method:** Uses the number type's finite-value test. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
+- **Method:** Uses the number type's finite-value test.
 
 ## Errors
 
@@ -2504,16 +2506,16 @@ All transcendental math uses `libm`, the only library dependency.
 
 `Float` supplies `from_f64`, `to_f64`, `abs`, `sqrt`, `cbrt`, `exp`, `ln`, `ln_1p`, `cos`, `acos`, `mul_add` and `is_finite`. For `f64`, the inherent method wins on a plain call. Use `Float::sqrt(x)` or `<f32 as Float>::from_f64(v)` to call the trait method.
 
-`pt_flash` does not runa stability test. Its single-phase labels come from K signs or the
+`pt_flash` does not run a stability test. Its single-phase labels come from K signs or the
 vapor fraction; a trivial solution returns `FlashPhase::Single` with NaN vapor fraction.
 It may return `NoConvergence` near critical points. PH flash is outside this release.
 
 ## Accuracy
 
-We compared every function with a reference value. The [validation report](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/validation-report.json) lists 23 functions in each number type: 3,153 test rows per type, and 291 of them check that an error is returned.
+We compared the 23 core functions with reference values. The [validation report](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/validation-report.json) lists 23 functions in each number type: 3,153 test rows per type, and 291 of them check that an error is returned.
 
 - The reference values come from 60-digit calculations that a second 80-digit calculation checked.
-- For some rows, the reference values come from a second program written with numpy and scipy in float64. Other rows check properties and material balances.
+- A separate program uses numpy and scipy in float64 to check the same mathematics. Other checks test properties and material balances.
 - The report gives the error in units of machine epsilon times the size of the reference value. The report states a bound for each function.
 
 The largest error is in `pressure`. For `f64` it is 152,700 units, about 3.4e-11 of the value (bound: 1,049,000 units). For `f32` it is 61,890 units, about 7.4e-03 of the value (bound: 262,100 units).
