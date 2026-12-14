@@ -53,18 +53,18 @@ is [ Math::RiceMath::CubicEos::FFI::library_names('linux') ],
     local @INC = ( $temp, @INC );
     local %ENV = %ENV;
     delete @ENV{qw( RICEMATH_CUBICEOS_LIB RICEMATH_CUBIC_EOS_LIB )};
-    $ENV{RICEMATH_TEST_ALIEN_LIB} = "$temp/alien";
-    $ENV{RICEMATH_TEST_CHECKLIB}  = "$temp/checklib";
+    local $ENV{RICEMATH_TEST_ALIEN_LIB} = "$temp/alien";
+    local $ENV{RICEMATH_TEST_CHECKLIB}  = "$temp/checklib";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/alien", 'Alien returns a library file';
-    $ENV{RICEMATH_CUBICEOS_LIB} = "$temp/checklib";
+    local $ENV{RICEMATH_CUBICEOS_LIB} = "$temp/checklib";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/checklib", 'override precedes Alien';
     delete $ENV{RICEMATH_CUBICEOS_LIB};
-    $ENV{RICEMATH_TEST_ALIEN_LIB} = "$temp/missing";
+    local $ENV{RICEMATH_TEST_ALIEN_LIB} = "$temp/missing";
     is Math::RiceMath::CubicEos::FFI::find_library(), $shared, 'share directory precedes CheckLib';
     unlink $shared or croak "Cannot remove sample: $OS_ERROR";
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/checklib", 'CheckLib finds a file';
-    $ENV{RICEMATH_TEST_CHECKLIB} = "$temp/missing";
-    $ENV{LD_LIBRARY_PATH}        = $temp;
+    local $ENV{RICEMATH_TEST_CHECKLIB} = "$temp/missing";
+    local $ENV{LD_LIBRARY_PATH}        = $temp;
     is Math::RiceMath::CubicEos::FFI::find_library(), "$temp/$name",
         'missing optional result falls through to the system path';
 }

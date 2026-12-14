@@ -4,12 +4,14 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use version 0.77 ();
-use Carp         qw( croak );
-use English      qw( -no_match_vars );
-use File::Find   qw( find );
-use FindBin      qw( $Bin );
-use Cwd          qw( abs_path );
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
+use version 0.77          ();
+use Carp                  qw( croak );
+use English               qw( -no_match_vars );
+use File::Find            qw( find );
+use FindBin               qw( $Bin );
+use Cwd                   qw( abs_path );
 
 my $dist = abs_path "$Bin/..";
 chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
@@ -49,6 +51,28 @@ if ( -f '../Cargo.toml' ) {
     is $have, $version, 'version matches Cargo.toml';
 }
 is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74, 'the 37 functions and their f32 twins';
+
+# Given generated release metadata, it validates as meta-spec 2 with the CPAN fields.
+if ( -f 'META.json' ) {
+    my $meta      = CPAN::Meta->load_file('META.json');
+    my $data      = $meta->as_struct;
+    my $validator = CPAN::Meta::Validator->new($data);
+    ok $validator->validate, 'META.json validates' or diag [ $validator->errors ];
+    is $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2';
+    is $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author';
+    is $data->{license}, [qw( mit apache_2_0 )],                'metadata has both licences';
+    is $data->{resources}{homepage},
+        'https://github.com/ricemath/ricemath-cubic-eos/blob/HEAD/docs/perl.md', 'homepage';
+    is $data->{resources}{repository},
+        {
+        type => 'git',
+        url  => 'https://github.com/ricemath/ricemath-cubic-eos.git',
+        web  => 'https://github.com/ricemath/ricemath-cubic-eos',
+        },
+        'repository';
+    is $data->{resources}{bugtracker}{web},
+        'https://github.com/ricemath/ricemath-cubic-eos/issues', 'bugtracker';
+}
 
 done_testing;
 
