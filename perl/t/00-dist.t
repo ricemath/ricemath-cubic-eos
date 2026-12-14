@@ -4,6 +4,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use version 0.77 ();
 use Carp       qw( croak );
 use English    qw( -no_match_vars );
 use File::Find qw( find );

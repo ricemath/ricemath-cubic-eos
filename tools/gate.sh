@@ -414,6 +414,18 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_SRC="$(mktemp -d)"
+PERL_OUT="$(mktemp -d)"
+cp -R perl "$PERL_SRC/perl"
+(cd "$PERL_SRC/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC/perl/Math-RiceMath-CubicEos-v0.1.1.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.1" \
+  && RICEMATH_CUBICEOS_LIB="$PWD_GATE/target/release/libricemath_cubic_eos_capi.so" perl Makefile.PL \
+  && RICEMATH_CUBICEOS_LIB="$PWD_GATE/target/release/libricemath_cubic_eos_capi.so" make test)
+PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.1" && grep -c '"repository"' META.json)"
+[[ "$PERL_META_OK" -ge 1 ]] || fail "META.json lacks repository"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
