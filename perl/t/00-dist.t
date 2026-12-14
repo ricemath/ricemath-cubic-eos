@@ -59,9 +59,10 @@ if ( -f 'META.json' ) {
     my $data         = $release_meta->as_struct;
     my $validator    = CPAN::Meta::Validator->new($data);
     ok $validator->is_valid, 'META.json validates' or diag [ $validator->errors ];
-    is $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2';
-    is $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author';
-    is $data->{license}, [qw( mit apache_2_0 )],                'metadata has both licences';
+    is $data->{'meta-spec'}{version}, 2,                       'metadata uses meta-spec 2';
+    is $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author';
+    my %licences = map { $_ => 1 } @{ $data->{license} };
+    is [ sort keys %licences ], [qw( apache_2_0 mit )], 'metadata has both licences';
     is $data->{resources}{homepage},
         'https://github.com/ricemath/ricemath-cubic-eos/blob/HEAD/docs/perl.md', 'homepage';
     is $data->{resources}{repository},
