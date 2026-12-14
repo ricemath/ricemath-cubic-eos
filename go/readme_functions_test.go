@@ -70,7 +70,7 @@ func TestGoReadmeSetUpBlock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile("(?s)func readmeExamples\\(\\) map\\[string\\]func\\(\\) \\{\n(.*?)\treturn map").FindStringSubmatch(string(source))
+	m := regexp.MustCompile("(?s)func readmeExamples\\(\\) map\\[string\\]func\\(\\) \\{\n(.*?)\treturn merge").FindStringSubmatch(string(source))
 	if m == nil {
 		t.Fatal("readme_examples_test.go: no set-up")
 	}

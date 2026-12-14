@@ -31,6 +31,39 @@ func readmeExamples() map[string]func() {
 	red := params.Reduced(t, p)
 	zl, err := cubiceos.ZPhase(cubiceos.FamilyPr, red.A, red.B, cubiceos.PhaseLiquid)
 	check(err)
+	return mergeExamples(readmeExamples0(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples1(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples2(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples3(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}))
+}
+
+// mergeExamples joins the parts of the examples into one map.
+func mergeExamples(parts ...map[string]func()) map[string]func() {
+	all := map[string]func(){}
+	for _, part := range parts {
+		for key, run := range part {
+			all[key] = run
+		}
+	}
+	return all
+}
+
+type readmeEnv struct {
+	check                 func(error)
+	comp                  cubiceos.Component[float64]
+	comps                 []cubiceos.Component[float64]
+	mix                   *cubiceos.Mixture[float64]
+	x, w, k               []float64
+	t, p                  float64
+	work, xo, yo, out, kw []float64
+	params                cubiceos.MixParams[float64]
+	red                   cubiceos.Reduced[float64]
+	zl                    float64
+}
+
+// readmeExamples0 holds a part of the examples.
+func readmeExamples0(e readmeEnv) map[string]func() {
+	check := e.check
+	comp := e.comp
+	comps := e.comps
+	mix := e.mix
 	return map[string]func(){
 		"omega_a": func() {
 			// docs:begin omega_a
@@ -104,6 +137,22 @@ func readmeExamples() map[string]func() {
 			fmt.Println(mix.Kij(0, 1))
 			// docs:end
 		},
+	}
+}
+
+// readmeExamples1 holds a part of the examples.
+func readmeExamples1(e readmeEnv) map[string]func() {
+	check := e.check
+	mix := e.mix
+	x := e.x
+	t := e.t
+	p := e.p
+	work := e.work
+	out := e.out
+	params := e.params
+	red := e.red
+	zl := e.zl
+	return map[string]func(){
 		"mixture_params": func() {
 			// docs:begin mixture_params
 			m, err := cubiceos.MixtureParams(mix, x, t, work)
@@ -183,6 +232,25 @@ func readmeExamples() map[string]func() {
 			fmt.Printf("%.6g\n", v)
 			// docs:end
 		},
+	}
+}
+
+// readmeExamples2 holds a part of the examples.
+func readmeExamples2(e readmeEnv) map[string]func() {
+	check := e.check
+	comp := e.comp
+	comps := e.comps
+	mix := e.mix
+	x := e.x
+	k := e.k
+	t := e.t
+	p := e.p
+	work := e.work
+	xo := e.xo
+	yo := e.yo
+	kw := e.kw
+	zl := e.zl
+	return map[string]func(){
 		"residual_entropy": func() {
 			// docs:begin residual_entropy
 			v, err := cubiceos.ResidualEntropy(mix, x, t, p, zl, work)
@@ -267,6 +335,25 @@ func readmeExamples() map[string]func() {
 			fmt.Printf("%.6g\n", v)
 			// docs:end
 		},
+	}
+}
+
+// readmeExamples3 holds a part of the examples.
+func readmeExamples3(e readmeEnv) map[string]func() {
+	check := e.check
+	comp := e.comp
+	comps := e.comps
+	mix := e.mix
+	x := e.x
+	w := e.w
+	t := e.t
+	p := e.p
+	work := e.work
+	xo := e.xo
+	yo := e.yo
+	out := e.out
+	kw := e.kw
+	return map[string]func(){
 		"wilson_flash": func() {
 			// docs:begin wilson_flash
 			v, err := cubiceos.WilsonFlash(comps, x, t, p, kw, xo, yo)
