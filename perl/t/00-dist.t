@@ -24,6 +24,7 @@ find(
         return if !-f $_;
         my $path = $File::Find::name;
         $path =~ s{\A[.]/}{}xms;
+        return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*)\z}xms;
         push @files, $path;
     },
     '.'
@@ -35,10 +36,14 @@ for my $file (@listed) {
 
 require Math::RiceMath::CubicEos;
 pass 'module loads';
-open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
-my ($version) = map { /\Aversion\s*=\s*"([^"]+)"/xms ? $1 : () } <$cargo>;
-close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
-is $Math::RiceMath::CubicEos::VERSION,          $version, 'version matches Cargo.toml';
+ok version::is_strict($Math::RiceMath::CubicEos::VERSION), 'version is strict';
+if ( -f '../Cargo.toml' ) {
+    open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
+    my ($version) = map { /\Aversion\s*=\s*"([^"]+)"/xms ? $1 : () } <$cargo>;
+    close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
+    ( my $have = $Math::RiceMath::CubicEos::VERSION ) =~ s/\Av//xms;
+    is $have, $version, 'version matches Cargo.toml';
+}
 is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74,       'the 37 functions and their f32 twins';
 
 done_testing;

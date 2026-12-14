@@ -18,6 +18,9 @@ my $root = abs_path "$Bin/../..";
 # fixture_results example of the gate in one run (function numbers 19 to 36 are
 # the 18 functions of this row). No value is typed here.
 my $results = $ENV{RICEMATH_CUBIC_EOS_RESULTS} // "$root/target/perl/fixture_results.tsv";
+if ( !-f $results && !-e "$Bin/../../.git" ) {
+    plan skip_all => 'repository checkout required';
+}
 my @NAMES   = qw(
     wilson_k wilson_ln_k wilson_pressure wilson_bubble_pressure wilson_dew_pressure
     wilson_bubble_temperature wilson_dew_temperature wilson_vapor_fraction wilson_flash

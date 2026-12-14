@@ -1,12 +1,16 @@
 .perlcriticrc
 .perltidyrc
+Changes
+LICENSE
 MANIFEST
 Makefile.PL
+README.md
 examples/example.pl
 lib/Math/RiceMath/CubicEos.pm
 lib/Math/RiceMath/CubicEos/Error.pm
 lib/Math/RiceMath/CubicEos/FFI.pm
 t/00-dist.t
+t/01-smoke.t
 t/02-part2.t
 t/03-part3.t
 t/10-replay.t
