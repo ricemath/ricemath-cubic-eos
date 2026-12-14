@@ -142,11 +142,19 @@ fn function_inputs_and_results_name_their_types() {
         let section = part.split("\n## ").next().unwrap_or_default();
         let section = section.split("\n### ").next().unwrap_or_default();
         for row in section.lines().filter(|line| line.starts_with('|')) {
-            assert!(row.split('|').skip(1).take(4).all(|cell| !cell.trim().is_empty()),
-                "empty input cell in {part:.30}: {row}");
+            assert!(
+                row.split('|')
+                    .skip(1)
+                    .take(4)
+                    .all(|cell| !cell.trim().is_empty()),
+                "empty input cell in {part:.30}: {row}"
+            );
         }
         let result = section.split("- **Result:**").nth(1).unwrap_or_default();
-        assert!(result.starts_with(" Type: `"), "missing result type in {part:.30}");
+        assert!(
+            result.starts_with(" Type: `"),
+            "missing result type in {part:.30}"
+        );
     }
 }
 
