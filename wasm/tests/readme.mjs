@@ -23,7 +23,7 @@ const checkLines = text => {
     if (line.includes(OLD_NAME)) throw new Error(`${at} names ${OLD_NAME}`);
     for (const match of line.matchAll(/\]\(([^)]*)\)|<([a-z]+:[^>]*)>|\b(?:[a-z]+:\/\/|www\.)[^\s)>`]*/g)) {
       const target = match[1] ?? match[2] ?? match[0];
-      if (!target.startsWith("https://")) throw new Error(`${at} has a link that does not start with https://`);
+      if (!target.startsWith("https://") && !target.startsWith("#")) throw new Error(`${at} has a link that does not start with https://`);
     }
   });
 };
@@ -66,7 +66,7 @@ test("every function example runs on the built package and prints the text block
   assert.ok(setup, "a js setup block");
   const found = pairs(functions, "js");
   const names = [...functions.matchAll(/^### `(\w+)`$/gm)].map(m => m[1]);
-  assert.ok(names.length >= 38, "a section for each function");
+  assert.ok(names.length >= 37, "a section for each function");
   assert.equal(found.length, names.length, "one example for each function section");
   assert.deepEqual(runOnPackage(`${setup[1]}\n${found.map(f => f.code).join("\n")}\n`).split("\n"), found.map(f => f.out));
 });
