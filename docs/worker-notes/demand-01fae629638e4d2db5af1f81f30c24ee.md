@@ -37,3 +37,4 @@ The gate continues with local environment fixes. No gate step is skipped or weak
 The gate continues with local environment fixes. No gate step is skipped or weakened.
 The gate continues with local environment fixes. No gate step is skipped or weakened.
 Every gate section passed through XLL lint. Wine could not create its socket directory under the read-only runtime path. I am checking a writable XDG_RUNTIME_DIR under target/ before the final gate rerun.
+- 2026-12-14T19:08:35Z launcher: no commit for 60 s; 1159 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-01fae629638e4d2db5af1f81f30c24ee.md.
