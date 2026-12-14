@@ -3,7 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const gate = readFileSync('tools/gate.sh', 'utf8');
+const gate = readFileSync('ada/gate.sh', 'utf8');
+assert.match(readFileSync('tools/gate.sh', 'utf8'), /^source ada\/gate\.sh$/m);
 const block = gate.split('# ADA GATE BEGIN\n')[1].split('# ADA GATE END')[0];
 const harness = `
 set -euo pipefail
@@ -86,7 +87,7 @@ test('Given public Rust constants, when Ada declarations are read, then values m
 test('Given the gate after a run, when Ada files are read, then no build output is present', () => {
   const files = readdirSync('ada', { recursive: true, withFileTypes: true });
   for (const file of files.filter((entry) => entry.isFile())) {
-    assert.match(file.name, /\.(?:ads|adb|gpr|toml|rules|mjs)$/,
+    assert.match(file.name, /\.(?:ads|adb|gpr|toml|rules|mjs|sh)$/,
       `unexpected Ada build output: ${file.name}`);
   }
 });
