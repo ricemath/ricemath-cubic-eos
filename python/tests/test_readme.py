@@ -54,8 +54,8 @@ def test_each_function_has_its_own_complete_section() -> None:
     assert sorted(headings) == sorted(FUNCTIONS)
     parts = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
     bodies = re.split(r"^### `\w+`$", README, flags=re.MULTILINE)[1:]
-    for name, body in zip(headings, bodies, strict=True):
-        body = body.split("\n## ")[0]
+    for name, raw in zip(headings, bodies, strict=True):
+        body = raw.split("\n## ")[0]
         for part in parts:
             assert f"- **{part}:**" in body, (name, part)
         assert f"`{name}_f32`" in body, name
@@ -64,7 +64,7 @@ def test_each_function_has_its_own_complete_section() -> None:
 
 
 def test_readme_links_are_absolute_and_text_is_public() -> None:
-    """Given the README, when read, then each link is https or in-page and no internal text occurs."""
+    """Given the README, when read, then each link is absolute or in-page, with no internal text."""
     links = re.findall(
         r"\]\(([^)]*)\)|<([^<>\s]+[/.][^<>\s]*)>|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE
     )
