@@ -4,7 +4,7 @@ generic
    type Real is digits <>;
 package Ricemath_Cubic_Eos.Numerics with SPARK_Mode => Off is
    Gas_Constant_64 : constant Long_Float := 8.314_462_618_153_24;
-   Gas_Constant    : constant Real := Real (Gas_Constant_64);
+   Gas_Constant    : constant Real := Real'Machine (Real (Gas_Constant_64));
 
    type Real_Array is array (Positive range <>) of Real;
    type Component is record

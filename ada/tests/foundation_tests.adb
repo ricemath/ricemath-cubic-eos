@@ -84,7 +84,7 @@ package body Foundation_Tests is
          Fault         => Invalid ("t", "r"));
    begin
       Assert
-        (N.Gas_Constant = Real (C64),
+        (N.Gas_Constant = Real'Machine (Real (C64)),
          "gas constant rounding: "
          & Real'Image (N.Gas_Constant)
          & " expected "
