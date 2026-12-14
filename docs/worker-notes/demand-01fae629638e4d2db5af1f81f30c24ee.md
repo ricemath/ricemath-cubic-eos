@@ -22,3 +22,4 @@ The first gate run stopped at staticcheck because the shared home cache is read-
 The gate rerun continues with a writable local cache. No new fault has been reported.
 The gate rerun continues with a writable local cache. No new fault has been reported.
 The gate rerun continues with a writable local cache. No new fault has been reported.
+The gate rerun continues with a writable local cache. No new fault has been reported.
