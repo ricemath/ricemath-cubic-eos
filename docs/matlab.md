@@ -105,54 +105,13 @@ alpha error 769 invalid_input tr
 ## Functions
 Prefix each call with `ricemath.cubiceos.`. Click a name to read its section.
 
-| Function | Result |
-|---|---|
-| [`alpha`](#alpha) | Multiplier (1) |
-| [`bubble_pressure`](#bubble_pressure) | `y` vapor fractions, `out` pressure (Pa) |
-| [`dew_pressure`](#dew_pressure) | `x` liquid fractions, `out` pressure (Pa) |
-| [`functions`](#functions) | Cell array of gateway names |
-| [`ln_phi`](#ln_phi) | ln φ vector (1) |
-| [`ln_phi_shift`](#ln_phi_shift) | ln φ correction (1) |
-| [`m_factor`](#m_factor) | Factor (1) |
-| [`mixture_check`](#mixture_check) | Empty array on success |
-| [`mixture_d2a_dt2`](#mixture_d2a_dt2) | d²a/dT² (a/K²) |
-| [`mixture_params`](#mixture_params) | `a`, `b`, `da_dt` |
-| [`omega_a`](#omega_a) | Constant (1) |
-| [`omega_b`](#omega_b) | Constant (1) |
-| [`phase_compositions`](#phase_compositions) | `x`, `y` liquid/vapor fractions |
-| [`pressure`](#pressure) | Pressure (Pa) |
-| [`pt_flash`](#pt_flash) | `x`, `y`, `out` flash struct |
-| [`pure_a`](#pure_a) | a |
-| [`pure_b`](#pure_b) | b |
-| [`pure_da_dt`](#pure_da_dt) | da/dT |
-| [`rachford_rice`](#rachford_rice) | Unconstrained vapor fraction (1) |
-| [`reduced`](#reduced) | `a`, `b` (dimensionless A, B) |
-| [`residual_enthalpy`](#residual_enthalpy) | Enthalpy (J/mol) |
-| [`residual_entropy`](#residual_entropy) | Entropy (J/(mol K)) |
-| [`residual_gibbs`](#residual_gibbs) | Gibbs energy (J/mol) |
-| [`saturation_pressure`](#saturation_pressure) | Pressure (Pa) |
-| [`saturation_temperature`](#saturation_temperature) | Temperature (K) |
-| [`saturation_z`](#saturation_z) | Row vector `[z_liquid, z_vapor]` (1) |
-| [`stability_test`](#stability_test) | `out` trial fractions, `tm` distance (1) |
-| [`tangent_plane_distance`](#tangent_plane_distance) | Distance (1) |
-| [`translated_volume`](#translated_volume) | Shifted volume (m³/mol) |
-| [`version`](#version) | Version string |
-| [`wilson_bubble_pressure`](#wilson_bubble_pressure) | Pressure (Pa) |
-| [`wilson_bubble_temperature`](#wilson_bubble_temperature) | Temperature (K) |
-| [`wilson_dew_pressure`](#wilson_dew_pressure) | Pressure (Pa) |
-| [`wilson_dew_temperature`](#wilson_dew_temperature) | Temperature (K) |
-| [`wilson_flash`](#wilson_flash) | `k`, `x`, `y`, `out` vapor fraction |
-| [`wilson_k`](#wilson_k) | K ratio (1) |
-| [`wilson_ln_k`](#wilson_ln_k) | ln K (1) |
-| [`wilson_pressure`](#wilson_pressure) | Pressure (Pa) |
-| [`wilson_vapor_fraction`](#wilson_vapor_fraction) | `k` ratios, `out` vapor fraction |
-| [`z_phase`](#z_phase) | Selected Z (1) |
-| [`z_roots`](#z_roots) | `count`, `z` (ascending roots > B) |
 
+Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots)
 Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, sqrt, to_f64
 
 ### `alpha`
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
 - **Call:** `ricemath.cubiceos.alpha(family, omega, tr)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -175,6 +134,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Squares the temperature root factor.
 ### `bubble_pressure`
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** `ricemath.cubiceos.bubble_pressure(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -189,6 +149,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `dew_pressure`
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** `ricemath.cubiceos.dew_pressure(mixture, y, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -203,6 +164,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `functions`
 - **In plain words:** Lists the names of the functions in the package.
+
 - **Call:** `ricemath.cubiceos.functions()`
 - **Inputs:** none.
 - **Result:** Cell array of gateway names.
@@ -211,6 +173,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Reads a stored value from the gateway.
 ### `ln_phi`
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
 - **Call:** `ricemath.cubiceos.ln_phi(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -227,6 +190,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 ### `ln_phi_shift`
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
 - **Call:** `ricemath.cubiceos.ln_phi_shift(c, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -248,6 +212,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 ### `m_factor`
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
 - **Call:** `ricemath.cubiceos.m_factor(family, omega)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -261,6 +226,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 ### `mixture_check`
 - **In plain words:** Checks that a mixture is valid before you use it.
+
 - **Call:** `ricemath.cubiceos.mixture_check(mixture)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -273,6 +239,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Reads a stored value from the gateway.
 ### `mixture_d2a_dt2`
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
 - **Call:** `ricemath.cubiceos.mixture_d2a_dt2(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -287,6 +254,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 ### `mixture_params`
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
 - **Call:** `ricemath.cubiceos.mixture_params(mixture, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -301,6 +269,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 ### `omega_a`
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** `ricemath.cubiceos.omega_a(family)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -313,6 +282,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 ### `omega_b`
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** `ricemath.cubiceos.omega_b(family)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -325,6 +295,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 ### `phase_compositions`
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
 - **Call:** `ricemath.cubiceos.phase_compositions(z, k, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -339,6 +310,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 ### `pressure`
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
 - **Call:** `ricemath.cubiceos.pressure(mixture, x, t, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -354,6 +326,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Evaluates the chosen cubic pressure model without volume translation.
 ### `pt_flash`
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
 - **Call:** `ricemath.cubiceos.pt_flash(mixture, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -369,6 +342,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 ### `pure_a`
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
 - **Call:** `ricemath.cubiceos.pure_a(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -391,6 +365,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the critical attraction parameter by alpha.
 ### `pure_b`
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
 - **Call:** `ricemath.cubiceos.pure_b(family, comp)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -404,6 +379,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the critical molar volume by the family constant.
 ### `pure_da_dt`
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
 - **Call:** `ricemath.cubiceos.pure_da_dt(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -418,6 +394,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Differentiates the attraction rule analytically.
 ### `rachford_rice`
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
 - **Call:** `ricemath.cubiceos.rachford_rice(z, k)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -438,6 +415,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 ### `reduced`
 - **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+
 - **Call:** `ricemath.cubiceos.reduced(params, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -452,6 +430,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales a and b with temperature, pressure and the gas constant.
 ### `residual_enthalpy`
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
 - **Call:** `ricemath.cubiceos.residual_enthalpy(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -468,6 +447,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `residual_entropy`
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
 - **Call:** `ricemath.cubiceos.residual_entropy(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -484,6 +464,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `residual_gibbs`
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
 - **Call:** `ricemath.cubiceos.residual_gibbs(mixture, x, t, p, z)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -500,6 +481,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `saturation_pressure`
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
 - **Call:** `ricemath.cubiceos.saturation_pressure(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -514,6 +496,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 ### `saturation_temperature`
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
 - **Call:** `ricemath.cubiceos.saturation_temperature(family, comp, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -528,6 +511,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 ### `saturation_z`
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
 - **Call:** `ricemath.cubiceos.saturation_z(family, comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -542,6 +526,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 ### `stability_test`
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
 - **Call:** `ricemath.cubiceos.stability_test(mixture, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -557,6 +542,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 ### `tangent_plane_distance`
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
 - **Call:** `ricemath.cubiceos.tangent_plane_distance(mixture, z, w, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -573,6 +559,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 ### `translated_volume`
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
 - **Call:** `ricemath.cubiceos.translated_volume(x, c, v)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -587,6 +574,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Subtracts the composition-weighted shift from v.
 ### `version`
 - **In plain words:** Tells you which version of the library the package uses.
+
 - **Call:** `ricemath.cubiceos.version()`
 - **Inputs:** none.
 - **Result:** Version string.
@@ -595,6 +583,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Reads a stored value from the gateway.
 ### `wilson_bubble_pressure`
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `ricemath.cubiceos.wilson_bubble_pressure(comps, x, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -609,6 +598,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `wilson_bubble_temperature`
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `ricemath.cubiceos.wilson_bubble_temperature(comps, x, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -623,6 +613,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `wilson_dew_pressure`
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `ricemath.cubiceos.wilson_dew_pressure(comps, y, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -637,6 +628,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `wilson_dew_temperature`
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** `ricemath.cubiceos.wilson_dew_temperature(comps, y, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -651,6 +643,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `wilson_flash`
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
 - **Call:** `ricemath.cubiceos.wilson_flash(comps, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -666,6 +659,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 ### `wilson_k`
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
 - **Call:** `ricemath.cubiceos.wilson_k(comp, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -688,6 +682,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `wilson_ln_k`
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
 - **Call:** `ricemath.cubiceos.wilson_ln_k(comp, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -702,6 +697,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `wilson_pressure`
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
 - **Call:** `ricemath.cubiceos.wilson_pressure(comp, t)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -715,6 +711,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `wilson_vapor_fraction`
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
 - **Call:** `ricemath.cubiceos.wilson_vapor_fraction(comps, z, t, p)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -730,6 +727,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 ### `z_phase`
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
 - **Call:** `ricemath.cubiceos.z_phase(family, a, b, phase)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 
@@ -752,6 +750,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects from z_roots by size or residual Gibbs energy.
 ### `z_roots`
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
 - **Call:** `ricemath.cubiceos.z_roots(family, a, b)`
 - **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
 

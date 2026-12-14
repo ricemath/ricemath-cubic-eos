@@ -75,50 +75,13 @@ must be exactly symmetric, with zero diagonal and finite entries less than one.
 Fraction ranges flatten row-major, have one nonnegative finite entry per component and a finite
 positive sum, and are normalized by the core. Shift and K ranges must have matching lengths.
 
-| Excel name | Arguments in order |
-|---|---|
-| `CUBICEOS.OMEGA_A` | family |
-| `CUBICEOS.OMEGA_B` | family |
-| `CUBICEOS.M_FACTOR` | family, omega |
-| `CUBICEOS.ALPHA` | family, omega, tr |
-| `CUBICEOS.PURE_A` | family, comp, t |
-| `CUBICEOS.PURE_DA_DT` | family, comp, t |
-| `CUBICEOS.PURE_B` | family, comp |
-| `CUBICEOS.MIXTURE_PARAMS` | mix, x, t |
-| `CUBICEOS.MIXTURE_D2A_DT2` | mix, x, t |
-| `CUBICEOS.RACHFORD_RICE` | z, k |
-| `CUBICEOS.PHASE_COMPOSITIONS` | z, k, v |
-| `CUBICEOS.RESIDUAL_ENTHALPY` | mix, x, t, p, z |
-| `CUBICEOS.RESIDUAL_ENTROPY` | mix, x, t, p, z |
-| `CUBICEOS.RESIDUAL_GIBBS` | mix, x, t, p, z |
-| `CUBICEOS.Z_ROOTS` | family, a, b |
-| `CUBICEOS.Z_PHASE` | family, a, b, phase |
-| `CUBICEOS.PRESSURE` | mix, x, t, v |
-| `CUBICEOS.TRANSLATED_VOLUME` | x, c, v |
-| `CUBICEOS.LN_PHI_SHIFT` | c, t, p |
-| `CUBICEOS.WILSON_K` | comp, t, p |
-| `CUBICEOS.WILSON_LN_K` | comp, t, p |
-| `CUBICEOS.WILSON_PRESSURE` | comp, t |
-| `CUBICEOS.WILSON_BUBBLE_PRESSURE` | comps, x, t |
-| `CUBICEOS.WILSON_DEW_PRESSURE` | comps, y, t |
-| `CUBICEOS.WILSON_BUBBLE_TEMPERATURE` | comps, x, p |
-| `CUBICEOS.WILSON_DEW_TEMPERATURE` | comps, y, p |
-| `CUBICEOS.WILSON_VAPOR_FRACTION` | comps, z, t, p |
-| `CUBICEOS.WILSON_FLASH` | comps, z, t, p |
-| `CUBICEOS.LN_PHI` | mix, x, t, p, z |
-| `CUBICEOS.TANGENT_PLANE_DISTANCE` | mix, z, w, t, p |
-| `CUBICEOS.STABILITY_TEST` | mix, z, t, p |
-| `CUBICEOS.SATURATION_PRESSURE` | family, comp, t |
-| `CUBICEOS.SATURATION_Z` | family, comp, t |
-| `CUBICEOS.SATURATION_TEMPERATURE` | family, comp, p |
-| `CUBICEOS.BUBBLE_PRESSURE` | mix, x, t |
-| `CUBICEOS.DEW_PRESSURE` | mix, y, t |
-| `CUBICEOS.PT_FLASH` | mix, z, t, p |
 
+Index: [CUBICEOS.OMEGA_A](#cubiceosomega_a), [CUBICEOS.OMEGA_B](#cubiceosomega_b), [CUBICEOS.M_FACTOR](#cubiceosm_factor), [CUBICEOS.ALPHA](#cubiceosalpha), [CUBICEOS.PURE_A](#cubiceospure_a), [CUBICEOS.PURE_DA_DT](#cubiceospure_da_dt), [CUBICEOS.PURE_B](#cubiceospure_b), [CUBICEOS.MIXTURE_PARAMS](#cubiceosmixture_params), [CUBICEOS.MIXTURE_D2A_DT2](#cubiceosmixture_d2a_dt2), [CUBICEOS.RACHFORD_RICE](#cubiceosrachford_rice), [CUBICEOS.PHASE_COMPOSITIONS](#cubiceosphase_compositions), [CUBICEOS.RESIDUAL_ENTHALPY](#cubiceosresidual_enthalpy), [CUBICEOS.RESIDUAL_ENTROPY](#cubiceosresidual_entropy), [CUBICEOS.RESIDUAL_GIBBS](#cubiceosresidual_gibbs), [CUBICEOS.Z_ROOTS](#cubiceosz_roots), [CUBICEOS.Z_PHASE](#cubiceosz_phase), [CUBICEOS.PRESSURE](#cubiceospressure), [CUBICEOS.TRANSLATED_VOLUME](#cubiceostranslated_volume), [CUBICEOS.LN_PHI_SHIFT](#cubiceosln_phi_shift), [CUBICEOS.WILSON_K](#cubiceoswilson_k), [CUBICEOS.WILSON_LN_K](#cubiceoswilson_ln_k), [CUBICEOS.WILSON_PRESSURE](#cubiceoswilson_pressure), [CUBICEOS.WILSON_BUBBLE_PRESSURE](#cubiceoswilson_bubble_pressure), [CUBICEOS.WILSON_DEW_PRESSURE](#cubiceoswilson_dew_pressure), [CUBICEOS.WILSON_BUBBLE_TEMPERATURE](#cubiceoswilson_bubble_temperature), [CUBICEOS.WILSON_DEW_TEMPERATURE](#cubiceoswilson_dew_temperature), [CUBICEOS.WILSON_VAPOR_FRACTION](#cubiceoswilson_vapor_fraction), [CUBICEOS.WILSON_FLASH](#cubiceoswilson_flash), [CUBICEOS.LN_PHI](#cubiceosln_phi), [CUBICEOS.TANGENT_PLANE_DISTANCE](#cubiceostangent_plane_distance), [CUBICEOS.STABILITY_TEST](#cubiceosstability_test), [CUBICEOS.SATURATION_PRESSURE](#cubiceossaturation_pressure), [CUBICEOS.SATURATION_Z](#cubiceossaturation_z), [CUBICEOS.SATURATION_TEMPERATURE](#cubiceossaturation_temperature), [CUBICEOS.BUBBLE_PRESSURE](#cubiceosbubble_pressure), [CUBICEOS.DEW_PRESSURE](#cubiceosdew_pressure), [CUBICEOS.PT_FLASH](#cubiceospt_flash)
 Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, reduced, sqrt, to_f64
 
 ### `CUBICEOS.OMEGA_A`
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** type `=CUBICEOS.OMEGA_A(family)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -134,6 +97,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 ### `CUBICEOS.OMEGA_B`
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:** type `=CUBICEOS.OMEGA_B(family)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -146,6 +110,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects the family constant and rounds it to the chosen precision.
 ### `CUBICEOS.M_FACTOR`
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
 - **Call:** type `=CUBICEOS.M_FACTOR(family, omega)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -159,6 +124,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 ### `CUBICEOS.ALPHA`
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
 - **Call:** type `=CUBICEOS.ALPHA(family, omega, tr)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -173,6 +139,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Squares the temperature root factor.
 ### `CUBICEOS.PURE_A`
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
 - **Call:** type `=CUBICEOS.PURE_A(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -187,6 +154,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the critical attraction parameter by alpha.
 ### `CUBICEOS.PURE_DA_DT`
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
 - **Call:** type `=CUBICEOS.PURE_DA_DT(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -201,6 +169,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Differentiates the attraction rule analytically.
 ### `CUBICEOS.PURE_B`
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
 - **Call:** type `=CUBICEOS.PURE_B(family, comp)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -214,6 +183,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the critical molar volume by the family constant.
 ### `CUBICEOS.MIXTURE_PARAMS`
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
 - **Call:** type `=CUBICEOS.MIXTURE_PARAMS(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -228,6 +198,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 ### `CUBICEOS.MIXTURE_D2A_DT2`
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
 - **Call:** type `=CUBICEOS.MIXTURE_D2A_DT2(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -242,6 +213,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 ### `CUBICEOS.RACHFORD_RICE`
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
 - **Call:** type `=CUBICEOS.RACHFORD_RICE(z, k)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -258,6 +230,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 ### `CUBICEOS.PHASE_COMPOSITIONS`
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
 - **Call:** type `=CUBICEOS.PHASE_COMPOSITIONS(z, k, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -272,6 +245,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 ### `CUBICEOS.RESIDUAL_ENTHALPY`
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
 - **Call:** type `=CUBICEOS.RESIDUAL_ENTHALPY(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -288,6 +262,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.RESIDUAL_ENTROPY`
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
 - **Call:** type `=CUBICEOS.RESIDUAL_ENTROPY(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -304,6 +279,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.RESIDUAL_GIBBS`
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
 - **Call:** type `=CUBICEOS.RESIDUAL_GIBBS(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -320,6 +296,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### `CUBICEOS.Z_ROOTS`
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
 - **Call:** type `=CUBICEOS.Z_ROOTS(family, a, b)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -334,6 +311,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 ### `CUBICEOS.Z_PHASE`
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
 - **Call:** type `=CUBICEOS.Z_PHASE(family, a, b, phase)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -352,6 +330,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Selects from z_roots by size or residual Gibbs energy.
 ### `CUBICEOS.PRESSURE`
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
 - **Call:** type `=CUBICEOS.PRESSURE(mix, x, t, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -367,6 +346,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Evaluates the chosen cubic pressure model without volume translation.
 ### `CUBICEOS.TRANSLATED_VOLUME`
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
 - **Call:** type `=CUBICEOS.TRANSLATED_VOLUME(x, c, v)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -381,6 +361,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Subtracts the composition-weighted shift from v.
 ### `CUBICEOS.LN_PHI_SHIFT`
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
 - **Call:** type `=CUBICEOS.LN_PHI_SHIFT(c, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -398,6 +379,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 ### `CUBICEOS.WILSON_K`
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
 - **Call:** type `=CUBICEOS.WILSON_K(comp, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -415,6 +397,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `CUBICEOS.WILSON_LN_K`
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
 - **Call:** type `=CUBICEOS.WILSON_LN_K(comp, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -429,6 +412,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `CUBICEOS.WILSON_PRESSURE`
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
 - **Call:** type `=CUBICEOS.WILSON_PRESSURE(comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -442,6 +426,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### `CUBICEOS.WILSON_BUBBLE_PRESSURE`
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** type `=CUBICEOS.WILSON_BUBBLE_PRESSURE(comps, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -456,6 +441,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `CUBICEOS.WILSON_DEW_PRESSURE`
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** type `=CUBICEOS.WILSON_DEW_PRESSURE(comps, y, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -470,6 +456,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Combines pure Wilson pressures with composition weights.
 ### `CUBICEOS.WILSON_BUBBLE_TEMPERATURE`
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** type `=CUBICEOS.WILSON_BUBBLE_TEMPERATURE(comps, x, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -484,6 +471,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `CUBICEOS.WILSON_DEW_TEMPERATURE`
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:** type `=CUBICEOS.WILSON_DEW_TEMPERATURE(comps, y, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -498,6 +486,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### `CUBICEOS.WILSON_VAPOR_FRACTION`
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
 - **Call:** type `=CUBICEOS.WILSON_VAPOR_FRACTION(comps, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -513,6 +502,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 ### `CUBICEOS.WILSON_FLASH`
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
 - **Call:** type `=CUBICEOS.WILSON_FLASH(comps, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -528,6 +518,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 ### `CUBICEOS.LN_PHI`
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
 - **Call:** type `=CUBICEOS.LN_PHI(mix, x, t, p, z)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -544,6 +535,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 ### `CUBICEOS.TANGENT_PLANE_DISTANCE`
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
 - **Call:** type `=CUBICEOS.TANGENT_PLANE_DISTANCE(mix, z, w, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -560,6 +552,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 ### `CUBICEOS.STABILITY_TEST`
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
 - **Call:** type `=CUBICEOS.STABILITY_TEST(mix, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -575,6 +568,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 ### `CUBICEOS.SATURATION_PRESSURE`
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
 - **Call:** type `=CUBICEOS.SATURATION_PRESSURE(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -589,6 +583,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 ### `CUBICEOS.SATURATION_Z`
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
 - **Call:** type `=CUBICEOS.SATURATION_Z(family, comp, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -603,6 +598,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 ### `CUBICEOS.SATURATION_TEMPERATURE`
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
 - **Call:** type `=CUBICEOS.SATURATION_TEMPERATURE(family, comp, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -617,6 +613,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 ### `CUBICEOS.BUBBLE_PRESSURE`
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** type `=CUBICEOS.BUBBLE_PRESSURE(mix, x, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -631,6 +628,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `CUBICEOS.DEW_PRESSURE`
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:** type `=CUBICEOS.DEW_PRESSURE(mix, y, t)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -645,6 +643,7 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### `CUBICEOS.PT_FLASH`
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
 - **Call:** type `=CUBICEOS.PT_FLASH(mix, z, t, p)` in a cell.
 - **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
 
@@ -681,7 +680,6 @@ Excel passes numbers as double precision. Whole-number choices (`family`, `phase
 Scalar functions return one cell. Matrix results spill as follows:
 
 | Functions | Result cells, in order |
-|---|---|
 | `MIXTURE_PARAMS` | One row: a (Pa m⁶/mol²), b (m³/mol), da_dt (Pa m⁶/(mol² K)). |
 | `MIXTURE_D2A_DT2` | Scalar second derivative (Pa m⁶/(mol² K²)). |
 | `Z_ROOTS` | One row: count, z0, z1, z2. Roots are ascending and > B; unused slots are zero. |
