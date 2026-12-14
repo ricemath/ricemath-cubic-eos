@@ -81,7 +81,7 @@ sub params {
 }
 sub items {
     my ($t) = @_; $t = '' unless defined $t;
-    $t =~ s/\n\s*[-*] / /g; $t =~ s/\s+/ /g; $t =~ s/^ //;
+    $t =~ s/^\s*[-*] //; $t =~ s/\n\s*[-*] / /g; $t =~ s/\s+/ /g; $t =~ s/^ //;
     my @r;
     for my $i (split /(?<=[.;:])\s+(?=`\w+`(?:, `\w+`)*(?: \([^)]*\))?:)/, $t) {
         if ($i =~ /^((?:`\w+`(?:, )?)+)(?: \(([^)]*)\))?:\s*(.*)$/s) {
@@ -165,11 +165,7 @@ go -C myapp work init . ../ricemath-cubic-eos/go
 - Supported Go version: Go 1.24 or newer (the `go` line of `go.mod`).
 - Supported platforms: all platforms that Go supports. The package is pure Go. It needs no cgo and no C compiler.
 - The module has no other dependency.
-- Import line:
-
-```go
-import cubiceos "ricemath.com/cubic-eos"
-```
+- Import line: `import cubiceos "ricemath.com/cubic-eos"`.
 
 ## Quick start
 
