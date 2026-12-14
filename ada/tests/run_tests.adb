@@ -263,10 +263,16 @@ package body Foundation_Tests is
    procedure Check_Helpers;
    procedure Check_Helpers is
       package H is new Ricemath_Cubic_Eos.Float_Helpers (Real);
+      procedure Check_Value (Actual, Expected : Real);
+      procedure Check_Value (Actual, Expected : Real) is
+      begin
+         Assert (Actual = Expected, "exact Float constant");
+      end Check_Value;
    begin
-      Assert
-        (H.Zero = 0.0 and H.One = 1.0 and H.Two = 2.0 and H.Half = 0.5,
-         "exact constants");
+      Check_Value (H.Zero, 0.0);
+      Check_Value (H.One, 1.0);
+      Check_Value (H.Two, 2.0);
+      Check_Value (H.Half, 0.5);
       Assert (H.Epsilon = Real'Model_Epsilon, "machine epsilon");
       Assert (H.Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (H.From_F64 (1.0) = 1.0 and H.To_F64 (1.0) = 1.0, "conversions");
