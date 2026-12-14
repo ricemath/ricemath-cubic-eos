@@ -327,7 +327,7 @@ procedure Run_Tests is
             Foundation_Tests.Replay_Guards'Access));
       Result.Add_Test
         (Caller.Create
-           ("Given both real types, when exact helpers run, then results match",
+           ("Given real types, when exact helpers run, then results match",
             Foundation_Tests.Float_Helpers'Access));
       return Result;
    end Suite;
