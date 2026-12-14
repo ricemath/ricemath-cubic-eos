@@ -14,3 +14,4 @@ Runner tools: bash and shell builtins; Perl, podchecker, prove, Python; git, fin
 The checker also finds tracked Cargo.lock files, so a new lockfile needs a setup fetch. All 114 prerequisite tests pass in about six seconds. The full gate has reached the Rust tests.
 Final focused checks pass: bash syntax, Node syntax, prerequisite regressions, and git diff --check. No library or gate step was changed. The full gate is still compiling Rust tests.
 Rust workspace tests are passing. The first full gate run continues through the examples and language bindings. The focused suite remains green after the final checker edits.
+The full offline gate continues. No failing check has been reported.
