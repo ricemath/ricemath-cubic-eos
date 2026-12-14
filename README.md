@@ -2573,6 +2573,21 @@ pub fn m_factor_batch<T: Float>(family: Family, omega: &[T], out: &mut [Result<T
 
 - **It fails when:** `out` has a different length; nothing is written.
 
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 2];
+eos::batch::m_factor_batch(eos::Family::Pr, &[0.0, 0.1], &mut out)?;
+println!("first = {:?}", out[0]);
+```
+
+```text
+first = Ok(0.37464)
+```
+
 - **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
 ### `alpha_batch`
@@ -2591,6 +2606,21 @@ pub fn alpha_batch<T: Float>(family: Family, omega: &[T], tr: &[T], out: &mut [R
 
 - **It fails when:** A slice has a different length; nothing is written.
 
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 1];
+eos::batch::alpha_batch(eos::Family::Pr, &[0.2], &[1.0], &mut out)?;
+println!("alpha = {:?}", out[0]);
+```
+
+```text
+alpha = Ok(1.0)
+```
+
 - **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
 ### `ln_phi_shift_batch`
@@ -2608,6 +2638,21 @@ pub fn ln_phi_shift_batch<T: Float>(c: &[T], t: &[T], p: &[T], out: &mut [Result
 - **Result:** Each lane of `out` holds the value or the error of `ln_phi_shift`.
 
 - **It fails when:** A slice has a different length; nothing is written.
+
+- **Errors:** `BatchError` when a slice length differs; nothing is written. A bad element gives its scalar error in its own lane. See [Errors](#errors).
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+let mut out = [Ok(0.0_f64); 1];
+eos::batch::ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out)?;
+println!("negative = {}", out[0].is_ok_and(|v| v < 0.0));
+```
+
+```text
+negative = true
+```
 
 - **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
