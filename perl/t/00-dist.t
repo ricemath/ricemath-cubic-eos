@@ -5,11 +5,11 @@ use warnings;
 
 use Test2::V0;
 use version 0.77 ();
-use Carp       qw( croak );
-use English    qw( -no_match_vars );
-use File::Find qw( find );
-use FindBin    qw( $Bin );
-use Cwd        qw( abs_path );
+use Carp         qw( croak );
+use English      qw( -no_match_vars );
+use File::Find   qw( find );
+use FindBin      qw( $Bin );
+use Cwd          qw( abs_path );
 
 my $dist = abs_path "$Bin/..";
 chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
@@ -45,7 +45,7 @@ if ( -f '../Cargo.toml' ) {
     ( my $have = $Math::RiceMath::CubicEos::VERSION ) =~ s/\Av//xms;
     is $have, $version, 'version matches Cargo.toml';
 }
-is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74,       'the 37 functions and their f32 twins';
+is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74, 'the 37 functions and their f32 twins';
 
 done_testing;
 

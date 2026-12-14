@@ -21,7 +21,7 @@ my $results = $ENV{RICEMATH_CUBIC_EOS_RESULTS} // "$root/target/perl/fixture_res
 if ( !-f $results && !-e "$Bin/../../.git" ) {
     plan skip_all => 'repository checkout required';
 }
-my @NAMES   = qw(
+my @NAMES = qw(
     omega_a omega_b m_factor alpha pure_a pure_da_dt pure_b mixture_params mixture_d2a_dt2
     rachford_rice phase_compositions residual_enthalpy residual_entropy residual_gibbs
     z_roots z_phase pressure translated_volume ln_phi_shift
