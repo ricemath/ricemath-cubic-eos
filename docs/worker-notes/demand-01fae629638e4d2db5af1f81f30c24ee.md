@@ -38,3 +38,6 @@ The gate continues with local environment fixes. No gate step is skipped or weak
 The gate continues with local environment fixes. No gate step is skipped or weakened.
 Every gate section passed through XLL lint. Wine could not create its socket directory under the read-only runtime path. I am checking a writable XDG_RUNTIME_DIR under target/ before the final gate rerun.
 - 2026-12-14T19:08:35Z launcher: no commit for 60 s; 1159 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-01fae629638e4d2db5af1f81f30c24ee.md.
+The Python package tests passed (214), including the clean-build hook. Wheel build/install/replay, pyo3 build/lint/tests, Perl (709), MATLAB/Octave, Excel (22), and XLL cross build/lint all passed.
+Wine selects /run/user/1000/wine even with writable XDG_RUNTIME_DIR and TMPDIR. That directory is read-only in this sandbox. The final Wine harness cannot run here, so no GATE GREEN result is claimed.
+Final result: all requested code and prerequisite tests are written. The 114 Node prerequisite tests and syntax checks pass. Ubuntu 24.04 setup installation needs network access and the final Wine harness needs a writable runtime directory. No library file, fixture, or gate step changed. The launcher handles commits.
