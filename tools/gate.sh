@@ -349,7 +349,7 @@ fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
     gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -P ada/tests/ada_tests.gpr
+  nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
   timeout 60 target/ada/bin/run_tests
 else
   echo "SKIPPED: AUnit"
