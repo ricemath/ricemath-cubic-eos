@@ -260,7 +260,7 @@ These guides show common tasks:
 
 The [guide index](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/index.md) maps questions and synonyms to these pages.
 
-Each section below has the same form. All numeric values in a call use the same type.
+Use `f32` or `f64` for physical values in a call. Counts and indices use integer types.
 A work slice holds temporary numbers; its entries have the units of the intermediate calculation.
 Output slices can be partly written if a function returns an error.
 The attraction root factor is `1 + m (1 - sqrt(t / tc))`; it must be positive when a function checks it.
