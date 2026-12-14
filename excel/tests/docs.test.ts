@@ -82,7 +82,9 @@ await test("Given each function example, when replayed, then its formula and val
   assert.ok(wasm, "RICEMATH_CUBIC_EOS_WASM must name the wasm module");
   const { example } = await import("../examples/example.ts");
   const replayed = (await example(wasm)).split("\n");
-  const shown = [...doc.matchAll(/^ {2}(=CUBICEOS\.[^|\n]+ \| [^\n]+)$/gm)].map((m): string => m[1] ?? "");
+  const shown = [...doc.matchAll(/^ {2}(=CUBICEOS\.[^|\n]+ \| [^\n]+)$/gm)].map(
+    (m): string => m[1] ?? "",
+  );
   assert.ok(shown.length >= 5, "function examples are present");
   for (const line of shown) assert.ok(replayed.includes(line), `example not replayed: ${line}`);
 });
