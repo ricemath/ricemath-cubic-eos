@@ -4,8 +4,8 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use version 0.77 ();
-use Math::RiceMath::CubicEos qw( omega_a omega_b );
+use version 0.77                  ();
+use Math::RiceMath::CubicEos      qw( omega_a omega_b );
 use Math::RiceMath::CubicEos::FFI ();
 
 # Given a strict version, version::is_strict is true.
