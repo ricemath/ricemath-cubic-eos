@@ -26,3 +26,4 @@ The gate rerun continues with a writable local cache. No new fault has been repo
 Go lint, race tests and cross builds passed. The gate stopped when git archive produced input that tar rejected. I will check the command wrapper and rerun with the system git if that is the cause.
 The Git wrapper truncates the binary archive to 12 KB; system Git returns the complete 1 MB archive. The unchanged gate is rerunning with system Git for the read-only archive operation and a writable cache.
 The gate continues with local environment fixes. No gate step is skipped or weakened.
+The gate continues with local environment fixes. No gate step is skipped or weakened.
