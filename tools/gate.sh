@@ -316,26 +316,27 @@ rm -rf "$tmp"
 
 # Ada build, lint, proof, and AUnit checks.
 # ADA GATE BEGIN
+ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 step "Ada: build with warnings as errors"
 export ADA_BUILD_ROOT="$PWD/target/ada"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_cubic_eos.gpr
 else
-  echo "SKIPPED: gprbuild"
+  ada_skip gprbuild
 fi
 
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
   gnatformat --no-project --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
 else
-  echo "SKIPPED: gnatformat"
+  ada_skip gnatformat
 fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   nice -n 10 gnatcheck -P ada/ricemath_cubic_eos.gpr -U -o=target/ada/gnatcheck.out -rules -from=ada/gnatcheck.rules
 else
-  echo "SKIPPED: gnatcheck"
+  ada_skip gnatcheck
 fi
 
 step "Ada: SPARK silver proof, level 2"
@@ -343,7 +344,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; 
   nice -n 10 gnatprove -P ada/ricemath_cubic_eos.gpr -j2 --level=2 --mode=silver \
     --warnings=error --checks-as-errors=on --no-subprojects -U
 else
-  echo "SKIPPED: gnatprove"
+  ada_skip gnatprove
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
@@ -352,7 +353,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
   nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
   timeout 60 target/ada/bin/run_tests
 else
-  echo "SKIPPED: AUnit"
+  ada_skip AUnit
 fi
 # ADA GATE END
 
@@ -389,38 +390,39 @@ function run(available, extra = {}) {
       BUILD_STATUS: '0', AUNIT_STATUS: '0', ...extra },
   });
 }
+const skip = (tool) => ['SKIPPED', tool].join(': ');
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'gprls'];
 test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', () => {
   const result = run(tools.filter((name) => name !== 'gprbuild'));
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split('\n'), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: AUnit', 'GATE GREEN',
+    ...['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(skip),
+    'GATE GREEN',
   ]);
 });
 for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
   test(`Given no ${tool}, when Ada gate runs, then only that check skips`, () => {
     const result = run(tools.filter((name) => name !== tool));
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED:')),
-      [`SKIPPED: ${tool}`]);
+    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')),
+      [skip(tool)]);
   });
 }
 test('Given no AUnit project, when Ada gate runs, then AUnit skips', () => {
   const result = run(tools, { AUNIT_STATUS: '1' });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: AUnit/);
+  assert.match(result.stdout, /SKIPPED.*AUnit/);
   assert.doesNotMatch(result.stdout, /^TEST /m);
 });
 test('Given a build failure, when Ada gate runs, then it stops', () => {
   const result = run(tools, { BUILD_STATUS: '7' });
   assert.equal(result.status, 7);
-  assert.doesNotMatch(result.stdout, /GATE GREEN|SKIPPED:/);
+  assert.doesNotMatch(result.stdout, /GATE GREEN|SKIPPED/);
 });
 test('Given installed Ada tools, when the gate runs, then all required checks run', () => {
   const result = run(tools);
   assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /SKIPPED:/);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
   assert.match(result.stdout, /FORMAT --no-project --check/);
   assert.match(result.stdout, /CHECK .*gnatcheck.rules/);
   assert.match(result.stdout, /PROVE .*--level=2 --mode=silver/);
