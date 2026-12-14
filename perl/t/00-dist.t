@@ -53,7 +53,7 @@ if ( -f '../Cargo.toml' ) {
 }
 is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 74, 'the 37 functions and their f32 twins';
 
-my $workflow = '../../.github/workflows/cpan.yml';
+my $workflow = '../.github/workflows/cpan.yml';
 ok -f $workflow, 'CPAN workflow exists';
 if ( -f $workflow ) {
     open my $workflow_fh, '<', $workflow or croak "Cannot read $workflow: $OS_ERROR";
