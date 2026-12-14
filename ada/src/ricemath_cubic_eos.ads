@@ -112,7 +112,6 @@ is
    end Numerics;
 
    --  Float arithmetic is outside the SPARK proof subset for this port.
-   pragma SPARK_Mode (Off);
    package Float_32 is new Numerics (Float);
    package Float_64 is new Numerics (Long_Float);
 end Ricemath_Cubic_Eos;
