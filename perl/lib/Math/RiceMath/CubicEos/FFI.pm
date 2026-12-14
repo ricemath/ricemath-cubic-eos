@@ -88,8 +88,12 @@ sub library_candidates {
         sub { return _first_in( [ _alien_dirs() ], \@names ) },
         sub {
             return _first_in(
-                [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-CubicEos' ) } @INC ],
-                \@names );
+                [   map {
+                        File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-CubicEos' )
+                    } @INC
+                ],
+                \@names
+            );
         },
         sub { return _checklib_path() },
         sub { return _first_in( [ _search_dirs( $os // $OSNAME ) ],                   \@names ) },
