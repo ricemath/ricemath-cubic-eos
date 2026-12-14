@@ -8,6 +8,7 @@ package body Fixture_Tables is
    use type Ada.Containers.Count_Type;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+   function Split (Text : String) return Fields.Vector;
    function Split (Text : String) return Fields.Vector is
       Result : Fields.Vector;
       Start  : Positive := Text'First;
@@ -26,6 +27,7 @@ package body Fixture_Tables is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
       Line   : Natural := 0;
+      procedure Accept_Line (Text : String);
       procedure Accept_Line (Text : String) is
          Cells : constant Fields.Vector := Split (Text);
       begin
