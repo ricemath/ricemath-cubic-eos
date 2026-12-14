@@ -46,7 +46,7 @@ package Ricemath_Cubic_Eos.Numerics with SPARK_Mode => Off is
       Iterations : Iteration_Count;
    end record;
 
-   --  A result holds either a value or an error. It raises no library exception.
+   --  A result holds either a value or an error.
    type Scalar_Result
      (Kind          : Status_Kind;
       Name_Length   : Natural;
