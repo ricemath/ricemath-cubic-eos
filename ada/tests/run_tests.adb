@@ -135,19 +135,19 @@ package body Foundation_Tests is
       use type Fixture_Tables.Fields.Vector;
       File : Ada.Text_IO.File_Type;
       Tab  : constant Character := Character'Val (9);
-      procedure Compare (Name : String);
-      procedure Compare (Name : String) is
+      procedure Compare (Name : String; Expected : Natural);
+      procedure Compare (Name : String; Expected : Natural) is
          A : constant Table := Read ("tests/fixtures/" & Name);
          B : constant Table := Read ("go/testdata/fixtures/" & Name);
       begin
          Assert (A.Rows.Length = B.Rows.Length, Name & " row count");
          Assert (A.Columns = B.Columns, Name & " columns");
-         Assert (A.Rows.Length > 0, Name & " empty fixture");
+         Assert (Natural (A.Rows.Length) = Expected, Name & " Go count");
       end Compare;
    begin
-      Compare ("values.tsv");
-      Compare ("values_f32.tsv");
-      Compare ("cases.tsv");
+      Compare ("values.tsv", 3153);
+      Compare ("values_f32.tsv", 3153);
+      Compare ("cases.tsv", 89);
       Ada.Text_IO.Create
         (File, Ada.Text_IO.Out_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "# comment");
@@ -169,10 +169,12 @@ package body Foundation_Tests is
         (File, Ada.Text_IO.Append_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "bad");
       Ada.Text_IO.Close (File);
-      declare
-         T : constant Table := Read ("target/ada/reader-test.tsv");
       begin
-         Assert (T.Rows.Is_Empty, "bad row accepted");
+         declare
+            T : constant Table := Read ("target/ada/reader-test.tsv");
+         begin
+            Assert (T.Rows.Is_Empty, "bad row accepted");
+         end;
       exception
          when E : Fixture_Error =>
             Assert
@@ -182,30 +184,77 @@ package body Foundation_Tests is
                "bad row must name physical line");
       end;
    end Fixture_Reader;
-   procedure Replay_Guards (Object : in out Test) is
-      pragma Unreferenced (Object);
-      package R is new Fixture_Replay (Long_Float);
-      function Oracle (Args : R.Real_Array) return R.Result
-      is ((Kind          => Success,
-           Name_Length   => 0,
-           Reason_Length => 0,
-           Value         => (if Args (1) = 0.0 then 0.125 else 0.0)));
-      function Wrong (Args : R.Real_Array) return R.Result
-      is ((Kind          => Success,
-           Name_Length   => 0,
-           Reason_Length => 0,
-           Value         => Args (1) + 10.0));
-      Good : constant R.Report := R.Replay ("omega_b", Oracle'Access);
-      Bad  : constant R.Report := R.Replay ("omega_b", Wrong'Access);
-      None : constant R.Report := R.Replay ("absent", Wrong'Access);
+   generic
+      type Real is digits <>;
+   procedure Check_Replay;
+   procedure Check_Replay is
+      package R is new Fixture_Replay (Real);
+      use Fixture_Tables;
+      Data   : constant Table :=
+        Read
+          ("tests/fixtures/"
+           & (if Real'Machine_Mantissa = 24
+              then "values_f32.tsv"
+              else "values.tsv"));
+      Cursor : Natural := 0;
+      Bad    : Boolean := False;
+      function Oracle (Args : R.Real_Array) return R.Result;
+      function Oracle (Args : R.Real_Array) return R.Result is
+         pragma Unreferenced (Args);
+      begin
+         loop
+            Cursor := Cursor + 1;
+            exit when Field (Data.Rows (Cursor), 1) = "m_factor";
+         end loop;
+         declare
+            Row_Data : constant Row := Data.Rows (Cursor);
+            Want     : constant String := Field (Row_Data, 9);
+         begin
+            if Bad then
+               return
+                 (Kind          => Success,
+                  Name_Length   => 0,
+                  Reason_Length => 0,
+                  Value         => Real (Number ("NaN")));
+            elsif Want /= "-" then
+               return
+                 (Kind          => Invalid_Input,
+                  Name_Length   => 5,
+                  Reason_Length => 0,
+                  Fault         => Invalid ("omega", ""));
+            else
+               return
+                 (Kind          => Success,
+                  Name_Length   => 0,
+                  Reason_Length => 0,
+                  Value         => Real (Number (Field (Row_Data, 10))));
+            end if;
+         end;
+      end Oracle;
+      Good   : constant R.Report := R.Replay ("m_factor", Oracle'Access);
+      Stats  : R.Report;
    begin
-      Assert (Good.Rows > 0, "replay found no rows");
-      Assert (Bad.Failures > 0, "wrong values accepted");
-      Assert (None.Failures > 0, "absent function accepted");
+      Assert
+        (Good.Rows > 0 and Good.Error_Rows > 0 and Good.X_Rows > 0,
+         "replay must cover O, X and error rows");
+      Assert (Good.Failures = 0, "oracle values rejected");
+      Cursor := 0;
+      Bad := True;
+      Stats := R.Replay ("m_factor", Oracle'Access);
+      Assert (Stats.Failures > 0, "NaN and wrong errors accepted");
+      Stats := R.Replay ("absent", Oracle'Access);
+      Assert (Stats.Failures > 0, "absent function accepted");
       Assert (R.Within (0.0, 0.0), "zero bound");
       Assert (not R.Within (1.0, 0.0), "nonzero at zero bound");
-      Assert
-        (not R.Within (Fixture_Tables.Number ("NaN"), 1.0), "NaN accepted");
+      Assert (not R.Within (Number ("NaN"), 1.0), "NaN accepted");
+   end Check_Replay;
+   procedure Replay_Guards (Object : in out Test) is
+      pragma Unreferenced (Object);
+      procedure Check_Float is new Check_Replay (Float);
+      procedure Check_Long is new Check_Replay (Long_Float);
+   begin
+      Check_Float;
+      Check_Long;
    end Replay_Guards;
 end Foundation_Tests;
 
