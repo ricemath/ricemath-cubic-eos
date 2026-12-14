@@ -237,7 +237,7 @@ procedure Run_Tests is
             Foundation_Tests.Constants_And_Types'Access));
       Result.Add_Test
         (Caller.Create
-           ("Given fixtures, when read, then Go row counts and line errors match",
+           ("Given fixtures, when read, then row counts match",
             Foundation_Tests.Fixture_Reader'Access));
       Result.Add_Test
         (Caller.Create
