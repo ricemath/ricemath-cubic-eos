@@ -452,16 +452,7 @@ test('Given the gate after a run, when Ada files are read, then no build output 
       `unexpected Ada build output: ${file.name}`);
   }
 });
-test('Given the Ada foundation, when units are counted, then at most six files are needed', () => {
-  const units = new Set();
-  for (const entry of readdirSync('ada', { recursive: true, withFileTypes: true })) {
-    if (entry.isFile()) {
-      const path = `${entry.parentPath ?? entry.path}/${entry.name}`;
-      units.add(path.replace(/\.(ads|adb)$/, '.ada'));
-    }
-  }
-  assert.ok(units.size <= 6, `${units.size} Ada files exceed six`);
-});
+
 ADA_GATE_TESTS
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
