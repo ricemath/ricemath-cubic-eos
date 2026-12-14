@@ -7,6 +7,7 @@ package Foundation_Tests is
    procedure Constants_And_Types (Object : in out Test);
    procedure Fixture_Reader (Object : in out Test);
    procedure Replay_Guards (Object : in out Test);
+   procedure Float_Helpers (Object : in out Test);
 end Foundation_Tests;
 
 with Ada.Strings.Fixed;
@@ -17,6 +18,7 @@ with AUnit.Assertions;
 with Ricemath_Cubic_Eos;
 with Fixture_Tables;
 with Fixture_Replay;
+with Ricemath_Cubic_Eos.Float_Helpers;
 
 package body Foundation_Tests is
    use AUnit.Assertions;
@@ -256,6 +258,35 @@ package body Foundation_Tests is
       Check_Float;
       Check_Long;
    end Replay_Guards;
+   generic
+      type Real is digits <>;
+   procedure Check_Helpers;
+   procedure Check_Helpers is
+      package H is new Ricemath_Cubic_Eos.Float_Helpers (Real);
+   begin
+      Assert
+        (H.Zero = 0.0 and H.One = 1.0 and H.Two = 2.0 and H.Half = 0.5,
+         "exact constants");
+      Assert (H.Epsilon = Real'Model_Epsilon, "machine epsilon");
+      Assert (H.Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
+      Assert (H.From_F64 (1.0) = 1.0 and H.To_F64 (1.0) = 1.0, "conversions");
+      Assert (H.Abs_Value (-2.0) = 2.0, "absolute value");
+      Assert (H.Is_Finite (H.Max) and H.Is_Finite (-H.Max), "finite limits");
+      Assert
+        (not H.Is_Finite (Real (Fixture_Tables.Number ("inf"))),
+         "infinity is not finite");
+      Assert
+        (not H.Is_Finite (Real (Fixture_Tables.Number ("NaN"))),
+         "NaN is not finite");
+   end Check_Helpers;
+   procedure Float_Helpers (Object : in out Test) is
+      pragma Unreferenced (Object);
+      procedure Check_Float is new Check_Helpers (Float);
+      procedure Check_Long is new Check_Helpers (Long_Float);
+   begin
+      Check_Float;
+      Check_Long;
+   end Float_Helpers;
 end Foundation_Tests;
 
 with Ada.Command_Line;
@@ -294,6 +325,10 @@ procedure Run_Tests is
         (Caller.Create
            ("Given replay, when values are wrong, then comparisons fail",
             Foundation_Tests.Replay_Guards'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("Given both real types, when exact helpers run, then results match",
+            Foundation_Tests.Float_Helpers'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
