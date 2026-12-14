@@ -1,34 +1,47 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Private Python package `python/` (ctypes over the C library) with fixture replay, thread test and a checked example; see [docs/python.md](docs/python.md).
+- Read the new [function reference](docs/pages/functions.md) for plain explanations,
+  input limits, units, results and errors.
+- Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
 
-- Private WebAssembly module and JavaScript wrapper with f64/f32 calls, fixture replay and a checked Node example; see [docs/wasm.md](docs/wasm.md).
+## 0.1.1 — Python — 2026-12-13
 
-- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_cubiceos.h`, 25 core functions in f64 and f32, stateless error codes and caller-owned error details, not published).
+- Install the Python package as `pyrmathcubiceos` from PyPI.
+- Call the C library from Python through ctypes, with f64 and f32 calculations.
+- Receive error details for invalid inputs and failed calculations.
+- Build the C static or shared library directly from a checkout for f64 and f32
+  calculations with caller-owned error details; see the [C guide](docs/c-api.md).
+- See the [Python guide](docs/python.md) for installation and examples.
 
-## 0.1.0 (not yet published)
+## 0.1.1 — JavaScript — 2026-12-10
 
-- Cubic EOS for f32 and f64: van der Waals, SRK, PR and PR78; no_std, no allocation,
-  libm math, caller-supplied component data, MIT OR Apache-2.0.
-- Shared API: sealed `Float`, `Error`, `Component`, `Family`, `Phase`, `Reduced`,
-  `Mixture`, `MixParams`, `Roots`, `Flash`, `FlashPhase` and caller work slices.
-- `eos`: `omega_a`, `omega_b`, `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`.
-- `mixing`: `mixture_params`, van der Waals one-fluid mixing with symmetric kij.
-- `roots`: `z_roots`, `z_phase`, including selection by least residual Gibbs energy.
-- `fugacity`: `ln_phi`, using stable logarithms and the residual Helmholtz derivative.
-- `residual`: `residual_enthalpy`, `residual_entropy`, `residual_gibbs`.
-- `volume`: `pressure`, `translated_volume`, `ln_phi_shift` (caller-supplied shifts).
-- `rachford_rice`: `rachford_rice`, `phase_compositions`, including negative flash.
-- `wilson`: `wilson_k`, `wilson_ln_k`, `wilson_pressure`.
-- `flash`: `pt_flash`, successive substitution from Wilson K values. Stability testing
-  and PH flash are deferred; convergence can be slow near critical points.
-- All 23 numerical functions re-exported at the crate root.
-- Rust fixture replay and property tests for f64/f32, mpmath routes O/S and independent
-  numpy/scipy route X; fixture provenance, spec checks and lint standard v1 in the gate.
-- [Validation report](docs/validation-report.json) records route O worst errors, bounds
-  and replay counts for every numerical function and float type. The gate compares it
-  with `examples/validation_report.rs` output; README and PLAN show its measurements.
-- Version 0.1.0 metadata and an [owner release checklist](docs/release-checklist-0.1.md).
-  Publishing remains disabled with `publish = false`; no release has been published.
+- Install `@ricemath/cubic-eos` from npm.
+- Call the library from JavaScript or TypeScript through WebAssembly.
+- Use f64 or f32 calculations with caller-owned arrays.
+- See the [WebAssembly guide](docs/wasm.md) for examples.
+
+## 0.1.1 — Rust — 2026-12-08
+
+- Use the Rust crate at version 0.1.1 from crates.io.
+- The Rust API continues to provide the gas, liquid and phase-split calculations below.
+
+## 0.1.0 — Rust — 2026-12-07
+
+- Calculate gas and liquid properties with four cubic equations of state:
+  van der Waals, Soave-Redlich-Kwong (SRK), Peng-Robinson (PR), and PR78.
+- Supply your own substance properties and pair interaction values.
+  The crate includes no substance data table.
+- Calculate pure-fluid and mixture attraction and co-volume values.
+- Find liquid and vapor volume states, or select the root with the least residual Gibbs energy.
+- Calculate fugacity coefficients to compare components between phases.
+- Calculate enthalpy, entropy and Gibbs energy differences from an ideal gas.
+- Calculate pressure from molar volume and apply caller-supplied volume shifts.
+- Estimate vapor-to-liquid ratios with Wilson correlations.
+- Solve the Rachford-Rice balance for phase amounts and compositions.
+- Run a pressure-temperature flash by successive substitution.
+  Convergence can be slow near a critical point.
+- Use f32 or f64 numbers, including builds without the Rust standard library.
+  The core allocates no memory and uses caller-owned work slices.
+- Choose either the MIT licence or Apache Licence 2.0.
