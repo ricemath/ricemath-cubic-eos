@@ -179,17 +179,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** Multiplier (1). Meaning: The dimensionless attraction multiplier.
 - **Errors:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   [result, err] = ricemath.cubiceos.alpha(2, 0.1, -1);
   fprintf('%.12g %s %s\n', err.status, err.kind_name, err.field);
   ```
-  
   Printed result:
   ```text
   769 invalid_input tr
   ```
-
 - **Method:** Squares the temperature root factor.
 
 ### `bubble_pressure`
@@ -266,16 +263,13 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** ln φ correction (1). Meaning: An additive dimensionless correction to ln phi.
 - **Errors:** An input breaks a stated rule or the result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   fprintf('%.12g\n', ricemath.cubiceos.ln_phi_shift(single(1e-6), 300, 1e5));
   ```
-  
   Printed result:
   ```text
   -4.00907847506e-05
   ```
-
 - **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 
 ### `m_factor`
@@ -431,17 +425,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** a. Meaning: Attraction a in Pa m⁶/mol².
 - **Errors:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   comp = struct('tc', 190.564, 'pc', 4.5992e6, 'omega', 0.01142);
   fprintf('%.12g\n', ricemath.cubiceos.pure_a(2, comp, 300));
   ```
-  
   Printed result:
   ```text
   0.202204636153
   ```
-
 - **Method:** Scales the critical attraction parameter by alpha.
 
 ### `pure_b`
@@ -488,16 +479,13 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** Unconstrained vapor fraction (1). Meaning: A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 - **Errors:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   fprintf('%.12g\n', ricemath.cubiceos.rachford_rice([0.5, 0.5], [2, 0.5]));
   ```
-  
   Printed result:
   ```text
   0.5
   ```
-
 - **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 
 ### `reduced`
@@ -774,17 +762,14 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** K ratio (1). Meaning: A dimensionless K estimate.
 - **Errors:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   comp = struct('tc', 190.564, 'pc', 4.5992e6, 'omega', 0.01142);
   fprintf('%.12g\n', ricemath.cubiceos.wilson_k(comp, 300, 1e6));
   ```
-  
   Printed result:
   ```text
   33.3902626872
   ```
-
 - **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
 ### `wilson_ln_k`
@@ -850,16 +835,13 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** Selected Z (1). Meaning: One dimensionless compressibility factor Z > B.
 - **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:**
-
   ```matlab
   fprintf('%.12g\n', ricemath.cubiceos.z_phase(2, 0.2, 0.03, 1));
   ```
-  
   Printed result:
   ```text
   0.807807927684
   ```
-
 - **Method:** Selects from z_roots by size or residual Gibbs energy.
 
 ### `z_roots`

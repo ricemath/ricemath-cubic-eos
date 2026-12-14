@@ -141,7 +141,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** One cell with a number. Meaning: The dimensionless attraction constant.
 - **Errors:** `#NUM!` when i Correct the input that breaks a limit in the table.t has no error return.
 - **Example:**
-
   ```text
   =CUBICEOS.OMEGA_A(2) | 0.457235528921
   ```
@@ -284,7 +283,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** One cell with a number. Meaning: A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
 - **Example:**
-
   ```text
   =CUBICEOS.RACHFORD_RICE({0.5,0.5},{2,0.5}) | 0.500000000000
   ```
@@ -391,7 +389,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** One cell with a number. Meaning: One dimensionless compressibility factor Z > B.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. or B breaks a stated rule, no root is greater than B, or a required result is not finite.
 - **Example:**
-
   ```text
   =CUBICEOS.Z_PHASE(2,0.1,0.02,1) | 0.917825355465
   ```
@@ -444,7 +441,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** One cell with a number. Meaning: An additive dimensionless correction to ln phi.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table.n input breaks a stated rule or the result is not finite.
 - **Example:**
-
   ```text
   =CUBICEOS.LN_PHI_SHIFT(0.00001,300,100000) | -0.000400907850142
   ```
@@ -464,7 +460,6 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Result:** One cell with a number. Meaning: A dimensionless K estimate.
 - **Errors:** `#NUM!` when a Correct the input that breaks a limit in the table. component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
 - **Example:**
-
   ```text
   =CUBICEOS.WILSON_K({190.564,4599200,0.01142},300,100000) | 333.902626872
   ```
