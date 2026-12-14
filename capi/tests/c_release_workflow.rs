@@ -10,7 +10,7 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(rel: &str) -> String {
-    fs::read_to_string(format!("{}/../{rel}", env!("CARGO_MANIFEST_DIR"))).expect("file")
+    fs::read_to_string(format!("{}/../{rel}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default()
 }
 
 fn check(text: &str) -> Result<(), String> {
@@ -54,7 +54,9 @@ fn check(text: &str) -> Result<(), String> {
 
 #[test]
 fn workflow_passes_the_check() {
-    assert_eq!(check(&read(".github/workflows/c-release.yml")), Ok(()));
+    let t = read(".github/workflows/c-release.yml");
+    assert!(!t.is_empty());
+    assert_eq!(check(&t), Ok(()));
 }
 
 #[test]
