@@ -144,6 +144,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `omega_a`
 
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:**
 
   ```pyi
@@ -178,6 +179,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `omega_b`
 
 - **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
 - **Call:**
 
   ```pyi
@@ -212,6 +214,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `m_factor`
 
 - **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
 - **Call:**
 
   ```pyi
@@ -248,6 +251,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `alpha`
 
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
 - **Call:**
 
   ```pyi
@@ -284,6 +288,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `pure_a`
 
 - **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
 - **Call:**
 
   ```pyi
@@ -324,6 +329,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `pure_da_dt`
 
 - **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
 - **Call:**
 
   ```pyi
@@ -364,6 +370,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `pure_b`
 
 - **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
 - **Call:**
 
   ```pyi
@@ -403,6 +410,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `mixture_params`
 
 - **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
 - **Call:**
 
   ```pyi
@@ -448,6 +456,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `mixture_d2a_dt2`
 
 - **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
 - **Call:**
 
   ```pyi
@@ -492,6 +501,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `z_roots`
 
 - **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
 - **Call:**
 
   ```pyi
@@ -530,6 +540,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `z_phase`
 
 - **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
 - **Call:**
 
   ```pyi
@@ -568,6 +579,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `pressure`
 
 - **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
 - **Call:**
 
   ```pyi
@@ -613,6 +625,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `translated_volume`
 
 - **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
 - **Call:**
 
   ```pyi
@@ -650,6 +663,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `ln_phi_shift`
 
 - **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
 - **Call:**
 
   ```pyi
@@ -687,6 +701,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `ln_phi`
 
 - **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
 - **Call:**
 
   ```pyi
@@ -736,6 +751,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `residual_enthalpy`
 
 - **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
 - **Call:**
 
   ```pyi
@@ -782,6 +798,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `residual_entropy`
 
 - **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
 - **Call:**
 
   ```pyi
@@ -828,6 +845,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `residual_gibbs`
 
 - **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
 - **Call:**
 
   ```pyi
@@ -874,6 +892,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `rachford_rice`
 
 - **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
 - **Call:**
 
   ```pyi
@@ -910,6 +929,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `phase_compositions`
 
 - **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
 - **Call:**
 
   ```pyi
@@ -953,6 +973,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_k`
 
 - **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
 - **Call:**
 
   ```pyi
@@ -993,6 +1014,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_ln_k`
 
 - **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
 - **Call:**
 
   ```pyi
@@ -1033,6 +1055,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_pressure`
 
 - **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
 - **Call:**
 
   ```pyi
@@ -1072,6 +1095,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_bubble_pressure`
 
 - **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:**
 
   ```pyi
@@ -1112,6 +1136,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_bubble_temperature`
 
 - **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:**
 
   ```pyi
@@ -1153,6 +1178,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_dew_pressure`
 
 - **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:**
 
   ```pyi
@@ -1193,6 +1219,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_dew_temperature`
 
 - **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
 - **Call:**
 
   ```pyi
@@ -1234,6 +1261,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_vapor_fraction`
 
 - **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
 - **Call:**
 
   ```pyi
@@ -1279,6 +1307,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `wilson_flash`
 
 - **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
 - **Call:**
 
   ```pyi
@@ -1328,6 +1357,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `pt_flash`
 
 - **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
 - **Call:**
 
   ```pyi
@@ -1378,6 +1408,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `tangent_plane_distance`
 
 - **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
 - **Call:**
 
   ```pyi
@@ -1424,6 +1455,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `stability_test`
 
 - **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
 - **Call:**
 
   ```pyi
@@ -1473,6 +1505,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `saturation_pressure`
 
 - **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
 - **Call:**
 
   ```pyi
@@ -1514,6 +1547,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `saturation_z`
 
 - **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
 - **Call:**
 
   ```pyi
@@ -1556,6 +1590,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `saturation_temperature`
 
 - **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
 - **Call:**
 
   ```pyi
@@ -1597,6 +1632,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `bubble_pressure`
 
 - **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:**
 
   ```pyi
@@ -1646,6 +1682,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 ### `dew_pressure`
 
 - **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
 - **Call:**
 
   ```pyi
