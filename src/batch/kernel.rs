@@ -32,7 +32,7 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # Usage
 ///
-/// Call it in a test to compare the two kernels. It exists with the feature `simd` on x86_64.
+/// Call it in a test to compare the two kernels. It exists with the feature `simd` on `x86_64`.
 ///
 /// # Examples
 ///
