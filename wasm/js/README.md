@@ -155,7 +155,7 @@ const z = [0.4, 0.6]; // mole fractions of methane and butane
 
 - **Result:** `number`. The dimensionless attraction constant.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: it has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: It has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -186,7 +186,7 @@ show(m.f64.omegaA(2));
 
 - **Result:** `number`. The dimensionless co-volume constant.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: it has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: It has no error return. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -218,7 +218,7 @@ show(m.f64.omegaB(2));
 
 - **Result:** `number`. The dimensionless factor m.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: omega is nonfinite or outside [-1, 3]. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: Omega is nonfinite or outside [-1, 3]. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -251,7 +251,7 @@ show(m.f64.mFactor(2, 0.01142));
 
 - **Result:** `number`. The dimensionless attraction multiplier.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -284,7 +284,7 @@ show(m.f64.alpha(2, 0.01142, 0.8));
 
 - **Result:** `number`. Attraction a in Pa m⁶/mol².
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -317,7 +317,7 @@ show(m.f64.pureA(2, methane, 250));
 
 - **Result:** `number`. The derivative da/dT in Pa m⁶/(mol² K).
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -349,7 +349,7 @@ show(m.f64.pureDaDt(2, methane, 250));
 
 - **Result:** `number`. Co-volume b in m³/mol.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component field breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A component field breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -382,7 +382,7 @@ show(m.f64.pureB(2, methane));
 
 - **Result:** `MixParams`. MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -415,7 +415,7 @@ show(m.f64.mixtureParams(mix, z, 250));
 
 - **Result:** `number`. The second derivative of a in Pa m⁶/(mol² K²).
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -448,7 +448,7 @@ show(m.f64.mixtureD2aDt2(mix, z, 250));
 
 - **Result:** `Roots`. Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -482,7 +482,7 @@ show(m.f64.zRoots(2, 1.2, 0.05));
 
 - **Result:** `number`. One dimensionless compressibility factor Z > B.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A or B breaks a stated rule, no root is greater than B, or a required result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -516,7 +516,7 @@ show(m.f64.zPhase(2, 1.2, 0.05, 1));
 
 - **Result:** `number`. Pressure in Pa; the returned finite value can be negative.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -549,7 +549,7 @@ show(m.f64.pressure(mix, z, 250, 1e-3));
 
 - **Result:** `number`. The shifted molar volume in m³/mol; it can be zero or negative.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: the composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -582,7 +582,7 @@ show(m.f64.translatedVolume(z, [1e-6, 2e-6], 1e-3));
 
 - **Result:** `number`. An additive dimensionless correction to ln phi.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -617,7 +617,7 @@ show(m.f64.lnPhiShift(1e-6, 250, 3e6));
 
 - **Result:** `Values`. Writes n dimensionless natural logarithms of fugacity coefficients.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -652,7 +652,7 @@ show(m.f64.lnPhi(mix, z, 250, 3e6, 0.8));
 
 - **Result:** `number`. Residual enthalpy in J/mol.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -687,7 +687,7 @@ show(m.f64.residualEnthalpy(mix, z, 250, 3e6, 0.8));
 
 - **Result:** `number`. Residual entropy in J/(mol K).
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -722,7 +722,7 @@ show(m.f64.residualEntropy(mix, z, 250, 3e6, 0.8));
 
 - **Result:** `number`. Residual Gibbs energy in J/mol.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, the root factor is not positive, or a computed result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -754,7 +754,7 @@ show(m.f64.residualGibbs(mix, z, 250, 3e6, 0.8));
 
 - **Result:** `number`. A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -787,7 +787,7 @@ show(m.f64.rachfordRice(z, [3, 0.1]));
 
 - **Result:** `PhaseCompositions`. Writes liquid x and vapor y; with a balance root, each phase sums to one.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule or an output value is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule or an output value is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -820,7 +820,7 @@ show(m.f64.phaseCompositions(z, [3, 0.1], 0.3));
 
 - **Result:** `number`. A dimensionless K estimate.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -853,7 +853,7 @@ show(m.f64.wilsonK(methane, 250, 3e6));
 
 - **Result:** `number`. The dimensionless natural logarithm of the K estimate.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A component or state input breaks a stated rule or the result is not finite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -885,7 +885,7 @@ show(m.f64.wilsonLnK(methane, 250, 3e6));
 
 - **Result:** `number`. An estimated vapor pressure in Pa.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: a component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -918,7 +918,7 @@ show(m.f64.wilsonPressure(methane, 150));
 
 - **Result:** `number`. The estimated bubble pressure in Pa.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -951,7 +951,7 @@ show(m.f64.wilsonBubblePressure(mix.comps, z, 250));
 
 - **Result:** `number`. The estimated bubble temperature in K.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -984,7 +984,7 @@ show(m.f64.wilsonBubbleTemperature(mix.comps, z, 3e6));
 
 - **Result:** `number`. The estimated dew pressure in Pa.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, no finite result exists. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1017,7 +1017,7 @@ show(m.f64.wilsonDewPressure(mix.comps, z, 250));
 
 - **Result:** `number`. The estimated dew temperature in K.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1051,7 +1051,7 @@ show(m.f64.wilsonDewTemperature(mix.comps, z, 3e6));
 
 - **Result:** `number`. A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1085,7 +1085,7 @@ show(m.f64.wilsonVaporFraction(mix.comps, z, 250, 3e6));
 
 - **Result:** `WilsonFlash`. A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1119,7 +1119,7 @@ show(m.f64.wilsonFlash(mix.comps, z, 250, 3e6));
 
 - **Result:** `Flash`. Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1154,7 +1154,7 @@ show(m.f64.ptFlash(mix, z, 250, 3e6));
 
 - **Result:** `number`. A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1188,7 +1188,7 @@ show(m.f64.tangentPlaneDistance(mix, z, [0.5, 0.5], 250, 3e6));
 
 - **Result:** `Stability`. The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1221,7 +1221,7 @@ show(m.f64.stabilityTest(mix, z, 250, 3e6));
 
 - **Result:** `number`. Saturation pressure in Pa.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1254,7 +1254,7 @@ show(m.f64.saturationPressure(2, methane, 150));
 
 - **Result:** `Values`. Two dimensionless Z values in liquid, vapor order.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1287,7 +1287,7 @@ show(m.f64.saturationZ(2, methane, 150));
 
 - **Result:** `number`. Saturation temperature in K.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1320,7 +1320,7 @@ show(m.f64.saturationTemperature(2, methane, 2e6));
 
 - **Result:** `BubblePressure`. Pressure in Pa and the normalized new-phase composition in y.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
@@ -1353,7 +1353,7 @@ show(m.f64.bubblePressure(mix, [0.05, 0.95], 300));
 
 - **Result:** `DewPressure`. Pressure in Pa and the normalized new-phase composition in x.
 
-- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: an input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc. Read `error.input` and `error.reason`, then correct that input or change the state.
 
 - **Example:**
 
