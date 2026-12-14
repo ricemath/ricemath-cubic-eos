@@ -9,7 +9,7 @@ use File::Spec     ();
 use FFI::Platypus 2.00;
 use Math::RiceMath::CubicEos::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 my $FFI;
 my %TYPE = (
@@ -26,26 +26,108 @@ my %TYPE = (
 );
 my %RECORD = ( mp => 'MixParams', roots => 'Roots', flash => 'Flash' );
 
+my $RELEASES = 'https://github.com/ricemath/ricemath-cubic-eos/releases';
+my $LIB_BASE = 'ricemath_cubic_eos_capi';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $OSNAME;
+    return ( "$LIB_BASE.dll", "lib$LIB_BASE.dll" ) if $os eq 'MSWin32';
+    return ("lib$LIB_BASE.dylib")                  if $os eq 'darwin';
+    return ("lib$LIB_BASE.so");
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _env_override {
+    for my $var (qw( RICEMATH_CUBICEOS_LIB RICEMATH_CUBIC_EOS_LIB )) {
+        return ( $var, $ENV{$var} ) if defined $ENV{$var} && length $ENV{$var};
+    }
+    return;
+}
+
+sub _alien_dirs {
+    my @dirs = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->dynamic_libs;
+    };
+    return grep { defined && length } @dirs;
+}
+
+sub _checklib_path {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => $LIB_BASE );
+    };
+    return $path;
+}
+
+sub _search_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw( LD_LIBRARY_PATH DYLD_LIBRARY_PATH );
+    push @dirs, split /\Q$sep\E/xms, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    push @dirs, qw( /usr/local/lib /usr/lib /opt/homebrew/lib );
+    return @dirs;
+}
+
 sub library_candidates {
-    my $ext  = $OSNAME eq 'darwin' ? 'dylib' : 'so';
-    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
-    my $built
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_cubic_eos_capi.$ext" );
-    return ( $ENV{RICEMATH_CUBIC_EOS_LIB}, $built );
+    my ($os)    = @_;
+    my @names   = library_names($os);
+    my $root    = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
+    my @sources = (
+        sub { return _first_in( [ _alien_dirs() ], \@names ) },
+        sub {
+            return _first_in(
+                [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-CubicEos' ) } @INC ],
+                \@names );
+        },
+        sub { return _checklib_path() },
+        sub { return _first_in( [ _search_dirs( $os // $OSNAME ) ], \@names ) },
+        sub { return _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names ) },
+    );
+    return @sources;
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $OSNAME;
+    my @names = library_names($os);
+    my ( $var, $value ) = _env_override();
+    if ( defined $var ) {
+        return $value if -f $value;
+        _not_found("$var names a missing file: $value");
+    }
+    for my $source ( library_candidates($os) ) {
+        my $path = $source->();
+        return $path if defined $path && length $path;
+    }
+    return _not_found("no file named @names found");
+}
+
+sub _not_found {
+    my ($why) = @_;
+    my @names = library_names();
+    Math::RiceMath::CubicEos::Error::LibraryNotFound->throw(
+        kind_name => 'library_not_found',
+        reason    => "library not found: $why. Set RICEMATH_CUBICEOS_LIB to the full path of "
+            . "@names. Prebuilt archives: $RELEASES",
+    );
+    return;
 }
 
 sub ffi {
     return $FFI if $FFI;
-    my ( $override, $built ) = library_candidates();
-    my ($path) = grep { defined && -f } ( $override, $built );
-    if ( !defined $path ) {
-        Math::RiceMath::CubicEos::Error::LibraryNotFound->throw(
-            kind_name => 'library_not_found',
-            reason    => 'library not found: RICEMATH_CUBIC_EOS_LIB='
-                . ( $override // '(unset)' )
-                . " or $built",
-        );
-    }
+    my $path = find_library();
     $FFI = FFI::Platypus->new( api => 2, lib => [$path] );
     return $FFI;
 }
@@ -135,9 +217,10 @@ Math::RiceMath::CubicEos::FFI - Internal: the C library and its records
 
 =head1 DESCRIPTION
 
-Internal module. It finds the library (the path in C<RICEMATH_CUBIC_EOS_LIB>,
-else C<target/release/libricemath_cubic_eos_capi.so>, or C<.dylib> on macOS,
-under the repository root) and defines the records of the C structs. A missing
+Internal module. It finds the library (the path in C<RICEMATH_CUBICEOS_LIB>, then
+Alien::RiceMath, the share directory, FFI::CheckLib, the system directories and
+C<target/release> under the repository root; the file is C<.so>, C<.dylib> or
+C<.dll>) and defines the records of the C structs. A missing
 library throws C<Math::RiceMath::CubicEos::Error::LibraryNotFound>.
 
 =cut
