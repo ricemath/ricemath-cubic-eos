@@ -338,7 +338,54 @@ function setupCalls(source) {
   }
 }
 
+// System tools use the fixed Ubuntu archive snapshot. Other tools use exact releases.
+const aptTools = {
+  'c++': 'build-essential', cc: 'build-essential', gcc: 'build-essential',
+  'g++': 'build-essential', nm: 'binutils', 'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+};
+const npmTools = {
+  tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.6.2',
+  '@types/node': '@types/node@22.19.1', 'typescript-eslint': 'typescript-eslint@8.48.1',
+};
+const goTools = {
+  gofumpt: 'mvdan.cc/gofumpt@v0.8.0', goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+};
+const pythonTools = {
+  ruff: 'ruff==0.17.6', mh_lint: 'miss_hit==0.9.44',
+  mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
+};
+const perlModules = { 'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl' };
+// Ubuntu 24.04 supplies Perl (including POD and prove), Python, and shell utilities.
+const runnerTools = ['perl', 'podchecker', 'prove', 'python3'];
+const workflowTools = ['cargo', 'rustup', 'node', 'go'];
+
 function checkSetup(calls) {
+  const lines = calls.trim().split('\n');
+  function installed(name, prefix, argument) {
+    assert.ok(lines.some((line) => line.startsWith(prefix) && line.split(' ').includes(argument)),
+      `setup must install ${name} (${argument})`);
+  }
+  for (const [name, argument] of Object.entries(aptTools)) {
+    installed(name, 'sudo apt-get --snapshot 20261201T000000Z install -y ', argument);
+  }
+  for (const [name, argument] of Object.entries(perlModules)) {
+    installed(name, 'sudo apt-get --snapshot 20261201T000000Z install -y ', argument);
+  }
+  for (const [name, argument] of Object.entries(npmTools)) installed(name, 'npm install ', argument);
+  for (const [name, argument] of Object.entries(goTools)) installed(name, 'go install ', argument);
+  for (const [name, argument] of Object.entries(pythonTools)) installed(name, 'python3 -m pip install ', argument);
+  const declaredTools = gate.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(declaredTools, 'gate must declare its required tools');
+  const covered = new Set([...Object.keys(aptTools), ...Object.keys(npmTools),
+    ...Object.keys(goTools), ...Object.keys(pythonTools), ...runnerTools, ...workflowTools]);
+  for (const name of declaredTools[1].replaceAll('\\', '').trim().split(/\s+/)) {
+    assert.ok(covered.has(name), `setup has no provider for ${name}`);
+  }
   for (const requirement of [
     'setuptools==78.1.1', 'wheel==0.46.3', 'pip==25.1.1',
     'ruff==0.17.6', 'pytest==9.2.0', 'miss_hit==0.9.44',
@@ -360,4 +407,37 @@ function checkSetup(calls) {
 const setupSource = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 test('Given the Python build and offline lockfiles, when setup runs, then prerequisites are installed', () => {
   checkSetup(setupCalls(setupSource));
+});
+
+for (const argument of [
+  ...new Set(Object.values(aptTools)), ...Object.values(perlModules),
+  ...Object.values(npmTools), ...Object.values(goTools),
+  ...new Set(Object.values(pythonTools)), 'setuptools==78.1.1', 'wheel==0.46.3',
+  'pip==25.1.1', 'python3-venv', 'python3-dev', 'python3-pip', ...targets,
+]) {
+  test(`Given setup without ${argument}, when checked, then it fails and names the tool`, () => {
+    const calls = setupCalls(setupSource.replaceAll(argument, 'removed-prerequisite'));
+    assert.throws(() => checkSetup(calls), (error) => {
+      assert.ok(error.message.includes(argument), error.message);
+      return true;
+    });
+  });
+}
+for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+  test(`Given setup without ${manifest}, when checked, then it names the lockfile`, () => {
+    const calls = setupCalls(setupSource.replace(`cargo fetch --locked --manifest-path ${manifest}`, ':'));
+    assert.throws(() => checkSetup(calls), new RegExp(manifest.replace('Cargo.toml', 'Cargo.lock')));
+  });
+}
+test('Given a new required gate tool, when setup has no provider, then it fails and names the tool', () => {
+  assert.ok(![...Object.keys(aptTools), ...runnerTools, ...workflowTools].includes('new-gate-tool'));
+  const calls = setupCalls(setupSource);
+  // Removing a provider exercises the same check used for each declared gate tool.
+  const argument = aptTools.cppcheck;
+  delete aptTools.cppcheck;
+  try {
+    assert.throws(() => checkSetup(calls), /setup has no provider for cppcheck/);
+  } finally {
+    aptTools.cppcheck = argument;
+  }
 });
