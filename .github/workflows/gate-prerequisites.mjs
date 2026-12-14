@@ -364,7 +364,7 @@ const perlModules = { 'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'lib
 const runnerTools = ['perl', 'podchecker', 'prove', 'python3'];
 const workflowTools = ['cargo', 'rustup', 'node', 'go'];
 
-function checkSetup(calls) {
+function checkSetup(calls, gateSource = gate) {
   const lines = calls.trim().split('\n');
   function installed(name, prefix, argument) {
     assert.ok(lines.some((line) => line.startsWith(prefix) && line.split(' ').includes(argument)),
@@ -379,7 +379,7 @@ function checkSetup(calls) {
   for (const [name, argument] of Object.entries(npmTools)) installed(name, 'npm install ', argument);
   for (const [name, argument] of Object.entries(goTools)) installed(name, 'go install ', argument);
   for (const [name, argument] of Object.entries(pythonTools)) installed(name, 'python3 -m pip install ', argument);
-  const declaredTools = gate.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  const declaredTools = gateSource.match(/for tool in ([\s\S]*?); do\n  require_tool/);
   assert.ok(declaredTools, 'gate must declare its required tools');
   const covered = new Set([...Object.keys(aptTools), ...Object.keys(npmTools),
     ...Object.keys(goTools), ...Object.keys(pythonTools), ...runnerTools, ...workflowTools]);
@@ -430,14 +430,26 @@ for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
   });
 }
 test('Given a new required gate tool, when setup has no provider, then it fails and names the tool', () => {
-  assert.ok(![...Object.keys(aptTools), ...runnerTools, ...workflowTools].includes('new-gate-tool'));
-  const calls = setupCalls(setupSource);
-  // Removing a provider exercises the same check used for each declared gate tool.
-  const argument = aptTools.cppcheck;
-  delete aptTools.cppcheck;
-  try {
-    assert.throws(() => checkSetup(calls), /setup has no provider for cppcheck/);
-  } finally {
-    aptTools.cppcheck = argument;
-  }
+  const changedGate = gate.replace('for tool in c++', 'for tool in new-gate-tool c++');
+  assert.throws(() => checkSetup(setupCalls(setupSource), changedGate), /setup has no provider for new-gate-tool/);
 });
+
+test('Given system packages, when setup runs, then update and install use the same fixed snapshot', () => {
+  const calls = setupCalls(setupSource);
+  assert.match(calls, /^sudo apt-get --snapshot 20261201T000000Z update$/m);
+  assert.match(calls, /^sudo apt-get --snapshot 20261201T000000Z install -y /m);
+});
+
+for (const file of ['ci.yml', 'release.yml']) {
+  test(`Given ${file}, when inspected, then setup follows fixed Rust, Node and Go installs`, () => {
+    const workflow = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const setup = workflow.indexOf('bash .github/workflows/gate-setup.sh');
+    assert.ok(setup > 0);
+    const prepared = workflow.slice(0, setup);
+    assert.match(prepared, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+    assert.match(prepared, /rustup default 1\.100\.1/);
+    assert.match(prepared, /node-version: '22\.22\.1'/);
+    assert.match(prepared, /go-version: '1\.26\.11'/);
+    assert.doesNotMatch(prepared, /secrets\./);
+  });
+}
