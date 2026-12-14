@@ -48,6 +48,10 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
 /// [`m_factor`](crate::m_factor) for each element of `omega`; lane `i` of `out` is the
 /// scalar result for `omega[i]`.
 ///
+/// # Usage
+///
+/// Use it for a list of components.
+///
 /// # Errors
 ///
 /// [`BatchError`] when `out.len() != omega.len()`; `out` is then not written. A bad lane gives
@@ -61,6 +65,10 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
 /// m_factor_batch(Family::Pr, &[0.0, 0.1], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(0.37464));
 /// ```
+///
+/// # See also
+///
+/// [`m_factor`](crate::m_factor) is the single-value function.
 pub fn m_factor_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -75,6 +83,10 @@ pub fn m_factor_batch<T: Float>(
 
 /// [`alpha`](crate::alpha) for each pair `(omega[i], tr[i])`.
 ///
+/// # Usage
+///
+/// Use it for many states of many components.
+///
 /// # Errors
 ///
 /// [`BatchError`] when `tr` or `out` is not as long as `omega`; `out` is then not written. A
@@ -88,6 +100,10 @@ pub fn m_factor_batch<T: Float>(
 /// alpha_batch(Family::Pr, &[0.2], &[1.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`alpha`](crate::alpha) is the single-value function.
 pub fn alpha_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -108,6 +124,10 @@ pub fn alpha_batch<T: Float>(
 
 /// [`ln_phi_shift`](crate::ln_phi_shift) for each triple `(c[i], t[i], p[i])`.
 ///
+/// # Usage
+///
+/// Use it for many volume shifts.
+///
 /// # Errors
 ///
 /// [`BatchError`] when `t`, `p` or `out` is not as long as `c`; `out` is then not written. A
@@ -121,6 +141,10 @@ pub fn alpha_batch<T: Float>(
 /// ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out).unwrap();
 /// assert!(out[0].unwrap() < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`ln_phi_shift`](crate::ln_phi_shift) is the single-value function.
 pub fn ln_phi_shift_batch<T: Float>(
     c: &[T],
     t: &[T],

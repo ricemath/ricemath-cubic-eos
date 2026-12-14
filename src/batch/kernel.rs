@@ -3,6 +3,20 @@
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 
 /// The name of the kernel in use: always `"scalar"` in this build.
+///
+/// # Usage
+///
+/// Call it to log which kernel a batch function uses.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_cubic_eos::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`m_factor_batch`](super::m_factor_batch) runs this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"

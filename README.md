@@ -2557,6 +2557,60 @@ is_finite = false
 
 - **Method:** Uses the number type's finite-value test.
 
+### `m_factor_batch`
+
+- **In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
+
+- **Call:**
+
+```rust
+pub fn m_factor_batch<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** `family`, `omega` (slice, each in [-1, 3]), `out` (same length as `omega`).
+
+- **Result:** Each lane of `out` holds the value or the error of `m_factor`.
+
+- **It fails when:** `out` has a different length; nothing is written.
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### `alpha_batch`
+
+- **In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
+
+- **Call:**
+
+```rust
+pub fn alpha_batch<T: Float>(family: Family, omega: &[T], tr: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** `family`, `omega`, `tr`, `out` (all the same length).
+
+- **Result:** Each lane of `out` holds the value or the error of `alpha`.
+
+- **It fails when:** A slice has a different length; nothing is written.
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+### `ln_phi_shift_batch`
+
+- **In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
+
+- **Call:**
+
+```rust
+pub fn ln_phi_shift_batch<T: Float>(c: &[T], t: &[T], p: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** `c`, `t`, `p`, `out` (all the same length).
+
+- **Result:** Each lane of `out` holds the value or the error of `ln_phi_shift`.
+
+- **It fails when:** A slice has a different length; nothing is written.
+
+- **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
 ## Errors
 
 Fallible functions return `Result<_, Error>`; `omega_a` and `omega_b` return scalars.
