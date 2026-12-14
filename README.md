@@ -1195,7 +1195,7 @@ let params = eos::mixture_params(&mix, &[1.0], 300.0, &mut work)?;
 let r = params.reduced(300.0, 5e6);
 let z = eos::z_phase(eos::Family::Pr, r.a, r.b, eos::Phase::Vapor)?;
 let mut out = [0.0];
-eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out)?;
+eos::ln_phi(&mix, &[1.0], 300.0, 5e6, z, &mut work, &mut out).unwrap();
 println!("ln(phi) = {}", out[0]);
 ```
 
@@ -2580,7 +2580,7 @@ pub fn m_factor_batch<T: Float>(family: Family, omega: &[T], out: &mut [Result<T
 ```rust
 use ricemath_cubic_eos as eos;
 let mut out = [Ok(0.0_f64); 2];
-eos::batch::m_factor_batch(eos::Family::Pr, &[0.0, 0.1], &mut out)?;
+eos::batch::m_factor_batch(eos::Family::Pr, &[0.0, 0.1], &mut out).unwrap();
 println!("first = {:?}", out[0]);
 ```
 
@@ -2613,7 +2613,7 @@ pub fn alpha_batch<T: Float>(family: Family, omega: &[T], tr: &[T], out: &mut [R
 ```rust
 use ricemath_cubic_eos as eos;
 let mut out = [Ok(0.0_f64); 1];
-eos::batch::alpha_batch(eos::Family::Pr, &[0.2], &[1.0], &mut out)?;
+eos::batch::alpha_batch(eos::Family::Pr, &[0.2], &[1.0], &mut out).unwrap();
 println!("alpha = {:?}", out[0]);
 ```
 
@@ -2646,7 +2646,7 @@ pub fn ln_phi_shift_batch<T: Float>(c: &[T], t: &[T], p: &[T], out: &mut [Result
 ```rust
 use ricemath_cubic_eos as eos;
 let mut out = [Ok(0.0_f64); 1];
-eos::batch::ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out)?;
+eos::batch::ln_phi_shift_batch(&[3e-5], &[300.0], &[1e5], &mut out).unwrap();
 println!("negative = {}", out[0].is_ok_and(|v| v < 0.0));
 ```
 
