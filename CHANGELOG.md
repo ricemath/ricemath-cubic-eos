@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
+- The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
 - Read the new [function reference](docs/pages/functions.md) for plain explanations,
   input limits, units, results and errors.
 - Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
