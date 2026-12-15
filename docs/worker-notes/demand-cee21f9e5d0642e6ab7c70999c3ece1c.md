@@ -13,3 +13,4 @@ Review: EOS fixture replay and EOS property checks now live in ada/tests/mixing_
 Current additions are 1363 lines against the supplied base, down from the reported 1666; the 1200-line finding is not yet resolved.
 Formatting and whitespace checks pass. Focused AUnit tests pass for both real types; the full gate is progressing with writable caches.
 Final review preserved all error discriminants in the shared wrapper, including non-input error records.
+The full gate has reached Go lint checks. No fixture, Rust, Go, gate configuration, or dependency changes were made.
