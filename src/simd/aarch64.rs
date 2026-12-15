@@ -190,5 +190,14 @@ mod tests {
         assert_eq!(root(Family::Pr78, true, &input, &input, &mut out), 0);
         assert_eq!(shift(true, 8.0, &input, &input, &input, &mut out), 0);
         assert_eq!(out, [7.0; 3]);
+        // Given five lanes, when f32 kernels run, then they write exactly four lanes.
+        let input = [1.0; 5];
+        let mut out = [7.0; 5];
+        assert_eq!(m_factor(Family::Pr78, true, &input, &mut out), 4);
+        assert_eq!(out[4], 7.0);
+        assert_eq!(root(Family::Pr78, true, &input, &input, &mut out), 4);
+        assert_eq!(out, [1.0, 1.0, 1.0, 1.0, 7.0]);
+        assert_eq!(shift(true, 8.0, &input, &input, &input, &mut out), 4);
+        assert_eq!(out, [-0.125, -0.125, -0.125, -0.125, 7.0]);
     }
 }

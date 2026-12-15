@@ -57,6 +57,49 @@ fn run<T: Float>() {
             assert!(out.iter().any(Result::is_err) && out.iter().any(Result::is_ok));
         }
     }
+    edge_lanes::<T>();
+}
+
+// Given branch boundaries and extreme inputs, when batching, then scalar bits and errors agree.
+fn edge_lanes<T: Float>() {
+    let omega = [
+        -1.0,
+        -0.0,
+        0.491 - f64::EPSILON,
+        0.491,
+        0.491 + f64::EPSILON,
+        3.0,
+        3.0 + f64::EPSILON * 4.0,
+        f64::NEG_INFINITY,
+    ]
+    .map(T::from_f64);
+    let tiny = T::from_f64(f64::from(f32::from_bits(1)));
+    let tr = [
+        tiny,
+        T::ONE,
+        T::from_f64(100.0),
+        T::from_f64(f64::MAX),
+        T::ZERO,
+        -T::ONE,
+        T::from_f64(f64::NAN),
+        T::ONE,
+    ];
+    for family in FAMILIES {
+        let mut out = [Ok(T::ZERO); 8];
+        m_factor_batch(family, &omega, &mut out).unwrap();
+        for (o, r) in omega.iter().zip(out) {
+            assert!(same(r, m_factor(family, *o)));
+        }
+        alpha_batch(family, &omega, &tr, &mut out).unwrap();
+        for ((o, t), r) in omega.iter().zip(tr).zip(out) {
+            assert!(same(r, alpha(family, *o, t)));
+        }
+    }
+    let mut out = [Ok(T::ZERO); 8];
+    ln_phi_shift_batch(&omega, &tr, &tr, &mut out).unwrap();
+    for ((c, t), r) in omega.iter().zip(tr).zip(out) {
+        assert!(same(r, ln_phi_shift(*c, t, t)));
+    }
 }
 
 #[test]
