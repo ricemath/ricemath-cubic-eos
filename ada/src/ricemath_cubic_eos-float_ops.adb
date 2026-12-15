@@ -126,6 +126,9 @@ is
    begin
       if not (Is_Finite (X) and Is_Finite (A) and Is_Finite (B)) then
          return X * A + B;
+      elsif X = 0.0 or else A = 0.0 then
+         --  Avoid splitting a large operand when the product is zero.
+         return X * A + B;
       elsif Real'Machine_Mantissa < Long_Float'Machine_Mantissa then
          --  The product is exact in Long_Float: one rounding there.
          return Real (Long_Float (X) * Long_Float (A) + Long_Float (B));
