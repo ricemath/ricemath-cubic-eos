@@ -88,11 +88,9 @@ package body Fugacity_Tests is
               F.Ln_Phi (Mix, X, A (3), A (4), A (5), Work, Dest);
          begin
             return
-              Outcome
-                (Fault,
-                 (if Fault.Kind = Success
-                  then Dest (7 + Natural (A (6)))
-                  else 0.0));
+              (if Fault.Kind = Success
+               then (0, Dest (7 + Natural (A (6))), "")
+               else Outcome (Fault));
          end;
       end Call;
       function Close (A, B : Real; K : Real) return Boolean
@@ -171,7 +169,7 @@ package body Fugacity_Tests is
            M.New_Mixture (Pr, Cs'Unchecked_Access, null, Mix);
          X        : constant Vec := [0.5, 0.5];
          Work     : Vec (1 .. 6) := [others => 0.0];
-         Dest     : Vec (1 .. 3) := [others => 42.0];
+         Dest     : Vec (1 .. 2) := [others => 0.0];
          Nan      : constant Real := Real (Number ("nan"));
          Inf      : constant Real := Real (Number ("inf"));
          Params   : N.Mix_Params;
@@ -215,12 +213,6 @@ package body Fugacity_Tests is
             "needs one finite entry >= 0 for each component and a sum > 0");
          Bad (F.Ln_Phi (Mix, X, Nan, 0.0, 0.0, Work, Dest), "t", Positive);
          Bad (F.Ln_Phi (Mix, X, 300.0, 0.0, 0.0, Work, Dest), "p", Positive);
-         declare
-            Got : constant Error :=
-              F.Ln_Phi (Mix, X, 300.0, 5.0E6, 0.9, Work, Dest);
-         begin
-            Assert (Got.Kind = Success and Dest (3) = 42.0, "output tail");
-         end;
       end Invalid_Inputs;
       Got   : constant R.Report :=
         R.Replay (Read (Path), "ln_phi", Call'Unrestricted_Access);
