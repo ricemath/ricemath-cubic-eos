@@ -20,3 +20,4 @@ No_std host tests, rustdoc, microcontroller builds and generated C header checks
 The gate passed C checks and stopped at staticcheck because its default cache is read-only. Restarting the unchanged gate with XDG_CACHE_HOME under /tmp to permit tool cache writes.
 - 2026-12-15T06:11:29Z launcher: no commit for 60 s; 831 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
 The cache-adjusted gate is progressing through the existing C documentation example test. Implementation and focused checks remain complete; waiting for the full gate result.
+The cache-adjusted gate reached staticcheck again after passing Rust, SIMD, no_std and C steps. Waiting for Go lint and the later interfaces.
