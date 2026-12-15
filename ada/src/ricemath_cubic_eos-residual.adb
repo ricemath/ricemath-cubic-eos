@@ -17,12 +17,6 @@ is
       X       : N.Real_Array;
       T, P, Z : Real;
       Work    : in out N.Real_Array;
-      S       : out Terms) return Error;
-   function Get_Terms
-     (Mix     : N.Mixture;
-      X       : N.Real_Array;
-      T, P, Z : Real;
-      Work    : in out N.Real_Array;
       S       : out Terms) return Error
    is
       Sum : constant N.Scalar_Result :=
@@ -33,27 +27,18 @@ is
       if Sum.Kind /= Success then
          return Sum.Fault;
       end if;
-      for I in 1 .. 3 loop
-         declare
-            V    : constant Real :=
-              (case I is
-                 when 1      => T,
-                 when 2      => P,
-                 when others => Z);
-            Name : constant String :=
-              (case I is
-                 when 1      => "t",
-                 when 2      => "p",
-                 when others => "z");
-         begin
-            if not Ops.Is_Finite (V) or else V <= 0.0 then
-               return Invalid (Name, "must be finite and greater than 0");
+      declare
+         Values : constant N.Real_Array := [T, P, Z];
+         Names  : constant String := "tpz";
+      begin
+         for I in Values'Range loop
+            if not Ops.Is_Finite (Values (I)) or else Values (I) <= 0.0 then
+               return
+                 Invalid
+                   ((1 => Names (I)), "must be finite and greater than 0");
             end if;
-         end;
-      end loop;
-      if Work'Length < Mix_Work * M.Count (Mix) then
-         return Invalid ("work", "the slice is too short");
-      end if;
+         end loop;
+      end;
       declare
          Fault : constant Error :=
            M.Mixture_Params (Mix, X, T, Work, S.Params);

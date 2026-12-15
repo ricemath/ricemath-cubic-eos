@@ -6,3 +6,4 @@ Added replay tests first for all eight functions in both precisions; build is ex
 - 2026-12-15T06:31:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/residual_roots_volume_tests.adb, ada/tests/residual_roots_volume_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-d1a7afc8a1634b758bf03e217bf1e8af.md.
 Confirmed the tests fail for missing Ada packages. Added the three generic packages with Rust formulas, ordered checks, and formula/unit/error comments; compiling the replay now.
 Added cubic residual/order/stability, zero-attraction, residual identities/composition scaling/ideal limits, and pressure properties. Checking the combined AUnit build before trimming to the row line budget.
+Both precision replays and property tests pass (11 AUnit tests, 0.35 seconds). Simplified repeated checks without changing their order and split pressure properties into a short subprogram.

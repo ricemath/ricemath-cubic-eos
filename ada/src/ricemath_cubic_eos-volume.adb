@@ -27,8 +27,6 @@ is
       elsif not Ops.Is_Finite (V) or else V <= 0.0 then
          return
            E.From_Error (Invalid ("v", "must be finite and greater than 0"));
-      elsif Work'Length < Mix_Work * M.Count (Mix) then
-         return E.From_Error (Invalid ("work", "the slice is too short"));
       end if;
       declare
          F : constant Error := M.Mixture_Params (Mix, X, T, Work, Params);

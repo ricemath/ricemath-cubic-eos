@@ -6,7 +6,6 @@ package body Ricemath_Cubic_Eos.Roots
 is
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
-   function Largest (C2, C1, C0 : Real) return Real;
    function Largest (C2, C1, C0 : Real) return Real is
       C23  : constant Real := C2 / 3.0;
       P    : constant Real := C1 - C2 * C23;
@@ -44,7 +43,6 @@ is
       end if;
       return T - C23;
    end Largest;
-   function Polish (Start, C2, C1, C0 : Real) return Real;
    function Polish (Start, C2, C1, C0 : Real) return Real is
       Z : Real := Start;
    begin

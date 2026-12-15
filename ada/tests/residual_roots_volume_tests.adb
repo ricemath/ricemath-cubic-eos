@@ -37,7 +37,6 @@ package body Residual_Roots_Volume_Tests is
       subtype Scalar is N.Scalar_Result;
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
       Selected : Natural := 0;
-      function Parse_Vector (Text : String) return Vec;
       function Parse_Vector (Text : String) return Vec is
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
@@ -73,9 +72,6 @@ package body Residual_Roots_Volume_Tests is
       begin
          return (Text'Length, V, Text);
       end Outcome;
-      function Outcome (V : Scalar) return R.Outcome
-      is (if V.Kind = Success then (0, V.Value, "") else Outcome (V.Fault));
-      function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
          F  : constant Family :=
            (if Selected < 6 then Family'Val (Integer (A (1))) else Pr);
@@ -153,9 +149,6 @@ package body Residual_Roots_Volume_Tests is
             Check (Got.X_Rows = Xs);
          end;
       end Replay;
-      function Val (S : Scalar) return Real
-      is (S.Value);
-      procedure Root_Properties;
       procedure Root_Properties is
          Attractions : constant Vec := [0.5, 2.0, 1.0E-3, 0.05];
          Bs          : constant Vec := [0.01, 0.1, 1.0E-6, 0.05];
@@ -221,7 +214,6 @@ package body Residual_Roots_Volume_Tests is
             end loop;
          end loop;
       end Root_Properties;
-      procedure Phase_Properties (Code : Natural);
       procedure Phase_Properties (Code : Natural) is
          Tc     : constant Vec := Vector (Code, "tc");
          Pc     : constant Vec := Vector (Code, "pc");
@@ -269,24 +261,19 @@ package body Residual_Roots_Volume_Tests is
                               * Ops.Epsilon
                               * Real'Max (abs H, abs (Ts (I) * S)));
                         if F = Van_Der_Waals then
-                           Check
-                             (abs (S
-                                   - N.Gas_Constant
-                                     * Ops.Ln
-                                         (Zi
-                                          - M.Reduced (Params, Ts (I), Ps (I))
-                                              .B))
-                              <= 16.0 * Ops.Epsilon * abs S);
+                           declare
+                              B : constant Real :=
+                                M.Reduced (Params, Ts (I), Ps (I)).B;
+                           begin
+                              Check
+                                (Near (S, N.Gas_Constant * Ops.Ln (Zi - B)));
+                           end;
                         end if;
                         for Id in 1 .. 3 loop
                            Check
-                             (abs (Val
-                                     (Depart (Id, Scaled, Ts (I), Ps (I), Zi))
-                                   - Val (Depart (Id, X, Ts (I), Ps (I), Zi)))
-                              <= 16.0
-                                 * Ops.Epsilon
-                                 * abs Val
-                                         (Depart (Id, X, Ts (I), Ps (I), Zi)));
+                             (Near
+                                (Val (Depart (Id, Scaled, Ts (I), Ps (I), Zi)),
+                                 Val (Depart (Id, X, Ts (I), Ps (I), Zi))));
                         end loop;
                      end;
                   end if;
@@ -296,6 +283,16 @@ package body Residual_Roots_Volume_Tests is
                end loop;
             end loop;
          end loop;
+      end Phase_Properties;
+      procedure Volume_Properties is
+         Cs     : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011)];
+         X      : constant Vec := [1.0];
+         Work   : Vec (1 .. 3) := [others => 0.0];
+         Mix    : N.Mixture;
+         Params : N.Mix_Params;
+         Ks     : aliased constant Vec := [];
+      begin
          Check
            (M.New_Mixture (Pr, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix)
               .Kind
@@ -324,11 +321,12 @@ package body Residual_Roots_Volume_Tests is
          Check
            (V.Pressure (Mix, X, 400.0, Params.B * 0.5, Work).Kind
             = Invalid_Input);
-      end Phase_Properties;
+      end Volume_Properties;
    begin
       Root_Properties;
       Phase_Properties (2);
       Phase_Properties (4);
+      Volume_Properties;
       Replay (0, "z_roots", 358, 10, 348);
       Replay (1, "z_phase", 462, 9, 453);
       Replay (2, "residual_enthalpy", 85, 17, 68);
