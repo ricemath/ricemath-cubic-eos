@@ -11,6 +11,11 @@ func TestZZDump(t *testing.T) {
 	for k, f := range readmeExamples() {
 		res[k] = runReadmeExample(t, f)
 	}
-	data, _ := json.Marshal(res)
-	_ = os.WriteFile("zz_out.json", data, 0o600)
+	data, err := json.Marshal(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("zz_out.json", data, 0o600); err != nil {
+		t.Fatal(err)
+	}
 }

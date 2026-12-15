@@ -60,8 +60,8 @@ func (m MixParams[T]) Reduced(t, p T) Reduced[T] {
 }
 
 func mixingWork[T Float](mix *Mixture[T], x []T, t T, work []T, second bool) (T, error) {
-	total, err := checkFractions("x", x, mix.Count())
-	if err = firstError(err, checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
+	total, err0 := checkFractions("x", x, mix.Count())
+	if err := firstError(err0, checkPositive("t", t), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
 		return 0, err
 	}
 	n := mix.Count()

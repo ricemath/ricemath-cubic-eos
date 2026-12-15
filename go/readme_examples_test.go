@@ -31,7 +31,12 @@ func readmeExamples() map[string]func() {
 	red := params.Reduced(t, p)
 	zl, err := cubiceos.ZPhase(cubiceos.FamilyPr, red.A, red.B, cubiceos.PhaseLiquid)
 	check(err)
-	return mergeExamples(readmeExamples0(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples1(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples2(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}), readmeExamples3(readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}))
+	return mergeEnv(&readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl})
+}
+
+// mergeEnv builds the four parts of the examples from one environment.
+func mergeEnv(e *readmeEnv) map[string]func() {
+	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e))
 }
 
 // mergeExamples joins the parts of the examples into one map.
@@ -59,7 +64,7 @@ type readmeEnv struct {
 }
 
 // readmeExamples0 holds a part of the examples.
-func readmeExamples0(e readmeEnv) map[string]func() {
+func readmeExamples0(e *readmeEnv) map[string]func() {
 	check := e.check
 	comp := e.comp
 	comps := e.comps
@@ -141,7 +146,7 @@ func readmeExamples0(e readmeEnv) map[string]func() {
 }
 
 // readmeExamples1 holds a part of the examples.
-func readmeExamples1(e readmeEnv) map[string]func() {
+func readmeExamples1(e *readmeEnv) map[string]func() {
 	check := e.check
 	mix := e.mix
 	x := e.x
@@ -236,7 +241,7 @@ func readmeExamples1(e readmeEnv) map[string]func() {
 }
 
 // readmeExamples2 holds a part of the examples.
-func readmeExamples2(e readmeEnv) map[string]func() {
+func readmeExamples2(e *readmeEnv) map[string]func() {
 	check := e.check
 	comp := e.comp
 	comps := e.comps
@@ -339,7 +344,7 @@ func readmeExamples2(e readmeEnv) map[string]func() {
 }
 
 // readmeExamples3 holds a part of the examples.
-func readmeExamples3(e readmeEnv) map[string]func() {
+func readmeExamples3(e *readmeEnv) map[string]func() {
 	check := e.check
 	comp := e.comp
 	comps := e.comps
