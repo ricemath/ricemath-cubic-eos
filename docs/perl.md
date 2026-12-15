@@ -41,7 +41,7 @@ To build from source:
 
 Add this line to your program. Name the functions that you want to use:
 
-```perl
+```text
 use Math::RiceMath::CubicEos qw( omega_a z_roots );
 ```
 
