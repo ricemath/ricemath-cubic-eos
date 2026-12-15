@@ -169,7 +169,12 @@ package body Eos_Tests is
          V    : constant Long_Float := Long_Float (W);
          Want : constant Long_Float := (-0.176 * V + 1.574) * V + 0.480;
       begin
-         Assert (Val (E.M_Factor (Srk, W)) = Real (Want), "one rounding");
+         Assert
+           (Val (E.M_Factor (Srk, W)) = Real (Want),
+            "one rounding got "
+            & Real'Image (Val (E.M_Factor (Srk, W)))
+            & " want "
+            & Real'Image (Real (Want)));
       end;
       Assert
         (Near
