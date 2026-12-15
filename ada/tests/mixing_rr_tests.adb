@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Replay_Helper;
 with Ricemath_Cubic_Eos.Mixing;
+with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Rachford_Rice;
 with Ricemath_Cubic_Eos.Float_Ops;
 
@@ -13,8 +14,9 @@ package body Mixing_Rr_Tests is
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
       package N is new Numerics (Real);
-      use type N.Component_Array;
+      use type N.Component_Array, N.Real_Array;
       package M is new Mixing (Real, N);
+      package E is new Eos (Real, N);
       package Q is new Rachford_Rice (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
@@ -258,6 +260,91 @@ package body Mixing_Rr_Tests is
             end;
          end loop;
       end Root_Properties;
+      procedure Input_Properties;
+      procedure Input_Properties is
+         Nan  : constant Real := Real (Fixture_Reader.Number ("nan"));
+         L, V : N.Real_Array (1 .. 2) := [others => 7.0];
+         Z    : constant N.Real_Array := [0.5, 0.5];
+         K    : constant N.Real_Array := [2.0, 0.5];
+      begin
+         for Id in 1 .. 5 loop
+            declare
+               Beta : constant Real :=
+                 (case Id is
+                    when 1      => Nan,
+                    when 5      => -1.0,
+                    when others => 2.0);
+               Nx   : constant Natural :=
+                 (if Id = 1 then 0 elsif Id = 2 then 1 else 2);
+               Ny   : constant Natural :=
+                 (if Id < 3 then 0 elsif Id = 3 then 1 else 2);
+               F    : constant Error :=
+                 Q.Phase_Compositions (Z, K, Beta, L (1 .. Nx), V (1 .. Ny));
+               Name : constant String :=
+                 (case Id is
+                    when 2      => "x",
+                    when 3      => "y",
+                    when others => "v");
+            begin
+               Assert
+                 (F.Kind = Invalid_Input and then F.Name = Name,
+                  "phase error order");
+               Assert (L = [7.0, 7.0] and V = L, "errors leave outputs");
+            end;
+         end loop;
+         Assert
+           (Q.Rachford_Rice ([1.0, 0.0], K).Fault.Name = "k",
+            "zero feed does not straddle");
+         for Id in 1 .. 4 loop
+            declare
+               Ks : constant N.Real_Array :=
+                 (case Id is
+                    when 1      => [2.0],
+                    when 2      => [Nan, 0.5],
+                    when 3      => [0.0, 0.5],
+                    when others => [2.0, 3.0]);
+               F  : constant N.Scalar_Result := Q.Rachford_Rice (Z, Ks);
+            begin
+               Assert (F.Fault.Name = "k", "K rules");
+            end;
+         end loop;
+      end Input_Properties;
+      procedure Pure_Properties;
+      procedure Pure_Properties is
+         Cs   : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (190.6, 4.6E6, 0.011)];
+         One  : aliased constant N.Component_Array := [Cs (1)];
+         W, D : N.Real_Array (1 .. 6) := [others => 0.0];
+         function Build (C : N.Component_View; F : Family) return N.Mixture
+         is (M.New_Mixture (F, C, null).Value);
+         B    : constant N.Mixture := Build (Cs'Unchecked_Access, Pr78);
+         P    : constant M.Params_Result :=
+           M.Mixture_Params
+             (Build (One'Unchecked_Access, Pr78), [2.0], 300.0, W);
+         Twin : constant M.Params_Result :=
+           M.Mixture_Params (B, [0.3, 0.7], 300.0, W);
+         D2   : constant N.Scalar_Result :=
+           M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
+      begin
+         Assert
+           (Near (P.Value.A, E.Pure_A (Pr78, Cs (1), 300.0).Value)
+            and Near (P.Value.Da_Dt, E.Pure_Da_Dt (Pr78, Cs (1), 300.0).Value)
+            and P.Value.B = E.Pure_B (Pr78, Cs (1)).Value
+            and Near (Twin.Value.A, P.Value.A),
+            "pure and split limits");
+         Assert
+           (D2.Kind = Success and D (3 .. 4) = W (3 .. 4) and D (3) < 0.0,
+            "scratch derivative sign and bits");
+         Assert
+           (M.Mixture_D2a_Dt2
+              (Build (Cs'Unchecked_Access, Van_Der_Waals),
+               [0.3, 0.7],
+               300.0,
+               D)
+              .Value
+            = 0.0,
+            "vdw derivative");
+      end Pure_Properties;
       procedure Mix_Properties;
       procedure Mix_Properties is
          Cs       : aliased constant N.Component_Array :=
@@ -329,6 +416,8 @@ package body Mixing_Rr_Tests is
       Second_Replay;
       Root_Properties;
       Mix_Properties;
+      Input_Properties;
+      Pure_Properties;
    end Run;
    procedure Replay_F64 (Object : in out Test) is
       pragma Unreferenced (Object);
