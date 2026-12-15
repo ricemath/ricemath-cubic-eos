@@ -5,3 +5,4 @@ The task adds 1051 Ada lines; the reported total also includes merged SIMD chang
 A broad test-adapter shortening caused a compile error and was reverted. I will use targeted shared helpers and verify each change against the baseline AUnit suite.
 The baseline suite passes all 12 tests. The reduction will centralize repeated assertion handling and component setup, then simplify the fixture adapter and preserve every fixture count.
 I restored the original assertions and now share only repeated outcome conversion and test component setup. Next I will check the rebuilt suite and reduce replay duplication.
+- 2026-12-15T05:34:27Z launcher: no commit for 60 s; 437 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_cubic_eos-float_ops.adb, ada/tests/eos_tests.adb, ada/tests/mixing_rr_tests.adb, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md.
