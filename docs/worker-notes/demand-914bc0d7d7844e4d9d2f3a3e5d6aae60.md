@@ -8,3 +8,4 @@ Baseline AUnit tests passed in under one second. Added pressure and shift input-
 Expanded AUnit tests pass for Float and Long_Float. No numerical source change is needed for the added input checks; auditing remaining Rust edge cases while the gate completes.
 Strengthened pressure boundary tests to require the exact v error name and reason. New test subprograms remain below 80 lines; formatting checks pass.
 Rust, C API, wasm, and doctest checks passed in the gate. The focused Ada suite is green; waiting for the remaining gate stages.
+Final focused AUnit rebuild and run passed all nine suites. Gate continues through its existing cross-language checks; no further edits are planned.
