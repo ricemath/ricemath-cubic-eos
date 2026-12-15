@@ -5,3 +5,4 @@ Run focused Ada checks and the declared project gate before finishing.
 The merged packages and replay tests exist; checking their baseline before adding missing error-order coverage.
 Added missing Rust root input tests and expanded departure tests for all three functions, short work, and Z at B; the full gate is running.
 Baseline AUnit tests passed in under one second. Added pressure and shift input-order tests, including short work and both shift-length mismatches; rebuilding the expanded suite.
+Expanded AUnit tests pass for Float and Long_Float. No numerical source change is needed for the added input checks; auditing remaining Rust edge cases while the gate completes.
