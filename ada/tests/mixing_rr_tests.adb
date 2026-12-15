@@ -314,6 +314,17 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k",
             "zero feed straddle");
       end Input_Properties;
+      procedure Extreme_K;
+      procedure Extreme_K is
+         Z    : constant Vec := [0.5, 0.5];
+         K    : constant Vec := [Real'Last, 0.5];
+         L, V : Vec (1 .. 2) := [others => 7.0];
+         F    : constant Error := Q.Phase_Compositions (Z, K, 0.0, L, V);
+      begin
+         --  Given finite extreme K, when v=0, then denominators equal one.
+         Assert (F.Kind = Success, "extreme K at zero vapor fraction");
+         Assert (L = Z and V = [Real'Last * 0.5, 0.25], "extreme phases");
+      end Extreme_K;
       procedure Interaction_Rules;
       procedure Interaction_Rules is
          Nan : constant Real := Real (Number ("nan"));
@@ -439,6 +450,7 @@ package body Mixing_Rr_Tests is
       Mix_Properties;
       Interaction_Rules;
       Input_Properties;
+      Extreme_K;
       Pure_Properties;
    end Run;
    procedure Replay_F64 (Object : in out Test) is
