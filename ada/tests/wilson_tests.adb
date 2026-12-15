@@ -52,11 +52,11 @@ package body Wilson_Tests is
          AUnit.Assertions.Assert
            (Got.Rows = Rows and Got.Error_Rows = Errors, Name & " row counts");
       end Replay;
-      --  Ports of tests/wilson.rs: K = 1 at the Wilson pressure, K = pc/p at tc,
+      --  Ports of tests/wilson.rs: K = 1 at the Wilson pressure,
+      --  K = pc/p at tc,
       --  ln K agrees with ln of K, order of checks, overflow.
       procedure Properties;
       procedure Properties is
-         use type N.Scalar_Result;
          C    : constant N.Component := (190.564, 4.5992E6, 0.01142);
          Eps  : constant Real := Ops.Epsilon;
          P    : constant N.Scalar_Result := W.Wilson_Pressure (C, 0.6 * C.Tc);
