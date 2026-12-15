@@ -174,11 +174,11 @@ procedure Run_Tests is
             Fixture_Tests.Replay_Rules'Access));
       Result.Add_Test
         (Mixing_Caller.Create
-           ("Given f64 rows, when EOS mixing and RR replay, then bounds hold",
+           ("Given f64 rows, when all modules replay, then bounds hold",
             Mixing_Rr_Tests.Replay_F64'Access));
       Result.Add_Test
         (Mixing_Caller.Create
-           ("Given f32 rows, when EOS mixing and RR replay, then bounds hold",
+           ("Given f32 rows, when all modules replay, then bounds hold",
             Mixing_Rr_Tests.Replay_F32'Access));
       return Result;
    end Suite;

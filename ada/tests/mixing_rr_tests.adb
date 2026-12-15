@@ -7,6 +7,9 @@ with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Rachford_Rice;
 with Ricemath_Cubic_Eos.Float_Ops;
+with Ricemath_Cubic_Eos.Roots;
+with Ricemath_Cubic_Eos.Residual;
+with Ricemath_Cubic_Eos.Volume;
 
 package body Mixing_Rr_Tests is
    --  Report each call site without repeating fixed assertion messages.
@@ -256,6 +259,428 @@ package body Mixing_Rr_Tests is
          Check (V.Fault.Name = Name);
          Check (V.Fault.Reason = Reason);
       end Bad;
+      package Z is new Roots (Real, N);
+      package D is new Residual (Real, N);
+      package V is new Volume (Real, N);
+      New_Id      : Natural := 0;
+      function Val (S : Scalar) return Real
+      is (S.Value);
+      function Close (A, B : Real; K : Real := 16.0) return Boolean
+      is (abs (A - B) <= K * Ops.Epsilon * abs B);
+      function New_Call (A : R.Real_Array) return R.Outcome;
+      function New_Call (A : R.Real_Array) return R.Outcome is
+         F  : constant Family :=
+           (if New_Id < 6 then Family'Val (Integer (A (1))) else Pr);
+         Rs : N.Roots;
+      begin
+         if New_Id = 0 then
+            declare
+               Fault : constant Error := Z.Z_Roots (F, A (2), A (3), Rs);
+               I     : constant Natural := Natural (A (4));
+            begin
+               return
+                 (if Fault.Kind /= Success
+                  then Outcome (Fault)
+                  else (0, (if I = 0 then Real (Rs.Count) else Rs.Z (I)), ""));
+            end;
+         elsif New_Id = 1 then
+            return
+              Outcome
+                (Z.Z_Phase (F, A (2), A (3), Phase'Val (Integer (A (4)))));
+         elsif New_Id = 6 then
+            return
+              Outcome
+                (V.Translated_Volume
+                   (Vector (Natural (A (1)), "x"),
+                    Vector (Natural (A (1)), "c"),
+                    A (2)));
+         elsif New_Id = 7 then
+            return Outcome (V.Ln_Phi_Shift (A (1), A (2), A (3)));
+         end if;
+         declare
+            Code  : constant Natural := Natural (A (2));
+            Tc    : constant Vec := Vector (Code, "tc");
+            Pc    : constant Vec := Vector (Code, "pc");
+            Om    : constant Vec := Vector (Code, "omega");
+            Cs    : aliased N.Component_Array :=
+              [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
+            Ks    : aliased constant Vec := Vector (Code, "kij");
+            X     : constant Vec := Vector (Code, "x");
+            W     : Vec (1 .. 3 * X'Length) := [others => 0.0];
+            Mix   : N.Mixture;
+            Fault : constant Error :=
+              M.New_Mixture (F, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix);
+         begin
+            if Fault.Kind /= Success then
+               return Outcome (Fault);
+            end if;
+            return
+              Outcome
+                (case New_Id is
+                   when 2      =>
+                     D.Residual_Enthalpy (Mix, X, A (3), A (4), A (5), W),
+                   when 3      =>
+                     D.Residual_Entropy (Mix, X, A (3), A (4), A (5), W),
+                   when 4      =>
+                     D.Residual_Gibbs (Mix, X, A (3), A (4), A (5), W),
+                   when others => V.Pressure (Mix, X, A (3), A (4), W));
+         end;
+      end New_Call;
+      procedure New_Replay
+        (Id : Natural; Name : String; Rows, Errors, Xs : Natural);
+      procedure New_Replay
+        (Id : Natural; Name : String; Rows, Errors, Xs : Natural)
+      is
+         T : constant Table := Read (Path);
+      begin
+         New_Id := Id;
+         declare
+            Got : constant R.Report := R.Replay (T, Name, New_Call'Access);
+         begin
+            AUnit.Assertions.Assert
+              (Got.Failures = 0,
+               Name & " first failed fixture line" & Got.First_Fault'Image);
+            Check (Got.Rows = Rows);
+            Check (Got.Error_Rows = Errors);
+            Check (Got.X_Rows = Xs);
+         end;
+      end New_Replay;
+      procedure New_Root_Properties;
+      procedure New_Root_Properties is
+         Attractions : constant Vec := [0.5, 2.0, 1.0E-3, 0.05];
+         Bs          : constant Vec := [0.01, 0.1, 1.0E-6, 0.05];
+         Rs          : N.Roots;
+      begin
+         for F in Family loop
+            for I in Attractions'Range loop
+               declare
+                  A        : constant Real := Attractions (I);
+                  B        : constant Real := Bs (I);
+                  Ds       : constant E.Delta_Pair := E.Deltas (F);
+                  U        : constant Real := Ds.D1 + Ds.D2;
+                  W        : constant Real := Ds.D1 * Ds.D2;
+                  C2       : constant Real := (U - 1.0) * B - 1.0;
+                  C1       : constant Real :=
+                    (A + W * B * B) - U * B * (B + 1.0);
+                  C0       : constant Real := -(A * B + W * B * B * (B + 1.0));
+                  Fault    : constant Error := Z.Z_Roots (F, A, B, Rs);
+                  Stable   : constant Real :=
+                    Val (Z.Z_Phase (F, A, B, Ricemath_Cubic_Eos.Stable));
+                  Previous : Real := B;
+                  function Gibbs (Y : Real) return Real
+                  is ((Y - 1.0)
+                      - Ops.Ln (Y - B)
+                      - (A / B)
+                        * (if F = Van_Der_Waals
+                           then B / Y
+                           else
+                             Ops.Ln ((Y + Ds.D1 * B) / (Y + Ds.D2 * B))
+                             / (Ds.D1 - Ds.D2)));
+               begin
+                  Check (Fault.Kind = Success and Rs.Count > 0);
+                  Check (Val (Z.Z_Phase (F, A, B, Liquid)) = Rs.Z (1));
+                  Check (Val (Z.Z_Phase (F, A, B, Vapor)) = Rs.Z (Rs.Count));
+                  Check (for some J in 1 .. Rs.Count => Rs.Z (J) = Stable);
+                  for J in 1 .. Rs.Count loop
+                     declare
+                        Y     : constant Real := Rs.Z (J);
+                        Scale : constant Real :=
+                          abs (Y * Y * Y)
+                          + abs C2 * Y * Y
+                          + abs C1 * abs Y
+                          + abs C0;
+                     begin
+                        Check (Y > Previous);
+                        Check
+                          (abs (((Y + C2) * Y + C1) * Y + C0)
+                           <= 64.0 * Ops.Epsilon * Scale);
+                        Check
+                          (Gibbs (Stable)
+                           <= Gibbs (Y)
+                              + 64.0 * Ops.Epsilon * (1.0 + abs Gibbs (Y)));
+                        Previous := Y;
+                     end;
+                  end loop;
+                  Check (for all J in Rs.Count + 1 .. 3 => Rs.Z (J) = 0.0);
+                  Check (Z.Z_Roots (F, 0.0, B, Rs).Kind = Success);
+                  Check
+                    (Rs.Count = 1
+                     and abs (Rs.Z (1) - (1.0 + B))
+                         <= 16.0 * Ops.Epsilon * (1.0 + B));
+               end;
+            end loop;
+         end loop;
+      end New_Root_Properties;
+      procedure Small_Roots;
+      procedure Small_Roots is
+         package N64 is new Numerics (Long_Float);
+         package Z64 is new Roots (Long_Float, N64);
+         R64 : N64.Roots;
+         Rs  : N.Roots;
+         A   : constant Real := Ops.From_F64 (2.5E-3);
+         B   : constant Real := Ops.From_F64 (1.0E-6);
+      begin
+         Check (Z.Z_Roots (Pr, A, B, Rs).Kind = Success);
+         Check
+           (Z64.Z_Roots (Pr, Long_Float (A), Long_Float (B), R64).Kind
+            = Success);
+         Check (Rs.Count = 3 and R64.Count = 3);
+         for I in 1 .. 3 loop
+            Check
+              (abs (Long_Float (Rs.Z (I)) - R64.Z (I))
+               <= 64.0 * Long_Float (Ops.Epsilon) * abs R64.Z (I));
+         end loop;
+      end Small_Roots;
+      procedure Volume_Properties
+        (Mix : N.Mixture; X : Vec; Work : in out Vec);
+      procedure Phase_Properties (Code : Natural);
+      procedure Phase_Properties (Code : Natural) is
+         Tc     : constant Vec := Vector (Code, "tc");
+         Pc     : constant Vec := Vector (Code, "pc");
+         Om     : constant Vec := Vector (Code, "omega");
+         Cs     : aliased N.Component_Array :=
+           [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
+         Ks     : aliased constant Vec := Vector (Code, "kij");
+         X      : constant Vec := Vector (Code, "x");
+         Scaled : constant Vec := [for Xi of X => 3.0 * Xi];
+         Work   : Vec (1 .. 3 * X'Length) := [others => 0.0];
+         Mix    : N.Mixture;
+         Params : N.Mix_Params;
+         Ts     : constant Vec := [250.0, 400.0];
+         Ps     : constant Vec := [2.0E6, 1.0E7];
+         Zs     : constant Vec := [0.2, 0.8, 1.5];
+         function Depart
+           (Id : Positive; Feed : Vec; T, P, Z : Real) return Scalar
+         is (case Id is
+               when 1      => D.Residual_Enthalpy (Mix, Feed, T, P, Z, Work),
+               when 2      => D.Residual_Entropy (Mix, Feed, T, P, Z, Work),
+               when others => D.Residual_Gibbs (Mix, Feed, T, P, Z, Work));
+      begin
+         for F in Family loop
+            Check
+              (M.New_Mixture (F, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix)
+                 .Kind
+               = Success);
+            for I in Ts'Range loop
+               Check
+                 (M.Mixture_Params (Mix, X, Ts (I), Work, Params).Kind
+                  = Success);
+               for Zi of Zs loop
+                  if Zi > M.Reduced (Params, Ts (I), Ps (I)).B then
+                     declare
+                        H : constant Real :=
+                          Val (Depart (1, X, Ts (I), Ps (I), Zi));
+                        S : constant Real :=
+                          Val (Depart (2, X, Ts (I), Ps (I), Zi));
+                        G : constant Real :=
+                          Val (Depart (3, X, Ts (I), Ps (I), Zi));
+                     begin
+                        Check
+                          (abs (G - (H - Ts (I) * S))
+                           <= 64.0
+                              * Ops.Epsilon
+                              * Real'Max (abs H, abs (Ts (I) * S)));
+                        if F = Van_Der_Waals then
+                           declare
+                              B : constant Real :=
+                                M.Reduced (Params, Ts (I), Ps (I)).B;
+                           begin
+                              Check
+                                (Close (S, N.Gas_Constant * Ops.Ln (Zi - B)));
+                           end;
+                        end if;
+                        for Id in 1 .. 3 loop
+                           Check
+                             (Close
+                                (Val (Depart (Id, Scaled, Ts (I), Ps (I), Zi)),
+                                 Val (Depart (Id, X, Ts (I), Ps (I), Zi))));
+                        end loop;
+                     end;
+                  end if;
+               end loop;
+               for Id in 1 .. 3 loop
+                  Check (abs Val (Depart (Id, X, Ts (I), 1.0, 1.0)) < 1.0E-3);
+               end loop;
+            end loop;
+         end loop;
+         if Code = 2 then
+            Mix := Build (Cs'Unchecked_Access, Pr, Ks'Unchecked_Access);
+            Volume_Properties (Mix, X, Work);
+         end if;
+      end Phase_Properties;
+      procedure Error_Properties;
+      procedure Error_Properties is
+         Mix  : constant N.Mixture := Build (Cs'Unchecked_Access, Pr);
+         X    : constant Vec := [0.5, 0.5];
+         Work : Vec (1 .. 6) := [others => 0.0];
+         function Depart
+           (Id      : Positive;
+            Feed    : Vec;
+            T, P, Z : Real;
+            Short   : Boolean := False) return Scalar
+         is (case Id is
+               when 1      =>
+                 D.Residual_Enthalpy
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
+               when 2      =>
+                 D.Residual_Entropy
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
+               when others =>
+                 D.Residual_Gibbs
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))));
+         Pm   : constant Par := Params (Mix, X, 250.0, Work);
+         B    : constant Real := M.Reduced (Pm, 250.0, 2.0E6).B;
+      begin
+         --  Given bad departures, when checked, then signature order holds.
+         for Id in 1 .. 3 loop
+            Bad
+              (Depart (Id, [], 0.0, 0.0, 0.0, True),
+               "x",
+               "needs one finite entry >= 0 for each component "
+               & "and a sum > 0");
+            Bad
+              (Depart (Id, X, 0.0, 0.0, 0.0, True),
+               "t",
+               "must be finite and greater than 0");
+            Bad
+              (Depart (Id, X, 250.0, 0.0, 0.0, True),
+               "p",
+               "must be finite and greater than 0");
+            Bad
+              (Depart (Id, X, 250.0, 2.0E6, 0.0, True),
+               "z",
+               "must be finite and greater than 0");
+            Bad
+              (Depart (Id, X, 250.0, 2.0E6, 1.0, True),
+               "work",
+               "the slice is too short");
+            for Zi of Vec'[B * 0.5, B, Nan, Inf] loop
+               Bad
+                 (Depart (Id, X, 250.0, 2.0E6, Zi),
+                  "z",
+                  (if Zi <= B
+                   then "must be greater than B"
+                   else "must be finite and greater than 0"));
+            end loop;
+            for Ti of Vec'[0.0, -1.0, Nan, Inf] loop
+               Bad
+                 (Depart (Id, X, Ti, 2.0E6, 1.0),
+                  "t",
+                  "must be finite and greater than 0");
+            end loop;
+            Bad
+              (Depart (Id, X, 1.0E6, 2.0E6, 1.0, True),
+               "work",
+               "the slice is too short");
+         end loop;
+      end Error_Properties;
+      procedure Root_Input_Checks;
+      procedure Root_Input_Checks is
+         As    : constant Vec := [-1.0, -1.0, 0.5, Nan, 0.5, Inf, 0.5];
+         Bs    : constant Vec := [0.01, 0.0, 0.0, 0.01, Nan, 0.01, Inf];
+         Names : constant String := "aababab";
+         Rs    : N.Roots;
+      begin
+         --  Given invalid roots, when called, then a is checked before b.
+         for I in As'Range loop
+            declare
+               Name   : constant String := [1 => Names (I)];
+               Reason : constant String :=
+                 (if Name = "a"
+                  then "must be finite and at least 0"
+                  else "must be finite and greater than 0");
+               F      : constant Error := Z.Z_Roots (Pr, As (I), Bs (I), Rs);
+            begin
+               Check (F.Kind = Invalid_Input and then F.Name = Name);
+               Check (F.Reason = Reason);
+               for Choice in Phase loop
+                  Bad (Z.Z_Phase (Pr, As (I), Bs (I), Choice), Name, Reason);
+               end loop;
+            end;
+         end loop;
+      end Root_Input_Checks;
+      procedure Volume_Input_Checks;
+      procedure Volume_Input_Checks is
+         Mix             : constant N.Mixture :=
+           Build (Cs'Unchecked_Access, Pr);
+         Empty           : Vec (1 .. 0);
+         Positive_Reason : constant String :=
+           "must be finite and greater than 0";
+         Shift_Reason    : constant String :=
+           "needs one finite volume shift for each component";
+      begin
+         --  Given invalid volume inputs, when checked, then errors match Rust.
+         Bad
+           (V.Pressure (Mix, [], 0.0, 0.0, Empty),
+            "x",
+            "needs one finite entry >= 0 for each component and a sum > 0");
+         Bad (V.Pressure (Mix, Feed, 0.0, 0.0, Empty), "t", Positive_Reason);
+         Bad (V.Pressure (Mix, Feed, 300.0, 0.0, Empty), "v", Positive_Reason);
+         Bad
+           (V.Pressure (Mix, Feed, 1.0E6, 1.0, Empty),
+            "work",
+            "the slice is too short");
+         Bad
+           (V.Translated_Volume ([0.4, 0.6], [1.0E-6], 1.0E-3),
+            "c",
+            Shift_Reason);
+         Bad
+           (V.Translated_Volume ([1.0], [1.0E-6, 2.0E-6], 1.0E-3),
+            "c",
+            Shift_Reason);
+         Bad (V.Translated_Volume ([1.0], [Nan], Inf), "c", "must be finite");
+         Bad (V.Translated_Volume ([1.0], [0.0], Inf), "v", "must be finite");
+         Bad (V.Ln_Phi_Shift (Nan, 0.0, 0.0), "c", "must be finite");
+         Bad (V.Ln_Phi_Shift (0.0, 0.0, 0.0), "t", Positive_Reason);
+         Bad (V.Ln_Phi_Shift (0.0, 300.0, 0.0), "p", Positive_Reason);
+      end Volume_Input_Checks;
+      procedure Volume_Properties (Mix : N.Mixture; X : Vec; Work : in out Vec)
+      is
+         Pm : constant Par := Params (Mix, X, 400.0, Work);
+      begin
+         declare
+            Previous : Real := Real'Last;
+            Factors  : constant Vec := [2.0, 5.0, 10.0, 100.0];
+         begin
+            for Factor of Factors loop
+               declare
+                  P : constant Real :=
+                    Val (V.Pressure (Mix, X, 400.0, Factor * Pm.B, Work));
+               begin
+                  Check (P < Previous);
+                  Previous := P;
+               end;
+            end loop;
+         end;
+         Check
+           (abs (Val (V.Pressure (Mix, X, 300.0, 1.0E3, Work))
+                 - N.Gas_Constant * 300.0 / 1.0E3)
+            <= 1.0E-6 * N.Gas_Constant * 300.0 / 1.0E3);
+         Bad
+           (V.Pressure (Mix, X, 400.0, Pm.B, Work),
+            "v",
+            "must be greater than b");
+         Bad
+           (V.Pressure (Mix, X, 400.0, Pm.B * 0.5, Work),
+            "v",
+            "must be greater than b");
+         Check
+           (Val (V.Translated_Volume ([0.25, 0.75], [0.0, 0.0], 1.0E-3))
+            = 1.0E-3);
+         Check
+           (Close
+              (Val
+                 (V.Translated_Volume
+                    ([0.25, 0.75], [1.0E-5, 1.0E-5], 1.0E-3)),
+               1.0E-3 - 1.0E-5,
+               4.0));
+         Check (Val (V.Ln_Phi_Shift (0.0, 300.0, 1.0E5)) = 0.0);
+         Check
+           (Close
+              (Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 2.0E5)),
+               2.0 * Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 1.0E5)),
+               4.0));
+      end Volume_Properties;
       procedure Check_Properties;
       procedure Check_Properties is
          C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
@@ -524,7 +949,8 @@ package body Mixing_Rr_Tests is
          Bad_X : constant Error :=
            Invalid
              ("x",
-              "needs one finite entry >= 0 for each component and a sum > 0");
+              "needs one finite entry >= 0 for each component "
+              & "and a sum > 0");
       begin
          --  Given invalid x, t and work, when evaluated, then x precedes t.
          Bad_Mix ([0.5], Nan, 0, Bad_X);
@@ -606,6 +1032,21 @@ package body Mixing_Rr_Tests is
             = 0.0);
       end Pure_Properties;
    begin
+      New_Root_Properties;
+      Small_Roots;
+      Phase_Properties (2);
+      Phase_Properties (4);
+      Error_Properties;
+      Root_Input_Checks;
+      Volume_Input_Checks;
+      New_Replay (0, "z_roots", 358, 10, 348);
+      New_Replay (1, "z_phase", 462, 9, 453);
+      New_Replay (2, "residual_enthalpy", 85, 17, 68);
+      New_Replay (3, "residual_entropy", 85, 17, 68);
+      New_Replay (4, "residual_gibbs", 85, 17, 68);
+      New_Replay (5, "pressure", 200, 12, 188);
+      New_Replay (6, "translated_volume", 13, 5, 8);
+      New_Replay (7, "ln_phi_shift", 25, 13, 12);
       Replay (4, "omega_a", 4, 0, 4);
       Replay (5, "omega_b", 4, 0, 4);
       Replay (6, "m_factor", 43, 3, 40);
