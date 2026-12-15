@@ -17,3 +17,4 @@ Workspace, C interface examples, doctests and SIMD host tests passed. The gate i
 AArch64 clippy and all NEON tests passed under QEMU. The validation report matches; the gate moved to no_std and remaining interface checks.
 - 2026-12-15T06:09:54Z launcher: no commit for 60 s; 735 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
 No_std host tests, rustdoc, microcontroller builds and generated C header checks passed. Waiting for C exports and the remaining language gates; no additional edits needed.
+The gate passed C checks and stopped at staticcheck because its default cache is read-only. Restarting the unchanged gate with XDG_CACHE_HOME under /tmp to permit tool cache writes.
