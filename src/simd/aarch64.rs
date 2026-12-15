@@ -10,6 +10,7 @@ use core::arch::aarch64::{
     vsqrt_f32, vsqrtq_f64, vst1q_f64, vsub_f32, vsubq_f64,
 };
 
+#[target_feature(enable = "neon")]
 fn ld(a: &[f64]) -> float64x2_t {
     match a.first_chunk::<2>() {
         // SAFETY: the array has 2 elements; NEON is part of every ARM64 processor.
@@ -18,6 +19,7 @@ fn ld(a: &[f64]) -> float64x2_t {
     }
 }
 
+#[target_feature(enable = "neon")]
 fn st(a: &mut [f64], v: float64x2_t) {
     if let Some(c) = a.first_chunk_mut::<2>() {
         // SAFETY: the array has 2 elements; NEON is part of every ARM64 processor.
@@ -26,12 +28,14 @@ fn st(a: &mut [f64], v: float64x2_t) {
 }
 
 /// `(a w + b) w + c`, with the same two roundings per step as the scalar code.
+#[target_feature(enable = "neon")]
 fn horner2(w: float64x2_t, a: f64, b: f64, c: f64) -> float64x2_t {
     let t = vaddq_f64(vmulq_f64(vdupq_n_f64(a), w), vdupq_n_f64(b));
     vaddq_f64(vmulq_f64(t, w), vdupq_n_f64(c))
 }
 
 /// The polynomial `m` of the scalar code, in `f64`.
+#[target_feature(enable = "neon")]
 fn m_poly(family: Family, w: float64x2_t) -> float64x2_t {
     match family {
         Family::VanDerWaals => vdupq_n_f64(0.0),
@@ -39,7 +43,10 @@ fn m_poly(family: Family, w: float64x2_t) -> float64x2_t {
         Family::Pr => horner2(w, -0.269_92, 1.542_26, 0.374_64),
         Family::Pr78 => {
             let lo = horner2(w, -0.269_92, 1.542_26, 0.374_64);
-            let t = vaddq_f64(vmulq_f64(vdupq_n_f64(0.016_666), w), vdupq_n_f64(-0.164_423));
+            let t = vaddq_f64(
+                vmulq_f64(vdupq_n_f64(0.016_666), w),
+                vdupq_n_f64(-0.164_423),
+            );
             let t = vaddq_f64(vmulq_f64(t, w), vdupq_n_f64(1.485_03));
             let hi = vaddq_f64(vmulq_f64(t, w), vdupq_n_f64(0.379_642));
             vbslq_f64(vcgtq_f64(w, vdupq_n_f64(0.491)), hi, lo)
@@ -47,7 +54,8 @@ fn m_poly(family: Family, w: float64x2_t) -> float64x2_t {
     }
 }
 
-pub(super) fn m_factor(family: Family, single: bool, omega: &[f64], out: &mut [f64]) -> usize {
+#[target_feature(enable = "neon")]
+fn m_factor_k(family: Family, single: bool, omega: &[f64], out: &mut [f64]) -> usize {
     let mut done = 0;
     for (o, r) in omega.chunks_exact(2).zip(out.chunks_exact_mut(2)) {
         let m = m_poly(family, ld(o));
@@ -65,13 +73,8 @@ pub(super) fn m_factor(family: Family, single: bool, omega: &[f64], out: &mut [f
 }
 
 /// `s = 1 + m (1 - sqrt(tr))`; the caller squares it after the check `s > 0`.
-pub(super) fn root(
-    family: Family,
-    single: bool,
-    omega: &[f64],
-    tr: &[f64],
-    out: &mut [f64],
-) -> usize {
+#[target_feature(enable = "neon")]
+fn root_k(family: Family, single: bool, omega: &[f64], tr: &[f64], out: &mut [f64]) -> usize {
     let mut done = 0;
     for ((o, t), r) in omega
         .chunks_exact(2)
@@ -98,14 +101,8 @@ pub(super) fn root(
 }
 
 /// `-(c p) / (R t)`.
-pub(super) fn shift(
-    single: bool,
-    gas: f64,
-    c: &[f64],
-    t: &[f64],
-    p: &[f64],
-    out: &mut [f64],
-) -> usize {
+#[target_feature(enable = "neon")]
+fn shift_k(single: bool, gas: f64, c: &[f64], t: &[f64], p: &[f64], out: &mut [f64]) -> usize {
     let mut done = 0;
     let lanes = c
         .chunks_exact(2)
@@ -125,4 +122,33 @@ pub(super) fn shift(
         done += 2;
     }
     done
+}
+
+// The safe entry points. NEON is part of every ARM64 processor, so no check is needed.
+pub(super) fn m_factor(family: Family, single: bool, omega: &[f64], out: &mut [f64]) -> usize {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { m_factor_k(family, single, omega, out) }
+}
+
+pub(super) fn root(
+    family: Family,
+    single: bool,
+    omega: &[f64],
+    tr: &[f64],
+    out: &mut [f64],
+) -> usize {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { root_k(family, single, omega, tr, out) }
+}
+
+pub(super) fn shift(
+    single: bool,
+    gas: f64,
+    c: &[f64],
+    t: &[f64],
+    p: &[f64],
+    out: &mut [f64],
+) -> usize {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { shift_k(single, gas, c, t, p, out) }
 }

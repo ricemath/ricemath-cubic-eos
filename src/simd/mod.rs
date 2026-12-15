@@ -1,20 +1,20 @@
 //! SIMD lane kernels (feature `simd`). The scalar function is the definition: a lane that is
 //! not plainly valid goes to the scalar function, so each result has its bits or its error.
 
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
+#[cfg(target_arch = "x86_64")]
+mod x86_64;
 
 use crate::batch::CHUNK;
 use crate::eos::gas;
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 use core::sync::atomic::{AtomicBool, Ordering};
 
-#[cfg(target_arch = "x86_64")]
-use x86_64 as arch;
 #[cfg(target_arch = "aarch64")]
 use aarch64 as arch;
+#[cfg(target_arch = "x86_64")]
+use x86_64 as arch;
 
 /// Stand-in kernels on other targets: no lane is done.
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
