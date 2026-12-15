@@ -24,3 +24,4 @@ Gate rerun remains active with writable caches. Ada replay and regression tests 
 Ada gate passed: build, formatting, 29 SPARK checks, AUnit and gate regressions; gnatcheck is unavailable and skipped. The full gate stopped at Wine's read-only runtime socket path. Rerun with XDG_RUNTIME_DIR under target/ as well as writable caches.
 Wine ignores the XDG_RUNTIME_DIR override and still requires read-only /run/user/1000/wine. Ada work and tests are complete; the remaining full-gate blocker is the XLL Wine harness environment.
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
+Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
