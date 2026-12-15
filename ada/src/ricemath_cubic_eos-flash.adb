@@ -231,16 +231,16 @@ is
       Mw, Lk, Lpl, Lpv : in out N.Real_Array;
       Biggest, Magnitude : out Real) return Error
    is
-      Fault : Error := F.Ln_Phi (Mix, X, T, P, Zl, Mw, Lpl);
+      Fl : constant Error := F.Ln_Phi (Mix, X, T, P, Zl, Mw, Lpl);
+      Fv : constant Error :=
+        (if Fl.Kind = Success
+         then F.Ln_Phi (Mix, Y, T, P, Zv, Mw, Lpv)
+         else Fl);
    begin
       Biggest := 0.0;
       Magnitude := 0.0;
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      Fault := F.Ln_Phi (Mix, Y, T, P, Zv, Mw, Lpv);
-      if Fault.Kind /= Success then
-         return Fault;
+      if Fv.Kind /= Success then
+         return Fv;
       end if;
       for I in 0 .. Lk'Length - 1 loop
          declare
@@ -260,6 +260,86 @@ is
       return Done;
    end Update;
 
+   --  One step of the loop. Done_Flag is set when Result is final.
+   function Step
+     (Mix                      : N.Mixture;
+      Z                        : N.Real_Array;
+      T, P                     : Real;
+      Feed                     : N.Reduced;
+      Steps                    : N.Iteration_Count;
+      Mw, Lk, Lpl, Lpv, Xs, Ys : in out N.Real_Array;
+      Done_Flag                : out Boolean;
+      Result                   : out N.Flash) return Error;
+   function Step
+     (Mix                      : N.Mixture;
+      Z                        : N.Real_Array;
+      T, P                     : Real;
+      Feed                     : N.Reduced;
+      Steps                    : N.Iteration_Count;
+      Mw, Lk, Lpl, Lpv, Xs, Ys : in out N.Real_Array;
+      Done_Flag                : out Boolean;
+      Result                   : out N.Flash) return Error
+   is
+      Kind                  : Flash_Phase;
+      V, Zl, Zv             : Real;
+      Biggest, Magnitude    : Real;
+   begin
+      Done_Flag := True;
+      if Sign_Phase (Z, Lk, Kind) then
+         return
+           Single
+             (Mix, Z, Feed, Kind, (if Kind = Vapor then 1.0 else 0.0), Steps,
+              Xs, Ys, Result);
+      end if;
+      Done_Flag := False;
+      Lpl := Lk;
+      declare
+         S : constant Error :=
+           State (Mix, Z, T, P, Mw, Lpl, Xs, Ys, V, Zl, Zv);
+      begin
+         if S.Kind /= Success then
+            return S;
+         end if;
+      end;
+      declare
+         U : constant Error :=
+           Update
+             (Mix, T, P, Zl, Zv, Xs, Ys, Mw, Lk, Lpl, Lpv, Biggest,
+              Magnitude);
+      begin
+         if U.Kind /= Success then
+            return U;
+         end if;
+      end;
+      if Biggest <= Stop then
+         Done_Flag := True;
+         Lpl := Lk;
+         declare
+            S : constant Error :=
+              State (Mix, Z, T, P, Mw, Lpl, Xs, Ys, V, Zl, Zv);
+         begin
+            if S.Kind /= Success then
+               return S;
+            elsif V <= 0.0 then
+               return
+                 Single (Mix, Z, Feed, Liquid, 0.0, Steps, Xs, Ys, Result);
+            elsif V >= 1.0 then
+               return
+                 Single (Mix, Z, Feed, Vapor, 1.0, Steps, Xs, Ys, Result);
+            end if;
+            Result := (Two_Phase, V, Zl, Zv, Steps);
+            return Done;
+         end;
+      elsif Magnitude < 1.0E-4 then
+         Done_Flag := True;
+         return
+           Single
+             (Mix, Z, Feed, Flash_Phase'(Single), Not_A_Number, Steps, Xs, Ys,
+              Result);
+      end if;
+      return Done;
+   end Step;
+
    function Pt_Flash
      (Mix    : N.Mixture;
       Z      : N.Real_Array;
@@ -268,35 +348,31 @@ is
       X, Y   : in out N.Real_Array;
       Result : out N.Flash) return Error
    is
-      Count  : constant Natural := M.Count (Mix);
-      First  : constant Natural := Work'First;
-      Fault  : Error := Check_Inputs (Mix, Z, T, P, Work, X, Y);
-      Params : N.Mix_Params;
-      Feed   : N.Reduced;
-      Kind   : Flash_Phase;
-      V, Zl, Zv, Biggest, Magnitude : Real;
-      Xs     : N.Real_Array (1 .. Count);
-      Ys     : N.Real_Array (1 .. Count);
+      Count : constant Natural := M.Count (Mix);
+      First : constant Natural := Work'First;
+      Check : constant Error := Check_Inputs (Mix, Z, T, P, Work, X, Y);
    begin
       Result := (Single, 0.0, 0.0, 0.0, 0);
-      if Fault.Kind /= Success then
-         return Fault;
+      if Check.Kind /= Success then
+         return Check;
       end if;
       declare
-         Mw  : N.Real_Array renames
+         Mw     : N.Real_Array renames
            Work (First .. First + Mix_Work * Count - 1);
-         Lk  : N.Real_Array renames
+         Lk     : N.Real_Array renames
            Work (First + Mix_Work * Count .. First + 4 * Count - 1);
-         Lpl : N.Real_Array renames
+         Lpl    : N.Real_Array renames
            Work (First + 4 * Count .. First + 5 * Count - 1);
-         Lpv : N.Real_Array renames
+         Lpv    : N.Real_Array renames
            Work (First + 5 * Count .. First + 6 * Count - 1);
+         Xs     : N.Real_Array renames X (X'First .. X'First + Count - 1);
+         Ys     : N.Real_Array renames Y (Y'First .. Y'First + Count - 1);
+         Params : N.Mix_Params;
+         Fault  : constant Error := M.Mixture_Params (Mix, Z, T, Mw, Params);
       begin
-         Fault := M.Mixture_Params (Mix, Z, T, Mw, Params);
          if Fault.Kind /= Success then
             return Fault;
          end if;
-         Feed := M.Reduced (Params, T, P);
          for I in 0 .. Count - 1 loop
             declare
                Item : constant N.Scalar_Result :=
@@ -311,56 +387,15 @@ is
          end loop;
          for It in 1 .. 500 loop
             declare
-               Steps : constant N.Iteration_Count := N.Iteration_Count (It);
+               Finished : Boolean;
+               Fl       : constant Error :=
+                 Step
+                   (Mix, Z, T, P, M.Reduced (Params, T, P),
+                    N.Iteration_Count (It), Mw, Lk, Lpl, Lpv, Xs, Ys,
+                    Finished, Result);
             begin
-               if Sign_Phase (Z, Lk, Kind) then
-                  Fault :=
-                    Single
-                      (Mix, Z, Feed, Kind,
-                       (if Kind = Vapor then 1.0 else 0.0), Steps, Xs, Ys,
-                       Result);
-                  X (X'First .. X'First + Count - 1) := Xs;
-                  Y (Y'First .. Y'First + Count - 1) := Ys;
-                  return Fault;
-               end if;
-               Lpl := Lk;
-               Fault := State (Mix, Z, T, P, Mw, Lpl, Xs, Ys, V, Zl, Zv);
-               if Fault.Kind = Success then
-                  Fault :=
-                    Update
-                      (Mix, T, P, Zl, Zv, Xs, Ys, Mw, Lk, Lpl, Lpv, Biggest,
-                       Magnitude);
-               end if;
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
-               if Biggest <= Stop then
-                  Lpl := Lk;
-                  Fault := State (Mix, Z, T, P, Mw, Lpl, Xs, Ys, V, Zl, Zv);
-                  if Fault.Kind = Success then
-                     if V <= 0.0 then
-                        Fault :=
-                          Single
-                            (Mix, Z, Feed, Liquid, 0.0, Steps, Xs, Ys, Result);
-                     elsif V >= 1.0 then
-                        Fault :=
-                          Single
-                            (Mix, Z, Feed, Vapor, 1.0, Steps, Xs, Ys, Result);
-                     else
-                        Result := (Two_Phase, V, Zl, Zv, Steps);
-                     end if;
-                  end if;
-                  X (X'First .. X'First + Count - 1) := Xs;
-                  Y (Y'First .. Y'First + Count - 1) := Ys;
-                  return Fault;
-               elsif Magnitude < 1.0E-4 then
-                  Fault :=
-                    Single
-                      (Mix, Z, Feed, Flash_Phase'(Single), Not_A_Number,
-                       Steps, Xs, Ys, Result);
-                  X (X'First .. X'First + Count - 1) := Xs;
-                  Y (Y'First .. Y'First + Count - 1) := Ys;
-                  return Fault;
+               if Fl.Kind /= Success or else Finished then
+                  return Fl;
                end if;
             end;
          end loop;
