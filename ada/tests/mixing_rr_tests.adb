@@ -19,7 +19,7 @@ package body Mixing_Rr_Tests is
       package E is new Eos (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
-      Cases : constant Fixture_Reader.Table :=
+      Cases    : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/cases.tsv");
       function Vector (Code : Natural; Name : String) return N.Real_Array;
       function Vector (Code : Natural; Name : String) return N.Real_Array is
@@ -30,7 +30,7 @@ package body Mixing_Rr_Tests is
               and then Field (Cases, Row, 2) = Name
             then
                declare
-                  Text : constant String := Field (Cases, Row, 3);
+                  Text  : constant String := Field (Cases, Row, 3);
                   Count : Natural := 1;
                   Start : Positive := Text'First;
                begin
@@ -44,13 +44,18 @@ package body Mixing_Rr_Tests is
                   end loop;
                   declare
                      Values : N.Real_Array (1 .. Count);
-                     J : Positive := 1;
+                     J      : Positive := 1;
                   begin
                      for I in Text'Range loop
                         if Text (I) = ',' or else I = Text'Last then
-                           Values (J) := Real (Number
-                             (Text (Start .. (if Text (I) = ',' then I - 1
-                                              else I))));
+                           Values (J) :=
+                             Real
+                               (Number
+                                  (Text
+                                     (Start
+                                      .. (if Text (I) = ','
+                                          then I - 1
+                                          else I))));
                            Start := I + 1;
                            J := J + 1;
                         end if;
@@ -65,29 +70,34 @@ package body Mixing_Rr_Tests is
       Selected : Natural := 0;
       function Evaluate (Args : R.Real_Array) return N.Scalar_Result;
       function Evaluate (Args : R.Real_Array) return N.Scalar_Result is
-         Code : constant Natural := Natural (Args (if Selected < 2 then 2
-                                                  else 1));
-         X : constant N.Real_Array := Vector (Code, "x");
-         K : constant N.Real_Array := Vector (Code, "k");
-         W : N.Real_Array (1 .. 3 * X'Length) := [others => 0.0];
+         Code : constant Natural :=
+           Natural (Args (if Selected < 2 then 2 else 1));
+         X    : constant N.Real_Array := Vector (Code, "x");
+         K    : constant N.Real_Array := Vector (Code, "k");
+         W    : N.Real_Array (1 .. 3 * X'Length) := [others => 0.0];
       begin
          if Selected >= 2 then
             if Selected = 2 then
                return Q.Rachford_Rice (X, K);
             end if;
             declare
-               L, V : N.Real_Array (1 .. X'Length) := [others => 0.0];
-               Fault : constant Error := Q.Phase_Compositions
-                 (X, K, Args (2), L, V);
-               I : constant Natural := Natural (Args (3));
+               L, V  : N.Real_Array (1 .. X'Length) := [others => 0.0];
+               Fault : constant Error :=
+                 Q.Phase_Compositions (X, K, Args (2), L, V);
+               I     : constant Natural := Natural (Args (3));
             begin
                if Fault.Kind /= Success then
-                  return (Fault.Kind, Fault.Name_Length,
-                          Fault.Reason_Length, Fault);
+                  return
+                    (Fault.Kind,
+                     Fault.Name_Length,
+                     Fault.Reason_Length,
+                     Fault);
                end if;
-               return (Success, 0, 0,
-                       (if I < X'Length then L (I + 1)
-                        else V (I - X'Length + 1)));
+               return
+                 (Success,
+                  0,
+                  0,
+                  (if I < X'Length then L (I + 1) else V (I - X'Length + 1)));
             end;
          end if;
          declare
@@ -96,18 +106,21 @@ package body Mixing_Rr_Tests is
             Om : constant N.Real_Array := Vector (Code, "omega");
             Cs : aliased N.Component_Array (1 .. Tc'Length);
             Ks : aliased constant N.Real_Array := Vector (Code, "kij");
-            F : constant Family := Family'Val (Integer (Args (1)));
+            F  : constant Family := Family'Val (Integer (Args (1)));
          begin
             for I in Cs'Range loop
                Cs (I) := (Tc (I), Pc (I), Om (I));
             end loop;
             declare
-               Built : constant M.Mixture_Result := M.New_Mixture
-                 (F, Cs'Unchecked_Access, Ks'Unchecked_Access);
+               Built : constant M.Mixture_Result :=
+                 M.New_Mixture (F, Cs'Unchecked_Access, Ks'Unchecked_Access);
             begin
                if Built.Kind /= Success then
-                  return (Built.Kind, Built.Name_Length,
-                          Built.Reason_Length, Built.Fault);
+                  return
+                    (Built.Kind,
+                     Built.Name_Length,
+                     Built.Reason_Length,
+                     Built.Fault);
                elsif Selected = 1 then
                   return M.Mixture_D2a_Dt2 (Built.Value, X, Args (3), W);
                end if;
@@ -119,10 +132,14 @@ package body Mixing_Rr_Tests is
                   if P.Kind /= Success then
                      return (P.Kind, P.Name_Length, P.Reason_Length, P.Fault);
                   end if;
-                  return (Success, 0, 0,
-                    (case I is
-                        when 0 => P.Value.A, when 1 => P.Value.B,
-                        when 2 => P.Value.Da_Dt,
+                  return
+                    (Success,
+                     0,
+                     0,
+                     (case I is
+                        when 0      => P.Value.A,
+                        when 1      => P.Value.B,
+                        when 2      => P.Value.Da_Dt,
                         when others => W (2 * X'Length + I - 2)));
                end;
             end;
@@ -143,8 +160,10 @@ package body Mixing_Rr_Tests is
          end if;
          return (7, 0.0, "NoValue");
       end Call;
-      procedure Replay (Id : Natural; Name : String; Rows, Errors, Xs : Natural);
-      procedure Replay (Id : Natural; Name : String; Rows, Errors, Xs : Natural)
+      procedure Replay
+        (Id : Natural; Name : String; Rows, Errors, Xs : Natural);
+      procedure Replay
+        (Id : Natural; Name : String; Rows, Errors, Xs : Natural)
       is
          T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       begin
@@ -152,34 +171,40 @@ package body Mixing_Rr_Tests is
          declare
             Got : constant R.Report := R.Replay (T, Name, Call'Access);
          begin
-            Assert (Got.Failures = 0, Path & " " & Name & " fault at"
-                    & Got.First_Fault'Image);
-            Assert (Got.Rows = Rows and Got.Error_Rows = Errors
-                    and Got.X_Rows = Xs, Name & " coverage");
+            Assert
+              (Got.Failures = 0,
+               Path & " " & Name & " fault at" & Got.First_Fault'Image);
+            Assert
+              (Got.Rows = Rows and Got.Error_Rows = Errors and Got.X_Rows = Xs,
+               Name & " coverage");
          end;
       end Replay;
       procedure Second_Replay;
       procedure Second_Replay is
          use Fixture_Reader;
-         T : constant Table := Read (Second_Path);
+         T              : constant Table := Read (Second_Path);
          Values, Errors : Natural := 0;
       begin
          Selected := 1;
          for Row in 1 .. Row_Count (T) loop
             declare
-               A : constant R.Real_Array :=
-                 [Real (Number (T, Row, 2)), Real (Number (T, Row, 3)),
+               A    : constant R.Real_Array :=
+                 [Real (Number (T, Row, 2)),
+                  Real (Number (T, Row, 3)),
                   Real (Number (T, Row, 4))];
-               Got : constant R.Outcome := Call (A);
+               Got  : constant R.Outcome := Call (A);
                Want : constant String := Field (T, Row, 5);
             begin
                if Got.Error_Length > 0 then
                   Assert (Got.Error = Want, "second derivative error");
                   Errors := Errors + 1;
                else
-                  Assert (abs (Long_Float (Got.Value) - Number (Want))
-                    <= Number (T, Row, 7) * Long_Float (Ops.Epsilon)
-                       * Number (T, Row, 6), "second derivative bound");
+                  Assert
+                    (abs (Long_Float (Got.Value) - Number (Want))
+                     <= Number (T, Row, 7)
+                        * Long_Float (Ops.Epsilon)
+                        * Number (T, Row, 6),
+                     "second derivative bound");
                   Values := Values + 1;
                end if;
             end;
