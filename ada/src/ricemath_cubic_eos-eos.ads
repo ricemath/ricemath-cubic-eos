@@ -59,6 +59,10 @@ package Ricemath_Cubic_Eos.Eos with SPARK_Mode => Off is
    --  Wrap a finite scalar or an error; nonfinite values give No_Value.
    function Value (V : Real) return N.Scalar_Result;
    function From_Error (Fault : Error) return N.Scalar_Result;
+   --  Invalid_Input names Name unless V is finite and greater than 0.
+   function Check_Positive (Name : String; V : Real) return Error;
+   --  Checks tc, pc, omega in order.
+   function Check_Component (Comp : N.Component) return Error;
 private
    package Ops is new Ricemath_Cubic_Eos.Float_Ops (Real);
 end Ricemath_Cubic_Eos.Eos;

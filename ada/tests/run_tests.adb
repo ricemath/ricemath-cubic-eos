@@ -132,12 +132,14 @@ with AUnit.Test_Suites;
 with Foundation_Tests;
 with Fixture_Tests;
 with Mixing_Rr_Tests;
+with Wilson_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
    package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Test);
    package Mixing_Caller is new AUnit.Test_Caller (Mixing_Rr_Tests.Test);
+   package Wilson_Caller is new AUnit.Test_Caller (Wilson_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -180,6 +182,14 @@ procedure Run_Tests is
         (Mixing_Caller.Create
            ("Given f32 rows, when all modules replay, then bounds hold",
             Mixing_Rr_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Wilson_Caller.Create
+           ("Given f64 Wilson rows, when replayed, then bounds hold",
+            Wilson_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Wilson_Caller.Create
+           ("Given f32 Wilson rows, when replayed, then bounds hold",
+            Wilson_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
