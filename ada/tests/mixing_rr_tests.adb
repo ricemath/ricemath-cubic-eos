@@ -46,14 +46,14 @@ package body Mixing_Rr_Tests is
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       use Fixture_Reader;
-      Feed         : constant Vec := [0.5, 0.5];
-      Ratios       : constant Vec := [2.0, 0.5];
-      Nan          : constant Real := Real (Number ("nan"));
-      Inf          : constant Real := Real (Number ("inf"));
-      Root_Reason  : constant String :=
+      Feed        : constant Vec := [0.5, 0.5];
+      Ratios      : constant Vec := [2.0, 0.5];
+      Nan         : constant Real := Real (Number ("nan"));
+      Inf         : constant Real := Real (Number ("inf"));
+      Root_Reason : constant String :=
         "1 + m (1 - sqrt(T / Tc)) must be > 0 "
         & "(far above the critical temperature)";
-      Cases        : constant Table := Read ("tests/fixtures/cases.tsv");
+      Cases       : constant Table := Read ("tests/fixtures/cases.tsv");
       function Parse_Vector (Text : String) return Vec;
       function Parse_Vector (Text : String) return Vec is
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
@@ -79,9 +79,9 @@ package body Mixing_Rr_Tests is
          end loop;
          return [];
       end Vector;
-      Cs           : aliased constant N.Component_Array :=
+      Cs          : aliased constant N.Component_Array :=
         [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
-      Selected     : Natural := 0;
+      Selected    : Natural := 0;
       function Outcome (F : Error; V : Real := 0.0) return R.Outcome;
       function Outcome (F : Error; V : Real := 0.0) return R.Outcome is
          Text : constant String :=
@@ -262,7 +262,7 @@ package body Mixing_Rr_Tests is
       package Z is new Roots (Real, N);
       package D is new Residual (Real, N);
       package V is new Volume (Real, N);
-      Selected_New : Natural := 0;
+      New_Id      : Natural := 0;
       function Val (S : Scalar) return Real
       is (S.Value);
       function Close (A, B : Real; K : Real := 16.0) return Boolean
@@ -270,10 +270,10 @@ package body Mixing_Rr_Tests is
       function New_Call (A : R.Real_Array) return R.Outcome;
       function New_Call (A : R.Real_Array) return R.Outcome is
          F  : constant Family :=
-           (if Selected_New < 6 then Family'Val (Integer (A (1))) else Pr);
+           (if New_Id < 6 then Family'Val (Integer (A (1))) else Pr);
          Rs : N.Roots;
       begin
-         if Selected_New = 0 then
+         if New_Id = 0 then
             declare
                Fault : constant Error := Z.Z_Roots (F, A (2), A (3), Rs);
                I     : constant Natural := Natural (A (4));
@@ -283,18 +283,18 @@ package body Mixing_Rr_Tests is
                   then Outcome (Fault)
                   else (0, (if I = 0 then Real (Rs.Count) else Rs.Z (I)), ""));
             end;
-         elsif Selected_New = 1 then
+         elsif New_Id = 1 then
             return
               Outcome
                 (Z.Z_Phase (F, A (2), A (3), Phase'Val (Integer (A (4)))));
-         elsif Selected_New = 6 then
+         elsif New_Id = 6 then
             return
               Outcome
                 (V.Translated_Volume
                    (Vector (Natural (A (1)), "x"),
                     Vector (Natural (A (1)), "c"),
                     A (2)));
-         elsif Selected_New = 7 then
+         elsif New_Id = 7 then
             return Outcome (V.Ln_Phi_Shift (A (1), A (2), A (3)));
          end if;
          declare
@@ -316,7 +316,7 @@ package body Mixing_Rr_Tests is
             end if;
             return
               Outcome
-                (case Selected_New is
+                (case New_Id is
                    when 2      =>
                      D.Residual_Enthalpy (Mix, X, A (3), A (4), A (5), W),
                    when 3      =>
@@ -333,7 +333,7 @@ package body Mixing_Rr_Tests is
       is
          T : constant Table := Read (Path);
       begin
-         Selected_New := Id;
+         New_Id := Id;
          declare
             Got : constant R.Report := R.Replay (T, Name, New_Call'Access);
          begin
