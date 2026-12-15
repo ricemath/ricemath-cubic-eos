@@ -21,3 +21,4 @@ Gate rerun remains active with writable caches. Ada replay and regression tests 
 Gate rerun remains active with writable caches. Ada replay and regression tests are green; checking all remaining gate stages.
 Gate rerun remains active with writable caches. Ada replay and regression tests are green; checking all remaining gate stages.
 Gate rerun remains active with writable caches. Ada replay and regression tests are green; checking all remaining gate stages.
+Ada gate passed: build, formatting, 29 SPARK checks, AUnit and gate regressions; gnatcheck is unavailable and skipped. The full gate stopped at Wine's read-only runtime socket path. Rerun with XDG_RUNTIME_DIR under target/ as well as writable caches.
