@@ -88,7 +88,6 @@ is
       V      : out Real;
       Zl, Zv : out Real) return Error
    is
-      Fault : Error;
    begin
       V := 0.0;
       Zl := 0.0;
@@ -111,14 +110,20 @@ is
          end if;
          V := Vr.Value;
       end;
-      Fault := RR.Phase_Compositions (Z, K, V, X, Y);
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      Fault := Side_Root (Mix, X, T, P, Work, Liquid, Zl);
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
+      declare
+         Fault : constant Error := RR.Phase_Compositions (Z, K, V, X, Y);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
+      declare
+         Fault : constant Error := Side_Root (Mix, X, T, P, Work, Liquid, Zl);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
       return Side_Root (Mix, Y, T, P, Work, Vapor, Zv);
    end State;
 
