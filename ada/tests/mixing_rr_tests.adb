@@ -265,7 +265,7 @@ package body Mixing_Rr_Tests is
       Selected_New : Natural := 0;
       function Val (S : Scalar) return Real
       is (S.Value);
-      function Relative_Close (A, B : Real; K : Real := 16.0) return Boolean
+      function Close (A, B : Real; K : Real := 16.0) return Boolean
       is (abs (A - B) <= K * Ops.Epsilon * abs B);
       function New_Call (A : R.Real_Array) return R.Outcome;
       function New_Call (A : R.Real_Array) return R.Outcome is
@@ -410,7 +410,27 @@ package body Mixing_Rr_Tests is
                end;
             end loop;
          end loop;
+         declare
+            package N64 is new Numerics (Long_Float);
+            package Z64 is new Roots (Long_Float, N64);
+            R64 : N64.Roots;
+            A   : constant Real := Ops.From_F64 (2.5E-3);
+            B   : constant Real := Ops.From_F64 (1.0E-6);
+         begin
+            Check (Z.Z_Roots (Pr, A, B, Rs).Kind = Success);
+            Check
+              (Z64.Z_Roots (Pr, Long_Float (A), Long_Float (B), R64).Kind
+               = Success);
+            Check (Rs.Count = 3 and R64.Count = 3);
+            for I in 1 .. 3 loop
+               Check
+                 (abs (Long_Float (Rs.Z (I)) - R64.Z (I))
+                  <= 64.0 * Long_Float (Ops.Epsilon) * abs R64.Z (I));
+            end loop;
+         end;
       end New_Root_Properties;
+      procedure Volume_Properties
+        (Mix : N.Mixture; X : Vec; Work : in out Vec);
       procedure Phase_Properties (Code : Natural);
       procedure Phase_Properties (Code : Natural) is
          Tc     : constant Vec := Vector (Code, "tc");
@@ -464,13 +484,12 @@ package body Mixing_Rr_Tests is
                                 M.Reduced (Params, Ts (I), Ps (I)).B;
                            begin
                               Check
-                                (Relative_Close
-                                   (S, N.Gas_Constant * Ops.Ln (Zi - B)));
+                                (Close (S, N.Gas_Constant * Ops.Ln (Zi - B)));
                            end;
                         end if;
                         for Id in 1 .. 3 loop
                            Check
-                             (Relative_Close
+                             (Close
                                 (Val (Depart (Id, Scaled, Ts (I), Ps (I), Zi)),
                                  Val (Depart (Id, X, Ts (I), Ps (I), Zi))));
                         end loop;
@@ -482,6 +501,10 @@ package body Mixing_Rr_Tests is
                end loop;
             end loop;
          end loop;
+         if Code = 2 then
+            Mix := Build (Cs'Unchecked_Access, Pr, Ks'Unchecked_Access);
+            Volume_Properties (Mix, X, Work);
+         end if;
       end Phase_Properties;
       procedure Error_Properties;
       procedure Error_Properties is
@@ -519,24 +542,10 @@ package body Mixing_Rr_Tests is
                "the slice is too short");
          end loop;
       end Error_Properties;
-      procedure Volume_Properties;
-      procedure Volume_Properties is
-         Tc     : constant Vec := Vector (2, "tc");
-         Pc     : constant Vec := Vector (2, "pc");
-         Om     : constant Vec := Vector (2, "omega");
-         Cs     : aliased N.Component_Array :=
-           [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-         Ks     : aliased constant Vec := Vector (2, "kij");
-         X      : constant Vec := Vector (2, "x");
-         Work   : Vec (1 .. 3 * X'Length) := [others => 0.0];
-         Mix    : N.Mixture;
-         Params : N.Mix_Params;
+      procedure Volume_Properties (Mix : N.Mixture; X : Vec; Work : in out Vec)
+      is
+         Pm : constant Par := Params (Mix, X, 400.0, Work);
       begin
-         Check
-           (M.New_Mixture (Pr, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix)
-              .Kind
-            = Success);
-         Check (M.Mixture_Params (Mix, X, 400.0, Work, Params).Kind = Success);
          declare
             Previous : Real := Real'Last;
             Factors  : constant Vec := [2.0, 5.0, 10.0, 100.0];
@@ -544,7 +553,7 @@ package body Mixing_Rr_Tests is
             for Factor of Factors loop
                declare
                   P : constant Real :=
-                    Val (V.Pressure (Mix, X, 400.0, Factor * Params.B, Work));
+                    Val (V.Pressure (Mix, X, 400.0, Factor * Pm.B, Work));
                begin
                   Check (P < Previous);
                   Previous := P;
@@ -555,16 +564,14 @@ package body Mixing_Rr_Tests is
            (abs (Val (V.Pressure (Mix, X, 300.0, 1.0E3, Work))
                  - N.Gas_Constant * 300.0 / 1.0E3)
             <= 1.0E-6 * N.Gas_Constant * 300.0 / 1.0E3);
+         Check (V.Pressure (Mix, X, 400.0, Pm.B, Work).Kind = Invalid_Input);
          Check
-           (V.Pressure (Mix, X, 400.0, Params.B, Work).Kind = Invalid_Input);
-         Check
-           (V.Pressure (Mix, X, 400.0, Params.B * 0.5, Work).Kind
-            = Invalid_Input);
+           (V.Pressure (Mix, X, 400.0, Pm.B * 0.5, Work).Kind = Invalid_Input);
          Check
            (Val (V.Translated_Volume ([0.25, 0.75], [0.0, 0.0], 1.0E-3))
             = 1.0E-3);
          Check
-           (Relative_Close
+           (Close
               (Val
                  (V.Translated_Volume
                     ([0.25, 0.75], [1.0E-5, 1.0E-5], 1.0E-3)),
@@ -572,7 +579,7 @@ package body Mixing_Rr_Tests is
                4.0));
          Check (Val (V.Ln_Phi_Shift (0.0, 300.0, 1.0E5)) = 0.0);
          Check
-           (Relative_Close
+           (Close
               (Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 2.0E5)),
                2.0 * Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 1.0E5)),
                4.0));
@@ -932,7 +939,6 @@ package body Mixing_Rr_Tests is
       New_Root_Properties;
       Phase_Properties (2);
       Phase_Properties (4);
-      Volume_Properties;
       Error_Properties;
       New_Replay (0, "z_roots", 358, 10, 348);
       New_Replay (1, "z_phase", 462, 9, 453);
