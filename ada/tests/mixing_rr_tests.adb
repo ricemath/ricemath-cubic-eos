@@ -265,7 +265,7 @@ package body Mixing_Rr_Tests is
       Selected_New : Natural := 0;
       function Val (S : Scalar) return Real
       is (S.Value);
-      function Near (A, B : Real; K : Real := 16.0) return Boolean
+      function Relative_Close (A, B : Real; K : Real := 16.0) return Boolean
       is (abs (A - B) <= K * Ops.Epsilon * abs B);
       function New_Call (A : R.Real_Array) return R.Outcome;
       function New_Call (A : R.Real_Array) return R.Outcome is
@@ -464,12 +464,13 @@ package body Mixing_Rr_Tests is
                                 M.Reduced (Params, Ts (I), Ps (I)).B;
                            begin
                               Check
-                                (Near (S, N.Gas_Constant * Ops.Ln (Zi - B)));
+                                (Relative_Close
+                                   (S, N.Gas_Constant * Ops.Ln (Zi - B)));
                            end;
                         end if;
                         for Id in 1 .. 3 loop
                            Check
-                             (Near
+                             (Relative_Close
                                 (Val (Depart (Id, Scaled, Ts (I), Ps (I), Zi)),
                                  Val (Depart (Id, X, Ts (I), Ps (I), Zi))));
                         end loop;
@@ -563,7 +564,7 @@ package body Mixing_Rr_Tests is
            (Val (V.Translated_Volume ([0.25, 0.75], [0.0, 0.0], 1.0E-3))
             = 1.0E-3);
          Check
-           (Near
+           (Relative_Close
               (Val
                  (V.Translated_Volume
                     ([0.25, 0.75], [1.0E-5, 1.0E-5], 1.0E-3)),
@@ -571,7 +572,7 @@ package body Mixing_Rr_Tests is
                4.0));
          Check (Val (V.Ln_Phi_Shift (0.0, 300.0, 1.0E5)) = 0.0);
          Check
-           (Near
+           (Relative_Close
               (Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 2.0E5)),
                2.0 * Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 1.0E5)),
                4.0));
