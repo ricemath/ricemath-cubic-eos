@@ -82,31 +82,14 @@ is
    begin
       return (Params.A * P / (Rt * Rt), Params.B * P / Rt);
    end Reduced;
-   function Fail (Fault : Error) return Result;
-   function Fail (Fault : Error) return Result is
-   begin
-      case Fault.Kind is
-         when Invalid_Input  =>
-            return
-              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
-
-         when No_Convergence =>
-            return (No_Convergence, 0, Fault.Reason_Length, Fault);
-
-         when others         =>
-            return (No_Value, 0, Fault.Reason_Length, Fault);
-      end case;
-   end Fail;
-   function Value (V : Real) return Result;
-   function Value (V : Real) return Result is
-   begin
-      if Ops.Is_Finite (V) then
-         return (Success, 0, 0, V);
-      end if;
-      return
-        Fail
-          (Failure (No_Value, "the result is not a finite value of the type"));
-   end Value;
+   Nonfinite : constant Error :=
+     Failure (No_Value, "the result is not a finite value of the type");
+   function Fail (F : Error) return Result
+   is (Invalid_Input, F.Name_Length, F.Reason_Length, F);
+   function Value (V : Real) return Result
+   is (if Ops.Is_Finite (V)
+       then (Success, 0, 0, V)
+       else (No_Value, 0, Nonfinite.Reason_Length, Nonfinite));
    function Prepare
      (M : Mix_Type; X : Vec; T : Real; Wk : in out Vec; D2 : Boolean)
       return Result;
