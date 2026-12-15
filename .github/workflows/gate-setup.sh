@@ -8,8 +8,8 @@ sudo apt-get --snapshot "$APT_SNAPSHOT" update
 sudo apt-get --snapshot "$APT_SNAPSHOT" install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl \
   libtest2-suite-perl octave perltidy wine wine64 \
-  python3-dev python3-pip python3-venv
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
+  python3-dev python3-pip python3-venv qemu-user gcc-aarch64-linux-gnu
+rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
   pip==25.1.1 setuptools==78.1.1 wheel==0.46.3 \

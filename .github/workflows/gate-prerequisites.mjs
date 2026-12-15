@@ -12,8 +12,9 @@ const tools = [
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
   'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc', 'eslint', 'prettier',
+  'qemu-aarch64', 'aarch64-linux-gnu-gcc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 
 function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {

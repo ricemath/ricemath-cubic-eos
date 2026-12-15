@@ -152,3 +152,20 @@ pub(super) fn shift(
     // SAFETY: NEON is part of every ARM64 processor.
     unsafe { shift_k(single, gas, c, t, p, out) }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{m_factor, root, shift};
+    use crate::Family;
+
+    #[test]
+    fn single_kernels_use_four_lanes() {
+        // Given three lanes, when f32 kernels run, then all lanes remain for scalar tails.
+        let input = [1.0; 3];
+        let mut out = [7.0; 3];
+        assert_eq!(m_factor(Family::Pr78, true, &input, &mut out), 0);
+        assert_eq!(root(Family::Pr78, true, &input, &input, &mut out), 0);
+        assert_eq!(shift(true, 8.0, &input, &input, &input, &mut out), 0);
+        assert_eq!(out, [7.0; 3]);
+    }
+}
