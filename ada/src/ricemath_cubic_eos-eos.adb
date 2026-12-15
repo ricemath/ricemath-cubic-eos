@@ -6,7 +6,6 @@ is
    Root_Reason : constant String :=
      "1 + m (1 - sqrt(T / Tc)) must be > 0 "
      & "(far above the critical temperature)";
-
    function Deltas (Model : Family) return Delta_Pair
    is (case Model is
          when Van_Der_Waals => (0.0, 0.0),
@@ -31,7 +30,6 @@ is
             when Van_Der_Waals => 0.125,
             when Srk           => 0.086_640_349_964_957_72,
             when Pr | Pr78     => 0.077_796_073_903_888_46));
-
    function From_Error (Fault : Error) return N.Scalar_Result
    is (case Fault.Kind is
          when Success        => (Success, 0, 0, 0.0),
@@ -40,7 +38,6 @@ is
          when No_Value       => (No_Value, 0, Fault.Reason_Length, Fault),
          when No_Convergence =>
            (No_Convergence, 0, Fault.Reason_Length, Fault));
-
    function Value (V : Real) return N.Scalar_Result is
    begin
       if Ops.Is_Finite (V) then
@@ -50,7 +47,6 @@ is
         From_Error
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
-
    function Check_Fractions
      (Name : String; X : N.Real_Array; Count : Natural) return N.Scalar_Result
    is
@@ -85,7 +81,6 @@ is
    is (if Ops.Is_Finite (W) and then W >= -1.0 and then W <= 3.0
        then Ok
        else Invalid ("omega", "must be finite and in [-1, 3]"));
-
    function Check_Component (Comp : N.Component) return Error;
    function Check_Component (Comp : N.Component) return Error is
       Tc_Check : constant Error := Check_Positive ("tc", Comp.Tc);
@@ -99,7 +94,6 @@ is
       end if;
       return Check_Omega (Comp.Omega);
    end Check_Component;
-
    function M_Of (Model : Family; W : Real) return Real;
    function M_Of (Model : Family; W : Real) return Real is
       V : constant Long_Float := Long_Float (W);
@@ -123,7 +117,6 @@ is
       end if;
       return (Success, 0, 0, M_Of (Model, Omega));
    end M_Factor;
-
    type Root_Data is record
       S, St, M : Real;
    end record;
@@ -134,7 +127,6 @@ is
    begin
       return (1.0 + M * (1.0 - St), St, M);
    end Root_Factor;
-
    function Alpha (Model : Family; Omega, Tr : Real) return N.Scalar_Result is
       Check      : constant Error := Check_Omega (Omega);
       Temp_Check : constant Error := Check_Positive ("tr", Tr);
@@ -154,14 +146,12 @@ is
          return (Success, 0, 0, R.S * R.S);
       end;
    end Alpha;
-
    function Critical_A (Model : Family; Comp : N.Component) return Real;
    function Critical_A (Model : Family; Comp : N.Component) return Real is
       Rtc : constant Real := N.Gas_Constant * Comp.Tc;
    begin
       return Omega_A (Model) * Rtc * Rtc / Comp.Pc;
    end Critical_A;
-
    function Pure
      (Model : Family; Comp : N.Component; T : Real; Derivative : Boolean)
       return N.Scalar_Result;
@@ -193,15 +183,12 @@ is
          return Value (Critical_A (Model, Comp) * (R.S * R.S));
       end;
    end Pure;
-
    function Pure_A
      (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
    is (Pure (Model, Comp, T, False));
-
    function Pure_Da_Dt
      (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
    is (Pure (Model, Comp, T, True));
-
    function Pure_B (Model : Family; Comp : N.Component) return N.Scalar_Result
    is
       Check : constant Error := Check_Component (Comp);
@@ -211,7 +198,6 @@ is
       end if;
       return Value (Omega_B (Model) * N.Gas_Constant * Comp.Tc / Comp.Pc);
    end Pure_B;
-
    function Log_Term (State : N.Reduced; Model : Family; Z : Real) return Real
    is
       D  : constant Real := Delta_Diff (Model);
@@ -222,7 +208,6 @@ is
       end if;
       return Ops.Ln_1p (D * State.B / (Z + Ds.D2 * State.B)) / D;
    end Log_Term;
-
    function Ln_Z_Minus_B (State : N.Reduced; Z : Real) return Real is
       W : constant Real := (Z - 1.0) - State.B;
    begin

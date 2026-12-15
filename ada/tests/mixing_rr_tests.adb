@@ -161,7 +161,6 @@ package body Mixing_Rr_Tests is
                    when others => E.Pure_B (F, (A (2), A (3), A (4))));
          end if;
          declare
-
             X    : constant Vec := Vector (Natural (A (1)), "x");
             K    : constant Vec := Vector (Natural (A (1)), "k");
             L, V : Vec (1 .. X'Length) := [others => 0.0];
@@ -255,6 +254,126 @@ package body Mixing_Rr_Tests is
          Check (F.Kind = Success);
          return P;
       end Params;
+      procedure Check_Properties;
+      procedure Check_Properties is
+         C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
+         Eps : constant Real := Ops.Epsilon;
+         function Val (V : N.Scalar_Result) return Real
+         is (V.Value);
+         function Near (A, B : Real; K : Real := 4.0) return Boolean
+         is (abs (A - B) <= K * Eps * abs B);
+         R   : constant N.Reduced := (0.4, 0.01);
+         Z   : constant Real := 0.9;
+         D   : constant E.Delta_Pair := E.Deltas (Pr);
+      begin
+         for F in Family loop
+            Check (Val (E.Alpha (F, 0.3, 1.0)) = 1.0);
+            declare
+               Rtc : constant Real := N.Gas_Constant * C.Tc;
+               Ds  : constant E.Delta_Pair := E.Deltas (F);
+            begin
+               Check
+                 (Near
+                    (Val (E.Pure_A (F, C, C.Tc)),
+                     E.Omega_A (F) * Rtc * Rtc / C.Pc));
+               Check (abs (Ds.D1 - Ds.D2 - E.Delta_Diff (F)) <= 4.0 * Eps);
+            end;
+         end loop;
+         Check (abs (D.D1 * D.D2 + 1.0) <= 4.0 * Eps);
+         Check (Val (E.M_Factor (Pr78, 0.491)) = Val (E.M_Factor (Pr, 0.491)));
+         Check (Val (E.M_Factor (Pr78, 0.8)) > Val (E.M_Factor (Pr, 0.8)));
+         declare
+            W    : constant Real := Ops.From_F64 (-0.3);
+            V    : constant Long_Float := Long_Float (W);
+            Want : constant Long_Float := (-0.176 * V + 1.574) * V + 0.480;
+         begin
+            Check (Val (E.M_Factor (Srk, W)) = Real (Want));
+         end;
+         Check
+           (Near
+              (Val (E.Pure_B (Pr, (2.0 * C.Tc, C.Pc, C.Omega))),
+               2.0 * Val (E.Pure_B (Pr, C))));
+         Check (E.Omega_B (Van_Der_Waals) = 0.125);
+         Check (E.Omega_A (Pr) = E.Omega_A (Pr78));
+         Check (abs (E.Ln_Z_Minus_B (R, Z) - Ops.Ln (Z - R.B)) <= 4.0 * Eps);
+         Check
+           (Near
+              (E.Log_Term (R, Pr, Z),
+               Ops.Ln ((Z + D.D1 * R.B) / (Z + D.D2 * R.B)) / (D.D1 - D.D2),
+               512.0));
+         Check (E.Log_Term ((0.0, 0.25), Van_Der_Waals, 0.5) = 0.5);
+         Check (E.Log_Term ((0.0, 0.25), Srk, 0.5) = Ops.Ln_1p (0.5));
+         Check (E.Ln_Z_Minus_B ((0.0, 0.25), 3.25) = Ops.Ln (3.0));
+      end Check_Properties;
+      procedure Check_Errors;
+      procedure Check_Errors is
+         C               : constant N.Component := (369.89, 4.2512E6, 0.1521);
+         procedure Bad (V : N.Scalar_Result; Name, Reason : String);
+         procedure Bad (V : N.Scalar_Result; Name, Reason : String) is
+         begin
+            Check
+              (V.Kind = Invalid_Input
+               and then V.Fault.Name = Name
+               and then V.Fault.Reason = Reason);
+         end Bad;
+         Positive_Reason : constant String :=
+           "must be finite and greater than 0";
+         Omega_Reason    : constant String := "must be finite and in [-1, 3]";
+         Root_Reason     : constant String :=
+           "1 + m (1 - sqrt(T / Tc)) must be > 0 "
+           & "(far above the critical temperature)";
+      begin
+         Bad (E.Pure_A (Pr, (0.0, -1.0, 4.0), -1.0), "tc", Positive_Reason);
+         Bad (E.Pure_A (Pr, (C.Tc, Nan, 4.0), -1.0), "pc", Positive_Reason);
+         Bad (E.Pure_A (Pr, (C.Tc, C.Pc, 3.5), -1.0), "omega", Omega_Reason);
+         Bad (E.Pure_A (Pr, C, -1.0), "t", Positive_Reason);
+         Bad (E.Pure_A (Pr, C, 1.0E9), "t", Root_Reason);
+         Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", Root_Reason);
+         Bad (E.M_Factor (Srk, Inf), "omega", Omega_Reason);
+         Bad (E.Alpha (Pr, 4.0, -1.0), "omega", Omega_Reason);
+         Bad (E.Alpha (Pr, 0.2, Nan), "tr", Positive_Reason);
+         Bad
+           (E.Pure_Da_Dt (Pr, (0.0, -1.0, 4.0), -1.0), "tc", Positive_Reason);
+         Bad (E.Pure_B (Pr, (C.Tc, C.Pc, Nan)), "omega", Omega_Reason);
+         declare
+            Big : constant Real := Real'Last;
+            V   : constant N.Scalar_Result := E.Pure_B (Pr, (Big, 0.1, 0.0));
+            A   : constant N.Scalar_Result :=
+              E.Pure_A (Van_Der_Waals, (Big, 1.0, 0.0), 1.0);
+         begin
+            Check
+              (V.Kind = No_Value
+               and then V.Fault.Reason
+                        = "the result is not a finite value of the type");
+            Check (A.Kind = No_Value);
+         end;
+      end Check_Errors;
+      procedure Check_Derivative;
+      procedure Check_Derivative is
+         C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
+         type Temps is array (Positive range <>) of Real;
+         H   : constant Real := (if Real'Digits < 10 then 0.5 else 1.0E-3);
+         Tol : constant Real := (if Real'Digits < 10 then 1.0E-3 else 1.0E-7);
+      begin
+         for F in Family loop
+            for T of Temps'[100.0, 200.0, 369.89, 600.0, 2000.0] loop
+               declare
+                  D  : constant Real := E.Pure_Da_Dt (F, C, T).Value;
+                  Fd : constant Real :=
+                    (E.Pure_A (F, C, T + H).Value
+                     - E.Pure_A (F, C, T - H).Value)
+                    / (2.0 * H);
+               begin
+                  Check (abs (D - Fd) <= Tol * abs D);
+                  if F = Van_Der_Waals then
+                     Check (D = 0.0);
+                     Check
+                       (E.Pure_A (F, C, T).Value = E.Pure_A (F, C, 1.0).Value);
+                  end if;
+               end;
+            end loop;
+         end loop;
+      end Check_Derivative;
       procedure Balance;
       procedure Balance is
       begin
@@ -526,6 +645,9 @@ package body Mixing_Rr_Tests is
       Replay (2, "rachford_rice", 10, 3, 7);
       Replay (3, "phase_compositions", 145, 7, 138);
       Second_Replay;
+      Check_Properties;
+      Check_Errors;
+      Check_Derivative;
       Balance;
       Root_Properties;
       Mix_Properties;
