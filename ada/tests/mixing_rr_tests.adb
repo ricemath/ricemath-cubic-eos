@@ -21,6 +21,7 @@ package body Mixing_Rr_Tests is
    use Ricemath_Cubic_Eos;
    generic
       type Real is digits <>;
+   procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
       package N is new Numerics (Real);
       use type N.Component_Array, N.Real_Array;
@@ -86,6 +87,7 @@ package body Mixing_Rr_Tests is
       end Outcome;
       function Outcome (V : Scalar) return R.Outcome
       is (if V.Kind = Success then (0, V.Value, "") else Outcome (V.Fault));
+      function Mix_Call (A : R.Real_Array) return R.Outcome;
       function Mix_Call (A : R.Real_Array) return R.Outcome is
          Code : constant Natural := Natural (A (2));
          Tc   : constant Vec := Vector (Code, "tc");
@@ -130,6 +132,7 @@ package body Mixing_Rr_Tests is
       end Mix_Call;
       function Near (A, B : Real; Bound : Real := 64.0) return Boolean
       is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
+      function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
          X    : constant Vec := Vector (Natural (A (1)), "x");
          K    : constant Vec := Vector (Natural (A (1)), "k");
@@ -175,6 +178,7 @@ package body Mixing_Rr_Tests is
       end Replay;
       function Num (T : Table; Row, Col : Positive) return Real
       is (Real (Number (T, Row, Col)));
+      procedure Second_Replay;
       procedure Second_Replay is
          T              : constant Table := Read (Second_Path);
          Values, Errors : Natural := 0;
@@ -222,6 +226,7 @@ package body Mixing_Rr_Tests is
          Check (F.Kind = Success);
          return P;
       end Params;
+      procedure Balance;
       procedure Balance is
       begin
          for Code in 20 .. 26 loop
@@ -247,6 +252,7 @@ package body Mixing_Rr_Tests is
             end;
          end loop;
       end Balance;
+      procedure Root_Properties;
       procedure Root_Properties is
          L, V : Vec (7 .. 10) := [others => 7.0];
          Z    : constant Vec := [0.5, 0.5, 0.0];
@@ -281,6 +287,7 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0
             and Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0);
       end Root_Properties;
+      procedure Input_Properties;
       procedure Input_Properties is
          Nan  : constant Real := Real (Number ("nan"));
          L, V : Vec (1 .. 2) := [others => 7.0];

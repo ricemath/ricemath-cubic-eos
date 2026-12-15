@@ -18,6 +18,7 @@ package body Eos_Tests is
 
    generic
       type Real is digits <>;
+   procedure Replay_All (Path : String);
    procedure Replay_All (Path : String) is
       package N is new Numerics (Real);
       package E is new Eos (Real, N);
@@ -26,8 +27,10 @@ package body Eos_Tests is
       Selected : Function_Id := Omega_A;
       T        : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
 
+      function Call (Args : R.Real_Array) return R.Outcome;
       function Call (Args : R.Real_Array) return R.Outcome is
          F : constant Family := Family'Val (Integer (Args (1)));
+         function Evaluate return N.Scalar_Result;
          function Evaluate return N.Scalar_Result is
          begin
             case Selected is
@@ -110,6 +113,7 @@ package body Eos_Tests is
 
    generic
       type Real is digits <>;
+   procedure Check_Properties;
    procedure Check_Properties is
       package N is new Numerics (Real);
       package E is new Eos (Real, N);
@@ -184,6 +188,7 @@ package body Eos_Tests is
 
    generic
       type Real is digits <>;
+   procedure Check_Errors;
    procedure Check_Errors is
       package N is new Numerics (Real);
       package E is new Eos (Real, N);
@@ -233,6 +238,7 @@ package body Eos_Tests is
 
    generic
       type Real is digits <>;
+   procedure Check_Derivative;
    procedure Check_Derivative is
       package N is new Numerics (Real);
       package E is new Eos (Real, N);
