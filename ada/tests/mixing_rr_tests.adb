@@ -84,12 +84,8 @@ package body Mixing_Rr_Tests is
       begin
          return (Text'Length, V, Text);
       end Outcome;
-      function Outcome (V : Scalar) return R.Outcome;
-      function Outcome (V : Scalar) return R.Outcome is
-      begin
-         return
-           (if V.Kind = Success then (0, V.Value, "") else Outcome (V.Fault));
-      end Outcome;
+      function Outcome (V : Scalar) return R.Outcome
+      is (if V.Kind = Success then (0, V.Value, "") else Outcome (V.Fault));
       function Mix_Call (A : R.Real_Array) return R.Outcome;
       function Mix_Call (A : R.Real_Array) return R.Outcome is
          Code : constant Natural := Natural (A (2));
@@ -150,22 +146,6 @@ package body Mixing_Rr_Tests is
                if F.Kind /= Success then
                   return Outcome (F.Fault);
                end if;
-               declare
-                  Fault : constant Error :=
-                    Q.Phase_Compositions (X, K, F.Value, L, V);
-                  Total : constant Real := X'Reduce ("+", 0.0);
-               begin
-                  Check (Fault.Kind = Success);
-                  for I in X'Range loop
-                     Check
-                       (Near
-                          ((1.0 - F.Value) * L (I) + F.Value * V (I),
-                           X (I) / Total));
-                  end loop;
-                  Check
-                    (Near (L'Reduce ("+", 0.0), 1.0)
-                     and Near (V'Reduce ("+", 0.0), 1.0));
-               end;
                return Outcome (F);
             end;
          end if;
@@ -250,6 +230,29 @@ package body Mixing_Rr_Tests is
          Check (F.Kind = Success);
          return P;
       end Params;
+      procedure Balance;
+      procedure Balance is
+      begin
+         for Code in 20 .. 26 loop
+            declare
+               X : constant Vec := Vector (Code, "x");
+               K : constant Vec := Vector (Code, "k");
+               L, V : Vec (X'Range) := [others => 0.0];
+               F : constant Scalar := Q.Rachford_Rice (X, K);
+               Fault : constant Error :=
+                 Q.Phase_Compositions (X, K, F.Value, L, V);
+               Total : constant Real := X'Reduce ("+", 0.0);
+            begin
+               Check (Fault.Kind = Success);
+               for I in X'Range loop
+                  Check (Near ((1.0 - F.Value) * L (I) + F.Value * V (I),
+                               X (I) / Total));
+               end loop;
+               Check (Near (L'Reduce ("+", 0.0), 1.0)
+                      and Near (V'Reduce ("+", 0.0), 1.0));
+            end;
+         end loop;
+      end Balance;
       procedure Root_Properties;
       procedure Root_Properties is
          L, V : Vec (7 .. 10) := [others => 7.0];
@@ -516,6 +519,7 @@ package body Mixing_Rr_Tests is
       Replay (2, "rachford_rice", 10, 3, 7);
       Replay (3, "phase_compositions", 145, 7, 138);
       Second_Replay;
+      Balance;
       Root_Properties;
       Mix_Properties;
       Mixing_Input_Checks;
