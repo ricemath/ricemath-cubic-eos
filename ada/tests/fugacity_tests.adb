@@ -212,7 +212,7 @@ package body Fugacity_Tests is
          Bad
            (F.Ln_Phi (Mix, [], Nan, 0.0, 0.0, Work, Dest),
             "x",
-            "length must equal the component count");
+            "needs one finite entry >= 0 for each component and a sum > 0");
          Bad (F.Ln_Phi (Mix, X, Nan, 0.0, 0.0, Work, Dest), "t", Positive);
          Bad (F.Ln_Phi (Mix, X, 300.0, 0.0, 0.0, Work, Dest), "p", Positive);
          declare

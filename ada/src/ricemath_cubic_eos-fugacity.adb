@@ -7,6 +7,29 @@ is
    --  SPARK_Mode is Off: the derivative form uses float arithmetic.
    package E is new Eos (Real, N);
    package M is new Mixing (Real, N);
+   function Coefficient
+     (Model              : Family;
+      Comp               : N.Component;
+      Params             : N.Mix_Params;
+      Sxa, Q, Lzb, Ab, L : Real) return N.Scalar_Result;
+   function Coefficient
+     (Model              : Family;
+      Comp               : N.Component;
+      Params             : N.Mix_Params;
+      Sxa, Q, Lzb, Ab, L : Real) return N.Scalar_Result
+   is
+      Pb : constant N.Scalar_Result := E.Pure_B (Model, Comp);
+   begin
+      if Pb.Kind /= Success then
+         return Pb;
+      end if;
+      declare
+         Bi : constant Real := Pb.Value / Params.B;
+      begin
+         return
+           E.Value ((Bi * Q - Lzb) - Ab * ((2.0 * Sxa) / Params.A - Bi) * L);
+      end;
+   end Coefficient;
    function Ln_Phi
      (Mix          : N.Mixture;
       X            : N.Real_Array;
@@ -20,24 +43,19 @@ is
       if Sum.Kind /= Success then
          return Sum.Fault;
       end if;
-      for I in 1 .. 3 loop
-         declare
-            Fault : constant Error :=
-              E.Check_Positive
-                ((case I is
-                    when 1      => "t",
-                    when 2      => "p",
-                    when others => "z"),
-                 (case I is
-                    when 1      => T,
-                    when 2      => P,
-                    when others => Z));
-         begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
-         end;
-      end loop;
+      declare
+         Ct : constant Error := E.Check_Positive ("t", T);
+         Cp : constant Error := E.Check_Positive ("p", P);
+         Cz : constant Error := E.Check_Positive ("z", Z);
+      begin
+         if Ct.Kind /= Success then
+            return Ct;
+         elsif Cp.Kind /= Success then
+            return Cp;
+         elsif Cz.Kind /= Success then
+            return Cz;
+         end if;
+      end;
       if Work'Length / Mix_Work < Count then
          return Invalid ("work", "the slice is too short");
       elsif Output'Length < Count then
@@ -69,18 +87,16 @@ is
          begin
             for I in 0 .. Count - 1 loop
                declare
-                  Pb : constant N.Scalar_Result :=
-                    E.Pure_B
-                      (Model, Mix.Components (Mix.Components'First + I));
-                  Bi : constant Real := Pb.Value / Params.B;
-                  V  : constant N.Scalar_Result :=
-                    E.Value
-                      ((Bi * Q - Lzb)
-                       - Ab
-                         * ((2.0 * Work (Work'First + 2 * Count + I))
-                            / Params.A
-                            - Bi)
-                         * L);
+                  V : constant N.Scalar_Result :=
+                    Coefficient
+                      (Model,
+                       Mix.Components (Mix.Components'First + I),
+                       Params,
+                       Work (Work'First + 2 * Count + I),
+                       Q,
+                       Lzb,
+                       Ab,
+                       L);
                begin
                   if V.Kind /= Success then
                      return V.Fault;
