@@ -1,10 +1,17 @@
 with AUnit.Assertions;
+with GNAT.Source_Info;
 with Fixture_Reader;
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Float_Ops;
 
 package body Eos_Tests is
-   use AUnit.Assertions;
+   procedure Check
+     (Ok : Boolean; At_Line : String := GNAT.Source_Info.Source_Location);
+   procedure Check
+     (Ok : Boolean; At_Line : String := GNAT.Source_Info.Source_Location) is
+   begin
+      AUnit.Assertions.Check (Ok);
+   end Check;
    use Ricemath_Cubic_Eos;
 
    generic
@@ -25,61 +32,43 @@ package body Eos_Tests is
       D   : constant E.Delta_Pair := E.Deltas (Pr);
    begin
       for F in Family loop
-         Assert (Val (E.Alpha (F, 0.3, 1.0)) = 1.0, "critical alpha");
+         Check (Val (E.Alpha (F, 0.3, 1.0)) = 1.0);
          declare
             Rtc : constant Real := N.Gas_Constant * C.Tc;
             Ds  : constant E.Delta_Pair := E.Deltas (F);
          begin
-            Assert
+            Check
               (Near
                  (Val (E.Pure_A (F, C, C.Tc)),
-                  E.Omega_A (F) * Rtc * Rtc / C.Pc),
-               "critical a");
-            Assert
-              (abs (Ds.D1 - Ds.D2 - E.Delta_Diff (F)) <= 4.0 * Eps,
-               "delta difference");
+                  E.Omega_A (F) * Rtc * Rtc / C.Pc));
+            Check (abs (Ds.D1 - Ds.D2 - E.Delta_Diff (F)) <= 4.0 * Eps);
          end;
       end loop;
-      Assert (abs (D.D1 * D.D2 + 1.0) <= 4.0 * Eps, "PR deltas");
-      Assert
-        (Val (E.M_Factor (Pr78, 0.491)) = Val (E.M_Factor (Pr, 0.491))
-         and Val (E.M_Factor (Pr78, 0.8)) > Val (E.M_Factor (Pr, 0.8)),
-         "PR78 switch");
+      Check (abs (D.D1 * D.D2 + 1.0) <= 4.0 * Eps);
+      Check (Val (E.M_Factor (Pr78, 0.491)) = Val (E.M_Factor (Pr, 0.491)));
+      Check (Val (E.M_Factor (Pr78, 0.8)) > Val (E.M_Factor (Pr, 0.8)));
       declare
          W    : constant Real := Ops.From_F64 (-0.3);
          V    : constant Long_Float := Long_Float (W);
          Want : constant Long_Float := (-0.176 * V + 1.574) * V + 0.480;
       begin
-         Assert
-           (Val (E.M_Factor (Srk, W)) = Real (Want),
-            "one rounding got "
-            & Real'Image (Val (E.M_Factor (Srk, W)))
-            & " want "
-            & Real'Image (Real (Want)));
+         Check (Val (E.M_Factor (Srk, W)) = Real (Want));
       end;
-      Assert
+      Check
         (Near
            (Val (E.Pure_B (Pr, (2.0 * C.Tc, C.Pc, C.Omega))),
-            2.0 * Val (E.Pure_B (Pr, C))),
-         "co-volume scale");
-      Assert
-        (E.Omega_B (Van_Der_Waals) = 0.125
-         and E.Omega_A (Pr) = E.Omega_A (Pr78),
-         "constants");
-      Assert
-        (abs (E.Ln_Z_Minus_B (R, Z) - Ops.Ln (Z - R.B)) <= 4.0 * Eps,
-         "reduced repulsion");
-      Assert
+            2.0 * Val (E.Pure_B (Pr, C))));
+      Check (E.Omega_B (Van_Der_Waals) = 0.125);
+      Check (E.Omega_A (Pr) = E.Omega_A (Pr78));
+      Check (abs (E.Ln_Z_Minus_B (R, Z) - Ops.Ln (Z - R.B)) <= 4.0 * Eps);
+      Check
         (Near
            (E.Log_Term (R, Pr, Z),
             Ops.Ln ((Z + D.D1 * R.B) / (Z + D.D2 * R.B)) / (D.D1 - D.D2),
-            512.0),
-         "reduced attraction");
-      Assert
-        (E.Log_Term ((0.0, 0.25), Van_Der_Waals, 0.5) = 0.5
-         and E.Log_Term ((0.0, 0.25), Srk, 0.5) = Ops.Ln_1p (0.5)
-         and E.Ln_Z_Minus_B ((0.0, 0.25), 3.25) = Ops.Ln (3.0),
-         "reduced branches");
+            512.0));
+      Check (E.Log_Term ((0.0, 0.25), Van_Der_Waals, 0.5) = 0.5);
+      Check (E.Log_Term ((0.0, 0.25), Srk, 0.5) = Ops.Ln_1p (0.5));
+      Check (E.Ln_Z_Minus_B ((0.0, 0.25), 3.25) = Ops.Ln (3.0));
    end Check_Properties;
 
    generic
@@ -92,11 +81,10 @@ package body Eos_Tests is
       procedure Bad (V : N.Scalar_Result; Name, Reason : String);
       procedure Bad (V : N.Scalar_Result; Name, Reason : String) is
       begin
-         Assert
+         Check
            (V.Kind = Invalid_Input
             and then V.Fault.Name = Name
-            and then V.Fault.Reason = Reason,
-            "error order and text: " & Name);
+            and then V.Fault.Reason = Reason);
       end Bad;
       Positive_Reason : constant String := "must be finite and greater than 0";
       Omega_Reason    : constant String := "must be finite and in [-1, 3]";
@@ -123,12 +111,11 @@ package body Eos_Tests is
          A   : constant N.Scalar_Result :=
            E.Pure_A (Van_Der_Waals, (Big, 1.0, 0.0), 1.0);
       begin
-         Assert
+         Check
            (V.Kind = No_Value
             and then V.Fault.Reason
-                     = "the result is not a finite value of the type",
-            "b overflow");
-         Assert (A.Kind = No_Value, "a overflow");
+                     = "the result is not a finite value of the type");
+         Check (A.Kind = No_Value);
       end;
    end Check_Errors;
 
@@ -151,12 +138,11 @@ package body Eos_Tests is
                  (E.Pure_A (F, C, T + H).Value - E.Pure_A (F, C, T - H).Value)
                  / (2.0 * H);
             begin
-               Assert (abs (D - Fd) <= Tol * abs D, "derivative difference");
+               Check (abs (D - Fd) <= Tol * abs D);
                if F = Van_Der_Waals then
-                  Assert
-                    (D = 0.0
-                     and E.Pure_A (F, C, T).Value = E.Pure_A (F, C, 1.0).Value,
-                     "van der Waals");
+                  Check (D = 0.0);
+                  Check
+                    (E.Pure_A (F, C, T).Value = E.Pure_A (F, C, 1.0).Value);
                end if;
             end;
          end loop;
