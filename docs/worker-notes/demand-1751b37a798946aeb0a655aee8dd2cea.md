@@ -14,3 +14,4 @@ The gate found the README absolute-link rule. Changed the benchmark link to the 
 - 2026-12-15T06:06:18Z launcher: no commit for 60 s; 520 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
 The README link fix passes all 10 README checks and both new documentation checks. The restarted gate passed core Rust tests and is checking C interface examples.
 Workspace, C interface examples, doctests and SIMD host tests passed. The gate is now checking AArch64 SIMD with clippy and QEMU; the long C example test was pre-existing.
+AArch64 clippy and all NEON tests passed under QEMU. The validation report matches; the gate moved to no_std and remaining interface checks.
