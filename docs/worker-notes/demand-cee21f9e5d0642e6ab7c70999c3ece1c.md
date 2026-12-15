@@ -11,3 +11,4 @@ All 12 AUnit tests pass. The full gate stopped at an unwritable external staticc
 I separated material-balance properties from scalar fixture dispatch, so mixing replay no longer reads feed cases by family number. Assertions retain call-site file and line diagnostics, and no fixture rows or property checks were removed.
 The cleaned test file is 540 lines, down from 569. All fixture counts and 12 AUnit tests still pass. The task-only Ada diff totals 1022 added lines; I cannot reproduce the external 1692-line measurement with the available checker.
 The full gate has passed Rust and C checks and is building the Go checks with writable caches. The external bloat-budget finding is not yet established as resolved; only the 29-line reduction is verified on disk.
+Go lint checks pass with the relocated cache. I restored fixture path and first-fault row diagnostics in replay failures. Further reduction against the external bloat metric remains outstanding.

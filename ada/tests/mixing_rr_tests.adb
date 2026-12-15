@@ -8,6 +8,7 @@ with Ricemath_Cubic_Eos.Rachford_Rice;
 with Ricemath_Cubic_Eos.Float_Ops;
 
 package body Mixing_Rr_Tests is
+   --  Report each call site without repeating fixed assertion messages.
    procedure Check
      (Condition : Boolean;
       Location  : String := GNAT.Source_Info.Source_Location);
@@ -166,7 +167,9 @@ package body Mixing_Rr_Tests is
               R.Replay
                 (T, Name, (if Id < 2 then Mix_Call'Access else Call'Access));
          begin
-            Check (Got.Failures = 0);
+            Check
+              (Got.Failures = 0,
+               Path & " " & Name & " fault at" & Got.First_Fault'Image);
             Check
               (Got.Rows = Rows
                and Got.Error_Rows = Errors
