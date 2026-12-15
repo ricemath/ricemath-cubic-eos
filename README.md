@@ -2692,7 +2692,7 @@ pub fn force_scalar_kernel(on: bool)
 |---|---|---|---|
 | `on` | `bool` | none | true forces the scalar kernel; false lets the processor check choose. |
 
-- **Result:** None. `batch_kernel` then names the kernel in use.
+- **Result:** Type: `()`. `batch_kernel` then names the kernel in use.
 
 - **It fails when:** It does not fail.
 
