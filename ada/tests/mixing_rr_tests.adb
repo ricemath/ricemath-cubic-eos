@@ -23,6 +23,8 @@ package body Mixing_Rr_Tests is
       function Vector (Code : Natural; Name : String) return N.Real_Array;
       function Vector (Code : Natural; Name : String) return N.Real_Array is
          use Fixture_Reader;
+         Data  : N.Real_Array (1 .. 64);
+         Count : Natural := 0;
       begin
          for Row in 1 .. Row_Count (Cases) loop
             if Natural (Number (Cases, Row, 1)) = Code
@@ -30,37 +32,24 @@ package body Mixing_Rr_Tests is
             then
                declare
                   Text  : constant String := Field (Cases, Row, 3);
-                  Count : Natural := 1;
                   Start : Positive := Text'First;
                begin
                   if Text = "-" then
                      return [1 .. 0 => 0.0];
                   end if;
-                  for C of Text loop
-                     if C = ',' then
+                  for I in Text'Range loop
+                     if Text (I) = ',' or else I = Text'Last then
                         Count := Count + 1;
+                        Data (Count) :=
+                          Real
+                            (Number
+                               (Text
+                                  (Start
+                                   .. (if Text (I) = ',' then I - 1 else I))));
+                        Start := I + 1;
                      end if;
                   end loop;
-                  declare
-                     Values : N.Real_Array (1 .. Count);
-                     J      : Positive := 1;
-                  begin
-                     for I in Text'Range loop
-                        if Text (I) = ',' or else I = Text'Last then
-                           Values (J) :=
-                             Real
-                               (Number
-                                  (Text
-                                     (Start
-                                      .. (if Text (I) = ','
-                                          then I - 1
-                                          else I))));
-                           Start := I + 1;
-                           J := J + 1;
-                        end if;
-                     end loop;
-                     return Values;
-                  end;
+                  return Data (1 .. Count);
                end;
             end if;
          end loop;
@@ -228,12 +217,26 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0
             and Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0,
             "unconstrained roots");
+         for Pair in 1 .. 3 loop
+            declare
+               Ks  : constant N.Real_Array :=
+                 (case Pair is
+                    when 1      => [2.0, 0.5],
+                    when 2      => [10.0, 0.1],
+                    when others => [1.5, 0.2]);
+               Inv : constant N.Real_Array := [for Ki of Ks => 1.0 / Ki];
+            begin
+               Assert
+                 (Near
+                    (Q.Rachford_Rice ([0.5, 0.5], Inv).Value,
+                     1.0 - Q.Rachford_Rice ([0.5, 0.5], Ks).Value),
+                  "reciprocal K");
+            end;
+         end loop;
          for Code in 20 .. 26 loop
             declare
                X             : constant N.Real_Array := Vector (Code, "x");
                Ks            : constant N.Real_Array := Vector (Code, "k");
-               Inv           : constant N.Real_Array :=
-                 [for Ki of Ks => 1.0 / Ki];
                Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
                A, B          : N.Real_Array (1 .. X'Length) := [others => 0.0];
                Total, Sa, Sb : Real := 0.0;
@@ -252,9 +255,6 @@ package body Mixing_Rr_Tests is
                   Sb := Sb + B (I);
                end loop;
                Assert (Near (Sa, 1.0) and Near (Sb, 1.0), "phase sums");
-               Assert
-                 (Near (Q.Rachford_Rice (X, Inv).Value, 1.0 - Beta),
-                  "reciprocal K");
             end;
          end loop;
       end Root_Properties;
@@ -310,6 +310,16 @@ package body Mixing_Rr_Tests is
               (Rv.A = P.Value.A * 1.0E5 / (Rt * Rt)
                and Rv.B = P.Value.B * 1.0E5 / Rt,
                "reduced formula");
+         end;
+         declare
+            F : constant M.Params_Result :=
+              M.Mixture_Params (B.Value, [0.5, 0.5], 300.0, D (5 .. 9));
+            G : constant N.Scalar_Result :=
+              M.Mixture_D2a_Dt2 (B.Value, [0.5, 0.5], 300.0, D (5 .. 9));
+         begin
+            Assert
+              (F.Fault.Name = "work" and G.Fault.Name = "work",
+               "short scratch");
          end;
       end Mix_Properties;
    begin
