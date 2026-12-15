@@ -226,6 +226,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test --features simd (AVX2 kernels, bits equal to the scalar kernels)"
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
 step "validation report equals docs/validation-report.json"
 mkdir -p target
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
