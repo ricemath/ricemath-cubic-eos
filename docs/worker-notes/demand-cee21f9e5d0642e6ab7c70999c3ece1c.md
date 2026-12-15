@@ -25,3 +25,4 @@ The gate Ada build, formatting, SPARK proof, all 12 AUnit tests and Ada gate reg
 The gate progressed through Python bindings and into Perl formatting with no new failure. All task code and tests are complete; only the remaining full-gate checks are pending.
 Perl tests and the standalone distribution check passed. The gate reached MATLAB/Octave after its generated-file and lint checks; the remaining Excel checks follow.
 MATLAB/Octave checks advanced successfully to Excel metadata and TypeScript checks. I am waiting for the final gate result and will record it before stopping.
+Excel metadata, TypeScript, lint, manifest, Node custom-function tests and the add-in build passed. The final XLL cross-build checks are running.
