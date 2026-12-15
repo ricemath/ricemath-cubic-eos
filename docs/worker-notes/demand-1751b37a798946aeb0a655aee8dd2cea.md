@@ -7,3 +7,5 @@ Both documentation tests failed as intended before documentation changes. The ti
 Recorded 18 measured rows with three modes each; SIMD often loses to the scalar loop. Fixed clippy core imports and statement formatting. Focused documentation checks and the full gate are running.
 Focused documentation tests pass and SIMD benchmark clippy passes without exceptions. The full gate has passed prerequisite, fixture, page, spec, formatting and workspace clippy checks; waiting for the remaining checks.
 - 2026-12-15T06:02:14Z launcher: no commit for 61 s; 275 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
+The gate reached workspace Rust tests after passing all lint steps. No failure reported; waiting for compilation and the remaining platform checks.
+The gate found the README absolute-link rule. Changed the benchmark link to the repository URL; rerunning the affected README and benchmark tests before restarting the gate.

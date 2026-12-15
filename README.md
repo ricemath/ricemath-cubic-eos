@@ -52,7 +52,7 @@ The batch functions are `batch::m_factor_batch`, `batch::alpha_batch` and
 `batch::ln_phi_shift_batch`. They support `f32` and `f64`.
 Each result has the same bits as the scalar functions. Errors also match for each element.
 The SIMD kernels use unsafe processor instructions. The default build forbids unsafe code.
-Speed depends on the function and batch size. See the [measured results](docs/benchmarks.md).
+Speed depends on the function and batch size. See the [measured results](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/benchmarks.md).
 
 Import the crate in your code:
 
