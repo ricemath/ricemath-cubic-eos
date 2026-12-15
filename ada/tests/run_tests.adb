@@ -176,23 +176,15 @@ procedure Run_Tests is
             Fixture_Tests.Replay_Rules'Access));
       Result.Add_Test
         (Eos_Caller.Create
-           ("Given EOS f64 rows, when replayed, then O X P and errors pass",
-            Eos_Tests.Replay_F64'Access));
-      Result.Add_Test
-        (Eos_Caller.Create
-           ("Given EOS f32 rows, when replayed, then O X P and errors pass",
-            Eos_Tests.Replay_F32'Access));
-      Result.Add_Test
-        (Eos_Caller.Create
            ("Given EOS inputs, when evaluated, then Rust properties hold",
             Eos_Tests.Properties'Access));
       Result.Add_Test
         (Mixing_Caller.Create
-           ("Given mixing and RR f64 rows, when replayed, then bounds hold",
+           ("Given EOS, mixing and RR f64 rows, when replayed, then bounds hold",
             Mixing_Rr_Tests.Replay_F64'Access));
       Result.Add_Test
         (Mixing_Caller.Create
-           ("Given mixing and RR f32 rows, when replayed, then bounds hold",
+           ("Given EOS, mixing and RR f32 rows, when replayed, then bounds hold",
             Mixing_Rr_Tests.Replay_F32'Access));
       return Result;
    end Suite;

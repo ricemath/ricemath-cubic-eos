@@ -134,24 +134,60 @@ package body Mixing_Rr_Tests is
       is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
-         X    : constant Vec := Vector (Natural (A (1)), "x");
-         K    : constant Vec := Vector (Natural (A (1)), "k");
-         L, V : Vec (1 .. X'Length) := [others => 0.0];
+         function Eos_Call return Scalar;
+         function Eos_Call return Scalar is
+            F : constant Family := Family'Val (Integer (A (1)));
+         begin
+            case Selected is
+               when 4      =>
+                  return (Success, 0, 0, E.Omega_A (F));
+
+               when 5      =>
+                  return (Success, 0, 0, E.Omega_B (F));
+
+               when 6      =>
+                  return E.M_Factor (F, A (2));
+
+               when 7      =>
+                  return E.Alpha (F, A (2), A (3));
+
+               when 8      =>
+                  return E.Pure_A (F, (A (2), A (3), A (4)), A (5));
+
+               when 9      =>
+                  return E.Pure_Da_Dt (F, (A (2), A (3), A (4)), A (5));
+
+               when others =>
+                  return E.Pure_B (F, (A (2), A (3), A (4)));
+            end case;
+         end Eos_Call;
       begin
-         if Selected = 2 then
-            return Outcome (Q.Rachford_Rice (X, K));
+         if Selected >= 4 then
+            return Outcome (Eos_Call);
          end if;
          declare
-            F : constant Error := Q.Phase_Compositions (X, K, A (2), L, V);
-            I : constant Natural := Natural (A (3));
+
+            X    : constant Vec := Vector (Natural (A (1)), "x");
+            K    : constant Vec := Vector (Natural (A (1)), "k");
+            L, V : Vec (1 .. X'Length) := [others => 0.0];
          begin
-            return
-              (if F.Kind /= Success
-               then Outcome (F)
-               else
-                 (0,
-                  (if I < X'Length then L (I + 1) else V (I - X'Length + 1)),
-                  ""));
+            if Selected = 2 then
+               return Outcome (Q.Rachford_Rice (X, K));
+            end if;
+            declare
+               F : constant Error := Q.Phase_Compositions (X, K, A (2), L, V);
+               I : constant Natural := Natural (A (3));
+            begin
+               return
+                 (if F.Kind /= Success
+                  then Outcome (F)
+                  else
+                    (0,
+                     (if I < X'Length
+                      then L (I + 1)
+                      else V (I - X'Length + 1)),
+                     ""));
+            end;
          end;
       end Call;
       procedure Replay
@@ -508,6 +544,13 @@ package body Mixing_Rr_Tests is
             = 0.0);
       end Pure_Properties;
    begin
+      Replay (4, "omega_a", 4, 0, 4);
+      Replay (5, "omega_b", 4, 0, 4);
+      Replay (6, "m_factor", 43, 3, 40);
+      Replay (7, "alpha", 104, 20, 84);
+      Replay (8, "pure_a", 126, 18, 108);
+      Replay (9, "pure_da_dt", 126, 18, 108);
+      Replay (10, "pure_b", 49, 13, 36);
       Replay (0, "mixture_params", 515, 11, 504);
       Replay (2, "rachford_rice", 10, 3, 7);
       Replay (3, "phase_compositions", 145, 7, 138);

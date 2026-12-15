@@ -1,115 +1,11 @@
-with Ada.Characters.Handling;
 with AUnit.Assertions;
 with Fixture_Reader;
-with Replay_Helper;
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Float_Ops;
 
 package body Eos_Tests is
    use AUnit.Assertions;
    use Ricemath_Cubic_Eos;
-
-   type Function_Id is
-     (Omega_A, Omega_B, M_Factor, Alpha, Pure_A, Pure_Da_Dt, Pure_B);
-   type Counts is array (Function_Id) of Natural;
-   Rows   : constant Counts := [4, 4, 43, 104, 126, 126, 49];
-   Errors : constant Counts := [0, 0, 3, 20, 18, 18, 13];
-   X_Rows : constant Counts := [4, 4, 40, 84, 108, 108, 36];
-
-   generic
-      type Real is digits <>;
-   procedure Replay_All (Path : String);
-   procedure Replay_All (Path : String) is
-      package N is new Numerics (Real);
-      package E is new Eos (Real, N);
-      package Ops is new Float_Ops (Real);
-      package R is new Replay_Helper (Real, Ops.Epsilon);
-      Selected : Function_Id := Omega_A;
-      T        : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-
-      function Call (Args : R.Real_Array) return R.Outcome;
-      function Call (Args : R.Real_Array) return R.Outcome is
-         F : constant Family := Family'Val (Integer (Args (1)));
-         function Evaluate return N.Scalar_Result;
-         function Evaluate return N.Scalar_Result is
-         begin
-            case Selected is
-               when Omega_A  =>
-                  return (Success, 0, 0, E.Omega_A (F));
-
-               when Omega_B  =>
-                  return (Success, 0, 0, E.Omega_B (F));
-
-               when M_Factor =>
-                  return E.M_Factor (F, Args (2));
-
-               when Alpha    =>
-                  return E.Alpha (F, Args (2), Args (3));
-
-               when others   =>
-                  declare
-                     C : constant N.Component :=
-                       (Args (2), Args (3), Args (4));
-                  begin
-                     case Selected is
-                        when Pure_A     =>
-                           return E.Pure_A (F, C, Args (5));
-
-                        when Pure_Da_Dt =>
-                           return E.Pure_Da_Dt (F, C, Args (5));
-
-                        when others     =>
-                           return E.Pure_B (F, C);
-                     end case;
-                  end;
-            end case;
-         end Evaluate;
-         V : constant N.Scalar_Result := Evaluate;
-      begin
-         if V.Kind = Success then
-            return (0, V.Value, "");
-         elsif V.Kind = Invalid_Input then
-            declare
-               Text : constant String := "InvalidInput:" & V.Fault.Name;
-            begin
-               return (Text'Length, 0.0, Text);
-            end;
-         end if;
-         return (7, 0.0, "NoValue");
-      end Call;
-   begin
-      for Id in Function_Id loop
-         Selected := Id;
-         declare
-            Name : constant String :=
-              Ada.Characters.Handling.To_Lower (Function_Id'Image (Id));
-            Got  : constant R.Report := R.Replay (T, Name, Call'Access);
-         begin
-            Assert
-              (Got.Failures = 0,
-               Path & " " & Name & " first fault at" & Got.First_Fault'Image);
-            Assert
-              (Got.Rows = Rows (Id)
-               and Got.Error_Rows = Errors (Id)
-               and Got.X_Rows = X_Rows (Id),
-               Name & " coverage counts");
-         end;
-      end loop;
-   end Replay_All;
-
-   procedure Replay_F64 (Object : in out Test) is
-      pragma Unreferenced (Object);
-      procedure Run is new Replay_All (Long_Float);
-   begin
-      Run ("tests/fixtures/values.tsv");
-   end Replay_F64;
-
-   procedure Replay_F32 (Object : in out Test) is
-      pragma Unreferenced (Object);
-      procedure Run is new Replay_All (Float);
-   begin
-      Run ("tests/fixtures/values_f32.tsv");
-   end Replay_F32;
 
    generic
       type Real is digits <>;
