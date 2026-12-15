@@ -6,3 +6,4 @@ The merged change contains the ports and replay suite. I checked Rust and Go ari
 The new extreme-K regression failed in Long_Float as expected. I added the exact zero-product identity to the shared helper, ported missing feed/K precedence checks, and added positive-kij and second-derivative scaling properties.
 Added exact error-text and validation-order tests for both mixing functions and both phase functions, plus the Rust interaction and scaling properties. The first rebuild caught a long test line; formatting now fixes that before rerunning AUnit.
 All 12 AUnit tests pass after the zero-product fix, including both precisions and the added Rust property ports. The full declared tools/gate.sh is running; fixture manifests and initial repository checks have passed.
+Ada formatting passes for all source and test files. The repository gate has passed manifest checks, lint checks, and is building the Rust test suite; no additional source changes are needed so far.
