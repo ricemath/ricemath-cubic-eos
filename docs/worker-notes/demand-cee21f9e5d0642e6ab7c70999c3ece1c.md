@@ -14,3 +14,4 @@ Current additions are 1363 lines against the supplied base, down from the report
 Formatting and whitespace checks pass. Focused AUnit tests pass for both real types; the full gate is progressing with writable caches.
 Final review preserved all error discriminants in the shared wrapper, including non-input error records.
 The full gate has reached Go lint checks. No fixture, Rust, Go, gate configuration, or dependency changes were made.
+The Go lint and tests passed; the gate is now checking cross builds. The remaining task is to remove about 170 more added lines without dropping required coverage.
