@@ -26,3 +26,4 @@ Wine ignores the XDG_RUNTIME_DIR override and still requires read-only /run/user
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
+Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
