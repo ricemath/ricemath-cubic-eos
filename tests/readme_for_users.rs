@@ -141,20 +141,49 @@ fn function_inputs_and_results_name_their_types() {
     for part in README.split("\n### `").skip(1) {
         let section = part.split("\n## ").next().unwrap_or_default();
         let section = section.split("\n### ").next().unwrap_or_default();
-        for row in section.lines().filter(|line| line.starts_with('|')) {
+        let inputs = section.split("- **Inputs:**").nth(1).unwrap_or_default();
+        let inputs = inputs.split("- **Result:**").next().unwrap_or_default();
+        let mut items = 0;
+        for item in inputs.lines().filter(|line| line.starts_with("  - ")) {
+            let parts = item
+                .split_once(": type ")
+                .and_then(|(name, rest)| Some((name, rest.split_once("; unit ")?)))
+                .and_then(|(name, (kind, rest))| Some((name, kind, rest.split_once(". ")?)));
             assert!(
-                row.split('|')
-                    .skip(1)
-                    .take(4)
-                    .all(|cell| !cell.trim().is_empty()),
-                "empty input cell in {part:.30}: {row}"
+                parts.is_some_and(|(name, kind, (unit, meaning))| {
+                    [name.trim_start_matches("  - "), kind, unit, meaning]
+                        .iter()
+                        .all(|text| !text.trim().is_empty())
+                }),
+                "incomplete input item in {part:.30}: {item}"
             );
+            items += 1;
         }
+        assert!(items > 0, "no input item in {part:.30}");
         let result = section.split("- **Result:**").nth(1).unwrap_or_default();
         assert!(
             result.starts_with(" Type: `"),
             "missing result type in {part:.30}"
         );
+    }
+}
+
+#[test]
+fn tables_and_rust_lines_fit_a_narrow_column() {
+    // Given README.md, when tables and Rust blocks are measured, then none is too wide.
+    let mut fence = None;
+    for line in README.lines() {
+        if let Some(language) = line.strip_prefix("```") {
+            fence = if fence.is_some() {
+                None
+            } else {
+                Some(language)
+            };
+        } else if fence == Some("rust") {
+            assert!(line.chars().count() <= 72, "long code line: {line}");
+        } else if fence.is_none() && line.starts_with('|') {
+            assert!(line.split('|').count() <= 5, "wide table: {line}");
+        }
     }
 }
 
