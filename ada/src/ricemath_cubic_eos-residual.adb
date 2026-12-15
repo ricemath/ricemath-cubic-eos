@@ -17,6 +17,12 @@ is
       X       : N.Real_Array;
       T, P, Z : Real;
       Work    : in out N.Real_Array;
+      S       : out Terms) return Error;
+   function Get_Terms
+     (Mix     : N.Mixture;
+      X       : N.Real_Array;
+      T, P, Z : Real;
+      Work    : in out N.Real_Array;
       S       : out Terms) return Error
    is
       Sum : constant N.Scalar_Result :=
