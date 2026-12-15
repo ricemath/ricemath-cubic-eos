@@ -265,6 +265,10 @@ package body Mixing_Rr_Tests is
          package D is new Residual (Real, N);
          package V is new Volume (Real, N);
          Selected_New : Natural := 0;
+         function Val (S : Scalar) return Real
+         is (S.Value);
+         function Near (A, B : Real; K : Real := 16.0) return Boolean
+         is (abs (A - B) <= K * Ops.Epsilon * abs B);
          function Call (A : R.Real_Array) return R.Outcome;
          function Call (A : R.Real_Array) return R.Outcome is
             F  : constant Family :=
@@ -489,16 +493,42 @@ package body Mixing_Rr_Tests is
                   end loop;
                end loop;
             end loop;
+            for Id in 1 .. 3 loop
+               Bad
+                 (Depart (Id, [], 0.0, 0.0, 0.0),
+                  "x",
+                  "needs one finite entry >= 0 for each component and a sum > 0");
+               Bad
+                 (Depart (Id, X, 0.0, 0.0, 0.0),
+                  "t",
+                  "must be finite and greater than 0");
+               Bad
+                 (Depart (Id, X, 250.0, 0.0, 0.0),
+                  "p",
+                  "must be finite and greater than 0");
+               Bad
+                 (Depart (Id, X, 250.0, 2.0E6, 0.0),
+                  "z",
+                  "must be finite and greater than 0");
+               Bad
+                 (D.Residual_Enthalpy
+                    (Mix, X, 250.0, 2.0E6, 1.0, Work (1 .. 0)),
+                  "work",
+                  "the slice is too short");
+            end loop;
          end Phase_Properties;
          procedure Volume_Properties;
          procedure Volume_Properties is
-            Cs     : aliased constant N.Component_Array :=
-              [(190.6, 4.6E6, 0.011)];
-            X      : constant Vec := [1.0];
-            Work   : Vec (1 .. 3) := [others => 0.0];
+            Tc     : constant Vec := Vector (2, "tc");
+            Pc     : constant Vec := Vector (2, "pc");
+            Om     : constant Vec := Vector (2, "omega");
+            Cs     : aliased N.Component_Array :=
+              [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
+            Ks     : aliased constant Vec := Vector (2, "kij");
+            X      : constant Vec := Vector (2, "x");
+            Work   : Vec (1 .. 3 * X'Length) := [others => 0.0];
             Mix    : N.Mixture;
             Params : N.Mix_Params;
-            Ks     : aliased constant Vec := [];
          begin
             Check
               (M.New_Mixture
@@ -532,6 +562,22 @@ package body Mixing_Rr_Tests is
             Check
               (V.Pressure (Mix, X, 400.0, Params.B * 0.5, Work).Kind
                = Invalid_Input);
+            Check
+              (Val (V.Translated_Volume ([0.25, 0.75], [0.0, 0.0], 1.0E-3))
+               = 1.0E-3);
+            Check
+              (Near
+                 (Val
+                    (V.Translated_Volume
+                       ([0.25, 0.75], [1.0E-5, 1.0E-5], 1.0E-3)),
+                  1.0E-3 - 1.0E-5,
+                  4.0));
+            Check (Val (V.Ln_Phi_Shift (0.0, 300.0, 1.0E5)) = 0.0);
+            Check
+              (Near
+                 (Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 2.0E5)),
+                  2.0 * Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 1.0E5)),
+                  4.0));
          end Volume_Properties;
       begin
          Root_Properties;

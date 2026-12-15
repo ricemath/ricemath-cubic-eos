@@ -41,7 +41,7 @@ is
             if not Ops.Is_Finite (Values (I)) or else Values (I) <= 0.0 then
                return
                  Invalid
-                   ((1 => Names (I)), "must be finite and greater than 0");
+                   ([1 => Names (I)], "must be finite and greater than 0");
             end if;
          end loop;
       end;

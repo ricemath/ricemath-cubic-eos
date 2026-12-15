@@ -8,3 +8,4 @@ Confirmed the tests fail for missing Ada packages. Added the three generic packa
 Added cubic residual/order/stability, zero-attraction, residual identities/composition scaling/ideal limits, and pressure properties. Checking the combined AUnit build before trimming to the row line budget.
 Both precision replays and property tests pass (11 AUnit tests, 0.35 seconds). Simplified repeated checks without changing their order and split pressure properties into a short subprogram.
 Reused the existing mixing/RR suite fixture adapters to avoid duplicate test infrastructure and meet the row size limit. All eight new function replays remain required in each precision.
+Added exact error-text and precedence checks plus zero/uniform volume shifts and pressure scaling of the fugacity shift. Preparing the full project gate after the focused rebuild.
