@@ -24,7 +24,8 @@ package body Wilson_Tests is
               when No_Convergence => "NoConvergence",
               when No_Value       => "NoValue");
       begin
-         return (Text'Length, (if V.Kind = Success then V.Value else 0.0), Text);
+         return
+           (Text'Length, (if V.Kind = Success then V.Value else 0.0), Text);
       end Outcome;
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
@@ -42,9 +43,12 @@ package body Wilson_Tests is
          Got : R.Report;
       begin
          Which := Id;
-         Got := R.Replay (Fixture_Reader.Read (Path), Name, Call'Unrestricted_Access);
+         Got :=
+           R.Replay
+             (Fixture_Reader.Read (Path), Name, Call'Unrestricted_Access);
          AUnit.Assertions.Assert
-           (Got.Failures = 0, Name & " first failed line" & Got.First_Fault'Image);
+           (Got.Failures = 0,
+            Name & " first failed line" & Got.First_Fault'Image);
          AUnit.Assertions.Assert
            (Got.Rows = Rows and Got.Error_Rows = Errors, Name & " row counts");
       end Replay;
@@ -56,8 +60,10 @@ package body Wilson_Tests is
          C    : constant N.Component := (190.564, 4.5992E6, 0.01142);
          Eps  : constant Real := Ops.Epsilon;
          P    : constant N.Scalar_Result := W.Wilson_Pressure (C, 0.6 * C.Tc);
-         K    : constant N.Scalar_Result := W.Wilson_K (C, 0.6 * C.Tc, P.Value);
-         Lk   : constant N.Scalar_Result := W.Wilson_Ln_K (C, 0.6 * C.Tc, 1.0E5);
+         K    : constant N.Scalar_Result :=
+           W.Wilson_K (C, 0.6 * C.Tc, P.Value);
+         Lk   : constant N.Scalar_Result :=
+           W.Wilson_Ln_K (C, 0.6 * C.Tc, 1.0E5);
          Kk   : constant N.Scalar_Result := W.Wilson_K (C, 0.6 * C.Tc, 1.0E5);
          Bad  : constant N.Component := (0.0, C.Pc, C.Omega);
          Wide : constant N.Component := (C.Tc, C.Pc, 4.0);

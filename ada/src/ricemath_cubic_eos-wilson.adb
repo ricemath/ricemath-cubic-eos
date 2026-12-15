@@ -22,9 +22,7 @@ is
       Fault : constant Error := E.Check_Component (Comp);
    begin
       return
-        (if Fault.Kind /= Success
-         then Fault
-         else E.Check_Positive ("t", T));
+        (if Fault.Kind /= Success then Fault else E.Check_Positive ("t", T));
    end Checked;
 
    function Wilson_K (Comp : N.Component; T, P : Real) return Result is
