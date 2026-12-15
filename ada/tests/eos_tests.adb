@@ -9,6 +9,13 @@ package body Eos_Tests is
    use AUnit.Assertions;
    use Ricemath_Cubic_Eos;
 
+   type Function_Id is
+     (Omega_A, Omega_B, M_Factor, Alpha, Pure_A, Pure_Da_Dt, Pure_B);
+   type Counts is array (Function_Id) of Natural;
+   Rows   : constant Counts := [4, 4, 43, 104, 126, 126, 49];
+   Errors : constant Counts := [0, 0, 3, 20, 18, 18, 13];
+   X_Rows : constant Counts := [4, 4, 40, 84, 108, 108, 36];
+
    generic
       type Real is digits <>;
    procedure Replay_All (Path : String);
@@ -17,13 +24,7 @@ package body Eos_Tests is
       package E is new Eos (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
-      type Function_Id is
-        (Omega_A, Omega_B, M_Factor, Alpha, Pure_A, Pure_Da_Dt, Pure_B);
       Selected : Function_Id := Omega_A;
-      type Counts is array (Function_Id) of Natural;
-      Rows     : constant Counts := [4, 4, 43, 104, 126, 126, 49];
-      Errors   : constant Counts := [0, 0, 3, 20, 18, 18, 13];
-      X_Rows   : constant Counts := [4, 4, 40, 84, 108, 108, 36];
       T        : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
 
       function Call (Args : R.Real_Array) return R.Outcome;
@@ -117,31 +118,15 @@ package body Eos_Tests is
       package N is new Numerics (Real);
       package E is new Eos (Real, N);
       package Ops is new Float_Ops (Real);
-      C               : constant N.Component := (369.89, 4.2512E6, 0.1521);
-      Eps             : constant Real := Ops.Epsilon;
+      C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
+      Eps : constant Real := Ops.Epsilon;
       function Val (V : N.Scalar_Result) return Real
       is (V.Value);
       function Near (A, B : Real; K : Real := 4.0) return Boolean
       is (abs (A - B) <= K * Eps * abs B);
-      procedure Bad (V : N.Scalar_Result; Name, Reason : String);
-      procedure Bad (V : N.Scalar_Result; Name, Reason : String) is
-      begin
-         Assert
-           (V.Kind = Invalid_Input
-            and then V.Fault.Name = Name
-            and then V.Fault.Reason = Reason,
-            "error order and text: " & Name);
-      end Bad;
-      Positive_Reason : constant String := "must be finite and greater than 0";
-      Omega_Reason    : constant String := "must be finite and in [-1, 3]";
-      Root_Reason     : constant String :=
-        "1 + m (1 - sqrt(T / Tc)) must be > 0 "
-        & "(far above the critical temperature)";
-      Inf             : constant Real := Real (Fixture_Reader.Number ("inf"));
-      Nan             : constant Real := Real (Fixture_Reader.Number ("nan"));
-      R               : constant N.Reduced := (0.4, 0.01);
-      Z               : constant Real := 0.9;
-      D               : constant E.Delta_Pair := E.Deltas (Pr);
+      R   : constant N.Reduced := (0.4, 0.01);
+      Z   : constant Real := 0.9;
+      D   : constant E.Delta_Pair := E.Deltas (Pr);
    begin
       for F in Family loop
          Assert (Val (E.Alpha (F, 0.3, 1.0)) = 1.0, "critical alpha");
@@ -165,7 +150,7 @@ package body Eos_Tests is
          and Val (E.M_Factor (Pr78, 0.8)) > Val (E.M_Factor (Pr, 0.8)),
          "PR78 switch");
       declare
-         W    : constant Real := -0.3;
+         W    : constant Real := Ops.From_F64 (-0.3);
          V    : constant Long_Float := Long_Float (W);
          Want : constant Long_Float := (-0.176 * V + 1.574) * V + 0.480;
       begin
@@ -199,6 +184,32 @@ package body Eos_Tests is
          and E.Log_Term ((0.0, 0.25), Srk, 0.5) = Ops.Ln_1p (0.5)
          and E.Ln_Z_Minus_B ((0.0, 0.25), 3.25) = Ops.Ln (3.0),
          "reduced branches");
+   end Check_Properties;
+
+   generic
+      type Real is digits <>;
+   procedure Check_Errors;
+   procedure Check_Errors is
+      package N is new Numerics (Real);
+      package E is new Eos (Real, N);
+      C               : constant N.Component := (369.89, 4.2512E6, 0.1521);
+      procedure Bad (V : N.Scalar_Result; Name, Reason : String);
+      procedure Bad (V : N.Scalar_Result; Name, Reason : String) is
+      begin
+         Assert
+           (V.Kind = Invalid_Input
+            and then V.Fault.Name = Name
+            and then V.Fault.Reason = Reason,
+            "error order and text: " & Name);
+      end Bad;
+      Positive_Reason : constant String := "must be finite and greater than 0";
+      Omega_Reason    : constant String := "must be finite and in [-1, 3]";
+      Root_Reason     : constant String :=
+        "1 + m (1 - sqrt(T / Tc)) must be > 0 "
+        & "(far above the critical temperature)";
+      Inf             : constant Real := Real (Fixture_Reader.Number ("inf"));
+      Nan             : constant Real := Real (Fixture_Reader.Number ("nan"));
+   begin
       Bad (E.Pure_A (Pr, (0.0, -1.0, 4.0), -1.0), "tc", Positive_Reason);
       Bad (E.Pure_A (Pr, (C.Tc, Nan, 4.0), -1.0), "pc", Positive_Reason);
       Bad (E.Pure_A (Pr, (C.Tc, C.Pc, 3.5), -1.0), "omega", Omega_Reason);
@@ -206,7 +217,24 @@ package body Eos_Tests is
       Bad (E.Pure_A (Pr, C, 1.0E9), "t", Root_Reason);
       Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", Root_Reason);
       Bad (E.M_Factor (Srk, Inf), "omega", Omega_Reason);
-   end Check_Properties;
+      Bad (E.Alpha (Pr, 4.0, -1.0), "omega", Omega_Reason);
+      Bad (E.Alpha (Pr, 0.2, Nan), "tr", Positive_Reason);
+      Bad (E.Pure_Da_Dt (Pr, (0.0, -1.0, 4.0), -1.0), "tc", Positive_Reason);
+      Bad (E.Pure_B (Pr, (C.Tc, C.Pc, Nan)), "omega", Omega_Reason);
+      declare
+         Big : constant Real := Real'Last;
+         V   : constant N.Scalar_Result := E.Pure_B (Pr, (Big, 0.1, 0.0));
+         A   : constant N.Scalar_Result :=
+           E.Pure_A (Van_Der_Waals, (Big, 1.0, 0.0), 1.0);
+      begin
+         Assert
+           (V.Kind = No_Value
+            and then V.Fault.Reason
+                     = "the result is not a finite value of the type",
+            "b overflow");
+         Assert (A.Kind = No_Value, "a overflow");
+      end;
+   end Check_Errors;
 
    generic
       type Real is digits <>;
@@ -243,11 +271,15 @@ package body Eos_Tests is
       pragma Unreferenced (Object);
       procedure P32 is new Check_Properties (Float);
       procedure P64 is new Check_Properties (Long_Float);
+      procedure E32 is new Check_Errors (Float);
+      procedure E64 is new Check_Errors (Long_Float);
       procedure D32 is new Check_Derivative (Float);
       procedure D64 is new Check_Derivative (Long_Float);
    begin
       P32;
       P64;
+      E32;
+      E64;
       D32;
       D64;
    end Properties;
