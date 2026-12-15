@@ -133,10 +133,10 @@ package body Flash_Tests is
          return
            (0,
             (case Idx is
-               when 0 => Out_F.V,
-               when 1 => Real (Flash_Phase'Pos (Out_F.Phase)),
-               when 2 => Out_F.Z_Liquid,
-               when 3 => Out_F.Z_Vapor,
+               when 0      => Out_F.V,
+               when 1      => Real (Flash_Phase'Pos (Out_F.Phase)),
+               when 2      => Out_F.Z_Liquid,
+               when 3      => Out_F.Z_Vapor,
                when others =>
                  (if Idx < 4 + Count
                   then X (7 + Idx - 4)
@@ -173,10 +173,10 @@ package body Flash_Tests is
                      Assert (F1.Iterations in 1 .. 500, "iteration count");
                      for I in Feed'Range loop
                         Assert
-                          (abs
-                             ((1.0 - F1.V) * X (I)
-                              + F1.V * Y (I)
-                              - Feed (I) / Sum)
+                          (abs ((1.0 - F1.V)
+                                * X (I)
+                                + F1.V * Y (I)
+                                - Feed (I) / Sum)
                            <= 64.0 * Ops.Epsilon * Feed (I) / Sum,
                            "balance");
                         Sx := Sx + X (I);
@@ -255,7 +255,7 @@ package body Flash_Tests is
             = Invalid_Input,
             "t checked first");
       end Vapor_And_Slices;
-      Got : constant R.Report :=
+      Got   : constant R.Report :=
         R.Replay (Rows, "pt_flash", Call'Unrestricted_Access);
    begin
       Assert

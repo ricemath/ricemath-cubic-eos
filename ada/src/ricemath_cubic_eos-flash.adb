@@ -86,8 +86,7 @@ is
       K      : in out N.Real_Array;
       X, Y   : in out N.Real_Array;
       V      : out Real;
-      Zl, Zv : out Real) return Error
-   is
+      Zl, Zv : out Real) return Error is
    begin
       V := 0.0;
       Zl := 0.0;
@@ -219,16 +218,16 @@ is
 
    --  Steps c and d: new ln K from both fugacity coefficients.
    function Update
-     (Mix              : N.Mixture;
-      T, P, Zl, Zv     : Real;
-      X, Y             : N.Real_Array;
-      Mw, Lk, Lpl, Lpv : in out N.Real_Array;
+     (Mix                : N.Mixture;
+      T, P, Zl, Zv       : Real;
+      X, Y               : N.Real_Array;
+      Mw, Lk, Lpl, Lpv   : in out N.Real_Array;
       Biggest, Magnitude : out Real) return Error;
    function Update
-     (Mix              : N.Mixture;
-      T, P, Zl, Zv     : Real;
-      X, Y             : N.Real_Array;
-      Mw, Lk, Lpl, Lpv : in out N.Real_Array;
+     (Mix                : N.Mixture;
+      T, P, Zl, Zv       : Real;
+      X, Y               : N.Real_Array;
+      Mw, Lk, Lpl, Lpv   : in out N.Real_Array;
       Biggest, Magnitude : out Real) return Error
    is
       Fl : constant Error := F.Ln_Phi (Mix, X, T, P, Zl, Mw, Lpl);
@@ -280,16 +279,23 @@ is
       Done_Flag                : out Boolean;
       Result                   : out N.Flash) return Error
    is
-      Kind                  : Flash_Phase;
-      V, Zl, Zv             : Real;
-      Biggest, Magnitude    : Real;
+      Kind               : Flash_Phase;
+      V, Zl, Zv          : Real;
+      Biggest, Magnitude : Real;
    begin
       Done_Flag := True;
       if Sign_Phase (Z, Lk, Kind) then
          return
            Single
-             (Mix, Z, Feed, Kind, (if Kind = Vapor then 1.0 else 0.0), Steps,
-              Xs, Ys, Result);
+             (Mix,
+              Z,
+              Feed,
+              Kind,
+              (if Kind = Vapor then 1.0 else 0.0),
+              Steps,
+              Xs,
+              Ys,
+              Result);
       end if;
       Done_Flag := False;
       Lpl := Lk;
@@ -304,8 +310,7 @@ is
       declare
          U : constant Error :=
            Update
-             (Mix, T, P, Zl, Zv, Xs, Ys, Mw, Lk, Lpl, Lpv, Biggest,
-              Magnitude);
+             (Mix, T, P, Zl, Zv, Xs, Ys, Mw, Lk, Lpl, Lpv, Biggest, Magnitude);
       begin
          if U.Kind /= Success then
             return U;
@@ -324,8 +329,7 @@ is
                return
                  Single (Mix, Z, Feed, Liquid, 0.0, Steps, Xs, Ys, Result);
             elsif V >= 1.0 then
-               return
-                 Single (Mix, Z, Feed, Vapor, 1.0, Steps, Xs, Ys, Result);
+               return Single (Mix, Z, Feed, Vapor, 1.0, Steps, Xs, Ys, Result);
             end if;
             Result := (Two_Phase, V, Zl, Zv, Steps);
             return Done;
@@ -334,7 +338,14 @@ is
          Done_Flag := True;
          return
            Single
-             (Mix, Z, Feed, Flash_Phase'(Single), Not_A_Number, Steps, Xs, Ys,
+             (Mix,
+              Z,
+              Feed,
+              Flash_Phase'(Single),
+              Not_A_Number,
+              Steps,
+              Xs,
+              Ys,
               Result);
       end if;
       return Done;
@@ -390,9 +401,20 @@ is
                Finished : Boolean;
                Fl       : constant Error :=
                  Step
-                   (Mix, Z, T, P, M.Reduced (Params, T, P),
-                    N.Iteration_Count (It), Mw, Lk, Lpl, Lpv, Xs, Ys,
-                    Finished, Result);
+                   (Mix,
+                    Z,
+                    T,
+                    P,
+                    M.Reduced (Params, T, P),
+                    N.Iteration_Count (It),
+                    Mw,
+                    Lk,
+                    Lpl,
+                    Lpv,
+                    Xs,
+                    Ys,
+                    Finished,
+                    Result);
             begin
                if Fl.Kind /= Success or else Finished then
                   return Fl;
