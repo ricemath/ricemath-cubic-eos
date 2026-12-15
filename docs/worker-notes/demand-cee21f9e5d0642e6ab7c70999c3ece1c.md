@@ -7,3 +7,4 @@ The new extreme-K regression failed in Long_Float as expected. I added the exact
 Added exact error-text and validation-order tests for both mixing functions and both phase functions, plus the Rust interaction and scaling properties. The first rebuild caught a long test line; formatting now fixes that before rerunning AUnit.
 All 12 AUnit tests pass after the zero-product fix, including both precisions and the added Rust property ports. The full declared tools/gate.sh is running; fixture manifests and initial repository checks have passed.
 Ada formatting passes for all source and test files. The repository gate has passed manifest checks, lint checks, and is building the Rust test suite; no additional source changes are needed so far.
+The gate Rust test build completed and the core, mixing, Rachford–Rice, fixture, and validation suites are passing. I am waiting for the remaining repository checks; the Ada-focused suite is already green.
