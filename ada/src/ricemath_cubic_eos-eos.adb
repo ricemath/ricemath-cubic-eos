@@ -65,7 +65,6 @@ is
          then (Success, 0, 0, Sum)
          else Bad);
    end Check_Fractions;
-   function Check_Positive (Name : String; V : Real) return Error;
    function Check_Positive (Name : String; V : Real) return Error
    is (if Ops.Is_Finite (V) and then V > 0.0
        then Ok
@@ -75,7 +74,6 @@ is
    is (if Ops.Is_Finite (W) and then W >= -1.0 and then W <= 3.0
        then Ok
        else Invalid ("omega", "must be finite and in [-1, 3]"));
-   function Check_Component (Comp : N.Component) return Error;
    function Check_Component (Comp : N.Component) return Error is
       Tc_Check : constant Error := Check_Positive ("tc", Comp.Tc);
       Pc_Check : constant Error := Check_Positive ("pc", Comp.Pc);
