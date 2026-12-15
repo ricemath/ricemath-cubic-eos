@@ -33,7 +33,8 @@ package body Fugacity_Tests is
          elsif Comma = 0 then
             return [Real (Number (Text))];
          end if;
-         return [Real (Number (Text (Text'First .. Comma - 1)))]
+         return
+           [Real (Number (Text (Text'First .. Comma - 1)))]
            & Parse (Text (Comma + 1 .. Text'Last));
       end Parse;
       function Vector (Code : Natural; Name : String) return Vec;
@@ -52,9 +53,9 @@ package body Fugacity_Tests is
       function Outcome (Fault : Error; V : Real := 0.0) return R.Outcome is
          Text : constant String :=
            (case Fault.Kind is
-              when Success => "",
-              when Invalid_Input => "InvalidInput:" & Fault.Name,
-              when No_Value => "NoValue",
+              when Success        => "",
+              when Invalid_Input  => "InvalidInput:" & Fault.Name,
+              when No_Value       => "NoValue",
               when No_Convergence => "NoConvergence");
       begin
          return (Text'Length, V, Text);
@@ -62,17 +63,20 @@ package body Fugacity_Tests is
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
          Code : constant Natural := Natural (A (2));
-         Tc : constant Vec := Vector (Code, "tc");
-         Pc : constant Vec := Vector (Code, "pc");
-         Om : constant Vec := Vector (Code, "omega");
-         Cs : aliased constant N.Component_Array :=
+         Tc   : constant Vec := Vector (Code, "tc");
+         Pc   : constant Vec := Vector (Code, "pc");
+         Om   : constant Vec := Vector (Code, "omega");
+         Cs   : aliased constant N.Component_Array :=
            [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-         Ks : aliased constant Vec := Vector (Code, "kij");
-         X : constant Vec := Vector (Code, "x");
-         Mix : N.Mixture;
-         Init : constant Error := M.New_Mixture
-           (Family'Val (Integer (A (1))), Cs'Unchecked_Access,
-            Ks'Unchecked_Access, Mix);
+         Ks   : aliased constant Vec := Vector (Code, "kij");
+         X    : constant Vec := Vector (Code, "x");
+         Mix  : N.Mixture;
+         Init : constant Error :=
+           M.New_Mixture
+             (Family'Val (Integer (A (1))),
+              Cs'Unchecked_Access,
+              Ks'Unchecked_Access,
+              Mix);
          Work : Vec (4 .. 3 + Mix_Work * Tc'Length) := [others => 0.0];
          Dest : Vec (7 .. 6 + Tc'Length) := [others => 0.0];
       begin
@@ -80,41 +84,47 @@ package body Fugacity_Tests is
             return Outcome (Init);
          end if;
          declare
-            Fault : constant Error := F.Ln_Phi
-              (Mix, X, A (3), A (4), A (5), Work, Dest);
+            Fault : constant Error :=
+              F.Ln_Phi (Mix, X, A (3), A (4), A (5), Work, Dest);
          begin
-            return Outcome (Fault,
-              (if Fault.Kind = Success then Dest (7 + Natural (A (6)))
-               else 0.0));
+            return
+              Outcome
+                (Fault,
+                 (if Fault.Kind = Success
+                  then Dest (7 + Natural (A (6)))
+                  else 0.0));
          end;
       end Call;
       function Close (A, B : Real; K : Real) return Boolean
       is (abs (A - B) <= K * Ops.Epsilon * Real'Max (abs A, abs B));
       procedure Properties (Code : Natural; Model : Family);
       procedure Properties (Code : Natural; Model : Family) is
-         Tc : constant Vec := Vector (Code, "tc");
-         Pc : constant Vec := Vector (Code, "pc");
-         Om : constant Vec := Vector (Code, "omega");
-         Cs : aliased constant N.Component_Array :=
+         Tc                  : constant Vec := Vector (Code, "tc");
+         Pc                  : constant Vec := Vector (Code, "pc");
+         Om                  : constant Vec := Vector (Code, "omega");
+         Cs                  : aliased constant N.Component_Array :=
            [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-         Ks : aliased constant Vec := Vector (Code, "kij");
-         X : constant Vec := Vector (Code, "x");
-         Scaled : constant Vec := [for V of X => 3.0 * V];
-         Mix : N.Mixture;
-         Init : constant Error := M.New_Mixture
-           (Model, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix);
-         Work : Vec (1 .. Mix_Work * Tc'Length) := [others => 0.0];
-         Dest, Other : Vec (1 .. Tc'Length) := [others => 42.0];
-         Params : N.Mix_Params;
-         Fault : constant Error := M.Mixture_Params
-           (Mix, X, 300.0, Work, Params);
-         State : constant N.Reduced := M.Reduced (Params, 300.0, 5.0E6);
-         D : constant E.Delta_Pair := E.Deltas (Model);
+         Ks                  : aliased constant Vec := Vector (Code, "kij");
+         X                   : constant Vec := Vector (Code, "x");
+         Scaled              : constant Vec := [for V of X => 3.0 * V];
+         Mix                 : N.Mixture;
+         Init                : constant Error :=
+           M.New_Mixture
+             (Model, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix);
+         Work                : Vec (1 .. Mix_Work * Tc'Length) :=
+           [others => 0.0];
+         Dest, Other         : Vec (1 .. Tc'Length) := [others => 42.0];
+         Params              : N.Mix_Params;
+         Fault               : constant Error :=
+           M.Mixture_Params (Mix, X, 300.0, Work, Params);
+         State               : constant N.Reduced :=
+           M.Reduced (Params, 300.0, 5.0E6);
+         D                   : constant E.Delta_Pair := E.Deltas (Model);
          Sum, Total, Q, Want : Real;
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec);
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec) is
-            Got : constant Error := F.Ln_Phi
-              (Mix, Amount, 300.0, P, Z, Work, Out_V);
+            Got : constant Error :=
+              F.Ln_Phi (Mix, Amount, 300.0, P, Z, Work, Out_V);
          begin
             Assert (Got.Kind = Success, "coefficient succeeds");
          end Good;
@@ -136,9 +146,13 @@ package body Fugacity_Tests is
                Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
                Sum := Sum + X (I) / Total * Dest (I);
             end loop;
-            Q := State.B / (Z - State.B) - State.A * Z
-              / ((Z + D.D1 * State.B) * (Z + D.D2 * State.B));
-            Want := Q - E.Ln_Z_Minus_B (State, Z)
+            Q :=
+              State.B
+              / (Z - State.B)
+              - State.A * Z / ((Z + D.D1 * State.B) * (Z + D.D2 * State.B));
+            Want :=
+              Q
+              - E.Ln_Z_Minus_B (State, Z)
               - (State.A / State.B) * E.Log_Term (State, Model, Z);
             Assert (Close (Sum, Want, 64.0), "weighted sum at arbitrary Z");
          end loop;
@@ -150,60 +164,72 @@ package body Fugacity_Tests is
       end Properties;
       procedure Invalid_Inputs;
       procedure Invalid_Inputs is
-         Cs : aliased constant N.Component_Array :=
+         Cs       : aliased constant N.Component_Array :=
            [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
-         Mix : N.Mixture;
-         Init : constant Error := M.New_Mixture
-           (Pr, Cs'Unchecked_Access, null, Mix);
-         X : constant Vec := [0.5, 0.5];
-         Work : Vec (1 .. 6) := [others => 0.0];
-         Dest : Vec (1 .. 3) := [others => 42.0];
-         Nan : constant Real := Real (Number ("nan"));
-         Inf : constant Real := Real (Number ("inf"));
-         Params : N.Mix_Params;
-         Fault : constant Error := M.Mixture_Params
-           (Mix, X, 300.0, Work, Params);
-         B : constant Real := M.Reduced (Params, 300.0, 5.0E6).B;
+         Mix      : N.Mixture;
+         Init     : constant Error :=
+           M.New_Mixture (Pr, Cs'Unchecked_Access, null, Mix);
+         X        : constant Vec := [0.5, 0.5];
+         Work     : Vec (1 .. 6) := [others => 0.0];
+         Dest     : Vec (1 .. 3) := [others => 42.0];
+         Nan      : constant Real := Real (Number ("nan"));
+         Inf      : constant Real := Real (Number ("inf"));
+         Params   : N.Mix_Params;
+         Fault    : constant Error :=
+           M.Mixture_Params (Mix, X, 300.0, Work, Params);
+         B        : constant Real := M.Reduced (Params, 300.0, 5.0E6).B;
          procedure Bad (Got : Error; Name, Reason : String);
          procedure Bad (Got : Error; Name, Reason : String) is
          begin
-            Assert (Got.Kind = Invalid_Input and then Got.Name = Name
-              and then Got.Reason = Reason, "check order: " & Name);
+            Assert
+              (Got.Kind = Invalid_Input
+               and then Got.Name = Name
+               and then Got.Reason = Reason,
+               "check order: " & Name);
          end Bad;
          Positive : constant String := "must be finite and greater than 0";
-         Short : constant String := "the slice is too short";
+         Short    : constant String := "the slice is too short";
       begin
          Assert (Init.Kind = Success and Fault.Kind = Success, "mixture");
          for Z of Vec'[B, B * 0.5] loop
-            Bad (F.Ln_Phi (Mix, X, 300.0, 5.0E6, Z, Work, Dest),
-              "z", "must be greater than B");
+            Bad
+              (F.Ln_Phi (Mix, X, 300.0, 5.0E6, Z, Work, Dest),
+               "z",
+               "must be greater than B");
          end loop;
          for Z of Vec'[0.0, Nan, Inf] loop
-            Bad (F.Ln_Phi (Mix, X, 300.0, 5.0E6, Z, Work, Dest),
-              "z", Positive);
+            Bad
+              (F.Ln_Phi (Mix, X, 300.0, 5.0E6, Z, Work, Dest), "z", Positive);
          end loop;
-         Bad (F.Ln_Phi (Mix, X, 300.0, 5.0E6, B, Work, Dest (1 .. 1)),
-           "out", Short);
-         Bad (F.Ln_Phi (Mix, X, 300.0, 5.0E6, 0.9,
-           Work (1 .. 5), Dest (1 .. 0)), "work", Short);
-         Bad (F.Ln_Phi (Mix, [], Nan, 0.0, 0.0, Work, Dest),
-           "x", "length must equal the component count");
+         Bad
+           (F.Ln_Phi (Mix, X, 300.0, 5.0E6, B, Work, Dest (1 .. 1)),
+            "out",
+            Short);
+         Bad
+           (F.Ln_Phi (Mix, X, 300.0, 5.0E6, 0.9, Work (1 .. 5), Dest (1 .. 0)),
+            "work",
+            Short);
+         Bad
+           (F.Ln_Phi (Mix, [], Nan, 0.0, 0.0, Work, Dest),
+            "x",
+            "length must equal the component count");
          Bad (F.Ln_Phi (Mix, X, Nan, 0.0, 0.0, Work, Dest), "t", Positive);
          Bad (F.Ln_Phi (Mix, X, 300.0, 0.0, 0.0, Work, Dest), "p", Positive);
          declare
-            Got : constant Error := F.Ln_Phi
-              (Mix, X, 300.0, 5.0E6, 0.9, Work, Dest);
+            Got : constant Error :=
+              F.Ln_Phi (Mix, X, 300.0, 5.0E6, 0.9, Work, Dest);
          begin
             Assert (Got.Kind = Success and Dest (3) = 42.0, "output tail");
          end;
       end Invalid_Inputs;
-      Got : constant R.Report := R.Replay
-        (Read (Path), "ln_phi", Call'Unrestricted_Access);
+      Got   : constant R.Report :=
+        R.Replay (Read (Path), "ln_phi", Call'Unrestricted_Access);
    begin
-      Assert (Got.Failures = 0, "ln_phi first failed line"
-        & Got.First_Fault'Image);
-      Assert (Got.Rows = 159 and Got.Error_Rows = 21
-        and Got.X_Rows = X_Rows, "ln_phi row counts");
+      Assert
+        (Got.Failures = 0, "ln_phi first failed line" & Got.First_Fault'Image);
+      Assert
+        (Got.Rows = 159 and Got.Error_Rows = 21 and Got.X_Rows = X_Rows,
+         "ln_phi row counts");
       for Model in Family loop
          for Code in 1 .. 4 loop
             Properties (Code, Model);
