@@ -14,18 +14,22 @@ package body Mixing_Rr_Tests is
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
       package N is new Numerics (Real);
-      use type N.Component_Array, N.Real_Array;
+      use type N.Component_Array, Vec;
       package M is new Mixing (Real, N);
+      subtype Scalar is N.Scalar_Result;
+      subtype Vec is N.Real_Array;
+      subtype Par is N.Mix_Params;
+      subtype Mix is N.Mixture;
       package E is new Eos (Real, N);
       package Q is new Rachford_Rice (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       Cases    : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/cases.tsv");
-      function Vector (Code : Natural; Name : String) return N.Real_Array;
-      function Vector (Code : Natural; Name : String) return N.Real_Array is
+      function Vector (Code : Natural; Name : String) return Vec;
+      function Vector (Code : Natural; Name : String) return Vec is
          use Fixture_Reader;
-         Data  : N.Real_Array (1 .. 64);
+         Data  : Vec (1 .. 64);
          Count : Natural := 0;
       begin
          for Row in 1 .. Row_Count (Cases) loop
@@ -70,31 +74,30 @@ package body Mixing_Rr_Tests is
       function Mix_Call (A : R.Real_Array) return R.Outcome;
       function Mix_Call (A : R.Real_Array) return R.Outcome is
          Code : constant Natural := Natural (A (2));
-         Tc   : constant N.Real_Array := Vector (Code, "tc");
-         Pc   : constant N.Real_Array := Vector (Code, "pc");
-         Om   : constant N.Real_Array := Vector (Code, "omega");
+         Tc   : constant Vec := Vector (Code, "tc");
+         Pc   : constant Vec := Vector (Code, "pc");
+         Om   : constant Vec := Vector (Code, "omega");
          Cs   : aliased N.Component_Array :=
            [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-         Ks   : aliased constant N.Real_Array := Vector (Code, "kij");
-         Mix  : N.Mixture;
+         Ks   : aliased constant Vec := Vector (Code, "kij");
+         Vmix : Mix;
          F    : constant Error :=
            M.New_Mixture
              (Family'Val (Integer (A (1))),
               Cs'Unchecked_Access,
               Ks'Unchecked_Access,
               Mix);
-         X    : constant N.Real_Array := Vector (Code, "x");
-         W    : N.Real_Array (1 .. 3 * X'Length) := [others => 0.0];
+         X    : constant Vec := Vector (Code, "x");
+         W    : Vec (1 .. 3 * X'Length) := [others => 0.0];
          I    : constant Natural :=
            (if Selected = 0 then Natural (A (4)) else 0);
-         P    : N.Mix_Params;
+         P    : Par;
       begin
          if F.Kind /= Success then
             return Bad (F);
          elsif Selected = 1 then
             declare
-               D : constant N.Scalar_Result :=
-                 M.Mixture_D2a_Dt2 (Mix, X, A (3), W);
+               D : constant Scalar := M.Mixture_D2a_Dt2 (Mix, X, A (3), W);
             begin
                return
                  (if D.Kind = Success
@@ -120,15 +123,15 @@ package body Mixing_Rr_Tests is
       end Mix_Call;
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
-         X    : constant N.Real_Array := Vector (Natural (A (1)), "x");
-         K    : constant N.Real_Array := Vector (Natural (A (1)), "k");
-         L, V : N.Real_Array (1 .. X'Length) := [others => 0.0];
+         X    : constant Vec := Vector (Natural (A (1)), "x");
+         K    : constant Vec := Vector (Natural (A (1)), "k");
+         L, V : Vec (1 .. X'Length) := [others => 0.0];
       begin
          if Selected < 2 then
             return Mix_Call (A);
          elsif Selected = 2 then
             declare
-               F : constant N.Scalar_Result := Q.Rachford_Rice (X, K);
+               F : constant Scalar := Q.Rachford_Rice (X, K);
             begin
                return
                  (if F.Kind = Success
@@ -201,26 +204,20 @@ package body Mixing_Rr_Tests is
          Assert (Values = 160 and Errors = 5, "second derivative coverage");
       end Second_Replay;
       function Build
-        (C : N.Component_View; F : Family; K : N.Real_View := null)
-         return N.Mixture;
+        (C : N.Component_View; F : Family; K : N.Real_View := null) return V;
       function Build
-        (C : N.Component_View; F : Family; K : N.Real_View := null)
-         return N.Mixture
+        (C : N.Component_View; F : Family; K : N.Real_View := null) return Mix
       is
-         Mix   : N.Mixture;
-         Fault : constant Error := M.New_Mixture (F, C, K, Mix);
+         Mix   : Mix;
+         Fault : constant Error := M.New_Mixture (F, C, K, V);
       begin
          Assert (Fault.Kind = Success, "valid mixture");
-         return Mix;
+         return V;
       end Build;
-      function Params
-        (Mix : N.Mixture; X : N.Real_Array; T : Real; W : in out N.Real_Array)
-         return N.Mix_Params;
-      function Params
-        (Mix : N.Mixture; X : N.Real_Array; T : Real; W : in out N.Real_Array)
-         return N.Mix_Params
+      function Params (V : Mix; X : Vec; T : Real; W : in out Vec) return Par;
+      function Params (V : Mix; X : Vec; T : Real; W : in out Vec) return Par
       is
-         P : N.Mix_Params;
+         P : Par;
          F : constant Error := M.Mixture_Params (Mix, X, T, W, P);
       begin
          Assert (F.Kind = Success, "valid parameters");
@@ -230,9 +227,9 @@ package body Mixing_Rr_Tests is
       is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
       procedure Root_Properties;
       procedure Root_Properties is
-         L, V : N.Real_Array (7 .. 10) := [others => 7.0];
-         Z    : constant N.Real_Array := [0.5, 0.5, 0.0];
-         K    : constant N.Real_Array := [2.0, 0.5, 3.0];
+         L, V : Vec (7 .. 10) := [others => 7.0];
+         Z    : constant Vec := [0.5, 0.5, 0.0];
+         K    : constant Vec := [2.0, 0.5, 3.0];
          F    : constant Error := Q.Phase_Compositions (Z, K, -0.5, L, V);
       begin
          Assert
@@ -252,12 +249,12 @@ package body Mixing_Rr_Tests is
             "unconstrained roots");
          for Pair in 1 .. 3 loop
             declare
-               Ks  : constant N.Real_Array :=
+               Ks  : constant Vec :=
                  (case Pair is
                     when 1      => [2.0, 0.5],
                     when 2      => [10.0, 0.1],
                     when others => [1.5, 0.2]);
-               Inv : constant N.Real_Array := [for Ki of Ks => 1.0 / Ki];
+               Inv : constant Vec := [for Ki of Ks => 1.0 / Ki];
             begin
                Assert
                  (Near
@@ -268,10 +265,10 @@ package body Mixing_Rr_Tests is
          end loop;
          for Code in 20 .. 26 loop
             declare
-               X             : constant N.Real_Array := Vector (Code, "x");
-               Ks            : constant N.Real_Array := Vector (Code, "k");
+               X             : constant Vec := Vector (Code, "x");
+               Ks            : constant Vec := Vector (Code, "k");
                Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
-               A, B          : N.Real_Array (1 .. X'Length) := [others => 0.0];
+               A, B          : Vec (1 .. X'Length) := [others => 0.0];
                Total, Sa, Sb : Real := 0.0;
                Fault         : constant Error :=
                  Q.Phase_Compositions (X, Ks, Beta, A, B);
@@ -294,9 +291,9 @@ package body Mixing_Rr_Tests is
       procedure Input_Properties;
       procedure Input_Properties is
          Nan  : constant Real := Real (Fixture_Reader.Number ("nan"));
-         L, V : N.Real_Array (1 .. 2) := [others => 7.0];
-         Z    : constant N.Real_Array := [0.5, 0.5];
-         K    : constant N.Real_Array := [2.0, 0.5];
+         L, V : Vec (1 .. 2) := [others => 7.0];
+         Z    : constant Vec := [0.5, 0.5];
+         K    : constant Vec := [2.0, 0.5];
       begin
          for Id in 1 .. 5 loop
             declare
@@ -328,13 +325,13 @@ package body Mixing_Rr_Tests is
             "zero feed does not straddle");
          for Id in 1 .. 4 loop
             declare
-               Ks : constant N.Real_Array :=
+               Ks : constant Vec :=
                  (case Id is
                     when 1      => [2.0],
                     when 2      => [Nan, 0.5],
                     when 3      => [0.0, 0.5],
                     when others => [2.0, 3.0]);
-               F  : constant N.Scalar_Result := Q.Rachford_Rice (Z, Ks);
+               F  : constant Scalar := Q.Rachford_Rice (Z, Ks);
             begin
                Assert (F.Fault.Name = "k", "K rules");
             end;
@@ -345,13 +342,12 @@ package body Mixing_Rr_Tests is
          Cs   : aliased constant N.Component_Array :=
            [(190.6, 4.6E6, 0.011), (190.6, 4.6E6, 0.011)];
          One  : aliased constant N.Component_Array := [Cs (1)];
-         W, D : N.Real_Array (1 .. 6) := [others => 0.0];
-         B    : constant N.Mixture := Build (Cs'Unchecked_Access, Pr78);
-         P    : constant N.Mix_Params :=
+         W, D : Vec (1 .. 6) := [others => 0.0];
+         B    : constant Mix := Build (Cs'Unchecked_Access, Pr78);
+         P    : constant Par :=
            Params (Build (One'Unchecked_Access, Pr78), [2.0], 300.0, W);
-         Twin : constant N.Mix_Params := Params (B, [0.3, 0.7], 300.0, W);
-         D2   : constant N.Scalar_Result :=
-           M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
+         Twin : constant Par := Params (B, [0.3, 0.7], 300.0, W);
+         D2   : constant Scalar := M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
       begin
          Assert
            (Near (P.A, E.Pure_A (Pr78, Cs (1), 300.0).Value)
@@ -377,20 +373,19 @@ package body Mixing_Rr_Tests is
          Cs       : aliased constant N.Component_Array :=
            [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
          Swap     : aliased constant N.Component_Array := [Cs (2), Cs (1)];
-         Ks       : aliased constant N.Real_Array := [0.0, 0.1, 0.1, 0.0];
-         B        : constant M.Mixture_Result :=
-           M.New_Mixture (Pr, Cs'Unchecked_Access, Ks'Unchecked_Access);
-         Rev      : constant M.Mixture_Result :=
-           M.New_Mixture (Pr, Swap'Unchecked_Access, Ks'Unchecked_Access);
-         W, D     : N.Real_Array (5 .. 10) := [others => 0.0];
-         P        : constant N.Mix_Params := Params (B, [0.3, 0.7], 300.0, W);
-         Scaled   : constant N.Mix_Params := Params (B, [1.2, 2.8], 300.0, D);
-         Reversed : constant N.Mix_Params :=
-           Params (Rev, [0.7, 0.3], 300.0, D);
-         D2       : constant N.Scalar_Result :=
+         Ks       : aliased constant Vec := [0.0, 0.1, 0.1, 0.0];
+         B        : constant Mix :=
+           Build (Cs'Unchecked_Access, Pr, Ks'Unchecked_Access);
+         Rev      : constant Mix :=
+           Build (Swap'Unchecked_Access, Pr, Ks'Unchecked_Access);
+         W, D     : Vec (5 .. 10) := [others => 0.0];
+         P        : constant Par := Params (B, [0.3, 0.7], 300.0, W);
+         Scaled   : constant Par := Params (B, [1.2, 2.8], 300.0, D);
+         Reversed : constant Par := Params (Rev, [0.7, 0.3], 300.0, D);
+         D2       : constant Scalar :=
            M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
-         Before   : constant N.Mix_Params := Params (B, [0.3, 0.7], 299.0, D);
-         After    : constant N.Mix_Params := Params (B, [0.3, 0.7], 301.0, D);
+         Before   : constant Par := Params (B, [0.3, 0.7], 299.0, D);
+         After    : constant Par := Params (B, [0.3, 0.7], 301.0, D);
       begin
          Assert
            (Near (P.A, Scaled.A)
@@ -418,10 +413,10 @@ package body Mixing_Rr_Tests is
                "reduced formula");
          end;
          declare
-            Dummy : N.Mix_Params;
+            Dummy : Par;
             F     : constant Error :=
               M.Mixture_Params (B, [0.5, 0.5], 300.0, D (5 .. 9), Dummy);
-            G     : constant N.Scalar_Result :=
+            G     : constant Scalar :=
               M.Mixture_D2a_Dt2 (B, [0.5, 0.5], 300.0, D (5 .. 9));
          begin
             Assert

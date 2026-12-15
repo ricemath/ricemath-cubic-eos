@@ -4,10 +4,12 @@ package body Ricemath_Cubic_Eos.Rachford_Rice
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: root iteration uses float arithmetic.
+   subtype Vec is N.Real_Array;
+   subtype Result is N.Scalar_Result;
    package Ops is new Float_Ops (Real);
    Ok : constant Error := (Success, 0, 0, "");
-   function Fail (Fault : Error) return N.Scalar_Result;
-   function Fail (Fault : Error) return N.Scalar_Result is
+   function Fail (Fault : Error) return Result;
+   function Fail (Fault : Error) return Result is
    begin
       case Fault.Kind is
          when Invalid_Input  =>
@@ -21,8 +23,8 @@ is
             return (No_Value, 0, Fault.Reason_Length, Fault);
       end case;
    end Fail;
-   function Value (V : Real) return N.Scalar_Result;
-   function Value (V : Real) return N.Scalar_Result is
+   function Value (V : Real) return Result;
+   function Value (V : Real) return Result is
    begin
       if Ops.Is_Finite (V) then
          return (Success, 0, 0, V);
@@ -31,8 +33,8 @@ is
         Fail
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
-   function Check (Z, K : N.Real_Array) return N.Scalar_Result;
-   function Check (Z, K : N.Real_Array) return N.Scalar_Result is
+   function Check (Z, K : Vec) return Result;
+   function Check (Z, K : Vec) return Result is
       Sum : Real := 0.0;
       Bad : constant Error :=
         Invalid
@@ -57,8 +59,8 @@ is
       end loop;
       return (Success, 0, 0, Sum);
    end Check;
-   procedure Terms (Z, K : N.Real_Array; Sum, V : Real; G, Gp : out Real);
-   procedure Terms (Z, K : N.Real_Array; Sum, V : Real; G, Gp : out Real) is
+   procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real);
+   procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real) is
    begin
       G := 0.0;
       Gp := 0.0;
@@ -76,8 +78,8 @@ is
          end if;
       end loop;
    end Terms;
-   function Rachford_Rice (Z, K : N.Real_Array) return N.Scalar_Result is
-      Sum               : constant N.Scalar_Result := Check (Z, K);
+   function Rachford_Rice (Z, K : Vec) return Result is
+      Sum               : constant Result := Check (Z, K);
       Kmin, Kmax        : Real := 1.0;
       Lo, Hi, G, Gp, Vn : Real;
       V                 : Real := 0.5;
@@ -127,9 +129,9 @@ is
           (Failure (No_Convergence, "Rachford-Rice exceeded 200 iterations"));
    end Rachford_Rice;
    function Phase_Compositions
-     (Z, K : N.Real_Array; V : Real; X, Y : in out N.Real_Array) return Error
+     (Z, K : Vec; V : Real; X, Y : in out Vec) return Error
    is
-      Sum : constant N.Scalar_Result := Check (Z, K);
+      Sum : constant Result := Check (Z, K);
    begin
       if Sum.Kind /= Success then
          return Sum.Fault;
@@ -152,7 +154,7 @@ is
       end loop;
       for I in 0 .. Z'Length - 1 loop
          declare
-            Xi : constant N.Scalar_Result :=
+            Xi : constant Result :=
               Value
                 ((if Z (Z'First + I) > 0.0
                   then
@@ -165,8 +167,7 @@ is
             end if;
             X (X'First + I) := Xi.Value;
             declare
-               Yi : constant N.Scalar_Result :=
-                 Value (K (K'First + I) * Xi.Value);
+               Yi : constant Result := Value (K (K'First + I) * Xi.Value);
             begin
                if Yi.Kind /= Success then
                   return Yi.Fault;

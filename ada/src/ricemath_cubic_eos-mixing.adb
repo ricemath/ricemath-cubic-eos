@@ -5,16 +5,20 @@ package body Ricemath_Cubic_Eos.Mixing
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: mixing formulas use float arithmetic.
+   subtype Result is N.Scalar_Result;
+   subtype Vec is N.Real_Array;
+   subtype Params_Type is N.Mix_Params;
+   subtype Mix_Type is N.Mixture;
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
    use type N.Component_View, N.Real_View;
-   function Model (Mix : N.Mixture) return Family
+   function Model (Mix : Mix_Type) return Family
    is (Mix.Model);
-   function Components (Mix : N.Mixture) return N.Component_View
+   function Components (Mix : Mix_Type) return N.Component_View
    is (Mix.Components);
-   function Count (Mix : N.Mixture) return Natural
+   function Count (Mix : Mix_Type) return Natural
    is (Mix.Components'Length);
-   function Kij (Mix : N.Mixture; I, J : Natural) return Real is
+   function Kij (Mix : Mix_Type; I, J : Natural) return Real is
    begin
       if Mix.Kij = null
         or else J >= Mix.Kij'Length
@@ -28,7 +32,7 @@ is
      (Model : Family;
       Comps : N.Component_View;
       Kij   : N.Real_View;
-      Mix   : out N.Mixture) return Error
+      Mix   : out Mix_Type) return Error
    is
       Bad : constant Error :=
         Invalid
@@ -41,7 +45,7 @@ is
       end if;
       for C of Comps.all loop
          declare
-            Check : constant N.Scalar_Result := E.Pure_B (Model, C);
+            Check : constant Result := E.Pure_B (Model, C);
          begin
             if Check.Kind = Invalid_Input then
                return Check.Fault;
@@ -73,13 +77,13 @@ is
       Mix := (Model, Comps, Kij);
       return (Success, 0, 0, "");
    end New_Mixture;
-   function Reduced (Params : N.Mix_Params; T, P : Real) return N.Reduced is
+   function Reduced (Params : Params_Type; T, P : Real) return N.Reduced is
       Rt : constant Real := N.Gas_Constant * T;
    begin
       return (Params.A * P / (Rt * Rt), Params.B * P / Rt);
    end Reduced;
-   function Fail (Fault : Error) return N.Scalar_Result;
-   function Fail (Fault : Error) return N.Scalar_Result is
+   function Fail (Fault : Error) return Result;
+   function Fail (Fault : Error) return Result is
    begin
       case Fault.Kind is
          when Invalid_Input  =>
@@ -93,8 +97,8 @@ is
             return (No_Value, 0, Fault.Reason_Length, Fault);
       end case;
    end Fail;
-   function Value (V : Real) return N.Scalar_Result;
-   function Value (V : Real) return N.Scalar_Result is
+   function Value (V : Real) return Result;
+   function Value (V : Real) return Result is
    begin
       if Ops.Is_Finite (V) then
          return (Success, 0, 0, V);
@@ -104,17 +108,11 @@ is
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
    function Prepare
-     (M  : N.Mixture;
-      X  : N.Real_Array;
-      T  : Real;
-      Wk : in out N.Real_Array;
-      D2 : Boolean) return N.Scalar_Result;
+     (M : Mix_Type; X : Vec; T : Real; Wk : in out Vec; D2 : Boolean)
+      return Result;
    function Prepare
-     (M  : N.Mixture;
-      X  : N.Real_Array;
-      T  : Real;
-      Wk : in out N.Real_Array;
-      D2 : Boolean) return N.Scalar_Result
+     (M : Mix_Type; X : Vec; T : Real; Wk : in out Vec; D2 : Boolean)
+      return Result
    is
       Sum : Real := 0.0;
       Nn  : constant Natural := Count (M);
@@ -146,7 +144,7 @@ is
             Rtc  : constant Real := N.Gas_Constant * C.Tc;
             Root : constant Real :=
               Ops.Sqrt (E.Omega_A (M.Model) * Rtc * Rtc / C.Pc);
-            Mf   : constant N.Scalar_Result := E.M_Factor (M.Model, C.Omega);
+            Mf   : constant Result := E.M_Factor (M.Model, C.Omega);
             St   : constant Real := Ops.Sqrt (T / C.Tc);
             S    : constant Real := 1.0 + Mf.Value * (1.0 - St);
             W    : constant Positive := Wk'First + I;
@@ -169,13 +167,13 @@ is
       return (Success, 0, 0, Sum);
    end Prepare;
    function Mixture_Params
-     (Mix    : N.Mixture;
-      X      : N.Real_Array;
+     (Mix    : Mix_Type;
+      X      : Vec;
       T      : Real;
-      Work   : in out N.Real_Array;
-      Params : out N.Mix_Params) return Error
+      Work   : in out Vec;
+      Params : out Params_Type) return Error
    is
-      Sum      : constant N.Scalar_Result := Prepare (Mix, X, T, Work, False);
+      Sum      : constant Result := Prepare (Mix, X, T, Work, False);
       Nn       : constant Natural := Count (Mix);
       A, B, Da : Real := 0.0;
    begin
@@ -216,10 +214,9 @@ is
       return (Success, 0, 0, "");
    end Mixture_Params;
    function Mixture_D2a_Dt2
-     (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array)
-      return N.Scalar_Result
+     (Mix : Mix_Type; X : Vec; T : Real; Work : in out Vec) return Result
    is
-      Sum    : constant N.Scalar_Result := Prepare (Mix, X, T, Work, True);
+      Sum    : constant Result := Prepare (Mix, X, T, Work, True);
       Nn     : constant Natural := Count (Mix);
       Result : Real := 0.0;
    begin
