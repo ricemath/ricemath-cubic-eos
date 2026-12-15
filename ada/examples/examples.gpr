@@ -1,0 +1,9 @@
+with "../ricemath_cubic_eos.gpr";
+project Examples is
+   Build_Root := external ("ADA_BUILD_ROOT", "../../target/ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Build_Root & "/examples";
+   for Exec_Dir use Build_Root & "/bin";
+   for Main use ("cubic_main.adb");
+   package Compiler renames Ricemath_Cubic_Eos.Compiler;
+end Examples;
