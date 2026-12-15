@@ -16,7 +16,6 @@ is
    is (if Ops.Is_Finite (V)
        then (Success, 0, 0, V)
        else (No_Value, 0, Nonfinite.Reason_Length, Nonfinite));
-   function Check (Z, K : Vec) return Result;
    function Check (Z, K : Vec) return Result is
       Sum : Real := 0.0;
       Bad : constant Error :=

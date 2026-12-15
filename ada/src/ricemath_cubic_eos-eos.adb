@@ -7,85 +7,36 @@ is
      "1 + m (1 - sqrt(T / Tc)) must be > 0 "
      & "(far above the critical temperature)";
 
-   function Deltas (Model : Family) return Delta_Pair is
-   begin
-      case Model is
-         when Van_Der_Waals =>
-            return (0.0, 0.0);
-
-         when Srk           =>
-            return (1.0, 0.0);
-
+   function Deltas (Model : Family) return Delta_Pair
+   is (case Model is
+         when Van_Der_Waals => (0.0, 0.0),
+         when Srk           => (1.0, 0.0),
          when Pr | Pr78     =>
-            return
-              (Ops.From_F64 (2.414_213_562_373_095),
-               Ops.From_F64 (-0.414_213_562_373_095_05));
-      end case;
-   end Deltas;
+           (Ops.From_F64 (2.414_213_562_373_095),
+            Ops.From_F64 (-0.414_213_562_373_095_05)));
+   function Delta_Diff (Model : Family) return Real
+   is (case Model is
+         when Van_Der_Waals => 0.0,
+         when Srk           => 1.0,
+         when Pr | Pr78     => Ops.From_F64 (2.828_427_124_746_19));
+   function Omega_A (Model : Family) return Real
+   is (Ops.From_F64
+         (case Model is
+            when Van_Der_Waals => 0.421_875,
+            when Srk           => 0.427_480_233_540_341_4,
+            when Pr | Pr78     => 0.457_235_528_921_382_2));
+   function Omega_B (Model : Family) return Real
+   is (Ops.From_F64
+         (case Model is
+            when Van_Der_Waals => 0.125,
+            when Srk           => 0.086_640_349_964_957_72,
+            when Pr | Pr78     => 0.077_796_073_903_888_46));
 
-   function Delta_Diff (Model : Family) return Real is
-   begin
-      case Model is
-         when Van_Der_Waals =>
-            return 0.0;
+   function From_Error (Fault : Error) return N.Scalar_Result
+   is (if Fault.Kind = Success
+       then (Success, 0, 0, 0.0)
+       else (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault));
 
-         when Srk           =>
-            return 1.0;
-
-         when Pr | Pr78     =>
-            return Ops.From_F64 (2.828_427_124_746_19);
-      end case;
-   end Delta_Diff;
-
-   function Omega_A (Model : Family) return Real is
-   begin
-      case Model is
-         when Van_Der_Waals =>
-            return Ops.From_F64 (0.421_875);
-
-         when Srk           =>
-            return Ops.From_F64 (0.427_480_233_540_341_4);
-
-         when Pr | Pr78     =>
-            return Ops.From_F64 (0.457_235_528_921_382_2);
-      end case;
-   end Omega_A;
-
-   function Omega_B (Model : Family) return Real is
-   begin
-      case Model is
-         when Van_Der_Waals =>
-            return Ops.From_F64 (0.125);
-
-         when Srk           =>
-            return Ops.From_F64 (0.086_640_349_964_957_72);
-
-         when Pr | Pr78     =>
-            return Ops.From_F64 (0.077_796_073_903_888_46);
-      end case;
-   end Omega_B;
-
-   function From_Error (Fault : Error) return N.Scalar_Result;
-   function From_Error (Fault : Error) return N.Scalar_Result is
-   begin
-      case Fault.Kind is
-         when Success        =>
-            return (Success, 0, 0, 0.0);
-
-         when Invalid_Input  =>
-            return
-              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
-
-         when No_Value       =>
-            return (No_Value, Fault.Name_Length, Fault.Reason_Length, Fault);
-
-         when No_Convergence =>
-            return
-              (No_Convergence, Fault.Name_Length, Fault.Reason_Length, Fault);
-      end case;
-   end From_Error;
-
-   function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
       if Ops.Is_Finite (V) then
@@ -105,7 +56,6 @@ is
       return Invalid (Name, "must be finite and greater than 0");
    end Check_Positive;
 
-   function Check_Omega (W : Real) return Error;
    function Check_Omega (W : Real) return Error is
    begin
       if Ops.Is_Finite (W) and then W >= -1.0 and then W <= 3.0 then
@@ -114,7 +64,6 @@ is
       return Invalid ("omega", "must be finite and in [-1, 3]");
    end Check_Omega;
 
-   function Check_Component (Comp : N.Component) return Error;
    function Check_Component (Comp : N.Component) return Error is
       Tc_Check : constant Error := Check_Positive ("tc", Comp.Tc);
    begin
