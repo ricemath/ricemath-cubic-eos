@@ -29,3 +29,4 @@ Python wheel and PyO3 checks passed. Perl syntax, lint and formatting passed; Pe
 Perl tests and standalone package checks passed. MATLAB lint, builds and replay passed with zero differences; waiting for final interface checks.
 MATLAB full replay passed. Excel type, lint, formatting and manifest checks passed; Node custom-function tests are running.
 All 22 Excel Node tests passed, including 4097 replay rows. Windows XLL cross-build passed and its lint/tests are the final gate checks.
+The final XLL Wine harness hit a second sandbox path: /run/user/1000 is read-only. Restarting the gate with a private writable XDG_RUNTIME_DIR as well as the writable cache; no source or gate weakening.
