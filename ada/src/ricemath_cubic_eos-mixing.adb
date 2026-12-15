@@ -5,6 +5,7 @@ package body Ricemath_Cubic_Eos.Mixing
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: mixing formulas use float arithmetic.
+   subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
    use type N.Component_View, N.Real_View;
@@ -77,7 +78,8 @@ is
       return (Params.A * P / (Rt * Rt), Params.B * P / Rt);
    end Reduced;
    function Fail (Fault : Error) return N.Scalar_Result
-   is (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault);
+   is (Bad_Kind (Fault.Kind), Fault.Name_Length, Fault.Reason_Length, Fault);
+   function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
       if Ops.Is_Finite (V) then
@@ -162,7 +164,10 @@ is
    begin
       if Total.Kind /= Success then
          return
-           (Total.Kind, Total.Name_Length, Total.Reason_Length, Total.Fault);
+           (Bad_Kind (Total.Kind),
+            Total.Name_Length,
+            Total.Reason_Length,
+            Total.Fault);
       end if;
       for I in 0 .. Nn - 1 loop
          declare

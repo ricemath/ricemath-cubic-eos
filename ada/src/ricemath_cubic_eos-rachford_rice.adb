@@ -4,10 +4,12 @@ package body Ricemath_Cubic_Eos.Rachford_Rice
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: root iteration uses float arithmetic.
+   subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
    package Ops is new Float_Ops (Real);
    Ok : constant Error := (Success, 0, 0, "");
    function Fail (Fault : Error) return N.Scalar_Result
-   is (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault);
+   is (Bad_Kind (Fault.Kind), Fault.Name_Length, Fault.Reason_Length, Fault);
+   function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
       if Ops.Is_Finite (V) then

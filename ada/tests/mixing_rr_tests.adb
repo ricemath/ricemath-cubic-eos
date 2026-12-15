@@ -13,6 +13,7 @@ package body Mixing_Rr_Tests is
       type Real is digits <>;
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
+      subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
       package N is new Numerics (Real);
       package M is new Mixing (Real, N);
       package Q is new Rachford_Rice (Real, N);
@@ -88,7 +89,7 @@ package body Mixing_Rr_Tests is
             begin
                if Fault.Kind /= Success then
                   return
-                    (Fault.Kind,
+                    (Bad_Kind (Fault.Kind),
                      Fault.Name_Length,
                      Fault.Reason_Length,
                      Fault);
@@ -117,7 +118,7 @@ package body Mixing_Rr_Tests is
             begin
                if Built.Kind /= Success then
                   return
-                    (Built.Kind,
+                    (Bad_Kind (Built.Kind),
                      Built.Name_Length,
                      Built.Reason_Length,
                      Built.Fault);
@@ -130,7 +131,11 @@ package body Mixing_Rr_Tests is
                   I : constant Natural := Natural (Args (4));
                begin
                   if P.Kind /= Success then
-                     return (P.Kind, P.Name_Length, P.Reason_Length, P.Fault);
+                     return
+                       (Bad_Kind (P.Kind),
+                        P.Name_Length,
+                        P.Reason_Length,
+                        P.Fault);
                   end if;
                   return
                     (Success,
