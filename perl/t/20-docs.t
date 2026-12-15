@@ -69,6 +69,34 @@ for my $name (@Math::RiceMath::CubicEos::EXPORT_OK) {
     ok $text =~ m{`\Q$name\E`}xms, "the document names $name";
 }
 
+# Given the document, it is a user page without internal terms.
+ok $text =~ m{^<!--\ user-page\ -->$}xms, 'the document has the user-page marker';
+my ($main) = split /^\#\#\ Technical\ notes$/xms, $text;
+for my $banned ( 'dev-0', 'PLAN.md', 'mutants', 'fixture', 'route O', 'route X',
+    'names no overlap' )
+{
+    ok index( $main, $banned ) < 0, "the document has no internal term $banned";
+}
+for my $heading ( '## Status', '## Why this route', '## Lint and tests' ) {
+    ok index( $text, "\n$heading\n" ) < 0, "the document has no section $heading";
+}
+
+# Given each exported function, the document has its own section with all seven fields.
+my @fields = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
+my %section;
+while ( $text =~ m{^\#\#\#\ `(\w+)`\n(.*?)(?=^\#\#\#?\ |\z)}xmsg ) {
+    $section{$1} = $2;
+}
+for my $name ( grep { !m{_f32\z}xms } @Math::RiceMath::CubicEos::EXPORT_OK ) {
+    ok exists $section{$name}, "the document has a section for $name";
+    my $body = $section{$name} // q{};
+    for my $field (@fields) {
+        ok index( $body, "**$field:**" ) >= 0, "the section of $name has the field $field";
+    }
+    ok $body =~ m{^\|\ Name\ \|\ Type\ \|\ Unit\ \|\ Meaning\ \|\ Limits\ \|$}xms,
+        "the section of $name has an inputs table";
+}
+
 done_testing;
 
 1;
