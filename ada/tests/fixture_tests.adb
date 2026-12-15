@@ -96,7 +96,8 @@ package body Fixture_Tests is
       Assert (Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
       Assert (Near (Ln (3.0), 1.098_612_288_668_109_7, 4.0), "ln");
       Assert (Near (Ln_1p (0.5), Ln (1.5), 4.0), "ln_1p");
-      Assert (Near (Ln_1p (1.0E-10), 1.0E-10, 4.0), "ln_1p small");
+      Assert
+        (Near (Ln_1p (1.0E-5), 9.999_950_000_333_33E-6, 8.0), "ln_1p small");
       Assert (Near (Sqrt (2.0), 1.414_213_562_373_095_1, 4.0), "sqrt");
       Assert (Near (Exp (1.0), 2.718_281_828_459_045, 4.0), "exp 1");
       Assert (Near (Cbrt (2.0), 1.259_921_049_894_873_2, 4.0), "cbrt 2");

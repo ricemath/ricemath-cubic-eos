@@ -43,14 +43,12 @@ package body Replay_Helper is
       begin
          for I in 1 .. 7 loop
             declare
-               F : constant String :=
-                 Field (Table, R, Col ("a" & Character'Val (48 + I)));
+               C : constant Natural :=
+                 Column_Index (Table, "a" & Character'Val (48 + I));
             begin
-               if not Is_Absent (F) then
+               if C /= 0 and then not Is_Absent (Field (Table, R, C)) then
                   Count := Count + 1;
-                  Args (Count) :=
-                    Real
-                      (Number (Table, R, Col ("a" & Character'Val (48 + I))));
+                  Args (Count) := Real (Number (Table, R, C));
                end if;
             end;
          end loop;
