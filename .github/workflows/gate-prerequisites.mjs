@@ -281,39 +281,55 @@ test('Given a cargo that exits 1, when checked, then the package step fails', ()
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test('Given the release workflow, when inspected, then it publishes only from a checked tag', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n(?=\S)/m);
   assert.equal([...workflow.matchAll(/^on:/gm)].length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
   assert.match(workflow, /^permissions:\n  contents: read\n/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.equal([...workflow.matchAll(/secrets\./g)].length, 1);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
   const jobs = workflow.slice(workflow.indexOf('\njobs:\n'));
   const check = jobs.slice(jobs.indexOf('\n  check:\n'), jobs.indexOf('\n  publish-crate:\n'));
-  const publish = jobs.slice(jobs.indexOf('\n  publish-crate:\n'));
+  const publish = jobs.match(/\n  publish-crate:\n(?:(?!^  \S|^\S)[\s\S])*/m)?.[0] ?? '';
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
-  assert.equal([...workflow.matchAll(/id-token: write/g)].length, 1);
-  assert.match(publish, /id-token: write/);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /found=true/);
-  for (const marker of ['uses: rust-lang/crates-io-auth-action@', 'run: cargo publish --locked']) {
-    const start = publish.indexOf(`- ${marker}`);
-    assert.ok(start >= 0, `missing step: ${marker}`);
-    const next = publish.indexOf('\n      - ', start + 1);
-    const stepText = publish.slice(start, next < 0 ? undefined : next);
-    assert.match(stepText, /if: steps\.exists\.outputs\.found == 'false'/);
-  }
-  assert.match(publish, /crates-io-auth-action@[a-f0-9]{40} # v1\.0\.6\n\s+id: auth/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const publishSteps = publish.split('\n      - ').slice(1);
+  const publishStep = publishSteps.find((step) => step.startsWith('run: cargo publish --locked\n'));
+  assert.ok(publishStep, 'missing cargo publish step');
+  assert.match(publishStep, /^        if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishStep, /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/m);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   for (const [, action, tag] of workflow.matchAll(/uses: (\S+)(.*)/g)) {
     assert.match(action, /^[\w.-]+\/[\w.-]+@[a-f0-9]{40}$/);
     assert.match(tag, /^ # v\d+\.\d+\.\d+$/);
   }
+}
+
+test('Given the release workflow, when inspected, then it publishes only from a checked tag', () => {
+  checkReleaseWorkflow(readFileSync(new URL('./release.yml', import.meta.url), 'utf8'));
 });
+
+for (const placement of ['job level', 'another step', 'a second step as well']) {
+  test(`Given the release token at ${placement}, when checked, then the workflow fails`, () => {
+    const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+    assert.ok(workflow.includes(tokenEnv), 'negative test must move the publish token');
+    const withoutToken = workflow.replace(tokenEnv, '');
+    let changed;
+    if (placement === 'job level') {
+      changed = withoutToken.replace('  publish-crate:\n',
+        '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+    } else {
+      changed = (placement === 'another step' ? withoutToken : workflow)
+        + '      - run: echo extra-step\n' + tokenEnv;
+    }
+    assert.throws(() => checkReleaseWorkflow(changed), { name: 'AssertionError' });
+  });
+}
 
 // Execute only command stubs. The setup must supply every offline prerequisite.
 function setupCalls(source) {
