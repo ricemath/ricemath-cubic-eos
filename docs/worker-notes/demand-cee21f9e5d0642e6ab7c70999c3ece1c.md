@@ -9,3 +9,4 @@ All 12 AUnit tests pass after the zero-product fix, including both precisions an
 Ada formatting passes for all source and test files. The repository gate has passed manifest checks, lint checks, and is building the Rust test suite; no additional source changes are needed so far.
 The gate Rust test build completed and the core, mixing, Rachford–Rice, fixture, and validation suites are passing. I am waiting for the remaining repository checks; the Ada-focused suite is already green.
 The full default Rust and C API tests passed. I tightened the new second-derivative scaling property to exact equality because multiplying every feed by four preserves its normalized values exactly; the gate will check the final Ada source.
+Default Rust, C API, and SIMD tests are green. The gate continues through the remaining builds and language checks; the final Ada scaling assertion now requires exact agreement.
