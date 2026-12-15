@@ -137,17 +137,8 @@ package body Mixing_Rr_Tests is
          K    : constant Vec := Vector (Natural (A (1)), "k");
          L, V : Vec (1 .. X'Length) := [others => 0.0];
       begin
-         if Selected < 2 then
-            return Mix_Call (A);
-         elsif Selected = 2 then
-            declare
-               F : constant Scalar := Q.Rachford_Rice (X, K);
-            begin
-               if F.Kind /= Success then
-                  return Outcome (F.Fault);
-               end if;
-               return Outcome (F);
-            end;
+         if Selected = 2 then
+            return Outcome (Q.Rachford_Rice (X, K));
          end if;
          declare
             F : constant Error := Q.Phase_Compositions (X, K, A (2), L, V);
@@ -171,7 +162,9 @@ package body Mixing_Rr_Tests is
       begin
          Selected := Id;
          declare
-            Got : constant R.Report := R.Replay (T, Name, Call'Access);
+            Got : constant R.Report :=
+              R.Replay
+                (T, Name, (if Id < 2 then Mix_Call'Access else Call'Access));
          begin
             Check (Got.Failures = 0);
             Check
@@ -192,7 +185,7 @@ package body Mixing_Rr_Tests is
             declare
                A    : constant R.Real_Array :=
                  [Num (T, Row, 2), Num (T, Row, 3), Num (T, Row, 4)];
-               Got  : constant R.Outcome := Call (A);
+               Got  : constant R.Outcome := Mix_Call (A);
                Want : constant String := Field (T, Row, 5);
             begin
                if Got.Error_Length > 0 then
