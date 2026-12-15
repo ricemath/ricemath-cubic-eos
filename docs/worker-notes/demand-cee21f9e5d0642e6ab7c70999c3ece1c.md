@@ -22,3 +22,4 @@ The C API documentation example test passed after 188.59 seconds; it is an exist
 The writable cache resolved the environment failure: Go staticcheck, golangci-lint and race tests passed. The gate is running Go cross builds before the Ada section.
 Go cross builds and standalone-module checks passed. The gate Ada build passed with warnings as errors and has reached Ada formatting and validation.
 The gate Ada build, formatting, SPARK proof, all 12 AUnit tests and Ada gate regression tests passed. gnatcheck is unavailable and was skipped by the declared gate. The gate is now checking the remaining language bindings.
+The gate progressed through Python bindings and into Perl formatting with no new failure. All task code and tests are complete; only the remaining full-gate checks are pending.
