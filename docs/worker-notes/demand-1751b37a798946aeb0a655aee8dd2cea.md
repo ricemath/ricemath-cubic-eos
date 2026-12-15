@@ -6,3 +6,4 @@ The batch API has three functions and scalar-force hooks. Added documentation te
 Both documentation tests failed as intended before documentation changes. The timing harness now converts batch errors locally; README and the gate check are added. Measuring AVX2 on Intel Broadwell.
 Recorded 18 measured rows with three modes each; SIMD often loses to the scalar loop. Fixed clippy core imports and statement formatting. Focused documentation checks and the full gate are running.
 Focused documentation tests pass and SIMD benchmark clippy passes without exceptions. The full gate has passed prerequisite, fixture, page, spec, formatting and workspace clippy checks; waiting for the remaining checks.
+- 2026-12-15T06:02:14Z launcher: no commit for 61 s; 275 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
