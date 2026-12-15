@@ -729,6 +729,17 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
+### force_scalar_kernel
+**In plain words:** Makes the batch functions use the scalar kernel. It exists with the `simd` feature. Tests use it to compare the kernels.
+
+**Inputs:** `on` (true forces the scalar kernel, false lets the processor check choose).
+
+**Result:** None. `batch_kernel` then names the kernel in use.
+
+**It fails when:** It does not fail.
+
+**Method:** Sets a flag that the kernel choice reads.
+
 ## Number operations through Float
 
 These are methods of the Float trait.

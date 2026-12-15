@@ -198,27 +198,6 @@ UNSAFE_MOD = (
 )
 
 
-def check_unsafe(root: Path, lib: str) -> list[str]:
-    """Require the two unsafe_code lines and the one `expect(unsafe_code)` on `mod simd;`."""
-    faults = [
-        f"check_lints: src/lib.rs: missing {line}"
-        for line in UNSAFE_LINES
-        if not re.search(f"^{re.escape(line)}$", lib, re.MULTILINE)
-    ]
-    if not re.search(UNSAFE_MOD, lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing the cfg(feature = simd) mod simd exception")
-    pattern = re.compile(r"\bexpect\s*\(\s*unsafe_code\b")
-    faults.extend(
-        f"check_lints: {name}: expect(unsafe_code) only on mod simd in lib.rs"
-        for name in (path.relative_to(root).as_posix() for path in files(root))
-        if name.startswith("src/")
-        and name.endswith(".rs")
-        and name != "src/lib.rs"
-        and pattern.search((root / name).read_text(encoding="utf-8"))
-    )
-    return faults
-
-
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -237,7 +216,22 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    faults.extend(check_unsafe(root, lib))
+    faults.extend([
+        f"check_lints: src/lib.rs: missing {line}"
+        for line in UNSAFE_LINES
+        if not re.search(f"^{re.escape(line)}$", lib, re.MULTILINE)
+    ])
+    if not re.search(UNSAFE_MOD, lib, re.MULTILINE):
+        faults.append("check_lints: src/lib.rs: missing the cfg(feature = simd) mod simd exception")
+    pattern = re.compile(r"\bexpect\s*\(\s*unsafe_code\b")
+    faults.extend(
+        f"check_lints: {name}: expect(unsafe_code) only on mod simd in lib.rs"
+        for name in (path.relative_to(root).as_posix() for path in files(root))
+        if name.startswith("src/")
+        and name.endswith(".rs")
+        and name != "src/lib.rs"
+        and pattern.search((root / name).read_text(encoding="utf-8"))
+    )
     return faults
 
 
