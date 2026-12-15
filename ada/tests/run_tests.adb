@@ -132,12 +132,14 @@ with AUnit.Test_Suites;
 with Foundation_Tests;
 with Fixture_Tests;
 with Eos_Tests;
+with Mixing_Rr_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
    package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Test);
    package Eos_Caller is new AUnit.Test_Caller (Eos_Tests.Test);
+   package Mixing_Caller is new AUnit.Test_Caller (Mixing_Rr_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -184,6 +186,14 @@ procedure Run_Tests is
         (Eos_Caller.Create
            ("Given EOS inputs, when evaluated, then Rust properties hold",
             Eos_Tests.Properties'Access));
+      Result.Add_Test
+        (Mixing_Caller.Create
+           ("Given mixing and RR f64 rows, when replayed, then bounds hold",
+            Mixing_Rr_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Mixing_Caller.Create
+           ("Given mixing and RR f32 rows, when replayed, then bounds hold",
+            Mixing_Rr_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
