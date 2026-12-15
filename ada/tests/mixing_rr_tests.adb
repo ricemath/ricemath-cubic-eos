@@ -68,6 +68,7 @@ package body Mixing_Rr_Tests is
          Text : constant String :=
            (if F.Kind = Invalid_Input
             then "InvalidInput:" & F.Name
+            elsif F.Kind = No_Convergence then "NoConvergence"
             else "NoValue");
       begin
          return (Text'Length, 0.0, Text);
@@ -314,6 +315,46 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k",
             "zero feed straddle");
       end Input_Properties;
+      procedure Feed_And_K_Checks;
+      procedure Feed_And_K_Checks is
+         Nan : constant Real := Real (Number ("nan"));
+         Inf : constant Real := Real (Number ("inf"));
+         procedure Check (Z, K : Vec; Name, Reason : String);
+         procedure Check (Z, K : Vec; Name, Reason : String) is
+            Root : constant Scalar := Q.Rachford_Rice (Z, K);
+            L, V : Vec (1 .. Z'Length) := [others => 7.0];
+            F    : constant Error := Q.Phase_Compositions (Z, K, Nan, L, V);
+         begin
+            Assert
+              (Root.Kind = Invalid_Input
+               and then Root.Fault.Name = Name
+               and then Root.Fault.Reason = Reason, "root input precedence");
+            Assert
+              (F.Kind = Invalid_Input and then F.Name = Name
+               and then F.Reason = Reason, "phase input precedence");
+            Assert
+              ((for all Xi of L => Xi = 7.0)
+               and (for all Yi of V => Yi = 7.0), "inputs precede writes");
+         end Check;
+         Fraction_Error : constant String :=
+           "needs one finite entry >= 0 for each component and a sum > 0";
+         Positive_Error : constant String := "must be finite and greater than 0";
+      begin
+         --  Given invalid feeds and K, when called, then z precedes k and v.
+         Check ([], [], "z", Fraction_Error);
+         Check ([0.0, 0.0], [], "z", Fraction_Error);
+         Check ([-1.0, 2.0], [], "z", Fraction_Error);
+         Check ([Nan, 1.0], [], "z", Fraction_Error);
+         Check ([Real'Last, Real'Last], [], "z", Fraction_Error);
+         Check ([0.5, 0.5], [2.0], "k", "needs one K value per component");
+         Check ([0.5, 0.5], [2.0, 0.0], "k", Positive_Error);
+         Check ([0.5, 0.5], [2.0, Inf], "k", Positive_Error);
+         Check ([0.5, 0.5], [Nan, 0.5], "k", Positive_Error);
+         Assert
+           (Q.Rachford_Rice ([0.5, 0.5], [1.0, 1.0]).Kind = Invalid_Input
+            and Q.Rachford_Rice ([0.5, 0.5], [0.2, 0.5]).Kind = Invalid_Input,
+            "K must straddle one");
+      end Feed_And_K_Checks;
       procedure Extreme_K;
       procedure Extreme_K is
          Z    : constant Vec := [0.5, 0.5];
@@ -377,8 +418,12 @@ package body Mixing_Rr_Tests is
          P     : constant Par := Params (B, [0.3, 0.7], 300.0, W);
          P4    : constant Par := Params (B, [1.2, 2.8], 300.0, D);
          Prv   : constant Par := Params (Rev, [0.7, 0.3], 300.0, D);
+         Zero  : constant Par :=
+           Params (Build (Cs'Unchecked_Access, Pr), [0.3, 0.7], 300.0, D);
          D2    : constant Scalar :=
            M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
+         D4    : constant Scalar :=
+           M.Mixture_D2a_Dt2 (B, [1.2, 2.8], 300.0, D);
          Low   : constant Par := Params (B, [0.3, 0.7], 299.0, D);
          High  : constant Par := Params (B, [0.3, 0.7], 301.0, D);
          Dummy : Par;
@@ -393,6 +438,8 @@ package body Mixing_Rr_Tests is
             and Near (P.A, Prv.A)
             and Near (P.Da_Dt, Prv.Da_Dt),
             "scale/order");
+         Assert (P.A < Zero.A, "positive kij lowers attraction");
+         Assert (Near (D2.Value, D4.Value), "second derivative scale");
          Assert (Near (0.3 * W (9) + 0.7 * W (10), P.A), "work sum");
          Assert
            (abs (D2.Value - (High.Da_Dt - Low.Da_Dt) / 2.0) < 1.0E-9,
@@ -451,6 +498,7 @@ package body Mixing_Rr_Tests is
       Interaction_Rules;
       Input_Properties;
       Extreme_K;
+      Feed_And_K_Checks;
       Pure_Properties;
    end Run;
    procedure Replay_F64 (Object : in out Test) is
