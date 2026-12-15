@@ -235,21 +235,24 @@ package body Mixing_Rr_Tests is
       begin
          for Code in 20 .. 26 loop
             declare
-               X : constant Vec := Vector (Code, "x");
-               K : constant Vec := Vector (Code, "k");
-               L, V : Vec (X'Range) := [others => 0.0];
-               F : constant Scalar := Q.Rachford_Rice (X, K);
+               X     : constant Vec := Vector (Code, "x");
+               K     : constant Vec := Vector (Code, "k");
+               L, V  : Vec (X'Range) := [others => 0.0];
+               F     : constant Scalar := Q.Rachford_Rice (X, K);
                Fault : constant Error :=
                  Q.Phase_Compositions (X, K, F.Value, L, V);
                Total : constant Real := X'Reduce ("+", 0.0);
             begin
                Check (Fault.Kind = Success);
                for I in X'Range loop
-                  Check (Near ((1.0 - F.Value) * L (I) + F.Value * V (I),
-                               X (I) / Total));
+                  Check
+                    (Near
+                       ((1.0 - F.Value) * L (I) + F.Value * V (I),
+                        X (I) / Total));
                end loop;
-               Check (Near (L'Reduce ("+", 0.0), 1.0)
-                      and Near (V'Reduce ("+", 0.0), 1.0));
+               Check
+                 (Near (L'Reduce ("+", 0.0), 1.0)
+                  and Near (V'Reduce ("+", 0.0), 1.0));
             end;
          end loop;
       end Balance;
