@@ -5,3 +5,4 @@ Baseline Ada AUnit suite passed all 12 tests; the line count includes the EOS de
 Next: simplify shared validation and test assertions while retaining all fixture rows and properties.
 Merged EOS fixture dispatch into the existing mixing/RR replay harness; retained fixture counts and property assertions.
 The compiler required prior helper specs; restored them and corrected assertion refactoring before rerunning tests.
+Combined EOS properties with the shared numeric harness; all prior assertion cases remain, and shared fraction/error checks replace duplication.

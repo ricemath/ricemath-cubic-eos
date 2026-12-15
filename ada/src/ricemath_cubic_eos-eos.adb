@@ -2,6 +2,7 @@ package body Ricemath_Cubic_Eos.Eos
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: EOS formulas use float arithmetic and library math.
+   subtype Result is N.Scalar_Result;
    Ok          : constant Error := (Success, 0, 0, "");
    Root_Reason : constant String :=
      "1 + m (1 - sqrt(T / Tc)) must be > 0 "
@@ -30,7 +31,7 @@ is
             when Van_Der_Waals => 0.125,
             when Srk           => 0.086_640_349_964_957_72,
             when Pr | Pr78     => 0.077_796_073_903_888_46));
-   function From_Error (Fault : Error) return N.Scalar_Result
+   function From_Error (Fault : Error) return Result
    is (case Fault.Kind is
          when Success        => (Success, 0, 0, 0.0),
          when Invalid_Input  =>
@@ -38,20 +39,18 @@ is
          when No_Value       => (No_Value, 0, Fault.Reason_Length, Fault),
          when No_Convergence =>
            (No_Convergence, 0, Fault.Reason_Length, Fault));
-   function Value (V : Real) return N.Scalar_Result is
-   begin
-      if Ops.Is_Finite (V) then
-         return (Success, 0, 0, V);
-      end if;
-      return
-        From_Error
-          (Failure (No_Value, "the result is not a finite value of the type"));
-   end Value;
+   function Value (V : Real) return Result
+   is (if Ops.Is_Finite (V)
+       then (Success, 0, 0, V)
+       else
+         From_Error
+           (Failure
+              (No_Value, "the result is not a finite value of the type")));
    function Check_Fractions
-     (Name : String; X : N.Real_Array; Count : Natural) return N.Scalar_Result
+     (Name : String; X : N.Real_Array; Count : Natural) return Result
    is
       Sum : Real := 0.0;
-      Bad : constant N.Scalar_Result :=
+      Bad : constant Result :=
         From_Error
           (Invalid
              (Name,
@@ -86,13 +85,12 @@ is
       Tc_Check : constant Error := Check_Positive ("tc", Comp.Tc);
       Pc_Check : constant Error := Check_Positive ("pc", Comp.Pc);
    begin
-      if Tc_Check.Kind /= Success then
-         return Tc_Check;
-      end if;
-      if Pc_Check.Kind /= Success then
-         return Pc_Check;
-      end if;
-      return Check_Omega (Comp.Omega);
+      return
+        (if Tc_Check.Kind /= Success
+         then Tc_Check
+         elsif Pc_Check.Kind /= Success
+         then Pc_Check
+         else Check_Omega (Comp.Omega));
    end Check_Component;
    function M_Of (Model : Family; W : Real) return Real;
    function M_Of (Model : Family; W : Real) return Real is
@@ -109,7 +107,7 @@ is
                   ((0.016_666 * V - 0.164_423) * V + 1.485_03) * V + 0.379_642
                 else (-0.269_92 * V + 1.542_26) * V + 0.374_64));
    end M_Of;
-   function M_Factor (Model : Family; Omega : Real) return N.Scalar_Result is
+   function M_Factor (Model : Family; Omega : Real) return Result is
       Check : constant Error := Check_Omega (Omega);
    begin
       if Check.Kind /= Success then
@@ -127,7 +125,7 @@ is
    begin
       return (1.0 + M * (1.0 - St), St, M);
    end Root_Factor;
-   function Alpha (Model : Family; Omega, Tr : Real) return N.Scalar_Result is
+   function Alpha (Model : Family; Omega, Tr : Real) return Result is
       Check      : constant Error := Check_Omega (Omega);
       Temp_Check : constant Error := Check_Positive ("tr", Tr);
    begin
@@ -154,10 +152,10 @@ is
    end Critical_A;
    function Pure
      (Model : Family; Comp : N.Component; T : Real; Derivative : Boolean)
-      return N.Scalar_Result;
+      return Result;
    function Pure
      (Model : Family; Comp : N.Component; T : Real; Derivative : Boolean)
-      return N.Scalar_Result
+      return Result
    is
       Check      : constant Error := Check_Component (Comp);
       Temp_Check : constant Error := Check_Positive ("t", T);
@@ -183,14 +181,12 @@ is
          return Value (Critical_A (Model, Comp) * (R.S * R.S));
       end;
    end Pure;
-   function Pure_A
-     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
+   function Pure_A (Model : Family; Comp : N.Component; T : Real) return Result
    is (Pure (Model, Comp, T, False));
    function Pure_Da_Dt
-     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
+     (Model : Family; Comp : N.Component; T : Real) return Result
    is (Pure (Model, Comp, T, True));
-   function Pure_B (Model : Family; Comp : N.Component) return N.Scalar_Result
-   is
+   function Pure_B (Model : Family; Comp : N.Component) return Result is
       Check : constant Error := Check_Component (Comp);
    begin
       if Check.Kind /= Success then

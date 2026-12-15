@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with GNAT.Source_Info;
 with Fixture_Reader;
+with Ada.Strings.Fixed;
 with Replay_Helper;
 with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Eos;
@@ -47,39 +48,30 @@ package body Mixing_Rr_Tests is
       Nan      : constant Real := Real (Number ("nan"));
       Inf      : constant Real := Real (Number ("inf"));
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
+      function Parse_Vector (Text : String) return Vec;
+      function Parse_Vector (Text : String) return Vec is
+         Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
+      begin
+         if Text = "-" then
+            return [];
+         elsif Comma = 0 then
+            return [Real (Number (Text))];
+         end if;
+         return
+           [Real (Number (Text (Text'First .. Comma - 1)))]
+           & Parse_Vector (Text (Comma + 1 .. Text'Last));
+      end Parse_Vector;
       function Vector (Code : Natural; Name : String) return Vec;
       function Vector (Code : Natural; Name : String) return Vec is
-         Data  : Vec (1 .. 64);
-         Count : Natural := 0;
       begin
          for Row in 1 .. Row_Count (Cases) loop
             if Natural (Number (Cases, Row, 1)) = Code
               and then Field (Cases, Row, 2) = Name
             then
-               declare
-                  Text  : constant String := Field (Cases, Row, 3);
-                  Start : Positive := Text'First;
-               begin
-                  if Text = "-" then
-                     return [1 .. 0 => 0.0];
-                  end if;
-                  for I in Text'Range loop
-                     if Text (I) = ',' or else I = Text'Last then
-                        Count := Count + 1;
-                        Data (Count) :=
-                          Real
-                            (Number
-                               (Text
-                                  (Start
-                                   .. (if Text (I) = ',' then I - 1 else I))));
-                        Start := I + 1;
-                     end if;
-                  end loop;
-                  return Data (1 .. Count);
-               end;
+               return Parse_Vector (Field (Cases, Row, 3));
             end if;
          end loop;
-         return [1 .. 0 => 0.0];
+         return [];
       end Vector;
       Cs       : aliased constant N.Component_Array :=
         [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
@@ -254,6 +246,13 @@ package body Mixing_Rr_Tests is
          Check (F.Kind = Success);
          return P;
       end Params;
+      procedure Bad (V : Scalar; Name, Reason : String);
+      procedure Bad (V : Scalar; Name, Reason : String) is
+      begin
+         Check (V.Kind = Invalid_Input);
+         Check (V.Fault.Name = Name);
+         Check (V.Fault.Reason = Reason);
+      end Bad;
       procedure Check_Properties;
       procedure Check_Properties is
          C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
@@ -308,14 +307,6 @@ package body Mixing_Rr_Tests is
       procedure Check_Errors;
       procedure Check_Errors is
          C               : constant N.Component := (369.89, 4.2512E6, 0.1521);
-         procedure Bad (V : N.Scalar_Result; Name, Reason : String);
-         procedure Bad (V : N.Scalar_Result; Name, Reason : String) is
-         begin
-            Check
-              (V.Kind = Invalid_Input
-               and then V.Fault.Name = Name
-               and then V.Fault.Reason = Reason);
-         end Bad;
          Positive_Reason : constant String :=
            "must be finite and greater than 0";
          Omega_Reason    : constant String := "must be finite and in [-1, 3]";
@@ -454,14 +445,8 @@ package body Mixing_Rr_Tests is
             L, V : Vec (1 .. Z'Length) := [others => 7.0];
             F    : constant Error := Compose (Z, K, Nan, L, V);
          begin
-            Check
-              (Rr.Kind = Invalid_Input
-               and then Rr.Fault.Name = Name
-               and then Rr.Fault.Reason = Reason);
-            Check
-              (F.Kind = Invalid_Input
-               and then F.Name = Name
-               and then F.Reason = Reason);
+            Bad (Rr, Name, Reason);
+            Check (Display (F) = Display (Invalid (Name, Reason)));
             Check ((for all Xi of L => Xi = 7.0));
             Check ((for all Yi of V => Yi = 7.0));
          end Bad_Feed;

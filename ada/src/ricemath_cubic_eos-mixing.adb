@@ -154,12 +154,12 @@ is
               Mix.Components (Mix.Components'First + I);
          begin
             for J in 0 .. Nn - 1 loop
-               S :=
-                 S
-                 + X (X'First + J)
-                   / Sum.Value
-                   * (1.0 - Kij (Mix, I, J))
-                   * Work (Work'First + J);
+               declare
+                  Xj : constant Real := X (X'First + J) / Sum.Value;
+               begin
+                  S :=
+                    S + Xj * (1.0 - Kij (Mix, I, J)) * Work (Work'First + J);
+               end;
             end loop;
             Work (W + 2 * Nn) := Work (W) * S;
             A := A + Xs * Work (W + 2 * Nn);
