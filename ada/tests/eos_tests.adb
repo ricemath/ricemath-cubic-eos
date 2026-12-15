@@ -10,7 +10,7 @@ package body Eos_Tests is
    procedure Check
      (Ok : Boolean; At_Line : String := GNAT.Source_Info.Source_Location) is
    begin
-      AUnit.Assertions.Check (Ok);
+      AUnit.Assertions.Assert (Ok, At_Line);
    end Check;
    use Ricemath_Cubic_Eos;
 

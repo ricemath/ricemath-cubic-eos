@@ -54,37 +54,27 @@ is
    end Value;
 
    function Check_Positive (Name : String; V : Real) return Error;
-   function Check_Positive (Name : String; V : Real) return Error is
-   begin
-      if Ops.Is_Finite (V) and then V > 0.0 then
-         return Ok;
-      end if;
-      return Invalid (Name, "must be finite and greater than 0");
-   end Check_Positive;
-
+   function Check_Positive (Name : String; V : Real) return Error
+   is (if Ops.Is_Finite (V) and then V > 0.0
+       then Ok
+       else Invalid (Name, "must be finite and greater than 0"));
    function Check_Omega (W : Real) return Error;
-   function Check_Omega (W : Real) return Error is
-   begin
-      if Ops.Is_Finite (W) and then W >= -1.0 and then W <= 3.0 then
-         return Ok;
-      end if;
-      return Invalid ("omega", "must be finite and in [-1, 3]");
-   end Check_Omega;
+   function Check_Omega (W : Real) return Error
+   is (if Ops.Is_Finite (W) and then W >= -1.0 and then W <= 3.0
+       then Ok
+       else Invalid ("omega", "must be finite and in [-1, 3]"));
 
    function Check_Component (Comp : N.Component) return Error;
    function Check_Component (Comp : N.Component) return Error is
       Tc_Check : constant Error := Check_Positive ("tc", Comp.Tc);
+      Pc_Check : constant Error := Check_Positive ("pc", Comp.Pc);
    begin
       if Tc_Check.Kind /= Success then
          return Tc_Check;
       end if;
-      declare
-         Pc_Check : constant Error := Check_Positive ("pc", Comp.Pc);
-      begin
-         if Pc_Check.Kind /= Success then
-            return Pc_Check;
-         end if;
-      end;
+      if Pc_Check.Kind /= Success then
+         return Pc_Check;
+      end if;
       return Check_Omega (Comp.Omega);
    end Check_Component;
 
@@ -132,18 +122,15 @@ is
    end Root_Factor;
 
    function Alpha (Model : Family; Omega, Tr : Real) return N.Scalar_Result is
-      Check : constant Error := Check_Omega (Omega);
+      Check      : constant Error := Check_Omega (Omega);
+      Temp_Check : constant Error := Check_Positive ("tr", Tr);
    begin
       if Check.Kind /= Success then
          return From_Error (Check);
       end if;
-      declare
-         Tr_Check : constant Error := Check_Positive ("tr", Tr);
-      begin
-         if Tr_Check.Kind /= Success then
-            return From_Error (Tr_Check);
-         end if;
-      end;
+      if Temp_Check.Kind /= Success then
+         return From_Error (Temp_Check);
+      end if;
       declare
          R : constant Root_Data := Root_Factor (Model, Omega, Tr);
       begin
@@ -168,18 +155,15 @@ is
      (Model : Family; Comp : N.Component; T : Real; Derivative : Boolean)
       return N.Scalar_Result
    is
-      Check : constant Error := Check_Component (Comp);
+      Check      : constant Error := Check_Component (Comp);
+      Temp_Check : constant Error := Check_Positive ("t", T);
    begin
       if Check.Kind /= Success then
          return From_Error (Check);
       end if;
-      declare
-         T_Check : constant Error := Check_Positive ("t", T);
-      begin
-         if T_Check.Kind /= Success then
-            return From_Error (T_Check);
-         end if;
-      end;
+      if Temp_Check.Kind /= Success then
+         return From_Error (Temp_Check);
+      end if;
       declare
          R : constant Root_Data :=
            Root_Factor (Model, Comp.Omega, T / Comp.Tc);

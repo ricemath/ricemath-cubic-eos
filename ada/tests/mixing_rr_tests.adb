@@ -33,6 +33,9 @@ package body Mixing_Rr_Tests is
       subtype Mix is N.Mixture;
       package E is new Eos (Real, N);
       package Q is new Rachford_Rice (Real, N);
+      function Root (Z, K : Vec) return Scalar renames Q.Rachford_Rice;
+      function Compose (Z, K : Vec; V : Real; X, Y : in out Vec) return Error
+      renames Q.Phase_Compositions;
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       use Fixture_Reader;
@@ -134,36 +137,21 @@ package body Mixing_Rr_Tests is
       is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
-         function Eos_Call return Scalar;
-         function Eos_Call return Scalar is
-            F : constant Family := Family'Val (Integer (A (1)));
-         begin
-            case Selected is
-               when 4      =>
-                  return (Success, 0, 0, E.Omega_A (F));
-
-               when 5      =>
-                  return (Success, 0, 0, E.Omega_B (F));
-
-               when 6      =>
-                  return E.M_Factor (F, A (2));
-
-               when 7      =>
-                  return E.Alpha (F, A (2), A (3));
-
-               when 8      =>
-                  return E.Pure_A (F, (A (2), A (3), A (4)), A (5));
-
-               when 9      =>
-                  return E.Pure_Da_Dt (F, (A (2), A (3), A (4)), A (5));
-
-               when others =>
-                  return E.Pure_B (F, (A (2), A (3), A (4)));
-            end case;
-         end Eos_Call;
+         F : constant Family :=
+           (if Selected >= 4 then Family'Val (Integer (A (1))) else Pr);
       begin
          if Selected >= 4 then
-            return Outcome (Eos_Call);
+            return
+              Outcome
+                (case Selected is
+                   when 4      => (Success, 0, 0, E.Omega_A (F)),
+                   when 5      => (Success, 0, 0, E.Omega_B (F)),
+                   when 6      => E.M_Factor (F, A (2)),
+                   when 7      => E.Alpha (F, A (2), A (3)),
+                   when 8      => E.Pure_A (F, (A (2), A (3), A (4)), A (5)),
+                   when 9      =>
+                     E.Pure_Da_Dt (F, (A (2), A (3), A (4)), A (5)),
+                   when others => E.Pure_B (F, (A (2), A (3), A (4))));
          end if;
          declare
 
@@ -172,10 +160,10 @@ package body Mixing_Rr_Tests is
             L, V : Vec (1 .. X'Length) := [others => 0.0];
          begin
             if Selected = 2 then
-               return Outcome (Q.Rachford_Rice (X, K));
+               return Outcome (Root (X, K));
             end if;
             declare
-               F : constant Error := Q.Phase_Compositions (X, K, A (2), L, V);
+               F : constant Error := Compose (X, K, A (2), L, V);
                I : constant Natural := Natural (A (3));
             begin
                return
@@ -268,9 +256,8 @@ package body Mixing_Rr_Tests is
                X     : constant Vec := Vector (Code, "x");
                K     : constant Vec := Vector (Code, "k");
                L, V  : Vec (X'Range) := [others => 0.0];
-               F     : constant Scalar := Q.Rachford_Rice (X, K);
-               Fault : constant Error :=
-                 Q.Phase_Compositions (X, K, F.Value, L, V);
+               F     : constant Scalar := Root (X, K);
+               Fault : constant Error := Compose (X, K, F.Value, L, V);
                Total : constant Real := X'Reduce ("+", 0.0);
             begin
                Check (Fault.Kind = Success);
@@ -290,16 +277,14 @@ package body Mixing_Rr_Tests is
          L, V : Vec (7 .. 10) := [others => 7.0];
          Z    : constant Vec := [0.5, 0.5, 0.0];
          K    : constant Vec := [2.0, 0.5, 3.0];
-         F    : constant Error := Q.Phase_Compositions (Z, K, -0.5, L, V);
+         F    : constant Error := Compose (Z, K, -0.5, L, V);
       begin
          Check (F.Kind = Success);
          Check (L (9) = 0.0);
          Check (V (9) = 0.0);
          Check (L (10) = 7.0);
          Check (V (10) = 7.0);
-         Check
-           (Q.Rachford_Rice (Z, K).Value
-            = Q.Rachford_Rice ([2.0, 2.0, 0.0], K).Value);
+         Check (Root (Z, K).Value = Root ([2.0, 2.0, 0.0], K).Value);
          for Pair in 1 .. 3 loop
             declare
                Ks  : constant Vec :=
@@ -311,12 +296,12 @@ package body Mixing_Rr_Tests is
             begin
                Check
                  (Near
-                    (Q.Rachford_Rice ([0.5, 0.5], Inv).Value,
-                     1.0 - Q.Rachford_Rice ([0.5, 0.5], Ks).Value));
+                    (Root ([0.5, 0.5], Inv).Value,
+                     1.0 - Root ([0.5, 0.5], Ks).Value));
             end;
          end loop;
-         Check (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0);
-         Check (Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0);
+         Check (Root ([0.5, 0.5], [1.2, 0.1]).Value < 0.0);
+         Check (Root ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0);
       end Root_Properties;
       procedure Input_Properties;
       procedure Input_Properties is
@@ -336,8 +321,7 @@ package body Mixing_Rr_Tests is
                Ny   : constant Natural :=
                  (if Id < 3 then 0 elsif Id = 3 then 1 else 2);
                F    : constant Error :=
-                 Q.Phase_Compositions
-                   (Z, [2.0, 0.5], Beta, L (1 .. Nx), V (1 .. Ny));
+                 Compose (Z, [2.0, 0.5], Beta, L (1 .. Nx), V (1 .. Ny));
             begin
                Check
                  (F.Name
@@ -345,19 +329,21 @@ package body Mixing_Rr_Tests is
                        when 2      => "x",
                        when 3      => "y",
                        when others => "v"));
-               Check (L = [7.0]);
+               Check (L = [7.0, 7.0]);
+               Check (V = L);
             end;
          end loop;
-         Check (Q.Rachford_Rice ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k");
+         Check (Root ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k");
       end Input_Properties;
+      procedure Feed_And_K_Checks;
       procedure Feed_And_K_Checks is
          Nan            : constant Real := Real (Number ("nan"));
          Inf            : constant Real := Real (Number ("inf"));
          procedure Bad_Feed (Z, K : Vec; Name, Reason : String);
          procedure Bad_Feed (Z, K : Vec; Name, Reason : String) is
-            Root : constant Scalar := Q.Rachford_Rice (Z, K);
+            Root : constant Scalar := Root (Z, K);
             L, V : Vec (1 .. Z'Length) := [others => 7.0];
-            F    : constant Error := Q.Phase_Compositions (Z, K, Nan, L, V);
+            F    : constant Error := Compose (Z, K, Nan, L, V);
          begin
             Check
               (Root.Kind = Invalid_Input
@@ -385,20 +371,22 @@ package body Mixing_Rr_Tests is
          Bad_Feed ([0.5, 0.5], [2.0, 0.0], "k", Positive_Error);
          Bad_Feed ([0.5, 0.5], [2.0, Inf], "k", Positive_Error);
          Bad_Feed ([0.5, 0.5], [Nan, 0.5], "k", Positive_Error);
-         Check (Q.Rachford_Rice ([0.5, 0.5], [1.0, 1.0]).Kind = Invalid_Input);
-         Check (Q.Rachford_Rice ([0.5, 0.5], [0.2, 0.5]).Kind = Invalid_Input);
+         Check (Root ([0.5, 0.5], [1.0, 1.0]).Kind = Invalid_Input);
+         Check (Root ([0.5, 0.5], [0.2, 0.5]).Kind = Invalid_Input);
       end Feed_And_K_Checks;
+      procedure Extreme_K;
       procedure Extreme_K is
          Z    : constant Vec := [0.5, 0.5];
          K    : constant Vec := [Real'Last, 0.5];
          L, V : Vec (1 .. 2) := [others => 7.0];
-         F    : constant Error := Q.Phase_Compositions (Z, K, 0.0, L, V);
+         F    : constant Error := Compose (Z, K, 0.0, L, V);
       begin
          --  Given finite extreme K, when v=0, then denominators equal one.
          Check (F.Kind = Success);
          Check (L = Z);
-         Check (V = [Real'Last * 0.5]);
+         Check (V = [Real'Last * 0.5, 0.25]);
       end Extreme_K;
+      procedure Interaction_Rules;
       procedure Interaction_Rules is
          Nan : constant Real := Real (Number ("nan"));
          type Tables is array (Positive range <>) of Vec (1 .. 4);
@@ -428,6 +416,7 @@ package body Mixing_Rr_Tests is
             Check (F.Kind = Invalid_Input and then F.Name = "kij");
          end;
       end Interaction_Rules;
+      procedure Mixing_Input_Checks;
       procedure Mixing_Input_Checks is
          Nan   : constant Real := Real (Number ("nan"));
          B     : constant Mix := Build (Cs'Unchecked_Access, Srk);
@@ -471,6 +460,7 @@ package body Mixing_Rr_Tests is
                & "(far above the critical temperature)"));
          Check ((for all Xi of W => Xi = 7.0));
       end Mixing_Input_Checks;
+      procedure Mix_Properties;
       procedure Mix_Properties is
          Swap  : aliased constant N.Component_Array := [Cs (2), Cs (1)];
          Ks    : aliased constant Vec := [0.0, 0.1, 0.1, 0.0];
@@ -514,6 +504,7 @@ package body Mixing_Rr_Tests is
          Check (Rv.A = P.A * 1.0E5 / (Rt * Rt));
          Check (Rv.B = P.B * 1.0E5 / Rt);
       end Mix_Properties;
+      procedure Pure_Properties;
       procedure Pure_Properties is
          Cs   : aliased constant N.Component_Array :=
            [(190.6, 4.6E6, 0.011), (190.6, 4.6E6, 0.011)];
