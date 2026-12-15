@@ -130,10 +130,12 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Foundation_Tests;
+with Fixture_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
+   package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -152,6 +154,22 @@ procedure Run_Tests is
         (Caller.Create
            ("Given both real types, when read, then constants match Rust",
             Foundation_Tests.Constants_And_Types'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given each fixture file, when read, then row counts match Go",
+            Fixture_Tests.Row_Counts'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given a bad row, when read, then the error names the line",
+            Fixture_Tests.Bad_Row_Names_Line'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given both real types, when helpers run, then values agree",
+            Fixture_Tests.Float_Helpers'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given fixture rows, when replayed, then the rules hold",
+            Fixture_Tests.Replay_Rules'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
