@@ -76,6 +76,7 @@
 mod error;
 mod float;
 
+pub mod batch;
 pub mod eos;
 pub mod flash;
 pub mod fugacity;

@@ -1,0 +1,5 @@
+name = "ricemath_cubic_eos"
+description = "Cubic equations of state for caller-supplied components"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_cubic_eos.gpr"]

@@ -11,7 +11,10 @@ use File::Spec qw();
 
 use Math::RiceMath::CubicEos qw();
 
-my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+if ( !-e File::Spec->catfile( $root, '.git' ) ) {
+    plan skip_all => 'repository checkout required';
+}
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';

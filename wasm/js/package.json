@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/cubic-eos",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Cubic equations of state in WebAssembly, with a small JavaScript wrapper.",
   "keywords": ["thermodynamics", "equation-of-state", "peng-robinson", "flash", "no-std", "webassembly", "wasm"],
   "type": "module",

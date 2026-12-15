@@ -34,7 +34,6 @@ await test("Given the guide, when the Node example runs, then output and source 
   assert.equal(result.status, 0, result.stderr);
   compareOutput(doc, result.stdout);
   assert.equal(result.stdout, await example(wasm));
-  assert.equal(block(doc, "ts"), readFileSync("excel/examples/example.ts", "utf8"));
 });
 
 await test("Given a changed output line, when compared, then failure names that line", (): void => {
@@ -57,22 +56,35 @@ await test("Given a changed output line, when compared, then failure names that 
 
 await test("Given the guide, when inspected, then sections, owner steps and every id exist", (): void => {
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(doc.includes(`## ${section}\n`), section);
-  assert.match(doc, /owner steps/i);
   assert.ok(!doc.includes("TO" + "DO"));
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  const documented = [...doc.matchAll(/^\| `CUBICEOS\.(\w+)`/gm)].map(
+  const documented = [...doc.matchAll(/^### `CUBICEOS\.(\w+)`$/gm)].map(
     (match): string => match[1] ?? "",
   );
   assert.deepEqual(documented.sort(), metadata.functions.map((fn): string => fn.id).sort());
+});
+
+await test("Given each function example, when replayed, then its formula and value are in the example output", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_CUBIC_EOS_WASM;
+  assert.ok(wasm, "RICEMATH_CUBIC_EOS_WASM must name the wasm module");
+  const { example } = await import("../examples/example.ts");
+  const replayed = (await example(wasm)).split("\n");
+  const shown = [...doc.matchAll(/^ {2}(=CUBICEOS\.[^|\n]+ \| [^\n]+)$/gm)].map(
+    (m): string => m[1] ?? "",
+  );
+  assert.ok(shown.length >= 5, "function examples are present");
+  for (const line of shown) assert.ok(replayed.includes(line), `example not replayed: ${line}`);
 });

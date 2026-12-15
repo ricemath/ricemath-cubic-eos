@@ -11,11 +11,23 @@ The binding uses FFI::Platypus 2.x to call the C library, see [c-api.md](c-api.m
 reimplement the equations in Perl, so Perl callers get the same bits, codes and detail fields as the
 Rust core. Each function has an `_f32` twin that uses single precision.
 
-## Setup
+## Install
+
+Download the prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-cubic-eos/releases).
+Set `RICEMATH_CUBICEOS_LIB` to its full path. You can also install the C library on your system and
+use its normal library search path.
+
+Install the Perl package from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::CubicEos):
+
+```sh
+cpanm Math::RiceMath::CubicEos
+```
+
+### Build from source
 
 1. Build the C library: `cargo build --release -p ricemath-cubic-eos-capi`.
 2. Install FFI::Platypus 2.00 or later and, for the tests, Test2::V0.
-3. Point the binding to the library with `RICEMATH_CUBIC_EOS_LIB`, or leave it unset to use
+3. Point the binding to the library with `RICEMATH_CUBICEOS_LIB`, or leave it unset to use
    `target/release/libricemath_cubic_eos_capi.so` (`.dylib` on macOS).
 4. Run a script with `perl -I perl/lib script.pl`.
 

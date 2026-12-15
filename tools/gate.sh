@@ -175,6 +175,10 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: shared text, public functions and plain words"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -297,7 +301,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -309,6 +314,147 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+# Ada build, lint, proof, and AUnit checks.
+# ADA GATE BEGIN
+ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+step "Ada: build with warnings as errors"
+export ADA_BUILD_ROOT="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_cubic_eos.gpr
+else
+  ada_skip gprbuild
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --no-project --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+else
+  ada_skip gnatformat
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_cubic_eos.gpr -U -o=target/ada/gnatcheck.out -rules -from=ada/gnatcheck.rules
+else
+  ada_skip gnatcheck
+fi
+
+step "Ada: SPARK silver proof, level 2"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_cubic_eos.gpr -j2 --level=2 --mode=silver \
+    --warnings=error --checks-as-errors=on --no-subprojects -U
+else
+  ada_skip gnatprove
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
+    gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
+  timeout 60 target/ada/bin/run_tests
+else
+  ada_skip AUnit
+fi
+# ADA GATE END
+
+step "Ada: gate regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const gate = readFileSync('tools/gate.sh', 'utf8');
+const block = gate.split('# ADA GATE BEGIN\n')[1].split('\n# ADA GATE END')[0];
+const harness = `
+set -euo pipefail
+step() { :; }
+command() {
+  if [ "$1" = -v ]; then
+    case ",$AVAILABLE," in *",$2,"*) return 0;; *) return 1;; esac
+  fi
+  builtin command "$@"
+}
+nice() { shift 2; "$@"; }
+gprbuild() { echo "BUILD $*"; return "$BUILD_STATUS"; }
+gnatformat() { echo "FORMAT $*"; }
+gnatcheck() { echo "CHECK $*"; }
+gnatprove() { echo "PROVE $*"; }
+gprls() { return "$AUNIT_STATUS"; }
+timeout() { echo "TEST $*"; }
+`;
+function run(available, extra = {}) {
+  return spawnSync('/bin/bash', ['-c', harness + block + '\necho "GATE GREEN"'], {
+    encoding: 'utf8', timeout: 5000,
+    env: { ...process.env, AVAILABLE: available.join(','),
+      BUILD_STATUS: '0', AUNIT_STATUS: '0', ...extra },
+  });
+}
+const skip = (tool) => ['SKIPPED', tool].join(': ');
+const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'gprls'];
+test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', () => {
+  const result = run(tools.filter((name) => name !== 'gprbuild'));
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n'), [
+    ...['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(skip),
+    'GATE GREEN',
+  ]);
+});
+for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
+  test(`Given no ${tool}, when Ada gate runs, then only that check skips`, () => {
+    const result = run(tools.filter((name) => name !== tool));
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')),
+      [skip(tool)]);
+  });
+}
+test('Given no AUnit project, when Ada gate runs, then AUnit skips', () => {
+  const result = run(tools, { AUNIT_STATUS: '1' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED.*AUnit/);
+  assert.doesNotMatch(result.stdout, /^TEST /m);
+});
+test('Given a build failure, when Ada gate runs, then it stops', () => {
+  const result = run(tools, { BUILD_STATUS: '7' });
+  assert.equal(result.status, 7);
+  assert.doesNotMatch(result.stdout, /GATE GREEN|SKIPPED/);
+});
+test('Given installed Ada tools, when the gate runs, then all required checks run', () => {
+  const result = run(tools);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
+  assert.match(result.stdout, /FORMAT --no-project --check/);
+  assert.match(result.stdout, /CHECK .*gnatcheck.rules/);
+  assert.match(result.stdout, /PROVE .*--level=2 --mode=silver/);
+  assert.match(result.stdout, /TEST 60 target\/ada\/bin\/run_tests/);
+});
+test('Given public Rust constants, when Ada declarations are read, then values match', () => {
+  const root = readFileSync('ada/src/ricemath_cubic_eos.ads', 'utf8');
+  for (const [rustPath, rustName, adaName] of [
+    ['src/mixing.rs', 'MIX_WORK', 'Mix_Work'],
+    ['src/flash.rs', 'FLASH_WORK', 'Flash_Work'],
+    ['src/batch.rs', 'CHUNK', 'Chunk'],
+  ]) {
+    const rust = readFileSync(rustPath, 'utf8');
+    const value = rust.match(new RegExp(`pub const ${rustName}: usize = (\\d+);`))[1];
+    assert.match(root, new RegExp(`${adaName}\\s*: constant Positive := ${value};`));
+  }
+  const rustGas = readFileSync('src/eos.rs', 'utf8')
+    .match(/pub const GAS_CONSTANT: f64 = ([\d_.]+);/)[1];
+  const adaGas = readFileSync('ada/src/ricemath_cubic_eos.ads', 'utf8')
+    .match(/Gas_Constant_64\s*: constant Long_Float := ([\d_.]+);/)[1];
+  assert.equal(adaGas.replaceAll('_', ''), rustGas.replaceAll('_', ''));
+});
+test('Given the gate after a run, when Ada files are read, then no build output is present', () => {
+  const files = readdirSync('ada', { recursive: true, withFileTypes: true });
+  for (const file of files.filter((entry) => entry.isFile())) {
+    assert.match(file.name, /\.(?:ads|adb|gpr|toml|rules|mjs|sh)$/,
+      `unexpected Ada build output: ${file.name}`);
+  }
+});
+
+ADA_GATE_TESTS
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-cubic-eos-wasm --target wasm32-unknown-unknown
@@ -338,8 +484,8 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=(target/wheels/pyrmathcubiceos-0.1.1-py3-none-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.1-py3-none-*.whl in target/wheels"
+  WHEELS=(target/wheels/pyrmathcubiceos-0.1.2-py3-none-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
@@ -409,6 +555,19 @@ cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_SRC="$(mktemp -d)"
+PERL_OUT="$(mktemp -d)"
+PERL_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so"
+cp -R perl "$PERL_SRC/perl"
+(cd "$PERL_SRC/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC/perl/Math-RiceMath-CubicEos-v0.1.2.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2" \
+  && RICEMATH_CUBICEOS_LIB="$PERL_LIB" perl Makefile.PL \
+  && RICEMATH_CUBICEOS_LIB="$PERL_LIB" make test)
+PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2" && grep -c '"repository"' META.json)"
+[[ "$PERL_META_OK" -ge 1 ]] || fail "META.json lacks repository"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
