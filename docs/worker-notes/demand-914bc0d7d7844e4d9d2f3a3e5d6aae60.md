@@ -12,3 +12,4 @@ Final focused AUnit rebuild and run passed all nine suites. Gate continues throu
 Gate remains active; focused Ada checks pass and no further implementation changes are needed.
 The gate stopped at staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG and Go lint caches under target/.
 Gate rerun remains active with writable caches. Ada replay and regression tests are green; checking all remaining gate stages.
+Gate rerun remains active with writable caches. Ada replay and regression tests are green; checking all remaining gate stages.
