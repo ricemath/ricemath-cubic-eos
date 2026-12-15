@@ -2,7 +2,7 @@
 
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 
-/// The name of the kernel in use: `"avx2"` with the feature `simd` and an AVX2 processor,
+/// The name of the kernel in use: `"avx2"` or `"neon"` with the feature `simd` and a processor that has it,
 /// else `"scalar"`.
 ///
 /// # Usage
@@ -12,7 +12,7 @@ use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_cubic_eos::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_cubic_eos::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -22,7 +22,11 @@ use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::active() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

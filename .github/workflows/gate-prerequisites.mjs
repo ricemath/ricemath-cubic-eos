@@ -12,8 +12,9 @@ const tools = [
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
   'podchecker', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc', 'eslint', 'prettier',
+  'qemu-aarch64', 'aarch64-linux-gnu-gcc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 
 function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {
@@ -361,6 +362,7 @@ const aptTools = {
   cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
 };
 const npmTools = {
   tsc: 'typescript@5.9.3', eslint: 'eslint@9.39.1', prettier: 'prettier@3.6.2',

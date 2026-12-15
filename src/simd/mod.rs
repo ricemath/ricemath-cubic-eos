@@ -1,6 +1,8 @@
 //! SIMD lane kernels (feature `simd`). The scalar function is the definition: a lane that is
 //! not plainly valid goes to the scalar function, so each result has its bits or its error.
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -9,11 +11,13 @@ use crate::eos::gas;
 use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 use core::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(target_arch = "aarch64")]
+use aarch64 as arch;
 #[cfg(target_arch = "x86_64")]
 use x86_64 as arch;
 
 /// Stand-in kernels on other targets: no lane is done.
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod arch {
     use crate::Family;
     pub(super) fn m_factor(_: Family, _: bool, _: &[f64], _: &mut [f64]) -> usize {
@@ -34,13 +38,18 @@ pub(crate) fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
 
-/// True when the AVX2 kernels run: `x86_64`, std, AVX2 present, not forced off.
+/// True when the SIMD kernels run: AVX2 (`x86_64`, std, AVX2 present) or NEON (ARM64), not
+/// forced off.
 pub(crate) fn active() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         !FORCE_SCALAR.load(Ordering::Relaxed) && is_x86_feature_detected!("avx2")
     }
-    #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        !FORCE_SCALAR.load(Ordering::Relaxed)
+    }
+    #[cfg(not(any(all(target_arch = "x86_64", feature = "std"), target_arch = "aarch64")))]
     {
         false
     }

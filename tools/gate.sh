@@ -28,10 +28,11 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
-  wine x86_64-w64-mingw32-gcc eslint prettier; do
+  wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
+  aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
@@ -229,6 +230,12 @@ cargo test --offline --locked $J --workspace
 step "cargo test --features simd (AVX2 kernels, bits equal to the scalar kernels)"
 cargo test --offline --locked $J --features simd
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "aarch64 with the feature simd: clippy, and the batch tests of the NEON kernels under qemu-aarch64"
+cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --lib --test batch
 
 step "validation report equals docs/validation-report.json"
 mkdir -p target
