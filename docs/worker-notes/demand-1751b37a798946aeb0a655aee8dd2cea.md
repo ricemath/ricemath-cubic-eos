@@ -33,3 +33,4 @@ The final XLL Wine harness hit a second sandbox path: /run/user/1000 is read-onl
 The final rerun is passing the existing checks again. Running the XLL harness directly with the writable runtime directory to verify the sandbox fix early.
 - 2026-12-15T06:23:13Z launcher: no commit for 60 s; 1535 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
 Wine ignores both writable runtime and temporary directory overrides and still selects read-only /run/user/1000/wine. All task code and tests are complete; the final XLL harness requires a writable Wine runtime outside this sandbox. Letting the current gate report its final result.
+The last gate rerun again passed Go, Ada, WebAssembly and Python. Direct Wine retries confirm that the final harness remains blocked by the sandbox runtime path; no test assertions failed.
