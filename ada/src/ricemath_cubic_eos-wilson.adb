@@ -17,10 +17,14 @@ is
    function Exponent (Comp : N.Component; T : Real) return Real
    is (Factor (Comp.Omega) * (1.0 - Comp.Tc / T));
 
+   function Checked (Comp : N.Component; T : Real) return Error;
    function Checked (Comp : N.Component; T : Real) return Error is
       Fault : constant Error := E.Check_Component (Comp);
    begin
-      return (if Fault.Kind /= Success then Fault else E.Check_Positive ("t", T));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else E.Check_Positive ("t", T));
    end Checked;
 
    function Wilson_K (Comp : N.Component; T, P : Real) return Result is
