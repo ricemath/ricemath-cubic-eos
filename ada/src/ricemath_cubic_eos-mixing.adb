@@ -146,9 +146,9 @@ is
             Rtc  : constant Real := N.Gas_Constant * C.Tc;
             Root : constant Real :=
               Ops.Sqrt (E.Omega_A (M.Model) * Rtc * Rtc / C.Pc);
-            M    : constant N.Scalar_Result := E.M_Factor (M.Model, C.Omega);
+            Mf   : constant N.Scalar_Result := E.M_Factor (M.Model, C.Omega);
             St   : constant Real := Ops.Sqrt (T / C.Tc);
-            S    : constant Real := 1.0 + M.Value * (1.0 - St);
+            S    : constant Real := 1.0 + Mf.Value * (1.0 - St);
             W    : constant Positive := Wk'First + I;
          begin
             if S <= 0.0 then
@@ -160,9 +160,9 @@ is
                        & "(far above the critical temperature)"));
             end if;
             Wk (W) := Root * S;
-            Wk (W + Nn) := -(Root * M.Value) / (2.0 * C.Tc * St);
+            Wk (W + Nn) := -(Root * Mf.Value) / (2.0 * C.Tc * St);
             if D2 then
-               Wk (W + 2 * Nn) := (Root * M.Value) / (4.0 * T * C.Tc * St);
+               Wk (W + 2 * Nn) := (Root * Mf.Value) / (4.0 * T * C.Tc * St);
             end if;
          end;
       end loop;
