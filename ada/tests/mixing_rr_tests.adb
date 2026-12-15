@@ -586,7 +586,6 @@ package body Mixing_Rr_Tests is
                2.0 * Val (V.Ln_Phi_Shift (-4.0E-6, 300.0, 1.0E5)),
                4.0));
       end Volume_Properties;
-
       procedure Check_Properties;
       procedure Check_Properties is
          C   : constant N.Component := (369.89, 4.2512E6, 0.1521);
