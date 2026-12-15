@@ -410,25 +410,27 @@ package body Mixing_Rr_Tests is
                end;
             end loop;
          end loop;
-         declare
-            package N64 is new Numerics (Long_Float);
-            package Z64 is new Roots (Long_Float, N64);
-            R64 : N64.Roots;
-            A   : constant Real := Ops.From_F64 (2.5E-3);
-            B   : constant Real := Ops.From_F64 (1.0E-6);
-         begin
-            Check (Z.Z_Roots (Pr, A, B, Rs).Kind = Success);
-            Check
-              (Z64.Z_Roots (Pr, Long_Float (A), Long_Float (B), R64).Kind
-               = Success);
-            Check (Rs.Count = 3 and R64.Count = 3);
-            for I in 1 .. 3 loop
-               Check
-                 (abs (Long_Float (Rs.Z (I)) - R64.Z (I))
-                  <= 64.0 * Long_Float (Ops.Epsilon) * abs R64.Z (I));
-            end loop;
-         end;
       end New_Root_Properties;
+      procedure Small_Roots;
+      procedure Small_Roots is
+         package N64 is new Numerics (Long_Float);
+         package Z64 is new Roots (Long_Float, N64);
+         R64 : N64.Roots;
+         Rs  : N.Roots;
+         A   : constant Real := Ops.From_F64 (2.5E-3);
+         B   : constant Real := Ops.From_F64 (1.0E-6);
+      begin
+         Check (Z.Z_Roots (Pr, A, B, Rs).Kind = Success);
+         Check
+           (Z64.Z_Roots (Pr, Long_Float (A), Long_Float (B), R64).Kind
+            = Success);
+         Check (Rs.Count = 3 and R64.Count = 3);
+         for I in 1 .. 3 loop
+            Check
+              (abs (Long_Float (Rs.Z (I)) - R64.Z (I))
+               <= 64.0 * Long_Float (Ops.Epsilon) * abs R64.Z (I));
+         end loop;
+      end Small_Roots;
       procedure Volume_Properties
         (Mix : N.Mixture; X : Vec; Work : in out Vec);
       procedure Phase_Properties (Code : Natural);
@@ -937,6 +939,7 @@ package body Mixing_Rr_Tests is
       end Pure_Properties;
    begin
       New_Root_Properties;
+      Small_Roots;
       Phase_Properties (2);
       Phase_Properties (4);
       Error_Properties;
