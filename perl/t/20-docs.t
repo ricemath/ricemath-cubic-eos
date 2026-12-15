@@ -72,7 +72,9 @@ for my $name (@Math::RiceMath::CubicEos::EXPORT_OK) {
 # Given the document, it is a user page without internal terms.
 ok $text =~ m{^<!--\ user-page\ -->$}xms, 'the document has the user-page marker';
 my ($main) = split /^\#\#\ Technical\ notes$/xms, $text;
-for my $banned ( 'dev-0', 'PLAN.md', 'mutants', 'fixture', 'route O', 'route X', 'names no overlap' ) {
+for my $banned ( 'dev-0', 'PLAN.md', 'mutants', 'fixture', 'route O', 'route X',
+    'names no overlap' )
+{
     ok index( $main, $banned ) < 0, "the document has no internal term $banned";
 }
 for my $heading ( '## Status', '## Why this route', '## Lint and tests' ) {
@@ -91,7 +93,8 @@ for my $name ( grep { !m{_f32\z}xms } @Math::RiceMath::CubicEos::EXPORT_OK ) {
     for my $field (@fields) {
         ok index( $body, "**$field:**" ) >= 0, "the section of $name has the field $field";
     }
-    ok $body =~ m{^\|\ Name\ \|\ Type\ \|\ Unit\ \|\ Meaning\ \|\ Limits\ \|$}xms, "the section of $name has an inputs table";
+    ok $body =~ m{^\|\ Name\ \|\ Type\ \|\ Unit\ \|\ Meaning\ \|\ Limits\ \|$}xms,
+        "the section of $name has an inputs table";
 }
 
 done_testing;
