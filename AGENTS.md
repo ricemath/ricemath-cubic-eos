@@ -48,7 +48,7 @@
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/` (a function that
-   needs scratch space takes a caller `work` slice). Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module, at the WebAssembly boundary) use `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
+   needs scratch space takes a caller `work` slice). Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module, at the WebAssembly boundary) use `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `forbid(unsafe_code)` without the feature `simd`; with it, the one exception is `mod simd;` (AVX2 kernels, `src/simd/`).
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the row
@@ -101,6 +101,14 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `CUBICEOS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+12. Ada rows port the API in `ada/` with Ada 2022 and no library dependency. AUnit is for
+    tests only. Rows edit only `ada/`; the foundation row also edits `tools/gate.sh` and
+    this file. The document row may also edit `docs/ada.md` and `README.md`. Keep the Ada
+    gate steps green. Use `pragma Annotate (Gnatcheck, Exempt_On, "Rule", "reason")`
+    and a paired `Exempt_Off` for each lint exception. Give a specific reason. Keep
+    float arithmetic outside SPARK with a one-line reason. Put build output under
+    `target/ada` through `ADA_BUILD_ROOT`. Each subprogram has at most 80 lines.
 
 ## 7. Where things are
 

@@ -1,0 +1,151 @@
+with Ricemath_Cubic_Eos.Float_Ops;
+with Ricemath_Cubic_Eos.Eos;
+
+package body Ricemath_Cubic_Eos.Rachford_Rice
+  with SPARK_Mode => Off
+is
+   --  SPARK_Mode is Off: root iteration uses float arithmetic.
+   subtype Vec is N.Real_Array;
+   subtype Result is N.Scalar_Result;
+   package E is new Eos (Real, N);
+   package Ops is new Float_Ops (Real);
+   Ok : constant Error := (Success, 0, 0, "");
+   function Check (Z, K : Vec) return Result;
+   function Check (Z, K : Vec) return Result is
+      Sum : constant Result := E.Check_Fractions ("z", Z, Z'Length);
+   begin
+      if Sum.Kind /= Success then
+         return Sum;
+      elsif K'Length /= Z'Length then
+         return
+           E.From_Error (Invalid ("k", "needs one K value per component"));
+      end if;
+      for Ki of K loop
+         if not Ops.Is_Finite (Ki) or else Ki <= 0.0 then
+            return
+              E.From_Error
+                (Invalid ("k", "must be finite and greater than 0"));
+         end if;
+      end loop;
+      return Sum;
+   end Check;
+   procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real);
+   procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real) is
+   begin
+      G := 0.0;
+      Gp := 0.0;
+      for I in 0 .. Z'Length - 1 loop
+         if Z (Z'First + I) > 0.0 then
+            declare
+               Delta_K : constant Real := K (K'First + I) - 1.0;
+               Den     : constant Real := Ops.Mul_Add (Delta_K, V, 1.0);
+               Term    : constant Real :=
+                 (Z (Z'First + I) / Sum) * Delta_K / Den;
+            begin
+               G := G + Term;
+               Gp := Gp - (Term * Delta_K) / Den;
+            end;
+         end if;
+      end loop;
+   end Terms;
+   function Rachford_Rice (Z, K : Vec) return Result is
+      Sum               : constant Result := Check (Z, K);
+      Kmin, Kmax        : Real := 1.0;
+      Lo, Hi, G, Gp, Vn : Real;
+      V                 : Real := 0.5;
+      Tol               : constant Real := 4.0 * Ops.Epsilon;
+   begin
+      if Sum.Kind /= Success then
+         return Sum;
+      end if;
+      for I in 0 .. Z'Length - 1 loop
+         if Z (Z'First + I) > 0.0 then
+            Kmin := Real'Min (Kmin, K (K'First + I));
+            Kmax := Real'Max (Kmax, K (K'First + I));
+         end if;
+      end loop;
+      if not (Kmin < 1.0 and Kmax > 1.0) then
+         return
+           E.From_Error
+             (Invalid
+                ("k",
+                 "positive feed entries need K "
+                 & "values both above and below 1"));
+      end if;
+      Lo := 1.0 / (1.0 - Kmax);
+      Hi := 1.0 / (1.0 - Kmin);
+      for Step in 1 .. 200 loop
+         Terms (Z, K, Sum.Value, V, G, Gp);
+         if G > 0.0 then
+            Lo := V;
+         elsif G < 0.0 then
+            Hi := V;
+         else
+            return E.Value (V);
+         end if;
+         Vn := V - G / Gp;
+         if not (Vn > Lo and Vn < Hi) then
+            Vn := (Lo + Hi) / 2.0;
+         end if;
+         if abs (Vn - V) <= Tol * abs Vn
+           or else Hi - Lo <= Tol * Real'Max (abs Lo, abs Hi)
+         then
+            return E.Value (Vn);
+         end if;
+         V := Vn;
+      end loop;
+      declare
+         F : constant Error :=
+           Failure (No_Convergence, "Rachford-Rice exceeded 200 iterations");
+      begin
+         return (No_Convergence, 0, F.Reason_Length, F);
+      end;
+   end Rachford_Rice;
+   function Phase_Compositions
+     (Z, K : Vec; V : Real; X, Y : in out Vec) return Error
+   is
+      Sum : constant Result := Check (Z, K);
+   begin
+      if Sum.Kind /= Success then
+         return Sum.Fault;
+      elsif not Ops.Is_Finite (V) then
+         return Invalid ("v", "must be finite");
+      elsif X'Length < Z'Length then
+         return Invalid ("x", "the slice is too short");
+      elsif Y'Length < Z'Length then
+         return Invalid ("y", "the slice is too short");
+      end if;
+      for I in 0 .. Z'Length - 1 loop
+         if Z (Z'First + I) > 0.0
+           and then Ops.Mul_Add (K (K'First + I) - 1.0, V, 1.0) <= 0.0
+         then
+            return
+              Invalid
+                ("v",
+                 "1 + V (K - 1) must be positive for positive feed entries");
+         end if;
+      end loop;
+      for I in 0 .. Z'Length - 1 loop
+         declare
+            Xi : constant Real :=
+              (if Z (Z'First + I) > 0.0
+               then
+                 (Z (Z'First + I) / Sum.Value)
+                 / Ops.Mul_Add (K (K'First + I) - 1.0, V, 1.0)
+               else 0.0);
+            Yi : Real;
+         begin
+            if not Ops.Is_Finite (Xi) then
+               return E.Nonfinite;
+            end if;
+            X (X'First + I) := Xi;
+            Yi := K (K'First + I) * Xi;
+            if not Ops.Is_Finite (Yi) then
+               return E.Nonfinite;
+            end if;
+            Y (Y'First + I) := Yi;
+         end;
+      end loop;
+      return Ok;
+   end Phase_Compositions;
+end Ricemath_Cubic_Eos.Rachford_Rice;
