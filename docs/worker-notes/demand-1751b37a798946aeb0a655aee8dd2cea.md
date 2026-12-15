@@ -26,3 +26,4 @@ Go cross-platform builds passed. The gate is checking the isolated Go module; no
 Isolated Go, Ada build/proof, WebAssembly checks and 214 Python interface tests passed. The gate is checking packaging and later bindings; Ada gnatcheck and AUnit were skipped by the declared gate.
 Python wheel and PyO3 checks passed. Perl syntax, lint and formatting passed; Perl tests are running.
 - 2026-12-15T06:18:08Z launcher: no commit for 60 s; 1230 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
+Perl tests and standalone package checks passed. MATLAB lint, builds and replay passed with zero differences; waiting for final interface checks.
