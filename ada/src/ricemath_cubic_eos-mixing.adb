@@ -84,14 +84,6 @@ is
    begin
       return (Params.A * P / (Rt * Rt), Params.B * P / Rt);
    end Reduced;
-   Nonfinite : constant Error :=
-     Failure (No_Value, "the result is not a finite value of the type");
-   function Fail (F : Error) return Result
-   is (Invalid_Input, F.Name_Length, F.Reason_Length, F);
-   function Value (V : Real) return Result
-   is (if Ops.Is_Finite (V)
-       then (Success, 0, 0, V)
-       else (No_Value, 0, Nonfinite.Reason_Length, Nonfinite));
    function Prepare
      (M : Mix_Type; X : Vec; T : Real; Wk : in out Vec; D2 : Boolean)
       return Result;
@@ -99,28 +91,16 @@ is
      (M : Mix_Type; X : Vec; T : Real; Wk : in out Vec; D2 : Boolean)
       return Result
    is
-      Sum : Real := 0.0;
+      Sum : constant Result := E.Check_Fractions ("x", X, Count (M));
       Nn  : constant Natural := Count (M);
-      Bad : constant Error :=
-        Invalid
-          ("x",
-           "needs one finite entry >= 0 for each component and a sum > 0");
    begin
-      if X'Length /= Nn then
-         return Fail (Bad);
-      end if;
-      for Xi of X loop
-         if not Ops.Is_Finite (Xi) or else Xi < 0.0 then
-            return Fail (Bad);
-         end if;
-         Sum := Sum + Xi;
-      end loop;
-      if not Ops.Is_Finite (Sum) or else Sum <= 0.0 then
-         return Fail (Bad);
+      if Sum.Kind /= Success then
+         return Sum;
       elsif not Ops.Is_Finite (T) or else T <= 0.0 then
-         return Fail (Invalid ("t", "must be finite and greater than 0"));
+         return
+           E.From_Error (Invalid ("t", "must be finite and greater than 0"));
       elsif Wk'Length / Mix_Work < Nn then
-         return Fail (Invalid ("work", "the slice is too short"));
+         return E.From_Error (Invalid ("work", "the slice is too short"));
       end if;
       for I in 0 .. Nn - 1 loop
          declare
@@ -136,7 +116,7 @@ is
          begin
             if S <= 0.0 then
                return
-                 Fail
+                 E.From_Error
                    (Invalid
                       ("t",
                        "1 + m (1 - sqrt(T / Tc)) must be > 0 "
@@ -149,7 +129,7 @@ is
             end if;
          end;
       end loop;
-      return (Success, 0, 0, Sum);
+      return Sum;
    end Prepare;
    function Mixture_Params
      (Mix    : Mix_Type;
@@ -232,6 +212,6 @@ is
             Result := Result + (X (X'First + I) / Sum.Value) * Row;
          end;
       end loop;
-      return Value (Result);
+      return E.Value (Result);
    end Mixture_D2a_Dt2;
 end Ricemath_Cubic_Eos.Mixing;

@@ -32,7 +32,6 @@ is
             when Srk           => 0.086_640_349_964_957_72,
             when Pr | Pr78     => 0.077_796_073_903_888_46));
 
-   function From_Error (Fault : Error) return N.Scalar_Result;
    function From_Error (Fault : Error) return N.Scalar_Result
    is (case Fault.Kind is
          when Success        => (Success, 0, 0, 0.0),
@@ -42,7 +41,6 @@ is
          when No_Convergence =>
            (No_Convergence, 0, Fault.Reason_Length, Fault));
 
-   function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
       if Ops.Is_Finite (V) then
@@ -53,6 +51,30 @@ is
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
 
+   function Check_Fractions
+     (Name : String; X : N.Real_Array; Count : Natural) return N.Scalar_Result
+   is
+      Sum : Real := 0.0;
+      Bad : constant N.Scalar_Result :=
+        From_Error
+          (Invalid
+             (Name,
+              "needs one finite entry >= 0 for each component and a sum > 0"));
+   begin
+      if X'Length /= Count then
+         return Bad;
+      end if;
+      for V of X loop
+         if not Ops.Is_Finite (V) or else V < 0.0 then
+            return Bad;
+         end if;
+         Sum := Sum + V;
+      end loop;
+      return
+        (if Ops.Is_Finite (Sum) and then Sum > 0.0
+         then (Success, 0, 0, Sum)
+         else Bad);
+   end Check_Fractions;
    function Check_Positive (Name : String; V : Real) return Error;
    function Check_Positive (Name : String; V : Real) return Error
    is (if Ops.Is_Finite (V) and then V > 0.0
@@ -81,26 +103,18 @@ is
    function M_Of (Model : Family; W : Real) return Real;
    function M_Of (Model : Family; W : Real) return Real is
       V : constant Long_Float := Long_Float (W);
-      M : Long_Float;
    begin
-      case Model is
-         when Van_Der_Waals =>
-            M := 0.0;
-
-         when Srk           =>
-            M := (-0.176 * V + 1.574) * V + 0.480;
-
-         when Pr | Pr78     =>
-            if Model = Pr78 and then V > 0.491 then
-               M :=
-                 ((0.016_666 * V - 0.164_423) * V + 1.485_03) * V + 0.379_642;
-            else
-               M := (-0.269_92 * V + 1.542_26) * V + 0.374_64;
-            end if;
-      end case;
-      return Real (M);
+      return
+        Real
+          (case Model is
+             when Van_Der_Waals => 0.0,
+             when Srk           => (-0.176 * V + 1.574) * V + 0.480,
+             when Pr | Pr78     =>
+               (if Model = Pr78 and then V > 0.491
+                then
+                  ((0.016_666 * V - 0.164_423) * V + 1.485_03) * V + 0.379_642
+                else (-0.269_92 * V + 1.542_26) * V + 0.374_64));
    end M_Of;
-
    function M_Factor (Model : Family; Omega : Real) return N.Scalar_Result is
       Check : constant Error := Check_Omega (Omega);
    begin

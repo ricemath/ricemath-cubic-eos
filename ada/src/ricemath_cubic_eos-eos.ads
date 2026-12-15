@@ -52,6 +52,13 @@ package Ricemath_Cubic_Eos.Eos with SPARK_Mode => Off is
    --  Dimensionless ln(Z-B), using ln_1p((Z-1)-B) when |(Z-1)-B| < 1/2.
    --  Unchecked Z > B >= 0; invalid inputs can give NaN or infinity.
    function Ln_Z_Minus_B (State : N.Reduced; Z : Real) return Real;
+   --  Shared port checks. Fractions are dimensionless and normalized by sum.
+   --  Invalid_Input names Name for bad length, entries or total.
+   function Check_Fractions
+     (Name : String; X : N.Real_Array; Count : Natural) return N.Scalar_Result;
+   --  Wrap a finite scalar or an error; nonfinite values give No_Value.
+   function Value (V : Real) return N.Scalar_Result;
+   function From_Error (Fault : Error) return N.Scalar_Result;
 private
    package Ops is new Ricemath_Cubic_Eos.Float_Ops (Real);
 end Ricemath_Cubic_Eos.Eos;

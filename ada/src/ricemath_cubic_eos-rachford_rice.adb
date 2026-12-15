@@ -1,4 +1,5 @@
 with Ricemath_Cubic_Eos.Float_Ops;
+with Ricemath_Cubic_Eos.Eos;
 
 package body Ricemath_Cubic_Eos.Rachford_Rice
   with SPARK_Mode => Off
@@ -6,41 +7,29 @@ is
    --  SPARK_Mode is Off: root iteration uses float arithmetic.
    subtype Vec is N.Real_Array;
    subtype Result is N.Scalar_Result;
+   package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
    Ok        : constant Error := (Success, 0, 0, "");
    Nonfinite : constant Error :=
      Failure (No_Value, "the result is not a finite value of the type");
-   function Fail (F : Error) return Result
-   is (Invalid_Input, F.Name_Length, F.Reason_Length, F);
-   function Value (V : Real) return Result
-   is (if Ops.Is_Finite (V)
-       then (Success, 0, 0, V)
-       else (No_Value, 0, Nonfinite.Reason_Length, Nonfinite));
    function Check (Z, K : Vec) return Result;
    function Check (Z, K : Vec) return Result is
-      Sum : Real := 0.0;
-      Bad : constant Error :=
-        Invalid
-          ("z",
-           "needs one finite entry >= 0 for each component and a sum > 0");
+      Sum : constant Result := E.Check_Fractions ("z", Z, Z'Length);
    begin
-      for Zi of Z loop
-         if not Ops.Is_Finite (Zi) or else Zi < 0.0 then
-            return Fail (Bad);
-         end if;
-         Sum := Sum + Zi;
-      end loop;
-      if not Ops.Is_Finite (Sum) or else Sum <= 0.0 then
-         return Fail (Bad);
+      if Sum.Kind /= Success then
+         return Sum;
       elsif K'Length /= Z'Length then
-         return Fail (Invalid ("k", "needs one K value per component"));
+         return
+           E.From_Error (Invalid ("k", "needs one K value per component"));
       end if;
       for Ki of K loop
          if not Ops.Is_Finite (Ki) or else Ki <= 0.0 then
-            return Fail (Invalid ("k", "must be finite and greater than 0"));
+            return
+              E.From_Error
+                (Invalid ("k", "must be finite and greater than 0"));
          end if;
       end loop;
-      return (Success, 0, 0, Sum);
+      return Sum;
    end Check;
    procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real);
    procedure Terms (Z, K : Vec; Sum, V : Real; G, Gp : out Real) is
@@ -79,7 +68,7 @@ is
       end loop;
       if not (Kmin < 1.0 and Kmax > 1.0) then
          return
-           Fail
+           E.From_Error
              (Invalid
                 ("k",
                  "positive feed entries need K "
@@ -94,7 +83,7 @@ is
          elsif G < 0.0 then
             Hi := V;
          else
-            return Value (V);
+            return E.Value (V);
          end if;
          Vn := V - G / Gp;
          if not (Vn > Lo and Vn < Hi) then
@@ -103,7 +92,7 @@ is
          if abs (Vn - V) <= Tol * abs Vn
            or else Hi - Lo <= Tol * Real'Max (abs Lo, abs Hi)
          then
-            return Value (Vn);
+            return E.Value (Vn);
          end if;
          V := Vn;
       end loop;
