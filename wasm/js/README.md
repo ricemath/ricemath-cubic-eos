@@ -124,7 +124,7 @@ Types: a `Component` is `{ tc, pc, omega }`, with `tc` in K, `pc` in Pa and `ome
 | [`bubblePressure`](#bubblepressure) | Finds the pressure where the first vapor forms from a liquid mixture. |
 | [`dewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. |
 
-Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch.
+Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 The examples below share this setup. The text block after each example is its real output.
 

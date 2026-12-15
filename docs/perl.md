@@ -172,7 +172,7 @@ Each example prints numbers with six significant digits.
 | [`dew_pressure`](#dew_pressure) | Finds the pressure where the first liquid forms from a vapor mixture. |
 | [`pt_flash`](#pt_flash) | Finds how a feed divides into liquid and vapor at a set pressure and temperature. |
 
-Not in this language: abs acos alpha_batch cbrt components cos count deltas exp family from_f64 is_finite kij ln ln_1p ln_phi_shift_batch ln_z_minus_b log_term m_factor_batch mul_add new reduced sqrt to_f64
+Not in this language: abs acos alpha_batch cbrt components cos count deltas exp family force_scalar_kernel from_f64 is_finite kij ln ln_1p ln_phi_shift_batch ln_z_minus_b log_term m_factor_batch mul_add new reduced sqrt to_f64
 
 ### `omega_a`
 
