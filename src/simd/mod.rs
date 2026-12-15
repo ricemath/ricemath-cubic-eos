@@ -34,7 +34,7 @@ pub(crate) fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
 
-/// True when the AVX2 kernels run: x86_64, std, AVX2 present, not forced off.
+/// True when the AVX2 kernels run: `x86_64`, std, AVX2 present, not forced off.
 pub(crate) fn active() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
