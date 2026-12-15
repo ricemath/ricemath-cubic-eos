@@ -8,8 +8,10 @@ package Ricemath_Cubic_Eos.Mixing with SPARK_Mode => Off is
    --  finite, < 1, symmetric, zero diagonal, empty or n*n entries.
    --  Caller arrays must remain alive and unchanged while Mix is in use.
    function New_Mixture
-     (Model : Family; Comps : N.Component_View; Kij : N.Real_View;
-      Mix : out N.Mixture) return Error;
+     (Model : Family;
+      Comps : N.Component_View;
+      Kij   : N.Real_View;
+      Mix   : out N.Mixture) return Error;
    --  Selected family, component view and n = component length; no errors.
    function Model (Mix : N.Mixture) return Family;
    function Components (Mix : N.Mixture) return N.Component_View;
@@ -25,8 +27,11 @@ package Ricemath_Cubic_Eos.Mixing with SPARK_Mode => Off is
    --  Invalid_Input checks x, positive finite t, work>=3*n, alpha root>0.
    --  No_Value: nonfinite output. Work holds si, si', sum xj*aij.
    function Mixture_Params
-     (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array)
-      return Params_Result;
+     (Mix    : N.Mixture;
+      X      : N.Real_Array;
+      T      : Real;
+      Work   : in out N.Real_Array;
+      Params : out N.Mix_Params) return Error;
    --  sum xi*xj*(1-kij)*(si''*sj+2*si'*sj'+si*sj'').
    --  Pa m^6/(mol^2 K^2); checks as Mixture_Params.
    --  Work holds si, si', si''; No_Value for nonfinite result.

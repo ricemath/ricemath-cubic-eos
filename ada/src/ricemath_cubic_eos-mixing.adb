@@ -25,8 +25,10 @@ is
       return Mix.Kij (Mix.Kij'First + I * Count (Mix) + J);
    end Kij;
    function New_Mixture
-     (Model : Family; Comps : N.Component_View; Kij : N.Real_View;
-      Mix : out N.Mixture) return Error
+     (Model : Family;
+      Comps : N.Component_View;
+      Kij   : N.Real_View;
+      Mix   : out N.Mixture) return Error
    is
       Bad : constant Error :=
         Invalid
@@ -102,21 +104,21 @@ is
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
    function Prepare
-     (M    : N.Mixture;
-      X      : N.Real_Array;
-      T      : Real;
-      Wk   : in out N.Real_Array;
+     (M  : N.Mixture;
+      X  : N.Real_Array;
+      T  : Real;
+      Wk : in out N.Real_Array;
       D2 : Boolean) return N.Scalar_Result;
    function Prepare
-     (M    : N.Mixture;
-      X      : N.Real_Array;
-      T      : Real;
-      Wk   : in out N.Real_Array;
+     (M  : N.Mixture;
+      X  : N.Real_Array;
+      T  : Real;
+      Wk : in out N.Real_Array;
       D2 : Boolean) return N.Scalar_Result
    is
       Sum : Real := 0.0;
-      Nn    : constant Natural := Count (M);
-      Bad   : constant Error :=
+      Nn  : constant Natural := Count (M);
+      Bad : constant Error :=
         Invalid
           ("x",
            "needs one finite entry >= 0 for each component and a sum > 0");
@@ -167,9 +169,13 @@ is
       return (Success, 0, 0, Sum);
    end Prepare;
    function Mixture_Params
-     (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Params : out N.Mix_Params) return Error
+     (Mix    : N.Mixture;
+      X      : N.Real_Array;
+      T      : Real;
+      Work   : in out N.Real_Array;
+      Params : out N.Mix_Params) return Error
    is
-      Sum    : constant N.Scalar_Result := Prepare (Mix, X, T, Work, False);
+      Sum      : constant N.Scalar_Result := Prepare (Mix, X, T, Work, False);
       Nn       : constant Natural := Count (Mix);
       A, B, Da : Real := 0.0;
    begin
@@ -203,8 +209,8 @@ is
         or else not Ops.Is_Finite (B)
         or else not Ops.Is_Finite (2.0 * Da)
       then
-         return Failure
-           (No_Value, "the result is not a finite value of the type");
+         return
+           Failure (No_Value, "the result is not a finite value of the type");
       end if;
       Params := (A, B, 2.0 * Da);
       return (Success, 0, 0, "");
@@ -213,7 +219,7 @@ is
      (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array)
       return N.Scalar_Result
    is
-      Sum  : constant N.Scalar_Result := Prepare (Mix, X, T, Work, True);
+      Sum    : constant N.Scalar_Result := Prepare (Mix, X, T, Work, True);
       Nn     : constant Natural := Count (Mix);
       Result : Real := 0.0;
    begin
