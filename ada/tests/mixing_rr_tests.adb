@@ -491,7 +491,7 @@ package body Mixing_Rr_Tests is
             and Near (P.Da_Dt, Prv.Da_Dt),
             "scale/order");
          Assert (P.A < Zero.A, "positive kij lowers attraction");
-         Assert (Near (D2.Value, D4.Value), "second derivative scale");
+         Assert (D2.Value = D4.Value, "second derivative scale");
          Assert (Near (0.3 * W (9) + 0.7 * W (10), P.A), "work sum");
          Assert
            (abs (D2.Value - (High.Da_Dt - Low.Da_Dt) / 2.0) < 1.0E-9,
