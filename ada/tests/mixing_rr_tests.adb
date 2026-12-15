@@ -3,7 +3,6 @@ with Fixture_Reader;
 with Replay_Helper;
 with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Rachford_Rice;
-with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Float_Ops;
 
 package body Mixing_Rr_Tests is
@@ -13,11 +12,9 @@ package body Mixing_Rr_Tests is
       type Real is digits <>;
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
-      subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
       package N is new Numerics (Real);
       package M is new Mixing (Real, N);
       package Q is new Rachford_Rice (Real, N);
-      package E is new Eos (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       Cases    : constant Fixture_Reader.Table :=
@@ -87,9 +84,11 @@ package body Mixing_Rr_Tests is
                  Q.Phase_Compositions (X, K, Args (2), L, V);
                I     : constant Natural := Natural (Args (3));
             begin
-               if Fault.Kind /= Success then
+               if Fault.Kind = No_Value then
+                  return (No_Value, 0, Fault.Reason_Length, Fault);
+               elsif Fault.Kind /= Success then
                   return
-                    (Bad_Kind (Fault.Kind),
+                    (Invalid_Input,
                      Fault.Name_Length,
                      Fault.Reason_Length,
                      Fault);
@@ -105,20 +104,18 @@ package body Mixing_Rr_Tests is
             Tc : constant N.Real_Array := Vector (Code, "tc");
             Pc : constant N.Real_Array := Vector (Code, "pc");
             Om : constant N.Real_Array := Vector (Code, "omega");
-            Cs : aliased N.Component_Array (1 .. Tc'Length);
+            Cs : aliased N.Component_Array :=
+              [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
             Ks : aliased constant N.Real_Array := Vector (Code, "kij");
             F  : constant Family := Family'Val (Integer (Args (1)));
          begin
-            for I in Cs'Range loop
-               Cs (I) := (Tc (I), Pc (I), Om (I));
-            end loop;
             declare
                Built : constant M.Mixture_Result :=
                  M.New_Mixture (F, Cs'Unchecked_Access, Ks'Unchecked_Access);
             begin
                if Built.Kind /= Success then
                   return
-                    (Bad_Kind (Built.Kind),
+                    (Invalid_Input,
                      Built.Name_Length,
                      Built.Reason_Length,
                      Built.Fault);
@@ -130,12 +127,15 @@ package body Mixing_Rr_Tests is
                     M.Mixture_Params (Built.Value, X, Args (3), W);
                   I : constant Natural := Natural (Args (4));
                begin
-                  if P.Kind /= Success then
+                  if P.Kind = Invalid_Input then
                      return
-                       (Bad_Kind (P.Kind),
+                       (Invalid_Input,
                         P.Name_Length,
                         P.Reason_Length,
                         P.Fault);
+                  elsif P.Kind /= Success then
+                     return
+                       (No_Value, P.Name_Length, P.Reason_Length, P.Fault);
                   end if;
                   return
                     (Success,

@@ -5,7 +5,6 @@ package body Ricemath_Cubic_Eos.Mixing
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: mixing formulas use float arithmetic.
-   subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
    use type N.Component_View, N.Real_View;
@@ -32,7 +31,8 @@ is
       Bad : constant Error :=
         Invalid
           ("kij",
-           "needs n * n finite entries < 1, symmetric, 0 on the diagonal (or none)");
+           "needs n * n finite entries < "
+           & "1, symmetric, 0 on the diagonal (or none)");
       function Fail (Fault : Error) return Mixture_Result
       is (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
    begin
@@ -77,8 +77,21 @@ is
    begin
       return (Params.A * P / (Rt * Rt), Params.B * P / Rt);
    end Reduced;
-   function Fail (Fault : Error) return N.Scalar_Result
-   is (Bad_Kind (Fault.Kind), Fault.Name_Length, Fault.Reason_Length, Fault);
+   function Fail (Fault : Error) return N.Scalar_Result;
+   function Fail (Fault : Error) return N.Scalar_Result is
+   begin
+      case Fault.Kind is
+         when Invalid_Input  =>
+            return
+              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
+
+         when No_Convergence =>
+            return (No_Convergence, 0, Fault.Reason_Length, Fault);
+
+         when others         =>
+            return (No_Value, 0, Fault.Reason_Length, Fault);
+      end case;
+   end Fail;
    function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
@@ -164,7 +177,7 @@ is
    begin
       if Total.Kind /= Success then
          return
-           (Bad_Kind (Total.Kind),
+           (Invalid_Input,
             Total.Name_Length,
             Total.Reason_Length,
             Total.Fault);

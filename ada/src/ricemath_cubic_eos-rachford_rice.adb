@@ -4,11 +4,23 @@ package body Ricemath_Cubic_Eos.Rachford_Rice
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: root iteration uses float arithmetic.
-   subtype Bad_Kind is Status_Kind range Invalid_Input .. No_Convergence;
    package Ops is new Float_Ops (Real);
    Ok : constant Error := (Success, 0, 0, "");
-   function Fail (Fault : Error) return N.Scalar_Result
-   is (Bad_Kind (Fault.Kind), Fault.Name_Length, Fault.Reason_Length, Fault);
+   function Fail (Fault : Error) return N.Scalar_Result;
+   function Fail (Fault : Error) return N.Scalar_Result is
+   begin
+      case Fault.Kind is
+         when Invalid_Input  =>
+            return
+              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
+
+         when No_Convergence =>
+            return (No_Convergence, 0, Fault.Reason_Length, Fault);
+
+         when others         =>
+            return (No_Value, 0, Fault.Reason_Length, Fault);
+      end case;
+   end Fail;
    function Value (V : Real) return N.Scalar_Result;
    function Value (V : Real) return N.Scalar_Result is
    begin
@@ -85,7 +97,8 @@ is
            Fail
              (Invalid
                 ("k",
-                 "positive feed entries need K values both above and below 1"));
+                 "positive feed entries need K "
+                 & "values both above and below 1"));
       end if;
       Lo := 1.0 / (1.0 - Kmax);
       Hi := 1.0 / (1.0 - Kmin);
