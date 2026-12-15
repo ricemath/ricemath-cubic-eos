@@ -33,9 +33,10 @@ is
          when Success        => (Success, 0, 0, 0.0),
          when Invalid_Input  =>
            (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault),
-         when No_Value       => (No_Value, 0, Fault.Reason_Length, Fault),
+         when No_Value       =>
+           (No_Value, Fault.Name_Length, Fault.Reason_Length, Fault),
          when No_Convergence =>
-           (No_Convergence, 0, Fault.Reason_Length, Fault));
+           (No_Convergence, Fault.Name_Length, Fault.Reason_Length, Fault));
    function Value (V : Real) return Result
    is (if Ops.Is_Finite (V)
        then (Success, 0, 0, V)

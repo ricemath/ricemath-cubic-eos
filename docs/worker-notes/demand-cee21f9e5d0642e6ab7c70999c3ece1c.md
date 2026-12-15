@@ -11,3 +11,5 @@ Focused Ada suite passes; the first full gate stopped because staticcheck tried 
 Next gate run uses temporary writable cache locations. Further line reduction is still required.
 Review: EOS fixture replay and EOS property checks now live in ada/tests/mixing_rr_tests.adb; the separate EOS test wrappers were removed.
 Current additions are 1363 lines against the supplied base, down from the reported 1666; the 1200-line finding is not yet resolved.
+Formatting and whitespace checks pass. Focused AUnit tests pass for both real types; the full gate is progressing with writable caches.
+Final review preserved all error discriminants in the shared wrapper, including non-input error records.
