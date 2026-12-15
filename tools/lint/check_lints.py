@@ -232,12 +232,6 @@ def check_cargo(root: Path) -> list[str]:
         and name != "src/lib.rs"
         and pattern.search((root / name).read_text(encoding="utf-8"))
     )
-    return faults
-
-
-def check_configs(root: Path) -> list[str]:
-    """Compare fixed configuration texts with the standard."""
-    faults = []
     for name, expected in CONFIGS.items():
         actual = (root / name).read_text(encoding="utf-8")
         equal = (
@@ -340,7 +334,7 @@ def check(root: Path) -> list[str]:
     """Return every violation of the lint standard for a repository copy."""
     faults = []
     try:
-        for validate in (check_cargo, check_configs, check_counts, check_python):
+        for validate in (check_cargo, check_counts, check_python):
             faults.extend(validate(root))
     except (OSError, ValueError, KeyError, TypeError) as error:
         faults.append(f"check_lints: configuration: {error}")
