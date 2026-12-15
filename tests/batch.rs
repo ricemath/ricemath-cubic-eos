@@ -107,7 +107,25 @@ fn length_errors_write_nothing() {
     assert!(out.iter().all(|r| *r == mark));
 }
 
+#[cfg(not(feature = "simd"))]
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// With the feature, the AVX2 kernel (when the processor has it) and the forced scalar kernel
+/// both give the bits of the scalar functions.
+#[cfg(feature = "simd")]
+#[test]
+fn both_kernels_match_scalar() {
+    use ricemath_cubic_eos::batch::force_scalar_kernel;
+    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    run::<f64>();
+    run::<f32>();
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    run::<f64>();
+    run::<f32>();
+    force_scalar_kernel(false);
 }

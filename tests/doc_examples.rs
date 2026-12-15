@@ -914,6 +914,17 @@ readme_example!(
     }
 );
 
+#[cfg(feature = "simd")]
+readme_example!(
+    "### `force_scalar_kernel`",
+    readme_example_force_scalar_kernel,
+    {
+        use ricemath_cubic_eos as eos;
+        eos::batch::force_scalar_kernel(true);
+        println!("kernel = {}", eos::batch::batch_kernel());
+    }
+);
+
 readme_example!("### `wilson_pressure`", readme_example_wilson_pressure, {
     use ricemath_cubic_eos as eos;
     let comp = eos::Component {
@@ -1298,5 +1309,5 @@ fn readme_has_one_tested_example_for_each_function_section() {
     let sections = readme.matches("\n### `").count();
     let examples = readme.matches("- **Example:**").count();
     assert_eq!(sections, examples);
-    assert_eq!(sections, 61);
+    assert_eq!(sections, 62);
 }

@@ -187,6 +187,17 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     return {pair for pair in pairs if pair[0] in set(paths)}
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+UNSAFE_MOD = (
+    r'^#\[cfg\(feature = "simd"\)\]\n'
+    r'#\[cfg_attr\(\s*any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*'
+    r'expect\(\s*unsafe_code,\s*reason = "[^"]*",?\s*\)\s*\)\]\nmod simd;$'
+)
+
+
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -205,14 +216,22 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
-    return faults
-
-
-def check_configs(root: Path) -> list[str]:
-    """Compare fixed configuration texts with the standard."""
-    faults = []
+    faults.extend([
+        f"check_lints: src/lib.rs: missing {line}"
+        for line in UNSAFE_LINES
+        if not re.search(f"^{re.escape(line)}$", lib, re.MULTILINE)
+    ])
+    if not re.search(UNSAFE_MOD, lib, re.MULTILINE):
+        faults.append("check_lints: src/lib.rs: missing the cfg(feature = simd) mod simd exception")
+    pattern = re.compile(r"\bexpect\s*\(\s*unsafe_code\b")
+    faults.extend(
+        f"check_lints: {name}: expect(unsafe_code) only on mod simd in lib.rs"
+        for name in (path.relative_to(root).as_posix() for path in files(root))
+        if name.startswith("src/")
+        and name.endswith(".rs")
+        and name != "src/lib.rs"
+        and pattern.search((root / name).read_text(encoding="utf-8"))
+    )
     for name, expected in CONFIGS.items():
         actual = (root / name).read_text(encoding="utf-8")
         equal = (
@@ -315,7 +334,7 @@ def check(root: Path) -> list[str]:
     """Return every violation of the lint standard for a repository copy."""
     faults = []
     try:
-        for validate in (check_cargo, check_configs, check_counts, check_python):
+        for validate in (check_cargo, check_counts, check_python):
             faults.extend(validate(root))
     except (OSError, ValueError, KeyError, TypeError) as error:
         faults.append(f"check_lints: configuration: {error}")
@@ -355,7 +374,21 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#[cfg(feature = "simd")]\n#[cfg_attr(', "#[cfg_attr("
+                    ),
+                ),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: (
+                        text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n'
+                    ),
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),

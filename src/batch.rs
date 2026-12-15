@@ -9,6 +9,29 @@ use core::fmt;
 
 pub use kernel::batch_kernel;
 
+/// Force the scalar kernel on or off (test hook; feature `simd`).
+///
+/// # Usage
+///
+/// Tests call it to compare the kernels.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_cubic_eos::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_cubic_eos::batch::batch_kernel(), "scalar");
+/// ricemath_cubic_eos::batch::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] names the kernel in use.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
+}
+
 /// The most lanes that one kernel call handles.
 pub const CHUNK: usize = 64;
 
