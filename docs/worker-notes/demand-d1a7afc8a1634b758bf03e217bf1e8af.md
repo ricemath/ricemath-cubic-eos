@@ -10,3 +10,4 @@ Both precision replays and property tests pass (11 AUnit tests, 0.35 seconds). S
 Reused the existing mixing/RR suite fixture adapters to avoid duplicate test infrastructure and meet the row size limit. All eight new function replays remain required in each precision.
 Added exact error-text and precedence checks plus zero/uniform volume shifts and pressure scaling of the fugacity shift. Preparing the full project gate after the focused rebuild.
 Moved new test routines beside the existing routines to satisfy Ada access-level rules, and split error checks from phase properties to keep each routine short. Rebuilding before the full gate.
+Focused build and the full AUnit suite pass in 0.5 seconds; the project gate is running. Reviewing the final scope, line budget, and short subprograms while it completes.
