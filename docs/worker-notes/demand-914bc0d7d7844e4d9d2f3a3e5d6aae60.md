@@ -27,3 +27,4 @@ Confirmation gate run remains active. The Wine runtime restriction was reproduce
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
 Confirmation gate run remains active. The Wine runtime restriction was reproduced independently with both XDG_RUNTIME_DIR and TMPDIR overrides.
+Finished: retained the merged Ada numerical packages and fixture replay, added missing Rust input/error-order cases in ada/tests/mixing_rr_tests.adb, and passed all nine AUnit suites in under one second plus formatting and all 29 SPARK checks. The unchanged full gate again exited 1 at the XLL Wine harness because /run/user/1000/wine is read-only; it did not reach GATE GREEN. gnatcheck was unavailable and skipped. No fixture or non-Ada source was changed.
