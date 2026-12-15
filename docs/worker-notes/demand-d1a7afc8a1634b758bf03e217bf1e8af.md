@@ -5,3 +5,4 @@ Keep changes in ada/ except this required progress record; finish with the proje
 Added replay tests first for all eight functions in both precisions; build is expected to fail until the three Ada packages exist.
 - 2026-12-15T06:31:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/residual_roots_volume_tests.adb, ada/tests/residual_roots_volume_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-d1a7afc8a1634b758bf03e217bf1e8af.md.
 Confirmed the tests fail for missing Ada packages. Added the three generic packages with Rust formulas, ordered checks, and formula/unit/error comments; compiling the replay now.
+Added cubic residual/order/stability, zero-attraction, residual identities/composition scaling/ideal limits, and pressure properties. Checking the combined AUnit build before trimming to the row line budget.
