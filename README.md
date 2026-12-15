@@ -12,7 +12,7 @@ The library has no table of substance properties.
 
 - `no_std` means the crate can run without the Rust standard library. Disable the default `std` feature.
 - No memory allocation: you supply all work and output slices. A slice borrows a sequence of values.
-- No unsafe code.
+- No unsafe code with the default features.
 - `f32` and `f64` give about seven and sixteen significant digits. The sealed `Float` trait supplies their number operations. You cannot implement it for other types.
 - Same bits on every platform: logarithms, roots and other elementary math use `libm`, the only dependency.
 - No component data: the caller supplies all component constants.
@@ -33,8 +33,26 @@ ricemath-cubic-eos = "0.1"
 ```
 
 - Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release on crates.io is 0.1.1.
-- Platforms: the crate is plain Rust with no unsafe code. It gives the same bits on every platform.
+- Platforms: the default build is plain Rust with no unsafe code. It gives the same bits on every platform.
 - `no_std`: use `default-features = false` in the dependency.
+
+### Optional SIMD batch functions
+
+Enable the feature in `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-cubic-eos = { version = "0.1", features = ["simd"] }
+```
+
+The `simd` feature is off by default. It gives the batch functions AVX2 kernels on
+x86-64 with `std` and AVX2 support, and NEON kernels on ARM64.
+Other targets use the scalar kernels. On x86-64, a build without `std` also uses them.
+The batch functions are `batch::m_factor_batch`, `batch::alpha_batch` and
+`batch::ln_phi_shift_batch`. They support `f32` and `f64`.
+Each result has the same bits as the scalar functions. Errors also match for each element.
+The SIMD kernels use unsafe processor instructions. The default build forbids unsafe code.
+Speed depends on the function and batch size. See the [measured results](docs/benchmarks.md).
 
 Import the crate in your code:
 

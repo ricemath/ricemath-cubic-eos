@@ -5,17 +5,26 @@ use std::fs;
 #[test]
 fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn std::error::Error>> {
     let document = fs::read_to_string("docs/benchmarks.md")?;
-    assert!(document.contains("cargo test --offline --locked -j 2 --release --features simd --bench batch"));
+    assert!(
+        document
+            .contains("cargo test --offline --locked -j 2 --release --features simd --bench batch")
+    );
     assert!(document.contains("Processor family:"));
     assert!(document.contains("Compiler:"));
     assert!(document.contains("| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |"));
-    let rows: Vec<_> = document.lines().filter(|line| line.starts_with("| `")).collect();
+    let rows: Vec<_> = document
+        .lines()
+        .filter(|line| line.starts_with("| `"))
+        .collect();
     assert_eq!(rows.len(), 18);
     for function in ["m_factor", "alpha", "ln_phi_shift"] {
         for precision in ["f32", "f64"] {
             for size in ["64", "1000", "100000"] {
                 let prefix = format!("| `{function}` | {precision} | {size} |");
-                let matching: Vec<_> = rows.iter().filter(|line| line.starts_with(&prefix)).collect();
+                let matching: Vec<_> = rows
+                    .iter()
+                    .filter(|line| line.starts_with(&prefix))
+                    .collect();
                 assert_eq!(matching.len(), 1, "{prefix}");
                 let cells: Vec<_> = matching[0].split('|').map(str::trim).collect();
                 assert_eq!(cells.len(), 8);
@@ -138,7 +147,10 @@ mod timing {
         Ok(samples[2])
     }
 
-    fn run<T: Float>(precision: &str, writer: &mut impl Write) -> Result<(), Box<dyn std::error::Error>> {
+    fn run<T: Float>(
+        precision: &str,
+        writer: &mut impl Write,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         for n in [64, 1000, 100_000] {
             let inputs = Inputs::<T>::new(n);
             let mut out = vec![Ok(T::ZERO); n];
@@ -156,17 +168,26 @@ mod timing {
                     if mode == 0 {
                         inputs.scalar(op, &mut out);
                     } else {
-                        inputs.batch(op, &mut out)?;
+                        inputs
+                            .batch(op, &mut out)
+                            .map_err(|e| io::Error::other(e.to_string()))?;
                     }
                     for (actual, expected) in out.iter().zip(&reference) {
                         match (*actual, *expected) {
-                            (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
+                            (Ok(a), Ok(b)) => {
+                                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits())
+                            }
                             _ => assert_eq!(actual, expected),
                         }
                     }
-                    *time = measure(&inputs, op, mode, &mut out)?;
+                    *time = measure(&inputs, op, mode, &mut out)
+                        .map_err(|e| io::Error::other(e.to_string()))?;
                 }
-                writeln!(writer, "| `{name}` | {precision} | {n} | {:.3} | {:.3} | {:.3} |", times[0], times[1], times[2])?;
+                writeln!(
+                    writer,
+                    "| `{name}` | {precision} | {n} | {:.3} | {:.3} | {:.3} |",
+                    times[0], times[1], times[2]
+                )?;
             }
         }
         Ok(())
@@ -180,7 +201,10 @@ mod timing {
         assert_ne!(batch_kernel(), "scalar", "a SIMD processor is required");
         let mut writer = io::stdout().lock();
         writeln!(writer, "Kernel: {}", batch_kernel())?;
-        writeln!(writer, "| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |")?;
+        writeln!(
+            writer,
+            "| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |"
+        )?;
         writeln!(writer, "|---|---|---:|---:|---:|---:|")?;
         run::<f32>("f32", &mut writer)?;
         run::<f64>("f64", &mut writer)?;
