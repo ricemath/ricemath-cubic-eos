@@ -120,6 +120,8 @@ package body Mixing_Rr_Tests is
                   ""));
          end;
       end Mix_Call;
+      function Near (A, B : Real; Bound : Real := 64.0) return Boolean
+      is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
       function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
          X    : constant Vec := Vector (Natural (A (1)), "x");
@@ -132,8 +134,28 @@ package body Mixing_Rr_Tests is
             declare
                F : constant Scalar := Q.Rachford_Rice (X, K);
             begin
-               return
-                 (if F.Kind = Success then Ok (F.Value) else Bad (F.Fault));
+               if F.Kind /= Success then
+                  return Bad (F.Fault);
+               end if;
+               declare
+                  Fault : constant Error :=
+                    Q.Phase_Compositions (X, K, F.Value, L, V);
+                  Total : constant Real := X'Reduce ("+", 0.0);
+               begin
+                  Assert (Fault.Kind = Success, "phases");
+                  for I in X'Range loop
+                     Assert
+                       (Near
+                          ((1.0 - F.Value) * L (I) + F.Value * V (I),
+                           X (I) / Total),
+                        "balance");
+                  end loop;
+                  Assert
+                    (Near (L'Reduce ("+", 0.0), 1.0)
+                     and Near (V'Reduce ("+", 0.0), 1.0),
+                     "phase sums");
+               end;
+               return Ok (F.Value);
             end;
          end if;
          declare
@@ -144,9 +166,8 @@ package body Mixing_Rr_Tests is
               (if F.Kind /= Success
                then Bad (F)
                else
-                 (0,
-                  (if I < X'Length then L (I + 1) else V (I - X'Length + 1)),
-                  ""));
+                 Ok
+                   (if I < X'Length then L (I + 1) else V (I - X'Length + 1)));
          end;
       end Call;
       procedure Replay
@@ -168,6 +189,8 @@ package body Mixing_Rr_Tests is
                Name & " coverage");
          end;
       end Replay;
+      function Num (T : Table; Row, Col : Positive) return Real
+      is (Real (Number (T, Row, Col)));
       procedure Second_Replay;
       procedure Second_Replay is
          T              : constant Table := Read (Second_Path);
@@ -177,9 +200,7 @@ package body Mixing_Rr_Tests is
          for Row in 1 .. Row_Count (T) loop
             declare
                A    : constant R.Real_Array :=
-                 [Real (Number (T, Row, 2)),
-                  Real (Number (T, Row, 3)),
-                  Real (Number (T, Row, 4))];
+                 [Num (T, Row, 2), Num (T, Row, 3), Num (T, Row, 4)];
                Got  : constant R.Outcome := Call (A);
                Want : constant String := Field (T, Row, 5);
             begin
@@ -219,8 +240,6 @@ package body Mixing_Rr_Tests is
          Assert (F.Kind = Success, "valid parameters");
          return P;
       end Params;
-      function Near (A, B : Real; Bound : Real := 64.0) return Boolean
-      is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
       procedure Root_Properties;
       procedure Root_Properties is
          L, V : Vec (7 .. 10) := [others => 7.0];
@@ -239,30 +258,6 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice (Z, K).Value
             = Q.Rachford_Rice ([2.0, 2.0, 0.0], K).Value,
             "scale");
-         for Code in 20 .. 26 loop
-            declare
-               X             : constant Vec := Vector (Code, "x");
-               Ks            : constant Vec := Vector (Code, "k");
-               Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
-               A, B          : Vec (1 .. X'Length) := [others => 0.0];
-               Total, Sa, Sb : Real := 0.0;
-               Fault         : constant Error :=
-                 Q.Phase_Compositions (X, Ks, Beta, A, B);
-            begin
-               Assert (Fault.Kind = Success, "phases");
-               for Xi of X loop
-                  Total := Total + Xi;
-               end loop;
-               for I in A'Range loop
-                  Assert
-                    (Near ((1.0 - Beta) * A (I) + Beta * B (I), X (I) / Total),
-                     "balance");
-                  Sa := Sa + A (I);
-                  Sb := Sb + B (I);
-               end loop;
-               Assert (Near (Sa, 1.0) and Near (Sb, 1.0), "sums");
-            end;
-         end loop;
          for Pair in 1 .. 3 loop
             declare
                Ks  : constant Vec :=

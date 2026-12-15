@@ -140,26 +140,23 @@ is
       end loop;
       for I in 0 .. Z'Length - 1 loop
          declare
-            Xi : constant Result :=
-              Value
-                ((if Z (Z'First + I) > 0.0
-                  then
-                    (Z (Z'First + I) / Sum.Value)
-                    / Ops.Mul_Add (K (K'First + I) - 1.0, V, 1.0)
-                  else 0.0));
+            Xi : constant Real :=
+              (if Z (Z'First + I) > 0.0
+               then
+                 (Z (Z'First + I) / Sum.Value)
+                 / Ops.Mul_Add (K (K'First + I) - 1.0, V, 1.0)
+               else 0.0);
+            Yi : Real;
          begin
-            if Xi.Kind /= Success then
-               return Xi.Fault;
+            if not Ops.Is_Finite (Xi) then
+               return Nonfinite;
             end if;
-            X (X'First + I) := Xi.Value;
-            declare
-               Yi : constant Result := Value (K (K'First + I) * Xi.Value);
-            begin
-               if Yi.Kind /= Success then
-                  return Yi.Fault;
-               end if;
-               Y (Y'First + I) := Yi.Value;
-            end;
+            X (X'First + I) := Xi;
+            Yi := K (K'First + I) * Xi;
+            if not Ops.Is_Finite (Yi) then
+               return Nonfinite;
+            end if;
+            Y (Y'First + I) := Yi;
          end;
       end loop;
       return Ok;
