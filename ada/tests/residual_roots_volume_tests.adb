@@ -24,6 +24,7 @@ package body Residual_Roots_Volume_Tests is
    procedure Run (Path : String);
    procedure Run (Path : String) is
       package N is new Numerics (Real);
+      use type N.Real_Array;
       package M is new Mixing (Real, N);
       package E is new Eos (Real, N);
       package Z is new Roots (Real, N);
