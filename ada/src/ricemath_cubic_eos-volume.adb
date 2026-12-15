@@ -2,26 +2,33 @@ with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Float_Ops;
 
-package body Ricemath_Cubic_Eos.Volume with SPARK_Mode => Off is
+package body Ricemath_Cubic_Eos.Volume
+  with SPARK_Mode => Off
+is
    package E is new Eos (Real, N);
    package M is new Mixing (Real, N);
    package Ops is new Float_Ops (Real);
    function Pressure
-     (Mix : N.Mixture; X : N.Real_Array; T, V : Real;
+     (Mix  : N.Mixture;
+      X    : N.Real_Array;
+      T, V : Real;
       Work : in out N.Real_Array) return N.Scalar_Result
    is
-      Sum : constant N.Scalar_Result := E.Check_Fractions ("x", X, M.Count (Mix));
+      Sum    : constant N.Scalar_Result :=
+        E.Check_Fractions ("x", X, M.Count (Mix));
       Params : N.Mix_Params;
-      D : constant E.Delta_Pair := E.Deltas (Mix.Model);
+      D      : constant E.Delta_Pair := E.Deltas (Mix.Model);
    begin
       if Sum.Kind /= Success then
          return Sum;
       elsif not Ops.Is_Finite (T) or else T <= 0.0 then
-         return E.From_Error (Invalid ("t", "must be finite and greater than 0"));
+         return
+           E.From_Error (Invalid ("t", "must be finite and greater than 0"));
       elsif not Ops.Is_Finite (V) or else V <= 0.0 then
-         return E.From_Error (Invalid ("v", "must be finite and greater than 0"));
+         return
+           E.From_Error (Invalid ("v", "must be finite and greater than 0"));
       elsif Work'Length < Mix_Work * M.Count (Mix) then
-         return E.From_Error (Invalid ("work", "slice is too short"));
+         return E.From_Error (Invalid ("work", "the slice is too short"));
       end if;
       declare
          F : constant Error := M.Mixture_Params (Mix, X, T, Work, Params);
@@ -33,8 +40,11 @@ package body Ricemath_Cubic_Eos.Volume with SPARK_Mode => Off is
       if V <= Params.B then
          return E.From_Error (Invalid ("v", "must be greater than b"));
       end if;
-      return E.Value ((N.Gas_Constant * T) / (V - Params.B)
-        - Params.A / ((V + D.D1 * Params.B) * (V + D.D2 * Params.B)));
+      return
+        E.Value
+          ((N.Gas_Constant * T)
+           / (V - Params.B)
+           - Params.A / ((V + D.D1 * Params.B) * (V + D.D2 * Params.B)));
    end Pressure;
    function Translated_Volume
      (X, C : N.Real_Array; V : Real) return N.Scalar_Result
@@ -45,8 +55,10 @@ package body Ricemath_Cubic_Eos.Volume with SPARK_Mode => Off is
       if Sum.Kind /= Success then
          return Sum;
       elsif C'Length /= X'Length then
-         return E.From_Error
-           (Invalid ("c", "needs one finite volume shift for each component"));
+         return
+           E.From_Error
+             (Invalid
+                ("c", "needs one finite volume shift for each component"));
       end if;
       for Shift of C loop
          if not Ops.Is_Finite (Shift) then
@@ -66,9 +78,11 @@ package body Ricemath_Cubic_Eos.Volume with SPARK_Mode => Off is
       if not Ops.Is_Finite (C) then
          return E.From_Error (Invalid ("c", "must be finite"));
       elsif not Ops.Is_Finite (T) or else T <= 0.0 then
-         return E.From_Error (Invalid ("t", "must be finite and greater than 0"));
+         return
+           E.From_Error (Invalid ("t", "must be finite and greater than 0"));
       elsif not Ops.Is_Finite (P) or else P <= 0.0 then
-         return E.From_Error (Invalid ("p", "must be finite and greater than 0"));
+         return
+           E.From_Error (Invalid ("p", "must be finite and greater than 0"));
       end if;
       return E.Value (-(C * P) / (N.Gas_Constant * T));
    end Ln_Phi_Shift;

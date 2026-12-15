@@ -7,7 +7,9 @@ package Ricemath_Cubic_Eos.Volume with SPARK_Mode => Off is
    --  Invalid_Input checks x, positive finite t, v, work>=3*n,
    --  mixture parameters, then v>b. No_Value means nonfinite output.
    function Pressure
-     (Mix : N.Mixture; X : N.Real_Array; T, V : Real;
+     (Mix  : N.Mixture;
+      X    : N.Real_Array;
+      T, V : Real;
       Work : in out N.Real_Array) return N.Scalar_Result;
    --  v-sum (xi/sum x)*ci; m^3/mol. Either sign is accepted.
    --  Invalid_Input checks x, matching finite c, finite v in order.
