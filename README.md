@@ -647,7 +647,7 @@ Method of `Mixture`.
 
 - **Inputs:**
 
-  - `self`: type `Mixture`; unit none. a checked Mixture.
+  - `self`: type `Mixture`; unit none. A checked Mixture.
 
 - **Result:** Type: `Family`. The stored Family choice. No physical unit.
 
@@ -685,7 +685,7 @@ Method of `Mixture`.
 
 - **Inputs:**
 
-  - `self`: type `Mixture`; unit none. a checked Mixture.
+  - `self`: type `Mixture`; unit none. A checked Mixture.
 
 - **Result:** Type: `&'a [Component<T>]`. A borrowed slice of the checked Component values. No physical unit.
 
@@ -724,7 +724,7 @@ Method of `Mixture`.
 
 - **Inputs:**
 
-  - `self`: type `Mixture`; unit none. a checked Mixture.
+  - `self`: type `Mixture`; unit none. A checked Mixture.
 
 - **Result:** Type: `usize`. An integer n >= 1 (no unit).
 
@@ -762,7 +762,7 @@ Method of `Mixture`.
 
 - **Inputs:**
 
-  - `self`: type `Mixture`; unit none. a checked Mixture.
+  - `self`: type `Mixture`; unit none. A checked Mixture.
   - `i`, `j`: type `usize`, `usize`; unit none. zero-based indices; use each in 0..n.
 
 - **Result:** Type: `T`. The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
@@ -805,7 +805,7 @@ pub fn mixture_params<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `work`: type `&mut [T]`; unit varies. At least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
@@ -855,7 +855,7 @@ Module `ricemath_cubic_eos::mixing`.
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `work`: type `&mut [T]`; unit varies. At least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
@@ -1112,7 +1112,7 @@ pub fn pressure<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `v`: type `T`; unit m³/mol. Finite volume > 0 and > the computed co-volume b.
@@ -1233,7 +1233,7 @@ pub fn ln_phi<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1286,7 +1286,7 @@ pub fn residual_enthalpy<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1337,7 +1337,7 @@ pub fn residual_entropy<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1388,7 +1388,7 @@ pub fn residual_gibbs<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1635,7 +1635,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
 
@@ -1680,7 +1680,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
 
@@ -1725,7 +1725,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `y`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
 
@@ -1769,7 +1769,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `y`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
 
@@ -1815,7 +1815,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `z`: type `&[T]`; unit 1 or mol. Feed composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1874,7 +1874,7 @@ Module `ricemath_cubic_eos::wilson`.
 
 - **Inputs:**
 
-  - `comps`: type `&[Component<T>]`; unit mixed; see fields. a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+  - `comps`: type `&[Component<T>]`; unit mixed; see fields. A nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
   - `z`: type `&[T]`; unit 1 or mol. Feed composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -1936,7 +1936,7 @@ pub fn pt_flash<T: Float>(
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `z`: type `&[T]`; unit 1 or mol. Feed composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -2003,7 +2003,7 @@ Module `ricemath_cubic_eos::fugacity`.
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `z`: type `&[T]`; unit 1 or mol. Feed composition with n finite entries >= 0 and a finite sum > 0.
   - `w`: type `&[T]`; unit 1 or mol. Trial composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
@@ -2062,7 +2062,7 @@ Module `ricemath_cubic_eos::fugacity`.
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `z`: type `&[T]`; unit 1 or mol. Feed composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `p`: type `T`; unit Pa. Finite pressure > 0.
@@ -2251,7 +2251,7 @@ Module `ricemath_cubic_eos::fugacity`.
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `x`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `work`: type `&mut [T]`; unit varies. At least SATURATION_WORK * n entries, which is 6 * n.
@@ -2310,7 +2310,7 @@ Module `ricemath_cubic_eos::fugacity`.
 
 - **Inputs:**
 
-  - `mix`: type `&Mixture<'_, T>`; unit none. a checked Mixture, made with new.
+  - `mix`: type `&Mixture<'_, T>`; unit none. A checked Mixture, made with new.
   - `y`: type `&[T]`; unit 1 or mol. Composition with n finite entries >= 0 and a finite sum > 0.
   - `t`: type `T`; unit K. Finite temperature > 0.
   - `work`: type `&mut [T]`; unit varies. At least SATURATION_WORK * n entries, which is 6 * n.
