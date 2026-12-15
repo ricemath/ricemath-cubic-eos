@@ -514,35 +514,40 @@ package body Mixing_Rr_Tests is
          X    : constant Vec := [0.5, 0.5];
          Work : Vec (1 .. 6) := [others => 0.0];
          function Depart
-           (Id : Positive; Feed : Vec; T, P, Z : Real;
-            Short : Boolean := False) return Scalar
+           (Id      : Positive;
+            Feed    : Vec;
+            T, P, Z : Real;
+            Short   : Boolean := False) return Scalar
          is (case Id is
-               when 1 => D.Residual_Enthalpy
-                 (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
-               when 2 => D.Residual_Entropy
-                 (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
-               when others => D.Residual_Gibbs
-                 (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))));
-         Pm : constant Par := Params (Mix, X, 250.0, Work);
-         B : constant Real := M.Reduced (Pm, 250.0, 2.0E6).B;
+               when 1      =>
+                 D.Residual_Enthalpy
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
+               when 2      =>
+                 D.Residual_Entropy
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))),
+               when others =>
+                 D.Residual_Gibbs
+                   (Mix, Feed, T, P, Z, Work (1 .. (if Short then 0 else 6))));
+         Pm   : constant Par := Params (Mix, X, 250.0, Work);
+         B    : constant Real := M.Reduced (Pm, 250.0, 2.0E6).B;
       begin
          --  Given bad departures, when checked, then signature order holds.
          for Id in 1 .. 3 loop
             Bad
-              (Depart (Id, [], 0.0, 0.0, 0.0),
+              (Depart (Id, [], 0.0, 0.0, 0.0, True),
                "x",
                "needs one finite entry >= 0 for each component "
                & "and a sum > 0");
             Bad
-              (Depart (Id, X, 0.0, 0.0, 0.0),
+              (Depart (Id, X, 0.0, 0.0, 0.0, True),
                "t",
                "must be finite and greater than 0");
             Bad
-              (Depart (Id, X, 250.0, 0.0, 0.0),
+              (Depart (Id, X, 250.0, 0.0, 0.0, True),
                "p",
                "must be finite and greater than 0");
             Bad
-              (Depart (Id, X, 250.0, 2.0E6, 0.0),
+              (Depart (Id, X, 250.0, 2.0E6, 0.0, True),
                "z",
                "must be finite and greater than 0");
             Bad
@@ -550,33 +555,41 @@ package body Mixing_Rr_Tests is
                "work",
                "the slice is too short");
             for Zi of Vec'[B * 0.5, B, Nan, Inf] loop
-               Bad (Depart (Id, X, 250.0, 2.0E6, Zi), "z",
-                    (if Zi <= B then "must be greater than B"
-                     else "must be finite and greater than 0"));
+               Bad
+                 (Depart (Id, X, 250.0, 2.0E6, Zi),
+                  "z",
+                  (if Zi <= B
+                   then "must be greater than B"
+                   else "must be finite and greater than 0"));
             end loop;
             for Ti of Vec'[0.0, -1.0, Nan, Inf] loop
-               Bad (Depart (Id, X, Ti, 2.0E6, 1.0), "t",
-                    "must be finite and greater than 0");
+               Bad
+                 (Depart (Id, X, Ti, 2.0E6, 1.0),
+                  "t",
+                  "must be finite and greater than 0");
             end loop;
-            Bad (Depart (Id, X, 1.0E6, 2.0E6, 1.0, True), "work",
-                 "the slice is too short");
+            Bad
+              (Depart (Id, X, 1.0E6, 2.0E6, 1.0, True),
+               "work",
+               "the slice is too short");
          end loop;
       end Error_Properties;
       procedure Root_Input_Checks;
       procedure Root_Input_Checks is
-         As : constant Vec := [-1.0, -1.0, 0.5, Nan, 0.5, Inf, 0.5];
-         Bs : constant Vec := [0.01, 0.0, 0.0, 0.01, Nan, 0.01, Inf];
+         As    : constant Vec := [-1.0, -1.0, 0.5, Nan, 0.5, Inf, 0.5];
+         Bs    : constant Vec := [0.01, 0.0, 0.0, 0.01, Nan, 0.01, Inf];
          Names : constant String := "aababab";
-         Rs : N.Roots;
+         Rs    : N.Roots;
       begin
          --  Given invalid roots, when called, then a is checked before b.
          for I in As'Range loop
             declare
-               Name : constant String := [1 => Names (I)];
+               Name   : constant String := [1 => Names (I)];
                Reason : constant String :=
-                 (if Name = "a" then "must be finite and at least 0"
+                 (if Name = "a"
+                  then "must be finite and at least 0"
                   else "must be finite and greater than 0");
-               F : constant Error := Z.Z_Roots (Pr, As (I), Bs (I), Rs);
+               F      : constant Error := Z.Z_Roots (Pr, As (I), Bs (I), Rs);
             begin
                Check (F.Kind = Invalid_Input and then F.Name = Name);
                Check (F.Reason = Reason);
@@ -586,6 +599,41 @@ package body Mixing_Rr_Tests is
             end;
          end loop;
       end Root_Input_Checks;
+      procedure Volume_Input_Checks;
+      procedure Volume_Input_Checks is
+         Mix             : constant N.Mixture :=
+           Build (Cs'Unchecked_Access, Pr);
+         Empty           : Vec (1 .. 0);
+         Positive_Reason : constant String :=
+           "must be finite and greater than 0";
+         Shift_Reason    : constant String :=
+           "needs one finite volume shift for each component";
+      begin
+         --  Given invalid volume inputs, when checked, then errors match Rust.
+         Bad
+           (V.Pressure (Mix, [], 0.0, 0.0, Empty),
+            "x",
+            "needs one finite entry >= 0 for each component and a sum > 0");
+         Bad (V.Pressure (Mix, Feed, 0.0, 0.0, Empty), "t", Positive_Reason);
+         Bad (V.Pressure (Mix, Feed, 300.0, 0.0, Empty), "v", Positive_Reason);
+         Bad
+           (V.Pressure (Mix, Feed, 1.0E6, 1.0, Empty),
+            "work",
+            "the slice is too short");
+         Bad
+           (V.Translated_Volume ([0.4, 0.6], [1.0E-6], 1.0E-3),
+            "c",
+            Shift_Reason);
+         Bad
+           (V.Translated_Volume ([1.0], [1.0E-6, 2.0E-6], 1.0E-3),
+            "c",
+            Shift_Reason);
+         Bad (V.Translated_Volume ([1.0], [Nan], Inf), "c", "must be finite");
+         Bad (V.Translated_Volume ([1.0], [0.0], Inf), "v", "must be finite");
+         Bad (V.Ln_Phi_Shift (Nan, 0.0, 0.0), "c", "must be finite");
+         Bad (V.Ln_Phi_Shift (0.0, 0.0, 0.0), "t", Positive_Reason);
+         Bad (V.Ln_Phi_Shift (0.0, 300.0, 0.0), "p", Positive_Reason);
+      end Volume_Input_Checks;
       procedure Volume_Properties (Mix : N.Mixture; X : Vec; Work : in out Vec)
       is
          Pm : constant Par := Params (Mix, X, 400.0, Work);
@@ -985,6 +1033,7 @@ package body Mixing_Rr_Tests is
       Phase_Properties (4);
       Error_Properties;
       Root_Input_Checks;
+      Volume_Input_Checks;
       New_Replay (0, "z_roots", 358, 10, 348);
       New_Replay (1, "z_phase", 462, 9, 453);
       New_Replay (2, "residual_enthalpy", 85, 17, 68);
