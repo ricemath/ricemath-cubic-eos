@@ -3,6 +3,7 @@ generic
    with package N is new Numerics (Real);
 package Ricemath_Cubic_Eos.Mixing with SPARK_Mode => Off is
    --  SPARK_Mode is Off: mixing formulas use float arithmetic.
+   --  Use mixtures returned by New_Mixture for each calculation.
    --  Borrow components (Tc K, Pc Pa, omega dimensionless) and kij.
    --  Invalid_Input checks nonempty comps, tc, pc, omega, then kij:
    --  finite, < 1, symmetric, zero diagonal, empty or n*n entries.
