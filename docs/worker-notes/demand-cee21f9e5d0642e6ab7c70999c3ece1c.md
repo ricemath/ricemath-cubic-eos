@@ -12,3 +12,4 @@ The full default Rust and C API tests passed. I tightened the new second-derivat
 Default Rust, C API, and SIMD tests are green. The gate continues through the remaining builds and language checks; the final Ada scaling assertion now requires exact agreement.
 The validation report matches the committed report. The gate is building and testing no_std mode next; no failures have appeared.
 The no_std tests and warning-free Rust documentation passed. The gate has reached cross-target builds and will then run the Ada checks and remaining bindings.
+The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. I will rerun the same gate with XDG_CACHE_HOME under target; no source fix or weakened check is needed.
