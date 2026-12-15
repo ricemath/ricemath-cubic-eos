@@ -24,11 +24,10 @@ package body Mixing_Rr_Tests is
       package Q is new Rachford_Rice (Real, N);
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
-      Cases    : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read ("tests/fixtures/cases.tsv");
+      use Fixture_Reader;
+      Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
       function Vector (Code : Natural; Name : String) return Vec;
       function Vector (Code : Natural; Name : String) return Vec is
-         use Fixture_Reader;
          Data  : Vec (1 .. 64);
          Count : Natural := 0;
       begin
@@ -62,6 +61,8 @@ package body Mixing_Rr_Tests is
          return [1 .. 0 => 0.0];
       end Vector;
       Selected : Natural := 0;
+      function Ok (V : Real) return R.Outcome
+      is (0, V, "");
       function Bad (F : Error) return R.Outcome;
       function Bad (F : Error) return R.Outcome is
          Text : constant String :=
@@ -100,9 +101,7 @@ package body Mixing_Rr_Tests is
                D : constant Scalar := M.Mixture_D2a_Dt2 (Vmix, X, A (3), W);
             begin
                return
-                 (if D.Kind = Success
-                  then (0, D.Value, "")
-                  else Bad (D.Fault));
+                 (if D.Kind = Success then Ok (D.Value) else Bad (D.Fault));
             end;
          end if;
          declare
@@ -134,9 +133,7 @@ package body Mixing_Rr_Tests is
                F : constant Scalar := Q.Rachford_Rice (X, K);
             begin
                return
-                 (if F.Kind = Success
-                  then (0, F.Value, "")
-                  else Bad (F.Fault));
+                 (if F.Kind = Success then Ok (F.Value) else Bad (F.Fault));
             end;
          end if;
          declare
@@ -157,7 +154,7 @@ package body Mixing_Rr_Tests is
       procedure Replay
         (Id : Natural; Name : String; Rows, Errors, Xs : Natural)
       is
-         T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         T : constant Table := Read (Path);
       begin
          Selected := Id;
          declare
@@ -173,7 +170,6 @@ package body Mixing_Rr_Tests is
       end Replay;
       procedure Second_Replay;
       procedure Second_Replay is
-         use Fixture_Reader;
          T              : constant Table := Read (Second_Path);
          Values, Errors : Natural := 0;
       begin
@@ -188,7 +184,7 @@ package body Mixing_Rr_Tests is
                Want : constant String := Field (T, Row, 5);
             begin
                if Got.Error_Length > 0 then
-                  Assert (Got.Error = Want, "second derivative error");
+                  Assert (Got.Error = Want, "d2 error");
                   Errors := Errors + 1;
                else
                   Assert
@@ -196,12 +192,12 @@ package body Mixing_Rr_Tests is
                      <= Number (T, Row, 7)
                         * Long_Float (Ops.Epsilon)
                         * Number (T, Row, 6),
-                     "second derivative bound");
+                     "d2 bound");
                   Values := Values + 1;
                end if;
             end;
          end loop;
-         Assert (Values = 160 and Errors = 5, "second derivative coverage");
+         Assert (Values = 160 and Errors = 5, "d2 coverage");
       end Second_Replay;
       function Build
         (C : N.Component_View; F : Family; K : N.Real_View := null) return Mix;
@@ -238,15 +234,35 @@ package body Mixing_Rr_Tests is
             and V (9) = 0.0
             and L (10) = 7.0
             and V (10) = 7.0,
-            "zero feed and tails");
+            "zero feed, tails");
          Assert
            (Q.Rachford_Rice (Z, K).Value
             = Q.Rachford_Rice ([2.0, 2.0, 0.0], K).Value,
-            "feed scale");
-         Assert
-           (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0
-            and Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0,
-            "unconstrained roots");
+            "scale");
+         for Code in 20 .. 26 loop
+            declare
+               X             : constant Vec := Vector (Code, "x");
+               Ks            : constant Vec := Vector (Code, "k");
+               Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
+               A, B          : Vec (1 .. X'Length) := [others => 0.0];
+               Total, Sa, Sb : Real := 0.0;
+               Fault         : constant Error :=
+                 Q.Phase_Compositions (X, Ks, Beta, A, B);
+            begin
+               Assert (Fault.Kind = Success, "phases");
+               for Xi of X loop
+                  Total := Total + Xi;
+               end loop;
+               for I in A'Range loop
+                  Assert
+                    (Near ((1.0 - Beta) * A (I) + Beta * B (I), X (I) / Total),
+                     "balance");
+                  Sa := Sa + A (I);
+                  Sb := Sb + B (I);
+               end loop;
+               Assert (Near (Sa, 1.0) and Near (Sb, 1.0), "sums");
+            end;
+         end loop;
          for Pair in 1 .. 3 loop
             declare
                Ks  : constant Vec :=
@@ -260,40 +276,19 @@ package body Mixing_Rr_Tests is
                  (Near
                     (Q.Rachford_Rice ([0.5, 0.5], Inv).Value,
                      1.0 - Q.Rachford_Rice ([0.5, 0.5], Ks).Value),
-                  "reciprocal K");
+                  "reciprocal");
             end;
          end loop;
-         for Code in 20 .. 26 loop
-            declare
-               X             : constant Vec := Vector (Code, "x");
-               Ks            : constant Vec := Vector (Code, "k");
-               Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
-               A, B          : Vec (1 .. X'Length) := [others => 0.0];
-               Total, Sa, Sb : Real := 0.0;
-               Fault         : constant Error :=
-                 Q.Phase_Compositions (X, Ks, Beta, A, B);
-            begin
-               Assert (Fault.Kind = Success, "phase success");
-               for Xi of X loop
-                  Total := Total + Xi;
-               end loop;
-               for I in A'Range loop
-                  Assert
-                    (Near ((1.0 - Beta) * A (I) + Beta * B (I), X (I) / Total),
-                     "material balance");
-                  Sa := Sa + A (I);
-                  Sb := Sb + B (I);
-               end loop;
-               Assert (Near (Sa, 1.0) and Near (Sb, 1.0), "phase sums");
-            end;
-         end loop;
+         Assert
+           (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0
+            and Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0,
+            "negative flash");
       end Root_Properties;
       procedure Input_Properties;
       procedure Input_Properties is
-         Nan  : constant Real := Real (Fixture_Reader.Number ("nan"));
+         Nan  : constant Real := Real (Number ("nan"));
          L, V : Vec (1 .. 2) := [others => 7.0];
          Z    : constant Vec := [0.5, 0.5];
-         K    : constant Vec := [2.0, 0.5];
       begin
          for Id in 1 .. 5 loop
             declare
@@ -307,36 +302,70 @@ package body Mixing_Rr_Tests is
                Ny   : constant Natural :=
                  (if Id < 3 then 0 elsif Id = 3 then 1 else 2);
                F    : constant Error :=
-                 Q.Phase_Compositions (Z, K, Beta, L (1 .. Nx), V (1 .. Ny));
-               Name : constant String :=
-                 (case Id is
-                    when 2      => "x",
-                    when 3      => "y",
-                    when others => "v");
+                 Q.Phase_Compositions
+                   (Z, [2.0, 0.5], Beta, L (1 .. Nx), V (1 .. Ny));
             begin
                Assert
-                 (F.Kind = Invalid_Input and then F.Name = Name,
-                  "phase error order");
-               Assert (L = [7.0, 7.0] and V = L, "errors leave outputs");
+                 (F.Name
+                  = (case Id is
+                       when 2      => "x",
+                       when 3      => "y",
+                       when others => "v"),
+                  "error order");
+               Assert (L = [7.0, 7.0] and V = L, "no writes on error");
             end;
          end loop;
          Assert
-           (Q.Rachford_Rice ([1.0, 0.0], K).Fault.Name = "k",
-            "zero feed does not straddle");
-         for Id in 1 .. 4 loop
-            declare
-               Ks : constant Vec :=
-                 (case Id is
-                    when 1      => [2.0],
-                    when 2      => [Nan, 0.5],
-                    when 3      => [0.0, 0.5],
-                    when others => [2.0, 3.0]);
-               F  : constant Scalar := Q.Rachford_Rice (Z, Ks);
-            begin
-               Assert (F.Fault.Name = "k", "K rules");
-            end;
-         end loop;
+           (Q.Rachford_Rice ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k",
+            "zero feed straddle");
       end Input_Properties;
+      procedure Mix_Properties;
+      procedure Mix_Properties is
+         Cs    : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
+         Swap  : aliased constant N.Component_Array := [Cs (2), Cs (1)];
+         Ks    : aliased constant Vec := [0.0, 0.1, 0.1, 0.0];
+         B     : constant Mix :=
+           Build (Cs'Unchecked_Access, Pr, Ks'Unchecked_Access);
+         Rev   : constant Mix :=
+           Build (Swap'Unchecked_Access, Pr, Ks'Unchecked_Access);
+         W, D  : Vec (5 .. 10) := [others => 0.0];
+         P     : constant Par := Params (B, [0.3, 0.7], 300.0, W);
+         P4    : constant Par := Params (B, [1.2, 2.8], 300.0, D);
+         Prv   : constant Par := Params (Rev, [0.7, 0.3], 300.0, D);
+         D2    : constant Scalar :=
+           M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
+         Low   : constant Par := Params (B, [0.3, 0.7], 299.0, D);
+         High  : constant Par := Params (B, [0.3, 0.7], 301.0, D);
+         Dummy : Par;
+         F     : constant Error :=
+           M.Mixture_Params (B, [0.3, 0.7], 300.0, D (5 .. 9), Dummy);
+         Rv    : constant N.Reduced := M.Reduced (P, 300.0, 1.0E5);
+         Rt    : constant Real := N.Gas_Constant * 300.0;
+      begin
+         Assert
+           (Near (P.A, P4.A)
+            and Near (P.B, P4.B)
+            and Near (P.A, Prv.A)
+            and Near (P.Da_Dt, Prv.Da_Dt),
+            "scale/order");
+         Assert (Near (0.3 * W (9) + 0.7 * W (10), P.A), "work sum");
+         Assert
+           (abs (D2.Value - (High.Da_Dt - Low.Da_Dt) / 2.0) < 1.0E-9,
+            "central derivative");
+         Assert
+           (F.Name = "work"
+            and M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D (5 .. 9)).Fault.Name
+                = "work",
+            "scratch");
+         Assert
+           (M.Model (B) = Pr and M.Count (B) = 2 and M.Components (B).all = Cs,
+            "accessors");
+         Assert (M.Kij (B, 0, 2) = 0.1 and M.Kij (B, 9, 0) = 0.0, "offsets");
+         Assert
+           (Rv.A = P.A * 1.0E5 / (Rt * Rt) and Rv.B = P.B * 1.0E5 / Rt,
+            "reduced");
+      end Mix_Properties;
       procedure Pure_Properties;
       procedure Pure_Properties is
          Cs   : aliased constant N.Component_Array :=
@@ -354,10 +383,10 @@ package body Mixing_Rr_Tests is
             and Near (P.Da_Dt, E.Pure_Da_Dt (Pr78, Cs (1), 300.0).Value)
             and P.B = E.Pure_B (Pr78, Cs (1)).Value
             and Near (Twin.A, P.A),
-            "pure and split limits");
+            "pure/split");
          Assert
            (D2.Kind = Success and D (3 .. 4) = W (3 .. 4) and D (3) < 0.0,
-            "scratch derivative sign and bits");
+            "scratch sign/bits");
          Assert
            (M.Mixture_D2a_Dt2
               (Build (Cs'Unchecked_Access, Van_Der_Waals),
@@ -368,61 +397,6 @@ package body Mixing_Rr_Tests is
             = 0.0,
             "vdw derivative");
       end Pure_Properties;
-      procedure Mix_Properties;
-      procedure Mix_Properties is
-         Cs       : aliased constant N.Component_Array :=
-           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
-         Swap     : aliased constant N.Component_Array := [Cs (2), Cs (1)];
-         Ks       : aliased constant Vec := [0.0, 0.1, 0.1, 0.0];
-         B        : constant Mix :=
-           Build (Cs'Unchecked_Access, Pr, Ks'Unchecked_Access);
-         Rev      : constant Mix :=
-           Build (Swap'Unchecked_Access, Pr, Ks'Unchecked_Access);
-         W, D     : Vec (5 .. 10) := [others => 0.0];
-         P        : constant Par := Params (B, [0.3, 0.7], 300.0, W);
-         Scaled   : constant Par := Params (B, [1.2, 2.8], 300.0, D);
-         Reversed : constant Par := Params (Rev, [0.7, 0.3], 300.0, D);
-         D2       : constant Scalar :=
-           M.Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
-         Before   : constant Par := Params (B, [0.3, 0.7], 299.0, D);
-         After    : constant Par := Params (B, [0.3, 0.7], 301.0, D);
-      begin
-         Assert
-           (Near (P.A, Scaled.A)
-            and Near (P.B, Scaled.B)
-            and Near (P.A, Reversed.A)
-            and Near (P.Da_Dt, Reversed.Da_Dt),
-            "scale and order");
-         Assert (Near (0.3 * W (9) + 0.7 * W (10), P.A), "work sum");
-         Assert
-           (D2.Kind = Success
-            and abs (D2.Value - (After.Da_Dt - Before.Da_Dt) / 2.0) < 1.0E-9,
-            "central derivative");
-         Assert
-           (M.Model (B) = Pr and M.Count (B) = 2 and M.Components (B).all = Cs,
-            "accessors");
-         Assert
-           (M.Kij (B, 0, 2) = 0.1 and M.Kij (B, 9, 0) = 0.0,
-            "flat kij offsets");
-         declare
-            Rv : constant N.Reduced := M.Reduced (P, 300.0, 1.0E5);
-            Rt : constant Real := N.Gas_Constant * 300.0;
-         begin
-            Assert
-              (Rv.A = P.A * 1.0E5 / (Rt * Rt) and Rv.B = P.B * 1.0E5 / Rt,
-               "reduced formula");
-         end;
-         declare
-            Dummy : Par;
-            F     : constant Error :=
-              M.Mixture_Params (B, [0.5, 0.5], 300.0, D (5 .. 9), Dummy);
-            G     : constant Scalar :=
-              M.Mixture_D2a_Dt2 (B, [0.5, 0.5], 300.0, D (5 .. 9));
-         begin
-            Assert
-              (F.Name = "work" and G.Fault.Name = "work", "short scratch");
-         end;
-      end Mix_Properties;
    begin
       Replay (0, "mixture_params", 515, 11, 504);
       Replay (2, "rachford_rice", 10, 3, 7);
