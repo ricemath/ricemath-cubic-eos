@@ -9,3 +9,5 @@ Combined EOS properties with the shared numeric harness; all prior assertion cas
 - 2026-12-15T05:52:59Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_cubic_eos-eos.adb, ada/src/ricemath_cubic_eos-eos.ads, ada/src/ricemath_cubic_eos-float_ops.adb, ada/src/ricemath_cubic_eos-mixing.adb, ada/src/ricemath_cubic_eos-rachford_rice.adb, ada/tests/eos_tests.adb, ada/tests/eos_tests.ads, ada/tests/mixing_rr_tests.adb.
 Focused Ada suite passes; the first full gate stopped because staticcheck tried to write its cache outside the sandbox.
 Next gate run uses temporary writable cache locations. Further line reduction is still required.
+Review: EOS fixture replay and EOS property checks now live in ada/tests/mixing_rr_tests.adb; the separate EOS test wrappers were removed.
+Current additions are 1363 lines against the supplied base, down from the reported 1666; the 1200-line finding is not yet resolved.
