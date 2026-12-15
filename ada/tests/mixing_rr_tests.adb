@@ -656,9 +656,14 @@ package body Mixing_Rr_Tests is
            (abs (Val (V.Pressure (Mix, X, 300.0, 1.0E3, Work))
                  - N.Gas_Constant * 300.0 / 1.0E3)
             <= 1.0E-6 * N.Gas_Constant * 300.0 / 1.0E3);
-         Check (V.Pressure (Mix, X, 400.0, Pm.B, Work).Kind = Invalid_Input);
-         Check
-           (V.Pressure (Mix, X, 400.0, Pm.B * 0.5, Work).Kind = Invalid_Input);
+         Bad
+           (V.Pressure (Mix, X, 400.0, Pm.B, Work),
+            "v",
+            "must be greater than b");
+         Bad
+           (V.Pressure (Mix, X, 400.0, Pm.B * 0.5, Work),
+            "v",
+            "must be greater than b");
          Check
            (Val (V.Translated_Volume ([0.25, 0.75], [0.0, 0.0], 1.0E-3))
             = 1.0E-3);
