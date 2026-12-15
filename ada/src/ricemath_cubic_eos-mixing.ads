@@ -3,37 +3,13 @@ generic
    with package N is new Numerics (Real);
 package Ricemath_Cubic_Eos.Mixing with SPARK_Mode => Off is
    --  SPARK_Mode is Off: mixing formulas use float arithmetic.
-   type Mixture_Result
-     (Kind                       : Status_Kind;
-      Name_Length, Reason_Length : Natural)
-   is record
-      case Kind is
-         when Success =>
-            Value : N.Mixture;
-
-         when others =>
-            Fault : Error (Kind, Name_Length, Reason_Length);
-      end case;
-   end record;
-   type Params_Result
-     (Kind                       : Status_Kind;
-      Name_Length, Reason_Length : Natural)
-   is record
-      case Kind is
-         when Success =>
-            Value : N.Mix_Params;
-
-         when others =>
-            Fault : Error (Kind, Name_Length, Reason_Length);
-      end case;
-   end record;
    --  Borrow components (Tc K, Pc Pa, omega dimensionless) and kij.
    --  Invalid_Input checks nonempty comps, tc, pc, omega, then kij:
    --  finite, < 1, symmetric, zero diagonal, empty or n*n entries.
    --  Caller arrays must remain alive and unchanged while Mix is in use.
    function New_Mixture
-     (Model : Family; Comps : N.Component_View; Kij : N.Real_View)
-      return Mixture_Result;
+     (Model : Family; Comps : N.Component_View; Kij : N.Real_View;
+      Mix : out N.Mixture) return Error;
    --  Selected family, component view and n = component length; no errors.
    function Model (Mix : N.Mixture) return Family;
    function Components (Mix : N.Mixture) return N.Component_View;

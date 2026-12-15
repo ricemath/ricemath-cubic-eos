@@ -25,32 +25,30 @@ is
       return Mix.Kij (Mix.Kij'First + I * Count (Mix) + J);
    end Kij;
    function New_Mixture
-     (Model : Family; Comps : N.Component_View; Kij : N.Real_View)
-      return Mixture_Result
+     (Model : Family; Comps : N.Component_View; Kij : N.Real_View;
+      Mix : out N.Mixture) return Error
    is
       Bad : constant Error :=
         Invalid
           ("kij",
            "needs n * n finite entries < "
            & "1, symmetric, 0 on the diagonal (or none)");
-      function Fail (Fault : Error) return Mixture_Result
-      is (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
    begin
       if Comps = null or else Comps'Length = 0 then
-         return Fail (Invalid ("comps", "needs at least one component"));
+         return Invalid ("comps", "needs at least one component");
       end if;
       for C of Comps.all loop
          declare
             Check : constant N.Scalar_Result := E.Pure_B (Model, C);
          begin
             if Check.Kind = Invalid_Input then
-               return Fail (Check.Fault);
+               return Check.Fault;
             end if;
          end;
       end loop;
       if Kij /= null and then Kij'Length /= 0 then
          if Kij'Length /= Comps'Length * Comps'Length then
-            return Fail (Bad);
+            return Bad;
          end if;
          for Index in Kij'Range loop
             declare
@@ -60,17 +58,18 @@ is
                V      : constant Real := Kij (Index);
             begin
                if not Ops.Is_Finite (V) then
-                  return Fail (Invalid ("kij", "must be finite"));
+                  return Invalid ("kij", "must be finite");
                elsif V >= 1.0
                  or else V /= Kij (Kij'First + J * Comps'Length + I)
                  or else (I = J and then V /= 0.0)
                then
-                  return Fail (Bad);
+                  return Bad;
                end if;
             end;
          end loop;
       end if;
-      return (Success, 0, 0, (Model, Comps, Kij));
+      Mix := (Model, Comps, Kij);
+      return (Success, 0, 0, "");
    end New_Mixture;
    function Reduced (Params : N.Mix_Params; T, P : Real) return N.Reduced is
       Rt : constant Real := N.Gas_Constant * T;
@@ -103,20 +102,20 @@ is
           (Failure (No_Value, "the result is not a finite value of the type"));
    end Value;
    function Prepare
-     (Mix    : N.Mixture;
+     (M    : N.Mixture;
       X      : N.Real_Array;
       T      : Real;
-      Work   : in out N.Real_Array;
-      Second : Boolean) return N.Scalar_Result;
+      Wk   : in out N.Real_Array;
+      D2 : Boolean) return N.Scalar_Result;
    function Prepare
-     (Mix    : N.Mixture;
+     (M    : N.Mixture;
       X      : N.Real_Array;
       T      : Real;
-      Work   : in out N.Real_Array;
-      Second : Boolean) return N.Scalar_Result
+      Wk   : in out N.Real_Array;
+      D2 : Boolean) return N.Scalar_Result
    is
-      Total : Real := 0.0;
-      Nn    : constant Natural := Count (Mix);
+      Sum : Real := 0.0;
+      Nn    : constant Natural := Count (M);
       Bad   : constant Error :=
         Invalid
           ("x",
@@ -129,26 +128,26 @@ is
          if not Ops.Is_Finite (Xi) or else Xi < 0.0 then
             return Fail (Bad);
          end if;
-         Total := Total + Xi;
+         Sum := Sum + Xi;
       end loop;
-      if not Ops.Is_Finite (Total) or else Total <= 0.0 then
+      if not Ops.Is_Finite (Sum) or else Sum <= 0.0 then
          return Fail (Bad);
       elsif not Ops.Is_Finite (T) or else T <= 0.0 then
          return Fail (Invalid ("t", "must be finite and greater than 0"));
-      elsif Work'Length < Mix_Work * Nn then
+      elsif Wk'Length < Mix_Work * Nn then
          return Fail (Invalid ("work", "the slice is too short"));
       end if;
       for I in 0 .. Nn - 1 loop
          declare
             C    : constant N.Component :=
-              Mix.Components (Mix.Components'First + I);
+              M.Components (M.Components'First + I);
             Rtc  : constant Real := N.Gas_Constant * C.Tc;
             Root : constant Real :=
-              Ops.Sqrt (E.Omega_A (Mix.Model) * Rtc * Rtc / C.Pc);
-            M    : constant N.Scalar_Result := E.M_Factor (Mix.Model, C.Omega);
+              Ops.Sqrt (E.Omega_A (M.Model) * Rtc * Rtc / C.Pc);
+            M    : constant N.Scalar_Result := E.M_Factor (M.Model, C.Omega);
             St   : constant Real := Ops.Sqrt (T / C.Tc);
             S    : constant Real := 1.0 + M.Value * (1.0 - St);
-            W    : constant Positive := Work'First + I;
+            W    : constant Positive := Wk'First + I;
          begin
             if S <= 0.0 then
                return
@@ -158,35 +157,30 @@ is
                        "1 + m (1 - sqrt(T / Tc)) must be > 0 "
                        & "(far above the critical temperature)"));
             end if;
-            Work (W) := Root * S;
-            Work (W + Nn) := -(Root * M.Value) / (2.0 * C.Tc * St);
-            if Second then
-               Work (W + 2 * Nn) := (Root * M.Value) / (4.0 * T * C.Tc * St);
+            Wk (W) := Root * S;
+            Wk (W + Nn) := -(Root * M.Value) / (2.0 * C.Tc * St);
+            if D2 then
+               Wk (W + 2 * Nn) := (Root * M.Value) / (4.0 * T * C.Tc * St);
             end if;
          end;
       end loop;
-      return (Success, 0, 0, Total);
+      return (Success, 0, 0, Sum);
    end Prepare;
    function Mixture_Params
-     (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array)
-      return Params_Result
+     (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Params : out N.Mix_Params) return Error
    is
-      Total    : constant N.Scalar_Result := Prepare (Mix, X, T, Work, False);
+      Sum    : constant N.Scalar_Result := Prepare (Mix, X, T, Work, False);
       Nn       : constant Natural := Count (Mix);
       A, B, Da : Real := 0.0;
    begin
-      if Total.Kind /= Success then
-         return
-           (Invalid_Input,
-            Total.Name_Length,
-            Total.Reason_Length,
-            Total.Fault);
+      if Sum.Kind /= Success then
+         return Sum.Fault;
       end if;
       for I in 0 .. Nn - 1 loop
          declare
             S  : Real := 0.0;
             W  : constant Positive := Work'First + I;
-            Xs : constant Real := X (X'First + I) / Total.Value;
+            Xs : constant Real := X (X'First + I) / Sum.Value;
             C  : constant N.Component :=
               Mix.Components (Mix.Components'First + I);
          begin
@@ -194,7 +188,7 @@ is
                S :=
                  S
                  + X (X'First + J)
-                   / Total.Value
+                   / Sum.Value
                    * (1.0 - Kij (Mix, I, J))
                    * Work (Work'First + J);
             end loop;
@@ -209,26 +203,22 @@ is
         or else not Ops.Is_Finite (B)
         or else not Ops.Is_Finite (2.0 * Da)
       then
-         declare
-            Fault : constant Error :=
-              Failure
-                (No_Value, "the result is not a finite value of the type");
-         begin
-            return (No_Value, 0, Fault.Reason_Length, Fault);
-         end;
+         return Failure
+           (No_Value, "the result is not a finite value of the type");
       end if;
-      return (Success, 0, 0, (A, B, 2.0 * Da));
+      Params := (A, B, 2.0 * Da);
+      return (Success, 0, 0, "");
    end Mixture_Params;
    function Mixture_D2a_Dt2
      (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array)
       return N.Scalar_Result
    is
-      Total  : constant N.Scalar_Result := Prepare (Mix, X, T, Work, True);
+      Sum  : constant N.Scalar_Result := Prepare (Mix, X, T, Work, True);
       Nn     : constant Natural := Count (Mix);
       Result : Real := 0.0;
    begin
-      if Total.Kind /= Success then
-         return Total;
+      if Sum.Kind /= Success then
+         return Sum;
       end if;
       for I in 0 .. Nn - 1 loop
          declare
@@ -246,12 +236,12 @@ is
                begin
                   Row :=
                     Row
-                    + (X (X'First + J) / Total.Value)
+                    + (X (X'First + J) / Sum.Value)
                       * (1.0 - Kij (Mix, I, J))
                       * Term;
                end;
             end loop;
-            Result := Result + (X (X'First + I) / Total.Value) * Row;
+            Result := Result + (X (X'First + I) / Sum.Value) * Row;
          end;
       end loop;
       return Value (Result);
