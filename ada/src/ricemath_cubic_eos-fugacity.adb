@@ -1,5 +1,6 @@
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Mixing;
+
 package body Ricemath_Cubic_Eos.Fugacity
   with SPARK_Mode => Off
 is

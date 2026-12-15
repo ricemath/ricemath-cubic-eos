@@ -1,4 +1,5 @@
 with AUnit.Test_Fixtures;
+
 package Fugacity_Tests is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Replay_F64 (Object : in out Test);

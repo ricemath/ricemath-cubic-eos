@@ -6,6 +6,7 @@ with Ricemath_Cubic_Eos.Float_Ops;
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Fugacity;
+
 package body Fugacity_Tests is
    use Ricemath_Cubic_Eos;
    use AUnit.Assertions;
@@ -21,10 +22,10 @@ package body Fugacity_Tests is
       package R is new Replay_Helper (Real, Ops.Epsilon);
       subtype Vec is N.Real_Array;
       use Fixture_Reader;
-      use type Vec;
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
       function Parse (Text : String) return Vec;
       function Parse (Text : String) return Vec is
+         use type Vec;
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
          if Text = "-" then
@@ -96,28 +97,27 @@ package body Fugacity_Tests is
       is (abs (A - B) <= K * Ops.Epsilon * Real'Max (abs A, abs B));
       procedure Properties (Code : Natural; Model : Family);
       procedure Properties (Code : Natural; Model : Family) is
-         Tc                  : constant Vec := Vector (Code, "tc");
-         Pc                  : constant Vec := Vector (Code, "pc");
-         Om                  : constant Vec := Vector (Code, "omega");
-         Cs                  : aliased constant N.Component_Array :=
+         Tc           : constant Vec := Vector (Code, "tc");
+         Pc           : constant Vec := Vector (Code, "pc");
+         Om           : constant Vec := Vector (Code, "omega");
+         Cs           : aliased constant N.Component_Array :=
            [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-         Ks                  : aliased constant Vec := Vector (Code, "kij");
-         X                   : constant Vec := Vector (Code, "x");
-         Scaled              : constant Vec := [for V of X => 3.0 * V];
-         Mix                 : N.Mixture;
-         Init                : constant Error :=
+         Ks           : aliased constant Vec := Vector (Code, "kij");
+         X            : constant Vec := Vector (Code, "x");
+         Scaled       : constant Vec := [for V of X => 3.0 * V];
+         Mix          : N.Mixture;
+         Init         : constant Error :=
            M.New_Mixture
              (Model, Cs'Unchecked_Access, Ks'Unchecked_Access, Mix);
-         Work                : Vec (1 .. Mix_Work * Tc'Length) :=
-           [others => 0.0];
-         Dest, Other         : Vec (1 .. Tc'Length) := [others => 42.0];
-         Params              : N.Mix_Params;
-         Fault               : constant Error :=
+         Work         : Vec (1 .. Mix_Work * Tc'Length) := [others => 0.0];
+         Dest, Other  : Vec (1 .. Tc'Length) := [others => 42.0];
+         Params       : N.Mix_Params;
+         Fault        : constant Error :=
            M.Mixture_Params (Mix, X, 300.0, Work, Params);
-         State               : constant N.Reduced :=
-           M.Reduced (Params, 300.0, 5.0E6);
-         D                   : constant E.Delta_Pair := E.Deltas (Model);
-         Sum, Total, Q, Want : Real;
+         State        : constant N.Reduced := M.Reduced (Params, 300.0, 5.0E6);
+         D            : constant E.Delta_Pair := E.Deltas (Model);
+         Total        : constant Real := X'Reduce ("+", 0.0);
+         Sum, Q, Want : Real;
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec);
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec) is
             Got : constant Error :=
@@ -134,10 +134,6 @@ package body Fugacity_Tests is
          for Z of Vec'[0.3, 0.9, 2.0] loop
             Good (5.0E6, Z, X, Dest);
             Good (5.0E6, Z, Scaled, Other);
-            Total := 0.0;
-            for V of X loop
-               Total := Total + V;
-            end loop;
             Sum := 0.0;
             for I in X'Range loop
                Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
