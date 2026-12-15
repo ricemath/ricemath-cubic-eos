@@ -318,8 +318,8 @@ package body Mixing_Rr_Tests is
          Bad (E.Pure_A (Pr, (C.Tc, Nan, 4.0), -1.0), "pc", Positive_Reason);
          Bad (E.Pure_A (Pr, (C.Tc, C.Pc, 3.5), -1.0), "omega", Omega_Reason);
          Bad (E.Pure_A (Pr, C, -1.0), "t", Positive_Reason);
-         Bad (E.Pure_A (Pr, C, 1.0E9), "t", Root_Reason);
-         Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", Root_Reason);
+         Bad (E.Pure_A (Pr, C, 1.0E9), "t", E.Root_Reason);
+         Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", E.Root_Reason);
          Bad (E.M_Factor (Srk, Inf), "omega", Omega_Reason);
          Bad (E.Alpha (Pr, 4.0, -1.0), "omega", Omega_Reason);
          Bad (E.Alpha (Pr, 0.2, Nan), "tr", Positive_Reason);
@@ -397,10 +397,7 @@ package body Mixing_Rr_Tests is
          F    : constant Error := Compose (Z, K, -0.5, L, V);
       begin
          Check (F.Kind = Success);
-         Check (L (9) = 0.0);
-         Check (V (9) = 0.0);
-         Check (L (10) = 7.0);
-         Check (V (10) = 7.0);
+         Check (L (9 .. 10) = [0.0, 7.0] and V (9 .. 10) = L (9 .. 10));
          Check (Root (Z, K).Value = Root ([2.0, 2.0, 0.0], K).Value);
          for Pair in 1 .. 3 loop
             declare
@@ -538,14 +535,7 @@ package body Mixing_Rr_Tests is
          Bad_Mix
            (Feed, Nan, 0, Invalid ("t", "must be finite and greater than 0"));
          Bad_Mix (Feed, 1.0E6, 5, Invalid ("work", "the slice is too short"));
-         Bad_Mix
-           (Feed,
-            1.0E6,
-            6,
-            Invalid
-              ("t",
-               "1 + m (1 - sqrt(T / Tc)) must be > 0 "
-               & "(far above the critical temperature)"));
+         Bad_Mix (Feed, 1.0E6, 6, Invalid ("t", E.Root_Reason));
          Check ((for all Xi of W => Xi = 7.0));
       end Mixing_Input_Checks;
       procedure Mix_Properties;
@@ -582,13 +572,10 @@ package body Mixing_Rr_Tests is
          Check (abs (D2.Value - (High.Da_Dt - Low.Da_Dt) / 2.0) < 1.0E-9);
          Check (F.Name = "work");
          Check (Second (B, [0.3, 0.7], 300.0, D (5 .. 9)).Fault.Name = "work");
-         Check (Model (B) = Pr);
-         Check (Count (B) = 2);
-         Check (Components (B).all = Cs);
+         Check (Model (B) = Pr and Count (B) = 2 and Components (B).all = Cs);
          Check (Kij (B, 0, 2) = 0.1);
          Check (Kij (B, 9, 0) = 0.0);
-         Check (Rv.A = P.A * 1.0E5 / (Rt * Rt));
-         Check (Rv.B = P.B * 1.0E5 / Rt);
+         Check (Rv.A = P.A * 1.0E5 / (Rt * Rt) and Rv.B = P.B * 1.0E5 / Rt);
       end Mix_Properties;
       procedure Pure_Properties;
       procedure Pure_Properties is

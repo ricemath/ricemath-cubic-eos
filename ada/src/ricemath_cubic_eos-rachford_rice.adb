@@ -9,9 +9,7 @@ is
    subtype Result is N.Scalar_Result;
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
-   Ok        : constant Error := (Success, 0, 0, "");
-   Nonfinite : constant Error :=
-     Failure (No_Value, "the result is not a finite value of the type");
+   Ok : constant Error := (Success, 0, 0, "");
    function Check (Z, K : Vec) return Result;
    function Check (Z, K : Vec) return Result is
       Sum : constant Result := E.Check_Fractions ("z", Z, Z'Length);
@@ -138,12 +136,12 @@ is
             Yi : Real;
          begin
             if not Ops.Is_Finite (Xi) then
-               return Nonfinite;
+               return E.Nonfinite;
             end if;
             X (X'First + I) := Xi;
             Yi := K (K'First + I) * Xi;
             if not Ops.Is_Finite (Yi) then
-               return Nonfinite;
+               return E.Nonfinite;
             end if;
             Y (Y'First + I) := Yi;
          end;

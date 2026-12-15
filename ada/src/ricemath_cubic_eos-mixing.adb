@@ -18,16 +18,12 @@ is
    is (Mix.Components);
    function Count (Mix : Mix_Type) return Natural
    is (Mix.Components'Length);
-   function Kij (Mix : Mix_Type; I, J : Natural) return Real is
-   begin
-      if Mix.Kij = null
-        or else J >= Mix.Kij'Length
-        or else I > (Mix.Kij'Length - 1 - J) / Count (Mix)
-      then
-         return 0.0;
-      end if;
-      return Mix.Kij (Mix.Kij'First + I * Count (Mix) + J);
-   end Kij;
+   function Kij (Mix : Mix_Type; I, J : Natural) return Real
+   is (if Mix.Kij = null
+         or else J >= Mix.Kij'Length
+         or else I > (Mix.Kij'Length - 1 - J) / Count (Mix)
+       then 0.0
+       else Mix.Kij (Mix.Kij'First + I * Count (Mix) + J));
    function New_Mixture
      (Model : Family;
       Comps : N.Component_View;
@@ -115,12 +111,7 @@ is
             W    : constant Positive := Wk'First + I;
          begin
             if S <= 0.0 then
-               return
-                 E.From_Error
-                   (Invalid
-                      ("t",
-                       "1 + m (1 - sqrt(T / Tc)) must be > 0 "
-                       & "(far above the critical temperature)"));
+               return E.From_Error (Invalid ("t", E.Root_Reason));
             end if;
             Wk (W) := Root * S;
             Wk (W + Nn) := -(Root * Mf.Value) / (2.0 * C.Tc * St);
@@ -172,8 +163,7 @@ is
         or else not Ops.Is_Finite (B)
         or else not Ops.Is_Finite (2.0 * Da)
       then
-         return
-           Failure (No_Value, "the result is not a finite value of the type");
+         return E.Nonfinite;
       end if;
       Params := (A, B, 2.0 * Da);
       return (Success, 0, 0, "");

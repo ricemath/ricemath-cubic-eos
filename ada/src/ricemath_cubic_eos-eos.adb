@@ -3,10 +3,7 @@ package body Ricemath_Cubic_Eos.Eos
 is
    --  SPARK_Mode is Off: EOS formulas use float arithmetic and library math.
    subtype Result is N.Scalar_Result;
-   Ok          : constant Error := (Success, 0, 0, "");
-   Root_Reason : constant String :=
-     "1 + m (1 - sqrt(T / Tc)) must be > 0 "
-     & "(far above the critical temperature)";
+   Ok : constant Error := (Success, 0, 0, "");
    function Deltas (Model : Family) return Delta_Pair
    is (case Model is
          when Van_Der_Waals => (0.0, 0.0),
@@ -42,10 +39,7 @@ is
    function Value (V : Real) return Result
    is (if Ops.Is_Finite (V)
        then (Success, 0, 0, V)
-       else
-         From_Error
-           (Failure
-              (No_Value, "the result is not a finite value of the type")));
+       else From_Error (Nonfinite));
    function Check_Fractions
      (Name : String; X : N.Real_Array; Count : Natural) return Result
    is
@@ -110,10 +104,10 @@ is
    function M_Factor (Model : Family; Omega : Real) return Result is
       Check : constant Error := Check_Omega (Omega);
    begin
-      if Check.Kind /= Success then
-         return From_Error (Check);
-      end if;
-      return (Success, 0, 0, M_Of (Model, Omega));
+      return
+        (if Check.Kind = Success
+         then (Success, 0, 0, M_Of (Model, Omega))
+         else From_Error (Check));
    end M_Factor;
    type Root_Data is record
       S, St, M : Real;
@@ -131,17 +125,16 @@ is
    begin
       if Check.Kind /= Success then
          return From_Error (Check);
-      end if;
-      if Temp_Check.Kind /= Success then
+      elsif Temp_Check.Kind /= Success then
          return From_Error (Temp_Check);
       end if;
       declare
          R : constant Root_Data := Root_Factor (Model, Omega, Tr);
       begin
-         if not (R.S > 0.0) then
-            return From_Error (Invalid ("tr", Root_Reason));
-         end if;
-         return (Success, 0, 0, R.S * R.S);
+         return
+           (if R.S > 0.0
+            then (Success, 0, 0, R.S * R.S)
+            else From_Error (Invalid ("tr", Root_Reason)));
       end;
    end Alpha;
    function Critical_A (Model : Family; Comp : N.Component) return Real;
@@ -162,8 +155,7 @@ is
    begin
       if Check.Kind /= Success then
          return From_Error (Check);
-      end if;
-      if Temp_Check.Kind /= Success then
+      elsif Temp_Check.Kind /= Success then
          return From_Error (Temp_Check);
       end if;
       declare
