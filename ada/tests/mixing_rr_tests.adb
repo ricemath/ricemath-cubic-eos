@@ -68,7 +68,8 @@ package body Mixing_Rr_Tests is
          Text : constant String :=
            (if F.Kind = Invalid_Input
             then "InvalidInput:" & F.Name
-            elsif F.Kind = No_Convergence then "NoConvergence"
+            elsif F.Kind = No_Convergence
+            then "NoConvergence"
             else "NoValue");
       begin
          return (Text'Length, 0.0, Text);
@@ -317,8 +318,8 @@ package body Mixing_Rr_Tests is
       end Input_Properties;
       procedure Feed_And_K_Checks;
       procedure Feed_And_K_Checks is
-         Nan : constant Real := Real (Number ("nan"));
-         Inf : constant Real := Real (Number ("inf"));
+         Nan            : constant Real := Real (Number ("nan"));
+         Inf            : constant Real := Real (Number ("inf"));
          procedure Check (Z, K : Vec; Name, Reason : String);
          procedure Check (Z, K : Vec; Name, Reason : String) is
             Root : constant Scalar := Q.Rachford_Rice (Z, K);
@@ -328,17 +329,21 @@ package body Mixing_Rr_Tests is
             Assert
               (Root.Kind = Invalid_Input
                and then Root.Fault.Name = Name
-               and then Root.Fault.Reason = Reason, "root input precedence");
+               and then Root.Fault.Reason = Reason,
+               "root input precedence");
             Assert
-              (F.Kind = Invalid_Input and then F.Name = Name
-               and then F.Reason = Reason, "phase input precedence");
+              (F.Kind = Invalid_Input
+               and then F.Name = Name
+               and then F.Reason = Reason,
+               "phase input precedence");
             Assert
-              ((for all Xi of L => Xi = 7.0)
-               and (for all Yi of V => Yi = 7.0), "inputs precede writes");
+              ((for all Xi of L => Xi = 7.0) and (for all Yi of V => Yi = 7.0),
+               "inputs precede writes");
          end Check;
          Fraction_Error : constant String :=
            "needs one finite entry >= 0 for each component and a sum > 0";
-         Positive_Error : constant String := "must be finite and greater than 0";
+         Positive_Error : constant String :=
+           "must be finite and greater than 0";
       begin
          --  Given invalid feeds and K, when called, then z precedes k and v.
          Check ([], [], "z", Fraction_Error);
@@ -404,6 +409,53 @@ package body Mixing_Rr_Tests is
                "table dimension does not overflow");
          end;
       end Interaction_Rules;
+      procedure Mixing_Input_Checks;
+      procedure Mixing_Input_Checks is
+         Nan   : constant Real := Real (Number ("nan"));
+         Cs    : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
+         B     : constant Mix := Build (Cs'Unchecked_Access, Srk);
+         W     : Vec (1 .. 6) := [others => 7.0];
+         procedure Check (X : Vec; T : Real; Size : Natural; Want : Error);
+         procedure Check (X : Vec; T : Real; Size : Natural; Want : Error) is
+            P : Par;
+            F : constant Error := M.Mixture_Params (B, X, T, W (1 .. Size), P);
+            D : constant Scalar := M.Mixture_D2a_Dt2 (B, X, T, W (1 .. Size));
+         begin
+            Assert
+              (Display (F) = Display (Want)
+               and then D.Kind = Invalid_Input
+               and then Display (D.Fault) = Display (Want),
+               "mixing validation order and text");
+         end Check;
+         Bad_X : constant Error :=
+           Invalid
+             ("x",
+              "needs one finite entry >= 0 for each component and a sum > 0");
+      begin
+         --  Given invalid x, t and work, when evaluated, then x precedes t.
+         Check ([0.5], Nan, 0, Bad_X);
+         Check ([0.5, -0.5], 300.0, 6, Bad_X);
+         Check ([0.0, 0.0], 300.0, 6, Bad_X);
+         Check ([Nan, 1.0], 300.0, 6, Bad_X);
+         Check ([Real'Last, Real'Last], 300.0, 6, Bad_X);
+         Check
+           ([0.5, 0.5],
+            Nan,
+            0,
+            Invalid ("t", "must be finite and greater than 0"));
+         Check
+           ([0.5, 0.5], 1.0E6, 5, Invalid ("work", "the slice is too short"));
+         Check
+           ([0.5, 0.5],
+            1.0E6,
+            6,
+            Invalid
+              ("t",
+               "1 + m (1 - sqrt(T / Tc)) must be > 0 "
+               & "(far above the critical temperature)"));
+         Assert ((for all Xi of W => Xi = 7.0), "checks precede scratch");
+      end Mixing_Input_Checks;
       procedure Mix_Properties;
       procedure Mix_Properties is
          Cs    : aliased constant N.Component_Array :=
@@ -495,6 +547,7 @@ package body Mixing_Rr_Tests is
       Second_Replay;
       Root_Properties;
       Mix_Properties;
+      Mixing_Input_Checks;
       Interaction_Rules;
       Input_Properties;
       Extreme_K;
