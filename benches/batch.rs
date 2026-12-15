@@ -3,7 +3,7 @@ use std::fs;
 
 // Given the benchmark document, when parsed, then each function has all sizes and three timings.
 #[test]
-fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn std::error::Error>> {
+fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn core::error::Error>> {
     let document = fs::read_to_string("docs/benchmarks.md")?;
     assert!(
         document
@@ -40,7 +40,7 @@ fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn std::error::Erro
 
 // Given the README, when read, then SIMD activation and the bit guarantee are explicit.
 #[test]
-fn readme_explains_simd() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_explains_simd() -> Result<(), Box<dyn core::error::Error>> {
     let readme = fs::read_to_string("README.md")?;
     assert!(readme.contains("features = [\"simd\"]"));
     assert!(readme.contains("same bits as the scalar functions"));
@@ -150,7 +150,7 @@ mod timing {
     fn run<T: Float>(
         precision: &str,
         writer: &mut impl Write,
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    ) -> Result<(), Box<dyn core::error::Error>> {
         for n in [64, 1000, 100_000] {
             let inputs = Inputs::<T>::new(n);
             let mut out = vec![Ok(T::ZERO); n];
@@ -175,7 +175,7 @@ mod timing {
                     for (actual, expected) in out.iter().zip(&reference) {
                         match (*actual, *expected) {
                             (Ok(a), Ok(b)) => {
-                                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits())
+                                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
                             }
                             _ => assert_eq!(actual, expected),
                         }
@@ -196,7 +196,7 @@ mod timing {
     // Run explicitly in release mode. The ordinary gate only compiles this timing test.
     #[test]
     #[ignore = "timings require an explicit release-mode run"]
-    fn measure_batches() -> Result<(), Box<dyn std::error::Error>> {
+    fn measure_batches() -> Result<(), Box<dyn core::error::Error>> {
         force_scalar_kernel(false);
         assert_ne!(batch_kernel(), "scalar", "a SIMD processor is required");
         let mut writer = io::stdout().lock();
