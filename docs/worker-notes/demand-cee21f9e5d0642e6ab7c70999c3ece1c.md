@@ -4,3 +4,4 @@ I will reuse existing Ada helpers, preserve fixture replay, and run focused test
 The task adds 1051 Ada lines; the reported total also includes merged SIMD changes. I will leave those merged changes intact and reduce the Ada implementation and test adapters.
 A broad test-adapter shortening caused a compile error and was reverted. I will use targeted shared helpers and verify each change against the baseline AUnit suite.
 The baseline suite passes all 12 tests. The reduction will centralize repeated assertion handling and component setup, then simplify the fixture adapter and preserve every fixture count.
+I restored the original assertions and now share only repeated outcome conversion and test component setup. Next I will check the rebuilt suite and reduce replay duplication.
