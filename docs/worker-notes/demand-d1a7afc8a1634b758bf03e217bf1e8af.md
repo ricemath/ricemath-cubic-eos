@@ -10,3 +10,4 @@ Reused the existing mixing/RR suite fixture adapters to avoid duplicate test inf
 Added exact error-text and precedence checks plus zero/uniform volume shifts and pressure scaling of the fugacity shift. Preparing the full project gate after the focused rebuild.
 Moved new test routines beside the existing routines to satisfy Ada access-level rules, and split error checks from phase properties to keep each routine short. Rebuilding before the full gate.
 Focused build and the full AUnit suite pass in 0.5 seconds; the project gate is running. Reviewing the final scope, line budget, and short subprograms while it completes.
+Final Ada rebuild, format check, and AUnit replay pass, including the direct small-root comparison; the gate has passed Rust/SIMD and is checking no_std and bindings.
