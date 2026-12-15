@@ -314,6 +314,44 @@ package body Mixing_Rr_Tests is
            (Q.Rachford_Rice ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k",
             "zero feed straddle");
       end Input_Properties;
+      procedure Interaction_Rules;
+      procedure Interaction_Rules is
+         Nan : constant Real := Real (Number ("nan"));
+         Cs  : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
+         type Tables is array (Positive range <>) of Vec (1 .. 4);
+         Bad : constant Tables :=
+           [[0.0, 0.1, 0.2, 0.0],
+            [0.1, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 1.0, 0.0],
+            [0.0, Nan, Nan, 0.0]];
+         V   : Mix;
+      begin
+         for Row of Bad loop
+            declare
+               K : aliased constant Vec := Row;
+               F : constant Error :=
+                 M.New_Mixture
+                   (Pr, Cs'Unchecked_Access, K'Unchecked_Access, V);
+            begin
+               Assert
+                 (F.Kind = Invalid_Input and then F.Name = "kij",
+                  "interaction rules");
+            end;
+         end loop;
+         declare
+            Large : aliased constant N.Component_Array :=
+              [1 .. 50_000 => Cs (1)];
+            K     : aliased constant Vec := [0.0];
+            F     : constant Error :=
+              M.New_Mixture
+                (Pr, Large'Unchecked_Access, K'Unchecked_Access, V);
+         begin
+            Assert
+              (F.Kind = Invalid_Input and then F.Name = "kij",
+               "table dimension does not overflow");
+         end;
+      end Interaction_Rules;
       procedure Mix_Properties;
       procedure Mix_Properties is
          Cs    : aliased constant N.Component_Array :=
@@ -399,6 +437,7 @@ package body Mixing_Rr_Tests is
       Second_Replay;
       Root_Properties;
       Mix_Properties;
+      Interaction_Rules;
       Input_Properties;
       Pure_Properties;
    end Run;

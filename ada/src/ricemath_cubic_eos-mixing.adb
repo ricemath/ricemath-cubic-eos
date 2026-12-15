@@ -53,7 +53,9 @@ is
          end;
       end loop;
       if Kij /= null and then Kij'Length /= 0 then
-         if Kij'Length /= Comps'Length * Comps'Length then
+         if Kij'Length / Comps'Length /= Comps'Length
+           or else Kij'Length mod Comps'Length /= 0
+         then
             return Bad;
          end if;
          for Index in Kij'Range loop
@@ -117,7 +119,7 @@ is
          return Fail (Bad);
       elsif not Ops.Is_Finite (T) or else T <= 0.0 then
          return Fail (Invalid ("t", "must be finite and greater than 0"));
-      elsif Wk'Length < Mix_Work * Nn then
+      elsif Wk'Length / Mix_Work < Nn then
          return Fail (Invalid ("work", "the slice is too short"));
       end if;
       for I in 0 .. Nn - 1 loop
