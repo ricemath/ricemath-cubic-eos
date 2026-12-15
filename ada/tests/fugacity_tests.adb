@@ -22,10 +22,10 @@ package body Fugacity_Tests is
       package R is new Replay_Helper (Real, Ops.Epsilon);
       subtype Vec is N.Real_Array;
       use Fixture_Reader;
+      use type Vec;
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
       function Parse (Text : String) return Vec;
       function Parse (Text : String) return Vec is
-         use type Vec;
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
          if Text = "-" then
@@ -49,6 +49,7 @@ package body Fugacity_Tests is
          end loop;
          return [];
       end Vector;
+      function Outcome (Fault : Error; V : Real := 0.0) return R.Outcome;
       function Outcome (Fault : Error; V : Real := 0.0) return R.Outcome is
          Text : constant String :=
            (case Fault.Kind is
@@ -59,6 +60,7 @@ package body Fugacity_Tests is
       begin
          return (Text'Length, V, Text);
       end Outcome;
+      function Call (A : R.Real_Array) return R.Outcome;
       function Call (A : R.Real_Array) return R.Outcome is
          Code : constant Natural := Natural (A (2));
          Tc   : constant Vec := Vector (Code, "tc");
@@ -93,6 +95,7 @@ package body Fugacity_Tests is
       end Call;
       function Close (A, B : Real; K : Real) return Boolean
       is (abs (A - B) <= K * Ops.Epsilon * Real'Max (abs A, abs B));
+      procedure Properties (Code : Natural; Model : Family);
       procedure Properties (Code : Natural; Model : Family) is
          Tc                  : constant Vec := Vector (Code, "tc");
          Pc                  : constant Vec := Vector (Code, "pc");
@@ -157,6 +160,7 @@ package body Fugacity_Tests is
             Assert (Dest (1) = Other (1), "pure component amount");
          end if;
       end Properties;
+      procedure Invalid_Inputs;
       procedure Invalid_Inputs is
          Cs       : aliased constant N.Component_Array :=
            [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
@@ -175,11 +179,7 @@ package body Fugacity_Tests is
          procedure Bad (Got : Error; Name, Reason : String);
          procedure Bad (Got : Error; Name, Reason : String) is
          begin
-            Assert
-              (Got.Kind = Invalid_Input
-               and then Got.Name = Name
-               and then Got.Reason = Reason,
-               "check order: " & Name);
+            Assert (Got = Invalid (Name, Reason), "check order: " & Name);
          end Bad;
          Positive : constant String := "must be finite and greater than 0";
          Short    : constant String := "the slice is too short";
