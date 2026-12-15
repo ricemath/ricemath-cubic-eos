@@ -36,9 +36,16 @@ package body Mixing_Rr_Tests is
       function Root (Z, K : Vec) return Scalar renames Q.Rachford_Rice;
       function Compose (Z, K : Vec; V : Real; X, Y : in out Vec) return Error
       renames Q.Phase_Compositions;
+      function Second
+        (B : Mix; X : Vec; T : Real; W : in out Vec) return Scalar
+      renames Mixture_D2a_Dt2;
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       use Fixture_Reader;
+      Feed     : constant Vec := [0.5, 0.5];
+      Ratios   : constant Vec := [2.0, 0.5];
+      Nan      : constant Real := Real (Number ("nan"));
+      Inf      : constant Real := Real (Number ("inf"));
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
       function Vector (Code : Natural; Name : String) return Vec;
       function Vector (Code : Natural; Name : String) return Vec is
@@ -115,7 +122,7 @@ package body Mixing_Rr_Tests is
          if F.Kind /= Success then
             return Outcome (F);
          elsif Selected = 1 then
-            return Outcome (Mixture_D2a_Dt2 (Vmix, X, A (3), W));
+            return Outcome (Second (Vmix, X, A (3), W));
          end if;
          declare
             Fault : constant Error := Mixture_Params (Vmix, X, A (3), W, P);
@@ -289,66 +296,49 @@ package body Mixing_Rr_Tests is
             declare
                Ks  : constant Vec :=
                  (case Pair is
-                    when 1      => [2.0, 0.5],
+                    when 1      => Ratios,
                     when 2      => [10.0, 0.1],
                     when others => [1.5, 0.2]);
                Inv : constant Vec := [for Ki of Ks => 1.0 / Ki];
             begin
                Check
-                 (Near
-                    (Root ([0.5, 0.5], Inv).Value,
-                     1.0 - Root ([0.5, 0.5], Ks).Value));
+                 (Near (Root (Feed, Inv).Value, 1.0 - Root (Feed, Ks).Value));
             end;
          end loop;
-         Check (Root ([0.5, 0.5], [1.2, 0.1]).Value < 0.0);
-         Check (Root ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0);
+         Check (Root (Feed, [1.2, 0.1]).Value < 0.0);
+         Check (Root (Feed, [1.0 / 1.2, 10.0]).Value > 1.0);
       end Root_Properties;
       procedure Input_Properties;
       procedure Input_Properties is
-         Nan  : constant Real := Real (Number ("nan"));
          L, V : Vec (1 .. 2) := [others => 7.0];
-         Z    : constant Vec := [0.5, 0.5];
+         procedure Bad (Beta : Real; Nx, Ny : Natural; Name : String);
+         procedure Bad (Beta : Real; Nx, Ny : Natural; Name : String) is
+            F : constant Error :=
+              Compose (Feed, Ratios, Beta, L (1 .. Nx), V (1 .. Ny));
+         begin
+            Check (F.Kind = Invalid_Input and then F.Name = Name);
+            Check (L = [7.0, 7.0] and V = L);
+         end Bad;
       begin
-         for Id in 1 .. 5 loop
-            declare
-               Beta : constant Real :=
-                 (case Id is
-                    when 1      => Nan,
-                    when 5      => -1.0,
-                    when others => 2.0);
-               Nx   : constant Natural :=
-                 (if Id = 1 then 0 elsif Id = 2 then 1 else 2);
-               Ny   : constant Natural :=
-                 (if Id < 3 then 0 elsif Id = 3 then 1 else 2);
-               F    : constant Error :=
-                 Compose (Z, [2.0, 0.5], Beta, L (1 .. Nx), V (1 .. Ny));
-            begin
-               Check
-                 (F.Name
-                  = (case Id is
-                       when 2      => "x",
-                       when 3      => "y",
-                       when others => "v"));
-               Check (L = [7.0, 7.0]);
-               Check (V = L);
-            end;
-         end loop;
-         Check (Root ([1.0, 0.0], [2.0, 0.5]).Fault.Name = "k");
+         Bad (Nan, 0, 0, "v");
+         Bad (2.0, 1, 0, "x");
+         Bad (2.0, 2, 1, "y");
+         Bad (2.0, 2, 2, "v");
+         Bad (-1.0, 2, 2, "v");
+         Check (Root ([1.0, 0.0], Ratios).Fault.Name = "k");
       end Input_Properties;
       procedure Feed_And_K_Checks;
       procedure Feed_And_K_Checks is
-         Nan            : constant Real := Real (Number ("nan"));
-         Inf            : constant Real := Real (Number ("inf"));
          procedure Bad_Feed (Z, K : Vec; Name, Reason : String);
          procedure Bad_Feed (Z, K : Vec; Name, Reason : String) is
-            Root : constant Scalar := Root (Z, K);
+            Rr   : constant Scalar := Root (Z, K);
             L, V : Vec (1 .. Z'Length) := [others => 7.0];
             F    : constant Error := Compose (Z, K, Nan, L, V);
          begin
             Check
-              (Root.Kind = Invalid_Input
-               and then Root.Fault.Name = Name
-               and then Root.Fault.Reason = Reason);
+              (Rr.Kind = Invalid_Input
+               and then Rr.Fault.Name = Name
+               and then Rr.Fault.Reason = Reason);
             Check
               (F.Kind = Invalid_Input
                and then F.Name = Name
@@ -367,16 +357,16 @@ package body Mixing_Rr_Tests is
          Bad_Feed ([-1.0, 2.0], [], "z", Fraction_Error);
          Bad_Feed ([Nan, 1.0], [], "z", Fraction_Error);
          Bad_Feed ([Real'Last, Real'Last], [], "z", Fraction_Error);
-         Bad_Feed ([0.5, 0.5], [2.0], "k", "needs one K value per component");
-         Bad_Feed ([0.5, 0.5], [2.0, 0.0], "k", Positive_Error);
-         Bad_Feed ([0.5, 0.5], [2.0, Inf], "k", Positive_Error);
-         Bad_Feed ([0.5, 0.5], [Nan, 0.5], "k", Positive_Error);
-         Check (Root ([0.5, 0.5], [1.0, 1.0]).Kind = Invalid_Input);
-         Check (Root ([0.5, 0.5], [0.2, 0.5]).Kind = Invalid_Input);
+         Bad_Feed (Feed, [2.0], "k", "needs one K value per component");
+         Bad_Feed (Feed, [2.0, 0.0], "k", Positive_Error);
+         Bad_Feed (Feed, [2.0, Inf], "k", Positive_Error);
+         Bad_Feed (Feed, [Nan, 0.5], "k", Positive_Error);
+         Check (Root (Feed, [1.0, 1.0]).Kind = Invalid_Input);
+         Check (Root (Feed, [0.2, 0.5]).Kind = Invalid_Input);
       end Feed_And_K_Checks;
       procedure Extreme_K;
       procedure Extreme_K is
-         Z    : constant Vec := [0.5, 0.5];
+         Z    : constant Vec := Feed;
          K    : constant Vec := [Real'Last, 0.5];
          L, V : Vec (1 .. 2) := [others => 7.0];
          F    : constant Error := Compose (Z, K, 0.0, L, V);
@@ -388,7 +378,6 @@ package body Mixing_Rr_Tests is
       end Extreme_K;
       procedure Interaction_Rules;
       procedure Interaction_Rules is
-         Nan : constant Real := Real (Number ("nan"));
          type Tables is array (Positive range <>) of Vec (1 .. 4);
          Bad : constant Tables :=
            [[0.0, 0.1, 0.2, 0.0],
@@ -418,14 +407,13 @@ package body Mixing_Rr_Tests is
       end Interaction_Rules;
       procedure Mixing_Input_Checks;
       procedure Mixing_Input_Checks is
-         Nan   : constant Real := Real (Number ("nan"));
          B     : constant Mix := Build (Cs'Unchecked_Access, Srk);
          W     : Vec (1 .. 6) := [others => 7.0];
          procedure Bad_Mix (X : Vec; T : Real; Size : Natural; Want : Error);
          procedure Bad_Mix (X : Vec; T : Real; Size : Natural; Want : Error) is
             P : Par;
             F : constant Error := Mixture_Params (B, X, T, W (1 .. Size), P);
-            D : constant Scalar := Mixture_D2a_Dt2 (B, X, T, W (1 .. Size));
+            D : constant Scalar := Second (B, X, T, W (1 .. Size));
          begin
             Check
               (Display (F) = Display (Want)
@@ -444,14 +432,10 @@ package body Mixing_Rr_Tests is
          Bad_Mix ([Nan, 1.0], 300.0, 6, Bad_X);
          Bad_Mix ([Real'Last, Real'Last], 300.0, 6, Bad_X);
          Bad_Mix
-           ([0.5, 0.5],
-            Nan,
-            0,
-            Invalid ("t", "must be finite and greater than 0"));
+           (Feed, Nan, 0, Invalid ("t", "must be finite and greater than 0"));
+         Bad_Mix (Feed, 1.0E6, 5, Invalid ("work", "the slice is too short"));
          Bad_Mix
-           ([0.5, 0.5], 1.0E6, 5, Invalid ("work", "the slice is too short"));
-         Bad_Mix
-           ([0.5, 0.5],
+           (Feed,
             1.0E6,
             6,
             Invalid
@@ -474,8 +458,8 @@ package body Mixing_Rr_Tests is
          Prv   : constant Par := Params (Rev, [0.7, 0.3], 300.0, D);
          Zero  : constant Par :=
            Params (Build (Cs'Unchecked_Access, Pr), [0.3, 0.7], 300.0, D);
-         D2    : constant Scalar := Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
-         D4    : constant Scalar := Mixture_D2a_Dt2 (B, [1.2, 2.8], 300.0, D);
+         D2    : constant Scalar := Second (B, [0.3, 0.7], 300.0, D);
+         D4    : constant Scalar := Second (B, [1.2, 2.8], 300.0, D);
          Low   : constant Par := Params (B, [0.3, 0.7], 299.0, D);
          High  : constant Par := Params (B, [0.3, 0.7], 301.0, D);
          Dummy : Par;
@@ -493,9 +477,7 @@ package body Mixing_Rr_Tests is
          Check (Near (0.3 * W (9) + 0.7 * W (10), P.A));
          Check (abs (D2.Value - (High.Da_Dt - Low.Da_Dt) / 2.0) < 1.0E-9);
          Check (F.Name = "work");
-         Check
-           (Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D (5 .. 9)).Fault.Name
-            = "work");
+         Check (Second (B, [0.3, 0.7], 300.0, D (5 .. 9)).Fault.Name = "work");
          Check (Model (B) = Pr);
          Check (Count (B) = 2);
          Check (Components (B).all = Cs);
@@ -514,7 +496,7 @@ package body Mixing_Rr_Tests is
          P    : constant Par :=
            Params (Build (One'Unchecked_Access, Pr78), [2.0], 300.0, W);
          Twin : constant Par := Params (B, [0.3, 0.7], 300.0, W);
-         D2   : constant Scalar := Mixture_D2a_Dt2 (B, [0.3, 0.7], 300.0, D);
+         D2   : constant Scalar := Second (B, [0.3, 0.7], 300.0, D);
       begin
          Check (Near (P.A, E.Pure_A (Pr78, Cs (1), 300.0).Value));
          Check (Near (P.Da_Dt, E.Pure_Da_Dt (Pr78, Cs (1), 300.0).Value));
@@ -524,7 +506,7 @@ package body Mixing_Rr_Tests is
          Check (D (3 .. 4) = W (3 .. 4));
          Check (D (3) < 0.0);
          Check
-           (Mixture_D2a_Dt2
+           (Second
               (Build (Cs'Unchecked_Access, Van_Der_Waals),
                [0.3, 0.7],
                300.0,
@@ -558,12 +540,12 @@ package body Mixing_Rr_Tests is
       pragma Unreferenced (Object);
       procedure Check is new Run (Long_Float);
    begin
-      Check ("tests/fixtures/values.tsv");
+      Check ("tests/fixtures/values.tsv", "tests/data/mixing_d2a.tsv");
    end Replay_F64;
    procedure Replay_F32 (Object : in out Test) is
       pragma Unreferenced (Object);
       procedure Check is new Run (Float);
    begin
-      Check ("tests/fixtures/values_f32.tsv");
+      Check ("tests/fixtures/values_f32.tsv", "tests/data/mixing_d2a_f32.tsv");
    end Replay_F32;
 end Mixing_Rr_Tests;
