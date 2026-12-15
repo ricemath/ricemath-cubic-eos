@@ -3,3 +3,4 @@ Read the repository plan and existing Ada conventions, then write failing Ada te
 Replay generated fixtures for both precisions and preserve Rust checks and arithmetic order.
 Keep changes in ada/ except this required progress record; finish with the project gate.
 Added replay tests first for all eight functions in both precisions; build is expected to fail until the three Ada packages exist.
+- 2026-12-15T06:31:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/residual_roots_volume_tests.adb, ada/tests/residual_roots_volume_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-d1a7afc8a1634b758bf03e217bf1e8af.md.
