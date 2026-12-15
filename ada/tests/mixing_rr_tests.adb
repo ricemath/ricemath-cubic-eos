@@ -14,7 +14,7 @@ package body Mixing_Rr_Tests is
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
       package N is new Numerics (Real);
-      use type N.Component_Array, Vec;
+      use type N.Component_Array, N.Real_Array;
       package M is new Mixing (Real, N);
       subtype Scalar is N.Scalar_Result;
       subtype Vec is N.Real_Array;
@@ -86,7 +86,7 @@ package body Mixing_Rr_Tests is
              (Family'Val (Integer (A (1))),
               Cs'Unchecked_Access,
               Ks'Unchecked_Access,
-              Mix);
+              Vmix);
          X    : constant Vec := Vector (Code, "x");
          W    : Vec (1 .. 3 * X'Length) := [others => 0.0];
          I    : constant Natural :=
@@ -97,7 +97,7 @@ package body Mixing_Rr_Tests is
             return Bad (F);
          elsif Selected = 1 then
             declare
-               D : constant Scalar := M.Mixture_D2a_Dt2 (Mix, X, A (3), W);
+               D : constant Scalar := M.Mixture_D2a_Dt2 (Vmix, X, A (3), W);
             begin
                return
                  (if D.Kind = Success
@@ -106,7 +106,7 @@ package body Mixing_Rr_Tests is
             end;
          end if;
          declare
-            Fault : constant Error := M.Mixture_Params (Mix, X, A (3), W, P);
+            Fault : constant Error := M.Mixture_Params (Vmix, X, A (3), W, P);
          begin
             return
               (if Fault.Kind /= Success
@@ -204,11 +204,11 @@ package body Mixing_Rr_Tests is
          Assert (Values = 160 and Errors = 5, "second derivative coverage");
       end Second_Replay;
       function Build
-        (C : N.Component_View; F : Family; K : N.Real_View := null) return V;
+        (C : N.Component_View; F : Family; K : N.Real_View := null) return Mix;
       function Build
         (C : N.Component_View; F : Family; K : N.Real_View := null) return Mix
       is
-         Mix   : Mix;
+         V     : Mix;
          Fault : constant Error := M.New_Mixture (F, C, K, V);
       begin
          Assert (Fault.Kind = Success, "valid mixture");
@@ -218,7 +218,7 @@ package body Mixing_Rr_Tests is
       function Params (V : Mix; X : Vec; T : Real; W : in out Vec) return Par
       is
          P : Par;
-         F : constant Error := M.Mixture_Params (Mix, X, T, W, P);
+         F : constant Error := M.Mixture_Params (V, X, T, W, P);
       begin
          Assert (F.Kind = Success, "valid parameters");
          return P;
