@@ -119,10 +119,13 @@ fn kernel_is_scalar() {
 #[test]
 fn both_kernels_match_scalar() {
     use ricemath_cubic_eos::batch::force_scalar_kernel;
-    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    #[cfg(target_arch = "aarch64")]
+    let (fast, name) = (true, "neon");
+    #[cfg(not(target_arch = "aarch64"))]
+    let (fast, name) = (std::arch::is_x86_feature_detected!("avx2"), "avx2");
     run::<f64>();
     run::<f32>();
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    assert_eq!(batch_kernel(), if fast { name } else { "scalar" });
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     run::<f64>();
