@@ -15,3 +15,4 @@ The no_std tests and warning-free Rust documentation passed. The gate has reache
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. I will rerun the same gate with XDG_CACHE_HOME under target; no source fix or weakened check is needed.
 The gate rerun uses a writable cache under target. The focused Ada suite was rebuilt after tightening the scaling test; I am checking its final result while the cached repository checks rerun.
 The final focused Ada suite passes all 12 tests in 0.29 seconds, including exact derivative scaling. All Ada formatting and git diff whitespace checks pass. The full gate rerun continues with the writable cache.
+The rerun is still in the existing C API documentation example test; it reports running for over 60 seconds. The task's Ada tests remain green at 0.29 seconds, and I am allowing the required gate to finish.
