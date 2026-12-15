@@ -2676,6 +2676,42 @@ negative = true
 
 - **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
+### `force_scalar_kernel`
+
+- **In plain words:** Makes the batch functions use the scalar kernel. It exists with the `simd` feature. Tests use it to compare the kernels.
+
+- **Call:**
+
+```rust
+pub fn force_scalar_kernel(on: bool)
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `on` | `bool` | none | true forces the scalar kernel; false lets the processor check choose. |
+
+- **Result:** None. `batch_kernel` then names the kernel in use.
+
+- **It fails when:** It does not fail.
+
+- **Errors:** None.
+
+- **Example:**
+
+```rust
+use ricemath_cubic_eos as eos;
+eos::batch::force_scalar_kernel(true);
+println!("kernel = {}", eos::batch::batch_kernel());
+```
+
+```text
+kernel = scalar
+```
+
+- **Method:** Sets a flag that the kernel choice reads.
+
 ## Errors
 
 Fallible functions return `Result<_, Error>`; `omega_a` and `omega_b` return scalars.
