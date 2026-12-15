@@ -43,11 +43,14 @@ package body Mixing_Rr_Tests is
       package Ops is new Float_Ops (Real);
       package R is new Replay_Helper (Real, Ops.Epsilon);
       use Fixture_Reader;
-      Feed     : constant Vec := [0.5, 0.5];
-      Ratios   : constant Vec := [2.0, 0.5];
-      Nan      : constant Real := Real (Number ("nan"));
-      Inf      : constant Real := Real (Number ("inf"));
-      Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
+      Feed        : constant Vec := [0.5, 0.5];
+      Ratios      : constant Vec := [2.0, 0.5];
+      Nan         : constant Real := Real (Number ("nan"));
+      Inf         : constant Real := Real (Number ("inf"));
+      Root_Reason : constant String :=
+        "1 + m (1 - sqrt(T / Tc)) must be > 0 "
+        & "(far above the critical temperature)";
+      Cases       : constant Table := Read ("tests/fixtures/cases.tsv");
       function Parse_Vector (Text : String) return Vec;
       function Parse_Vector (Text : String) return Vec is
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
@@ -73,9 +76,9 @@ package body Mixing_Rr_Tests is
          end loop;
          return [];
       end Vector;
-      Cs       : aliased constant N.Component_Array :=
+      Cs          : aliased constant N.Component_Array :=
         [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
-      Selected : Natural := 0;
+      Selected    : Natural := 0;
       function Outcome (F : Error; V : Real := 0.0) return R.Outcome;
       function Outcome (F : Error; V : Real := 0.0) return R.Outcome is
          Text : constant String :=
@@ -310,16 +313,13 @@ package body Mixing_Rr_Tests is
          Positive_Reason : constant String :=
            "must be finite and greater than 0";
          Omega_Reason    : constant String := "must be finite and in [-1, 3]";
-         Root_Reason     : constant String :=
-           "1 + m (1 - sqrt(T / Tc)) must be > 0 "
-           & "(far above the critical temperature)";
       begin
          Bad (E.Pure_A (Pr, (0.0, -1.0, 4.0), -1.0), "tc", Positive_Reason);
          Bad (E.Pure_A (Pr, (C.Tc, Nan, 4.0), -1.0), "pc", Positive_Reason);
          Bad (E.Pure_A (Pr, (C.Tc, C.Pc, 3.5), -1.0), "omega", Omega_Reason);
          Bad (E.Pure_A (Pr, C, -1.0), "t", Positive_Reason);
-         Bad (E.Pure_A (Pr, C, 1.0E9), "t", E.Root_Reason);
-         Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", E.Root_Reason);
+         Bad (E.Pure_A (Pr, C, 1.0E9), "t", Root_Reason);
+         Bad (E.Alpha (Pr78, 0.7, 20.0), "tr", Root_Reason);
          Bad (E.M_Factor (Srk, Inf), "omega", Omega_Reason);
          Bad (E.Alpha (Pr, 4.0, -1.0), "omega", Omega_Reason);
          Bad (E.Alpha (Pr, 0.2, Nan), "tr", Positive_Reason);
@@ -535,7 +535,7 @@ package body Mixing_Rr_Tests is
          Bad_Mix
            (Feed, Nan, 0, Invalid ("t", "must be finite and greater than 0"));
          Bad_Mix (Feed, 1.0E6, 5, Invalid ("work", "the slice is too short"));
-         Bad_Mix (Feed, 1.0E6, 6, Invalid ("t", E.Root_Reason));
+         Bad_Mix (Feed, 1.0E6, 6, Invalid ("t", Root_Reason));
          Check ((for all Xi of W => Xi = 7.0));
       end Mixing_Input_Checks;
       procedure Mix_Properties;
