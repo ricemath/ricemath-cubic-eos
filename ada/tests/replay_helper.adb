@@ -11,9 +11,8 @@ package body Replay_Helper is
      Ada.Containers.Indefinite_Ordered_Maps (String, Last_Step);
 
    function Replay
-     (Table : Fixture_Reader.Table;
-      Name  : String;
-      Call  : Function_Access) return Report
+     (Table : Fixture_Reader.Table; Name : String; Call : Function_Access)
+      return Report
    is
       Result : Report;
       Last   : Group_Maps.Map;
@@ -37,10 +36,10 @@ package body Replay_Helper is
 
       procedure Row_Replay (R : Positive);
       procedure Row_Replay (R : Positive) is
-         Line    : constant Positive := Line_Of (Table, R);
-         Want    : constant String := Field (Table, R, Col ("error"));
-         Args    : Real_Array (1 .. 7);
-         Count   : Natural := 0;
+         Line  : constant Positive := Line_Of (Table, R);
+         Want  : constant String := Field (Table, R, Col ("error"));
+         Args  : Real_Array (1 .. 7);
+         Count : Natural := 0;
       begin
          for I in 1 .. 7 loop
             declare
@@ -49,7 +48,9 @@ package body Replay_Helper is
             begin
                if not Is_Absent (F) then
                   Count := Count + 1;
-                  Args (Count) := Real (Number (Table, R, Col ("a" & Character'Val (48 + I))));
+                  Args (Count) :=
+                    Real
+                      (Number (Table, R, Col ("a" & Character'Val (48 + I))));
                end if;
             end;
          end loop;
@@ -66,19 +67,19 @@ package body Replay_Helper is
                return;
             end if;
             declare
-               Y     : constant Long_Float := Long_Float (Got.Value);
-               O     : constant Long_Float :=
-                 Number (Table, R, Col ("o"));
-               Unit  : constant Long_Float :=
+               Y      : constant Long_Float := Long_Float (Got.Value);
+               O      : constant Long_Float := Number (Table, R, Col ("o"));
+               Unit   : constant Long_Float :=
                  Long_Float (Epsilon) * Number (Table, R, Col ("scale"));
-               Bound : constant Long_Float :=
+               Bound  : constant Long_Float :=
                  Number (Table, R, Col ("k")) * Unit;
-               Mono  : constant String := Field (Table, R, Col ("mono"));
-               Group : constant String := Field (Table, R, Col ("group"));
+               Mono   : constant String := Field (Table, R, Col ("mono"));
+               Group  : constant String := Field (Table, R, Col ("group"));
                X_Text : constant String := Field (Table, R, Col ("x"));
             begin
                if Unit > 0.0 then
-                  Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
+                  Result.Worst :=
+                    Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
                end if;
                --  A NaN fails every comparison.
                Check (abs (Y - O) <= Bound, Line);

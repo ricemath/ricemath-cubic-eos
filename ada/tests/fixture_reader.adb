@@ -32,8 +32,8 @@ package body Fixture_Reader is
    end Tabs;
 
    function Parse (Name, Content : String) return Table is
-      Result : Table;
-      First  : Positive := Content'First;
+      Result  : Table;
+      First   : Positive := Content'First;
       Line_No : Natural := 0;
    begin
       Result.Name.Append (Name);
@@ -102,8 +102,10 @@ package body Fixture_Reader is
       return Parse (Path, Ada.Strings.Unbounded.To_String (Content));
    end Read;
 
-   function Column_Count (T : Table) return Natural is (T.Cols);
-   function Row_Count (T : Table) return Natural is (Natural (T.Rows.Length));
+   function Column_Count (T : Table) return Natural
+   is (T.Cols);
+   function Row_Count (T : Table) return Natural
+   is (Natural (T.Rows.Length));
    function Line_Of (T : Table; Row : Positive) return Positive
    is (T.Line (Row));
 
@@ -137,13 +139,16 @@ package body Fixture_Reader is
       return 0;
    end Column_Index;
 
-   function Is_Absent (Item : String) return Boolean is (Item = "-");
+   function Is_Absent (Item : String) return Boolean
+   is (Item = "-");
+
+   function Big return Long_Float
+   is (Long_Float'Last);
 
    function Number (Item : String) return Long_Float is
-      Inf : constant Long_Float := Long_Float'Last * 2.0;
+      Inf : constant Long_Float := Big * 2.0;
       Dot : constant Natural := Ada.Strings.Fixed.Index (Item, ".");
-      Exp : constant Natural :=
-        Ada.Strings.Fixed.Index (Item, "e");
+      Exp : constant Natural := Ada.Strings.Fixed.Index (Item, "e");
    begin
       if Item = "nan" then
          return Inf - Inf;

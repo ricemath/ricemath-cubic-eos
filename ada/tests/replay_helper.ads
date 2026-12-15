@@ -17,8 +17,7 @@ package Replay_Helper is
       Error : String (1 .. Error_Length) := (others => ' ');
    end record;
 
-   type Function_Access is
-     access function (Args : Real_Array) return Outcome;
+   type Function_Access is access function (Args : Real_Array) return Outcome;
 
    type Report is record
       Rows        : Natural := 0;
@@ -31,7 +30,6 @@ package Replay_Helper is
    end record;
 
    function Replay
-     (Table : Fixture_Reader.Table;
-      Name  : String;
-      Call  : Function_Access) return Report;
+     (Table : Fixture_Reader.Table; Name : String; Call : Function_Access)
+      return Report;
 end Replay_Helper;

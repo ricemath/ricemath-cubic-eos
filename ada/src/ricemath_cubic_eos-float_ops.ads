@@ -3,9 +3,7 @@ with Ada.Numerics.Generic_Elementary_Functions;
 
 generic
    type Real is digits <>;
-package Ricemath_Cubic_Eos.Float_Ops
-  with SPARK_Mode => Off
-is
+package Ricemath_Cubic_Eos.Float_Ops with SPARK_Mode => Off is
    --  SPARK_Mode is Off: the unit uses float arithmetic and library math.
    package Funcs is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
