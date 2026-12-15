@@ -4,8 +4,8 @@ package cubiceos
 // InvalidInputError checks x, positive t and v, work>=3*n, alpha factors (t), then v>b.
 // NoValueError reports nonfinite mixture parameters or pressure.
 func Pressure[T Float](mix *Mixture[T], x []T, t, v T, work []T) (T, error) {
-	_, err := checkFractions("x", x, mix.Count())
-	if err = firstError(err, checkPositive("t", t), checkPositive("v", v), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
+	_, err0 := checkFractions("x", x, mix.Count())
+	if err := firstError(err0, checkPositive("t", t), checkPositive("v", v), checkMinLen("work", len(work), 3*mix.Count())); err != nil {
 		return 0, err
 	}
 	params, err := MixtureParams(mix, x, t, work)
