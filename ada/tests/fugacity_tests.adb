@@ -6,7 +6,6 @@ with Ricemath_Cubic_Eos.Float_Ops;
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Fugacity;
-
 package body Fugacity_Tests is
    use Ricemath_Cubic_Eos;
    use AUnit.Assertions;
