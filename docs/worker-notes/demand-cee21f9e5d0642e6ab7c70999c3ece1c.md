@@ -23,3 +23,4 @@ The writable cache resolved the environment failure: Go staticcheck, golangci-li
 Go cross builds and standalone-module checks passed. The gate Ada build passed with warnings as errors and has reached Ada formatting and validation.
 The gate Ada build, formatting, SPARK proof, all 12 AUnit tests and Ada gate regression tests passed. gnatcheck is unavailable and was skipped by the declared gate. The gate is now checking the remaining language bindings.
 The gate progressed through Python bindings and into Perl formatting with no new failure. All task code and tests are complete; only the remaining full-gate checks are pending.
+Perl tests and the standalone distribution check passed. The gate reached MATLAB/Octave after its generated-file and lint checks; the remaining Excel checks follow.
