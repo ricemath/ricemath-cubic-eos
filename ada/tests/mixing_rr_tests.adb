@@ -13,6 +13,7 @@ package body Mixing_Rr_Tests is
    procedure Run (Path, Second_Path : String);
    procedure Run (Path, Second_Path : String) is
       package N is new Numerics (Real);
+      use type N.Component_Array;
       package M is new Mixing (Real, N);
       package Q is new Rachford_Rice (Real, N);
       package Ops is new Float_Ops (Real);
@@ -66,88 +67,75 @@ package body Mixing_Rr_Tests is
          return [1 .. 0 => 0.0];
       end Vector;
       Selected : Natural := 0;
-      function Evaluate (Args : R.Real_Array) return N.Scalar_Result;
-      function Evaluate (Args : R.Real_Array) return N.Scalar_Result is
-         Code : constant Natural :=
-           Natural (Args (if Selected < 2 then 2 else 1));
+      function Mix_Call (A : R.Real_Array) return N.Scalar_Result;
+      function Mix_Call (A : R.Real_Array) return N.Scalar_Result is
+         Code : constant Natural := Natural (A (2));
+         Tc   : constant N.Real_Array := Vector (Code, "tc");
+         Pc   : constant N.Real_Array := Vector (Code, "pc");
+         Om   : constant N.Real_Array := Vector (Code, "omega");
+         Cs   : aliased N.Component_Array :=
+           [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
+         Ks   : aliased constant N.Real_Array := Vector (Code, "kij");
+         B    : constant M.Mixture_Result :=
+           M.New_Mixture
+             (Family'Val (Integer (A (1))),
+              Cs'Unchecked_Access,
+              Ks'Unchecked_Access);
          X    : constant N.Real_Array := Vector (Code, "x");
-         K    : constant N.Real_Array := Vector (Code, "k");
          W    : N.Real_Array (1 .. 3 * X'Length) := [others => 0.0];
+         I    : constant Natural :=
+           (if Selected = 0 then Natural (A (4)) else 0);
       begin
-         if Selected >= 2 then
-            if Selected = 2 then
-               return Q.Rachford_Rice (X, K);
-            end if;
-            declare
-               L, V  : N.Real_Array (1 .. X'Length) := [others => 0.0];
-               Fault : constant Error :=
-                 Q.Phase_Compositions (X, K, Args (2), L, V);
-               I     : constant Natural := Natural (Args (3));
-            begin
-               if Fault.Kind = No_Value then
-                  return (No_Value, 0, Fault.Reason_Length, Fault);
-               elsif Fault.Kind /= Success then
-                  return
-                    (Invalid_Input,
-                     Fault.Name_Length,
-                     Fault.Reason_Length,
-                     Fault);
-               end if;
-               return
-                 (Success,
-                  0,
-                  0,
-                  (if I < X'Length then L (I + 1) else V (I - X'Length + 1)));
-            end;
+         if B.Kind /= Success then
+            return (Invalid_Input, B.Name_Length, B.Reason_Length, B.Fault);
+         elsif Selected = 1 then
+            return M.Mixture_D2a_Dt2 (B.Value, X, A (3), W);
          end if;
          declare
-            Tc : constant N.Real_Array := Vector (Code, "tc");
-            Pc : constant N.Real_Array := Vector (Code, "pc");
-            Om : constant N.Real_Array := Vector (Code, "omega");
-            Cs : aliased N.Component_Array :=
-              [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-            Ks : aliased constant N.Real_Array := Vector (Code, "kij");
-            F  : constant Family := Family'Val (Integer (Args (1)));
+            P : constant M.Params_Result :=
+              M.Mixture_Params (B.Value, X, A (3), W);
          begin
-            declare
-               Built : constant M.Mixture_Result :=
-                 M.New_Mixture (F, Cs'Unchecked_Access, Ks'Unchecked_Access);
-            begin
-               if Built.Kind /= Success then
-                  return
-                    (Invalid_Input,
-                     Built.Name_Length,
-                     Built.Reason_Length,
-                     Built.Fault);
-               elsif Selected = 1 then
-                  return M.Mixture_D2a_Dt2 (Built.Value, X, Args (3), W);
-               end if;
-               declare
-                  P : constant M.Params_Result :=
-                    M.Mixture_Params (Built.Value, X, Args (3), W);
-                  I : constant Natural := Natural (Args (4));
-               begin
-                  if P.Kind = Invalid_Input then
-                     return
-                       (Invalid_Input,
-                        P.Name_Length,
-                        P.Reason_Length,
-                        P.Fault);
-                  elsif P.Kind /= Success then
-                     return
-                       (No_Value, P.Name_Length, P.Reason_Length, P.Fault);
-                  end if;
-                  return
-                    (Success,
-                     0,
-                     0,
-                     (case I is
-                        when 0      => P.Value.A,
-                        when 1      => P.Value.B,
-                        when 2      => P.Value.Da_Dt,
-                        when others => W (2 * X'Length + I - 2)));
-               end;
-            end;
+            if P.Kind = Invalid_Input then
+               return (Invalid_Input, P.Name_Length, P.Reason_Length, P.Fault);
+            elsif P.Kind /= Success then
+               return (No_Value, 0, P.Reason_Length, P.Fault);
+            end if;
+            return
+              (Success,
+               0,
+               0,
+               (case I is
+                  when 0      => P.Value.A,
+                  when 1      => P.Value.B,
+                  when 2      => P.Value.Da_Dt,
+                  when others => W (2 * X'Length + I - 2)));
+         end;
+      end Mix_Call;
+      function Evaluate (A : R.Real_Array) return N.Scalar_Result;
+      function Evaluate (A : R.Real_Array) return N.Scalar_Result is
+         X    : constant N.Real_Array := Vector (Natural (A (1)), "x");
+         K    : constant N.Real_Array := Vector (Natural (A (1)), "k");
+         L, V : N.Real_Array (1 .. X'Length) := [others => 0.0];
+      begin
+         if Selected < 2 then
+            return Mix_Call (A);
+         elsif Selected = 2 then
+            return Q.Rachford_Rice (X, K);
+         end if;
+         declare
+            F : constant Error := Q.Phase_Compositions (X, K, A (2), L, V);
+            I : constant Natural := Natural (A (3));
+         begin
+            if F.Kind = Invalid_Input then
+               return (Invalid_Input, F.Name_Length, F.Reason_Length, F);
+            elsif F.Kind /= Success then
+               return (No_Value, 0, F.Reason_Length, F);
+            end if;
+            return
+              (Success,
+               0,
+               0,
+               (if I < X'Length then L (I + 1) else V (I - X'Length + 1)));
          end;
       end Evaluate;
       function Call (Args : R.Real_Array) return R.Outcome;
@@ -216,11 +204,121 @@ package body Mixing_Rr_Tests is
          end loop;
          Assert (Values = 160 and Errors = 5, "second derivative coverage");
       end Second_Replay;
+      function Near (A, B : Real; Bound : Real := 64.0) return Boolean
+      is (abs (A - B) <= Bound * Ops.Epsilon * Real'Max (1.0, abs B));
+      procedure Root_Properties;
+      procedure Root_Properties is
+         L, V : N.Real_Array (7 .. 10) := [others => 7.0];
+         Z    : constant N.Real_Array := [0.5, 0.5, 0.0];
+         K    : constant N.Real_Array := [2.0, 0.5, 3.0];
+         F    : constant Error := Q.Phase_Compositions (Z, K, -0.5, L, V);
+      begin
+         Assert
+           (F.Kind = Success
+            and L (9) = 0.0
+            and V (9) = 0.0
+            and L (10) = 7.0
+            and V (10) = 7.0,
+            "zero feed and tails");
+         Assert
+           (Q.Rachford_Rice (Z, K).Value
+            = Q.Rachford_Rice ([2.0, 2.0, 0.0], K).Value,
+            "feed scale");
+         Assert
+           (Q.Rachford_Rice ([0.5, 0.5], [1.2, 0.1]).Value < 0.0
+            and Q.Rachford_Rice ([0.5, 0.5], [1.0 / 1.2, 10.0]).Value > 1.0,
+            "unconstrained roots");
+         for Code in 20 .. 26 loop
+            declare
+               X             : constant N.Real_Array := Vector (Code, "x");
+               Ks            : constant N.Real_Array := Vector (Code, "k");
+               Inv           : constant N.Real_Array :=
+                 [for Ki of Ks => 1.0 / Ki];
+               Beta          : constant Real := Q.Rachford_Rice (X, Ks).Value;
+               A, B          : N.Real_Array (1 .. X'Length) := [others => 0.0];
+               Total, Sa, Sb : Real := 0.0;
+               Fault         : constant Error :=
+                 Q.Phase_Compositions (X, Ks, Beta, A, B);
+            begin
+               Assert (Fault.Kind = Success, "phase success");
+               for Xi of X loop
+                  Total := Total + Xi;
+               end loop;
+               for I in A'Range loop
+                  Assert
+                    (Near ((1.0 - Beta) * A (I) + Beta * B (I), X (I) / Total),
+                     "material balance");
+                  Sa := Sa + A (I);
+                  Sb := Sb + B (I);
+               end loop;
+               Assert (Near (Sa, 1.0) and Near (Sb, 1.0), "phase sums");
+               Assert
+                 (Near (Q.Rachford_Rice (X, Inv).Value, 1.0 - Beta),
+                  "reciprocal K");
+            end;
+         end loop;
+      end Root_Properties;
+      procedure Mix_Properties;
+      procedure Mix_Properties is
+         Cs       : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
+         Swap     : aliased constant N.Component_Array := [Cs (2), Cs (1)];
+         Ks       : aliased constant N.Real_Array := [0.0, 0.1, 0.1, 0.0];
+         B        : constant M.Mixture_Result :=
+           M.New_Mixture (Pr, Cs'Unchecked_Access, Ks'Unchecked_Access);
+         Rev      : constant M.Mixture_Result :=
+           M.New_Mixture (Pr, Swap'Unchecked_Access, Ks'Unchecked_Access);
+         W, D     : N.Real_Array (5 .. 10) := [others => 0.0];
+         P        : constant M.Params_Result :=
+           M.Mixture_Params (B.Value, [0.3, 0.7], 300.0, W);
+         Scaled   : constant M.Params_Result :=
+           M.Mixture_Params (B.Value, [1.2, 2.8], 300.0, D);
+         Reversed : constant M.Params_Result :=
+           M.Mixture_Params (Rev.Value, [0.7, 0.3], 300.0, D);
+         D2       : constant N.Scalar_Result :=
+           M.Mixture_D2a_Dt2 (B.Value, [0.3, 0.7], 300.0, D);
+         Before   : constant M.Params_Result :=
+           M.Mixture_Params (B.Value, [0.3, 0.7], 299.0, D);
+         After    : constant M.Params_Result :=
+           M.Mixture_Params (B.Value, [0.3, 0.7], 301.0, D);
+      begin
+         Assert
+           (Near (P.Value.A, Scaled.Value.A)
+            and Near (P.Value.B, Scaled.Value.B)
+            and Near (P.Value.A, Reversed.Value.A)
+            and Near (P.Value.Da_Dt, Reversed.Value.Da_Dt),
+            "scale and order");
+         Assert (Near (0.3 * W (9) + 0.7 * W (10), P.Value.A), "work sum");
+         Assert
+           (D2.Kind = Success
+            and abs (D2.Value - (After.Value.Da_Dt - Before.Value.Da_Dt) / 2.0)
+                < 1.0E-9,
+            "central derivative");
+         Assert
+           (M.Model (B.Value) = Pr
+            and M.Count (B.Value) = 2
+            and M.Components (B.Value).all = Cs,
+            "accessors");
+         Assert
+           (M.Kij (B.Value, 0, 2) = 0.1 and M.Kij (B.Value, 9, 0) = 0.0,
+            "flat kij offsets");
+         declare
+            Rv : constant N.Reduced := M.Reduced (P.Value, 300.0, 1.0E5);
+            Rt : constant Real := N.Gas_Constant * 300.0;
+         begin
+            Assert
+              (Rv.A = P.Value.A * 1.0E5 / (Rt * Rt)
+               and Rv.B = P.Value.B * 1.0E5 / Rt,
+               "reduced formula");
+         end;
+      end Mix_Properties;
    begin
       Replay (0, "mixture_params", 515, 11, 504);
       Replay (2, "rachford_rice", 10, 3, 7);
       Replay (3, "phase_compositions", 145, 7, 138);
       Second_Replay;
+      Root_Properties;
+      Mix_Properties;
    end Run;
    procedure Replay_F64 (Object : in out Test) is
       pragma Unreferenced (Object);
