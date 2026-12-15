@@ -31,3 +31,4 @@ MATLAB full replay passed. Excel type, lint, formatting and manifest checks pass
 All 22 Excel Node tests passed, including 4097 replay rows. Windows XLL cross-build passed and its lint/tests are the final gate checks.
 The final XLL Wine harness hit a second sandbox path: /run/user/1000 is read-only. Restarting the gate with a private writable XDG_RUNTIME_DIR as well as the writable cache; no source or gate weakening.
 The final rerun is passing the existing checks again. Running the XLL harness directly with the writable runtime directory to verify the sandbox fix early.
+- 2026-12-15T06:23:13Z launcher: no commit for 60 s; 1535 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-1751b37a798946aeb0a655aee8dd2cea.md, tools/gate.sh.
