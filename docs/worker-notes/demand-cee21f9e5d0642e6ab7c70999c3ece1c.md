@@ -16,3 +16,4 @@ Final review preserved all error discriminants in the shared wrapper, including 
 The full gate has reached Go lint checks. No fixture, Rust, Go, gate configuration, or dependency changes were made.
 The Go lint and tests passed; the gate is now checking cross builds. The remaining task is to remove about 170 more added lines without dropping required coverage.
 - 2026-12-15T05:58:33Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_cubic_eos-eos.adb, ada/src/ricemath_cubic_eos-eos.ads, ada/src/ricemath_cubic_eos-float_ops.adb, ada/src/ricemath_cubic_eos-mixing.adb, ada/src/ricemath_cubic_eos-rachford_rice.adb, ada/tests/eos_tests.adb, ada/tests/eos_tests.ads, ada/tests/mixing_rr_tests.adb.
+The full gate passed Go cross builds and Python fixture replay; remaining language gates are still running.
