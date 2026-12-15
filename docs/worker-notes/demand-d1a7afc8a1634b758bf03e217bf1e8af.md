@@ -9,3 +9,4 @@ Added cubic residual/order/stability, zero-attraction, residual identities/compo
 Both precision replays and property tests pass (11 AUnit tests, 0.35 seconds). Simplified repeated checks without changing their order and split pressure properties into a short subprogram.
 Reused the existing mixing/RR suite fixture adapters to avoid duplicate test infrastructure and meet the row size limit. All eight new function replays remain required in each precision.
 Added exact error-text and precedence checks plus zero/uniform volume shifts and pressure scaling of the fugacity shift. Preparing the full project gate after the focused rebuild.
+Moved new test routines beside the existing routines to satisfy Ada access-level rules, and split error checks from phase properties to keep each routine short. Rebuilding before the full gate.
