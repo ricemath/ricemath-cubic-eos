@@ -6,3 +6,4 @@ Next: simplify shared validation and test assertions while retaining all fixture
 Merged EOS fixture dispatch into the existing mixing/RR replay harness; retained fixture counts and property assertions.
 The compiler required prior helper specs; restored them and corrected assertion refactoring before rerunning tests.
 Combined EOS properties with the shared numeric harness; all prior assertion cases remain, and shared fraction/error checks replace duplication.
+- 2026-12-15T05:52:59Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_cubic_eos-eos.adb, ada/src/ricemath_cubic_eos-eos.ads, ada/src/ricemath_cubic_eos-float_ops.adb, ada/src/ricemath_cubic_eos-mixing.adb, ada/src/ricemath_cubic_eos-rachford_rice.adb, ada/tests/eos_tests.adb, ada/tests/eos_tests.ads, ada/tests/mixing_rr_tests.adb.
