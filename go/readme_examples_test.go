@@ -31,8 +31,12 @@ func readmeExamples() map[string]func() {
 	red := params.Reduced(t, p)
 	zl, err := cubiceos.ZPhase(cubiceos.FamilyPr, red.A, red.B, cubiceos.PhaseLiquid)
 	check(err)
-	env := &readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl}
-	return mergeExamples(readmeExamples0(env), readmeExamples1(env), readmeExamples2(env), readmeExamples3(env))
+	return mergeEnv(&readmeEnv{check, comp, comps, mix, x, w, k, t, p, work, xo, yo, out, kw, params, red, zl})
+}
+
+// mergeEnv builds the four parts of the examples from one environment.
+func mergeEnv(e *readmeEnv) map[string]func() {
+	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e))
 }
 
 // mergeExamples joins the parts of the examples into one map.
