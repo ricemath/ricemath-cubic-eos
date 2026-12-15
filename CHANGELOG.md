@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
+- Require ARM64 cross tools and run NEON tests in the gate.
+
 - Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
 - The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
 - Read the new [function reference](docs/pages/functions.md) for plain explanations,

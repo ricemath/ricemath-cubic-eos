@@ -235,7 +235,7 @@ step "aarch64 with the feature simd: clippy, and the batch tests of the NEON ker
 cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --lib --test batch
 
 step "validation report equals docs/validation-report.json"
 mkdir -p target

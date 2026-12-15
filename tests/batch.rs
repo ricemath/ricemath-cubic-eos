@@ -4,7 +4,7 @@ use ricemath_cubic_eos::batch::{
 };
 use ricemath_cubic_eos::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 
-const LANES: [usize; 6] = [0, 1, 63, 64, 65, 200];
+const LANES: [usize; 10] = [0, 1, 2, 3, 4, 5, 63, 64, 65, 200];
 const FAMILIES: [Family; 4] = [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78];
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
