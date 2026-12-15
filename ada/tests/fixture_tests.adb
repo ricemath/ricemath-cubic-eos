@@ -31,7 +31,7 @@ package body Fixture_Tests is
    function Fails (Content : String; Line : String) return Boolean;
    function Fails (Content : String; Line : String) return Boolean is
    begin
-      return Row_Count (Parse ("t.tsv", Content)) < 0;
+      return Row_Count (Parse ("t.tsv", Content)) = Natural'Last;
    exception
       when E : Fixture_Error =>
          return

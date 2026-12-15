@@ -14,7 +14,7 @@ package Replay_Helper is
       Value : Real := 0.0;
       --  Empty when the call gave a value; else "NoValue" or
       --  "InvalidInput:<name>".
-      Error : String (1 .. Error_Length) := (others => ' ');
+      Error : String (1 .. Error_Length) := [others => ' '];
    end record;
 
    type Function_Access is access function (Args : Real_Array) return Outcome;
