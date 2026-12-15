@@ -24,3 +24,4 @@ The cache-adjusted gate reached staticcheck again after passing Rust, SIMD, no_s
 The writable cache resolved staticcheck. Go lint reports zero issues and Go race tests passed; cross-platform builds are running.
 Go cross-platform builds passed. The gate is checking the isolated Go module; no new failure or implementation change.
 Isolated Go, Ada build/proof, WebAssembly checks and 214 Python interface tests passed. The gate is checking packaging and later bindings; Ada gnatcheck and AUnit were skipped by the declared gate.
+Python wheel and PyO3 checks passed. Perl syntax, lint and formatting passed; Perl tests are running.
