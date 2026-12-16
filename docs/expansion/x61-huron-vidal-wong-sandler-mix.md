@@ -37,3 +37,5 @@ Status on 2026-12-16: **left out**. Nothing is built. No other file is changed.
 - Lift scope cuts 3 and 4 in `PLAN.md` and add an activity-model row (THERMO-7).
 - Allow `tools/oracle` to make reference cases for each method, and supply the source papers with a `PROVENANCE.md` row.
 - Choose between new functions with a method abbreviation in the name (`_hv`, `_ws`) and a change of `Mixture`.
+
+C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`) exports, checked 2026-12-16: nothing is listed as built, so no export is added.
