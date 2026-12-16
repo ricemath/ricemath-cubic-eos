@@ -37,3 +37,7 @@ Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
 - Lift scope cuts 1 and 2 in `PLAN.md`.
 - Allow `tools/oracle` to make reference cases for the stability-checked flash, the accelerated flash and the envelope.
 - Choose whether a new function (with a method abbreviation in its name) is added or `pt_flash` changes.
+
+## C and wasm/TypeScript part (X59-C)
+
+Nothing is built in Rust for this row (see the function list above), so no C ABI (`capi/`) or wasm/TypeScript export is added for it.
