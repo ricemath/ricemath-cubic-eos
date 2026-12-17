@@ -41,3 +41,11 @@ Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
 ## C and wasm/TypeScript part (X59-C)
 
 Nothing is built in Rust for this row (see the function list above), so no C ABI (`capi/`) or wasm/TypeScript export is added for it.
+
+## Python part (X59-PY)
+
+Nothing is built in Rust for this row (see the function list above), so no Python (ctypes or pyo3) binding is added for it.
+
+## Go part (X59-GO)
+
+Nothing is built in Rust for this row (see the function list above), so no Go port is added in `go/` for it.
