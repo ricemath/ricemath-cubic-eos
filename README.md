@@ -32,7 +32,7 @@ Or add this line to `Cargo.toml`:
 ricemath-cubic-eos = "0.1"
 ```
 
-- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release on crates.io is 0.1.1.
+- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release on crates.io is 0.1.2.
 - Platforms: the default build is plain Rust with no unsafe code. It gives the same bits on every platform.
 - `no_std`: use `default-features = false` in the dependency.
 
