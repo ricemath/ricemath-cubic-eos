@@ -498,8 +498,8 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=(target/wheels/pyrmathcubiceos-0.1.1-py3-none-*.whl)
-  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.1-py3-none-*.whl in target/wheels"
+  WHEELS=(target/wheels/pyrmathcubiceos-0.1.2-py3-none-*.whl)
+  [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
@@ -576,11 +576,11 @@ PERL_OUT="$(mktemp -d)"
 PERL_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so"
 cp -R perl "$PERL_SRC/perl"
 (cd "$PERL_SRC/perl" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_SRC/perl/Math-RiceMath-CubicEos-v0.1.1.tar.gz" -C "$PERL_OUT"
-(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.1" \
+tar -xzf "$PERL_SRC/perl/Math-RiceMath-CubicEos-v0.1.2.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2" \
   && RICEMATH_CUBICEOS_LIB="$PERL_LIB" perl Makefile.PL \
   && RICEMATH_CUBICEOS_LIB="$PERL_LIB" make test)
-PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.1" && grep -c '"repository"' META.json)"
+PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2"&& grep -c '"repository"' META.json)"
 [[ "$PERL_META_OK" -ge 1 ]] || fail "META.json lacks repository"
 
 step "MATLAB: generated files match the C header"
