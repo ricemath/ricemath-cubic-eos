@@ -195,7 +195,8 @@ module ricemath_cubiceos
   public :: cubiceos_text
 
   interface
-    function c_cubiceos_ln_phi(mixture, x, x_len, t, p, z, out, out_len, detail) bind(c, name="rm_cubiceos_ln_phi") result(stat)
+    function c_cubiceos_ln_phi(mixture, x, x_len, t, p, z, out, out_len, detail) &
+        bind(c, name="rm_cubiceos_ln_phi") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -208,7 +209,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ln_phi
-    function c_cubiceos_ln_phi_f32(mixture, x, x_len, t, p, z, out, out_len, detail) bind(c, name="rm_cubiceos_ln_phi_f32") result(stat)
+    function c_cubiceos_ln_phi_f32(mixture, x, x_len, t, p, z, out, out_len, detail) &
+        bind(c, name="rm_cubiceos_ln_phi_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -221,7 +223,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ln_phi_f32
-    function c_cubiceos_residual_enthalpy(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_enthalpy") result(stat)
+    function c_cubiceos_residual_enthalpy(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_enthalpy") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -233,7 +236,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_enthalpy
-    function c_cubiceos_residual_enthalpy_f32(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_enthalpy_f32") result(stat)
+    function c_cubiceos_residual_enthalpy_f32(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_enthalpy_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -245,7 +249,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_enthalpy_f32
-    function c_cubiceos_residual_entropy(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_entropy") result(stat)
+    function c_cubiceos_residual_entropy(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_entropy") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -257,7 +262,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_entropy
-    function c_cubiceos_residual_entropy_f32(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_entropy_f32") result(stat)
+    function c_cubiceos_residual_entropy_f32(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_entropy_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -269,7 +275,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_entropy_f32
-    function c_cubiceos_residual_gibbs(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_gibbs") result(stat)
+    function c_cubiceos_residual_gibbs(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_gibbs") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -281,7 +288,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_gibbs
-    function c_cubiceos_residual_gibbs_f32(mixture, x, x_len, t, p, z, out, detail) bind(c, name="rm_cubiceos_residual_gibbs_f32") result(stat)
+    function c_cubiceos_residual_gibbs_f32(mixture, x, x_len, t, p, z, out, detail) &
+        bind(c, name="rm_cubiceos_residual_gibbs_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -293,7 +301,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_residual_gibbs_f32
-    function c_cubiceos_pressure(mixture, x, x_len, t, v, out, detail) bind(c, name="rm_cubiceos_pressure") result(stat)
+    function c_cubiceos_pressure(mixture, x, x_len, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_pressure") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -304,7 +313,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pressure
-    function c_cubiceos_pressure_f32(mixture, x, x_len, t, v, out, detail) bind(c, name="rm_cubiceos_pressure_f32") result(stat)
+    function c_cubiceos_pressure_f32(mixture, x, x_len, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_pressure_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -315,7 +325,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pressure_f32
-    function c_cubiceos_phase_compositions(z, z_len, k, k_len, v, x, y, xy_len, detail) bind(c, name="rm_cubiceos_phase_compositions") result(stat)
+    function c_cubiceos_phase_compositions(z, z_len, k, k_len, v, x, y, xy_len, detail) &
+        bind(c, name="rm_cubiceos_phase_compositions") result(stat)
       import
       real(c_double), intent(in) :: z(*)
       integer(c_size_t), value :: z_len
@@ -328,7 +339,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_phase_compositions
-    function c_cubiceos_phase_compositions_f32(z, z_len, k, k_len, v, x, y, xy_len, detail) bind(c, name="rm_cubiceos_phase_compositions_f32") result(stat)
+    function c_cubiceos_phase_compositions_f32(z, z_len, k, k_len, v, x, y, xy_len, detail) &
+        bind(c, name="rm_cubiceos_phase_compositions_f32") result(stat)
       import
       real(c_float), intent(in) :: z(*)
       integer(c_size_t), value :: z_len
@@ -369,7 +381,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_tangent_plane_distance_f32
-    function c_cubiceos_stability_test(mixture, z, z_len, t, p, out, out_len, tm, detail) bind(c, name="rm_cubiceos_stability_test") result(stat)
+    function c_cubiceos_stability_test(mixture, z, z_len, t, p, out, out_len, tm, detail) &
+        bind(c, name="rm_cubiceos_stability_test") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: z(*)
@@ -396,7 +409,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_stability_test_f32
-    function c_cubiceos_pt_flash(mixture, z, z_len, t, p, x, y, xy_len, out, detail) bind(c, name="rm_cubiceos_pt_flash") result(stat)
+    function c_cubiceos_pt_flash(mixture, z, z_len, t, p, x, y, xy_len, out, detail) &
+        bind(c, name="rm_cubiceos_pt_flash") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: z(*)
@@ -410,7 +424,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pt_flash
-    function c_cubiceos_pt_flash_f32(mixture, z, z_len, t, p, x, y, xy_len, out, detail) bind(c, name="rm_cubiceos_pt_flash_f32") result(stat)
+    function c_cubiceos_pt_flash_f32(mixture, z, z_len, t, p, x, y, xy_len, out, detail) &
+        bind(c, name="rm_cubiceos_pt_flash_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: z(*)
@@ -424,19 +439,22 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pt_flash_f32
-    function c_cubiceos_mixture_check(mixture, detail) bind(c, name="rm_cubiceos_mixture_check") result(stat)
+    function c_cubiceos_mixture_check(mixture, detail) &
+        bind(c, name="rm_cubiceos_mixture_check") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_mixture_check
-    function c_cubiceos_mixture_check_f32(mixture, detail) bind(c, name="rm_cubiceos_mixture_check_f32") result(stat)
+    function c_cubiceos_mixture_check_f32(mixture, detail) &
+        bind(c, name="rm_cubiceos_mixture_check_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_mixture_check_f32
-    function c_cubiceos_mixture_params(mixture, x, x_len, t, work, work_len, out, detail) bind(c, name="rm_cubiceos_mixture_params") result(stat)
+    function c_cubiceos_mixture_params(mixture, x, x_len, t, work, work_len, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_params") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -461,7 +479,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_mixture_params_f32
-    function c_cubiceos_reduced(params, t, p, out, detail) bind(c, name="rm_cubiceos_reduced") result(stat)
+    function c_cubiceos_reduced(params, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_reduced") result(stat)
       import
       type(rm_cubiceos_mix_params), intent(in) :: params
       real(c_double), value :: t
@@ -470,7 +489,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_reduced
-    function c_cubiceos_reduced_f32(params, t, p, out, detail) bind(c, name="rm_cubiceos_reduced_f32") result(stat)
+    function c_cubiceos_reduced_f32(params, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_reduced_f32") result(stat)
       import
       type(rm_cubiceos_mix_params_f32), intent(in) :: params
       real(c_float), value :: t
@@ -479,7 +499,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_reduced_f32
-    function c_cubiceos_z_roots(family, a, b, out, detail) bind(c, name="rm_cubiceos_z_roots") result(stat)
+    function c_cubiceos_z_roots(family, a, b, out, detail) &
+        bind(c, name="rm_cubiceos_z_roots") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), value :: a
@@ -488,7 +509,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_z_roots
-    function c_cubiceos_z_roots_f32(family, a, b, out, detail) bind(c, name="rm_cubiceos_z_roots_f32") result(stat)
+    function c_cubiceos_z_roots_f32(family, a, b, out, detail) &
+        bind(c, name="rm_cubiceos_z_roots_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), value :: a
@@ -497,7 +519,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_z_roots_f32
-    function c_cubiceos_z_phase(family, a, b, phase, out, detail) bind(c, name="rm_cubiceos_z_phase") result(stat)
+    function c_cubiceos_z_phase(family, a, b, phase, out, detail) &
+        bind(c, name="rm_cubiceos_z_phase") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), value :: a
@@ -507,7 +530,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_z_phase
-    function c_cubiceos_z_phase_f32(family, a, b, phase, out, detail) bind(c, name="rm_cubiceos_z_phase_f32") result(stat)
+    function c_cubiceos_z_phase_f32(family, a, b, phase, out, detail) &
+        bind(c, name="rm_cubiceos_z_phase_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), value :: a
@@ -517,7 +541,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_z_phase_f32
-    function c_cubiceos_rachford_rice(z, z_len, k, k_len, out, detail) bind(c, name="rm_cubiceos_rachford_rice") result(stat)
+    function c_cubiceos_rachford_rice(z, z_len, k, k_len, out, detail) &
+        bind(c, name="rm_cubiceos_rachford_rice") result(stat)
       import
       real(c_double), intent(in) :: z(*)
       integer(c_size_t), value :: z_len
@@ -527,7 +552,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_rachford_rice
-    function c_cubiceos_rachford_rice_f32(z, z_len, k, k_len, out, detail) bind(c, name="rm_cubiceos_rachford_rice_f32") result(stat)
+    function c_cubiceos_rachford_rice_f32(z, z_len, k, k_len, out, detail) &
+        bind(c, name="rm_cubiceos_rachford_rice_f32") result(stat)
       import
       real(c_float), intent(in) :: z(*)
       integer(c_size_t), value :: z_len
@@ -537,35 +563,40 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_rachford_rice_f32
-    function c_cubiceos_omega_a(family, out, detail) bind(c, name="rm_cubiceos_omega_a") result(stat)
+    function c_cubiceos_omega_a(family, out, detail) &
+        bind(c, name="rm_cubiceos_omega_a") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), intent(inout) :: out
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_omega_a
-    function c_cubiceos_omega_a_f32(family, out, detail) bind(c, name="rm_cubiceos_omega_a_f32") result(stat)
+    function c_cubiceos_omega_a_f32(family, out, detail) &
+        bind(c, name="rm_cubiceos_omega_a_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(inout) :: out
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_omega_a_f32
-    function c_cubiceos_omega_b(family, out, detail) bind(c, name="rm_cubiceos_omega_b") result(stat)
+    function c_cubiceos_omega_b(family, out, detail) &
+        bind(c, name="rm_cubiceos_omega_b") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), intent(inout) :: out
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_omega_b
-    function c_cubiceos_omega_b_f32(family, out, detail) bind(c, name="rm_cubiceos_omega_b_f32") result(stat)
+    function c_cubiceos_omega_b_f32(family, out, detail) &
+        bind(c, name="rm_cubiceos_omega_b_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(inout) :: out
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_omega_b_f32
-    function c_cubiceos_m_factor(family, omega, out, detail) bind(c, name="rm_cubiceos_m_factor") result(stat)
+    function c_cubiceos_m_factor(family, omega, out, detail) &
+        bind(c, name="rm_cubiceos_m_factor") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), value :: omega
@@ -573,7 +604,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_m_factor
-    function c_cubiceos_m_factor_f32(family, omega, out, detail) bind(c, name="rm_cubiceos_m_factor_f32") result(stat)
+    function c_cubiceos_m_factor_f32(family, omega, out, detail) &
+        bind(c, name="rm_cubiceos_m_factor_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), value :: omega
@@ -581,7 +613,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_m_factor_f32
-    function c_cubiceos_alpha(family, omega, tr, out, detail) bind(c, name="rm_cubiceos_alpha") result(stat)
+    function c_cubiceos_alpha(family, omega, tr, out, detail) &
+        bind(c, name="rm_cubiceos_alpha") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_double), value :: omega
@@ -590,7 +623,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_alpha
-    function c_cubiceos_alpha_f32(family, omega, tr, out, detail) bind(c, name="rm_cubiceos_alpha_f32") result(stat)
+    function c_cubiceos_alpha_f32(family, omega, tr, out, detail) &
+        bind(c, name="rm_cubiceos_alpha_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), value :: omega
@@ -599,7 +633,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_alpha_f32
-    function c_cubiceos_pure_a(family, comp, t, out, detail) bind(c, name="rm_cubiceos_pure_a") result(stat)
+    function c_cubiceos_pure_a(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_a") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -608,7 +643,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_a
-    function c_cubiceos_pure_a_f32(family, comp, t, out, detail) bind(c, name="rm_cubiceos_pure_a_f32") result(stat)
+    function c_cubiceos_pure_a_f32(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_a_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -617,7 +653,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_a_f32
-    function c_cubiceos_pure_da_dt(family, comp, t, out, detail) bind(c, name="rm_cubiceos_pure_da_dt") result(stat)
+    function c_cubiceos_pure_da_dt(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_da_dt") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -626,7 +663,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_da_dt
-    function c_cubiceos_pure_da_dt_f32(family, comp, t, out, detail) bind(c, name="rm_cubiceos_pure_da_dt_f32") result(stat)
+    function c_cubiceos_pure_da_dt_f32(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_da_dt_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -635,7 +673,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_da_dt_f32
-    function c_cubiceos_pure_b(family, comp, out, detail) bind(c, name="rm_cubiceos_pure_b") result(stat)
+    function c_cubiceos_pure_b(family, comp, out, detail) &
+        bind(c, name="rm_cubiceos_pure_b") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -643,7 +682,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_b
-    function c_cubiceos_pure_b_f32(family, comp, out, detail) bind(c, name="rm_cubiceos_pure_b_f32") result(stat)
+    function c_cubiceos_pure_b_f32(family, comp, out, detail) &
+        bind(c, name="rm_cubiceos_pure_b_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -651,7 +691,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pure_b_f32
-    function c_cubiceos_wilson_k(comp, t, p, out, detail) bind(c, name="rm_cubiceos_wilson_k") result(stat)
+    function c_cubiceos_wilson_k(comp, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_k") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comp
       real(c_double), value :: t
@@ -660,7 +701,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_k
-    function c_cubiceos_wilson_k_f32(comp, t, p, out, detail) bind(c, name="rm_cubiceos_wilson_k_f32") result(stat)
+    function c_cubiceos_wilson_k_f32(comp, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_k_f32") result(stat)
       import
       type(rm_cubiceos_component_f32), intent(in) :: comp
       real(c_float), value :: t
@@ -669,7 +711,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_k_f32
-    function c_cubiceos_wilson_ln_k(comp, t, p, out, detail) bind(c, name="rm_cubiceos_wilson_ln_k") result(stat)
+    function c_cubiceos_wilson_ln_k(comp, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_ln_k") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comp
       real(c_double), value :: t
@@ -678,7 +721,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_ln_k
-    function c_cubiceos_wilson_ln_k_f32(comp, t, p, out, detail) bind(c, name="rm_cubiceos_wilson_ln_k_f32") result(stat)
+    function c_cubiceos_wilson_ln_k_f32(comp, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_ln_k_f32") result(stat)
       import
       type(rm_cubiceos_component_f32), intent(in) :: comp
       real(c_float), value :: t
@@ -687,7 +731,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_ln_k_f32
-    function c_cubiceos_wilson_pressure(comp, t, out, detail) bind(c, name="rm_cubiceos_wilson_pressure") result(stat)
+    function c_cubiceos_wilson_pressure(comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_pressure") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comp
       real(c_double), value :: t
@@ -695,7 +740,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_pressure
-    function c_cubiceos_wilson_pressure_f32(comp, t, out, detail) bind(c, name="rm_cubiceos_wilson_pressure_f32") result(stat)
+    function c_cubiceos_wilson_pressure_f32(comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_pressure_f32") result(stat)
       import
       type(rm_cubiceos_component_f32), intent(in) :: comp
       real(c_float), value :: t
@@ -703,7 +749,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_pressure_f32
-    function c_cubiceos_translated_volume(x, x_len, c, c_len, v, out, detail) bind(c, name="rm_cubiceos_translated_volume") result(stat)
+    function c_cubiceos_translated_volume(x, x_len, c, c_len, v, out, detail) &
+        bind(c, name="rm_cubiceos_translated_volume") result(stat)
       import
       real(c_double), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
@@ -714,7 +761,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_translated_volume
-    function c_cubiceos_translated_volume_f32(x, x_len, c, c_len, v, out, detail) bind(c, name="rm_cubiceos_translated_volume_f32") result(stat)
+    function c_cubiceos_translated_volume_f32(x, x_len, c, c_len, v, out, detail) &
+        bind(c, name="rm_cubiceos_translated_volume_f32") result(stat)
       import
       real(c_float), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
@@ -725,7 +773,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_translated_volume_f32
-    function c_cubiceos_ln_phi_shift(c, t, p, out, detail) bind(c, name="rm_cubiceos_ln_phi_shift") result(stat)
+    function c_cubiceos_ln_phi_shift(c, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_ln_phi_shift") result(stat)
       import
       real(c_double), value :: c
       real(c_double), value :: t
@@ -734,7 +783,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ln_phi_shift
-    function c_cubiceos_ln_phi_shift_f32(c, t, p, out, detail) bind(c, name="rm_cubiceos_ln_phi_shift_f32") result(stat)
+    function c_cubiceos_ln_phi_shift_f32(c, t, p, out, detail) &
+        bind(c, name="rm_cubiceos_ln_phi_shift_f32") result(stat)
       import
       real(c_float), value :: c
       real(c_float), value :: t
@@ -743,7 +793,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ln_phi_shift_f32
-    function c_cubiceos_mixture_d2a_dt2(mixture, x, x_len, t, work, work_len, out, detail) bind(c, name="rm_cubiceos_mixture_d2a_dt2") result(stat)
+    function c_cubiceos_mixture_d2a_dt2(mixture, x, x_len, t, work, work_len, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_d2a_dt2") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -768,7 +819,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_mixture_d2a_dt2_f32
-    function c_cubiceos_wilson_bubble_pressure(comps, comps_len, x, x_len, t, out, detail) bind(c, name="rm_cubiceos_wilson_bubble_pressure") result(stat)
+    function c_cubiceos_wilson_bubble_pressure(comps, comps_len, x, x_len, t, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_bubble_pressure") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comps(*)
       integer(c_size_t), value :: comps_len
@@ -791,7 +843,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_bubble_pressure_f32
-    function c_cubiceos_wilson_dew_pressure(comps, comps_len, y, y_len, t, out, detail) bind(c, name="rm_cubiceos_wilson_dew_pressure") result(stat)
+    function c_cubiceos_wilson_dew_pressure(comps, comps_len, y, y_len, t, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_dew_pressure") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comps(*)
       integer(c_size_t), value :: comps_len
@@ -802,7 +855,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_dew_pressure
-    function c_cubiceos_wilson_dew_pressure_f32(comps, comps_len, y, y_len, t, out, detail) bind(c, name="rm_cubiceos_wilson_dew_pressure_f32") result(stat)
+    function c_cubiceos_wilson_dew_pressure_f32(comps, comps_len, y, y_len, t, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_dew_pressure_f32") result(stat)
       import
       type(rm_cubiceos_component_f32), intent(in) :: comps(*)
       integer(c_size_t), value :: comps_len
@@ -837,7 +891,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_bubble_temperature_f32
-    function c_cubiceos_wilson_dew_temperature(comps, comps_len, y, y_len, p, out, detail) bind(c, name="rm_cubiceos_wilson_dew_temperature") result(stat)
+    function c_cubiceos_wilson_dew_temperature(comps, comps_len, y, y_len, p, out, detail) &
+        bind(c, name="rm_cubiceos_wilson_dew_temperature") result(stat)
       import
       type(rm_cubiceos_component), intent(in) :: comps(*)
       integer(c_size_t), value :: comps_len
@@ -924,7 +979,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_wilson_flash_f32
-    function c_cubiceos_saturation_pressure(family, comp, t, out, detail) bind(c, name="rm_cubiceos_saturation_pressure") result(stat)
+    function c_cubiceos_saturation_pressure(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_pressure") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -933,7 +989,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_pressure
-    function c_cubiceos_saturation_pressure_f32(family, comp, t, out, detail) bind(c, name="rm_cubiceos_saturation_pressure_f32") result(stat)
+    function c_cubiceos_saturation_pressure_f32(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_pressure_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -942,7 +999,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_pressure_f32
-    function c_cubiceos_saturation_z(family, comp, t, out, detail) bind(c, name="rm_cubiceos_saturation_z") result(stat)
+    function c_cubiceos_saturation_z(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_z") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -951,7 +1009,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_z
-    function c_cubiceos_saturation_z_f32(family, comp, t, out, detail) bind(c, name="rm_cubiceos_saturation_z_f32") result(stat)
+    function c_cubiceos_saturation_z_f32(family, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_z_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -960,7 +1019,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_z_f32
-    function c_cubiceos_saturation_temperature(family, comp, p, out, detail) bind(c, name="rm_cubiceos_saturation_temperature") result(stat)
+    function c_cubiceos_saturation_temperature(family, comp, p, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_temperature") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
@@ -969,7 +1029,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_temperature
-    function c_cubiceos_saturation_temperature_f32(family, comp, p, out, detail) bind(c, name="rm_cubiceos_saturation_temperature_f32") result(stat)
+    function c_cubiceos_saturation_temperature_f32(family, comp, p, out, detail) &
+        bind(c, name="rm_cubiceos_saturation_temperature_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
@@ -978,7 +1039,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_temperature_f32
-    function c_cubiceos_bubble_pressure(mixture, x, x_len, t, y, y_len, out, detail) bind(c, name="rm_cubiceos_bubble_pressure") result(stat)
+    function c_cubiceos_bubble_pressure(mixture, x, x_len, t, y, y_len, out, detail) &
+        bind(c, name="rm_cubiceos_bubble_pressure") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: x(*)
@@ -990,7 +1052,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_bubble_pressure
-    function c_cubiceos_bubble_pressure_f32(mixture, x, x_len, t, y, y_len, out, detail) bind(c, name="rm_cubiceos_bubble_pressure_f32") result(stat)
+    function c_cubiceos_bubble_pressure_f32(mixture, x, x_len, t, y, y_len, out, detail) &
+        bind(c, name="rm_cubiceos_bubble_pressure_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: x(*)
@@ -1002,7 +1065,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_bubble_pressure_f32
-    function c_cubiceos_dew_pressure(mixture, y, y_len, t, x, x_len, out, detail) bind(c, name="rm_cubiceos_dew_pressure") result(stat)
+    function c_cubiceos_dew_pressure(mixture, y, y_len, t, x, x_len, out, detail) &
+        bind(c, name="rm_cubiceos_dew_pressure") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
       real(c_double), intent(in) :: y(*)
@@ -1014,7 +1078,8 @@ module ricemath_cubiceos
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_dew_pressure
-    function c_cubiceos_dew_pressure_f32(mixture, y, y_len, t, x, x_len, out, detail) bind(c, name="rm_cubiceos_dew_pressure_f32") result(stat)
+    function c_cubiceos_dew_pressure_f32(mixture, y, y_len, t, x, x_len, out, detail) &
+        bind(c, name="rm_cubiceos_dew_pressure_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
       real(c_float), intent(in) :: y(*)
