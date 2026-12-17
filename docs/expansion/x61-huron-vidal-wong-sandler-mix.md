@@ -41,3 +41,4 @@ Status on 2026-12-16: **left out**. Nothing is built. No other file is changed.
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`) exports, checked 2026-12-16: nothing is listed as built, so no export is added.
 
 Go port (`go/`), checked 2026-12-16: nothing is listed as built in the function list above, so no Go function is added.
+Python (ctypes and pyo3) support, checked 2026-12-16: nothing is listed as built, so no Python binding is added.

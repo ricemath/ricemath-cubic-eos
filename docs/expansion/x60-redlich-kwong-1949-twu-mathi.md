@@ -4,6 +4,8 @@ Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
 
 C and wasm/TypeScript: nothing is built in Rust for this part, so no C ABI (`capi/`) or wasm export is added (2026-12-16).
 
+Python (ctypes and pyo3): nothing is built in Rust for this part, so no Python binding is added (2026-12-16).
+
 ## Search
 
 - `src/` has no Redlich-Kwong (1949) family, no Twu alpha and no Mathias-Copeman alpha. A name search for
