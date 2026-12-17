@@ -49,3 +49,7 @@ Nothing is built in Rust for this row (see the function list above), so no Pytho
 ## Go part (X59-GO)
 
 Nothing is built in Rust for this row (see the function list above), so no Go port is added in `go/` for it.
+
+## MATLAB/Octave and Excel part (X59-MLXL)
+
+Nothing is built in Rust for this row (see the function list above), so no MATLAB/Octave, Office.js or XLL support is added for it.
