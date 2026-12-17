@@ -6,6 +6,13 @@
 - Rust: new module `batch` with `m_factor_batch`, `alpha_batch` and `ln_phi_shift_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
 - Rust: if a slice has the wrong length, a batch call gives `BatchError` and does not write the output. `batch_kernel` gives the name of the code that the batch functions use.
 - No change to the other functions or their results. The Python package has no batch functions.
+- Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
+- Require ARM64 cross tools and run NEON tests in the gate.
+
+- Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
+- The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
+- Read the new [function reference](docs/pages/functions.md) for plain explanations,
+  input limits, units, results and errors.
 - Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
 
 ## 0.1.1 — Python — 2026-12-13

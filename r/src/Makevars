@@ -1,0 +1,6 @@
+# Where the C library is: the header folder and the static library file. Set both in the
+# environment to build from a copy of this folder.
+RICEMATH_CAPI_INCLUDE ?= ../../capi/include
+RICEMATH_CAPI_LIB ?= ../../target/release/libricemath_cubic_eos_capi.a
+PKG_CPPFLAGS = -I"$(RICEMATH_CAPI_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_CAPI_LIB)" -ldl -lpthread -lm

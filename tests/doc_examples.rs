@@ -124,7 +124,7 @@ fn readme_has_task_sections_in_order() {
 
 #[test]
 fn readme_indexes_every_root_function_with_units() {
-    // Given root re-exports, when each function is looked up, then its table row has units.
+    // Given root re-exports, when each function is looked up, then its list item has units.
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
     let mut count = 0;
@@ -133,9 +133,9 @@ fn readme_indexes_every_root_function_with_units() {
         let names = statement.rsplit("::").next().unwrap_or_default();
         for name in names.split(['{', '}', ',', ' ', '\n']) {
             if name.starts_with(char::is_lowercase) {
-                let prefix = format!("| [`{name}`](#{name}) |");
+                let prefix = format!("- [`{name}`](#{name}): ");
                 let row = readme.lines().find(|line| line.starts_with(&prefix));
-                assert!(row.is_some(), "missing function row: {name}");
+                assert!(row.is_some(), "missing function item: {name}");
                 assert!(
                     row.unwrap_or_default().contains('('),
                     "missing units: {name}"
@@ -914,6 +914,17 @@ readme_example!(
     }
 );
 
+#[cfg(feature = "simd")]
+readme_example!(
+    "### `force_scalar_kernel`",
+    readme_example_force_scalar_kernel,
+    {
+        use ricemath_cubic_eos as eos;
+        eos::batch::force_scalar_kernel(true);
+        println!("kernel = {}", eos::batch::batch_kernel());
+    }
+);
+
 readme_example!("### `wilson_pressure`", readme_example_wilson_pressure, {
     use ricemath_cubic_eos as eos;
     let comp = eos::Component {
@@ -1298,5 +1309,5 @@ fn readme_has_one_tested_example_for_each_function_section() {
     let sections = readme.matches("\n### `").count();
     let examples = readme.matches("- **Example:**").count();
     assert_eq!(sections, examples);
-    assert_eq!(sections, 61);
+    assert_eq!(sections, 62);
 }

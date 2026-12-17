@@ -14,12 +14,20 @@ func readLocal(t *testing.T, name string) ([]byte, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = root.Close() }()
+	defer func() {
+		if cerr := root.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	f, err := root.Open(name)
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	return io.ReadAll(f)
 }
 
