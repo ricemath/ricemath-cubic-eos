@@ -65,7 +65,7 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the build input of the wheel call, when the wheel table is read, then each tag has a row."""
+    """Given the build input of the wheel call, when the table is read, then each tag has a row."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     found = re.search(r'^\s+build: "([^"]+)"$', workflow, re.MULTILINE)
     assert found
