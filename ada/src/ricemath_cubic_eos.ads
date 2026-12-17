@@ -3,7 +3,7 @@
 package Ricemath_Cubic_Eos
   with SPARK_Mode => On
 is
-   Version         : constant String := "0.1.1";
+   Version         : constant String := "0.1.2";
    Mix_Work        : constant Positive := 3;
    Flash_Work      : constant Positive := 6;
    Saturation_Work : constant Positive := Mix_Work + 3;

@@ -1,7 +1,7 @@
 name = "ricemath_cubic_eos"
 description = "Cubic equations of state for caller-supplied components"
 long-description = """Calculate gas and liquid properties of pure fluids and mixtures with the van der Waals, Soave-Redlich-Kwong, Peng-Robinson and Peng-Robinson 1978 equations of state. You supply the critical data of each component. The library holds no property tables. It has no dependency, and AUnit is used only by the tests. Main functions: Pure_A and Pure_B, New_Mixture and Mixture_Params, Z_Roots and Z_Phase, Pressure, Ln_Phi, Residual_Enthalpy, Residual_Entropy and Residual_Gibbs, Rachford_Rice, Wilson_K and Pt_Flash. Every function that can fail returns an error value with the name of the first bad input. Package pages and examples: https://ricemath.com/cubiceos"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/cubiceos"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
