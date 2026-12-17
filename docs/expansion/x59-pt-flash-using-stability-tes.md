@@ -53,3 +53,7 @@ Nothing is built in Rust for this row (see the function list above), so no Go po
 ## MATLAB/Octave and Excel part (X59-MLXL)
 
 Nothing is built in Rust for this row (see the function list above), so no MATLAB/Octave, Office.js or XLL support is added for it.
+
+## Ada and Perl part (X59-ADAPL)
+
+Nothing is built in Rust for this row (see the function list above), so no Ada port and no Perl binding is added for it.
