@@ -1,0 +1,31 @@
+name = "ricemath-cubic-eos"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran interface to the cubic equation of state library ricemath-cubic-eos"
+
+[build]
+# The C library of capi/. Give its folder with --link-flag "-L<folder>".
+link = ["ricemath_cubic_eos_capi", "m", "dl", "pthread"]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[test]]
+name = "errors"
+source-dir = "test"
+main = "errors.f90"
+
+[[example]]
+name = "example"
+source-dir = "example"
+main = "example.f90"
