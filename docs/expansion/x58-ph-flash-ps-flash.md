@@ -4,6 +4,8 @@ Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for PH flash or PS flash, so nothing is exported there.
 
+Python (ctypes and pyo3): nothing is built for PH flash or PS flash, so no Python function is added.
+
 ## Search
 
 `src/` has `pt_flash` (`src/flash.rs:214`) and `wilson_flash` (`src/wilson.rs`). It has `residual_enthalpy`,
