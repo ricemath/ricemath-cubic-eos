@@ -837,20 +837,20 @@ contains
         comp%tc = real(take(), c_double); comp%pc = real(take(), c_double); comp%omega = &
             real(take(), c_double)
         r1 = real(take(), c_double)
-        s1 = 0
-        stat = cubiceos_saturation_z(code, comp, r1, s1, detail)
+        w1 = 0
+        stat = cubiceos_saturation_z(code, comp, r1, w1(1:2), detail)
         if (stat == 0) then
-          call put([real(s1, c_double)])
+          call put(real(w1(1:2), c_double))
         end if
       else
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
         r1_f32 = real(take(), c_float)
-        s1_f32 = 0
-        stat = cubiceos_saturation_z_f32(code, comp_f32, r1_f32, s1_f32, detail)
+        w1_f32 = 0
+        stat = cubiceos_saturation_z_f32(code, comp_f32, r1_f32, w1_f32(1:2), detail)
         if (stat == 0) then
-          call put([real(s1_f32, c_double)])
+          call put(real(w1_f32(1:2), c_double))
         end if
       end if
     case (33)
