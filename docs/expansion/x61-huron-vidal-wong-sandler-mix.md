@@ -42,4 +42,5 @@ C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`) exports, checked 2026-1
 
 Go port (`go/`), checked 2026-12-16: nothing is listed as built in the function list above, so no Go function is added.
 Python (ctypes and pyo3) support, checked 2026-12-16: nothing is listed as built, so no Python binding is added.
+Ada and Perl support, checked 2026-12-16: nothing is listed as built in the function list above, so no Ada function and no Perl binding is added.
 MATLAB/Octave and Excel (Office.js and XLL) support, checked 2026-12-16: nothing is listed as built in the function list above, so no MATLAB, Octave or Excel function is added.
