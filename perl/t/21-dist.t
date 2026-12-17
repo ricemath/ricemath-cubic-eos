@@ -57,7 +57,7 @@ unlike $output, qr/^(?:Not[ ]in[ ]MANIFEST|No[ ]such[ ]file)/xms, 'distcheck fin
 ( $status, $output ) = run( $make, 'dist' );
 is $status, 0, 'make dist works' or diag $output;
 
-my ($tarball) = glob 'Math-RiceMath-CubicEos-v0.1.1.tar.gz';
+my ($tarball) = glob 'Math-RiceMath-CubicEos-v0.1.2.tar.gz';
 ok defined $tarball, 'make dist made a tarball';
 SKIP: {
     skip 'tar is not installed', 2 if !find_program('tar') || !defined $tarball;

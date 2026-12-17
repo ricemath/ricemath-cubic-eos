@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyrmathcubiceos"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate the pressure, volume and liquid-vapor split of gases and liquids with cubic equations of state."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

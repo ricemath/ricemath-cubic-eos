@@ -2169,7 +2169,7 @@ const char *rm_cubiceos_version(void);
 
 This function has no inputs.
 
-- **Result:** `const char *`: a static text such as `0.1.1`. Do not free it.
+- **Result:** `const char *`: a static text such as `0.1.2`. Do not free it.
 
 - **Errors:**
 
@@ -2182,7 +2182,7 @@ printf("%s\n", rm_cubiceos_version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Returns the version text of the crate.
@@ -2264,7 +2264,7 @@ sha256sum -c SHA256SUMS.txt
 
 ## Release notes
 
-The C library has no release of its own yet. It is in this repository only, at version 0.1.1.
+The C library has no release of its own yet. It is in this repository only, at version 0.1.2.
 
 ### 0.1.1, C, 2026-12-13
 

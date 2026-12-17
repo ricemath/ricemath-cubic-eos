@@ -46,7 +46,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-cubiceos');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-cubiceos-0.1.1.tar.gz`. `out_dir` must be outside the checkout. The archive holds the wrappers, generated namespace, prebuilt MEX, DESCRIPTION, INDEX and both licences. Building needs Python 3. Installing needs only Octave. The archive fits one OS, architecture and Octave ABI; rebuild for another platform.
+`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-cubiceos-0.1.2.tar.gz`. `out_dir` must be outside the checkout. The archive holds the wrappers, generated namespace, prebuilt MEX, DESCRIPTION, INDEX and both licences. Building needs Python 3. Installing needs only Octave. The archive fits one OS, architecture and Octave ABI; rebuild for another platform.
 Use `pkg('uninstall', '-local', 'ricemath-cubiceos')` to remove the installed package.
 
 ### MATLAB

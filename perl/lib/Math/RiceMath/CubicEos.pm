@@ -8,7 +8,7 @@ use FFI::Platypus::Buffer qw( scalar_to_buffer );
 use Math::RiceMath::CubicEos::Error;
 use Math::RiceMath::CubicEos::FFI;
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 # Argument kinds: f family, p phase, r real, c component, m mixture, v vector,
@@ -201,7 +201,7 @@ Math::RiceMath::CubicEos - Gas and liquid properties from cubic equations of sta
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 
