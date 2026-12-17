@@ -4,6 +4,8 @@ Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
 
 C and wasm/TypeScript: nothing is built in Rust for this part, so no C ABI (`capi/`) or wasm export is added (2026-12-16).
 
+Go: nothing is built in Rust for this part, so no function is added to the Go module (`go/`) (2026-12-16).
+
 Python (ctypes and pyo3): nothing is built in Rust for this part, so no Python binding is added (2026-12-16).
 
 ## Search
