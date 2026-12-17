@@ -1005,7 +1005,7 @@ module ricemath_cubiceos
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component), intent(in) :: comp
       real(c_double), value :: t
-      real(c_double), intent(inout) :: out
+      real(c_double), intent(inout) :: out(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_z
@@ -1015,7 +1015,7 @@ module ricemath_cubiceos
       integer(c_int32_t), value :: family
       type(rm_cubiceos_component_f32), intent(in) :: comp
       real(c_float), value :: t
-      real(c_float), intent(inout) :: out
+      real(c_float), intent(inout) :: out(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_z_f32
@@ -1981,7 +1981,7 @@ contains
     real(c_double), intent(in) :: t
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     type(rm_cubiceos_component), intent(in) :: comp
-    real(c_double), intent(inout) :: out
+    real(c_double), intent(inout) :: out(2)
     integer(c_int32_t) :: stat
     stat = c_cubiceos_saturation_z(family, comp, t, out, detail)
   end function cubiceos_saturation_z
@@ -1991,7 +1991,7 @@ contains
     real(c_float), intent(in) :: t
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     type(rm_cubiceos_component_f32), intent(in) :: comp
-    real(c_float), intent(inout) :: out
+    real(c_float), intent(inout) :: out(2)
     integer(c_int32_t) :: stat
     stat = c_cubiceos_saturation_z_f32(family, comp, t, out, detail)
   end function cubiceos_saturation_z_f32
