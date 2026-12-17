@@ -65,18 +65,17 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the workflow matrix, when the wheel table is read, then each platform has a row."""
+    """Given the build input of the wheel call, when the table is read, then each tag has a row."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    matrix = re.findall(r"- \{ os: ([\w.-]+), arch: (\w+) \}", workflow)
-    assert matrix
+    found = re.search(r'^\s+build: "([^"]+)"$', workflow, re.MULTILINE)
+    assert found
+    tags = [part.split("-", 1)[1].rstrip("*_") for part in found.group(1).split()]
+    assert tags
     rows = [line for line in read("python-wheels.md").split("\n") if line.startswith("| ")]
-    systems = {"ubuntu": ("manylinux", "musllinux"), "macos": ("macosx",), "windows": ("win_",)}
-    expected = 0
-    for runner, arch in matrix:
-        for tag in systems[runner.split("-")[0]]:
-            expected += 1
-            assert any(f"| {arch} |" in row and f"`{tag}" in row for row in rows), (tag, arch)
-    assert len(rows) == expected + 1  # one header row
+    for tag in tags:
+        assert any(f"`{tag}" in row for row in rows), tag
+    for row in rows[1:]:
+        assert any(f"`{tag}" in row for tag in tags), row
 
 
 def test_project_urls_and_readme_links() -> None:

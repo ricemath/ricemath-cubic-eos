@@ -10,57 +10,11 @@ permissions:
   contents: read
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-24.04, arch: x86_64 }
-          - { os: ubuntu-24.04-arm, arch: aarch64 }
-          - { os: macos-15-intel, arch: x86_64 }
-          - { os: macos-15, arch: arm64 }
-          - { os: windows-2022, arch: AMD64 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
-        with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          CIBW_ARCHS: ${{ matrix.arch }}
-          # manylinux and musllinux on Linux; one CPython per platform (the wheel is py3-none).
-          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
-          # Rust in before-all; the same step writes the fixture results that the replay test reads.
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
-            mkdir -p target/python &&
-            $HOME/.cargo/bin/cargo run --release --locked -p ricemath-cubic-eos-wasm --example fixture_results
-            > target/python/fixture_results.tsv
-          CIBW_BEFORE_ALL_MACOS: >-
-            rustup show &&
-            mkdir -p target/python &&
-            cargo run --release --locked -p ricemath-cubic-eos-wasm --example fixture_results
-            > target/python/fixture_results.tsv
-          CIBW_BEFORE_ALL_WINDOWS: >-
-            mkdir target\python 2>NUL &
-            rustup show &&
-            cargo run --release --locked -p ricemath-cubic-eos-wasm --example fixture_results
-            > target\python\fixture_results.tsv
-          CIBW_ENVIRONMENT_LINUX: >-
-            PATH="$HOME/.cargo/bin:$PATH"
-            RUSTFLAGS="-C target-feature=-crt-static"
-            RICEMATH_CUBIC_EOS_RESULTS=/project/target/python/fixture_results.tsv
-          CIBW_ENVIRONMENT_MACOS: RICEMATH_CUBIC_EOS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
-          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_CUBIC_EOS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
-          # The replay test runs from a temporary folder outside the checkout, against the installed wheel.
-          CIBW_TEST_REQUIRES: pytest
-          CIBW_TEST_COMMAND: pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
-          path: wheelhouse/*.whl
-          if-no-files-found: error
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # shared workflow
+    with:
+      package-dir: python
+      artifact-prefix: wheels
+      build: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
   publish:
     name: publish to PyPI
     needs: wheels

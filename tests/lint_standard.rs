@@ -3,6 +3,15 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
+/// Tells whether `python3` is missing; a test of the repository tools then skips with a reason.
+fn python_missing() -> bool {
+    let missing = Command::new("python3").arg("-V").output().is_err();
+    if missing {
+        eprintln!("SKIPPED: python3 is not installed");
+    }
+    missing
+}
+
 fn checker(arguments: &[&str]) -> Output {
     Command::new("python3")
         .arg("-I")
@@ -42,6 +51,9 @@ fn exceptions(source: &str) -> String {
 /// Given valid policy files, when checked, then configuration and baseline checks pass.
 #[test]
 fn repository_conforms_to_standard() {
+    if python_missing() {
+        return;
+    }
     let output = checker(&[]);
     assert!(output.status.success(), "{output:?}");
     assert!(
@@ -54,6 +66,9 @@ fn repository_conforms_to_standard() {
 /// Given a valid copy, when policy is weakened, then each self-test mutation is rejected.
 #[test]
 fn self_test_rejects_policy_regressions() {
+    if python_missing() {
+        return;
+    }
     let output = checker(&["--self-test"]);
     assert!(output.status.success(), "{output:?}");
 }
@@ -61,6 +76,9 @@ fn self_test_rejects_policy_regressions() {
 /// Given nested lint attributes, when counted, then each lint counts and reasons are required.
 #[test]
 fn counts_lints_and_rejects_forbidden_attributes() {
+    if python_missing() {
+        return;
+    }
     assert_eq!(
         exceptions(r#"#[cfg_attr(test, expect(dead_code, unused_imports, reason = "test"))]"#),
         "2\n\n"
@@ -82,6 +100,9 @@ const TEXT: &str = "#[expect(dead_code)]";
 /// Given quoted rationale, when checked, then its text cannot introduce lint attributes.
 #[test]
 fn rationale_text_does_not_change_lint_counts() {
+    if python_missing() {
+        return;
+    }
     assert_eq!(
         exceptions(r#"#[expect(dead_code, reason = "avoid allow(dead_code), expect(unused)")]"#),
         "1\n\n"
@@ -112,6 +133,9 @@ fn gate_runs_all_lint_steps() {
 /// Given the report example, when checked, then it needs no lint exceptions.
 #[test]
 fn validation_report_has_no_lint_exceptions() {
+    if python_missing() {
+        return;
+    }
     assert_eq!(
         exceptions(include_str!("../examples/validation_report.rs")),
         "0\n\n"
