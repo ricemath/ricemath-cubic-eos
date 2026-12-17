@@ -10,6 +10,8 @@ Ada (`ada/`) and Perl (`perl/`): nothing is built for PH flash or PS flash, so n
 
 Python (ctypes and pyo3): nothing is built for PH flash or PS flash, so no Python function is added.
 
+MATLAB/Octave (`matlab/`) and Excel (Office.js `excel/` and XLL `excel-xll/`): nothing is built for PH flash or PS flash, so no function is added.
+
 ## Search
 
 `src/` has `pt_flash` (`src/flash.rs:214`) and `wilson_flash` (`src/wilson.rs`). It has `residual_enthalpy`,
