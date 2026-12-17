@@ -38,12 +38,15 @@ contains
     logical, intent(in) :: double
     integer(c_int32_t), intent(out) :: stat
     type(rm_cubiceos_error_detail), intent(inout) :: detail
-    integer, parameter :: MC = 128, MK = MC * MC
+    integer, parameter :: MC = 66, MK = MC * MC
     integer :: n, m, i
     integer(c_int32_t) :: code, code2
-    real(c_double) :: r1, r2, r3, s1, v1(MC), v2(MC), w1(MC), w2(MC), w3(MC), work(3 * MC), kij(MK)
+    real(c_float) :: r1_f32, r2_f32, r3_f32
+    real(c_double) :: r1, r2, r3, s1, v1(MC), v2(MC), w1(MC), w2(MC), w3(MC), work(3 * MC)
     real(c_float) :: s1_f32, v1_f32(MC), v2_f32(MC), w1_f32(MC), w2_f32(MC), w3_f32(MC)
-    real(c_float) :: work_f32(3 * MC), kij_f32(MK)
+    real(c_float) :: work_f32(3 * MC)
+    real(c_double), allocatable :: kij(:)
+    real(c_float), allocatable :: kij_f32(:)
     type(rm_cubiceos_component) :: comp, comps(MC)
     type(rm_cubiceos_component_f32) :: comp_f32, comps_f32(MC)
     type(rm_cubiceos_mixture) :: mixture
@@ -56,6 +59,7 @@ contains
     type(rm_cubiceos_flash_f32) :: flash_f32
     target :: comps, comps_f32, kij, kij_f32
 
+    allocate (kij(MK), kij_f32(MK))
     stat = -1
     select case (number)
     case (0)
@@ -101,9 +105,9 @@ contains
         end if
       else
         code = int(take_int(), c_int32_t)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_m_factor_f32(code, r1, s1_f32, detail)
+        stat = cubiceos_m_factor_f32(code, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -120,10 +124,10 @@ contains
         end if
       else
         code = int(take_int(), c_int32_t)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_alpha_f32(code, r1, r2, s1_f32, detail)
+        stat = cubiceos_alpha_f32(code, r1_f32, r2_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -143,9 +147,9 @@ contains
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_pure_a_f32(code, comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_pure_a_f32(code, comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -165,9 +169,9 @@ contains
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_pure_da_dt_f32(code, comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_pure_da_dt_f32(code, comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -212,9 +216,9 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         params_f32 = rm_cubiceos_mix_params_f32(0, 0, 0)
-        stat = cubiceos_mixture_params_f32(mixture_f32, v1_f32(1:n), r1, work_f32(1:3*n), &
+        stat = cubiceos_mixture_params_f32(mixture_f32, v1_f32(1:n), r1_f32, work_f32(1:3*n), &
             params_f32, detail)
         if (stat == 0) then
           call put([real(params_f32%a, c_double), real(params_f32%b, c_double), &
@@ -240,10 +244,10 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_mixture_d2a_dt2_f32(mixture_f32, v1_f32(1:n), r1, work_f32(1:3*n), s1_f32, &
-            detail)
+        stat = cubiceos_mixture_d2a_dt2_f32(mixture_f32, v1_f32(1:n), r1_f32, work_f32(1:3*n), &
+            s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -286,11 +290,11 @@ contains
         n = take_int()
         call take_vector_f32(v1_f32, n)
         call take_vector_f32(v2_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         w1_f32 = 0
         w2_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_phase_compositions_f32(v1_f32(1:n), v2_f32(1:n), r1, w1_f32(1:n), &
+        stat = cubiceos_phase_compositions_f32(v1_f32(1:n), v2_f32(1:n), r1_f32, w1_f32(1:n), &
             w2_f32(1:n), detail)
         if (stat == 0) then
           call put(real(w1_f32(1:n), c_double))
@@ -318,11 +322,12 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
-        r3 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
+        r3_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_residual_enthalpy_f32(mixture_f32, v1_f32(1:n), r1, r2, r3, s1_f32, detail)
+        stat = cubiceos_residual_enthalpy_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, r3_f32, &
+            s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -348,11 +353,12 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
-        r3 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
+        r3_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_residual_entropy_f32(mixture_f32, v1_f32(1:n), r1, r2, r3, s1_f32, detail)
+        stat = cubiceos_residual_entropy_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, r3_f32, &
+            s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -378,11 +384,12 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
-        r3 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
+        r3_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_residual_gibbs_f32(mixture_f32, v1_f32(1:n), r1, r2, r3, s1_f32, detail)
+        stat = cubiceos_residual_gibbs_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, r3_f32, s1_f32, &
+            detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -399,10 +406,10 @@ contains
         end if
       else
         code = int(take_int(), c_int32_t)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         roots_f32%count = 0; roots_f32%z = 0
-        stat = cubiceos_z_roots_f32(code, r1, r2, roots_f32, detail)
+        stat = cubiceos_z_roots_f32(code, r1_f32, r2_f32, roots_f32, detail)
         if (stat == 0) then
           call put([real(roots_f32%count, c_double), real(roots_f32%z, c_double)])
         end if
@@ -420,11 +427,11 @@ contains
         end if
       else
         code = int(take_int(), c_int32_t)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         code2 = int(take_int(), c_int32_t)
         s1_f32 = 0
-        stat = cubiceos_z_phase_f32(code, r1, r2, code2, s1_f32, detail)
+        stat = cubiceos_z_phase_f32(code, r1_f32, r2_f32, code2, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -449,10 +456,10 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_pressure_f32(mixture_f32, v1_f32(1:n), r1, r2, s1_f32, detail)
+        stat = cubiceos_pressure_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -472,9 +479,9 @@ contains
         n = take_int()
         call take_vector_f32(v1_f32, n)
         call take_vector_f32(v2_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_translated_volume_f32(v1_f32(1:n), v2_f32(1:n), r1, s1_f32, detail)
+        stat = cubiceos_translated_volume_f32(v1_f32(1:n), v2_f32(1:n), r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -490,11 +497,11 @@ contains
           call put([real(s1, c_double)])
         end if
       else
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
-        r3 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
+        r3_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_ln_phi_shift_f32(r1, r2, r3, s1_f32, detail)
+        stat = cubiceos_ln_phi_shift_f32(r1_f32, r2_f32, r3_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -513,10 +520,10 @@ contains
       else
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_k_f32(comp_f32, r1, r2, s1_f32, detail)
+        stat = cubiceos_wilson_k_f32(comp_f32, r1_f32, r2_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -535,10 +542,10 @@ contains
       else
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_ln_k_f32(comp_f32, r1, r2, s1_f32, detail)
+        stat = cubiceos_wilson_ln_k_f32(comp_f32, r1_f32, r2_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -556,9 +563,9 @@ contains
       else
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_pressure_f32(comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_wilson_pressure_f32(comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -576,9 +583,10 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_bubble_pressure_f32(comps_f32(1:n), v1_f32(1:n), r1, s1_f32, detail)
+        stat = cubiceos_wilson_bubble_pressure_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, s1_f32, &
+            detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -596,9 +604,9 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_dew_pressure_f32(comps_f32(1:n), v1_f32(1:n), r1, s1_f32, detail)
+        stat = cubiceos_wilson_dew_pressure_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -616,9 +624,9 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_bubble_temperature_f32(comps_f32(1:n), v1_f32(1:n), r1, s1_f32, &
+        stat = cubiceos_wilson_bubble_temperature_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, s1_f32, &
             detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
@@ -637,9 +645,10 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_wilson_dew_temperature_f32(comps_f32(1:n), v1_f32(1:n), r1, s1_f32, detail)
+        stat = cubiceos_wilson_dew_temperature_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, s1_f32, &
+            detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -659,12 +668,12 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         w1_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_wilson_vapor_fraction_f32(comps_f32(1:n), v1_f32(1:n), r1, r2, w1_f32(1:n), &
-            s1_f32, detail)
+        stat = cubiceos_wilson_vapor_fraction_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, r2_f32, &
+            w1_f32(1:n), s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -689,13 +698,13 @@ contains
       else
         n = take_int(); call take_comps_f32(n)
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         w1_f32 = 0
         w2_f32 = 0
         w3_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_wilson_flash_f32(comps_f32(1:n), v1_f32(1:n), r1, r2, w1_f32(1:n), &
+        stat = cubiceos_wilson_flash_f32(comps_f32(1:n), v1_f32(1:n), r1_f32, r2_f32, w1_f32(1:n), &
             w2_f32(1:n), w3_f32(1:n), s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
@@ -725,12 +734,13 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
-        r3 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
+        r3_f32 = real(take(), c_float)
         w1_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_ln_phi_f32(mixture_f32, v1_f32(1:n), r1, r2, r3, w1_f32(1:n), detail)
+        stat = cubiceos_ln_phi_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, r3_f32, w1_f32(1:n), &
+            detail)
         if (stat == 0) then
           call put(real(w1_f32(1:n), c_double))
         end if
@@ -757,11 +767,11 @@ contains
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
         call take_vector_f32(v2_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_tangent_plane_distance_f32(mixture_f32, v1_f32(1:n), v2_f32(1:n), r1, r2, &
-            s1_f32, detail)
+        stat = cubiceos_tangent_plane_distance_f32(mixture_f32, v1_f32(1:n), v2_f32(1:n), r1_f32, &
+            r2_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -788,12 +798,12 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         w1_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_stability_test_f32(mixture_f32, v1_f32(1:n), r1, r2, w1_f32(1:n), s1_f32, &
-            detail)
+        stat = cubiceos_stability_test_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, w1_f32(1:n), &
+            s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
           call put(real(w1_f32(1:n), c_double))
@@ -814,9 +824,9 @@ contains
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_saturation_pressure_f32(code, comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_saturation_pressure_f32(code, comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -836,9 +846,9 @@ contains
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_saturation_z_f32(code, comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_saturation_z_f32(code, comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -858,9 +868,9 @@ contains
         code = int(take_int(), c_int32_t)
         comp_f32%tc = real(take(), c_float); comp_f32%pc = real(take(), c_float); comp_f32%omega = &
             real(take(), c_float)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         s1_f32 = 0
-        stat = cubiceos_saturation_temperature_f32(code, comp_f32, r1, s1_f32, detail)
+        stat = cubiceos_saturation_temperature_f32(code, comp_f32, r1_f32, s1_f32, detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
         end if
@@ -886,10 +896,10 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         w1_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_bubble_pressure_f32(mixture_f32, v1_f32(1:n), r1, w1_f32(1:n), s1_f32, &
+        stat = cubiceos_bubble_pressure_f32(mixture_f32, v1_f32(1:n), r1_f32, w1_f32(1:n), s1_f32, &
             detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
@@ -917,10 +927,11 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
         w1_f32 = 0
         s1_f32 = 0
-        stat = cubiceos_dew_pressure_f32(mixture_f32, v1_f32(1:n), r1, w1_f32(1:n), s1_f32, detail)
+        stat = cubiceos_dew_pressure_f32(mixture_f32, v1_f32(1:n), r1_f32, w1_f32(1:n), s1_f32, &
+            detail)
         if (stat == 0) then
           call put([real(s1_f32, c_double)])
           call put(real(w1_f32(1:n), c_double))
@@ -952,13 +963,13 @@ contains
         m = take_int(); call take_kij_f32(m)
         mixture_f32 = cubiceos_mixture_of_f32(comps_f32(1:n), code, kij_f32(1:m))
         call take_vector_f32(v1_f32, n)
-        r1 = real(take(), c_float)
-        r2 = real(take(), c_float)
+        r1_f32 = real(take(), c_float)
+        r2_f32 = real(take(), c_float)
         w1_f32 = 0
         w2_f32 = 0
         flash_f32 = rm_cubiceos_flash_f32(0, 0, 0, 0, 0)
-        stat = cubiceos_pt_flash_f32(mixture_f32, v1_f32(1:n), r1, r2, w1_f32(1:n), w2_f32(1:n), &
-            flash_f32, detail)
+        stat = cubiceos_pt_flash_f32(mixture_f32, v1_f32(1:n), r1_f32, r2_f32, w1_f32(1:n), &
+            w2_f32(1:n), flash_f32, detail)
         if (stat == 0) then
           call put([real(flash_f32%phase, c_double), real(flash_f32%v, c_double), &
           real(flash_f32%z_liquid, c_double), real(flash_f32%z_vapor, c_double), &
