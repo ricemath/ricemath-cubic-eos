@@ -10,6 +10,8 @@ Python (ctypes and pyo3): nothing is built in Rust for this part, so no Python b
 
 Ada and Perl: nothing is built in Rust for this part, so no Ada port and no Perl binding is added (2026-12-16).
 
+MATLAB/Octave and Excel (Office.js and XLL): nothing is built in Rust for this part, so no MATLAB/Octave or Excel function is added (2026-12-16).
+
 ## Search
 
 - `src/` has no Redlich-Kwong (1949) family, no Twu alpha and no Mathias-Copeman alpha. A name search for
