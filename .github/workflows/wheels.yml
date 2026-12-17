@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   wheels:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # shared workflow
     with:
       package-dir: python
       artifact-prefix: wheels
