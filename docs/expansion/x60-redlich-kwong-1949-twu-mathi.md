@@ -8,6 +8,8 @@ Go: nothing is built in Rust for this part, so no function is added to the Go mo
 
 Python (ctypes and pyo3): nothing is built in Rust for this part, so no Python binding is added (2026-12-16).
 
+Ada and Perl: nothing is built in Rust for this part, so no Ada port and no Perl binding is added (2026-12-16).
+
 ## Search
 
 - `src/` has no Redlich-Kwong (1949) family, no Twu alpha and no Mathias-Copeman alpha. A name search for
