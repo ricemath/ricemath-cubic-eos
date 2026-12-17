@@ -45,3 +45,7 @@ Nothing is built in Rust for this row (see the function list above), so no C ABI
 ## Python part (X59-PY)
 
 Nothing is built in Rust for this row (see the function list above), so no Python (ctypes or pyo3) binding is added for it.
+
+## Go part (X59-GO)
+
+Nothing is built in Rust for this row (see the function list above), so no Go port is added in `go/` for it.
