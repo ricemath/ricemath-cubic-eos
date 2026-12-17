@@ -130,10 +130,20 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Foundation_Tests;
+with Fixture_Tests;
+with Mixing_Rr_Tests;
+with Wilson_Tests;
+with Fugacity_Tests;
+with Flash_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
+   package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Test);
+   package Mixing_Caller is new AUnit.Test_Caller (Mixing_Rr_Tests.Test);
+   package Wilson_Caller is new AUnit.Test_Caller (Wilson_Tests.Test);
+   package Fugacity_Caller is new AUnit.Test_Caller (Fugacity_Tests.Test);
+   package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -152,6 +162,54 @@ procedure Run_Tests is
         (Caller.Create
            ("Given both real types, when read, then constants match Rust",
             Foundation_Tests.Constants_And_Types'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given each fixture file, when read, then row counts match Go",
+            Fixture_Tests.Row_Counts'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given a bad row, when read, then the error names the line",
+            Fixture_Tests.Bad_Row_Names_Line'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given both real types, when helpers run, then values agree",
+            Fixture_Tests.Float_Helpers'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("Given fixture rows, when replayed, then the rules hold",
+            Fixture_Tests.Replay_Rules'Access));
+      Result.Add_Test
+        (Mixing_Caller.Create
+           ("Given f64 rows, when all modules replay, then bounds hold",
+            Mixing_Rr_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Mixing_Caller.Create
+           ("Given f32 rows, when all modules replay, then bounds hold",
+            Mixing_Rr_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Wilson_Caller.Create
+           ("Given f64 Wilson rows, when replayed, then bounds hold",
+            Wilson_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Wilson_Caller.Create
+           ("Given f32 Wilson rows, when replayed, then bounds hold",
+            Wilson_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Fugacity_Caller.Create
+           ("Given f64 fugacity rows, when replayed, then bounds hold",
+            Fugacity_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Fugacity_Caller.Create
+           ("Given f32 fugacity rows, when replayed, then bounds hold",
+            Fugacity_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Flash_Caller.Create
+           ("Given f64 flash rows, when replayed, then bounds hold",
+            Flash_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Flash_Caller.Create
+           ("Given f32 flash rows, when replayed, then bounds hold",
+            Flash_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
