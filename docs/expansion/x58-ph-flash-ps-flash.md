@@ -6,6 +6,8 @@ Go port (`go/`): nothing is built for PH flash or PS flash, because the Rust par
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): nothing is built for PH flash or PS flash, so nothing is exported there.
 
+Ada (`ada/`) and Perl (`perl/`): nothing is built for PH flash or PS flash, so no Ada port and no Perl binding is added.
+
 Python (ctypes and pyo3): nothing is built for PH flash or PS flash, so no Python function is added.
 
 ## Search
