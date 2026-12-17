@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
-  wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc; do
+  wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc gfortran fpm; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
@@ -681,5 +681,21 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_cubiceos.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "Fortran: fpm tests (fixture replay, rejected input) and the example of fortran/README.md"
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+mkdir -p target/fortran/lib
+cp target/release/libricemath_cubic_eos_capi.a target/fortran/lib/
+cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/fortran/fixture_results.tsv
+FORTRAN_FLAGS="-std=f2018 -Wall -Werror -ffree-line-length-132"
+FORTRAN_LINK="-L$PWD/target/fortran/lib"
+# fpm does not relink when only the C library changes, so start from an empty build folder.
+rm -rf fortran/build
+(cd fortran && RICEMATH_CUBIC_EOS_RESULTS="$PWD/../target/fortran/fixture_results.tsv" fpm test --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK")
+awk '/^<!-- expected output of fortran\/example\/example.f90 -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md > target/fortran/example.expected
+test -s target/fortran/example.expected
+(cd fortran && fpm run --example example --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK") > target/fortran/example.log
+tail -n "$(wc -l < target/fortran/example.expected)" target/fortran/example.log | diff -u target/fortran/example.expected -
+awk '/^```fortran$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md | diff -u fortran/example/example.f90 -
 
 printf '\nGATE GREEN\n'
