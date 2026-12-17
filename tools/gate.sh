@@ -580,7 +580,7 @@ tar -xzf "$PERL_SRC/perl/Math-RiceMath-CubicEos-v0.1.2.tar.gz" -C "$PERL_OUT"
 (cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2" \
   && RICEMATH_CUBICEOS_LIB="$PERL_LIB" perl Makefile.PL \
   && RICEMATH_CUBICEOS_LIB="$PERL_LIB" make test)
-PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2"&& grep -c '"repository"' META.json)"
+PERL_META_OK="$(cd "$PERL_OUT/Math-RiceMath-CubicEos-v0.1.2" && grep -c '"repository"' META.json)"
 [[ "$PERL_META_OK" -ge 1 ]] || fail "META.json lacks repository"
 
 step "MATLAB: generated files match the C header"
