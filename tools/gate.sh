@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
-  wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc gfortran fpm; do
+  wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
@@ -683,6 +683,8 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
   wine target/xll/harness.exe target/xll/ricemath_cubiceos.xll target/xll/fixture_results.tsv tests/fixtures
 
 step "Fortran: fpm tests (fixture replay, rejected input) and the example of fortran/README.md"
+require_tool gfortran
+require_tool fpm
 cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
 mkdir -p target/fortran/lib
 cp target/release/libricemath_cubic_eos_capi.a target/fortran/lib/
