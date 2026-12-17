@@ -13,3 +13,26 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+
+# Compiler output and built libraries. No "*.mod" here: go/go.mod is a source.
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exe
+*.xll
+*.ali
+*.smod
+*.mex
+*.oct
+/fortran/**/*.mod
+# Scratch files and run logs.
+*.log
+.scratch/
+zz_*
+octave-workspace
+/docs/git-msg.txt
