@@ -159,21 +159,21 @@ RUN-ROW.
     *> A rejected row must give the same kind of status; an accepted row the same result.
     IF WANT-STATUS = 0
         IF STAT NOT = 0
-            PERFORM REPORT
+            PERFORM SHOW-MISMATCH
         ELSE
             PERFORM VARYING I FROM 1 BY 1 UNTIL I > NRES
                 IF GOT(I) NOT = WANT(I)
-                    PERFORM REPORT
+                    PERFORM SHOW-MISMATCH
                 END-IF
             END-PERFORM
         END-IF
     ELSE
         IF STAT = 0 OR FUNCTION MOD(STAT, 256) NOT = FUNCTION MOD(WANT-STATUS, 256)
-            PERFORM REPORT
+            PERFORM SHOW-MISMATCH
         END-IF
     END-IF.
 
-REPORT.
+SHOW-MISMATCH.
     ADD 1 TO FAILS
     DISPLAY "mismatch: function " FN " row " ROW-NO " status " STAT
             " want " WANT-STATUS.

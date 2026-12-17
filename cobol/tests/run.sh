@@ -9,7 +9,7 @@ out=${COBOL_BUILD_DIR:-$root/../target/cobol}
 mkdir -p "$out"
 cobc --version | head -n 1
 for prog in replay errors; do
-  cobc -x -free -static -Wall -I "$root/copy" -o "$out/$prog" "$here/$prog.cob" "$here/rmfx.c" "$lib" -ldl -lpthread -lm
+  cobc -x -free -static-I "$root/copy" -o "$out/$prog" "$here/$prog.cob" "$here/rmfx.c" "$lib" -ldl -lpthread -lm
 done
 "$out/replay" "$results"
 "$out/errors"
