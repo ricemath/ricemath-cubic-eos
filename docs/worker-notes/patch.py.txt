@@ -1,0 +1,36 @@
+import re
+
+p = "r/tools/gen_wrappers.py"
+s = open(p).read()
+a = s.index("def build(")
+b = s.index("def generate()")
+s = s[:a] + open("docs/worker-notes/new_build.py.txt").read() + s[b:]
+s = s.replace("re.M)", "re.MULTILINE)")
+s = re.sub(r'prelude = "#include \\"support.h\\"\\n"', "prelude = '#include \"support.h\"\\\\n'", s)
+s = s.replace(
+    'c.append(f"  {{\\"rm_r_{name}\\", (DL_FUNC)&rm_r_{name}, {len(formals)}}},")',
+    "c.append(f'  {{\"rm_r_{name}\", (DL_FUNC)&rm_r_{name}, {len(formals)}}},')",
+)
+s = s.replace(
+    'r = [f"# {NOTE}", ""] + [code for _, _, _, code in funcs]',
+    'r = [f"# {NOTE}", "", *(code for _, _, _, code in funcs)]',
+)
+s = s.replace(
+    '"useDynLib(cubiceos, .registration = TRUE, .fixes = \\"C_\\")"]',
+    "'useDynLib(cubiceos, .registration = TRUE, .fixes = \"C_\")']",
+)
+s = s.replace(
+    '    ns += [f"export({n})" for n, *_ in funcs] + ["export(error_kind_name)", "export(error_kind)", ""]',
+    '    ns += [f"export({n})" for n, *_ in funcs]\n    ns += ["export(error_kind_name)", "export(error_kind)", ""]',
+)
+open(p, "w").write(s)
+c = "cobol/tests/rmfx.c"
+t = open(c).read()
+t = t.replace(
+    "static int parse_hex_list",
+    "int rmfx_load(const char *path, const char *type, const int *function);\n"
+    "int rmfx_row(const int *index, double *args, double *res, int *nres, int *status);\n\n"
+    "static int parse_hex_list",
+    1,
+)
+open(c, "w").write(t)

@@ -14,6 +14,9 @@ static int g_nres[MAX_ROWS];
 static int g_status[MAX_ROWS];
 static int g_rows;
 
+int rmfx_load(const char *path, const char *type, const int *function);
+int rmfx_row(const int *index, double *args, double *res, int *nres, int *status);
+
 static int parse_hex_list(const char *text, double *out)
 {
     int n = 0;
