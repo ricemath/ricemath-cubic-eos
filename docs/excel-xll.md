@@ -163,7 +163,7 @@ GCC uses the flags above. clang-tidy uses `excel-xll/.clang-tidy`, the mingw sys
 headers, `--target=x86_64-w64-mingw32 -std=c11` and both project include directories.
 cppcheck uses `--platform=win64 --enable=warning,style,performance,portability
 --error-exitcode=1 --inline-suppr --std=c11` and the same include directories.
-Both inspect xll.c and harness.c, including the inline fixture replay and docs.c test code.
+Both inspect xll.c and harness.c, including the inline fixture replay and docs.h test code.
 Exceptions use only `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`.
 
@@ -178,7 +178,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
 The harness checks 37 registrations, numeric bits and invalid inputs, replays the f64
 fixture results through exported UDFs, and checks this document's table and example.
-It skips f32 fixture rows because the XLL uses f64. docs.c is included in the single
+It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
 harness translation unit. A missing document, missing/duplicate function row or altered
 example causes failure; the first differing example line is printed. Missing optional
 tools print SKIPPED in the gate; full validation needs the prerequisites above.
