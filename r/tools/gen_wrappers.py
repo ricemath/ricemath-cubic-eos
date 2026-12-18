@@ -87,8 +87,10 @@ def _mix_params(ctx: _Ctx, i: int) -> int:
 def _vector(ctx: _Ctx, i: int) -> int:
     pname = ctx.items[i][1]
     ctx.formals.append(pname)
-    ctx.decl.append(f"  size_t {pname}_len;")
-    ctx.decl.append(f'  const double *{pname} = get_vec(a_{pname}, "{pname}", &{pname}_len);')
+    ctx.decl.extend((
+        f"  size_t {pname}_len;",
+        f'  const double *{pname} = get_vec(a_{pname}, "{pname}", &{pname}_len);',
+    ))
     ctx.call += [pname, f"{pname}_len"]
     ctx.note_first(f"{pname}_len")
     return i + 2
@@ -111,8 +113,10 @@ def _int(ctx: _Ctx, i: int) -> int:
 
 
 def _work(ctx: _Ctx, i: int) -> int:
-    ctx.decl.append(f"  size_t work_len = 12 * ({ctx.first});")
-    ctx.decl.append("  double *work = (double *)R_alloc(work_len + 1, sizeof(double));")
+    ctx.decl.extend((
+        f"  size_t work_len = 12 * ({ctx.first});",
+        "  double *work = (double *)R_alloc(work_len + 1, sizeof(double));",
+    ))
     ctx.call += ["work", "work_len"]
     return i + 2
 
@@ -142,8 +146,10 @@ def _outputs(ctx: _Ctx, i: int) -> int:
 def _struct_out(ctx: _Ctx, i: int) -> int:
     ctype, pname = ctx.items[i]
     kind = ctype[len("rm_cubiceos_") : -2]
-    ctx.decl.append(f"  {ctype[:-2]} s_{pname};")
-    ctx.decl.append(f"  memset(&s_{pname}, 0, sizeof s_{pname});")
+    ctx.decl.extend((
+        f"  {ctype[:-2]} s_{pname};",
+        f"  memset(&s_{pname}, 0, sizeof s_{pname});",
+    ))
     ctx.call.append(f"&s_{pname}")
     ctx.outs.append((pname, kind))
     return i + 1
