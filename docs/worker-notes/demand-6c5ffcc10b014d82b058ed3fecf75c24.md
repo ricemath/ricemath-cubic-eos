@@ -1,0 +1,3 @@
+# Worker notes: demand-6c5ffcc10b014d82b058ed3fecf75c24
+
+- 2026-12-20T16:48:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/npm.yml, .github/workflows/release.yml.
