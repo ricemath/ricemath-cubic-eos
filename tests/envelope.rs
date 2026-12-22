@@ -86,7 +86,7 @@ fn equal_fugacity_both_precisions() {
 }
 
 fn references<T: Float>(precision: &str) {
-    let lines: Vec<_> = include_str!("data/envelope.tsv")
+    let mut lines: Vec<_> = include_str!("data/envelope.tsv")
         .lines()
         .filter(|line| {
             line.starts_with("phase_envelope\t")
@@ -95,6 +95,7 @@ fn references<T: Float>(precision: &str) {
         .map(|line| line.split('\t').collect::<Vec<_>>())
         .filter(|f| f[4] == precision)
         .collect();
+    lines.sort_by(|a, b| (a[0], a[1], a[3], a[5]).cmp(&(b[0], b[1], b[3], b[5])));
     for group in lines.chunks_exact(8) {
         let first = &group[0];
         let c = common::case(2.0);
@@ -186,7 +187,7 @@ fn invalid_arguments() {
         points: 4,
         ..EnvelopeOptions::default()
     };
-    let mut check = |feed: &[f64], t, options, short_work, expected| {
+    let check = |feed: &[f64], t, options, short_work, expected| {
         let mut points = [EnvelopePoint::default(); 4];
         let mut incipient = [0.0; 8];
         let mut work = [0.0; 62];
@@ -293,11 +294,15 @@ fn short_buffers_preserve_prefixes_and_suffixes() {
         );
         assert_eq!(&out[..written], &full[..written]);
         assert_eq!(&inc[..written * 2], &other[..written * 2]);
-        assert!(inc[written * 2..].iter().all(|&v| v == 9.0));
+        assert!(
+            inc[written * 2..]
+                .iter()
+                .all(|&v| v.to_bits() == 9.0_f64.to_bits())
+        );
         assert!(out[written..].iter().all(|p| p.p == 0.0));
         assert_eq!(work[62], 9.0);
         assert!(error.to_string().contains(&written.to_string()));
-        assert!(std::error::Error::source(&error).is_some());
+        assert!(core::error::Error::source(&error).is_some());
     }
 }
 
