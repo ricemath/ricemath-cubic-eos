@@ -2277,6 +2277,40 @@ Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
+### `pt_flash_stable`
+
+```c
+rm_cubiceos_component c = {190.6, 4.6e6, 0.011};
+rm_cubiceos_mixture m = {&c, 1, NULL, 0, RM_CUBICEOS_FAMILY_PR};
+double feed = 1.0, liquid = 0.0, vapor = 0.0;
+rm_cubiceos_flash f = {0};
+int32_t status = rm_cubiceos_pt_flash_stable(&m, &feed, 1, 300.0, 1e5,
+    &liquid, &vapor, 1, &f, NULL);
+printf("%d %d %.0f %.0f\n", (int)status, (int)f.phase, liquid, vapor);
+```
+
+```text
+0 3 1 1
+```
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Inputs:** A mixture with at most 64 components, nonnegative feed amounts with positive sum,
+finite positive temperature `t` in K and pressure `p` in Pa. The C composition buffers
+need at least n entries each. The C detail pointer may be null. Scratch is internal.
+
+**Result:** Dimensionless vapor fraction and roots, phase code, iteration count, and
+normalized liquid and vapor compositions. A nonnegative stability screen returns
+Single (C code 3), NaN vapor fraction and the feed in both compositions.
+
+**It fails when:** Inputs are invalid, a property is unavailable, or stability or
+split iteration fails. C returns a status and optional detail; Java throws
+`CubicEosException`. C outputs remain unchanged on failure. Buffer tails are untouched.
+
+**Method:** Two stability trials precede accelerated substitution and safeguarded
+Newton steps. The trials do not prove global stability. The split has a 500-step cap.
+
+
 ## Technical notes
 
 This section is for maintainers.

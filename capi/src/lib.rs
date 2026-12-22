@@ -387,6 +387,9 @@ macro_rules! export {
     (@call a_pt_flash, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
         a_pt_flash::<$t>($m, ($z, $nz), $temp, $p, ($x, $y, $n), $out)
     };
+    (@call a_pt_flash_stable, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $x:expr, $y:expr, $n:expr, $out:expr) => {
+        a_pt_flash_stable::<$t>($m, ($z, $nz), $temp, $p, ($x, $y, $n), $out)
+    };
     (@call a_wilson_vapor_fraction, $t:ty, $c:expr, $nc:expr, $z:expr, $nz:expr, $temp:expr, $p:expr, $k:expr, $nk:expr, $out:expr) => {
         a_wilson_vapor_fraction::<$t>(($c, $nc), ($z, $nz), $temp, $p, ($k, $nk), $out)
     };
@@ -436,6 +439,7 @@ export!("Writes the core `phase_compositions` result on success.", rm_cubiceos_p
 export!("Writes the core `tangent_plane_distance` result on success.", rm_cubiceos_tangent_plane_distance, rm_cubiceos_tangent_plane_distance_f32, a_tangent_plane_distance, (mixture: in_mixture, z: in_real, z_len: size, w: in_real, w_len: size, t: real, p: real, out: out_real));
 export!("Writes the core `stability_test` result on success.", rm_cubiceos_stability_test, rm_cubiceos_stability_test_f32, a_stability_test, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, out: out_real, out_len: size, tm: out_real));
 export!("Writes the core `pt_flash` result on success.", rm_cubiceos_pt_flash, rm_cubiceos_pt_flash_f32, a_pt_flash, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, x: out_real, y: out_real, xy_len: size, out: out_flash));
+export!("Writes the core `pt_flash_stable` result on success.", rm_cubiceos_pt_flash_stable, rm_cubiceos_pt_flash_stable_f32, a_pt_flash_stable, (mixture: in_mixture, z: in_real, z_len: size, t: real, p: real, x: out_real, y: out_real, xy_len: size, out: out_flash));
 
 // C group: mixture parameters, roots and vapor fraction
 export!("Checks the mixture inputs.", rm_cubiceos_mixture_check, rm_cubiceos_mixture_check_f32, a_mixture_check, (mixture: in_mixture));
@@ -551,6 +555,13 @@ mod adapters {
         sf!(with_mixture(mixture, |m| {
             let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
             let f = flash::pt_flash(m, core::slice::from_raw_parts(z, z_len), t, p, &mut [T::ZERO; ricemath_cubic_eos::FLASH_WORK * 64], output(&mut xs, xy_len), output(&mut ys, xy_len))?;
+            core::ptr::copy_nonoverlapping(xs.as_ptr(), x, m.count()); core::ptr::copy_nonoverlapping(ys.as_ptr(), y, m.count()); out.write(flash_of(&f)); Ok(())
+        }))
+    }
+    pub(super) unsafe fn a_pt_flash_stable<T: Float>(mixture: *const RmCubiceosMixture<T>, (z, z_len): (*const T, usize), t: T, p: T, (x, y, xy_len): (*mut T, *mut T, usize), out: *mut RmCubiceosFlash<T>) -> Result<(), Fail> {
+        sf!(with_mixture(mixture, |m| {
+            let (mut xs, mut ys) = ([T::ZERO; 64], [T::ZERO; 64]);
+            let f = ricemath_cubic_eos::flash_stable::pt_flash_stable(m, core::slice::from_raw_parts(z, z_len), t, p, &mut [T::ZERO; 64 * 64 + 12 * 64], output(&mut xs, xy_len), output(&mut ys, xy_len))?;
             core::ptr::copy_nonoverlapping(xs.as_ptr(), x, m.count()); core::ptr::copy_nonoverlapping(ys.as_ptr(), y, m.count()); out.write(flash_of(&f)); Ok(())
         }))
     }
@@ -675,10 +686,10 @@ mod adapters {
 use adapters::{
     a_alpha, a_bubble_pressure, a_dew_pressure, a_ln_phi, a_ln_phi_shift, a_m_factor,
     a_mixture_check, a_mixture_d2a_dt2, a_mixture_params, a_omega_a, a_omega_b,
-    a_phase_compositions, a_pressure, a_pt_flash, a_pure_a, a_pure_b, a_pure_da_dt,
-    a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy, a_residual_gibbs,
-    a_saturation_pressure, a_saturation_temperature, a_saturation_z, a_stability_test,
-    a_tangent_plane_distance, a_translated_volume, a_wilson_bubble_pressure,
+    a_phase_compositions, a_pressure, a_pt_flash, a_pt_flash_stable, a_pure_a, a_pure_b,
+    a_pure_da_dt, a_rachford_rice, a_reduced, a_residual_enthalpy, a_residual_entropy,
+    a_residual_gibbs, a_saturation_pressure, a_saturation_temperature, a_saturation_z,
+    a_stability_test, a_tangent_plane_distance, a_translated_volume, a_wilson_bubble_pressure,
     a_wilson_bubble_temperature, a_wilson_dew_pressure, a_wilson_dew_temperature, a_wilson_flash,
     a_wilson_k, a_wilson_ln_k, a_wilson_pressure, a_wilson_vapor_fraction, a_z_phase, a_z_roots,
 };

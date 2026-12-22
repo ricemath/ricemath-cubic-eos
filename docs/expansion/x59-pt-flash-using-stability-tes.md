@@ -24,3 +24,5 @@ Other language bindings and ports remain for their subsequent tasks; no C header
 wasm, Python, Go, Java, MATLAB, Excel, Ada, or Perl API is changed here.
 The independent generator is `tools/oracle/gen_flash_stable.py`; Rust tests cover
 both precisions and independent reference values, equilibrium, balance and errors.
+
+C (double and float), Java (both precisions), and generated MATLAB/Octave wrappers now expose `pt_flash_stable`. PH/PS and envelope bindings and the other languages remain for continuation.

@@ -158,7 +158,72 @@ public final class ReplayTest {
         return r;
     }
 
+    private static double[] stableValues(String caseId, String field) throws Exception {
+        for (String line : Files.readAllLines(Path.of("tests/fixtures/cases.tsv"))) {
+            String[] f = line.split("\\t");
+            if (f.length == 3 && f[0].equals(caseId) && f[1].equals(field)) {
+                if (f[2].equals("-")) return new double[0];
+                return java.util.Arrays.stream(f[2].split(",")).mapToDouble(Double::parseDouble).toArray();
+            }
+        }
+        throw new AssertionError("missing case " + caseId + " " + field);
+    }
+
+    private static void stableReplay() throws Exception {
+        var c = new Cubiceos.Component(190.6, 4.6e6, 0.011);
+        var m = new Cubiceos.Mixture(Family.PR, new Cubiceos.Component[]{c}, null);
+        var example = Cubiceos.ptFlashStable(m, new double[]{1.0}, 300.0, 1e5);
+        if (!example.phase().toString().equals("SINGLE")) throw new AssertionError("page example");
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/flash_stable.tsv"))) {
+            if (!line.startsWith("pt_flash_stable\t")) continue;
+            String[] f = line.split("\\t");
+            double[] tc = stableValues(f[2], "tc"), pc = stableValues(f[2], "pc"), omega = stableValues(f[2], "omega");
+            double[] z = stableValues(f[2], "x"), kij = stableValues(f[2], "kij");
+            Cubiceos.Component[] comps = new Cubiceos.Component[tc.length];
+            Cubiceos.ComponentF32[] comps32 = new Cubiceos.ComponentF32[tc.length];
+            for (int i = 0; i < tc.length; i++) {
+                comps[i] = new Cubiceos.Component(tc[i], pc[i], omega[i]);
+                comps32[i] = new Cubiceos.ComponentF32((float) tc[i], (float) pc[i], (float) omega[i]);
+            }
+            Family family = Family.values()[Integer.parseInt(f[1])];
+            double t = Double.parseDouble(f[3]), p = Double.parseDouble(f[4]);
+            boolean single = f[5].equals("32");
+            float[] z32 = new float[z.length], kij32 = new float[kij.length];
+            for (int i = 0; i < z.length; i++) z32[i] = (float) z[i];
+            for (int i = 0; i < kij.length; i++) kij32[i] = (float) kij[i];
+            Object result = single
+                    ? Cubiceos.ptFlashStable(new Cubiceos.MixtureF32(family, comps32, kij32), z32, (float) t, (float) p)
+                    : Cubiceos.ptFlashStable(new Cubiceos.Mixture(family, comps, kij), z, t, p);
+            List<Double> got = new ArrayList<>();
+            if (result instanceof Cubiceos.Flash r) {
+                flat(new double[]{r.v(), r.zLiquid(), r.zVapor()}, got); flat(r.x(), got); flat(r.y(), got);
+            } else if (result instanceof Cubiceos.FlashF32 r) {
+                flat(new float[]{r.v(), r.zLiquid(), r.zVapor()}, got); flat(r.x(), got); flat(r.y(), got);
+            }
+            for (int col : new int[]{7, 8}) {
+                double[] expected = java.util.Arrays.stream(f[col].split(",")).mapToDouble(Double::parseDouble).toArray();
+                if (got.size() != expected.length) throw new AssertionError(line);
+                for (int i = 0; i < expected.length; i++) {
+                    double tolerance = Double.parseDouble(f[6]) * (single ? Math.ulp(1.0f) : Math.ulp(1.0)) * Math.abs(expected[i]);
+                    if (!(Math.abs(got.get(i) - expected[i]) <= tolerance)) throw new AssertionError(line + " column " + i);
+                }
+            }
+            try {
+                if (single) Cubiceos.ptFlashStable(new Cubiceos.MixtureF32(family, comps32, kij32), z32, 0, (float) p);
+                else Cubiceos.ptFlashStable(new Cubiceos.Mixture(family, comps, kij), z, 0, p);
+                throw new AssertionError("invalid temperature accepted");
+            } catch (CubicEosException e) {
+                if (!e.field().equals("t")) throw new AssertionError(e);
+            }
+            rows++;
+        }
+        if (rows == 0) throw new AssertionError("no stable-flash references");
+        System.out.println("Stable flash: " + rows + " reference rows agree in both routes");
+    }
+
     public static void main(String[] args) throws Exception {
+        stableReplay();
         List<String> names = new ArrayList<>();
         String lib = Files.readString(Path.of(args[1]));
         Matcher block = Pattern.compile("FUNCTION_NAMES: \\[&CStr; \\d+\\] = \\[(.*?)\\];", Pattern.DOTALL).matcher(lib);

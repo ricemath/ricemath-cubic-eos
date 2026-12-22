@@ -823,6 +823,41 @@ No MATLAB or Octave release exists. The package is in this repository only. Chan
 ## Help
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
+### pt_flash_stable
+
+`ricemath.cubiceos.pt_flash_stable(mixture, z, t, p)` returns a struct.
+Use `[result, err] = ricemath.cubiceos.pt_flash_stable(mixture, z, t, p)`
+to receive an error struct instead of an exception.
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Inputs:** A mixture with at most 64 components, nonnegative feed amounts `z`
+with positive sum, finite positive temperature `t` in K and pressure `p` in Pa.
+Single-precision component or feed arrays select the float calculation.
+
+**Result:** `x` and `y` are normalized composition columns. `out` holds the
+dimensionless vapor fraction and roots, phase code and iteration count.
+A nonnegative screen returns phase 3 and NaN vapor fraction. The two trials do
+not prove global stability. Scratch storage is internal.
+
+**It fails when:** Inputs are invalid, a property is unavailable, or stability
+or split iteration fails. One output throws; the two-output form returns an
+empty result and the C status and detail. No partial compositions are returned.
+
+**Method:** Stability trials followed by accelerated substitution and safeguarded
+Newton steps, with a 500-step split limit.
+
+```matlab
+c = struct('tc', 190.6, 'pc', 4.6e6, 'omega', 0.011);
+m = struct('comps', c, 'kij', [], 'family', 2);
+r = ricemath.cubiceos.pt_flash_stable(m, 1, 300, 1e5);
+fprintf('%d %.0f %.0f\n', r.out.phase, r.x, r.y);
+```
+Printed result:
+```text
+3 1 1
+```
+
 ## Technical notes
 ### Lint and tests
 From the repository root:
