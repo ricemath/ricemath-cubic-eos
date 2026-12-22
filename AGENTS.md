@@ -110,6 +110,8 @@
     float arithmetic outside SPARK with a one-line reason. Put build output under
     `target/ada` through `ADA_BUILD_ROOT`. Each subprogram has at most 80 lines.
 
+13. The Java package `java/` calls the C library with `java.lang.foreign` (Java 22 or newer, no JNI, no other package); Java rows edit only `java/` (the page `java/README.md` is a user page), may add up to 30 new files, keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, plain Java tests with a `main`, `javadoc -Xdoclint:all`), and keep every function of `capi/include/ricemath_cubiceos.h` as a Java method or as a named reason in `java/README.md`.
+
 ## 7. Where things are
 
 | Path | Content |

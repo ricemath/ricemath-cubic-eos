@@ -1,0 +1,718 @@
+# cubiceos, for Java
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
+## In plain words
+
+This package lets a Java program calculate how gases and liquids behave. You give it the critical temperature, the critical pressure and the acentric factor of each substance. It gives back volumes, fugacities, saturation points and phase splits. The package calls the C library of this project, so the numbers are the same as in the other languages.
+
+## Install
+
+You need Java 22 or newer and a Rust toolchain. Build the C library, then compile the package:
+
+```text
+cargo build --release -p ricemath-cubic-eos-capi
+javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
+```
+
+Tell the package where the C library is. It looks, in this order, at the system property `ricemath.cubic-eos.lib`, at the environment variable `RICEMATH_CUBIC_EOS_LIB`, at a library packed in the jar, and at the system library path. The expected file is `libricemath_cubic_eos_capi.so` on Linux, `libricemath_cubic_eos_capi.dylib` on macOS and `ricemath_cubic_eos_capi.dll` on Windows. When none works, the error message names the property and the file.
+
+Run your program with `--enable-native-access=ALL-UNNAMED`, for example:
+
+```text
+java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp out:. Example
+```
+
+## Example
+
+This program flashes a mixture of methane and ethane at 250 K and 2 MPa, reads one pure-substance value, and then shows a rejected input. It is the file `java/example/Example.java`.
+
+```java
+import com.ricemath.cubiceos.Cubiceos;
+import com.ricemath.cubiceos.CubicEosException;
+import com.ricemath.cubiceos.Family;
+
+public final class Example {
+    private Example() {}
+
+    public static void main(String[] args) {
+        Cubiceos.Component methane = new Cubiceos.Component(190.56, 4.599e6, 0.011);
+        Cubiceos.Component ethane = new Cubiceos.Component(305.32, 4.872e6, 0.099);
+        Cubiceos.Mixture mixture = new Cubiceos.Mixture(Family.PR, new Cubiceos.Component[] {methane, ethane}, null);
+        double[] feed = {0.5, 0.5};
+        Cubiceos.Flash flash = Cubiceos.ptFlash(mixture, feed, 250.0, 2.0e6);
+        System.out.printf("phase %s, vapor fraction %.4f%n", flash.phase(), flash.v());
+        System.out.printf("liquid x = %.4f %.4f%n", flash.x()[0], flash.x()[1]);
+        System.out.printf("vapor  y = %.4f %.4f%n", flash.y()[0], flash.y()[1]);
+        System.out.printf("pure a of methane at 250 K: %.5f Pa m^6/mol^2%n", Cubiceos.pureA(Family.PR, methane, 250.0));
+        try {
+            Cubiceos.pureB(Family.PR, new Cubiceos.Component(-1.0, 4.599e6, 0.011));
+        } catch (CubicEosException e) {
+            System.out.println("kind " + e.kind() + ", argument " + e.argumentPosition() + ", field " + e.field());
+            System.out.println("reason: " + e.reason());
+        }
+    }
+}
+```
+
+<!-- expected output of java/example/Example.java -->
+```text
+phase VAPOR, vapor fraction 1.0000
+liquid x = 0.5000 0.5000
+vapor  y = 0.5000 0.5000
+pure a of methane at 250 K: 0.22197 Pa m^6/mol^2
+kind INVALID_INPUT, argument 1, field tc
+reason: must be finite and greater than 0
+```
+
+## Errors
+
+A call that the library rejects throws `CubicEosException`, an unchecked exception. Read these parts of it:
+
+- `kind()` is an `ErrorKind`: `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`.
+- `field()` is the name of the input that broke a rule, and `reason()` says why in plain words.
+- `argumentPosition()` is the zero-based position of that input in the C call, or -1.
+- `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()` carry numbers when the library sets them. Check `hasExpected()`, `hasFound()`, `hasIndex()`, `hasExpectedValue()` and `hasFoundValue()` first.
+
+The status code of the C library never reaches your code as a number. The process does not stop: catch the exception and go on.
+
+## How to call
+
+- Each function is a static method of `Cubiceos`. Names are lowerCamelCase.
+- Numbers are `double`. Where the library has an f32 form, the same method name takes `float` arguments and gives `float` results. Methods whose inputs do not tell the two forms apart end in `F32` (`omegaAF32`, `omegaBF32`).
+- A list of numbers is a `double[]` or a `float[]`. A substance is a `Cubiceos.Component(tc, pc, omega)` and a mixture is a `Cubiceos.Mixture(family, comps, kij)`; `kij` is a row-major n by n array or `null` for no interactions. The f32 forms are `ComponentF32` and `MixtureF32`.
+- A result with several parts is a `record`, for example `Cubiceos.Flash`.
+- Every call uses its own memory and keeps none after it. The methods keep no state and are safe on several threads.
+- The C library has no callbacks, so no method takes a functional interface.
+- Units: K, Pa, m^3/mol, Pa m^6/mol^2, J/mol, J/(mol K).
+
+Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
+
+## Functions
+
+The method of each function is shown above its text. Result records and component types are nested in `Cubiceos`.
+### omega_a
+
+**Java:** `Cubiceos.omegaA(Family family)` returns `double` (`omegaAF32` for float)
+
+**In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
+**Inputs:** `family` (no unit): any Family choice.
+
+**Result:** The dimensionless attraction constant.
+
+**It fails when:** It has no error return.
+
+**Method:** Selects the family constant and rounds it to the chosen precision.
+
+### omega_b
+
+**Java:** `Cubiceos.omegaB(Family family)` returns `double` (`omegaBF32` for float)
+
+**In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+
+**Inputs:** `family` (no unit): any Family choice.
+
+**Result:** The dimensionless co-volume constant.
+
+**It fails when:** It has no error return.
+
+**Method:** Selects the family constant and rounds it to the chosen precision.
+
+### m_factor
+
+**Java:** `Cubiceos.mFactor(Family family, double omega)` returns `double`
+
+**In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
+**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3].
+
+**Result:** The dimensionless factor m.
+
+**It fails when:** Omega is nonfinite or outside [-1, 3].
+
+**Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
+
+### alpha
+
+**Java:** `Cubiceos.alpha(Family family, double omega, double tr)` returns `double`
+
+**In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+
+**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
+
+**Result:** The dimensionless attraction multiplier.
+
+**It fails when:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
+
+**Method:** Squares the temperature root factor.
+
+### pure_a
+
+**Java:** `Cubiceos.pureA(Family family, Component comp, double t)` returns `double`
+
+**In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
+
+**Result:** Attraction a in Pa m⁶/mol².
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Scales the critical attraction parameter by alpha.
+
+### pure_da_dt
+
+**Java:** `Cubiceos.pureDaDt(Family family, Component comp, double t)` returns `double`
+
+**In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
+
+**Result:** The derivative da/dT in Pa m⁶/(mol² K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Differentiates the attraction rule analytically.
+
+### pure_b
+
+**Java:** `Cubiceos.pureB(Family family, Component comp)` returns `double`
+
+**In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+
+**Result:** Co-volume b in m³/mol.
+
+**It fails when:** A component field breaks a stated rule or the result is not finite.
+
+**Method:** Scales the critical molar volume by the family constant.
+
+### new
+
+**Java:** `new Cubiceos.Mixture(Family family, Cubiceos.Component[] comps, double[] kij)`
+
+**In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
+
+**Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
+
+**Result:** A Mixture that borrows the input slices.
+
+**It fails when:** Components are empty, a component is invalid, or kij breaks a stated rule.
+
+**Method:** Validates the component fields and interaction table before borrowing them.
+
+### mixture_params
+
+**Java:** `Cubiceos.mixtureParams(Mixture mixture, double[] x, double t)` returns `MixParams`
+
+**In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
+
+**Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
+
+### mixture_d2a_dt2
+
+**Java:** `Cubiceos.mixtureD2aDt2(Mixture mixture, double[] x, double t)` returns `double`
+
+**In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
+
+**Result:** The second derivative of a in Pa m⁶/(mol² K²).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
+
+### reduced
+
+**Java:** `Cubiceos.reduced(MixParams params, double t, double p)` returns `Reduced`
+
+**In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+
+**Inputs:** `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** Reduced with dimensionless A and B.
+
+**It fails when:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
+
+**Method:** Scales a and b with temperature, pressure and the gas constant.
+
+### z_roots
+
+**Java:** `Cubiceos.zRoots(Family family, double a, double b)` returns `Roots`
+
+**In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+
+**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0.
+
+**Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+
+**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+
+**Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
+
+### z_phase
+
+**Java:** `Cubiceos.zPhase(Family family, double a, double b, Phase phase)` returns `double`
+
+**In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
+**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
+
+**Result:** One dimensionless compressibility factor Z > B.
+
+**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+
+**Method:** Selects from z_roots by size or residual Gibbs energy.
+
+### pressure
+
+**Java:** `Cubiceos.pressure(Mixture mixture, double[] x, double t, double v)` returns `double`
+
+**In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `v` (m³/mol): finite volume > 0 and > the computed co-volume b. `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Pressure in Pa; the returned finite value can be negative.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Evaluates the chosen cubic pressure model without volume translation.
+
+### translated_volume
+
+**Java:** `Cubiceos.translatedVolume(double[] x, double[] c, double v)` returns `double`
+
+**In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+
+**Inputs:** `x` (1 or mol): finite amounts >= 0, with a finite sum > 0. `c` (m³/mol): one finite shift per entry of x; either sign. `v` (m³/mol): finite unshifted volume; either sign.
+
+**Result:** The shifted molar volume in m³/mol; it can be zero or negative.
+
+**It fails when:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
+
+**Method:** Subtracts the composition-weighted shift from v.
+
+### ln_phi_shift
+
+**Java:** `Cubiceos.lnPhiShift(double c, double t, double p)` returns `double`
+
+**In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
+**Inputs:** `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** An additive dimensionless correction to ln phi.
+
+**It fails when:** An input breaks a stated rule or the result is not finite.
+
+**Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
+
+### ln_phi
+
+**Java:** `Cubiceos.lnPhi(Mixture mixture, double[] x, double t, double p, double z)` returns `double[]`
+
+**In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+- `out` (1): writable output with at least n entries.
+
+**Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
+
+### residual_enthalpy
+
+**Java:** `Cubiceos.residualEnthalpy(Mixture mixture, double[] x, double t, double p, double z)` returns `double`
+
+**In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual enthalpy in J/mol.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### residual_entropy
+
+**Java:** `Cubiceos.residualEntropy(Mixture mixture, double[] x, double t, double p, double z)` returns `double`
+
+**In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual entropy in J/(mol K).
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### residual_gibbs
+
+**Java:** `Cubiceos.residualGibbs(Mixture mixture, double[] x, double t, double p, double z)` returns `double`
+
+**In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `z` (1): finite compressibility factor > 0 and > B at this state.
+- `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+
+**Result:** Residual Gibbs energy in J/mol.
+
+**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+
+**Method:** Combines the cubic residual-property terms with stable logarithms.
+
+### rachford_rice
+
+**Java:** `Cubiceos.rachfordRice(double[] z, double[] k)` returns `double`
+
+**In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+
+**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry.
+
+**Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
+
+**Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
+
+### phase_compositions
+
+**Java:** `Cubiceos.phaseCompositions(double[] z, double[] k, double v)` returns `PhaseCompositions`
+
+**In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
+**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry. `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
+
+**Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
+
+**It fails when:** An input breaks a stated rule or an output value is not finite.
+
+**Method:** Uses the component amount balance and multiplies liquid fractions by K.
+
+### wilson_k
+
+**Java:** `Cubiceos.wilsonK(Component comp, double t, double p)` returns `double`
+
+**In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** A dimensionless K estimate.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_ln_k
+
+**Java:** `Cubiceos.wilsonLnK(Component comp, double t, double p)` returns `double`
+
+**In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** The dimensionless natural logarithm of the K estimate.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_pressure
+
+**Java:** `Cubiceos.wilsonPressure(Component comp, double t)` returns `double`
+
+**In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+
+**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0.
+
+**Result:** An estimated vapor pressure in Pa.
+
+**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+
+**Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+### wilson_bubble_pressure
+
+**Java:** `Cubiceos.wilsonBubblePressure(Component[] comps, double[] x, double t)` returns `double`
+
+**In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
+
+**Result:** The estimated bubble pressure in Pa.
+
+**It fails when:** An input breaks a stated rule, no finite result exists.
+
+**Method:** Combines pure Wilson pressures with composition weights.
+
+### wilson_bubble_temperature
+
+**Java:** `Cubiceos.wilsonBubbleTemperature(Component[] comps, double[] x, double p)` returns `double`
+
+**In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** The estimated bubble temperature in K.
+
+**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+
+**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### wilson_dew_pressure
+
+**Java:** `Cubiceos.wilsonDewPressure(Component[] comps, double[] y, double t)` returns `double`
+
+**In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
+
+**Result:** The estimated dew pressure in Pa.
+
+**It fails when:** An input breaks a stated rule, no finite result exists.
+
+**Method:** Combines pure Wilson pressures with composition weights.
+
+### wilson_dew_temperature
+
+**Java:** `Cubiceos.wilsonDewTemperature(Component[] comps, double[] y, double p)` returns `double`
+
+**In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
+
+**Result:** The estimated dew temperature in K.
+
+**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+
+**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
+
+### wilson_vapor_fraction
+
+**Java:** `Cubiceos.wilsonVaporFraction(Component[] comps, double[] z, double t, double p)` returns `VaporFraction`
+
+**In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
+**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. `k` (1): writable K output with at least n entries.
+
+**Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+
+**Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
+
+### wilson_flash
+
+**Java:** `Cubiceos.wilsonFlash(Component[] comps, double[] z, double t, double p)` returns `WilsonFlash`
+
+**In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
+**Inputs:**
+
+- `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `k` (1): writable K output with at least n entries.
+- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+
+**Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+
+**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+
+**Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
+
+### pt_flash
+
+**Java:** `Cubiceos.ptFlash(Mixture mixture, double[] z, double t, double p)` returns `Flash`
+
+**In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 6 * n entries (FLASH_WORK * n).
+- `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
+
+**Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
+
+**It fails when:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point.
+
+**Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### tangent_plane_distance
+
+**Java:** `Cubiceos.tangentPlaneDistance(Mixture mixture, double[] z, double[] w, double t, double p)` returns `double`
+
+**In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `w` (1 or mol): trial composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 5 * n entries.
+
+**Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+
+**It fails when:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
+
+**Method:** Compares the feed and trial using stable-root log fugacity coefficients.
+
+### stability_test
+
+**Java:** `Cubiceos.stabilityTest(Mixture mixture, double[] z, double t, double p)` returns `Stability`
+
+**In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+**Inputs:**
+
+- `mix` (no unit): a checked Mixture, made with new.
+- `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
+- `t` (K): finite temperature > 0.
+- `p` (Pa): finite pressure > 0.
+- `work` (temporary values): at least 6 * n entries.
+- `out` (1): writable trial-composition output with at least n entries.
+
+**Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+
+**It fails when:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps.
+
+**Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
+
+### saturation_pressure
+
+**Java:** `Cubiceos.saturationPressure(Family family, Component comp, double t)` returns `double`
+
+**In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
+
+**Result:** Saturation pressure in Pa.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
+
+### saturation_z
+
+**Java:** `Cubiceos.saturationZ(Family family, Component comp, double t)` returns `double[]`
+
+**In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
+
+**Result:** Two dimensionless Z values in liquid, vapor order.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Solves saturation pressure, then selects the smallest and largest roots.
+
+### saturation_temperature
+
+**Java:** `Cubiceos.saturationTemperature(Family family, Component comp, double p)` returns `double`
+
+**In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
+**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `p` (Pa): finite pressure > 0 and < pc.
+
+**Result:** Saturation temperature in K.
+
+**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+
+**Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
+
+### bubble_pressure
+
+**Java:** `Cubiceos.bubblePressure(Mixture mixture, double[] x, double t)` returns `BubblePressure`
+
+**In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries.
+
+**Result:** Pressure in Pa and the normalized new-phase composition in y.
+
+**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+
+**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### dew_pressure
+
+**Java:** `Cubiceos.dewPressure(Mixture mixture, double[] y, double t)` returns `DewPressure`
+
+**In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Inputs:** `mix` (no unit): a checked Mixture, made with new. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `x` (1): writable new-phase composition with at least n entries.
+
+**Result:** Pressure in Pa and the normalized new-phase composition in x.
+
+**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+
+**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### mixtureCheck
+
+**Java:** `Cubiceos.mixtureCheck(Mixture mixture)` returns nothing
+
+**In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
+
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+
+## Release notes
+
+- 0.1.2: first release of the Java package. It covers every function of the C library that can be called from Java, with `double` and `float` forms.
+
+## Technical notes
+
+- Source: https://github.com/ricemath/ricemath-cubic-eos/tree/main/java
+- The package uses the Foreign Function and Memory API (`java.lang.foreign`, final since Java 22). It has no JNI and no other package.
+- The tests are plain Java programs with a `main`. They replay the results of the library for every test row, check that every function of the header has a method or a reason on this page, check rejected input, and call the library from 4 threads.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

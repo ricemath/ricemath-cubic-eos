@@ -700,4 +700,26 @@ test -s target/fortran/example.expected
 tail -n "$(wc -l < target/fortran/example.expected)" target/fortran/example.log | diff -u target/fortran/example.expected -
 awk '/^```fortran$/ { block=1; next } block && /^```$/ { exit } block { print }' fortran/README.md | diff -u fortran/example/example.f90 -
 
+step "Java: javac -Xlint:all -Werror, replay tests, javadoc -Xdoclint:all, the example of java/README.md"
+require_tool javac
+require_tool java
+require_tool javadoc
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+rm -rf target/java
+mkdir -p target/java/classes target/java/test-classes target/java/example target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/cubiceos/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes java/src/test/java/com/ricemath/cubiceos/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/example java/example/Example.java
+javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc java/src/main/java/com/ricemath/cubiceos/*.java
+cargo run --offline --locked $J --release --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/java/fixture_results.tsv 2> target/java/fixture_results.err
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=$PWD/target/release/libricemath_cubic_eos_capi.so"
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.CoverageTest capi/include/ricemath_cubiceos.h java/README.md
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.ReplayTest target/java/fixture_results.tsv wasm/src/lib.rs
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.ErrorTest
+awk '/^<!-- expected output of java\/example\/Example.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > target/java/example.expected
+test -s target/java/example.expected
+$JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/example.log
+diff -u target/java/example.expected target/java/example.log
+awk '/^```java$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md | diff -u java/example/Example.java -
+
 printf '\nGATE GREEN\n'
