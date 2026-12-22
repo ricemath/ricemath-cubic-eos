@@ -411,7 +411,7 @@ pub fn huron_vidal_params<T: Float>(
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `x`, `t`, `ge`, `ln_gamma`, `work`, `kij` (`k_ij(t)` not finite or
-/// `>= 1`). [`Error::NoValue`]: `D >= 1`, or `b` or `a` not finite and greater than 0.
+/// `>= 1`). [`Error::NoValue`]: `D` not finite or equal to 1, or `b` or `a` not finite and greater than 0.
 ///
 /// # Examples
 ///
@@ -457,9 +457,9 @@ pub fn wong_sandler_params<T: Float>(
             q = q + xi * (xj / total) * e_ij(i, j)?;
         }
     }
-    if !(d.is_finite() && d < T::ONE) {
+    if !d.is_finite() || d == T::ONE {
         return Err(Error::NoValue {
-            reason: "Wong-Sandler D must be finite and less than 1",
+            reason: "Wong-Sandler D must be finite and not 1",
         });
     }
     let b = value(q / (T::ONE - d))?;
