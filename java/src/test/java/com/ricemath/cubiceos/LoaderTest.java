@@ -8,6 +8,8 @@ public final class LoaderTest {
     private LoaderTest() {}
 
     public static void main(String[] args) throws Exception {
+        // Initialize the foreign linker with the host properties before testing platform aliases.
+        Native.platform();
         if (args.length == 1 && args[0].equals("missing")) {
             System.setProperty("os.name", "Unsupported OS");
             System.setProperty("os.arch", "unsupported-cpu");
