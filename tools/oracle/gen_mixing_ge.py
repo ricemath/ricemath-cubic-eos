@@ -48,15 +48,15 @@ KA, KB, KC = (0.03, 0.01), (1.0e-4, -5.0e-5), (2.0, -1.0)
 MARGULES = 0.3  # gE / (R T) = MARGULES x1 x2
 
 
-def build(fam: int, pair: tuple, temp: float):
+def build(fam: int, pair: tuple, temp: float) -> tuple:
     """Return the pure parameters, k_ij matrix and constants at temp (60 digits)."""
     r = F.gas()
     t = mpf(temp)
     oa, ob = F.omegas_o(fam)
     d1, d2 = F.deltas(fam)
     ai, bi = [], []
-    for tc, pc, om in pair:
-        tc, pc, om = mpf(tc), mpf(pc), mpf(om)
+    for tc_input, pc_input, om_input in pair:
+        tc, pc, om = mpf(tc_input), mpf(pc_input), mpf(om_input)
         s = 1 + F.m_o(fam, om) * (1 - mpmath.sqrt(t / tc))
         ai.append(oa * (r * tc) ** 2 / pc * s**2)
         bi.append(ob * r * tc / pc)
@@ -66,7 +66,7 @@ def build(fam: int, pair: tuple, temp: float):
     return r, t, ai, bi, k, d1, d2, big_l
 
 
-def extensive(rule: str, ctx: tuple, n: list):
+def extensive(rule: str, ctx: tuple, n: list) -> tuple:
     """Return (n b, n^2 a) for mole numbers n under the rule."""
     r, t, ai, bi, k, _, _, big_l = ctx
     tot = n[0] + n[1]
@@ -93,7 +93,7 @@ def extensive(rule: str, ctx: tuple, n: list):
     return nb, nd * nb * r * t
 
 
-def residual(rule: str, ctx: tuple, n: list, vol):
+def residual(rule: str, ctx: tuple, n: list, vol: mpf) -> mpf:
     """Return n A_res / (R T) at total volume vol."""
     r, t, _, _, _, d1, d2, _ = ctx
     nb, n2a = extensive(rule, ctx, n)
@@ -103,15 +103,17 @@ def residual(rule: str, ctx: tuple, n: list, vol):
     )
 
 
-def row(rule: str, fam: int, pair: tuple, temp: float, pres: float, x1: float):
+def row(rule: str, fam: int, pair: tuple, state: tuple) -> tuple:
     """Return the oracle output of one state."""
+    temp, pres, x1 = state
     ctx = build(fam, pair, temp)
     r, t, _, _, _, d1, d2, big_l = ctx
     x = [mpf(x1), 1 - mpf(x1)]
     nb, n2a = extensive(rule, ctx, x)
     a, b = n2a, nb
     if b <= 0 or a <= 0:
-        raise RuntimeError(f"invalid state {rule} {fam} {temp} {x1}")
+        message = f"invalid state {rule} {fam} {temp} {x1}"
+        raise RuntimeError(message)
     p = mpf(pres)
     aa, bb = a * p / (r * t) ** 2, b * p / (r * t)
     s1, s2 = d1 + d2, d1 * d2
@@ -137,12 +139,13 @@ def row(rule: str, fam: int, pair: tuple, temp: float, pres: float, x1: float):
             return residual(rule, ctx, n, vol)
 
         out.append(mpmath.diff(f, x[i]) - mpmath.log(z))
-        # Route X: central difference at 15 digits and a coarse step (a different precision and step).
+        # Route X: central difference at 15 digits with a coarse step.
         with mpmath.workdps(15):
             h = mpf("1e-4")
             slope = (f(x[i] + h) - f(x[i] - h)) / (2 * h) - mpmath.log(z)
             if abs(slope - out[i]) > mpf("1e-6") * (1 + abs(out[i])):
-                raise RuntimeError(f"route X disagrees: {rule} {fam} {temp} {pres} {x1}")
+                message = f"route X disagrees: {rule} {fam} {temp} {pres} {x1}"
+                raise RuntimeError(message)
     return a, b, z, out, big_l
 
 
@@ -153,12 +156,23 @@ def main() -> None:
     date = parser.parse_args().date
     mpmath.mp.dps = 50
     head = [
-        f"# generator: tools/oracle/gen_mixing_ge.py 1.0; date {date}; python {platform.python_version()}; "
-        f"mpmath {mpmath.__version__}",
-        "# route O: mpmath 50 digits; ln phi_i = d(n A_res / RT)/d n_i at fixed T, V minus ln Z (numerical derivative)",
-        "# k_ij(T) = A + B T + C / T; gE / (R T) = 0.3 x1 x2; ln gamma1 = 0.3 x2^2, ln gamma2 = 0.3 x1^2; largest root Z",
+        (
+            f"# generator: tools/oracle/gen_mixing_ge.py 1.0; date {date}; "
+            f"python {platform.python_version()}; mpmath {mpmath.__version__}"
+        ),
+        (
+            "# route O: mpmath 50 digits; ln phi_i = d(n A_res / RT)/d n_i at fixed T, "
+            "V minus ln Z (numerical derivative)"
+        ),
+        (
+            "# k_ij(T) = A + B T + C / T; gE / (R T) = 0.3 x1 x2; ln gamma1 = 0.3 x2^2, "
+            "ln gamma2 = 0.3 x1^2; largest root Z"
+        ),
         "# bound: |y - o| <= 1e-9 |o| + 1e-12 (f64); 1e-3 |o| + 1e-5 (f32)",
-        "# rows of a rule function: o1 = a, o2 = b, o3 = z; rows of ln_phi_ge: o1, o2 = ln phi 1 and 2, o3 = z",
+        (
+            "# rows of a rule function: o1 = a, o2 = b, o3 = z; rows of ln_phi_ge: o1, "
+            "o2 = ln phi 1 and 2, o3 = z"
+        ),
         "function\tfamily\tpair\tt\tp\tx1\trule\to1\to2\to3",
     ]
     body = []
@@ -168,7 +182,7 @@ def main() -> None:
                 for temp in (300.0, 400.0):
                     for pres in (1.0e6, 5.0e6):
                         for x1 in (0.3, 0.7):
-                            a, b, z, lp, _ = row(rule, fam, pair, temp, pres, x1)
+                            a, b, z, lp, _ = row(rule, fam, pair, (temp, pres, x1))
                             cols = f"{fam}\t{pi}\t{temp}\t{pres}\t{x1}\t{rule}"
                             names = {
                                 "vdw": "vdw_asym_params",
