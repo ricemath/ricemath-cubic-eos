@@ -32,7 +32,7 @@ def coefficients(index: int, dtype: type) -> list[float]:
 def ideal(q: list, t: float, p: float, *, coarse: bool, dtype: type) -> tuple:
     """Integrate Cp and Cp/T by quadrature, rather than porting Rust antiderivatives."""
     if coarse:
-        q, t, p = list(map(float, q)), float(t), float(p)
+        q = list(map(float, q))
     h, s = 0, 0
     for i, fraction in enumerate(q):
         if fraction == 0:
@@ -91,9 +91,9 @@ def state_at(fam: int, cid: int, t: float, p: float) -> tuple:
     return state, coarse
 
 
+@mp.workdps(60)
 def generate(date: str) -> None:
     """Write references for both precisions; existing fixture files stay untouched."""
-    mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
         for fam in range(4):
