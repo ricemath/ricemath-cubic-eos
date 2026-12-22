@@ -279,31 +279,7 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
                 check(&[model], good, &[1.0], [6, 1, 1], name);
             }
         }
-        for bad in [f64::NAN, f64::INFINITY] {
-            check(
-                &[cp],
-                EnergyFlashInput {
-                    target: bad,
-                    ..good
-                },
-                &[1.0],
-                [6, 1, 1],
-                "target",
-            );
-            for (model, name) in [
-                (IdealGasCp { h_ref: bad, ..cp }, "h_ref"),
-                (IdealGasCp { s_ref: bad, ..cp }, "s_ref"),
-                (
-                    IdealGasCp {
-                        coefficients: &[bad],
-                        ..cp
-                    },
-                    "coefficients",
-                ),
-            ] {
-                check(&[model], good, &[1.0], [6, 1, 1], name);
-            }
-        }
+        check_nonfinite_models(&check, cp, good);
         check(
             &[IdealGasCp {
                 coefficients: &[],
@@ -328,6 +304,38 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
         }
         for (lengths, name) in [([5, 1, 1], "work"), ([6, 0, 1], "x"), ([6, 1, 0], "y")] {
             check(&[cp], good, &[1.0], lengths, name);
+        }
+    }
+}
+
+fn check_nonfinite_models(
+    check: impl Fn(&[IdealGasCp<'_, f64>], EnergyFlashInput<f64>, &[f64], [usize; 3], &str),
+    cp: IdealGasCp<'_, f64>,
+    good: EnergyFlashInput<f64>,
+) {
+    for bad in [f64::NAN, f64::INFINITY] {
+        check(
+            &[cp],
+            EnergyFlashInput {
+                target: bad,
+                ..good
+            },
+            &[1.0],
+            [6, 1, 1],
+            "target",
+        );
+        for (model, name) in [
+            (IdealGasCp { h_ref: bad, ..cp }, "h_ref"),
+            (IdealGasCp { s_ref: bad, ..cp }, "s_ref"),
+            (
+                IdealGasCp {
+                    coefficients: &[bad],
+                    ..cp
+                },
+                "coefficients",
+            ),
+        ] {
+            check(&[model], good, &[1.0], [6, 1, 1], name);
         }
     }
 }
