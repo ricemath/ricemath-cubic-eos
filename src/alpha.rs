@@ -141,7 +141,11 @@ pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDe
             for (name, p) in [("c1", c1), ("c2", c2), ("c3", c3)] {
                 check_param(name, p)?;
             }
-            let (c2, c3) = if u < T::ONE { (c2, c3) } else { (T::ZERO, T::ZERO) };
+            let (c2, c3) = if u < T::ONE {
+                (c2, c3)
+            } else {
+                (T::ZERO, T::ZERO)
+            };
             let s = u.sqrt();
             let w = T::ONE - s;
             let f = T::ONE + w * (c1 + w * (c2 + w * c3));

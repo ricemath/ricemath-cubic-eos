@@ -13,6 +13,7 @@ import importlib.util
 import platform
 import sys
 from pathlib import Path
+from typing import Any
 
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
@@ -24,7 +25,8 @@ DPS = 50
 
 spec = importlib.util.spec_from_file_location("formulas", ORACLE / "formulas.py")
 if spec is None or spec.loader is None:
-    raise RuntimeError("formulas")
+    msg = "formulas"
+    raise RuntimeError(msg)
 F = importlib.util.module_from_spec(spec)
 sys.modules["formulas"] = F
 spec.loader.exec_module(F)
@@ -39,7 +41,7 @@ FORMS = [
 PHASES = ("Vapor", "Liquid")
 
 
-def alpha_fn(form, par, tc):
+def alpha_fn(form: Any, par: Any, tc: Any) -> Any:
     """Return T -> alpha(T) from the plain definition."""
     p1, p2, p3 = (mpmath.mpf(v) for v in par)
     if form == "rk":
@@ -47,7 +49,7 @@ def alpha_fn(form, par, tc):
     if form == "twu":
         return lambda t: (t / tc) ** (p3 * (p2 - 1)) * mpmath.exp(p1 * (1 - (t / tc) ** (p3 * p2)))
 
-    def mc(t):
+    def mc(t: Any) -> Any:
         w = 1 - mpmath.sqrt(t / tc)
         f = 1 + p1 * w + (p2 * w**2 + p3 * w**3 if t < tc else 0)
         return f * f
@@ -55,30 +57,33 @@ def alpha_fn(form, par, tc):
     return mc
 
 
-def a_of(fam, form, par, comp, t):
+def a_of(fam: Any, form: Any, par: Any, comp: Any, t: Any) -> Any:
     """Return a(T) = Omega_a (R Tc)^2 / Pc alpha."""
     tc, pc, _ = (mpmath.mpf(v) for v in comp)
     oa, _ = F.omegas_o(fam)
     return oa * (F.gas() * tc) ** 2 / pc * alpha_fn(form, par, tc)(t)
 
 
-def b_of(fam, comp):
+def b_of(fam: Any, comp: Any) -> Any:
     """Return b = Omega_b R Tc / Pc."""
     tc, pc, _ = (mpmath.mpf(v) for v in comp)
     _, ob = F.omegas_o(fam)
     return ob * F.gas() * tc / pc
 
 
-def mix_ab(fam, form, par, comps, x, kij, t):
+def mix_ab(spec: Any, comps: Any, x: Any, kij: Any, t: Any) -> Any:
     """Return a, b, sum_j x_j a_ij of the one-fluid mixture."""
     xs = [mpmath.mpf(v) for v in x]
     tot = mpmath.fsum(xs)
     xs = [v / tot for v in xs]
-    ai = [a_of(fam, form, par, c, t) for c in comps]
+    fam = spec[0]
+    ai = [a_of(*spec, c, t) for c in comps]
     n = len(xs)
     k = mpmath.mpf(kij)
     sxa = [
-        mpmath.fsum(xs[j] * (1 - (k if i != j else 0)) * mpmath.sqrt(ai[i] * ai[j]) for j in range(n))
+        mpmath.fsum(
+            xs[j] * (1 - (k if i != j else 0)) * mpmath.sqrt(ai[i] * ai[j]) for j in range(n)
+        )
         for i in range(n)
     ]
     a = mpmath.fsum(xs[i] * sxa[i] for i in range(n))
@@ -86,43 +91,49 @@ def mix_ab(fam, form, par, comps, x, kij, t):
     return a, b, sxa
 
 
-def z_roots(fam, a, b, t, p):
+def z_roots(fam: Any, a: Any, b: Any, t: Any, p: Any) -> Any:
     """Return the real roots Z > B of the cubic, ascending, with A and B."""
     d1, d2 = F.deltas(fam)
     rt = F.gas() * t
     ra, rb = a * p / rt**2, b * p / rt
     u, w = d1 + d2, d1 * d2
-    coeffs = [1, (u - 1) * rb - 1, ra + w * rb * rb - u * rb * (rb + 1), -(ra * rb + w * rb * rb * (rb + 1))]
+    coeffs = [
+        1,
+        (u - 1) * rb - 1,
+        ra + w * rb * rb - u * rb * (rb + 1),
+        -(ra * rb + w * rb * rb * (rb + 1)),
+    ]
     roots = mpmath.polyroots(coeffs, maxsteps=500, extraprec=200)
     real = sorted(r.real for r in roots if abs(r.imag) < mpmath.mpf(10) ** -30 and r.real > rb)
     return real, ra, rb
 
 
-def pick(roots, phase):
+def pick(roots: Any, phase: Any) -> Any:
     """Return the largest (Vapor) or smallest (Liquid) root, or None."""
     if phase == "Liquid" and len(roots) < 2:
         return None
     return roots[-1] if phase == "Vapor" else roots[0]
 
 
-def fmt(v):
+def fmt(v: Any) -> Any:
     """Format an mpf with 20 significant digits."""
     return mpmath.nstr(v, 20)
 
 
-def comps_text(comps):
+def comps_text(comps: Any) -> Any:
     """Return the component column."""
     return ";".join(f"{tc!r}:{pc!r}:{w!r}" for tc, pc, w in comps)
 
 
-def ln_phi(fam, z, ra, rb, bi, two_sxa_over_a):
+def ln_phi(fam: Any, z: Any, red: Any, bi: Any, two_sxa_over_a: Any) -> Any:
     """Return ln phi from the closed form of the cubic (written out with logarithms)."""
+    ra, rb = red
     d1, d2 = F.deltas(fam)
     lg = mpmath.log((z + d1 * rb) / (z + d2 * rb))
     return bi * (z - 1) - mpmath.log(z - rb) - ra / (rb * (d1 - d2)) * (two_sxa_over_a - bi) * lg
 
 
-def pure_rows(famname, fam, form, par):
+def pure_rows(famname: Any, fam: Any, form: Any, par: Any) -> Any:
     """Rows of one pure component set for one form."""
     out = []
     d1, d2 = F.deltas(fam)
@@ -152,11 +163,20 @@ def pure_rows(famname, fam, form, par):
                     z = pick(roots, ph)
                     if z is not None:
                         out.append(["z_alpha", *base, repr(p), ph, "0", fmt(z)])
-                        out.append(["ln_phi_alpha", *base, repr(p), ph, "0", fmt(ln_phi(fam, z, ra, rb, 1, 2))])
+                        out.append(
+                            [
+                                "ln_phi_alpha",
+                                *base,
+                                repr(p),
+                                ph,
+                                "0",
+                                fmt(ln_phi(fam, z, (ra, rb), 1, 2)),
+                            ]
+                        )
     return out
 
 
-def mix_rows(famname, fam, form, par):
+def mix_rows(famname: Any, fam: Any, form: Any, par: Any) -> Any:
     """Rows of the three-component mixture for one form."""
     out = []
     d1, d2 = F.deltas(fam)
@@ -165,7 +185,7 @@ def mix_rows(famname, fam, form, par):
         for tf in (250.0, 320.0, 450.0):
             t = mpmath.mpf(tf)
             base = [famname, form, *par, comps_text(COMPS), ";".join(x), kij, repr(tf)]
-            a, b, sxa = mix_ab(fam, form, par, COMPS, x, kij, t)
+            a, b, sxa = mix_ab((fam, form, par), COMPS, x, kij, t)
             v = mpmath.mpf(2.5e-4)
             pr = F.gas() * t / (v - b) - a / ((v + d1 * b) * (v + d2 * b))
             out.append(["mixture_pressure_alpha", *base, repr(float(v)), "-", "0", fmt(pr)])
@@ -178,12 +198,12 @@ def mix_rows(famname, fam, form, par):
                     out.append(["mixture_z_alpha", *base, repr(p), ph, "0", fmt(z)])
                     for i in range(3):
                         bi = b_of(fam, COMPS[i]) / b
-                        lp = ln_phi(fam, z, ra, rb, bi, 2 * sxa[i] / a)
+                        lp = ln_phi(fam, z, (ra, rb), bi, 2 * sxa[i] / a)
                         out.append(["mixture_ln_phi_alpha", *base, repr(p), ph, str(i), fmt(lp)])
     return out
 
 
-def main():
+def main() -> None:
     """Write tests/data/alpha.tsv."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
@@ -198,8 +218,11 @@ def main():
             out += mix_rows(famname, fam, form, par)
     header = "function\tfamily\tform\tp1\tp2\tp3\tcomps\tx\tkij\tt\targ\tphase\tidx\texpected"
     lines = [
-        f"# generator: tools/oracle/gen_alpha.py 1.0; date {date}; python {platform.python_version()}; "
-        f"mpmath {mpmath.__version__}; route O: mpmath {DPS} digits, derivatives by mpmath.diff",
+        (
+            f"# generator: tools/oracle/gen_alpha.py 1.0; date {date}; "
+            f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+            f"route O: mpmath {DPS} digits, derivatives by mpmath.diff"
+        ),
         header,
         *("\t".join(r) for r in out),
     ]
