@@ -18,6 +18,9 @@
 //! A nonnegative result of the existing two-trial stability test returns `Single`
 //! with NaN vapor fraction and the stable feed root. This is a screening result,
 //! not a proof of global stability against every possible trial composition.
+//! At a converged stability trial, modified distance is `1-sum(W)`. Thus the
+//! normalized trial times `1-distance` recovers its unnormalized amounts for an
+//! alternate K start. The smaller stable root identifies the liquid-like trial.
 //! Scratch length is `n*n + 12*n`: dense Jacobian, six solver vectors, and six
 //! evaluation vectors. No allocation; only the required prefix is modified.
 
@@ -239,20 +242,52 @@ pub fn pt_flash_stable<T: Float>(
             iterations: 0,
         });
     }
-    split(mix, z, (t, p), work, x, y)
+    split(mix, z, (t, p, distance), work, x, y)
+}
+
+fn initial<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    tp: (T, T, T),
+    u: &mut [T],
+    seed: &mut [T],
+    work: &mut [T],
+    trial: &[T],
+) -> Result<(), Error> {
+    let (t, p, distance) = tp;
+    let feed = mixture_params(mix, z, t, work)?.reduced(t, p);
+    let trial_params = mixture_params(mix, trial, t, work)?.reduced(t, p);
+    let feed_root = z_phase(mix.family(), feed.a, feed.b, Phase::Stable)?;
+    let trial_root = z_phase(mix.family(), trial_params.a, trial_params.b, Phase::Stable)?;
+    let sign = if trial_root < feed_root {
+        -T::ONE
+    } else {
+        T::ONE
+    };
+    let sum = z.iter().fold(T::ZERO, |s, &v| s + v);
+    for (ui, c) in u.iter_mut().zip(mix.components()) {
+        *ui = wilson_ln_k(c, t, p)?;
+    }
+    for ((si, &xi), &zi) in seed.iter_mut().zip(trial).zip(z) {
+        *si = if zi > T::ZERO {
+            sign * (xi * (T::ONE - distance) / (zi / sum)).ln()
+        } else {
+            T::ZERO
+        };
+    }
+    Ok(())
 }
 
 fn split<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
-    tp: (T, T),
+    tp: (T, T, T),
     work: &mut [T],
     x: &mut [T],
     y: &mut [T],
 ) -> Result<Flash<T>, Error> {
-    let (t, p) = tp;
+    let (t, p, distance) = tp;
     let n = mix.count();
-    let sum = z.iter().fold(T::ZERO, |s, &v| s + v);
     let (a, rest) = work.split_at_mut(n * n);
     let (u, rest) = rest.split_at_mut(n);
     let (r, rest) = rest.split_at_mut(n);
@@ -260,18 +295,10 @@ fn split<T: Float>(
     let (candidate, rest) = rest.split_at_mut(n);
     let (trial_r, rest) = rest.split_at_mut(n);
     let (step, eval) = rest.split_at_mut(n);
-    for (ui, c) in u.iter_mut().zip(mix.components()) {
-        *ui = wilson_ln_k(c, t, p)?;
-    }
-    // Keep the stability trial as an alternate start when Wilson cannot form a split.
-    for ((si, &xi), &zi) in step.iter_mut().zip(x.iter()).zip(z) {
-        *si = if zi > T::ZERO {
-            (xi / (zi / sum)).ln()
-        } else {
-            T::ZERO
-        };
-    }
-    if evaluate(mix, z, (t, p), u, r, eval, x, y).is_err() {
+    initial(mix, z, (t, p, distance), u, step, eval, x)?;
+    if !matches!(evaluate(mix, z, (t, p), u, r, eval, x, y),
+        Ok(f) if f.v > T::ZERO && f.v < T::ONE)
+    {
         u.copy_from_slice(step);
     }
     prev.fill(T::ZERO);
