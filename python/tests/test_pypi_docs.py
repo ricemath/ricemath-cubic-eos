@@ -65,7 +65,7 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the build matrix of the wheel job, when the table is read, then each row has a build."""
+    """Given the wheel matrix, when the table is read, then each row has a build."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     names = re.findall(r"^\s+- \{ name: ([\w-]+),", workflow, re.MULTILINE)
     assert names
