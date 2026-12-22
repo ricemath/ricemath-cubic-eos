@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add Rust caller-supplied RK1949, Twu and Mathias-Copeman alpha derivatives and pure/mixture pressure, Z and fugacity functions.
+
 - Add Rust regular bubble/dew branch continuation with caller buffers and sampled maxima; critical points and global extrema remain deferred.
 - Add Rust PH and PS flashes with caller polynomial heat capacities and pure-component phase splits.
 

@@ -78,6 +78,7 @@
 mod error;
 mod float;
 
+pub mod alpha;
 pub mod batch;
 pub mod envelope;
 pub mod eos;
