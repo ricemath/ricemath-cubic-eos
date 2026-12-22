@@ -134,10 +134,15 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    rust_only = {heading for heading, body in blocks
+                 if "**Availability:** Rust only." in body}
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
-                          page_errors(path.name, path.read_text(encoding="utf-8"), canonical))
+                          page_errors(path.name, path.read_text(encoding="utf-8"),
+                                      canonical if path in {reference, root / "README.md"}
+                                      else {key: value for key, value in canonical.items()
+                                            if key not in rust_only}))
     return errors
 
 
