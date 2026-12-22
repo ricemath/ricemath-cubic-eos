@@ -1,44 +1,51 @@
 # X60: Redlich-Kwong (1949), Twu, Mathias-Copeman alpha functions
 
-Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
+Status: **implemented in Rust** in `src/alpha.rs`, with `spec/alpha.yaml` and
+`tests/alpha.rs`. Existing `Family` variants and functions retain their behavior.
 
-C and wasm/TypeScript: nothing is built in Rust for this part, so no C ABI (`capi/`) or wasm export is added (2026-12-16).
+Use `Family::Srk` with `AlphaForm::Rk1949` for Redlich-Kwong 1949. The family supplies
+the critical constants and cubic shape; the new functions supply the chosen alpha.
+`AlphaForm::Twu { l, m, n }` and `AlphaForm::MathiasCopeman { c1, c2, c3 }` accept
+finite caller parameters. There are no fitted constants or parameter tables.
+Derivations are in the module documentation; citations have `read: none` and
+`locator: missing`. No paper or external code was read.
 
-Go: nothing is built in Rust for this part, so no function is added to the Go module (`go/`) (2026-12-16).
+## Public signatures
 
-Python (ctypes and pyo3): nothing is built in Rust for this part, so no Python binding is added (2026-12-16).
+```rust
+pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDerivs<T>, Error>
+pub fn pure_a_derivs<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T) -> Result<AlphaDerivs<T>, Error>
+pub fn pressure_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, v: T) -> Result<T, Error>
+pub fn z_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, p: T, phase: Phase) -> Result<T, Error>
+pub fn ln_phi_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, p: T, phase: Phase) -> Result<(T, T), Error>
+pub fn mixture_pressure_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], t: T, v: T, work: &mut [T]) -> Result<T, Error>
+pub fn mixture_z_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], cond: &Conditions<T>, work: &mut [T]) -> Result<T, Error>
+pub fn mixture_ln_phi_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], cond: &Conditions<T>, work: &mut [T], out: &mut [T]) -> Result<T, Error>
+```
 
-Ada and Perl: nothing is built in Rust for this part, so no Ada port and no Perl binding is added (2026-12-16).
+`AlphaDerivs<T>` contains `value`, `d1`, and `d2`, with derivatives taken with
+respect to temperature in K. Alpha is dimensionless; attraction is in Pa m⁶/mol².
+`Conditions<T>` contains `t` in K, `p` in Pa, and `phase: Phase`.
+Mixtures normalize caller amounts, use the existing symmetric kij, and require
+`ALPHA_WORK * n` scratch entries (`ALPHA_WORK = 2`). Fugacity output needs n entries.
+Pressure uses molar volume in m³/mol and returns Pa; Z and ln phi are dimensionless.
 
-MATLAB/Octave and Excel (Office.js and XLL): nothing is built in Rust for this part, so no MATLAB/Octave or Excel function is added (2026-12-16).
+## Validation
 
-## Search
+`tools/oracle/gen_alpha.py` generates `tests/data/alpha.tsv` using independent
+mpmath definitions, numerical temperature derivatives and polynomial roots.
+`tests/alpha.rs` replays every operation in f64 and f32, checks alpha(Tc) = 1,
+checks the Mathias-Copeman reduction to Soave when c2 = c3 = 0, and rejects invalid
+arguments. The reference data and generator are unchanged by the documentation fix.
 
-- `src/` has no Redlich-Kwong (1949) family, no Twu alpha and no Mathias-Copeman alpha. A name search for
-  `twu`, `mathias`, `copeman`, `redlich` finds only the text "Soave-Redlich-Kwong" in `src/lib.rs` and `src/eos.rs`.
-- `src/eos.rs` has the families `VanDerWaals`, `Srk`, `Pr`, `Pr78`, all with the one-parameter alpha
-  `(1 + m (1 - sqrt(T/Tc)))^2`.
+## Deferred scope and limitations
 
-## Function list
-
-| Function | State | Reason |
-|---|---|---|
-| Redlich-Kwong (1949) family | left out | Recorded decision (1). |
-| Twu alpha function | left out | Recorded decision (1), reasons (2), (3). |
-| Mathias-Copeman alpha function | left out | Recorded decision (1), reasons (2), (3). |
-
-## Reasons
-
-1. `PLAN.md`, "Scope cuts", item 5: "The Redlich-Kwong (1949) family, Twu or Mathias-Copeman alpha functions and
-   other cubic forms are not" in release 0.1. `PLAN.md` "Later, not in 0.1" lists other alpha functions and families.
-2. `AGENTS.md` section 2: a row may not change `tests/fixtures/`, `tools/` or `tests/common/`. `tools/oracle` has no
-   case for these functions, so independent reference values cannot be made here. Hand-typed values break the fixture rule.
-3. `AGENTS.md` section 4: no paper is available offline, so no equation or coefficient can be cited as read.
-4. `AGENTS.md` section 3: a function row edits only its own module; a new family changes `Family` in `src/eos.rs`
-   and the fixed contract in `spec/eos.yaml`. That needs an owner decision.
-
-## What the owner must decide to start the work
-
-- Lift scope cut 5 in `PLAN.md`.
-- Allow `tools/oracle` to make reference cases for each function, and supply the source papers.
-- Choose between new functions with a method abbreviation in the name and new `Family` variants.
+- C, WebAssembly, Python, Go, Java, Ada, Perl, MATLAB/Octave and Excel bindings or
+  ports remain for their language tasks. This task adds only the Rust API.
+- No new `Family` variant is needed: the explicit alpha functions preserve the
+  original family API and results.
+- Residual-property, flash and phase-envelope solvers continue to use their
+  existing alpha choices. This extension provides pressure, Z and fugacity calls.
+- Mathias-Copeman uses c2 and c3 only below Tc; at and above Tc it uses c1 alone.
+  Its second derivative can be discontinuous at Tc. Parameter validity beyond
+  finite values and a positive root factor is the caller's responsibility.

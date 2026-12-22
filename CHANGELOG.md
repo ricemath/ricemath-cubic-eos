@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust caller-supplied RK1949, Twu and Mathias-Copeman alpha derivatives and pure/mixture pressure, Z and fugacity functions.
+
 - Add Rust `flash_stable::pt_flash_stable` with stability screening, dominant-eigenvalue acceleration and safeguarded Newton steps.
 
 ## Unreleased
