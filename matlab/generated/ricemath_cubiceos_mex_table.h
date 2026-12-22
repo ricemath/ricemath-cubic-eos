@@ -391,6 +391,92 @@ static mxArray *call_pt_flash_f32(const mxArray *const *in, mwIndex i, mxClassID
     mxSetField(result, 0, "out", result_out);
     return result;
 }
+static mxArray *call_pt_flash_stable(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 0, comps);
+    rm_cubiceos_mixture mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    mxArray *result_x = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
+    mxArray *result_y = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
+    rm_cubiceos_flash out;
+    int32_t status = rm_cubiceos_pt_flash_stable(&mixture, z, mxGetNumberOfElements(in[5]), scalar(in[6]), scalar(in[7]), vector(result_x, &empty), vector(result_y, &empty), n, &out, detail);
+    if (status != 0) {
+        mxDestroyArray(result_x);
+        mxDestroyArray(result_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    const char *fields_out[] = {"v", "z_liquid", "z_vapor", "phase", "iterations"};
+    mxArray *result_out = mxCreateStructMatrix(1, 1, 5, fields_out);
+    mxArray *value_v = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_v, 0, out.v);
+    mxSetField(result_out, 0, "v", value_v);
+    mxArray *value_z_liquid = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_z_liquid, 0, out.z_liquid);
+    mxSetField(result_out, 0, "z_liquid", value_z_liquid);
+    mxArray *value_z_vapor = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_z_vapor, 0, out.z_vapor);
+    mxSetField(result_out, 0, "z_vapor", value_z_vapor);
+    mxArray *value_phase = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_phase, 0, out.phase);
+    mxSetField(result_out, 0, "phase", value_phase);
+    mxArray *value_iterations = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_iterations, 0, out.iterations);
+    mxSetField(result_out, 0, "iterations", value_iterations);
+    const char *fields[] = {"x", "y", "out"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "x", result_x);
+    mxSetField(result, 0, "y", result_y);
+    mxSetField(result, 0, "out", result_out);
+    return result;
+}
+static mxArray *call_pt_flash_stable_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 0, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    mxArray *result_x = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
+    mxArray *result_y = mxCreateNumericMatrix((mwSize)(n), 1, cls, mxREAL);
+    rm_cubiceos_flash_f32 out;
+    int32_t status = rm_cubiceos_pt_flash_stable_f32(&mixture, z, mxGetNumberOfElements(in[5]), (float)scalar(in[6]), (float)scalar(in[7]), vector(result_x, &empty), vector(result_y, &empty), n, &out, detail);
+    if (status != 0) {
+        mxDestroyArray(result_x);
+        mxDestroyArray(result_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    const char *fields_out[] = {"v", "z_liquid", "z_vapor", "phase", "iterations"};
+    mxArray *result_out = mxCreateStructMatrix(1, 1, 5, fields_out);
+    mxArray *value_v = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_v, 0, (double)out.v);
+    mxSetField(result_out, 0, "v", value_v);
+    mxArray *value_z_liquid = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_z_liquid, 0, (double)out.z_liquid);
+    mxSetField(result_out, 0, "z_liquid", value_z_liquid);
+    mxArray *value_z_vapor = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_z_vapor, 0, (double)out.z_vapor);
+    mxSetField(result_out, 0, "z_vapor", value_z_vapor);
+    mxArray *value_phase = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_phase, 0, (double)out.phase);
+    mxSetField(result_out, 0, "phase", value_phase);
+    mxArray *value_iterations = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(value_iterations, 0, (double)out.iterations);
+    mxSetField(result_out, 0, "iterations", value_iterations);
+    const char *fields[] = {"x", "y", "out"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "x", result_x);
+    mxSetField(result, 0, "y", result_y);
+    mxSetField(result, 0, "out", result_out);
+    return result;
+}
 static mxArray *call_mixture_check(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
 {
     (void)i;
@@ -1251,6 +1337,7 @@ static const Entry entries[] = {
     {"tangent_plane_distance", call_tangent_plane_distance, call_tangent_plane_distance_f32, 9, 1},
     {"stability_test", call_stability_test, call_stability_test_f32, 8, 1},
     {"pt_flash", call_pt_flash, call_pt_flash_f32, 8, 1},
+    {"pt_flash_stable", call_pt_flash_stable, call_pt_flash_stable_f32, 8, 1},
     {"mixture_check", call_mixture_check, call_mixture_check_f32, 5, 1},
     {"mixture_params", call_mixture_params, call_mixture_params_f32, 7, 1},
     {"reduced", call_reduced, call_reduced_f32, 5, 0},

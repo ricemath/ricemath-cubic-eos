@@ -91,6 +91,8 @@ int32_t rm_cubiceos_stability_test(const rm_cubiceos_mixture *mixture, const dou
 int32_t rm_cubiceos_stability_test_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float p, float *out, size_t out_len, float *tm, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_pt_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double p, double *x, double *y, size_t xy_len, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_pt_flash_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float p, float *x, float *y, size_t xy_len, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_pt_flash_stable(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double p, double *x, double *y, size_t xy_len, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_pt_flash_stable_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float p, float *x, float *y, size_t xy_len, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
 /* C group: mixture parameters, roots and vapor fraction */
 int32_t rm_cubiceos_mixture_check(const rm_cubiceos_mixture *mixture, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_mixture_check_f32(const rm_cubiceos_mixture_f32 *mixture, rm_cubiceos_error_detail *detail);

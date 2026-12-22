@@ -704,6 +704,36 @@ Not in this language: deltas, family, components, count, kij, log_term, ln_z_min
 
 - 0.1.2: first release of the Java package. It covers every function of the C library that can be called from Java, with `double` and `float` forms.
 
+### pt_flash_stable
+
+`Cubiceos.ptFlashStable(mixture, z, t, p)` returns `Flash`.
+The overload with `MixtureF32`, `float[]` and `float` inputs returns `FlashF32`.
+
+```java
+var c = new Cubiceos.Component(190.6, 4.6e6, 0.011);
+var m = new Cubiceos.Mixture(Family.PR, new Cubiceos.Component[]{c}, null);
+var f = Cubiceos.ptFlashStable(m, new double[]{1.0}, 300.0, 1e5);
+System.out.println(f.phase()); // SINGLE
+```
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Inputs:** A mixture with at most 64 components, nonnegative feed amounts with positive sum,
+finite positive temperature `t` in K and pressure `p` in Pa. The C composition buffers
+need at least n entries each. The C detail pointer may be null. Scratch is internal.
+
+**Result:** Dimensionless vapor fraction and roots, phase code, iteration count, and
+normalized liquid and vapor compositions. A nonnegative stability screen returns
+Single (C code 3), NaN vapor fraction and the feed in both compositions.
+
+**It fails when:** Inputs are invalid, a property is unavailable, or stability or
+split iteration fails. C returns a status and optional detail; Java throws
+`CubicEosException`. C outputs remain unchanged on failure. Buffer tails are untouched.
+
+**Method:** Two stability trials precede accelerated substitution and safeguarded
+Newton steps. The trials do not prove global stability. The split has a 500-step cap.
+
+
 ## Technical notes
 
 - Source: https://github.com/ricemath/ricemath-cubic-eos/tree/main/java
