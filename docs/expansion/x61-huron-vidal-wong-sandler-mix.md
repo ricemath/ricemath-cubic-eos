@@ -44,3 +44,16 @@ Go port (`go/`), checked 2026-12-16: nothing is listed as built in the function 
 Python (ctypes and pyo3) support, checked 2026-12-16: nothing is listed as built, so no Python binding is added.
 Ada and Perl support, checked 2026-12-16: nothing is listed as built in the function list above, so no Ada function and no Perl binding is added.
 MATLAB/Octave and Excel (Office.js and XLL) support, checked 2026-12-16: nothing is listed as built in the function list above, so no MATLAB, Octave or Excel function is added.
+
+## Update 2026-12-22: built in Rust (`src/mixing_ge.rs`, spec `spec/mixing_ge.yaml`)
+
+The owner lifted scope cuts 3 and 4 for this item. New names only; `Mixture` is unchanged. Signatures (for later language tasks):
+
+- `KijModel::new(n: usize, a: &[T], b: &[T], c: &[T]) -> Result<KijModel<T>, Error>`; `KijModel::value(&self, i: usize, j: usize, t: T) -> T` (k_ij = A + B t + C / t)
+- `MixtureGe::new(family: Family, comps: &[Component<T>], kij: KijModel<T>) -> Result<MixtureGe<T>, Error>`; `count`, `family`
+- `vdw_asym_params(mix, x, t, work) -> Result<GeParams<T>, Error>`
+- `huron_vidal_params(mix, x, t, ge, ln_gamma, work) -> Result<GeParams<T>, Error>`
+- `wong_sandler_params(mix, x, t, ge, ln_gamma, work) -> Result<GeParams<T>, Error>`
+- `ln_phi_ge(mix, params, t, p, z, work, out) -> Result<(), Error>`; `GE_WORK = 4`; `GeParams { a, b }` with `reduced(t, p)`
+
+Left out: the volume-shift correlation (its constants need a document, and the crate holds no data table); activity models themselves (the caller gives gE and ln gamma); the C ABI, wasm and other language ports (later tasks). Derivations are in the module doc; the citation is `read: none`, `locator: missing`.

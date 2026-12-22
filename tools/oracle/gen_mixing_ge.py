@@ -73,14 +73,21 @@ def extensive(rule: str, ctx: tuple, n: list):
     nge = r * t * MARGULES * n[0] * n[1] / tot
     nb_lin = n[0] * bi[0] + n[1] * bi[1]
     if rule == "vdw":
-        n2a = sum(n[i] * n[j] * (1 - k[i][j]) * mpmath.sqrt(ai[i] * ai[j]) for i in range(2) for j in range(2))
+        n2a = sum(
+            n[i] * n[j] * (1 - k[i][j]) * mpmath.sqrt(ai[i] * ai[j])
+            for i in range(2)
+            for j in range(2)
+        )
         return nb_lin, n2a
     nd_lin = n[0] * ai[0] / (bi[0] * r * t) + n[1] * ai[1] / (bi[1] * r * t)
     if rule == "hv":
         n_alpha = n[0] * ai[0] / bi[0] + n[1] * ai[1] / bi[1] - nge / big_l
         return nb_lin, nb_lin * n_alpha
     ei = [bi[i] - ai[i] / (r * t) for i in range(2)]
-    nq = sum(n[i] * n[j] * (ei[i] + ei[j]) / 2 * (1 - k[i][j]) for i in range(2) for j in range(2)) / tot
+    nq = (
+        sum(n[i] * n[j] * (ei[i] + ei[j]) / 2 * (1 - k[i][j]) for i in range(2) for j in range(2))
+        / tot
+    )
     nd = nd_lin - nge / (big_l * r * t)
     nb = tot * nq / (tot - nd)
     return nb, nd * nb * r * t
@@ -91,7 +98,9 @@ def residual(rule: str, ctx: tuple, n: list, vol):
     r, t, _, _, _, d1, d2, _ = ctx
     nb, n2a = extensive(rule, ctx, n)
     tot = n[0] + n[1]
-    return -tot * mpmath.log(1 - nb / vol) - n2a / (nb * r * t * (d1 - d2)) * mpmath.log((vol + d1 * nb) / (vol + d2 * nb))
+    return -tot * mpmath.log(1 - nb / vol) - n2a / (nb * r * t * (d1 - d2)) * mpmath.log(
+        (vol + d1 * nb) / (vol + d2 * nb)
+    )
 
 
 def row(rule: str, fam: int, pair: tuple, temp: float, pres: float, x1: float):
@@ -106,16 +115,27 @@ def row(rule: str, fam: int, pair: tuple, temp: float, pres: float, x1: float):
     p = mpf(pres)
     aa, bb = a * p / (r * t) ** 2, b * p / (r * t)
     s1, s2 = d1 + d2, d1 * d2
-    coef = [1, s1 * bb - bb - 1, s2 * bb**2 - s1 * bb**2 - s1 * bb + aa, -s2 * bb**3 - s2 * bb**2 - aa * bb]
-    roots = [z.real for z in mpmath.polyroots(coef, maxsteps=500, extraprec=200) if abs(z.imag) < mpf(10) ** -30 and z.real > bb]
+    coef = [
+        1,
+        s1 * bb - bb - 1,
+        s2 * bb**2 - s1 * bb**2 - s1 * bb + aa,
+        -s2 * bb**3 - s2 * bb**2 - aa * bb,
+    ]
+    roots = [
+        z.real
+        for z in mpmath.polyroots(coef, maxsteps=500, extraprec=200)
+        if abs(z.imag) < mpf(10) ** -30 and z.real > bb
+    ]
     z = max(roots)
     vol = z * r * t / p  # one mole
     out = []
     for i in range(2):
+
         def f(ni: mpf, i: int = i) -> mpf:
             n = [mpf(x[0]), mpf(x[1])]
             n[i] = ni
             return residual(rule, ctx, n, vol)
+
         out.append(mpmath.diff(f, x[i]) - mpmath.log(z))
         # Route X: central difference at 15 digits and a coarse step (a different precision and step).
         with mpmath.workdps(15):
@@ -150,7 +170,11 @@ def main() -> None:
                         for x1 in (0.3, 0.7):
                             a, b, z, lp, _ = row(rule, fam, pair, temp, pres, x1)
                             cols = f"{fam}\t{pi}\t{temp}\t{pres}\t{x1}\t{rule}"
-                            names = {"vdw": "vdw_asym_params", "hv": "huron_vidal_params", "ws": "wong_sandler_params"}
+                            names = {
+                                "vdw": "vdw_asym_params",
+                                "hv": "huron_vidal_params",
+                                "ws": "wong_sandler_params",
+                            }
                             first = "\t".join(mpmath.nstr(v, 30) for v in (a, b, z))
                             second = "\t".join(mpmath.nstr(v, 30) for v in (lp[0], lp[1], z))
                             body.append(f"{names[rule]}\t{cols}\t{first}")

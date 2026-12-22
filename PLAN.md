@@ -199,8 +199,8 @@ and global envelope extrema remain unfinished, as documented there.
 
 ## Later, not in 0.1
 
-Other alpha functions and families; excess-Gibbs mixing
-rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
+Other alpha functions and families;
+temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 
 ## Not measured or not done in the seed
