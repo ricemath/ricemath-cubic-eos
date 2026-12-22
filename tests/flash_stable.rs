@@ -55,9 +55,9 @@ fn invalid_arguments() {
             if expected == "z" { &[0.0, 0.0] } else { &[0.5, 0.5] },
             if expected == "t" { f64::NAN } else { 300.0 },
             if expected == "p" { 0.0 } else { 1e6 },
-            if expected == "work" { &mut [] } else { &mut work },
-            if expected == "x" { &mut [] } else { &mut x },
-            if expected == "y" { &mut [] } else { &mut y });
+            if expected == "work" { &mut [] } else { &mut work[..] },
+            if expected == "x" { &mut [] } else { &mut x[..] },
+            if expected == "y" { &mut [] } else { &mut y[..] });
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
 }
