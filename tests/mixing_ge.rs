@@ -51,7 +51,10 @@ fn rule<T: Float>(
     let (x1, x2) = (x[0].to_f64(), x[1].to_f64());
     let rt = 8.314_462_618_153_24 * t.to_f64();
     let ge = T::from_f64(rt * MARGULES * x1 * x2);
-    let lng = [T::from_f64(MARGULES * x2 * x2), T::from_f64(MARGULES * x1 * x1)];
+    let lng = [
+        T::from_f64(MARGULES * x2 * x2),
+        T::from_f64(MARGULES * x1 * x1),
+    ];
     match name {
         "vdw" => vdw_asym_params(mix, x, t, work),
         "hv" => huron_vidal_params(mix, x, t, ge, &lng, work),
@@ -60,35 +63,49 @@ fn rule<T: Float>(
 }
 
 fn close<T: Float>(y: T, o: f64) -> bool {
-    let (rel, abs) = if T::MANTISSA_DIGITS == 53 { (1e-9, 1e-12) } else { (1e-3, 1e-5) };
+    let (rel, abs) = if T::MANTISSA_DIGITS == 53 {
+        (1e-9, 1e-12)
+    } else {
+        (1e-3, 1e-5)
+    };
     (y.to_f64() - o).abs() <= rel * o.abs() + abs
 }
 
 fn replay<T: Float>() {
     let mut rows = 0;
-    for line in include_str!("data/mixing_ge.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+    for line in include_str!("data/mixing_ge.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+    {
         let f: Vec<&str> = line.split('\t').collect();
-        assert_eq!(f.len(), 11);
+        assert_eq!(f.len(), 10);
         let c = comps::<T>(f[2].parse().unwrap());
         let (ka, kb, kc) = (vec_of::<T>(&KA), vec_of::<T>(&KB), vec_of::<T>(&KC));
         let k = KijModel::new(2, &ka, &kb, &kc).unwrap();
         let mix = MixtureGe::new(family(f[1]), &c, k).unwrap();
         let x1: f64 = f[5].parse().unwrap();
         let x = vec_of::<T>(&[x1, 1.0 - x1]);
-        let (t, p) = (T::from_f64(f[3].parse().unwrap()), T::from_f64(f[4].parse().unwrap()));
+        let (t, p) = (
+            T::from_f64(f[3].parse().unwrap()),
+            T::from_f64(f[4].parse().unwrap()),
+        );
         let mut work = [T::ZERO; 2 * GE_WORK];
-        let par = rule(f[0], &mix, &x, t, &mut work).unwrap();
-        let o: Vec<f64> = f[6..].iter().map(|s| s.parse().unwrap()).collect();
-        assert!(close(par.a, o[0]) && close(par.b, o[1]), "a, b: {line}");
-        let r = par.reduced(t, p);
-        let z = z_phase(mix.family(), r.a, r.b, Phase::Vapor).unwrap();
-        assert!(close(z, o[2]), "z: {line}");
-        let mut out = [T::ZERO; 2];
-        ln_phi_ge(&mix, &par, t, p, z, &work, &mut out).unwrap();
-        assert!(close(out[0], o[3]) && close(out[1], o[4]), "ln phi: {line}");
+        let par = rule(f[6], &mix, &x, t, &mut work).unwrap();
+        let o: Vec<f64> = f[7..].iter().map(|s| s.parse().unwrap()).collect();
+        if f[0] == "ln_phi_ge" {
+            let mut out = [T::ZERO; 2];
+            ln_phi_ge(&mix, &par, t, p, T::from_f64(o[2]), &work, &mut out).unwrap();
+            assert!(close(out[0], o[0]) && close(out[1], o[1]), "ln phi: {line}");
+        } else {
+            assert!(close(par.a, o[0]) && close(par.b, o[1]), "a, b: {line}");
+            let r = par.reduced(t, p);
+            let z = z_phase(mix.family(), r.a, r.b, Phase::Vapor).unwrap();
+            assert!(close(z, o[2]), "z: {line}");
+        }
         rows += 1;
     }
-    assert_eq!(rows, 144);
+    assert_eq!(rows, 288);
 }
 
 #[test]
@@ -162,7 +179,11 @@ fn asymmetric_matrix_is_accepted_and_the_present_mixture_rejects_it() {
 }
 
 fn invalid<R>(r: Result<R, Error>, name: &str) {
-    assert!(matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name), "{name}");
+    let r = r.map(|_| ());
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name),
+        "{name}"
+    );
 }
 
 #[test]
@@ -170,7 +191,10 @@ fn invalid_inputs_are_named() {
     invalid(KijModel::<f64>::new(0, &[], &[], &[]), "n");
     invalid(KijModel::new(2, &[0.0; 3], &[], &[]), "kij_a");
     invalid(KijModel::new(2, &[], &[0.0, 0.0, 0.0, 1e-3], &[]), "kij_b");
-    invalid(KijModel::new(2, &[], &[], &[0.0, f64::NAN, 0.0, 0.0]), "kij_c");
+    invalid(
+        KijModel::new(2, &[], &[], &[0.0, f64::NAN, 0.0, 0.0]),
+        "kij_c",
+    );
     let c = comps::<f64>(0);
     let k1 = KijModel::new(1, &[], &[], &[]).unwrap();
     invalid(MixtureGe::new(Family::Pr, &c, k1), "comps");
@@ -186,24 +210,54 @@ fn invalid_inputs_are_named() {
     invalid(vdw_asym_params(&mix, &x, 300.0, &mut w[..7]), "work");
     let g = [0.0; 2];
     invalid(huron_vidal_params(&mix, &x, -1.0, 0.0, &g, &mut w), "t");
-    invalid(huron_vidal_params(&mix, &x, 300.0, f64::NAN, &g, &mut w), "ge");
-    invalid(huron_vidal_params(&mix, &x, 300.0, 0.0, &g[..1], &mut w), "ln_gamma");
-    invalid(huron_vidal_params(&mix, &x, 300.0, 0.0, &[0.0, f64::INFINITY], &mut w), "ln_gamma");
-    invalid(huron_vidal_params(&mix, &[-1.0, 2.0], 300.0, 0.0, &g, &mut w), "x");
-    invalid(wong_sandler_params(&mix, &x, 300.0, 0.0, &g, &mut w[..3]), "work");
+    invalid(
+        huron_vidal_params(&mix, &x, 300.0, f64::NAN, &g, &mut w),
+        "ge",
+    );
+    invalid(
+        huron_vidal_params(&mix, &x, 300.0, 0.0, &g[..1], &mut w),
+        "ln_gamma",
+    );
+    invalid(
+        huron_vidal_params(&mix, &x, 300.0, 0.0, &[0.0, f64::INFINITY], &mut w),
+        "ln_gamma",
+    );
+    invalid(
+        huron_vidal_params(&mix, &[-1.0, 2.0], 300.0, 0.0, &g, &mut w),
+        "x",
+    );
+    invalid(
+        wong_sandler_params(&mix, &x, 300.0, 0.0, &g, &mut w[..3]),
+        "work",
+    );
     invalid(wong_sandler_params(&mix, &x, 0.0, 0.0, &g, &mut w), "t");
-    invalid(wong_sandler_params(&mix, &x, 300.0, f64::NAN, &g, &mut w), "ge");
+    invalid(
+        wong_sandler_params(&mix, &x, 300.0, f64::NAN, &g, &mut w),
+        "ge",
+    );
     let par = vdw_asym_params(&mix, &x, 300.0, &mut w).unwrap();
     let mut out = [0.0; 2];
     let r = par.reduced(300.0, 1e6);
-    invalid(ln_phi_ge(&mix, &par, 300.0, 1e6, r.b * 0.5, &w, &mut out), "z");
+    invalid(
+        ln_phi_ge(&mix, &par, 300.0, 1e6, r.b * 0.5, &w, &mut out),
+        "z",
+    );
     invalid(ln_phi_ge(&mix, &par, 0.0, 1e6, 1.0, &w, &mut out), "t");
     invalid(ln_phi_ge(&mix, &par, 300.0, -1.0, 1.0, &w, &mut out), "p");
     invalid(ln_phi_ge(&mix, &par, 300.0, 1e6, 0.0, &w, &mut out), "z");
-    invalid(ln_phi_ge(&mix, &par, 300.0, 1e6, 1.0, &w[..3], &mut out), "work");
-    invalid(ln_phi_ge(&mix, &par, 300.0, 1e6, 1.0, &w, &mut out[..1]), "out");
+    invalid(
+        ln_phi_ge(&mix, &par, 300.0, 1e6, 1.0, &w[..3], &mut out),
+        "work",
+    );
+    invalid(
+        ln_phi_ge(&mix, &par, 300.0, 1e6, 1.0, &w, &mut out[..1]),
+        "out",
+    );
     let zero = GeParams { a: 0.0, b: 1e-5 };
-    invalid(ln_phi_ge(&mix, &zero, 300.0, 1e6, 1.0, &w, &mut out), "params");
+    invalid(
+        ln_phi_ge(&mix, &zero, 300.0, 1e6, 1.0, &w, &mut out),
+        "params",
+    );
 }
 
 #[test]

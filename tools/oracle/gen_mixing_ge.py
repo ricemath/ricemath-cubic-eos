@@ -149,8 +149,12 @@ def main() -> None:
                     for pres in (1.0e6, 5.0e6):
                         for x1 in (0.3, 0.7):
                             a, b, z, lp, _ = row(rule, fam, pair, temp, pres, x1)
-                            vals = "\t".join(mpmath.nstr(v, 30) for v in (a, b, z, lp[0], lp[1]))
-                            body.append(f"{rule}\t{fam}\t{pi}\t{temp}\t{pres}\t{x1}\t{vals}")
+                            cols = f"{fam}\t{pi}\t{temp}\t{pres}\t{x1}\t{rule}"
+                            names = {"vdw": "vdw_asym_params", "hv": "huron_vidal_params", "ws": "wong_sandler_params"}
+                            first = "\t".join(mpmath.nstr(v, 30) for v in (a, b, z))
+                            second = "\t".join(mpmath.nstr(v, 30) for v in (lp[0], lp[1], z))
+                            body.append(f"{names[rule]}\t{cols}\t{first}")
+                            body.append(f"ln_phi_ge\t{cols}\t{second}")
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "mixing_ge.tsv").write_text("\n".join(head + body) + "\n", encoding="utf-8")
 

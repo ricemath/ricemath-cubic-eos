@@ -167,7 +167,11 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     /// let k = KijModel::new(1, &[], &[], &[]).unwrap();
     /// assert_eq!(MixtureGe::new(Family::Pr, &c, k).unwrap().count(), 1);
     /// ```
-    pub fn new(family: Family, comps: &'a [Component<T>], kij: KijModel<'a, T>) -> Result<Self, Error> {
+    pub fn new(
+        family: Family,
+        comps: &'a [Component<T>],
+        kij: KijModel<'a, T>,
+    ) -> Result<Self, Error> {
         if comps.is_empty() || comps.len() != kij.n {
             return Err(Error::InvalidInput {
                 name: "comps",
@@ -214,12 +218,15 @@ impl<T: Float> GeParams<T> {
     }
 }
 
+/// The four parts of the work slice: `abar`, `bbar`, `a_i`, `b_i`.
+type Parts<'w, T> = (&'w mut [T], &'w mut [T], &'w mut [T], &'w mut [T]);
+
 /// Splits the work slice and fills `a_i`, `b_i` in the two scratch parts.
 fn split_pure<'w, T: Float>(
     mix: &MixtureGe<'_, T>,
     t: T,
     work: &'w mut [T],
-) -> Result<(&'w mut [T], &'w mut [T], &'w mut [T], &'w mut [T]), Error> {
+) -> Result<Parts<'w, T>, Error> {
     let n = mix.count();
     check_min_len("work", work.len(), GE_WORK * n)?;
     let (abar, rest) = work.split_at_mut(n);
@@ -253,7 +260,9 @@ fn check_ge<T: Float>(n: usize, ge: T, ln_gamma: &[T]) -> Result<(), Error> {
             reason: "needs one entry for each component",
         });
     }
-    ln_gamma.iter().try_for_each(|&v| check_finite("ln_gamma", v))
+    ln_gamma
+        .iter()
+        .try_for_each(|&v| check_finite("ln_gamma", v))
 }
 
 fn l_const<T: Float>(family: Family) -> T {

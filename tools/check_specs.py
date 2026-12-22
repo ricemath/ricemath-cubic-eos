@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
     "eos",
     "mixing",
+    "mixing_ge",
     "roots",
     "fugacity",
     "residual",
