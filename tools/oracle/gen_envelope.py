@@ -30,11 +30,11 @@ def equations(family: int, case: dict, branch: int, q: list, typ: type) -> list:
     return [u + v - lp for u, lp, v in zip(q[:n], pl, pv, strict=True)] + [log(total)]
 
 
-def jacobian(family: int, case: dict, branch: int, q: list) -> mp.matrix:
+def jacobian(family: int, case: dict, branch: int, q: list) -> list:
     """Differentiate high precision equations, independently of float differences."""
-    def equation(*args: object) -> list:
+    def equation(*args: mp.mpf) -> list:
         return equations(family, case, branch, list(args), mp.mpf)
-    return mp.calculus.optimization.jacobian(mp, equation, mp.matrix(q))
+    return mp.jacobian(equation, mp.matrix(q)).tolist()
 
 
 def point(case: dict, branch: int, q: list, typ: type) -> list:
@@ -63,7 +63,7 @@ def segment(family: int, case: dict, branch: int, temp: int) -> list:
             augmented = mp.matrix(n + 2)
             for i in range(n + 1):
                 for j in range(n + 2):
-                    augmented[i, j] = jac[i, j]
+                    augmented[i, j] = jac[i][j]
             augmented[n + 1, coord] = 1
             tangent = mp.lu_solve(augmented, mp.matrix([0] * (n + 1) + [1]))
             if mp.fdot(tangent, previous) < 0:
@@ -72,7 +72,7 @@ def segment(family: int, case: dict, branch: int, temp: int) -> list:
             tangent /= abs(tangent[coord])
             prediction = [a + b / 32 for a, b in zip(q, tangent, strict=True)]
             target = prediction[coord]
-            def square(*args: object, coord: int = coord, target: object = target) -> list:
+            def square(*args: mp.mpf, coord: int = coord, target: mp.mpf = target) -> list:
                 return [*equations(family, case, branch, list(args), mp.mpf), args[coord] - target]
             q = list(mp.findroot(square, prediction, tol=mp.mpf("1e-45")))
             previous = tangent
