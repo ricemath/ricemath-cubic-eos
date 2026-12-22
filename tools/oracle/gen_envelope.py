@@ -32,7 +32,7 @@ def equations(family: int, case: dict, branch: int, q: list, typ: type) -> list:
 
 def jacobian(family: int, case: dict, branch: int, q: list) -> list:
     """Differentiate high precision equations, independently of float differences."""
-    def equation(*args: mp.mpf) -> list:
+    def equation(*args: object) -> list:
         return equations(family, case, branch, list(args), mp.mpf)
     return mp.jacobian(equation, mp.matrix(q)).tolist()
 
@@ -72,8 +72,9 @@ def segment(family: int, case: dict, branch: int, temp: int) -> list:
             tangent /= abs(tangent[coord])
             prediction = [a + b / 32 for a, b in zip(q, tangent, strict=True)]
             target = prediction[coord]
-            def square(*args: mp.mpf, coord: int = coord, target: mp.mpf = target) -> list:
-                return [*equations(family, case, branch, list(args), mp.mpf), args[coord] - target]
+            def square(*args: object, coord: int = coord, target: object = target) -> list:
+                return [*equations(family, case, branch, list(args), mp.mpf),
+                        mp.mpf(args[coord]) - mp.mpf(target)]
             q = list(mp.findroot(square, prediction, tol=mp.mpf("1e-45")))
             previous = tangent
         target = float(q[coord])
