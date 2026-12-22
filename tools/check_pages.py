@@ -124,6 +124,15 @@ def available_functions(
             if key not in availability or language in availability[key]}
 
 
+def page_language(root: Path, reference: Path, path: Path) -> str:
+    """Identify pages that document the Rust core or the native Go port."""
+    if path in {reference, root / "README.md"}:
+        return "Rust"
+    if path in {root / "go/README.md", root / "docs/go.md"}:
+        return "Go"
+    return "Other"
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical reference and all marked language pages."""
     reference = root / "docs/pages/functions.md"
@@ -145,18 +154,13 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
-    availability = {heading: set(match[1].removesuffix(" only").split(", "))
-                    for heading, body in blocks
-                    if (match := re.search(r"\*\*Availability:\*\* ([^.]+)\.", body))}
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
                           page_errors(path.name, path.read_text(encoding="utf-8"),
                                       available_functions(
                                           canonical, availability,
-                                          language=("Rust" if path in {reference, root / "README.md"}
-                                                    else "Go" if path in {root / "go/README.md", root / "docs/go.md"}
-                                                    else "Other"),
+                                          language=page_language(root, reference, path),
                                       )))
     return errors
 
@@ -167,7 +171,8 @@ def self_test() -> None:
     reference = {"extension": "An extension.", "base": "A base call."}
     assert available_functions(reference, availability, language="Go") == reference
     assert available_functions(reference, availability, language="Rust") == reference
-    assert available_functions(reference, availability, language="Other") == {"base": "A base call."}
+    other = available_functions(reference, availability, language="Other")
+    assert other == {"base": "A base call."}
     canonical = {"rafter_length": "Tells you how long to cut a rafter."}
     page = (f"# Example\n{LANGUAGES}\n\n### RafterLength\n\n**In plain words:** "
             f"{canonical['rafter_length']}\n\n## Release notes\n\n{FOOTER}")
