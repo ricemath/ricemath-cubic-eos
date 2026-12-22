@@ -81,11 +81,54 @@ fn phase_total<T: Float>(mix: &Mixture<'_, T>, q: &[T], t: T, p: T, root: T, ent
             100.0 * index
                 + c0 * (tt - 300.0)
                 + c1 * (tt * tt - 90000.0) / 2.0
-                + c2 * (tt * tt * tt - 27000000.0) / 3.0
+                + c2 * (tt * tt * tt - 27_000_000.0) / 3.0
         };
         total += fraction * term;
     }
     T::from_f64(total)
+}
+
+fn test_coefficients<T: Float>(n: usize) -> Vec<[T; 3]> {
+    (0..n)
+        .map(|i| {
+            [
+                T::from_f64(30.0 + 5.0 * f64::from(u32::try_from(i).unwrap())),
+                T::from_f64(0.01),
+                T::from_f64(0.00001),
+            ]
+        })
+        .collect()
+}
+fn test_models<T: Float>(coeffs: &[[T; 3]]) -> Vec<IdealGasCp<'_, T>> {
+    coeffs
+        .iter()
+        .enumerate()
+        .map(|(i, coefficients)| IdealGasCp {
+            coefficients,
+            t_ref: T::from_f64(300.0),
+            p_ref: T::from_f64(1e5),
+            h_ref: T::from_f64(100.0 * f64::from(u32::try_from(i).unwrap())),
+            s_ref: T::from_f64(f64::from(u32::try_from(i).unwrap())),
+        })
+        .collect()
+}
+fn old_residuals<T: Float>() {
+    // The shared replay helper also proves that pre-existing residual reference values remain unchanged.
+    let report = common::replay::<T, _>("residual_enthalpy", |a| {
+        let c = common::case(a[1].to_f64());
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(common::family(a[0].to_f64()), &comps, &kij)?;
+        residual_enthalpy(
+            &mix,
+            &c.x::<T>(),
+            a[2],
+            a[3],
+            a[4],
+            &mut vec![T::ZERO; 6 * comps.len()],
+        )
+    });
+    assert!(report.counts().0 > 0);
 }
 
 fn replay<T: Float>() {
@@ -103,26 +146,8 @@ fn replay<T: Float>() {
         let kij = c.kij::<T>();
         let mix = Mixture::new(common::family(num(1)), &comps, &kij).unwrap();
         let n = comps.len();
-        let coeffs: Vec<_> = (0..n)
-            .map(|i| {
-                [
-                    T::from_f64(30.0 + 5.0 * f64::from(u32::try_from(i).unwrap())),
-                    T::from_f64(0.01),
-                    T::from_f64(0.00001),
-                ]
-            })
-            .collect();
-        let cp: Vec<_> = coeffs
-            .iter()
-            .enumerate()
-            .map(|(i, coefficients)| IdealGasCp {
-                coefficients,
-                t_ref: T::from_f64(300.0),
-                p_ref: T::from_f64(1e5),
-                h_ref: T::from_f64(100.0 * f64::from(u32::try_from(i).unwrap())),
-                s_ref: T::from_f64(f64::from(u32::try_from(i).unwrap())),
-            })
-            .collect();
+        let coeffs = test_coefficients::<T>(n);
+        let cp = test_models(&coeffs);
         let t = num(4);
         let input = EnergyFlashInput {
             p: T::from_f64(num(5)),
@@ -185,22 +210,7 @@ fn replay<T: Float>() {
         checked += 1;
     }
     assert_eq!(checked, 64);
-    // The shared replay helper also proves that pre-existing residual reference values remain unchanged.
-    let report = common::replay::<T, _>("residual_enthalpy", |a| {
-        let c = common::case(a[1].to_f64());
-        let comps = c.comps::<T>();
-        let kij = c.kij::<T>();
-        let mix = Mixture::new(common::family(a[0].to_f64()), &comps, &kij)?;
-        residual_enthalpy(
-            &mix,
-            &c.x::<T>(),
-            a[2],
-            a[3],
-            a[4],
-            &mut vec![T::ZERO; 6 * comps.len()],
-        )
-    });
-    assert!(report.counts().0 > 0);
+    old_residuals::<T>();
 }
 
 #[test]
@@ -220,7 +230,7 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
         omega: 0.011,
     }];
     let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
-    let good_cp = IdealGasCp {
+    let cp = IdealGasCp {
         coefficients: &[30.0],
         t_ref: 300.0,
         p_ref: 1e5,
@@ -235,11 +245,11 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
     };
     for solve in [ph_flash, ps_flash] {
         let check =
-            |cp: &[IdealGasCp<'_, f64>], input, z: &[f64], lengths: [usize; 3], expected| {
+            |models: &[IdealGasCp<'_, f64>], input, z: &[f64], lengths: [usize; 3], expected| {
                 let result = solve(
                     &mix,
                     z,
-                    cp,
+                    models,
                     input,
                     &mut vec![0.0; lengths[0]],
                     &mut vec![0.0; lengths[1]],
@@ -252,54 +262,26 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
             };
         check(&[], good, &[1.0], [6, 1, 1], "ideal");
         for z in [&[][..], &[0.0], &[-1.0], &[f64::NAN], &[f64::INFINITY]] {
-            check(&[good_cp], good, z, [6, 1, 1], "z");
+            check(&[cp], good, z, [6, 1, 1], "z");
         }
         for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-            check(
-                &[good_cp],
-                EnergyFlashInput { p: bad, ..good },
-                &[1.0],
-                [6, 1, 1],
-                "p",
-            );
-            check(
-                &[good_cp],
-                EnergyFlashInput { t_min: bad, ..good },
-                &[1.0],
-                [6, 1, 1],
-                "t_min",
-            );
-            check(
-                &[good_cp],
-                EnergyFlashInput { t_max: bad, ..good },
-                &[1.0],
-                [6, 1, 1],
-                "t_max",
-            );
-            check(
-                &[IdealGasCp {
-                    t_ref: bad,
-                    ..good_cp
-                }],
-                good,
-                &[1.0],
-                [6, 1, 1],
-                "t_ref",
-            );
-            check(
-                &[IdealGasCp {
-                    p_ref: bad,
-                    ..good_cp
-                }],
-                good,
-                &[1.0],
-                [6, 1, 1],
-                "p_ref",
-            );
+            for (input, name) in [
+                (EnergyFlashInput { p: bad, ..good }, "p"),
+                (EnergyFlashInput { t_min: bad, ..good }, "t_min"),
+                (EnergyFlashInput { t_max: bad, ..good }, "t_max"),
+            ] {
+                check(&[cp], input, &[1.0], [6, 1, 1], name);
+            }
+            for (model, name) in [
+                (IdealGasCp { t_ref: bad, ..cp }, "t_ref"),
+                (IdealGasCp { p_ref: bad, ..cp }, "p_ref"),
+            ] {
+                check(&[model], good, &[1.0], [6, 1, 1], name);
+            }
         }
         for bad in [f64::NAN, f64::INFINITY] {
             check(
-                &[good_cp],
+                &[cp],
                 EnergyFlashInput {
                     target: bad,
                     ..good
@@ -308,69 +290,44 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
                 [6, 1, 1],
                 "target",
             );
-            check(
-                &[IdealGasCp {
-                    h_ref: bad,
-                    ..good_cp
-                }],
-                good,
-                &[1.0],
-                [6, 1, 1],
-                "h_ref",
-            );
-            check(
-                &[IdealGasCp {
-                    s_ref: bad,
-                    ..good_cp
-                }],
-                good,
-                &[1.0],
-                [6, 1, 1],
-                "s_ref",
-            );
-            check(
-                &[IdealGasCp {
-                    coefficients: &[bad],
-                    ..good_cp
-                }],
-                good,
-                &[1.0],
-                [6, 1, 1],
-                "coefficients",
-            );
+            for (model, name) in [
+                (IdealGasCp { h_ref: bad, ..cp }, "h_ref"),
+                (IdealGasCp { s_ref: bad, ..cp }, "s_ref"),
+                (
+                    IdealGasCp {
+                        coefficients: &[bad],
+                        ..cp
+                    },
+                    "coefficients",
+                ),
+            ] {
+                check(&[model], good, &[1.0], [6, 1, 1], name);
+            }
         }
         check(
             &[IdealGasCp {
                 coefficients: &[],
-                ..good_cp
+                ..cp
             }],
             good,
             &[1.0],
             [6, 1, 1],
             "coefficients",
         );
-        check(
-            &[good_cp],
-            EnergyFlashInput {
-                t_max: good.t_min,
-                ..good
-            },
-            &[1.0],
-            [6, 1, 1],
-            "t_max",
-        );
-        check(
-            &[good_cp],
-            EnergyFlashInput {
-                t_max: good.t_min - 1.0,
-                ..good
-            },
-            &[1.0],
-            [6, 1, 1],
-            "t_max",
-        );
+        for bound in [good.t_min, good.t_min - 1.0] {
+            check(
+                &[cp],
+                EnergyFlashInput {
+                    t_max: bound,
+                    ..good
+                },
+                &[1.0],
+                [6, 1, 1],
+                "t_max",
+            );
+        }
         for (lengths, name) in [([5, 1, 1], "work"), ([6, 0, 1], "x"), ([6, 1, 0], "y")] {
-            check(&[good_cp], good, &[1.0], lengths, name);
+            check(&[cp], good, &[1.0], lengths, name);
         }
     }
 }

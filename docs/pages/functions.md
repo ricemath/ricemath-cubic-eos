@@ -877,12 +877,33 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Uses the number type's finite-value test.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+## Caloric flashes (Rust)
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+### ph_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
-<!-- user-page -->
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
+
+### ps_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
 
 ## Pressure–enthalpy and pressure–entropy flashes (Rust)
 
@@ -919,3 +940,10 @@ Overflow and inner EOS errors pass through; unresolved caloric residuals return
 `NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
 searched globally. The embedded Flash iteration count is zero for pure saturation.
 See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

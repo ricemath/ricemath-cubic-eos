@@ -124,6 +124,8 @@ def check(root: Path) -> list[str]:
     text = reference.read_text(encoding="utf-8")
     blocks = sections(text)
     canonical = {heading: plain_words(body) for heading, body in blocks}
+    rust_only = {heading for heading, body in blocks
+                 if "**Availability:** Rust only." in body}
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:
@@ -137,7 +139,10 @@ def check(root: Path) -> list[str]:
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
-                          page_errors(path.name, path.read_text(encoding="utf-8"), canonical))
+                          page_errors(path.name, path.read_text(encoding="utf-8"),
+                                      canonical if path in {reference, root / "README.md"} else
+                                      {key: value for key, value in canonical.items()
+                                       if key not in rust_only}))
     return errors
 
 
