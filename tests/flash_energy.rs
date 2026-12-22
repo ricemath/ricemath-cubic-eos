@@ -377,7 +377,13 @@ fn given_pure_feed_with_zero_component_when_in_dome_then_inactive_data_has_no_ef
         },
         base,
     ];
-    for (solve, residual) in [(ph_flash, residual_enthalpy), (ps_flash, residual_entropy)] {
+    for entropy in [false, true] {
+        let solve = if entropy { ps_flash } else { ph_flash };
+        let residual = if entropy {
+            residual_entropy
+        } else {
+            residual_enthalpy
+        };
         let l = residual(&pure, &[1.0], t, 1e6, zl, &mut [0.0; 6]).unwrap();
         let v = residual(&pure, &[1.0], t, 1e6, zv, &mut [0.0; 6]).unwrap();
         let target = 0.6 * l + 0.4 * v;
@@ -414,7 +420,7 @@ fn given_rust_only_function_docs_when_checked_then_other_languages_need_no_stub(
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy, sys, tempfile
 from pathlib import Path
 api = runpy.run_path(sys.argv[1])
@@ -441,7 +447,7 @@ with tempfile.TemporaryDirectory() as folder:
     ref = root / 'docs/pages/functions.md'
     ref.write_text(ref.read_text().replace('**Availability:** Rust only.', ''))
     assert any('go/README.md: missing function: ph_flash' in e for e in api['check'](root))
-"#,
+",
         ])
         .arg(script)
         .output()
