@@ -1,1 +1,0 @@
-Resolved merge conflicts in CHANGELOG.md (kept both entries) and PLAN.md (Later list: dropped PH/PS flash, since dev-002 adds it, and the items HEAD already removed: stability, acceleration, envelopes). No markers left.
