@@ -8,7 +8,7 @@ The files in `.github/workflows/` are the template for the other libraries.
 Each file has one `env` block at the top. Change only these values for another library.
 
 | Name | Meaning | Files | Value in this library |
-| --- | --- | --- |
+| --- | --- | --- | --- |
 | `LIB_CRATE` | Name of the main crate | `release-ci.yml` | `ricemath-cubic-eos` |
 | `LIB_CAPI_PACKAGE` | Cargo package of the C library | all three | `ricemath-cubic-eos-capi` |
 | `LIB_CAPI_FILE` | File stem of the C library | `release-ci.yml`, `c-release.yml` | `ricemath_cubic_eos_capi` |
