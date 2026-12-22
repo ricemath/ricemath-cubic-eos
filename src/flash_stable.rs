@@ -305,38 +305,62 @@ fn split<T: Float>(
             );
         }
         prev.copy_from_slice(r);
-        let mut accepted = false;
-        for accelerated in [true, false] {
-            let mut damping = T::ONE;
-            while damping >= T::EPSILON {
-                for (((ci, &ui), &si), &ri) in candidate
-                    .iter_mut()
-                    .zip(u.iter())
-                    .zip(step.iter())
-                    .zip(r.iter())
-                {
-                    *ci = ui + damping * if accelerated { si } else { ri };
-                }
-                if let Ok(trial) = evaluate(mix, z, (t, p), candidate, trial_r, eval, x, y) {
-                    if norm(trial_r) < size && trial.v > T::ZERO && trial.v < T::ONE {
-                        u.copy_from_slice(candidate);
-                        accepted = true;
-                        break;
-                    }
-                }
-                damping = damping / T::from_f64(2.0);
-            }
-            if accepted {
-                break;
-            }
-        }
-        if !accepted {
-            return Err(Error::NoConvergence {
-                reason: "stable flash line search failed",
-            });
-        }
+        search(
+            mix,
+            z,
+            (t, p),
+            (u, r, step),
+            (candidate, trial_r, eval),
+            (x, y),
+        )?;
     }
     Err(Error::NoConvergence {
         reason: "stable PT flash exceeded 500 steps",
     })
+}
+
+fn search<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    tp: (T, T),
+    state: (&mut [T], &[T], &[T]),
+    scratch: (&mut [T], &mut [T], &mut [T]),
+    phases: (&mut [T], &mut [T]),
+) -> Result<(), Error> {
+    let (t, p) = tp;
+    let (u, r, step) = state;
+    let (candidate, trial_r, eval) = scratch;
+    let (x, y) = phases;
+    let size = norm(r);
+    let mut accepted = false;
+    for accelerated in [true, false] {
+        let mut damping = T::ONE;
+        while damping >= T::EPSILON {
+            for (((ci, &ui), &si), &ri) in candidate
+                .iter_mut()
+                .zip(u.iter())
+                .zip(step.iter())
+                .zip(r.iter())
+            {
+                *ci = ui + damping * if accelerated { si } else { ri };
+            }
+            if let Ok(trial) = evaluate(mix, z, (t, p), candidate, trial_r, eval, x, y) {
+                if norm(trial_r) < size && trial.v > T::ZERO && trial.v < T::ONE {
+                    u.copy_from_slice(candidate);
+                    accepted = true;
+                    break;
+                }
+            }
+            damping = damping / T::from_f64(2.0);
+        }
+        if accepted {
+            break;
+        }
+    }
+    if !accepted {
+        return Err(Error::NoConvergence {
+            reason: "stable flash line search failed",
+        });
+    }
+    Ok(())
 }
