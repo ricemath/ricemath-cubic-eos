@@ -244,22 +244,25 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
         t_max: 400.0,
     };
     for solve in [ph_flash, ps_flash] {
-        let check =
-            |models: &[IdealGasCp<'_, f64>], input, z: &[f64], lengths: [usize; 3], expected| {
-                let result = solve(
-                    &mix,
-                    z,
-                    models,
-                    input,
-                    &mut vec![0.0; lengths[0]],
-                    &mut vec![0.0; lengths[1]],
-                    &mut vec![0.0; lengths[2]],
-                );
-                assert!(
-                    matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
-                    "{expected}: {result:?}"
-                );
-            };
+        let check = |models: &[IdealGasCp<'_, f64>],
+                     input,
+                     z: &[f64],
+                     lengths: [usize; 3],
+                     expected: &str| {
+            let result = solve(
+                &mix,
+                z,
+                models,
+                input,
+                &mut vec![0.0; lengths[0]],
+                &mut vec![0.0; lengths[1]],
+                &mut vec![0.0; lengths[2]],
+            );
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+                "{expected}: {result:?}"
+            );
+        };
         check(&[], good, &[1.0], [6, 1, 1], "ideal");
         for z in [&[][..], &[0.0], &[-1.0], &[f64::NAN], &[f64::INFINITY]] {
             check(&[cp], good, z, [6, 1, 1], "z");
