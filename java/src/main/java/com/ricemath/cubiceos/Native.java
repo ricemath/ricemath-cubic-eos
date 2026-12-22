@@ -93,8 +93,8 @@ final class Native {
                     Files.deleteIfExists(file);
                     Files.deleteIfExists(dir);
                 } catch (IOException e) {
-                    file.toFile().deleteOnExit();
                     dir.toFile().deleteOnExit();
+                    file.toFile().deleteOnExit();
                 }
             }, "cubiceos-native-cleanup"));
             Files.copy(in, file);

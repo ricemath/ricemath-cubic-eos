@@ -21,6 +21,27 @@ public final class LoaderTest {
         } else if (args.length == 1 && args[0].equals("loaded")) {
             ErrorTest.check(!Cubiceos.version().isEmpty(), "packed version");
         } else {
+            String originalOs = System.getProperty("os.name");
+            String originalArch = System.getProperty("os.arch");
+            String[][] cases = {
+                {"Linux", "amd64", "linux-x86_64", "libricemath_cubic_eos_capi.so"},
+                {"Linux", "aarch64", "linux-aarch64", "libricemath_cubic_eos_capi.so"},
+                {"Mac OS X", "x86_64", "macos-x86_64", "libricemath_cubic_eos_capi.dylib"},
+                {"Darwin", "arm64", "macos-aarch64", "libricemath_cubic_eos_capi.dylib"},
+                {"Windows 11", "amd64", "windows-x86_64", "ricemath_cubic_eos_capi.dll"},
+                {"Windows 11", "aarch64", "windows-aarch64", "ricemath_cubic_eos_capi.dll"}
+            };
+            try {
+                for (String[] item : cases) {
+                    System.setProperty("os.name", item[0]);
+                    System.setProperty("os.arch", item[1]);
+                    ErrorTest.check(Native.platform().equals(item[2]), "platform " + item[0] + "/" + item[1]);
+                    ErrorTest.check(Native.fileName().equals(item[3]), "filename " + item[2]);
+                }
+            } finally {
+                System.setProperty("os.name", originalOs);
+                System.setProperty("os.arch", originalArch);
+            }
             Path root = Files.createTempDirectory("cubiceos-loader-test-");
             String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
             for (String mode : new String[] {"loaded", "missing"}) {
