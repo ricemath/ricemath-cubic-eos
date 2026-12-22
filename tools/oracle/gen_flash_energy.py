@@ -31,6 +31,8 @@ def coefficients(index: int, dtype: type) -> list[float]:
 
 def ideal(q: list, t: float, p: float, *, coarse: bool, dtype: type) -> tuple:
     """Integrate Cp and Cp/T by quadrature, rather than porting Rust antiderivatives."""
+    if coarse:
+        q, t, p = list(map(float, q)), float(t), float(p)
     h, s = 0, 0
     for i, fraction in enumerate(q):
         if fraction == 0:
