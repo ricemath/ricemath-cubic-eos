@@ -17,6 +17,7 @@ MODULES = [
     "alpha",
     "eos",
     "mixing",
+    "mixing_ge",
     "roots",
     "fugacity",
     "residual",
