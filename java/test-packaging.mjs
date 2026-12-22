@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { delimiter } from 'node:path';
 import test from 'node:test';
 
-const jar = process.argv[2] ?? 'target/java/ricemath-cubic-eos.jar';
+const jar = process.env.RICEMATH_JAVA_TEST_JAR ?? 'target/java/ricemath-cubic-eos.jar';
 const env = { ...process.env };
 for (const key of [
   'RICEMATH_CUBIC_EOS_LIB',
@@ -27,7 +27,7 @@ function run(name, args = []) {
       `com.ricemath.cubiceos.${name}`,
       ...args,
     ],
-    { env, encoding: 'utf8', timeout: 55_000, maxBuffer: 4 * 1024 * 1024 },
+    { env, encoding: 'utf8', timeout: 25_000, maxBuffer: 4 * 1024 * 1024 },
   );
   assert.ifError(result.error);
   assert.equal(result.status, 0, `${name}: ${result.stdout}\n${result.stderr}`);

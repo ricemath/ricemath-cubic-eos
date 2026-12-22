@@ -23,4 +23,4 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-cubic-eos.jar -C "$classes" . -C target/java/resources .
 # A supplied multi-platform jar is the artifact replayed by the release workflow.
 packed=${2:-target/java/ricemath-cubic-eos.jar}
-node --test java/test-packaging.mjs "$packed"
+RICEMATH_JAVA_TEST_JAR="$packed" node --test java/test-packaging.mjs
