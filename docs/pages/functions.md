@@ -1050,7 +1050,8 @@ assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
 use ricemath_cubic_eos::alpha::{AlphaForm, pure_a_derivs};
 use ricemath_cubic_eos::{Component, Family, pure_a};
 let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
-let d = pure_a_derivs(Family::Srk, AlphaForm::Rk1949, &c, c.tc).unwrap();
+let d = pure_a_derivs(Family::Srk, AlphaForm::Rk1949, &c,
+    c.tc).unwrap();
 let a = pure_a(Family::Srk, &c, c.tc).unwrap();
 assert!((d.value - a).abs() <= 1e-12 * a);
 ```
@@ -1073,7 +1074,8 @@ assert!((d.value - a).abs() <= 1e-12 * a);
 use ricemath_cubic_eos::alpha::{AlphaForm, pressure_alpha};
 use ricemath_cubic_eos::{Component, Family};
 let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
-let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0, 1e-3).unwrap();
+let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0,
+    1e-3).unwrap();
 assert!(p > 0.0);
 ```
 
@@ -1095,7 +1097,8 @@ assert!(p > 0.0);
 use ricemath_cubic_eos::alpha::{AlphaForm, z_alpha};
 use ricemath_cubic_eos::{Component, Family, Phase};
 let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
-let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5, Phase::Vapor).unwrap();
+let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5,
+    Phase::Vapor).unwrap();
 assert!(z > 0.9 && z < 1.0);
 ```
 
@@ -1117,7 +1120,8 @@ assert!(z > 0.9 && z < 1.0);
 use ricemath_cubic_eos::alpha::{AlphaForm, ln_phi_alpha};
 use ricemath_cubic_eos::{Component, Family, Phase};
 let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
-let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5, Phase::Vapor).unwrap();
+let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0,
+    1e5, Phase::Vapor).unwrap();
 assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 ```
 
@@ -1136,7 +1140,8 @@ assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 **Method:** Normalizes amounts and mixes attraction by geometric means with the supplied kij and co-volume by mole fractions before evaluating pressure.
 
 ```rust
-use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, mixture_pressure_alpha};
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm,
+    mixture_pressure_alpha};
 use ricemath_cubic_eos::{Component, Family, Mixture};
 let comps = [
     Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
@@ -1145,7 +1150,8 @@ let comps = [
 let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
 let forms = [AlphaForm::Rk1949; 2];
 let mut work = [0.0; 2 * ALPHA_WORK];
-let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3, &mut work).unwrap();
+let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3,
+    &mut work).unwrap();
 assert!(p > 0.0);
 ```
 
@@ -1164,13 +1170,15 @@ assert!(p > 0.0);
 **Method:** Mixes attraction and co-volume, builds reduced parameters, and selects the phase root.
 
 ```rust
-use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions, mixture_z_alpha};
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_z_alpha};
 use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
 let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
 let mut work = [0.0; ALPHA_WORK];
 let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
-let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut work).unwrap();
+let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut
+    work).unwrap();
 assert!(z > 0.9 && z < 1.0);
 ```
 
@@ -1189,7 +1197,8 @@ assert!(z > 0.9 && z < 1.0);
 **Method:** Uses geometric-mean mixture attraction and the residual Helmholtz composition derivative at the selected phase root.
 
 ```rust
-use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions, mixture_ln_phi_alpha};
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_ln_phi_alpha};
 use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
 let comps = [
     Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
@@ -1199,7 +1208,8 @@ let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
 let forms = [AlphaForm::Rk1949; 2];
 let (mut work, mut out) = ([0.0; 2 * ALPHA_WORK], [0.0; 2]);
 let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
-let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut work, &mut out).unwrap();
+let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
+    work, &mut out).unwrap();
 assert!(z < 1.0 && out[0] < 0.0);
 ```
 
