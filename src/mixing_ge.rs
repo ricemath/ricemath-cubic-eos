@@ -84,6 +84,10 @@ impl<'a, T: Float> KijModel<'a, T> {
     /// assert_eq!(k.value(0, 1, 300.0), 0.02);
     /// assert_eq!(k.value(1, 0, 300.0), -0.01);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`vdw_asym_params`] and [`ln_phi_ge`].
     pub fn new(n: usize, a: &'a [T], b: &'a [T], c: &'a [T]) -> Result<Self, Error> {
         if n == 0 {
             return Err(Error::InvalidInput {
@@ -128,6 +132,10 @@ impl<'a, T: Float> KijModel<'a, T> {
     /// let k = KijModel::new(2, &[0.0_f64, 0.1, 0.1, 0.0], &[0.0, 1e-4, 1e-4, 0.0], &[]).unwrap();
     /// assert!((k.value(0, 1, 300.0) - 0.13).abs() < 1e-15);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`KijModel::new`] and [`vdw_asym_params`].
     #[must_use]
     pub fn value(&self, i: usize, j: usize, t: T) -> T {
         let idx = i * self.n + j;
@@ -167,6 +175,10 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     /// let k = KijModel::new(1, &[], &[], &[]).unwrap();
     /// assert_eq!(MixtureGe::new(Family::Pr, &c, k).unwrap().count(), 1);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`vdw_asym_params`] and [`ln_phi_ge`].
     pub fn new(
         family: Family,
         comps: &'a [Component<T>],
@@ -185,12 +197,50 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     }
 
     /// The number of components.
+    ///
+    /// # Usage
+    ///
+    /// Returns the dimensionless number of components supplied to the constructor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::mixing_ge::{KijModel, MixtureGe};
+    /// use ricemath_cubic_eos::{Component, Family};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let k = KijModel::new(1, &[], &[], &[]).unwrap();
+    /// let mix = MixtureGe::new(Family::Pr, &c, k).unwrap();
+    /// assert_eq!(mix.count(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`MixtureGe::new`] and [`MixtureGe::family`].
     #[must_use]
     pub fn count(&self) -> usize {
         self.comps.len()
     }
 
     /// The family of the equation of state.
+    ///
+    /// # Usage
+    ///
+    /// Returns the equation-of-state family supplied to the constructor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::mixing_ge::{KijModel, MixtureGe};
+    /// use ricemath_cubic_eos::{Component, Family};
+    /// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+    /// let k = KijModel::new(1, &[], &[], &[]).unwrap();
+    /// let mix = MixtureGe::new(Family::Pr, &c, k).unwrap();
+    /// assert_eq!(mix.family(), Family::Pr);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`MixtureGe::new`] and [`MixtureGe::count`].
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
@@ -208,6 +258,24 @@ pub struct GeParams<T> {
 
 impl<T: Float> GeParams<T> {
     /// `A = a P / (R T)^2` and `B = b P / (R T)` for the cubic in `Z`.
+    ///
+    /// # Usage
+    ///
+    /// Supply finite positive temperature `t` in K and pressure `p` in Pa.
+    /// The returned A and B are dimensionless. This conversion does not validate inputs.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::mixing_ge::GeParams;
+    /// let params = GeParams { a: 0.5_f64, b: 3e-5 };
+    /// let reduced = params.reduced(300.0, 1e6);
+    /// assert!(reduced.a > 0.0 && reduced.b > 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::z_phase`] and [`ln_phi_ge`].
     #[must_use]
     pub fn reduced(&self, t: T, p: T) -> Reduced<T> {
         let rt = gas::<T>() * t;
@@ -302,6 +370,10 @@ fn l_const<T: Float>(family: Family) -> T {
 /// let p = vdw_asym_params(&mix, &[0.5, 0.5], 300.0, &mut work).unwrap();
 /// assert!(p.a > 0.0 && p.b > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`huron_vidal_params`], [`wong_sandler_params`] and [`ln_phi_ge`].
 pub fn vdw_asym_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -369,6 +441,10 @@ pub fn vdw_asym_params<T: Float>(
 /// let p = huron_vidal_params(&mix, &[0.5, 0.5], 300.0, 100.0, &[0.05, 0.04], &mut work).unwrap();
 /// assert!(p.a > 0.0 && p.b > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`wong_sandler_params`] and [`ln_phi_ge`].
 pub fn huron_vidal_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -437,6 +513,10 @@ pub fn huron_vidal_params<T: Float>(
 /// let p = wong_sandler_params(&mix, &[0.5, 0.5], 300.0, 100.0, &[0.05, 0.04], &mut work).unwrap();
 /// assert!(p.a > 0.0 && p.b > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`huron_vidal_params`] and [`ln_phi_ge`].
 pub fn wong_sandler_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -529,6 +609,10 @@ pub fn wong_sandler_params<T: Float>(
 /// ln_phi_ge(&mix, &p, 300.0, 1e6, z, &work, &mut out).unwrap();
 /// assert!(out[0].is_finite() && out[1].is_finite());
 /// ```
+///
+/// # See also
+///
+/// [`vdw_asym_params`], [`huron_vidal_params`] and [`wong_sandler_params`].
 pub fn ln_phi_ge<T: Float>(
     mix: &MixtureGe<'_, T>,
     params: &GeParams<T>,
