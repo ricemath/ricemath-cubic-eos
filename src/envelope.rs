@@ -503,12 +503,7 @@ pub fn phase_envelope_with_options<T: Float>(
         .into());
     }
     check_min_len("points", options.points, 1)?;
-    let m = n.checked_add(2).ok_or_else(failed)?;
-    let size = m
-        .checked_mul(m)
-        .and_then(|v| m.checked_mul(8).and_then(|w| v.checked_add(w)))
-        .and_then(|v| n.checked_mul(7).and_then(|w| v.checked_add(w)))
-        .ok_or_else(failed)?;
+    let (m, size) = workspace_size(n)?;
     check_min_len("work", work.len(), size)?;
     let (work, _) = work.split_at_mut(size);
     let (matrix, rest) = work.split_at_mut(m * m);
@@ -535,6 +530,37 @@ pub fn phase_envelope_with_options<T: Float>(
         pivot,
         eval,
     };
+    trace(
+        &curve,
+        t,
+        options,
+        &mut solver,
+        (q, tangent, saved),
+        (out, incipient),
+    )
+}
+
+fn workspace_size(n: usize) -> Result<(usize, usize), Error> {
+    let m = n.checked_add(2).ok_or_else(failed)?;
+    let size = m
+        .checked_mul(m)
+        .and_then(|v| m.checked_mul(8).and_then(|w| v.checked_add(w)))
+        .and_then(|v| n.checked_mul(7).and_then(|w| v.checked_add(w)))
+        .ok_or_else(failed)?;
+    Ok((m, size))
+}
+
+fn trace<T: Float>(
+    curve: &Curve<'_, '_, T>,
+    t: T,
+    options: EnvelopeOptions<T>,
+    solver: &mut Newton<'_, T>,
+    vectors: (&mut [T], &mut [T], &mut [T]),
+    outputs: (&mut [EnvelopePoint<T>], &mut [T]),
+) -> Result<EnvelopeSummary, EnvelopeError> {
+    let (q, tangent, saved) = vectors;
+    let (out, incipient) = outputs;
+    let n = curve.feed.len();
     let mut summary = EnvelopeSummary {
         written: 0,
         max_temperature: 0,
@@ -553,17 +579,12 @@ pub fn phase_envelope_with_options<T: Float>(
     let mut step = options.step.abs();
     for index in 0..options.points {
         let result = append(
-            &curve,
-            t,
-            index,
-            &mut solver,
-            q,
-            tangent,
-            saved,
-            &mut coord,
-            &mut step,
-            out,
-            incipient,
+            curve,
+            (t, index),
+            solver,
+            (q, tangent, saved),
+            (&mut coord, &mut step),
+            (out, incipient),
         );
         let point = result.map_err(|error| EnvelopeError {
             error,
@@ -584,17 +605,16 @@ pub fn phase_envelope_with_options<T: Float>(
 
 fn append<T: Float>(
     curve: &Curve<'_, '_, T>,
-    t: T,
-    index: usize,
+    ti: (T, usize),
     solver: &mut Newton<'_, T>,
-    q: &mut [T],
-    tangent: &mut [T],
-    saved: &mut [T],
-    coord: &mut usize,
-    step: &mut T,
-    out: &mut [EnvelopePoint<T>],
-    incipient: &mut [T],
+    vectors: (&mut [T], &mut [T], &mut [T]),
+    parameter: (&mut usize, &mut T),
+    outputs: (&mut [EnvelopePoint<T>], &mut [T]),
 ) -> Result<EnvelopePoint<T>, Error> {
+    let (t, index) = ti;
+    let (q, tangent, saved) = vectors;
+    let (coord, step) = parameter;
+    let (out, incipient) = outputs;
     check_min_len("out", out.len(), index + 1)?;
     let n = curve.feed.len();
     // Division bounds the product before any output offset is formed.

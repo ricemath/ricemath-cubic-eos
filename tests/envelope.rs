@@ -67,7 +67,7 @@ fn regular<T: Float>(branch: EnvelopeBranch) {
         }
         assert!(point.z_liquid < point.z_vapor);
     }
-    assert!(points[1].t > points[0].t);
+    assert!(points[1].t > points[0].t, "{branch:?}: {points:?}");
     assert!(
         points
             .iter()
