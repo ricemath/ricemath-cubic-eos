@@ -8,7 +8,6 @@ from pathlib import Path
 import mpmath as mp
 import numpy as np
 import scipy
-
 from gen_stability import CASES, F, X
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,8 +23,8 @@ def generate(date: str) -> None:
     mp.mp.dps = 60
     lines = [
         f"# generator: tools/oracle/gen_flash_stable.py 1.0; date {date}",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}",
+        (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}"),
         "# O: 60-digit Newton; X: scipy root with independent cubic/fugacity forms",
         "# bound: k eps max(1,abs(O)); k=32768; f32 uses once-rounded case inputs",
         "function\tfamily\tcase\tt\tp\tprecision\tk\toracle\tx",
