@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Rust PH and PS flashes with caller polynomial heat capacities and pure-component phase splits.
+
 - Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
 - Require ARM64 cross tools and run NEON tests in the gate.
 

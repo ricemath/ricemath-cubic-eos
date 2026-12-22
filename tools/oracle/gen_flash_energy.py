@@ -39,13 +39,13 @@ def ideal(q: list, t: float, p: float, *, coarse: bool, dtype: type) -> tuple:
             continue
         cs = coefficients(i, dtype)
         if coarse:
-            dh = integrate.quad(lambda u: sum(a * u**k for k, a in enumerate(cs)), 300, t)[0]
-            ds = integrate.quad(lambda u: sum(a * u**k for k, a in enumerate(cs)) / u, 300, t)[0]
+            dh = integrate.quad(lambda u, cs=cs: sum(a * u**k for k, a in enumerate(cs)), 300, t)[0]
+            ds = integrate.quad(lambda u, cs=cs: sum(a * u**k for k, a in enumerate(cs)) / u, 300, t)[0]
             log, r = np.log, X.R
         else:
             cs = list(map(mp.mpf, cs))
-            dh = mp.quad(lambda u: mp.fsum(a * u**k for k, a in enumerate(cs)), [300, t])
-            ds = mp.quad(lambda u: mp.fsum(a * u**k for k, a in enumerate(cs)) / u, [300, t])
+            dh = mp.quad(lambda u, cs=cs: mp.fsum(a * u**k for k, a in enumerate(cs)), [300, t])
+            ds = mp.quad(lambda u, cs=cs: mp.fsum(a * u**k for k, a in enumerate(cs)) / u, [300, t])
             log, r = mp.log, F.gas()
         h += fraction * (100 * i + dh)
         s += fraction * (i + ds - r * log(fraction * p / 100000))
@@ -112,9 +112,9 @@ def generate(date: str) -> None:
                 coarse = {**state, "zl": zlx, "zv": zvx}
                 rows.extend(make_rows(fam, 1, ts, p, state, coarse, dtype, mode="dome", tx=tx))
         header = [
-            f"# generator: tools/oracle/gen_flash_energy.py 1.0; date {date}; "
+            (f"# generator: tools/oracle/gen_flash_energy.py 1.0; date {date}; "
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}",
+            f"numpy {np.__version__}; scipy {scipy.__version__}"),
             "# O: 60-digit EOS equilibrium and quadrature; X: scipy equilibrium and quadrature",
             "# caller Cp_i: [30+5*i, 0.01, 0.00001]; Tr=300 K; Pr=100000 Pa; hr=100*i; sr=i",
             "# bounds: relative 2e-8 f64, 3e-3 f32; absolute 1e-8 f64, 3e-4 f32",
