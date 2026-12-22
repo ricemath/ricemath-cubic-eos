@@ -714,7 +714,6 @@ javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/exa
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc java/src/main/java/com/ricemath/cubiceos/*.java
 cargo run --offline --locked $J --release --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/java/fixture_results.tsv 2> target/java/fixture_results.err
 bash java/build.sh
-java -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.PackagingTest
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=$PWD/target/release/libricemath_cubic_eos_capi.so"
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.CoverageTest capi/include/ricemath_cubiceos.h java/README.md
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.ReplayTest target/java/fixture_results.tsv wasm/src/lib.rs

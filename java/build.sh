@@ -23,10 +23,4 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-cubic-eos.jar -C "$classes" . -C target/java/resources .
 # A supplied multi-platform jar is the artifact replayed by the release workflow.
 packed=${2:-target/java/ricemath-cubic-eos.jar}
-separator=:
-if [ "$platform" = windows ]; then separator=';'; fi
-unset RICEMATH_CUBIC_EOS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-runner=(java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$packed$separator$tests")
-"${runner[@]}" com.ricemath.cubiceos.LoaderTest
-"${runner[@]}" com.ricemath.cubiceos.ReplayTest target/java/fixture_results.tsv wasm/src/lib.rs
-"${runner[@]}" com.ricemath.cubiceos.ErrorTest
+node --test java/test-packaging.mjs "$packed"
