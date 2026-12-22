@@ -72,3 +72,98 @@ fn invalid_arguments() {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
 }
+
+fn references<T: Float>(precision: &str) {
+    let mut count = 0;
+    for line in include_str!("data/flash_stable.tsv")
+        .lines()
+        .filter(|l| l.starts_with("pt_flash_stable\t"))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[5] != precision {
+            continue;
+        }
+        let num = |i: usize| f[i].parse::<f64>().unwrap();
+        let c = common::case(num(2));
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(common::family(num(1)), &comps, &kij).unwrap();
+        let n = comps.len();
+        let (mut work, mut x, mut y) = (
+            vec![T::ZERO; n * n + 12 * n],
+            vec![T::ZERO; n],
+            vec![T::ZERO; n],
+        );
+        let result = pt_flash_stable(
+            &mix,
+            &c.x::<T>(),
+            T::from_f64(num(3)),
+            T::from_f64(num(4)),
+            &mut work,
+            &mut x,
+            &mut y,
+        );
+        let flash = result.unwrap_or_else(|e| panic!("{line}: {e:?}"));
+        assert_eq!(flash.phase, FlashPhase::TwoPhase, "{line}");
+        let actual: Vec<_> = [flash.v, flash.z_liquid, flash.z_vapor]
+            .into_iter()
+            .chain(x)
+            .chain(y)
+            .map(Float::to_f64)
+            .collect();
+        for col in [7, 8] {
+            for (a, b) in actual
+                .iter()
+                .zip(f[col].split(',').map(|v| v.parse::<f64>().unwrap()))
+            {
+                assert!(
+                    (a - b).abs() <= num(6) * T::EPSILON.to_f64() * b.abs().max(1.0),
+                    "{line}: {a} != {b}"
+                );
+            }
+        }
+        count += 1;
+    }
+    assert_eq!(count, 13);
+}
+
+/// Given independent O and X references, when replayed, then both precisions meet bounds.
+#[test]
+fn independent_references() {
+    references::<f64>("64");
+    references::<f32>("32");
+    // Shared route P input validation is exercised through the existing fixture reader.
+    assert!(
+        common::replay::<f64, _>("wilson_k", |a| {
+            let comp = ricemath_cubic_eos::Component {
+                tc: a[0],
+                pc: a[1],
+                omega: a[2],
+            };
+            ricemath_cubic_eos::wilson_k(&comp, a[3], a[4])
+        })
+        .counts()
+        .0 > 0
+    );
+}
+
+/// Given stable pure and zero-support feeds, when screened, then no false split is returned.
+#[test]
+fn stable_and_zero_support() {
+    for id in [1.0, 2.0] {
+        let c = common::case(id);
+        let comps = c.comps::<f64>();
+        let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+        let n = comps.len();
+        let mut z = vec![0.0; n];
+        z[0] = 2.0;
+        let (mut work, mut x, mut y) = (vec![0.0; n * n + 12 * n], vec![0.0; n], vec![0.0; n]);
+        let f = pt_flash_stable(&mix, &z, 300.0, 1e5, &mut work, &mut x, &mut y).unwrap();
+        assert_eq!(f.phase, FlashPhase::Single);
+        assert!(f.v.is_nan());
+        assert_eq!(f.iterations, 0);
+        assert_eq!(x, y);
+        assert_eq!(x[0], 1.0);
+        assert_eq!(x.iter().sum::<f64>(), 1.0);
+    }
+}

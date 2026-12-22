@@ -40,3 +40,7 @@ The specifications in `spec/` record each source below with `read: none`. No sou
 | Michelsen and Mollerup, *Thermodynamic Models: Fundamentals and Computational Aspects* | missing | none |
 | Textbook cubic-root (Cardano) methods, van der Waals one-fluid mixing and residual Helmholtz departure formulas | missing | none |
 | mpmath, numpy and scipy reference values | route O, S and X values only | none |
+
+The stable PT flash derives geometric-tail dominant-eigenvalue acceleration and finite-difference
+Newton equations in `src/flash_stable.rs`. No source text was read (`read: none`, locator `missing`).
+Its new references use the existing mpmath and scipy backends, never the Rust implementation.

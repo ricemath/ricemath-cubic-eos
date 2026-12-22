@@ -1,0 +1,27 @@
+# Derived here; no external source text read.
+name: flash_stable
+module: flash_stable
+status: implemented
+row: CUBICEOS-STABLE-FLASH-RS
+functions: [pt_flash_stable]
+signatures: |
+  pub fn pt_flash_stable<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, p: T, work: &mut [T], x: &mut [T], y: &mut [T]) -> Result<Flash<T>, Error>
+summary: "stability-screened PT flash with safeguarded dominant-eigenvalue and Newton steps"
+fixture: data/flash_stable.tsv pt_flash_stable
+formula: "r(u)=ln phi(L)-ln phi(V)-u; lambda=(r dot previous)/(previous dot previous); du=r/(1-lambda); Newton J du=-r. Derivation in src/flash_stable.rs."
+range_note: "finite positive t (K), p (Pa); n nonnegative finite z with positive finite sum; work n*n+12*n, x and y at least n; Single is a nonnegative two-trial stability screen with NaN v, not a global stability proof"
+citations:
+  - source: "Dominant-eigenvalue geometric-tail acceleration and finite-difference Newton; equations derived in module doc"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath Newton equilibrium equations; generated f64 and once-rounded f32 inputs"
+    test: tests/flash_stable.rs
+  - route: X
+    what: "scipy root with independent numpy cubic roots and fugacity forms"
+    test: tests/flash_stable.rs
+  - route: P
+    what: "equal fugacities, material balance, agreement with legacy flash, stable and zero-support feeds, bounded arguments, shared case reader"
+    test: tests/flash_stable.rs
+types: [f32, f64]
