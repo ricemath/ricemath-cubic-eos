@@ -32,7 +32,9 @@
 //!   `wilson_bubble_temperature`, `wilson_dew_temperature`, `wilson_vapor_fraction` and
 //!   `wilson_flash` (Wilson K-value estimates);
 //! - module [`flash_stable`]: `pt_flash_stable` (stability-screened, accelerated PT flash);
-//! - module [`mixing`]: `mixture_d2a_dt2`.
+//! - module [`mixing`]: `mixture_d2a_dt2`;
+//! - module [`mixing_ge`]: `KijModel`, `MixtureGe`, `vdw_asym_params`, `huron_vidal_params`,
+//!   `wong_sandler_params`, `ln_phi_ge` (asymmetric and temperature-dependent `kij`, excess-Gibbs rules).
 //!
 //! ```
 //! use ricemath_cubic_eos::fugacity::{
@@ -86,6 +88,7 @@ pub mod flash_energy;
 pub mod flash_stable;
 pub mod fugacity;
 pub mod mixing;
+pub mod mixing_ge;
 pub mod rachford_rice;
 pub mod residual;
 pub mod roots;
