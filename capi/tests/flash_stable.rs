@@ -1,4 +1,5 @@
 //! Given generated stable-flash cases, the C ABI preserves values and error details.
+#![cfg(test)]
 use ricemath_cubic_eos_capi as c;
 
 #[test]
