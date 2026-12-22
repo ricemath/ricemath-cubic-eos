@@ -43,6 +43,14 @@ fn given_invalid_temperature_when_stable_flash_then_outputs_unchanged() {
     assert_eq!((x, y, out.v), ([123.0], [456.0], 789.0));
 }
 
+fn case_values<T: ricemath_cubic_eos::Float>(case: &str, field: &str) -> Vec<T> {
+    let row = include_str!("../../tests/fixtures/cases.tsv").lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .find(|row| row.len() == 3 && row[0] == case && row[1] == field).unwrap();
+    if row[2] == "-" { return vec![]; }
+    row[2].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect()
+}
+
 macro_rules! reference_test {
     ($name:ident, $real:ty, $precision:literal, $call:ident) => {
         #[test]
@@ -58,20 +66,7 @@ macro_rules! reference_test {
                 }
                 let number = |i: usize| fields[i].parse::<f64>().unwrap();
                 let case = fields[2];
-                let values = |field: &str| -> Vec<$real> {
-                    let row = include_str!("../../tests/fixtures/cases.tsv")
-                        .lines()
-                        .map(|line| line.split('\t').collect::<Vec<_>>())
-                        .find(|row| row.len() == 3 && row[0] == case && row[1] == field)
-                        .unwrap();
-                    if row[2] == "-" {
-                        return vec![];
-                    }
-                    row[2]
-                        .split(',')
-                        .map(|v| <$real>::from_f64(v.parse().unwrap()))
-                        .collect()
-                };
+                let values = |field| case_values::<$real>(case, field);
                 let comps: Vec<_> = values("tc")
                     .into_iter()
                     .zip(values("pc"))
