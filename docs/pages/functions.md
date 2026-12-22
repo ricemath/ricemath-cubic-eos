@@ -1004,18 +1004,14 @@ assert_eq!(summary.written, 4);
 
 **Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Excess-Gibbs mixing rules and asymmetric interaction matrices
 
 Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.
 
 ### value
+
+**Availability:** Rust only.
+
 **In plain words:** Gives the interaction parameter k_ij of one pair at one temperature. The matrix may be asymmetric.
 
 **Inputs:** `i`, `j` (index): component numbers. `t` (K): temperature > 0.
@@ -1027,6 +1023,9 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Method:** Evaluates the stated form with the caller's A, B and C.
 
 ### vdw_asym_params
+
+**Availability:** Rust only.
+
 **In plain words:** Finds the mixture a and b with the van der Waals one-fluid rule and an asymmetric, temperature-dependent k_ij. Call it first, then ln_phi_ge.
 
 **Inputs:** `mix` (no unit): a MixtureGe. `x` (1 or mol): n finite entries >= 0 with a sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 4 * n entries (GE_WORK * n).
@@ -1038,6 +1037,9 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Method:** a = sum x_i x_j (1 - k_ij) sqrt(a_i a_j); b = sum x_i b_i.
 
 ### huron_vidal_params
+
+**Availability:** Rust only.
+
 **In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
 
 **Inputs:** `mix`, `x`, `t`, `work` as for vdw_asym_params. `ge` (J/mol): finite molar excess Gibbs energy. `ln_gamma` (1): n finite values at the same t and x.
@@ -1049,6 +1051,9 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Method:** b = sum x_i b_i and a / b = sum x_i a_i / b_i - gE / L; the derivation is in the module doc.
 
 ### wong_sandler_params
+
+**Availability:** Rust only.
+
 **In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
 
 **Inputs:** As for huron_vidal_params.
@@ -1060,6 +1065,9 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Method:** b = Q / (1 - D) and a = D b R T; the derivation is in the module doc.
 
 ### ln_phi_ge
+
+**Availability:** Rust only.
+
 **In plain words:** Finds the natural log of the fugacity coefficient of each component for any rule of this module.
 
 **Inputs:** `mix`, `params` (the result of the rule), `t` (K), `p` (Pa), `z` (1): a root of the cubic with z > B, `work` (the slice that the rule filled), `out` (1): n entries.
@@ -1069,3 +1077,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **It fails when:** An input breaks a stated rule, z is not above B, a or b is not > 0, or a result is not finite.
 
 **Method:** Uses the partial terms of a and b from the rule in the cubic fugacity expression.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
