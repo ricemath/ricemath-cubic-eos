@@ -1674,17 +1674,17 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @param family model family
      * @param comp the component
      * @param t value in the unit of the function
-     * @return the result of the call
+     * @return the liquid and the vapor compressibility factor, in this order
      * @throws CubicEosException when the library rejects the input
      */
-    public static double saturationZ(Family family, Component comp, double t) {
+    public static double[] saturationZ(Family family, Component comp, double t) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment detail = Native.detail(arena);
             MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = arena.allocate(8, 8);
+            MemorySegment outS = arena.allocate(16, 8);
             int rc = Native.call("rm_cubiceos_saturation_z", "ipdpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
-            return outS.get(ValueLayout.JAVA_DOUBLE, 0);
+            return read(outS, 0, 2);
         }
     }
 
@@ -1693,17 +1693,17 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @param family model family
      * @param comp the component
      * @param t value in the unit of the function
-     * @return the result of the call
+     * @return the liquid and the vapor compressibility factor, in this order
      * @throws CubicEosException when the library rejects the input
      */
-    public static float saturationZ(Family family, ComponentF32 comp, float t) {
+    public static float[] saturationZ(Family family, ComponentF32 comp, float t) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment detail = Native.detail(arena);
             MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
             MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_z_f32", "ipfpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
-            return outS.get(ValueLayout.JAVA_FLOAT, 0);
+            return readF32(outS, 0, 2);
         }
     }
 
