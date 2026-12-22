@@ -26,13 +26,14 @@ def generate(date: str) -> None:
         (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
         f"numpy {np.__version__}; scipy {scipy.__version__}"),
         "# O: 60-digit Newton; X: scipy root with independent cubic/fugacity forms",
-        "# bound: k eps max(1,abs(O)); k=32768; f32 uses once-rounded case inputs",
+        "# bound: k eps abs(O); k=32768; f32 uses once-rounded case inputs",
         "function\tfamily\tcase\tt\tp\tprecision\tk\toracle\tx",
     ]
     states = [(f, 2, 300, 1000000) for f in (1, 2, 3)]
     states += [(f, 3, 350, 3000000) for f in (1, 2, 3)]
     states += [(f, 4, 220, 3000000) for f in (0, 1, 2, 3)]
     states += [(f, 5, 400, 5000000) for f in (1, 2, 3)]
+    states += [(f, 8, 250, 2000000) for f in (0, 1, 2, 3)]
     for precision in (64, 32):
         for family, cid, temp, pressure in states:
             case = CASES[cid]

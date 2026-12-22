@@ -117,14 +117,14 @@ fn references<T: Float>(precision: &str) {
                 .zip(f[col].split(',').map(|v| v.parse::<f64>().unwrap()))
             {
                 assert!(
-                    (a - b).abs() <= num(6) * T::EPSILON.to_f64() * b.abs().max(1.0),
+                    (a - b).abs() <= num(6) * T::EPSILON.to_f64() * b.abs(),
                     "{line}: {a} != {b}"
                 );
             }
         }
         count += 1;
     }
-    assert_eq!(count, 13);
+    assert_eq!(count, 17);
 }
 
 /// Given independent O and X references, when replayed, then both precisions meet bounds.
