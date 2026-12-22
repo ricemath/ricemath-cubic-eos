@@ -2987,12 +2987,12 @@ The methods are the cubic equations of state of van der Waals, Soave (SRK) and P
 ### ph_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
-See the [caloric flash reference](docs/pages/functions.md#ph_flash) for caller heat capacities, units and temperature bounds.
+See the [caloric flash reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md#ph_flash) for caller heat capacities, units and temperature bounds.
 
 ### ps_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
 
-See the [caloric flash reference](docs/pages/functions.md#ps_flash) for caller heat capacities, units and temperature bounds.
+See the [caloric flash reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md#ps_flash) for caller heat capacities, units and temperature bounds.
 
 ## Release notes
 
