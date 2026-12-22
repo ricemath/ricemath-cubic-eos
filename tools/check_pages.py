@@ -14,7 +14,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
@@ -116,6 +116,14 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
     return errors
 
 
+def available_functions(
+    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+) -> dict[str, str]:
+    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
+    return canonical if rust else {key: value for key, value in canonical.items()
+                                   if key not in rust_only}
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical reference and all marked language pages."""
     reference = root / "docs/pages/functions.md"
@@ -124,6 +132,8 @@ def check(root: Path) -> list[str]:
     text = reference.read_text(encoding="utf-8")
     blocks = sections(text)
     canonical = {heading: plain_words(body) for heading, body in blocks}
+    rust_only = {heading for heading, body in blocks
+                 if "**Availability:** Rust only." in body}
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:
@@ -132,12 +142,18 @@ def check(root: Path) -> list[str]:
                       if not re.search(rf"\*\*{label}:\*\*\s*(?!\s|\*\*)\S", body))
     paths = [root / path for path in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md")]
+              "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    rust_only = {heading for heading, body in blocks
+                 if "**Availability:** Rust only." in body}
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
-                          page_errors(path.name, path.read_text(encoding="utf-8"), canonical))
+                          page_errors(path.name, path.read_text(encoding="utf-8"),
+                                      available_functions(
+                                          canonical, rust_only,
+                                          rust=path in {reference, root / "README.md"},
+                                      )))
     return errors
 
 

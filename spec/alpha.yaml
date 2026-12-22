@@ -1,0 +1,43 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: alpha
+module: alpha
+status: implemented
+row: CUBICEOS-ALPHA-FUNCTIONS-RS
+functions: [alpha_derivs, pure_a_derivs, pressure_alpha, z_alpha, ln_phi_alpha, mixture_pressure_alpha, mixture_z_alpha, mixture_ln_phi_alpha]
+signatures: |
+  pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDerivs<T>, Error>
+  pub fn pure_a_derivs<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T) -> Result<AlphaDerivs<T>, Error>
+  pub fn pressure_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, v: T) -> Result<T, Error>
+  pub fn z_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, p: T, phase: Phase) -> Result<T, Error>
+  pub fn ln_phi_alpha<T: Float>(family: Family, form: AlphaForm<T>, comp: &Component<T>, t: T, p: T, phase: Phase) -> Result<(T, T), Error>
+  pub fn mixture_pressure_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], t: T, v: T, work: &mut [T]) -> Result<T, Error>
+  pub fn mixture_z_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], cond: &Conditions<T>, work: &mut [T]) -> Result<T, Error>
+  pub fn mixture_ln_phi_alpha<T: Float>(mix: &Mixture<'_, T>, forms: &[AlphaForm<T>], x: &[T], cond: &Conditions<T>, work: &mut [T], out: &mut [T]) -> Result<T, Error>
+summary: "Redlich-Kwong 1949, Twu and Mathias-Copeman alpha functions with first and second T derivatives, and pressure, Z and ln phi of a pure fluid and a mixture that use them"
+fixture: ../data/alpha.tsv alpha_derivs
+formula: "a(T) = Omega_a (R Tc)^2 / Pc alpha(T/Tc); RK1949 alpha = u^-1/2; Twu alpha = u^(N(M-1)) exp(L(1 - u^(NM))); Mathias-Copeman alpha = (1 + c1 w + c2 w^2 + c3 w^3)^2, w = 1 - sqrt(u), c2 and c3 only for u < 1; derivations in the module doc of src/alpha.rs"
+range_note: "tc, pc, t, p, v finite and > 0; v > b; omega in [-1, 3]; form parameters finite; Mathias-Copeman base f > 0 (else InvalidInput t); no parameter table, the caller gives L, M, N and c1, c2, c3; fixtures: two components, Srk and Pr, T/Tc 0.6 to 2, three-component mixture with kij 0 and 0.05"
+citations:
+  - source: "Redlich, O. and Kwong, J. N. S. (1949), On the thermodynamics of solutions V, Chem. Rev.; the alpha = Tr^-1/2 form derived here, paper not read"
+    locator: "missing"
+    read: none
+  - source: "Twu alpha function (Twu, Coon and Cunningham 1991 as recalled); the functional form derived from its definition here, parameters L, M, N from the caller, paper not read"
+    locator: "missing"
+    read: none
+  - source: "Mathias-Copeman alpha function (Mathias and Copeman 1983 as recalled); the cubic polynomial form, parameters c1, c2, c3 from the caller, paper not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (oracle environment); reference values only"
+    locator: "route O values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits (tools/oracle/gen_alpha.py); derivatives by mpmath.diff of the plain definitions; Z by polyroots; tests/data/alpha.tsv, f64 within 1e-9"
+    test: tests/alpha.rs
+  - route: X
+    what: "the same rows replayed in f32 within 2e-3 (no numpy route: the forms have no independent library implementation here)"
+    test: tests/alpha.rs
+  - route: P
+    what: "alpha(Tc) = 1 for every form; Mathias-Copeman with c2 = c3 = 0 equals the Soave form of pure_a and pure_da_dt; one invalid input per limited argument"
+    test: tests/alpha.rs
+types: [f32, f64]

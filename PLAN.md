@@ -41,7 +41,7 @@ The table lists the crate-root re-exports. The module-only extensions are listed
 
 ## Scope cuts (decisions the owner can change)
 
-1. The PH flash is deferred to a later release (seed brief). The stability test (Michelsen tangent plane
+1. PH and PS flashes with caller heat capacities are implemented in `flash_energy`. The stability test (Michelsen tangent plane
    distance: `fugacity::tangent_plane_distance`, `fugacity::stability_test`), the pure-component
    saturation functions (`fugacity::saturation_pressure`, `saturation_z`, `saturation_temperature`), the
    mixture bubble and dew pressures (`fugacity::bubble_pressure`, `dew_pressure`, `SATURATION_WORK`), the
@@ -50,8 +50,9 @@ The table lists the crate-root re-exports. The module-only extensions are listed
    implemented as module-only extensions: they are not re-exported at the crate root. `pt_flash` does not
    call the stability test: it decides a single phase only from the signs of the Wilson K values, from a
    vapor fraction outside (0, 1), or reports `FlashPhase::Single` for the trivial solution.
-2. The flash uses successive substitution only: no acceleration (GDEM, dominant eigenvalue) and no Newton
-   stage. Near a critical point it converges slowly and can return `Error::NoConvergence` after 500 steps.
+2. The original `pt_flash` uses successive substitution only and preserves its release 0.1 results.
+   The Rust extension `flash_stable::pt_flash_stable` calls the existing stability test first, then
+   uses safeguarded dominant-eigenvalue acceleration and a Newton stage. Both retain a 500-step cap.
 3. Volume translation takes the shifts `c_i` from the caller (Peneloux form, constant `c_i`). No correlation
    for `c_i` (that needs data, THERMO-5) and no temperature-dependent shift.
 4. One mixing rule: the van der Waals one-fluid rule with a geometric mean and a symmetric `kij`. No
@@ -192,11 +193,14 @@ rows without a dependency run in parallel on disjoint files. Only the seed and t
 `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit `Cargo.toml`, `README.md` and
 `CHANGELOG.md`.
 
+Rust regular phase-envelope segments are implemented in `envelope`; see
+`docs/expansion/x62-phase-envelope.md`. Critical-point location, branch joining
+and global envelope extrema remain unfinished, as documented there.
+
 ## Later, not in 0.1
 
-The PH (and PS) flash; a `pt_flash` that calls the stability test; acceleration of the successive
-substitution and a Newton stage; phase envelopes; other alpha functions and families; excess-Gibbs mixing
-rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
+Other alpha functions and families;
+temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 
 ## Not measured or not done in the seed

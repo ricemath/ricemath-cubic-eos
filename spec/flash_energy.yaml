@@ -1,0 +1,39 @@
+name: flash_energy
+module: flash_energy
+status: implemented
+row: CUBICEOS-PH-PS-FLASH-RS
+functions: [ph_flash, ps_flash]
+signatures: |
+  pub fn ph_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], ideal: &[IdealGasCp<'_, T>], input: EnergyFlashInput<T>, work: &mut [T], x: &mut [T], y: &mut [T]) -> Result<EnergyFlash<T>, Error>
+  pub fn ps_flash<T: Float>(mix: &Mixture<'_, T>, z: &[T], ideal: &[IdealGasCp<'_, T>], input: EnergyFlashInput<T>, work: &mut [T], x: &mut [T], y: &mut [T]) -> Result<EnergyFlash<T>, Error>
+summary: "Bounded pressure-enthalpy and pressure-entropy flash with caller polynomial ideal-gas heat capacities"
+fixture: ../data/flash_energy.tsv ph_flash
+formula: |
+  Cp_i=sum a_ik T^k. Integrate Cp for h_i and Cp/T for s_i from caller Tr.
+  h_phase=sum q_i h_i+h_res. s_phase=sum q_i(s_i-R ln(q_i P/Pr_i))+s_res.
+  Total=(1-v)property_liquid+v property_vapor. Bisect temperature around pt_flash.
+  For one active component at saturation, v=(target-liquid)/(vapor-liquid).
+  Derivations are in src/flash_energy.rs; no fitted constants are introduced.
+range_note: |
+  Feed by check_fractions; exactly one ideal model per component; finite nonempty polynomial,
+  positive finite Tr and Pr, finite hr and sr; finite target; positive finite pressure;
+  0 < t_min < t_max, in K, both EOS-valid. Work >= FLASH_WORK*n, x/y >= n.
+  Caller ensures polynomial physical validity. An endpoint sign bracket is required except
+  for pure coexistence. Multiple roots are not resolved globally. Mixtures inherit PT limits.
+  Bisection stops at 64 eps*(abs(target)+reference), reference=R*T for PH and R for PS, at most 128 steps; only caloric residual
+  success is returned, never temperature-width success across a discontinuity.
+citations:
+  - source: "Derived polynomial integration, ideal-mixture entropy and bounded caloric inversion with pure saturation lever rule"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath equilibrium and quadrature targets; f64/f32 tables; relative 2e-8/3e-3 plus absolute 1e-8/3e-4 bounds"
+    test: tests/flash_energy.rs
+  - route: X
+    what: "Independent scipy equilibrium and quadrature targets, stored as x_target and checked against returned caloric state"
+    test: tests/flash_energy.rs
+  - route: P
+    what: "PT round trips outside pure coexistence; pure lever rule and endpoints; feed scaling, mass balance, output tails and named invalid arguments"
+    test: tests/flash_energy.rs
+types: [f32, f64]

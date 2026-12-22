@@ -1,6 +1,14 @@
 # Release notes
 
+- Add Rust `mixing_ge`: asymmetric, temperature-dependent `kij` (A + B T + C / T), Huron-Vidal and Wong-Sandler mixing from a caller excess Gibbs energy and ln gamma, and `ln_phi_ge`; no change to `Mixture`.
+- Add Rust `flash_stable::pt_flash_stable` with stability screening, dominant-eigenvalue acceleration and safeguarded Newton steps.
+
 ## Unreleased
+
+- Add Rust caller-supplied RK1949, Twu and Mathias-Copeman alpha derivatives and pure/mixture pressure, Z and fugacity functions.
+
+- Add Rust regular bubble/dew branch continuation with caller buffers and sampled maxima; critical points and global extrema remain deferred.
+- Add Rust PH and PS flashes with caller polynomial heat capacities and pure-component phase splits.
 
 - Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
 - Require ARM64 cross tools and run NEON tests in the gate.

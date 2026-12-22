@@ -1,6 +1,6 @@
 # ricemath-cubic-eos
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -876,6 +876,416 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 **It fails when:** It has no error return.
 
 **Method:** Uses the number type's finite-value test.
+
+## Caloric flashes (Rust)
+
+### ph_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
+
+### ps_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
+
+## Pressure–enthalpy and pressure–entropy flashes (Rust)
+
+Call `flash_energy::ph_flash` with pressure in Pa and molar enthalpy in J/mol, or
+`flash_energy::ps_flash` with molar entropy in J/(mol K). Both return temperature in
+K and the phase split, and write liquid/vapor compositions into caller slices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_energy::{ph_flash, ps_flash, EnergyFlashInput, IdealGasCp};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let cp = [IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5,
+    h_ref: 0.0, s_ref: 0.0 }];
+let input = EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 };
+let h = ph_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+let s = ps_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+assert!(h.t > 300.0 && s.t > 300.0);
+```
+
+Supply one `IdealGasCp` per component. Its nonempty finite polynomial coefficients
+are in ascending powers of T; coefficient k has units J/(mol K^(k+1)). References
+use K, Pa, J/mol and J/(mol K). The caller ensures the polynomial is valid over the
+entire interval. `0 < t_min < t_max` and pressure must be finite and positive;
+the target and caloric references must be finite. Feed amounts must be finite,
+nonnegative and have positive sum. Scratch space needs `FLASH_WORK * n` entries;
+composition outputs need n each.
+
+Invalid arguments return `InvalidInput`. Targets without an endpoint sign bracket
+return `NoValue` (pure coexistence has a separate saturation/lever-rule path).
+Overflow and inner EOS errors pass through; unresolved caloric residuals return
+`NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
+searched globally. The embedded Flash iteration count is zero for pure saturation.
+See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+
+### pt_flash_stable
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, nonnegative feed amounts, temperature in K, pressure in Pa, caller scratch with `n*n + 12*n` entries, and two output slices with `n` entries each. Temperature and pressure must be finite and positive.
+
+**Result:** Normalized liquid and vapor compositions, dimensionless roots and vapor fraction. A nonnegative stability screen returns `Single` with NaN vapor fraction and the normalized feed in both outputs. The screen uses two trial compositions and cannot prove global stability.
+
+**It fails when:** An input or buffer length is invalid, the component alpha factor is invalid, arithmetic is nonfinite, a root is missing, stability iteration fails, or the split cannot converge within 500 iterations.
+
+**Method:** Stability screening, followed by successive substitution with safeguarded dominant-eigenvalue acceleration and Newton steps near convergence. The original `pt_flash` remains available.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_stable::pt_flash_stable;
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let result = pt_flash_stable(&mix, &[1.0], 300.0, 1e5,
+    &mut [0.0; 13], &mut [0.0], &mut [0.0]).unwrap();
+assert!(result.v.is_nan());
+```
+
+### phase_envelope
+
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
+
+**Result:** Bubble points with temperature in K, pressure in Pa, dimensionless phase roots, and normalized vapor compositions. The summary marks the highest temperature and pressure among returned samples only. It does not locate a critical point or the global extrema of an envelope.
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::envelope::{phase_envelope, EnvelopePoint};
+let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+let mut points = [EnvelopePoint::default(); 4];
+let summary = phase_envelope(&mix, &[1.0], 140.0, &mut [0.0; 40],
+    &mut points, &mut [0.0; 4]).unwrap();
+assert_eq!(summary.written, 4);
+```
+
+### phase_envelope_with_options
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Availability:** Rust only.
+
+**Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
+
+**Result:** A regular segment of the chosen branch, incipient compositions and indices of sampled maxima. Positive step initially raises temperature; negative step initially lowers it. No critical point or global extrema are certified.
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
+## Excess-Gibbs mixing rules and asymmetric interaction matrices
+
+Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.
+
+### value
+
+**Availability:** Rust only.
+
+**In plain words:** Gives the interaction parameter k_ij of one pair at one temperature. The matrix may be asymmetric.
+
+**Inputs:** `i`, `j` (index): component numbers. `t` (K): temperature > 0.
+
+**Result:** k_ij = A_ij + B_ij t + C_ij / t, dimensionless. An index outside the matrix gives 0.
+
+**It fails when:** It has no error return; a nonpositive t gives a nonfinite value that the rules reject.
+
+**Method:** Evaluates the stated form with the caller's A, B and C.
+
+### vdw_asym_params
+
+**Availability:** Rust only.
+
+**In plain words:** Finds the mixture a and b with the van der Waals one-fluid rule and an asymmetric, temperature-dependent k_ij. Call it first, then ln_phi_ge.
+
+**Inputs:** `mix` (no unit): a MixtureGe. `x` (1 or mol): n finite entries >= 0 with a sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 4 * n entries (GE_WORK * n).
+
+**Result:** GeParams with a in Pa m⁶/mol² and b in m³/mol; work holds the partial terms for ln_phi_ge.
+
+**It fails when:** An input breaks a stated rule, k_ij(t) is not finite or is >= 1, or the result is not finite.
+
+**Method:** a = sum x_i x_j (1 - k_ij) sqrt(a_i a_j); b = sum x_i b_i.
+
+### huron_vidal_params
+
+**Availability:** Rust only.
+
+**In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
+
+**Inputs:** `mix`, `x`, `t`, `work` as for vdw_asym_params. `ge` (J/mol): finite molar excess Gibbs energy. `ln_gamma` (1): n finite values at the same t and x.
+
+**Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
+
+**It fails when:** An input breaks a stated rule, or a is not finite and > 0 (no value).
+
+**Method:** b = sum x_i b_i and a / b = sum x_i a_i / b_i - gE / L; the derivation is in the module doc.
+
+### wong_sandler_params
+
+**Availability:** Rust only.
+
+**In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
+
+**Inputs:** As for huron_vidal_params.
+
+**Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
+
+**It fails when:** An input breaks a stated rule, k_ij(t) is not finite or is >= 1, D is not finite or equals 1, or a or b is not finite and > 0.
+
+**Method:** b = Q / (1 - D) and a = D b R T; the derivation is in the module doc.
+
+### ln_phi_ge
+
+**Availability:** Rust only.
+
+**In plain words:** Finds the natural log of the fugacity coefficient of each component for any rule of this module.
+
+**Inputs:** `mix`, `params` (the result of the rule), `t` (K), `p` (Pa), `z` (1): a root of the cubic with z > B, `work` (the slice that the rule filled), `out` (1): n entries.
+
+**Result:** ln phi for each component in out.
+
+**It fails when:** An input breaks a stated rule, z is not above B, a or b is not > 0, or a result is not finite.
+
+**Method:** Uses the partial terms of a and b from the rule in the cubic fugacity expression.
+
+## Caller-supplied alpha functions
+
+These functions are in `alpha`. Use `Family::Srk` with `AlphaForm::Rk1949` for the
+Redlich-Kwong 1949 model. Twu and Mathias-Copeman parameters are caller inputs;
+there is no parameter table. Each example shows a plain call. To choose another
+alpha form, replace `AlphaForm::Rk1949` with its parameterized variant.
+
+### alpha_derivs
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `form`: `AlphaForm::Rk1949`, `Twu { l, m, n }`, or `MathiasCopeman { c1, c2, c3 }`, with finite dimensionless parameters; finite positive `tc` and `t` in K.
+
+**Result:** `AlphaDerivs` with dimensionless `value`, `d1` in 1/K and `d2` in 1/K².
+
+**It fails when:** Temperature or a parameter is invalid, the Mathias-Copeman root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Evaluates the chosen alpha definition and its analytic first and second temperature derivatives.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, alpha_derivs};
+let d = alpha_derivs(AlphaForm::Rk1949, 190.0_f64, 190.0).unwrap();
+assert_eq!(d.value, 1.0);
+assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
+```
+
+### pure_a_derivs
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, a component with finite positive `tc` in K and `pc` in Pa and finite `omega` in [-1, 3], and finite positive `t` in K.
+
+**Result:** `AlphaDerivs` with attraction in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K), and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** Component data, temperature or form parameters are invalid, the root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Scales `alpha_derivs` by the critical attraction constant of the selected family.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, pure_a_derivs};
+use ricemath_cubic_eos::{Component, Family, pure_a};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let d = pure_a_derivs(Family::Srk, AlphaForm::Rk1949, &c,
+    c.tc).unwrap();
+let a = pure_a(Family::Srk, &c, c.tc).unwrap();
+assert!((d.value - a).abs() <= 1e-12 * a);
+```
+
+### pressure_alpha
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K, and finite positive molar volume `v` in m³/mol greater than the co-volume b.
+
+**Result:** Pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** Component data, temperature, form parameters or volume are invalid, or arithmetic is nonfinite.
+
+**Method:** Uses the attraction from `pure_a_derivs` in the cubic pressure equation.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, pressure_alpha};
+use ricemath_cubic_eos::{Component, Family};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0,
+    1e-3).unwrap();
+assert!(p > 0.0);
+```
+
+### z_alpha
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K and `p` in Pa, and `phase` (`Liquid`, `Vapor`, or `Stable`).
+
+**Result:** The dimensionless compressibility factor Z for the selected phase.
+
+**It fails when:** Inputs or the root factor are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Builds reduced attraction and co-volume, then selects a cubic root with `z_phase`.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, z_alpha};
+use ricemath_cubic_eos::{Component, Family, Phase};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5,
+    Phase::Vapor).unwrap();
+assert!(z > 0.9 && z < 1.0);
+```
+
+### ln_phi_alpha
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`.
+
+**Result:** A pair `(ln_phi, z)` of dimensionless values.
+
+**It fails when:** The inputs are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Selects the phase root and evaluates the residual Helmholtz derivative for that root.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, ln_phi_alpha};
+use ricemath_cubic_eos::{Component, Family, Phase};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0,
+    1e5, Phase::Vapor).unwrap();
+assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
+```
+
+### mixture_pressure_alpha
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Availability:** Rust only.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, finite positive `t` in K, finite positive `v` in m³/mol greater than mixture b, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** Mixture pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** An amount, temperature, form parameter, volume or buffer length is invalid, or arithmetic is nonfinite.
+
+**Method:** Normalizes amounts and mixes attraction by geometric means with the supplied kij and co-volume by mole fractions before evaluating pressure.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm,
+    mixture_pressure_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture};
+let comps = [
+    Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
+    Component { tc: 425.1, pc: 3.8e6, omega: 0.2 },
+];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let forms = [AlphaForm::Rk1949; 2];
+let mut work = [0.0; 2 * ALPHA_WORK];
+let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3,
+    &mut work).unwrap();
+assert!(p > 0.0);
+```
+
+### mixture_z_alpha
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Availability:** Rust only.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, `Conditions` with finite positive temperature in K and pressure in Pa and a phase choice, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** The dimensionless mixture compressibility factor Z for the chosen phase.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Mixes attraction and co-volume, builds reduced parameters, and selects the phase root.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_z_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let mut work = [0.0; ALPHA_WORK];
+let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
+let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut
+    work).unwrap();
+assert!(z > 0.9 && z < 1.0);
+```
+
+### mixture_ln_phi_alpha
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Availability:** Rust only.
+
+**Inputs:** The mixture, forms, amounts, conditions and scratch of `mixture_z_alpha`, plus `out` with at least n entries.
+
+**Result:** Returns dimensionless Z and writes dimensionless ln phi for each component into `out`.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available. Output and scratch can be partly written on failure.
+
+**Method:** Uses geometric-mean mixture attraction and the residual Helmholtz composition derivative at the selected phase root.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_ln_phi_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+let comps = [
+    Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
+    Component { tc: 425.1, pc: 3.8e6, omega: 0.2 },
+];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let forms = [AlphaForm::Rk1949; 2];
+let (mut work, mut out) = ([0.0; 2 * ALPHA_WORK], [0.0; 2]);
+let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
+let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
+    work, &mut out).unwrap();
+assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -14,8 +14,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "alpha",
     "eos",
     "mixing",
+    "mixing_ge",
     "roots",
     "fugacity",
     "residual",
@@ -23,6 +25,9 @@ MODULES = [
     "rachford_rice",
     "wilson",
     "flash",
+    "flash_energy",
+    "flash_stable",
+    "envelope",
 ]
 KEYS = [
     "name",

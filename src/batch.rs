@@ -104,7 +104,7 @@ pub fn m_factor_batch<T: Float>(
     Ok(())
 }
 
-/// [`alpha`](crate::alpha) for each pair `(omega[i], tr[i])`.
+/// [`alpha`](crate::alpha()) for each pair `(omega[i], tr[i])`.
 ///
 /// # Usage
 ///
@@ -126,7 +126,7 @@ pub fn m_factor_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`alpha`](crate::alpha) is the single-value function.
+/// [`alpha`](crate::alpha()) is the single-value function.
 pub fn alpha_batch<T: Float>(
     family: Family,
     omega: &[T],

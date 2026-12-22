@@ -1,59 +1,26 @@
-# X59: pt_flash using the stability test; GDEM/Newton acceleration; phase envelopes
+# X59: stability-screened PT flash and acceleration
 
-Status on 2026-12-15: **left out**. Nothing is built. No other file is changed.
+Rust status: implemented in `flash_stable`, with the existing `pt_flash` unchanged.
 
-## Search
+```rust
+pub fn pt_flash_stable<T: Float>(
+    mix: &Mixture<'_, T>, z: &[T], t: T, p: T,
+    work: &mut [T], x: &mut [T], y: &mut [T],
+) -> Result<Flash<T>, Error>
+```
 
-- `src/flash.rs:214` has `pt_flash`. It uses successive substitution only. Its module text (`src/flash.rs:55`) says
-  "No stability test in release 0.1".
-- `src/fugacity.rs` has `stability_test` and `tangent_plane_distance`. `pt_flash` does not call them.
-- `src/` has no GDEM or dominant-eigenvalue acceleration, no Newton stage on the flash, and no phase envelope function.
-  The only Newton code is in `roots.rs`, `rachford_rice.rs` and `wilson.rs` (other uses).
+Temperature is in K, pressure in Pa. Feed amounts are normalized. Scratch length is
+`n*n + 12*n`; outputs need `n` entries each. Only required prefixes are touched.
+Nonnegative `stability_test` distance returns `FlashPhase::Single`, NaN vapor fraction,
+normalized feed in both outputs, and the stable feed root. The two Wilson trials
+are a screen, not a global stability proof; all existing stability errors propagate.
+Negative distance starts a phase split, using safeguarded dominant-eigenvalue
+acceleration and a finite-difference Newton stage with partial pivoting.
+Numerical controls and their derivations are in the module documentation.
 
-## Function list
-
-| Function | State | Reason |
-|---|---|---|
-| pt_flash that calls the stability test | left out | Recorded decision, see below. |
-| GDEM acceleration of the successive substitution | left out | Recorded decision, see below. |
-| Newton stage for the flash | left out | Recorded decision, see below. |
-| Phase envelope | left out | Recorded decision, see below. |
-
-## Reasons
-
-1. `PLAN.md`, "Scope cuts", item 1: `pt_flash` does not call the stability test.
-2. `PLAN.md`, "Scope cuts", item 2: "The flash uses successive substitution only: no acceleration (GDEM, dominant
-   eigenvalue) and no Newton stage."
-3. `PLAN.md`, "Later, not in 0.1" (line 197) lists all four items as later work. The owner request names this line.
-   The task text says to write the evidence and change nothing else when a recorded decision forbids the functions.
-4. `AGENTS.md` section 2: a row may not change `tests/fixtures/`, `tools/` or `tests/common/`. The generator in
-   `tools/oracle` has no case for these functions, so independent reference values cannot be made in this row.
-   Hand-typed reference values would break the fixture rule.
-5. A change of `pt_flash` also changes its fixed contract (`spec/flash.yaml` and the fixture replay in the other
-   languages). That needs an owner decision.
-
-## What the owner must decide to start the work
-
-- Lift scope cuts 1 and 2 in `PLAN.md`.
-- Allow `tools/oracle` to make reference cases for the stability-checked flash, the accelerated flash and the envelope.
-- Choose whether a new function (with a method abbreviation in its name) is added or `pt_flash` changes.
-
-## C and wasm/TypeScript part (X59-C)
-
-Nothing is built in Rust for this row (see the function list above), so no C ABI (`capi/`) or wasm/TypeScript export is added for it.
-
-## Python part (X59-PY)
-
-Nothing is built in Rust for this row (see the function list above), so no Python (ctypes or pyo3) binding is added for it.
-
-## Go part (X59-GO)
-
-Nothing is built in Rust for this row (see the function list above), so no Go port is added in `go/` for it.
-
-## MATLAB/Octave and Excel part (X59-MLXL)
-
-Nothing is built in Rust for this row (see the function list above), so no MATLAB/Octave, Office.js or XLL support is added for it.
-
-## Ada and Perl part (X59-ADAPL)
-
-Nothing is built in Rust for this row (see the function list above), so no Ada port and no Perl binding is added for it.
+Phase envelopes remain left out: they require continuation along a curve and are
+outside this fixed-temperature, fixed-pressure task. No options API is needed.
+Other language bindings and ports remain for their subsequent tasks; no C header,
+wasm, Python, Go, Java, MATLAB, Excel, Ada, or Perl API is changed here.
+The independent generator is `tools/oracle/gen_flash_stable.py`; Rust tests cover
+both precisions and independent reference values, equilibrium, balance and errors.
