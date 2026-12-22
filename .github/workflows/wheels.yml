@@ -123,26 +123,24 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
-        shell: bash
+      - name: check the version against the tag
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
+          expected="${TAG#py-v}"
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          if [ "$version" != "$expected" ]; then
+            echo "python/pyproject.toml version $version does not equal the tag version $expected" >&2
             exit 1
           fi
-      - name: Check the file names
-        shell: bash
+      - name: check the file names in dist
         run: |
-          count=0
-          for f in dist/*; do
-            case "$(basename "$f")" in
-              pyrmathcubiceos-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
+          for file in dist/*; do
+            case "$(basename "$file")" in
+              pyrmathcubiceos-*) ;;
+              *) echo "unexpected file in dist: $file" >&2; exit 1 ;;
             esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
