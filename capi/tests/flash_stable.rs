@@ -44,11 +44,22 @@ fn given_invalid_temperature_when_stable_flash_then_outputs_unchanged() {
 }
 
 fn case_values<T: ricemath_cubic_eos::Float>(case: &str, field: &str) -> Vec<T> {
-    let row = include_str!("../../tests/fixtures/cases.tsv").lines()
-        .map(|line| line.split('\t').collect::<Vec<_>>())
-        .find(|row| row.len() == 3 && row[0] == case && row[1] == field).unwrap();
-    if row[2] == "-" { return vec![]; }
-    row[2].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect()
+    let values = include_str!("../../tests/fixtures/cases.tsv")
+        .lines()
+        .find_map(
+            |line| match line.split('\t').collect::<Vec<_>>().as_slice() {
+                [id, name, values] if *id == case && *name == field => Some(*values),
+                _ => None,
+            },
+        )
+        .expect("case field exists");
+    if values == "-" {
+        return vec![];
+    }
+    values
+        .split(',')
+        .map(|v| T::from_f64(v.parse().expect("case number")))
+        .collect()
 }
 
 macro_rules! reference_test {
