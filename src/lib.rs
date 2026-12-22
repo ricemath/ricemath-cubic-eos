@@ -79,6 +79,7 @@ mod error;
 mod float;
 
 pub mod batch;
+pub mod envelope;
 pub mod eos;
 pub mod flash;
 pub mod flash_stable;
