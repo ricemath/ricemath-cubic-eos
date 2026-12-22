@@ -81,6 +81,7 @@ mod float;
 pub mod batch;
 pub mod eos;
 pub mod flash;
+pub mod flash_energy;
 pub mod flash_stable;
 pub mod fugacity;
 pub mod mixing;

@@ -877,6 +877,70 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Uses the number type's finite-value test.
 
+## Caloric flashes (Rust)
+
+### ph_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
+
+### ps_flash
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+**Availability:** Rust only.
+
+## Pressure–enthalpy and pressure–entropy flashes (Rust)
+
+Call `flash_energy::ph_flash` with pressure in Pa and molar enthalpy in J/mol, or
+`flash_energy::ps_flash` with molar entropy in J/(mol K). Both return temperature in
+K and the phase split, and write liquid/vapor compositions into caller slices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_energy::{ph_flash, ps_flash, EnergyFlashInput, IdealGasCp};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let cp = [IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5,
+    h_ref: 0.0, s_ref: 0.0 }];
+let input = EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 };
+let h = ph_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+let s = ps_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+assert!(h.t > 300.0 && s.t > 300.0);
+```
+
+Supply one `IdealGasCp` per component. Its nonempty finite polynomial coefficients
+are in ascending powers of T; coefficient k has units J/(mol K^(k+1)). References
+use K, Pa, J/mol and J/(mol K). The caller ensures the polynomial is valid over the
+entire interval. `0 < t_min < t_max` and pressure must be finite and positive;
+the target and caloric references must be finite. Feed amounts must be finite,
+nonnegative and have positive sum. Scratch space needs `FLASH_WORK * n` entries;
+composition outputs need n each.
+
+Invalid arguments return `InvalidInput`. Targets without an endpoint sign bracket
+return `NoValue` (pure coexistence has a separate saturation/lever-rule path).
+Overflow and inner EOS errors pass through; unresolved caloric residuals return
+`NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
+searched globally. The embedded Flash iteration count is zero for pure saturation.
+See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+
 ### pt_flash_stable
 
 **In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
