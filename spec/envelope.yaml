@@ -1,0 +1,27 @@
+name: envelope
+module: envelope
+status: implemented
+row: CUBICEOS-PHASE-ENVELOPE-RS
+functions: [phase_envelope, phase_envelope_with_options]
+signatures: |
+  pub fn phase_envelope<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, work: &mut [T], out: &mut [EnvelopePoint<T>], incipient: &mut [T]) -> Result<EnvelopeSummary, EnvelopeError>
+  pub fn phase_envelope_with_options<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, options: EnvelopeOptions<T>, work: &mut [T], out: &mut [EnvelopePoint<T>], incipient: &mut [T]) -> Result<EnvelopeSummary, EnvelopeError>
+summary: "finite regular bubble/dew branch segments with caller-owned output and Newton continuation"
+fixture: data/envelope.tsv phase_envelope
+formula: "u_i+ln phi_i(V)-ln phi_i(L)=0; ln(sum incipient amounts)=0; DF v=0 with one coordinate fixed. Derivation in src/envelope.rs."
+range_note: "T in K, P in Pa; n nonnegative finite feed amounts with positive finite sum; step finite nonzero with abs <= 1; points > 0; work (n+2)^2+8(n+2)+7n; point and flat incipient buffers; pure seed T < Tc. Only regular segments and sampled maxima, not critical points or global extrema."
+citations:
+  - source: "Equal-fugacity equations and local parameter Newton continuation, derived in module documentation"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath continuation and Newton; f32 inputs rounded once; 32768 eps relative budget"
+    test: tests/envelope.rs
+  - route: X
+    what: "scipy root correction with independent numpy cubic roots and fugacity forms, agreeing with O to 1e-8 relative"
+    test: tests/envelope.rs
+  - route: P
+    what: "shared case reader and replay; equal fugacities, pure saturation limit, sampled extrema, invalid arguments, reverse direction and exact capacity prefixes"
+    test: tests/envelope.rs
+types: [f32, f64]

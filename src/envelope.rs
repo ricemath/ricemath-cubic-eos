@@ -6,6 +6,8 @@
 //! `F_i = u_i + ln phi_i(V) - ln phi_i(L) = 0`. The remaining equation is
 //! `ln(sum(incipient amounts)) = 0`. Fugacity evaluation normalizes the
 //! incipient amounts; at a solution their sum is one. Zero feed entries stay zero.
+//! Existing saturation seeds are used first; if their substitution cap is hit,
+//! existing Wilson estimates seed the same Newton equations instead.
 //! Unknowns are `(u, ln T, ln P)`: n+1 equations define a one-dimensional curve.
 //! Adding a fixed coordinate gives a square Newton system. Its tangent solves
 //! `DF v = 0`, `v_k = 1`; orient it along the preceding tangent and select the
@@ -199,9 +201,14 @@ impl<T: Float> Curve<'_, '_, T> {
         let n = self.feed.len();
         let (scratch, other) = work.split_at_mut(6 * n);
         let p = if self.branch == EnvelopeBranch::Bubble {
-            bubble_pressure(self.mix, self.feed, t, scratch, other)?
+            bubble_pressure(self.mix, self.feed, t, scratch, other)
         } else {
-            dew_pressure(self.mix, self.feed, t, scratch, other)?
+            dew_pressure(self.mix, self.feed, t, scratch, other)
+        };
+        let p = match p {
+            Ok(p) => p,
+            Err(Error::NoConvergence { .. }) => return self.wilson_seed(t, q),
+            Err(error) => return Err(error),
         };
         let (mw, rest) = scratch.split_at_mut(3 * n);
         let (pl, pv) = rest.split_at_mut(n);
@@ -223,6 +230,25 @@ impl<T: Float> Curve<'_, '_, T> {
             *v = t.ln();
         }
         if let Some(v) = q.get_mut(n + 1) {
+            *v = p.ln();
+        }
+        Ok(())
+    }
+
+    fn wilson_seed(&self, t: T, q: &mut [T]) -> Result<(), Error> {
+        let comps = self.mix.components();
+        let p = if self.branch == EnvelopeBranch::Bubble {
+            crate::wilson::wilson_bubble_pressure(comps, self.feed, t)?
+        } else {
+            crate::wilson::wilson_dew_pressure(comps, self.feed, t)?
+        };
+        for (u, c) in q.iter_mut().zip(comps) {
+            *u = crate::wilson::wilson_ln_k(c, t, p)?;
+        }
+        if let Some(v) = q.get_mut(self.feed.len()) {
+            *v = t.ln();
+        }
+        if let Some(v) = q.last_mut() {
             *v = p.ln();
         }
         Ok(())

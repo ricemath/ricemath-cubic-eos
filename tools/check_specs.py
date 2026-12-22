@@ -24,6 +24,7 @@ MODULES = [
     "wilson",
     "flash",
     "flash_stable",
+    "envelope",
 ]
 KEYS = [
     "name",

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add Rust regular bubble/dew branch continuation with caller buffers and sampled maxima; critical points and global extrema remain deferred.
+
 - Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
 - Require ARM64 cross tools and run NEON tests in the gate.
 

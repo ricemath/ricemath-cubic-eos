@@ -193,9 +193,13 @@ rows without a dependency run in parallel on disjoint files. Only the seed and t
 `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit `Cargo.toml`, `README.md` and
 `CHANGELOG.md`.
 
+Rust regular phase-envelope segments are implemented in `envelope`; see
+`docs/expansion/x62-phase-envelope.md`. Critical-point location, branch joining
+and global envelope extrema remain unfinished, as documented there.
+
 ## Later, not in 0.1
 
-The PH (and PS) flash; phase envelopes; other alpha functions and families; excess-Gibbs mixing
+The PH (and PS) flash; other alpha functions and families; excess-Gibbs mixing
 rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 

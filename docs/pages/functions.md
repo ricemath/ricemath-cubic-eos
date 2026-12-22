@@ -901,6 +901,45 @@ let result = pt_flash_stable(&mix, &[1.0], 300.0, 1e5,
 assert!(result.v.is_nan());
 ```
 
+### phase_envelope
+
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
+
+**Result:** Bubble points with temperature in K, pressure in Pa, dimensionless phase roots, and normalized vapor compositions. The summary marks the highest temperature and pressure among returned samples only. It does not locate a critical point or the global extrema of an envelope.
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::envelope::{phase_envelope, EnvelopePoint};
+let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+let mut points = [EnvelopePoint::default(); 4];
+let summary = phase_envelope(&mix, &[1.0], 140.0, &mut [0.0; 40],
+    &mut points, &mut [0.0; 4]).unwrap();
+assert_eq!(summary.written, 4);
+```
+
+### phase_envelope_with_options
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Availability:** Rust only.
+
+**Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
+
+**Result:** A regular segment of the chosen branch, incipient compositions and indices of sampled maxima. Positive step initially raises temperature; negative step initially lowers it. No critical point or global extrema are certified.
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

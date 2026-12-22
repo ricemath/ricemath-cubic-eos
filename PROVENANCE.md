@@ -44,3 +44,7 @@ The specifications in `spec/` record each source below with `read: none`. No sou
 The stable PT flash derives geometric-tail dominant-eigenvalue acceleration and finite-difference
 Newton equations in `src/flash_stable.rs`. No source text was read (`read: none`, locator `missing`).
 Its new references use the existing mpmath and scipy backends, never the Rust implementation.
+
+Phase-envelope regular continuation equations are derived in `src/envelope.rs`.
+No source text was read (`read: none`, locator `missing`); references use only
+the existing independent mpmath and scipy equation backends.
