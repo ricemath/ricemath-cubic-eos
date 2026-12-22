@@ -15,7 +15,7 @@ function test_replay(mode)
              'wilson_dew_temperature', 'wilson_vapor_fraction', 'wilson_flash', ...
              'ln_phi', 'tangent_plane_distance', 'stability_test', 'saturation_pressure', ...
              'saturation_z', 'saturation_temperature', 'bubble_pressure', ...
-             'dew_pressure', 'pt_flash', 'mixture_check', 'reduced'};
+             'dew_pressure', 'pt_flash', 'mixture_check', 'reduced', 'pt_flash_stable'};
     bound = setdiff(ricemath.cubiceos.functions(), {'version', 'functions'});
     assert(sort(names), sort(bound), 'Replay catalog differs from bound functions');
     rows = replay_rows(path);
@@ -64,8 +64,64 @@ function test_replay(mode)
     end
     fprintf('MATLAB replay: %d R lines, %d differences (%s)\n', count, differences, mode);
     assert(count == ending, 'R count differs from END');
+    seen(:, end) = stable_references();
     assert(all(seen(:)), 'Missing function or precision');
     assert(differences == 0, '%d fixture differences', differences);
+end
+
+function seen = stable_references()
+    % STABLE_REFERENCES Cover the new wrapper using independent generated data.
+    seen = false(2, 1);
+    rows = strsplit(strtrim(fileread('tests/data/flash_stable.tsv')), '\n');
+    for row = rows
+        if ~strncmp(row{1}, sprintf('pt_flash_stable\t'), 16)
+            continue
+        end
+        f = strsplit(row{1}, sprintf('\t'));
+        narrow = strcmp(f{6}, '32');
+        comps = struct('tc', stable_case(f{3}, 'tc', narrow), ...
+                       'pc', stable_case(f{3}, 'pc', narrow), ...
+                       'omega', stable_case(f{3}, 'omega', narrow));
+        mix = struct('comps', comps, 'family', str2double(f{2}), ...
+                     'kij', stable_case(f{3}, 'kij', narrow));
+        feed = stable_case(f{3}, 'x', narrow);
+        t = str2double(f{4});
+        p = str2double(f{5});
+        r = ricemath.cubiceos.pt_flash_stable(mix, feed, t, p);
+        assert(r.out.phase, 2);
+        actual = double([r.out.v; r.out.z_liquid; r.out.z_vapor; r.x; r.y]);
+        epsilon = eps;
+        if narrow
+            epsilon = double(eps('single'));
+            assert(isa(r.x, 'single'));
+        end
+        for column = [8, 9]
+            expected = cellfun(@str2double, strsplit(f{column}, ','))';
+            assert(numel(actual), numel(expected));
+            assert(all(abs(actual - expected) <= ...
+                       str2double(f{7}) * epsilon * abs(expected)));
+        end
+        [invalid, err] = ricemath.cubiceos.pt_flash_stable(mix, feed, 0, p);
+        assert(isempty(invalid));
+        assert(err.field, 't');
+        seen(1 + narrow) = true;
+    end
+    assert(all(seen), 'Missing stable-flash precision');
+end
+
+function value = stable_case(id, field, narrow)
+    % STABLE_CASE Read inputs in place; no property or reference values are copied.
+    text = fileread('tests/fixtures/cases.tsv');
+    pattern = ['(?m)^', id, '\t', field, '\t([^\n]+)'];
+    match = regexp(text, pattern, 'tokens', 'once');
+    assert(~isempty(match), 'Missing stable-flash case');
+    value = [];
+    if ~strcmp(match{1}, '-')
+        value = cellfun(@str2double, strsplit(match{1}, ','))';
+    end
+    if narrow
+        value = single(value);
+    end
 end
 
 function rows = replay_rows(path)
