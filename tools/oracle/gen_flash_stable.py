@@ -8,7 +8,9 @@ from pathlib import Path
 import mpmath as mp
 import numpy as np
 import scipy
-from gen_stability import CASES, F, X
+from formulas import flash_o
+from gen_stability import CASES
+from routex import flash
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,9 +20,9 @@ def values(result: dict) -> list:
     return [result["v"], result["zl"], result["zv"], *result["x"], *result["y"]]
 
 
+@mp.workdps(60)
 def generate(date: str) -> None:
     """Solve equilibrium at high precision; refuse disagreement with scipy."""
-    mp.mp.dps = 60
     lines = [
         f"# generator: tools/oracle/gen_flash_stable.py 1.0; date {date}",
         (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -39,12 +41,12 @@ def generate(date: str) -> None:
             case = CASES[cid]
             if precision == 32:
                 case = {k: [float(np.float32(v)) for v in vs] for k, vs in case.items()}
-            coarse = X.flash(family, case, temp, pressure)
+            coarse = flash(family, case, temp, pressure)
             if coarse is None:
                 msg = "scipy flash failed"
                 raise ArithmeticError(msg)
             start = [math.log(y / x) for x, y in zip(coarse["x"], coarse["y"], strict=True)]
-            oracle = F.flash_o(family, case, temp, pressure, start)
+            oracle = flash_o(family, case, temp, pressure, start)
             if not 0 < oracle["v"] < 1:
                 msg = "reference must be two phase"
                 raise ArithmeticError(msg)
