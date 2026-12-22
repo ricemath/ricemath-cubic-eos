@@ -57,7 +57,7 @@ def caloric(fam: int, case: dict, t: float, p: float, state: dict,
     for q, root in ((state["x"], state["zl"]), (state["y"], state["zv"])):
         cs = {**case, "x": q}
         if coarse:
-            residual = [X.run(name, [fam, 1, float(t), float(p), float(root)], {1: cs})
+            residual = [X.value(name, [fam, 1, float(t), float(p), float(root)], {1: cs})
                         for name in ("residual_enthalpy", "residual_entropy")]
         else:
             residual = F.residual_o(fam, cs, t, p, root)[:2]

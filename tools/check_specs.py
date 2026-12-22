@@ -23,6 +23,7 @@ MODULES = [
     "rachford_rice",
     "wilson",
     "flash",
+    "flash_energy",
 ]
 KEYS = [
     "name",
