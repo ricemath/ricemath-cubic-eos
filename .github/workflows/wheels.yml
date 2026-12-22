@@ -59,21 +59,18 @@ jobs:
           . "$HOME/.cargo/env"
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
-          "$py/python" -m pip install "maturin>=1.7,<2" pytest
-          cd python
-          "$py/python" -m maturin build --release --locked --out ../wheelhouse
-          cd ..
+          "$py/python" -m pip install setuptools wheel pytest
+          "$py/python" -m pip wheel --no-deps --no-build-isolation -w built ./python
+          "$py/python" -m auditwheel repair -w wheelhouse built/*.whl
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
-          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
-          lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
-          "$py/python" /w/python/tests/wheel_replay.py /w ../fixture_results.tsv "../$lib"
+          RICEMATH_CUBIC_EOS_RESULTS=/w/fixture_results.tsv "$py/python" -m pytest -q -p no:cacheprovider /w/python/tests/test_replay.py
           SH
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
-            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            -e IMAGE_RUSTFLAGS -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
-      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
+      # macOS and Windows: build on the runner with setuptools, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: matrix.image == ''
         with:
@@ -90,9 +87,8 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
           RUSTUP_TOOLCHAIN: stable
         run: |
-          python -m pip install "maturin>=1.7,<2" pytest
-          cd python
-          python -m maturin build --release --locked --out ../wheelhouse
+          python -m pip install setuptools wheel pytest
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse ./python
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -101,11 +97,9 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
-          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
-          lib=$(find target/catalog/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
-          python "$GITHUB_WORKSPACE/python/tests/wheel_replay.py" "$GITHUB_WORKSPACE" ../fixture_results.tsv "../$lib"
+          RICEMATH_CUBIC_EOS_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}

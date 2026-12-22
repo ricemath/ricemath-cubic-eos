@@ -65,12 +65,18 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the build input of the wheel call, when the table is read, then each tag has a row."""
+    """Given the build matrix of the wheel job, when the table is read, then each row has a build."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    found = re.search(r'^\s+build: "([^"]+)"$', workflow, re.MULTILINE)
-    assert found
-    tags = [part.split("-", 1)[1].rstrip("*_") for part in found.group(1).split()]
-    assert tags
+    names = re.findall(r"^\s+- \{ name: ([\w-]+),", workflow, re.MULTILINE)
+    assert names
+    # Matrix name to the wheel platform tag of the table; the table does not list every build.
+    fragments = {
+        "linux": "manylinux",
+        "musllinux": "musllinux",
+        "macos": "macosx",
+        "windows": "win_",
+    }
+    tags = {f"{fragments[name.split('-')[0]]}" for name in names}
     rows = [line for line in read("python-wheels.md").split("\n") if line.startswith("| ")]
     for tag in tags:
         assert any(f"`{tag}" in row for row in rows), tag
