@@ -234,7 +234,11 @@ impl<T: Float> Solver<'_, '_, T> {
             let t = lo + (hi - lo) * T::HALF;
             let (total, flash) = self.state(t, work, x, y)?;
             let residual = total - self.input.target;
-            let scale = self.input.target.abs() + gas::<T>() * t;
+            let reference = match self.property {
+                Property::Enthalpy => gas::<T>() * t,
+                Property::Entropy => gas::<T>(),
+            };
+            let scale = self.input.target.abs() + reference;
             if residual.abs() <= T::from_f64(64.0) * T::EPSILON * scale {
                 return Ok(EnergyFlash { t, flash });
             }

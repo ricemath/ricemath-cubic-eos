@@ -282,29 +282,7 @@ fn given_invalid_arguments_when_flashing_then_named_errors() {
                 check(&[model], good, &[1.0], [6, 1, 1], name);
             }
         }
-        check_nonfinite_models(&check, cp, good);
-        check(
-            &[IdealGasCp {
-                coefficients: &[],
-                ..cp
-            }],
-            good,
-            &[1.0],
-            [6, 1, 1],
-            "coefficients",
-        );
-        for bound in [good.t_min, good.t_min - 1.0] {
-            check(
-                &[cp],
-                EnergyFlashInput {
-                    t_max: bound,
-                    ..good
-                },
-                &[1.0],
-                [6, 1, 1],
-                "t_max",
-            );
-        }
+        check_nonfinite_models(check, cp, good);
         for (lengths, name) in [([5, 1, 1], "work"), ([6, 0, 1], "x"), ([6, 1, 0], "y")] {
             check(&[cp], good, &[1.0], lengths, name);
         }
@@ -316,6 +294,28 @@ fn check_nonfinite_models(
     cp: IdealGasCp<'_, f64>,
     good: EnergyFlashInput<f64>,
 ) {
+    check(
+        &[IdealGasCp {
+            coefficients: &[],
+            ..cp
+        }],
+        good,
+        &[1.0],
+        [6, 1, 1],
+        "coefficients",
+    );
+    for bound in [good.t_min, good.t_min - 1.0] {
+        check(
+            &[cp],
+            EnergyFlashInput {
+                t_max: bound,
+                ..good
+            },
+            &[1.0],
+            [6, 1, 1],
+            "t_max",
+        );
+    }
     for bad in [f64::NAN, f64::INFINITY] {
         check(
             &[cp],
@@ -341,4 +341,114 @@ fn check_nonfinite_models(
             check(&[model], good, &[1.0], [6, 1, 1], name);
         }
     }
+}
+
+#[test]
+fn given_pure_feed_with_zero_component_when_in_dome_then_inactive_data_has_no_effect() {
+    use ricemath_cubic_eos::fugacity::{saturation_temperature, saturation_z};
+    let comps = [
+        Component {
+            tc: 425.125_f64,
+            pc: 3.796e6,
+            omega: 0.201,
+        },
+        Component {
+            tc: 190.6,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+    ];
+    let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+    let pure = Mixture::new(Family::Pr, &comps[1..], &[]).unwrap();
+    let t = saturation_temperature(Family::Pr, &comps[1], 1e6).unwrap();
+    let [zl, zv] = saturation_z(Family::Pr, &comps[1], t).unwrap();
+    let base = IdealGasCp {
+        coefficients: &[30.0],
+        t_ref: t,
+        p_ref: 1e6,
+        h_ref: 0.0,
+        s_ref: 0.0,
+    };
+    let cp = [
+        IdealGasCp {
+            h_ref: 1e20,
+            s_ref: -1e20,
+            ..base
+        },
+        base,
+    ];
+    for (solve, residual) in [(ph_flash, residual_enthalpy), (ps_flash, residual_entropy)] {
+        let l = residual(&pure, &[1.0], t, 1e6, zl, &mut [0.0; 6]).unwrap();
+        let v = residual(&pure, &[1.0], t, 1e6, zv, &mut [0.0; 6]).unwrap();
+        let target = 0.6 * l + 0.4 * v;
+        let input = EnergyFlashInput {
+            p: 1e6,
+            target,
+            t_min: t - 5.0,
+            t_max: t + 5.0,
+        };
+        let mut x = [0.0; 2];
+        let mut y = [0.0; 2];
+        let got = solve(
+            &mix,
+            &[0.0, 3.0],
+            &cp,
+            input,
+            &mut [0.0; 12],
+            &mut x,
+            &mut y,
+        )
+        .unwrap();
+        close(got.t, t);
+        close(got.flash.v, 0.4);
+        assert_eq!(x, [0.0, 1.0]);
+        assert_eq!(x, y);
+        assert_eq!(got.flash.iterations, 0);
+    }
+}
+
+#[test]
+fn given_rust_only_function_docs_when_checked_then_other_languages_need_no_stub() {
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_pages.py");
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import runpy, sys, tempfile
+from pathlib import Path
+api = runpy.run_path(sys.argv[1])
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / 'src').mkdir()
+    (root / 'docs/pages').mkdir(parents=True)
+    (root / 'go').mkdir()
+    (root / 'src/lib.rs').write_text('pub mod model;')
+    (root / 'src/model.rs').write_text('pub fn ph_flash() {}')
+    (root / 'src/float.rs').write_text('')
+    shared = api['LANGUAGES'] + '\n\n'
+    entry = '### ph_flash\n**In plain words:** Finds temperature.\n\n'
+    entry += '\n\n'.join('**' + label + ':** Valid.' for label in api['LABELS'][1:])
+    entry += '\n\n**Availability:** Rust only.\n\n'
+    footer = '\n\n' + api['FOOTER']
+    (root / 'docs/pages/functions.md').write_text(shared + entry + footer)
+    (root / 'README.md').write_text(shared + entry + '## Release notes\n' + footer)
+    (root / 'go/README.md').write_text(shared + '## Release notes\n' + footer)
+    assert not api['check'](root), api['check'](root)
+    (root / 'README.md').write_text(shared + '## Release notes\n' + footer)
+    assert any('README.md: missing function: ph_flash' in e for e in api['check'](root))
+    (root / 'README.md').write_text(shared + entry + '## Release notes\n' + footer)
+    ref = root / 'docs/pages/functions.md'
+    ref.write_text(ref.read_text().replace('**Availability:** Rust only.', ''))
+    assert any('go/README.md: missing function: ph_flash' in e for e in api['check'](root))
+"#,
+        ])
+        .arg(script)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

@@ -20,7 +20,7 @@ range_note: |
   0 < t_min < t_max, in K, both EOS-valid. Work >= FLASH_WORK*n, x/y >= n.
   Caller ensures polynomial physical validity. An endpoint sign bracket is required except
   for pure coexistence. Multiple roots are not resolved globally. Mixtures inherit PT limits.
-  Bisection stops at 64 eps*(abs(target)+R*T), at most 128 steps; only caloric residual
+  Bisection stops at 64 eps*(abs(target)+reference), reference=R*T for PH and R for PS, at most 128 steps; only caloric residual
   success is returned, never temperature-width success across a discontinuity.
 citations:
   - source: "Derived polynomial integration, ideal-mixture entropy and bounded caloric inversion with pure saturation lever rule"
