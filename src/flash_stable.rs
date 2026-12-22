@@ -209,8 +209,13 @@ pub fn pt_flash_stable<T: Float>(
     let sum = check_fractions("z", z, n)?;
     check_positive("t", t)?;
     check_positive("p", p)?;
-    let required = n.checked_add(12).and_then(|stride| n.checked_mul(stride))
-        .ok_or(Error::InvalidInput { name: "work", reason: "workspace size overflows usize" })?;
+    let required = n
+        .checked_add(12)
+        .and_then(|stride| n.checked_mul(stride))
+        .ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "workspace size overflows usize",
+        })?;
     check_min_len("work", work.len(), required)?;
     check_min_len("x", x.len(), n)?;
     check_min_len("y", y.len(), n)?;
@@ -365,4 +370,24 @@ fn search<T: Float>(
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::solve;
+
+    #[test]
+    fn pivoted_newton_system() {
+        // Given a zero leading diagonal, when pivoted, then the Newton correction is exact.
+        let (mut a, mut rhs, mut pivot) = ([0.0_f64, 1.0, 2.0, 3.0], [2.0, 8.0], [0.0; 2]);
+        assert_eq!(solve(&mut a, &mut rhs, &mut pivot), Some(()));
+        assert_eq!(rhs, [1.0, 2.0]);
+    }
+
+    #[test]
+    fn singular_newton_system() {
+        // Given dependent equations, when solved, then substitution fallback is requested.
+        let (mut a, mut rhs, mut pivot) = ([1.0_f64; 4], [1.0, 1.0], [0.0; 2]);
+        assert_eq!(solve(&mut a, &mut rhs, &mut pivot), None);
+    }
 }

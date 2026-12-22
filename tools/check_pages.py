@@ -116,6 +116,14 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
     return errors
 
 
+def available_functions(
+    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+) -> dict[str, str]:
+    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
+    return canonical if rust else {key: value for key, value in canonical.items()
+                                   if key not in rust_only}
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical reference and all marked language pages."""
     reference = root / "docs/pages/functions.md"
@@ -140,9 +148,10 @@ def check(root: Path) -> list[str]:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
                           page_errors(path.name, path.read_text(encoding="utf-8"),
-                                      canonical if path in {reference, root / "README.md"}
-                                      else {key: value for key, value in canonical.items()
-                                            if key not in rust_only}))
+                                      available_functions(
+                                          canonical, rust_only,
+                                          rust=path in {reference, root / "README.md"},
+                                      )))
     return errors
 
 

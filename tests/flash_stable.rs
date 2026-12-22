@@ -167,3 +167,30 @@ fn stable_and_zero_support() {
         assert_eq!(x.iter().sum::<f64>(), 1.0);
     }
 }
+
+/// Given a Rust-only extension, when user pages are checked, then other languages keep their API.
+#[test]
+fn rust_only_documentation() {
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import runpy
+m = runpy.run_path('tools/check_pages.py')
+f = m['available_functions']
+c = {'existing': 'Existing function.', 'pt_flash_stable': 'New Rust function.'}
+assert f(c, {'pt_flash_stable'}, rust=True) == c
+assert f(c, {'pt_flash_stable'}, rust=False) == {'existing': 'Existing function.'}
+assert f(c, set(), rust=False) == c
+assert not m['check'](m['ROOT'])
+"#,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
