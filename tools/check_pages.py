@@ -117,6 +117,14 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
 
 
 def available_functions(
+    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+) -> dict[str, str]:
+    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
+    return canonical if rust else {key: value for key, value in canonical.items()
+                                   if key not in rust_only}
+
+
+def declared_functions(
     canonical: dict[str, str], availability: dict[str, set[str]], *, language: str,
 ) -> dict[str, str]:
     """Require each extension only on pages for languages that provide it."""
@@ -158,7 +166,7 @@ def check(root: Path) -> list[str]:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
                           page_errors(path.name, path.read_text(encoding="utf-8"),
-                                      available_functions(
+                                      declared_functions(
                                           canonical, availability,
                                           language=page_language(root, reference, path),
                                       )))
@@ -169,9 +177,9 @@ def self_test() -> None:
     """Given marked pages, when each required part changes, then reject the fault."""
     availability = {"extension": {"Rust", "Go"}}
     reference = {"extension": "An extension.", "base": "A base call."}
-    assert available_functions(reference, availability, language="Go") == reference
-    assert available_functions(reference, availability, language="Rust") == reference
-    other = available_functions(reference, availability, language="Other")
+    assert declared_functions(reference, availability, language="Go") == reference
+    assert declared_functions(reference, availability, language="Rust") == reference
+    other = declared_functions(reference, availability, language="Other")
     assert other == {"base": "A base call."}
     canonical = {"rafter_length": "Tells you how long to cut a rafter."}
     page = (f"# Example\n{LANGUAGES}\n\n### RafterLength\n\n**In plain words:** "
