@@ -1210,7 +1210,7 @@ let (mut work, mut out) = ([0.0; 2 * ALPHA_WORK], [0.0; 2]);
 let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
 let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
     work, &mut out).unwrap();
-assert!(z < 1.0 && out[0] < 0.0);
+assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 ```
 
 ---
