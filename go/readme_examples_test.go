@@ -36,7 +36,7 @@ func readmeExamples() map[string]func() {
 
 // mergeEnv builds the four parts of the examples from one environment.
 func mergeEnv(e *readmeEnv) map[string]func() {
-	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e))
+	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e), readmeExpansion(e))
 }
 
 // mergeExamples joins the parts of the examples into one map.

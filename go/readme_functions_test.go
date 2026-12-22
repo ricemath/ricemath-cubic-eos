@@ -41,9 +41,14 @@ func TestGoReadmeFunctionExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	extraSource, err := os.ReadFile("readme_expansion_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source = append(source, extraSource...)
 	examples := readmeExamples()
-	if len(examples) != 45 || len(blocks) != len(examples) {
-		t.Fatalf("want 45 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
+	if len(examples) != 60 || len(blocks) != len(examples) {
+		t.Fatalf("want 60 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
 	}
 	for key, run := range examples {
 		block, ok := blocks[key]
