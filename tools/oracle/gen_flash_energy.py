@@ -40,7 +40,9 @@ def ideal(q: list, t: float, p: float, *, coarse: bool, dtype: type) -> tuple:
         cs = coefficients(i, dtype)
         if coarse:
             dh = integrate.quad(lambda u, cs=cs: sum(a * u**k for k, a in enumerate(cs)), 300, t)[0]
-            ds = integrate.quad(lambda u, cs=cs: sum(a * u**k for k, a in enumerate(cs)) / u, 300, t)[0]
+            ds = integrate.quad(
+                lambda u, cs=cs: sum(a * u**k for k, a in enumerate(cs)) / u, 300, t
+            )[0]
             log, r = np.log, X.R
         else:
             cs = list(map(mp.mpf, cs))
@@ -52,9 +54,10 @@ def ideal(q: list, t: float, p: float, *, coarse: bool, dtype: type) -> tuple:
     return h, s
 
 
-def caloric(fam: int, case: dict, t: float, p: float, state: dict,
-            *, coarse: bool, dtype: type) -> tuple:
+def caloric(model: tuple, tp: tuple, state: dict, *, coarse: bool, dtype: type) -> tuple:
     """Add independently computed EOS departures to each phase ideal property."""
+    fam, case = model
+    t, p = tp
     totals = []
     for q, root in ((state["x"], state["zl"]), (state["y"], state["zv"])):
         cs = {**case, "x": q}
@@ -98,7 +101,7 @@ def generate(date: str) -> None:
                                        (2, 300, 2000000), (8, 250, 2000000)):
                 t, p = float(dtype(temp)), float(dtype(pressure))
                 state, coarse = state_at(fam, cid, t, p)
-                rows.extend(make_rows(fam, cid, t, p, state, coarse, dtype, mode="pt"))
+                rows.extend(make_rows((fam, cid, t, p), (state, coarse), dtype, mode="pt"))
             case = F.CASES[1]
             comp = tuple(v[0] for v in (case["tc"], case["pc"], case["omega"]))
             t = float(dtype(comp[0] * 0.7))
@@ -110,7 +113,7 @@ def generate(date: str) -> None:
                 state = {"v": mp.mpf(vapor), "x": [mp.mpf(1)], "y": [mp.mpf(1)],
                          "zl": zl, "zv": zv}
                 coarse = {**state, "zl": zlx, "zv": zvx}
-                rows.extend(make_rows(fam, 1, ts, p, state, coarse, dtype, mode="dome", tx=tx))
+                rows.extend(make_rows((fam, 1, ts, p), (state, coarse), dtype, mode="dome", tx=tx))
         header = [
             (f"# generator: tools/oracle/gen_flash_energy.py 1.0; date {date}; "
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -124,17 +127,20 @@ def generate(date: str) -> None:
             "\n".join(header + rows) + "\n", encoding="utf-8")
 
 
-def make_rows(fam: int, cid: int, t: float, p: float, state: dict, coarse: dict,
-              dtype: type, *, mode: str, tx: float | None = None) -> list[str]:
+def make_rows(inputs: tuple, states: tuple, dtype: type,
+              *, mode: str, tx: float | None = None) -> list[str]:
     """Serialize both property targets and their complete equilibrium solution."""
-    targets = caloric(fam, F.CASES[cid], t, p, state, coarse=False, dtype=dtype)
-    checks = caloric(fam, F.CASES[cid], t if tx is None else tx, p, coarse,
-                     coarse=True, dtype=dtype)
+    fam, cid, t, p = inputs
+    state, coarse = states
+    model = (fam, F.CASES[cid])
+    targets = caloric(model, (t, p), state, coarse=False, dtype=dtype)
+    checks = caloric(model, (t if tx is None else tx, p), coarse, coarse=True, dtype=dtype)
     rows = []
     for name, target, check in zip(("ph_flash", "ps_flash"), targets, checks, strict=True):
         assert abs(float(target) - float(check)) < 1e-7 * max(1, abs(float(target)))
+        values = (t, p, target, check, state["v"], state["zl"], state["zv"])
         fields = [name, str(fam), str(cid), mode,
-                  *(repr(float(v)) for v in (t, p, target, check, state["v"], state["zl"], state["zv"])),
+                  *(repr(float(v)) for v in values),
                   *("~".join(repr(float(v)) for v in state[k]) for k in ("x", "y"))]
         rows.append("\t".join(fields))
     return rows
