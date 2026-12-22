@@ -162,13 +162,13 @@ public record DewPressure(double pressure, double[] x) {}
  * @param x liquid composition
  */
 public record DewPressureF32(float pressure, float[] x) {}
-    private static MemorySegment seg(Arena a, double[] v) {
-        MemorySegment s = a.allocate(Math.max(8L, (long) v.length * 8), 8);
+    private static MemorySegment seg(Arena arena, double[] v) {
+        MemorySegment s = arena.allocate(Math.max(8L, (long) v.length * 8), 8);
         MemorySegment.copy(v, 0, s, ValueLayout.JAVA_DOUBLE, 0, v.length);
         return s;
     }
-    private static MemorySegment seg(Arena a, Component[] cs) {
-        MemorySegment s = a.allocate(Math.max(8L, (long) cs.length * 24), 8);
+    private static MemorySegment seg(Arena arena, Component[] cs) {
+        MemorySegment s = arena.allocate(Math.max(8L, (long) cs.length * 24), 8);
         for (int i = 0; i < cs.length; i++) {
             Objects.requireNonNull(cs[i], "comps");
             put(s, i * 24L, cs[i]);
@@ -180,26 +180,26 @@ public record DewPressureF32(float pressure, float[] x) {}
         s.set(ValueLayout.JAVA_DOUBLE, off + 8, c.pc());
         s.set(ValueLayout.JAVA_DOUBLE, off + 16, c.omega());
     }
-    private static MemorySegment seg(Arena a, Component c) {
-        MemorySegment s = a.allocate(24, 8);
+    private static MemorySegment seg(Arena arena, Component c) {
+        MemorySegment s = arena.allocate(24, 8);
         put(s, 0, c);
         return s;
     }
-    private static MemorySegment seg(Arena a, Mixture m) {
+    private static MemorySegment seg(Arena arena, Mixture m) {
         Objects.requireNonNull(m, "mixture");
         Objects.requireNonNull(m.family(), "family");
         Objects.requireNonNull(m.comps(), "comps");
-        MemorySegment s = a.allocate(40, 8);
+        MemorySegment s = arena.allocate(40, 8);
         long nk = m.kij() == null ? 0 : m.kij().length;
-        s.set(ValueLayout.ADDRESS, 0, seg(a, m.comps()));
+        s.set(ValueLayout.ADDRESS, 0, seg(arena, m.comps()));
         s.set(ValueLayout.JAVA_LONG, 8, (long) m.comps().length);
-        s.set(ValueLayout.ADDRESS, 16, m.kij() == null ? MemorySegment.NULL : seg(a, m.kij()));
+        s.set(ValueLayout.ADDRESS, 16, m.kij() == null ? MemorySegment.NULL : seg(arena, m.kij()));
         s.set(ValueLayout.JAVA_LONG, 24, nk);
         s.set(ValueLayout.JAVA_INT, 32, m.family().code());
         return s;
     }
-    private static MemorySegment seg(Arena a, MixParams p) {
-        MemorySegment s = a.allocate(24, 8);
+    private static MemorySegment seg(Arena arena, MixParams p) {
+        MemorySegment s = arena.allocate(24, 8);
         s.set(ValueLayout.JAVA_DOUBLE, 0, p.a());
         s.set(ValueLayout.JAVA_DOUBLE, 8, p.b());
         s.set(ValueLayout.JAVA_DOUBLE, 16, p.daDt());
@@ -210,13 +210,13 @@ public record DewPressureF32(float pressure, float[] x) {}
         MemorySegment.copy(s, ValueLayout.JAVA_DOUBLE, off, r, 0, n);
         return r;
     }
-    private static MemorySegment seg(Arena a, float[] v) {
-        MemorySegment s = a.allocate(Math.max(8L, (long) v.length * 4), 8);
+    private static MemorySegment seg(Arena arena, float[] v) {
+        MemorySegment s = arena.allocate(Math.max(8L, (long) v.length * 4), 8);
         MemorySegment.copy(v, 0, s, ValueLayout.JAVA_FLOAT, 0, v.length);
         return s;
     }
-    private static MemorySegment seg(Arena a, ComponentF32[] cs) {
-        MemorySegment s = a.allocate(Math.max(8L, (long) cs.length * 12), 8);
+    private static MemorySegment seg(Arena arena, ComponentF32[] cs) {
+        MemorySegment s = arena.allocate(Math.max(8L, (long) cs.length * 12), 8);
         for (int i = 0; i < cs.length; i++) {
             Objects.requireNonNull(cs[i], "comps");
             put(s, i * 12L, cs[i]);
@@ -228,32 +228,32 @@ public record DewPressureF32(float pressure, float[] x) {}
         s.set(ValueLayout.JAVA_FLOAT, off + 4, c.pc());
         s.set(ValueLayout.JAVA_FLOAT, off + 8, c.omega());
     }
-    private static MemorySegment seg(Arena a, ComponentF32 c) {
-        MemorySegment s = a.allocate(12, 8);
+    private static MemorySegment seg(Arena arena, ComponentF32 c) {
+        MemorySegment s = arena.allocate(12, 8);
         put(s, 0, c);
         return s;
     }
-    private static MemorySegment seg(Arena a, MixtureF32 m) {
+    private static MemorySegment seg(Arena arena, MixtureF32 m) {
         Objects.requireNonNull(m, "mixture");
         Objects.requireNonNull(m.family(), "family");
         Objects.requireNonNull(m.comps(), "comps");
-        MemorySegment s = a.allocate(40, 8);
+        MemorySegment s = arena.allocate(40, 8);
         long nk = m.kij() == null ? 0 : m.kij().length;
-        s.set(ValueLayout.ADDRESS, 0, seg(a, m.comps()));
+        s.set(ValueLayout.ADDRESS, 0, seg(arena, m.comps()));
         s.set(ValueLayout.JAVA_LONG, 8, (long) m.comps().length);
-        s.set(ValueLayout.ADDRESS, 16, m.kij() == null ? MemorySegment.NULL : seg(a, m.kij()));
+        s.set(ValueLayout.ADDRESS, 16, m.kij() == null ? MemorySegment.NULL : seg(arena, m.kij()));
         s.set(ValueLayout.JAVA_LONG, 24, nk);
         s.set(ValueLayout.JAVA_INT, 32, m.family().code());
         return s;
     }
-    private static MemorySegment seg(Arena a, MixParamsF32 p) {
-        MemorySegment s = a.allocate(12, 8);
+    private static MemorySegment seg(Arena arena, MixParamsF32 p) {
+        MemorySegment s = arena.allocate(12, 8);
         s.set(ValueLayout.JAVA_FLOAT, 0, p.a());
         s.set(ValueLayout.JAVA_FLOAT, 4, p.b());
         s.set(ValueLayout.JAVA_FLOAT, 8, p.daDt());
         return s;
     }
-    private static float[] read(MemorySegment s, long off, int n) {
+    private static float[] readF32(MemorySegment s, long off, int n) {
         float[] r = new float[n];
         MemorySegment.copy(s, ValueLayout.JAVA_FLOAT, off, r, 0, n);
         return r;
@@ -286,11 +286,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double[] lnPhi(Mixture mixture, double[] x, double t, double p, double z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
             int rc = Native.call("rm_cubiceos_ln_phi", "ppjdddpjp", mixtureS, xS, (long) x.length, t, p, z, outS, (long) mixture.comps().length, detail);
             Native.check(rc, detail);
             return read(outS, 0, mixture.comps().length);
@@ -308,14 +308,14 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float[] lnPhi(MixtureF32 mixture, float[] x, float t, float p, float z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
             int rc = Native.call("rm_cubiceos_ln_phi_f32", "ppjfffpjp", mixtureS, xS, (long) x.length, t, p, z, outS, (long) mixture.comps().length, detail);
             Native.check(rc, detail);
-            return read(outS, 0, mixture.comps().length);
+            return readF32(outS, 0, mixture.comps().length);
         }
     }
 
@@ -330,11 +330,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double residualEnthalpy(Mixture mixture, double[] x, double t, double p, double z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_enthalpy", "ppjdddpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -352,11 +352,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float residualEnthalpy(MixtureF32 mixture, float[] x, float t, float p, float z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_enthalpy_f32", "ppjfffpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -374,11 +374,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double residualEntropy(Mixture mixture, double[] x, double t, double p, double z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_entropy", "ppjdddpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -396,11 +396,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float residualEntropy(MixtureF32 mixture, float[] x, float t, float p, float z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_entropy_f32", "ppjfffpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -418,11 +418,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double residualGibbs(Mixture mixture, double[] x, double t, double p, double z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_gibbs", "ppjdddpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -440,11 +440,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float residualGibbs(MixtureF32 mixture, float[] x, float t, float p, float z) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_residual_gibbs_f32", "ppjfffpp", mixtureS, xS, (long) x.length, t, p, z, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -461,11 +461,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double pressure(Mixture mixture, double[] x, double t, double v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pressure", "ppjddpp", mixtureS, xS, (long) x.length, t, v, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -482,11 +482,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float pressure(MixtureF32 mixture, float[] x, float t, float v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pressure_f32", "ppjffpp", mixtureS, xS, (long) x.length, t, v, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -502,12 +502,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static PhaseCompositions phaseCompositions(double[] z, double[] k, double v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = seg(a, Objects.requireNonNull(k, "k"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) z.length * 8), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) z.length * 8), 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = seg(arena, Objects.requireNonNull(k, "k"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) z.length * 8), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) z.length * 8), 8);
             int rc = Native.call("rm_cubiceos_phase_compositions", "pjpjdppjp", zS, (long) z.length, kS, (long) k.length, v, xS, yS, (long) z.length, detail);
             Native.check(rc, detail);
             return new PhaseCompositions(read(xS, 0, z.length), read(yS, 0, z.length));
@@ -523,15 +523,15 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static PhaseCompositionsF32 phaseCompositions(float[] z, float[] k, float v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = seg(a, Objects.requireNonNull(k, "k"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) z.length * 4), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) z.length * 4), 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = seg(arena, Objects.requireNonNull(k, "k"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) z.length * 4), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) z.length * 4), 8);
             int rc = Native.call("rm_cubiceos_phase_compositions_f32", "pjpjfppjp", zS, (long) z.length, kS, (long) k.length, v, xS, yS, (long) z.length, detail);
             Native.check(rc, detail);
-            return new PhaseCompositionsF32(read(xS, 0, z.length), read(yS, 0, z.length));
+            return new PhaseCompositionsF32(readF32(xS, 0, z.length), readF32(yS, 0, z.length));
         }
     }
 
@@ -546,12 +546,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double tangentPlaneDistance(Mixture mixture, double[] z, double[] w, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment wS = seg(a, Objects.requireNonNull(w, "w"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment wS = seg(arena, Objects.requireNonNull(w, "w"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_tangent_plane_distance", "ppjpjddpp", mixtureS, zS, (long) z.length, wS, (long) w.length, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -569,12 +569,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float tangentPlaneDistance(MixtureF32 mixture, float[] z, float[] w, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment wS = seg(a, Objects.requireNonNull(w, "w"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment wS = seg(arena, Objects.requireNonNull(w, "w"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_tangent_plane_distance_f32", "ppjpjffpp", mixtureS, zS, (long) z.length, wS, (long) w.length, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -591,12 +591,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static Stability stabilityTest(Mixture mixture, double[] z, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment outS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
-            MemorySegment tmS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment tmS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_stability_test", "ppjddpjpp", mixtureS, zS, (long) z.length, t, p, outS, (long) mixture.comps().length, tmS, detail);
             Native.check(rc, detail);
             return new Stability(tmS.get(ValueLayout.JAVA_DOUBLE, 0), read(outS, 0, mixture.comps().length));
@@ -613,15 +613,15 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static StabilityF32 stabilityTest(MixtureF32 mixture, float[] z, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment outS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
-            MemorySegment tmS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment tmS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_stability_test_f32", "ppjffpjpp", mixtureS, zS, (long) z.length, t, p, outS, (long) mixture.comps().length, tmS, detail);
             Native.check(rc, detail);
-            return new StabilityF32(tmS.get(ValueLayout.JAVA_FLOAT, 0), read(outS, 0, mixture.comps().length));
+            return new StabilityF32(tmS.get(ValueLayout.JAVA_FLOAT, 0), readF32(outS, 0, mixture.comps().length));
         }
     }
 
@@ -635,13 +635,13 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static Flash ptFlash(Mixture mixture, double[] z, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
-            MemorySegment outS = a.allocate(32, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(32, 8);
             int rc = Native.call("rm_cubiceos_pt_flash", "ppjddppjpp", mixtureS, zS, (long) z.length, t, p, xS, yS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return new Flash(outS.get(ValueLayout.JAVA_DOUBLE, 0), outS.get(ValueLayout.JAVA_DOUBLE, 8), outS.get(ValueLayout.JAVA_DOUBLE, 16), phaseOf(outS.get(ValueLayout.JAVA_INT, 24)), outS.get(ValueLayout.JAVA_INT, 28), read(xS, 0, mixture.comps().length), read(yS, 0, mixture.comps().length));
@@ -658,16 +658,16 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static FlashF32 ptFlash(MixtureF32 mixture, float[] z, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
-            MemorySegment outS = a.allocate(20, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(20, 8);
             int rc = Native.call("rm_cubiceos_pt_flash_f32", "ppjffppjpp", mixtureS, zS, (long) z.length, t, p, xS, yS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
-            return new FlashF32(outS.get(ValueLayout.JAVA_FLOAT, 0), outS.get(ValueLayout.JAVA_FLOAT, 4), outS.get(ValueLayout.JAVA_FLOAT, 8), phaseOf(outS.get(ValueLayout.JAVA_INT, 12)), outS.get(ValueLayout.JAVA_INT, 16), read(xS, 0, mixture.comps().length), read(yS, 0, mixture.comps().length));
+            return new FlashF32(outS.get(ValueLayout.JAVA_FLOAT, 0), outS.get(ValueLayout.JAVA_FLOAT, 4), outS.get(ValueLayout.JAVA_FLOAT, 8), phaseOf(outS.get(ValueLayout.JAVA_INT, 12)), outS.get(ValueLayout.JAVA_INT, 16), readF32(xS, 0, mixture.comps().length), readF32(yS, 0, mixture.comps().length));
         }
     }
 
@@ -677,9 +677,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static void mixtureCheck(Mixture mixture) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
             int rc = Native.call("rm_cubiceos_mixture_check", "pp", mixtureS, detail);
             Native.check(rc, detail);
         }
@@ -691,9 +691,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static void mixtureCheck(MixtureF32 mixture) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
             int rc = Native.call("rm_cubiceos_mixture_check_f32", "pp", mixtureS, detail);
             Native.check(rc, detail);
         }
@@ -708,12 +708,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static MixParams mixtureParams(Mixture mixture, double[] x, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment workS = a.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 8), 8);
-            MemorySegment outS = a.allocate(24, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment workS = arena.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(24, 8);
             int rc = Native.call("rm_cubiceos_mixture_params", "ppjdpjpp", mixtureS, xS, (long) x.length, t, workS, (long) MIX_WORK * mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return new MixParams(outS.get(ValueLayout.JAVA_DOUBLE, 0), outS.get(ValueLayout.JAVA_DOUBLE, 8), outS.get(ValueLayout.JAVA_DOUBLE, 16));
@@ -729,12 +729,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static MixParamsF32 mixtureParams(MixtureF32 mixture, float[] x, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment workS = a.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 4), 8);
-            MemorySegment outS = a.allocate(12, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment workS = arena.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(12, 8);
             int rc = Native.call("rm_cubiceos_mixture_params_f32", "ppjfpjpp", mixtureS, xS, (long) x.length, t, workS, (long) MIX_WORK * mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return new MixParamsF32(outS.get(ValueLayout.JAVA_FLOAT, 0), outS.get(ValueLayout.JAVA_FLOAT, 4), outS.get(ValueLayout.JAVA_FLOAT, 8));
@@ -750,10 +750,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static Reduced reduced(MixParams params, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment paramsS = seg(a, Objects.requireNonNull(params, "params"));
-            MemorySegment outS = a.allocate(16, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment paramsS = seg(arena, Objects.requireNonNull(params, "params"));
+            MemorySegment outS = arena.allocate(16, 8);
             int rc = Native.call("rm_cubiceos_reduced", "pddpp", paramsS, t, p, outS, detail);
             Native.check(rc, detail);
             return new Reduced(outS.get(ValueLayout.JAVA_DOUBLE, 0), outS.get(ValueLayout.JAVA_DOUBLE, 8));
@@ -769,10 +769,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static ReducedF32 reduced(MixParamsF32 params, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment paramsS = seg(a, Objects.requireNonNull(params, "params"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment paramsS = seg(arena, Objects.requireNonNull(params, "params"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_reduced_f32", "pffpp", paramsS, t, p, outS, detail);
             Native.check(rc, detail);
             return new ReducedF32(outS.get(ValueLayout.JAVA_FLOAT, 0), outS.get(ValueLayout.JAVA_FLOAT, 4));
@@ -788,9 +788,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static Roots zRoots(Family family, double a, double b) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(32, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(32, 8);
             int rc = Native.call("rm_cubiceos_z_roots", "iddpp", family.code(), a, b, outS, detail);
             Native.check(rc, detail);
             return new Roots((int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0)), read(outS, 8, (int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0))));
@@ -806,12 +806,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static RootsF32 zRoots(Family family, float a, float b) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(24, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(24, 8);
             int rc = Native.call("rm_cubiceos_z_roots_f32", "iffpp", family.code(), a, b, outS, detail);
             Native.check(rc, detail);
-            return new RootsF32((int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0)), read(outS, 8, (int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0))));
+            return new RootsF32((int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0)), readF32(outS, 8, (int) Math.min(3L, outS.get(ValueLayout.JAVA_LONG, 0))));
         }
     }
 
@@ -825,9 +825,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double zPhase(Family family, double a, double b, Phase phase) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_z_phase", "iddipp", family.code(), a, b, phase.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -844,9 +844,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float zPhase(Family family, float a, float b, Phase phase) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_z_phase_f32", "iffipp", family.code(), a, b, phase.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -861,11 +861,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double rachfordRice(double[] z, double[] k) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = seg(a, Objects.requireNonNull(k, "k"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = seg(arena, Objects.requireNonNull(k, "k"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_rachford_rice", "pjpjpp", zS, (long) z.length, kS, (long) k.length, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -880,11 +880,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float rachfordRice(float[] z, float[] k) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = seg(a, Objects.requireNonNull(k, "k"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = seg(arena, Objects.requireNonNull(k, "k"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_rachford_rice_f32", "pjpjpp", zS, (long) z.length, kS, (long) k.length, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -898,9 +898,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double omegaA(Family family) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_omega_a", "ipp", family.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -914,9 +914,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float omegaAF32(Family family) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_omega_a_f32", "ipp", family.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -930,9 +930,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double omegaB(Family family) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_omega_b", "ipp", family.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -946,9 +946,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float omegaBF32(Family family) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_omega_b_f32", "ipp", family.code(), outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -963,9 +963,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double mFactor(Family family, double omega) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_m_factor", "idpp", family.code(), omega, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -980,9 +980,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float mFactor(Family family, float omega) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_m_factor_f32", "ifpp", family.code(), omega, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -998,9 +998,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double alpha(Family family, double omega, double tr) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_alpha", "iddpp", family.code(), omega, tr, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1016,9 +1016,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float alpha(Family family, float omega, float tr) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_alpha_f32", "iffpp", family.code(), omega, tr, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1034,10 +1034,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double pureA(Family family, Component comp, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_a", "ipdpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1053,10 +1053,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float pureA(Family family, ComponentF32 comp, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_a_f32", "ipfpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1072,10 +1072,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double pureDaDt(Family family, Component comp, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_da_dt", "ipdpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1091,10 +1091,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float pureDaDt(Family family, ComponentF32 comp, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_da_dt_f32", "ipfpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1109,10 +1109,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double pureB(Family family, Component comp) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_b", "ippp", family.code(), compS, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1127,10 +1127,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float pureB(Family family, ComponentF32 comp) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_pure_b_f32", "ippp", family.code(), compS, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1146,10 +1146,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonK(Component comp, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_k", "pddpp", compS, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1165,10 +1165,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonK(ComponentF32 comp, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_k_f32", "pffpp", compS, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1184,10 +1184,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonLnK(Component comp, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_ln_k", "pddpp", compS, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1203,10 +1203,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonLnK(ComponentF32 comp, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_ln_k_f32", "pffpp", compS, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1221,10 +1221,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonPressure(Component comp, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_pressure", "pdpp", compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1239,10 +1239,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonPressure(ComponentF32 comp, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_pressure_f32", "pfpp", compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1258,11 +1258,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double translatedVolume(double[] x, double[] c, double v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment cS = seg(a, Objects.requireNonNull(c, "c"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment cS = seg(arena, Objects.requireNonNull(c, "c"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_translated_volume", "pjpjdpp", xS, (long) x.length, cS, (long) c.length, v, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1278,11 +1278,11 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float translatedVolume(float[] x, float[] c, float v) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment cS = seg(a, Objects.requireNonNull(c, "c"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment cS = seg(arena, Objects.requireNonNull(c, "c"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_translated_volume_f32", "pjpjfpp", xS, (long) x.length, cS, (long) c.length, v, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1298,9 +1298,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double lnPhiShift(double c, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_ln_phi_shift", "dddpp", c, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1316,9 +1316,9 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float lnPhiShift(float c, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_ln_phi_shift_f32", "fffpp", c, t, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1334,12 +1334,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double mixtureD2aDt2(Mixture mixture, double[] x, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment workS = a.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 8), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment workS = arena.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_mixture_d2a_dt2", "ppjdpjpp", mixtureS, xS, (long) x.length, t, workS, (long) MIX_WORK * mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1355,12 +1355,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float mixtureD2aDt2(MixtureF32 mixture, float[] x, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment workS = a.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 4), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment workS = arena.allocate(Math.max(8L, (long) MIX_WORK * mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_mixture_d2a_dt2_f32", "ppjfpjpp", mixtureS, xS, (long) x.length, t, workS, (long) MIX_WORK * mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1376,12 +1376,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonBubblePressure(Component[] comps, double[] x, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_bubble_pressure", "pjpjdpp", compsS, (long) comps.length, xS, (long) x.length, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1397,12 +1397,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonBubblePressure(ComponentF32[] comps, float[] x, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_bubble_pressure_f32", "pjpjfpp", compsS, (long) comps.length, xS, (long) x.length, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1418,12 +1418,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonDewPressure(Component[] comps, double[] y, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_dew_pressure", "pjpjdpp", compsS, (long) comps.length, yS, (long) y.length, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1439,12 +1439,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonDewPressure(ComponentF32[] comps, float[] y, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_dew_pressure_f32", "pjpjfpp", compsS, (long) comps.length, yS, (long) y.length, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1460,12 +1460,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonBubbleTemperature(Component[] comps, double[] x, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_bubble_temperature", "pjpjdpp", compsS, (long) comps.length, xS, (long) x.length, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1481,12 +1481,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonBubbleTemperature(ComponentF32[] comps, float[] x, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_bubble_temperature_f32", "pjpjfpp", compsS, (long) comps.length, xS, (long) x.length, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1502,12 +1502,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double wilsonDewTemperature(Component[] comps, double[] y, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_dew_temperature", "pjpjdpp", compsS, (long) comps.length, yS, (long) y.length, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1523,12 +1523,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float wilsonDewTemperature(ComponentF32[] comps, float[] y, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_dew_temperature_f32", "pjpjfpp", compsS, (long) comps.length, yS, (long) y.length, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1545,13 +1545,13 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static VaporFraction wilsonVaporFraction(Component[] comps, double[] z, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = a.allocate(Math.max(8L, (long) comps.length * 8), 8);
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = arena.allocate(Math.max(8L, (long) comps.length * 8), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_vapor_fraction", "pjpjddpjpp", compsS, (long) comps.length, zS, (long) z.length, t, p, kS, (long) comps.length, outS, detail);
             Native.check(rc, detail);
             return new VaporFraction(outS.get(ValueLayout.JAVA_DOUBLE, 0), read(kS, 0, comps.length));
@@ -1568,16 +1568,16 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static VaporFractionF32 wilsonVaporFraction(ComponentF32[] comps, float[] z, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = a.allocate(Math.max(8L, (long) comps.length * 4), 8);
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = arena.allocate(Math.max(8L, (long) comps.length * 4), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_vapor_fraction_f32", "pjpjffpjpp", compsS, (long) comps.length, zS, (long) z.length, t, p, kS, (long) comps.length, outS, detail);
             Native.check(rc, detail);
-            return new VaporFractionF32(outS.get(ValueLayout.JAVA_FLOAT, 0), read(kS, 0, comps.length));
+            return new VaporFractionF32(outS.get(ValueLayout.JAVA_FLOAT, 0), readF32(kS, 0, comps.length));
         }
     }
 
@@ -1591,15 +1591,15 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static WilsonFlash wilsonFlash(Component[] comps, double[] z, double t, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = a.allocate(Math.max(8L, (long) comps.length * 8), 8);
-            MemorySegment xS = a.allocate(Math.max(8L, (long) comps.length * 8), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) comps.length * 8), 8);
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = arena.allocate(Math.max(8L, (long) comps.length * 8), 8);
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) comps.length * 8), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) comps.length * 8), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_flash", "pjpjddpppjpp", compsS, (long) comps.length, zS, (long) z.length, t, p, kS, xS, yS, (long) comps.length, outS, detail);
             Native.check(rc, detail);
             return new WilsonFlash(outS.get(ValueLayout.JAVA_DOUBLE, 0), read(kS, 0, comps.length), read(xS, 0, comps.length), read(yS, 0, comps.length));
@@ -1616,18 +1616,18 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static WilsonFlashF32 wilsonFlash(ComponentF32[] comps, float[] z, float t, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
             Objects.requireNonNull(comps, "comps");
-            MemorySegment compsS = seg(a, comps);
-            MemorySegment zS = seg(a, Objects.requireNonNull(z, "z"));
-            MemorySegment kS = a.allocate(Math.max(8L, (long) comps.length * 4), 8);
-            MemorySegment xS = a.allocate(Math.max(8L, (long) comps.length * 4), 8);
-            MemorySegment yS = a.allocate(Math.max(8L, (long) comps.length * 4), 8);
-            MemorySegment outS = a.allocate(8, 8);
+            MemorySegment compsS = seg(arena, comps);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment kS = arena.allocate(Math.max(8L, (long) comps.length * 4), 8);
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) comps.length * 4), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) comps.length * 4), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_wilson_flash_f32", "pjpjffpppjpp", compsS, (long) comps.length, zS, (long) z.length, t, p, kS, xS, yS, (long) comps.length, outS, detail);
             Native.check(rc, detail);
-            return new WilsonFlashF32(outS.get(ValueLayout.JAVA_FLOAT, 0), read(kS, 0, comps.length), read(xS, 0, comps.length), read(yS, 0, comps.length));
+            return new WilsonFlashF32(outS.get(ValueLayout.JAVA_FLOAT, 0), readF32(kS, 0, comps.length), readF32(xS, 0, comps.length), readF32(yS, 0, comps.length));
         }
     }
 
@@ -1640,10 +1640,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double saturationPressure(Family family, Component comp, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_pressure", "ipdpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1659,10 +1659,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float saturationPressure(Family family, ComponentF32 comp, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_pressure_f32", "ipfpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1678,10 +1678,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double saturationZ(Family family, Component comp, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_z", "ipdpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1697,10 +1697,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float saturationZ(Family family, ComponentF32 comp, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_z_f32", "ipfpp", family.code(), compS, t, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1716,10 +1716,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static double saturationTemperature(Family family, Component comp, double p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_temperature", "ipdpp", family.code(), compS, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1735,10 +1735,10 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static float saturationTemperature(Family family, ComponentF32 comp, float p) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment compS = seg(a, Objects.requireNonNull(comp, "comp"));
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment compS = seg(arena, Objects.requireNonNull(comp, "comp"));
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_saturation_temperature_f32", "ipfpp", family.code(), compS, p, outS, detail);
             Native.check(rc, detail);
             return outS.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1754,12 +1754,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static BubblePressure bubblePressure(Mixture mixture, double[] x, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment yS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_bubble_pressure", "ppjdpjpp", mixtureS, xS, (long) x.length, t, yS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return new BubblePressure(outS.get(ValueLayout.JAVA_DOUBLE, 0), read(yS, 0, mixture.comps().length));
@@ -1775,15 +1775,15 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static BubblePressureF32 bubblePressure(MixtureF32 mixture, float[] x, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment xS = seg(a, Objects.requireNonNull(x, "x"));
-            MemorySegment yS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment xS = seg(arena, Objects.requireNonNull(x, "x"));
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_bubble_pressure_f32", "ppjfpjpp", mixtureS, xS, (long) x.length, t, yS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
-            return new BubblePressureF32(outS.get(ValueLayout.JAVA_FLOAT, 0), read(yS, 0, mixture.comps().length));
+            return new BubblePressureF32(outS.get(ValueLayout.JAVA_FLOAT, 0), readF32(yS, 0, mixture.comps().length));
         }
     }
 
@@ -1796,12 +1796,12 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static DewPressure dewPressure(Mixture mixture, double[] y, double t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_dew_pressure", "ppjdpjpp", mixtureS, yS, (long) y.length, t, xS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
             return new DewPressure(outS.get(ValueLayout.JAVA_DOUBLE, 0), read(xS, 0, mixture.comps().length));
@@ -1817,15 +1817,15 @@ public record DewPressureF32(float pressure, float[] x) {}
      * @throws CubicEosException when the library rejects the input
      */
     public static DewPressureF32 dewPressure(MixtureF32 mixture, float[] y, float t) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment detail = Native.detail(a);
-            MemorySegment mixtureS = seg(a, mixture);
-            MemorySegment yS = seg(a, Objects.requireNonNull(y, "y"));
-            MemorySegment xS = a.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
-            MemorySegment outS = a.allocate(8, 8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment yS = seg(arena, Objects.requireNonNull(y, "y"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(8, 8);
             int rc = Native.call("rm_cubiceos_dew_pressure_f32", "ppjfpjpp", mixtureS, yS, (long) y.length, t, xS, (long) mixture.comps().length, outS, detail);
             Native.check(rc, detail);
-            return new DewPressureF32(outS.get(ValueLayout.JAVA_FLOAT, 0), read(xS, 0, mixture.comps().length));
+            return new DewPressureF32(outS.get(ValueLayout.JAVA_FLOAT, 0), readF32(xS, 0, mixture.comps().length));
         }
     }
 

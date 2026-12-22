@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Loads the C library and calls its functions. Not part of the public interface. */
+@SuppressWarnings("restricted")
 final class Native {
     static final String PROPERTY = "ricemath.cubic-eos.lib";
     static final String ENVIRONMENT = "RICEMATH_CUBIC_EOS_LIB";
