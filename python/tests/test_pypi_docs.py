@@ -76,7 +76,7 @@ def test_wheel_table_matches_the_workflow() -> None:
         "macos": "macosx",
         "windows": "win_",
     }
-    tags = {str(fragments[name.split('-')[0]]) for name in names}
+    tags = {fragments[name.split('-')[0]] for name in names}
     rows = [line for line in read("python-wheels.md").split("\n") if line.startswith("| ")]
     for tag in tags:
         assert any(f"`{tag}" in row for row in rows), tag
