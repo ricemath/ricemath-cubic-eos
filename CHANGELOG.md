@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust `flash_stable::pt_flash_stable` with stability screening, dominant-eigenvalue acceleration and safeguarded Newton steps.
+
 ## Unreleased
 
 - Add Rust PH and PS flashes with caller polynomial heat capacities and pure-component phase splits.

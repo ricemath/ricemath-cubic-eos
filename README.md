@@ -3031,6 +3031,30 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
+### pt_flash_stable
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, nonnegative feed amounts, temperature in K, pressure in Pa, caller scratch with `n*n + 12*n` entries, and two output slices with `n` entries each. Temperature and pressure must be finite and positive.
+
+**Result:** Normalized liquid and vapor compositions, dimensionless roots and vapor fraction. A nonnegative stability screen returns `Single` with NaN vapor fraction and the normalized feed in both outputs. The screen uses two trial compositions and cannot prove global stability.
+
+**It fails when:** An input or buffer length is invalid, the component alpha factor is invalid, arithmetic is nonfinite, a root is missing, stability iteration fails, or the split cannot converge within 500 iterations.
+
+**Method:** Stability screening, followed by successive substitution with safeguarded dominant-eigenvalue acceleration and Newton steps near convergence. The original `pt_flash` remains available.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_stable::pt_flash_stable;
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let result = pt_flash_stable(&mix, &[1.0], 300.0, 1e5,
+    &mut [0.0; 13], &mut [0.0], &mut [0.0]).unwrap();
+assert!(result.v.is_nan());
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

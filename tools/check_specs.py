@@ -24,6 +24,7 @@ MODULES = [
     "wilson",
     "flash",
     "flash_energy",
+    "flash_stable",
 ]
 KEYS = [
     "name",
