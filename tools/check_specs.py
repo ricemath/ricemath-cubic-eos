@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "alpha",
     "eos",
     "mixing",
     "mixing_ge",

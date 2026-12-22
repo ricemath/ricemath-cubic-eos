@@ -1078,6 +1078,215 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **Method:** Uses the partial terms of a and b from the rule in the cubic fugacity expression.
 
+## Caller-supplied alpha functions
+
+These functions are in `alpha`. Use `Family::Srk` with `AlphaForm::Rk1949` for the
+Redlich-Kwong 1949 model. Twu and Mathias-Copeman parameters are caller inputs;
+there is no parameter table. Each example shows a plain call. To choose another
+alpha form, replace `AlphaForm::Rk1949` with its parameterized variant.
+
+### alpha_derivs
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `form`: `AlphaForm::Rk1949`, `Twu { l, m, n }`, or `MathiasCopeman { c1, c2, c3 }`, with finite dimensionless parameters; finite positive `tc` and `t` in K.
+
+**Result:** `AlphaDerivs` with dimensionless `value`, `d1` in 1/K and `d2` in 1/K².
+
+**It fails when:** Temperature or a parameter is invalid, the Mathias-Copeman root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Evaluates the chosen alpha definition and its analytic first and second temperature derivatives.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, alpha_derivs};
+let d = alpha_derivs(AlphaForm::Rk1949, 190.0_f64, 190.0).unwrap();
+assert_eq!(d.value, 1.0);
+assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
+```
+
+### pure_a_derivs
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, a component with finite positive `tc` in K and `pc` in Pa and finite `omega` in [-1, 3], and finite positive `t` in K.
+
+**Result:** `AlphaDerivs` with attraction in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K), and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** Component data, temperature or form parameters are invalid, the root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Scales `alpha_derivs` by the critical attraction constant of the selected family.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, pure_a_derivs};
+use ricemath_cubic_eos::{Component, Family, pure_a};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let d = pure_a_derivs(Family::Srk, AlphaForm::Rk1949, &c,
+    c.tc).unwrap();
+let a = pure_a(Family::Srk, &c, c.tc).unwrap();
+assert!((d.value - a).abs() <= 1e-12 * a);
+```
+
+### pressure_alpha
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K, and finite positive molar volume `v` in m³/mol greater than the co-volume b.
+
+**Result:** Pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** Component data, temperature, form parameters or volume are invalid, or arithmetic is nonfinite.
+
+**Method:** Uses the attraction from `pure_a_derivs` in the cubic pressure equation.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, pressure_alpha};
+use ricemath_cubic_eos::{Component, Family};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0,
+    1e-3).unwrap();
+assert!(p > 0.0);
+```
+
+### z_alpha
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K and `p` in Pa, and `phase` (`Liquid`, `Vapor`, or `Stable`).
+
+**Result:** The dimensionless compressibility factor Z for the selected phase.
+
+**It fails when:** Inputs or the root factor are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Builds reduced attraction and co-volume, then selects a cubic root with `z_phase`.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, z_alpha};
+use ricemath_cubic_eos::{Component, Family, Phase};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5,
+    Phase::Vapor).unwrap();
+assert!(z > 0.9 && z < 1.0);
+```
+
+### ln_phi_alpha
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Availability:** Rust only.
+
+**Inputs:** The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`.
+
+**Result:** A pair `(ln_phi, z)` of dimensionless values.
+
+**It fails when:** The inputs are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Selects the phase root and evaluates the residual Helmholtz derivative for that root.
+
+```rust
+use ricemath_cubic_eos::alpha::{AlphaForm, ln_phi_alpha};
+use ricemath_cubic_eos::{Component, Family, Phase};
+let c = Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 };
+let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0,
+    1e5, Phase::Vapor).unwrap();
+assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
+```
+
+### mixture_pressure_alpha
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Availability:** Rust only.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, finite positive `t` in K, finite positive `v` in m³/mol greater than mixture b, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** Mixture pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** An amount, temperature, form parameter, volume or buffer length is invalid, or arithmetic is nonfinite.
+
+**Method:** Normalizes amounts and mixes attraction by geometric means with the supplied kij and co-volume by mole fractions before evaluating pressure.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm,
+    mixture_pressure_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture};
+let comps = [
+    Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
+    Component { tc: 425.1, pc: 3.8e6, omega: 0.2 },
+];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let forms = [AlphaForm::Rk1949; 2];
+let mut work = [0.0; 2 * ALPHA_WORK];
+let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3,
+    &mut work).unwrap();
+assert!(p > 0.0);
+```
+
+### mixture_z_alpha
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Availability:** Rust only.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, `Conditions` with finite positive temperature in K and pressure in Pa and a phase choice, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** The dimensionless mixture compressibility factor Z for the chosen phase.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Mixes attraction and co-volume, builds reduced parameters, and selects the phase root.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_z_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let mut work = [0.0; ALPHA_WORK];
+let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
+let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut
+    work).unwrap();
+assert!(z > 0.9 && z < 1.0);
+```
+
+### mixture_ln_phi_alpha
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Availability:** Rust only.
+
+**Inputs:** The mixture, forms, amounts, conditions and scratch of `mixture_z_alpha`, plus `out` with at least n entries.
+
+**Result:** Returns dimensionless Z and writes dimensionless ln phi for each component into `out`.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available. Output and scratch can be partly written on failure.
+
+**Method:** Uses geometric-mean mixture attraction and the residual Helmholtz composition derivative at the selected phase root.
+
+```rust
+use ricemath_cubic_eos::alpha::{ALPHA_WORK, AlphaForm, Conditions,
+    mixture_ln_phi_alpha};
+use ricemath_cubic_eos::{Component, Family, Mixture, Phase};
+let comps = [
+    Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 },
+    Component { tc: 425.1, pc: 3.8e6, omega: 0.2 },
+];
+let mix = Mixture::new(Family::Srk, &comps, &[]).unwrap();
+let forms = [AlphaForm::Rk1949; 2];
+let (mut work, mut out) = ([0.0; 2 * ALPHA_WORK], [0.0; 2]);
+let cond = Conditions { t: 300.0, p: 1e5, phase: Phase::Vapor };
+let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
+    work, &mut out).unwrap();
+assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
