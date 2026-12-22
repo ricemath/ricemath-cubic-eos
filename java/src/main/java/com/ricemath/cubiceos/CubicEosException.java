@@ -2,16 +2,27 @@ package com.ricemath.cubiceos;
 
 /** The C library rejected a call. It carries the error kind and the fields of the error detail. */
 public final class CubicEosException extends RuntimeException {
+    /** Version of the serial form. */
     private static final long serialVersionUID = 1L;
+    /** The kind of the error. */
     private final ErrorKind kind;
+    /** The position of the error. */
     private final int position;
+    /** The mask of the error. */
     private final int mask;
+    /** The expected of the error. */
     private final long expected;
+    /** The found of the error. */
     private final long found;
+    /** The index of the error. */
     private final long index;
+    /** The expectedValue of the error. */
     private final double expectedValue;
+    /** The foundValue of the error. */
     private final double foundValue;
+    /** The field of the error. */
     private final String field;
+    /** The reason of the error. */
     private final String reason;
 
     CubicEosException(ErrorKind kind, int position, int mask, long[] counts, double[] values,
