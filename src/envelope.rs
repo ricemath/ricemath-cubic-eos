@@ -399,6 +399,8 @@ impl<T: Float> Newton<'_, T> {
             .iter()
             .zip(previous)
             .fold(T::ZERO, |s, (&a, &b)| s + a * b);
+        #[cfg(feature = "std")]
+        std::eprintln!("tangent {tangent:?}, previous {previous:?}, coord {coord}, dot {dot}");
         let scale = norm(tangent) * if dot < T::ZERO { -T::ONE } else { T::ONE };
         for v in tangent.iter_mut() {
             *v = *v / scale;
