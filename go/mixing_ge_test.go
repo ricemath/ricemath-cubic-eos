@@ -40,19 +40,9 @@ func replayMixingGe[T Float](t *testing.T, rel, absTol float64) {
 		ge := T(GasConstant * float64(temp) * .3 * x1 * x2)
 		lg := []T{T(.3 * x2 * x2), T(.3 * x1 * x1)}
 		w := make([]T, 2*GeWork)
-		var par GeParams[T]
-		switch r[6] {
-		case "vdw":
-			par, err = VdwAsymParams(m, x, temp, w)
-		case "hv":
-			par, err = HuronVidalParams(m, x, temp, ge, lg, w)
-		case "ws":
-			par, err = WongSandlerParams(m, x, temp, ge, lg, w)
-		default:
-			t.Fatal("unknown mixing rule")
-		}
+		par, err := callGeRule(r[6], m, x, temp, ge, lg, w)
 		if err != nil {
-			t.Fatalf("%v: %v", r, err)
+			t.Fatal(err)
 		}
 		want := []float64{expansionNumber[float64](t, r[7]), expansionNumber[float64](t, r[8]), expansionNumber[float64](t, r[9])}
 		got := []T{par.A, par.B, 0}
@@ -101,5 +91,18 @@ func TestMixingGeInvalid(t *testing.T) {
 		if err == nil {
 			t.Fatal("invalid input accepted")
 		}
+	}
+}
+
+func callGeRule[T Float](rule string, m *MixtureGe[T], x []T, t, ge T, lg, w []T) (GeParams[T], error) {
+	switch rule {
+	case "vdw":
+		return VdwAsymParams(m, x, t, w)
+	case "hv":
+		return HuronVidalParams(m, x, t, ge, lg, w)
+	case "ws":
+		return WongSandlerParams(m, x, t, ge, lg, w)
+	default:
+		panic("unknown mixing rule")
 	}
 }

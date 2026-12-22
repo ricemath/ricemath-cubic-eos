@@ -71,33 +71,7 @@ func replayAlpha[T Float](t *testing.T, tol float64) {
 		}
 		work, out := make([]T, AlphaWork*n), make([]T, n)
 		cond := Conditions[T]{temp, arg, phase}
-		var got T
-		var d AlphaDerivatives[T]
-		switch c[0] {
-		case "alpha_derivs":
-			d, err = AlphaDerivs(form, comps[0].Tc, temp)
-			got = []T{d.Value, d.D1, d.D2}[idx]
-		case "pure_a_derivs":
-			d, err = PureADerivs(f, form, &comps[0], temp)
-			got = []T{d.Value, d.D1, d.D2}[idx]
-		case "pressure_alpha":
-			got, err = PressureAlpha(f, form, &comps[0], temp, arg)
-		case "z_alpha":
-			got, err = ZAlpha(f, form, &comps[0], temp, arg, phase)
-		case "ln_phi_alpha":
-			var r AlphaFugacity[T]
-			r, err = LnPhiAlpha(f, form, &comps[0], temp, arg, phase)
-			got = r.LnPhi
-		case "mixture_pressure_alpha":
-			got, err = MixturePressureAlpha(mix, forms, x, temp, arg, work)
-		case "mixture_z_alpha":
-			got, err = MixtureZAlpha(mix, forms, x, cond, work)
-		case "mixture_ln_phi_alpha":
-			_, err = MixtureLnPhiAlpha(mix, forms, x, cond, work, out)
-			got = out[idx]
-		default:
-			t.Fatalf("unknown operation %s", c[0])
-		}
+		got, err := callAlphaRow(c[0], f, form, comps, temp, arg, phase, idx, mix, forms, x, cond, work, out)
 		want := expansionNumber[float64](t, c[13])
 		if err != nil || math.IsNaN(float64(got)) || math.Abs(float64(got)-want) > tol*math.Max(math.Abs(want), 1e-3) {
 			t.Fatalf("%v: got %v, error %v", c, got, err)
@@ -146,4 +120,36 @@ func ExampleAlphaDerivs() {
 	d, err := AlphaDerivs(AlphaForm[float64]{Kind: AlphaRk1949}, 190.0, 190.0)
 	fmt.Printf("alpha = %.0f, error = %v\n", d.Value, err)
 	// Output: alpha = 1, error = <nil>
+}
+
+func callAlphaRow[T Float](op string, f Family, form AlphaForm[T], comps []Component[T], temp, arg T, phase Phase, idx int, mix *Mixture[T], forms []AlphaForm[T], x []T, cond Conditions[T], work, out []T) (T, error) {
+	var err error
+	var got T
+	var d AlphaDerivatives[T]
+	switch op {
+	case "alpha_derivs":
+		d, err = AlphaDerivs(form, comps[0].Tc, temp)
+		got = []T{d.Value, d.D1, d.D2}[idx]
+	case "pure_a_derivs":
+		d, err = PureADerivs(f, form, &comps[0], temp)
+		got = []T{d.Value, d.D1, d.D2}[idx]
+	case "pressure_alpha":
+		got, err = PressureAlpha(f, form, &comps[0], temp, arg)
+	case "z_alpha":
+		got, err = ZAlpha(f, form, &comps[0], temp, arg, phase)
+	case "ln_phi_alpha":
+		var r AlphaFugacity[T]
+		r, err = LnPhiAlpha(f, form, &comps[0], temp, arg, phase)
+		got = r.LnPhi
+	case "mixture_pressure_alpha":
+		got, err = MixturePressureAlpha(mix, forms, x, temp, arg, work)
+	case "mixture_z_alpha":
+		got, err = MixtureZAlpha(mix, forms, x, cond, work)
+	case "mixture_ln_phi_alpha":
+		_, err = MixtureLnPhiAlpha(mix, forms, x, cond, work, out)
+		got = out[idx]
+	default:
+		panic("unknown alpha operation")
+	}
+	return got, err
 }

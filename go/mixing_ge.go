@@ -242,27 +242,8 @@ func WongSandlerParams[T Float](m *MixtureGe[T], x []T, t, ge T, lg, w []T) (GeP
 	if b <= 0 || a <= 0 {
 		return GeParams[T]{}, &NoValueError{"the Wong-Sandler a and b must be greater than 0"}
 	}
-	for i := range n {
-		qi := -q
-		for j, xj := range x {
-			eij, e1 := wsE(m, ai, bi, i, j, t, rt)
-			eji, e2 := wsE(m, ai, bi, j, i, t, rt)
-			if err := firstError(e1, e2); err != nil {
-				return GeParams[T]{}, err
-			}
-			qi = T(qi) + T((xj/total)*(eij+eji))
-		}
-		di := ai[i]/(bi[i]*rt) - lg[i]/l
-		bb := T(b) + T((qi-b*(1-di))/(1-d))
-		var err error
-		w[n+i], err = value(bb)
-		if err != nil {
-			return GeParams[T]{}, err
-		}
-		w[i], err = value(rt * T(T(di*b)+T(d*bb)))
-		if err != nil {
-			return GeParams[T]{}, err
-		}
+	if err := wsPartials(m, x, t, total, rt, l, d, q, a, b, ai, bi, lg, w); err != nil {
+		return GeParams[T]{}, err
 	}
 	return GeParams[T]{a, b}, nil
 }
@@ -282,6 +263,33 @@ func LnPhiGe[T Float](m *MixtureGe[T], par GeParams[T], t, p, z T, w, out []T) e
 	for i := range n {
 		var err error
 		out[i], err = alphaLnPhi(m.family, r, z, w[n+i]/par.B, w[i]/par.A)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func wsPartials[T Float](m *MixtureGe[T], x []T, t, total, rt, l, d, q, a, b T, ai, bi, lg, w []T) error {
+	n := m.Count()
+	for i := range n {
+		qi := -q
+		for j, xj := range x {
+			eij, e1 := wsE(m, ai, bi, i, j, t, rt)
+			eji, e2 := wsE(m, ai, bi, j, i, t, rt)
+			if err := firstError(e1, e2); err != nil {
+				return err
+			}
+			qi = T(qi) + T((xj/total)*(eij+eji))
+		}
+		di := ai[i]/(bi[i]*rt) - lg[i]/l
+		bb := T(b) + T((qi-b*(1-di))/(1-d))
+		var err error
+		w[n+i], err = value(bb)
+		if err != nil {
+			return err
+		}
+		w[i], err = value(rt * T(T(di*b)+T(d*bb)))
 		if err != nil {
 			return err
 		}
