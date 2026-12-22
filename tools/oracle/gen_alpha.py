@@ -13,7 +13,6 @@ import importlib.util
 import platform
 import sys
 from pathlib import Path
-from typing import Any
 
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
@@ -41,7 +40,7 @@ FORMS = [
 PHASES = ("Vapor", "Liquid")
 
 
-def alpha_fn(form: Any, par: Any, tc: Any) -> Any:
+def alpha_fn(form: str, par: tuple[str, str, str], tc: object) -> object:
     """Return T -> alpha(T) from the plain definition."""
     p1, p2, p3 = (mpmath.mpf(v) for v in par)
     if form == "rk":
@@ -49,7 +48,7 @@ def alpha_fn(form: Any, par: Any, tc: Any) -> Any:
     if form == "twu":
         return lambda t: (t / tc) ** (p3 * (p2 - 1)) * mpmath.exp(p1 * (1 - (t / tc) ** (p3 * p2)))
 
-    def mc(t: Any) -> Any:
+    def mc(t: object) -> object:
         w = 1 - mpmath.sqrt(t / tc)
         f = 1 + p1 * w + (p2 * w**2 + p3 * w**3 if t < tc else 0)
         return f * f
@@ -57,21 +56,23 @@ def alpha_fn(form: Any, par: Any, tc: Any) -> Any:
     return mc
 
 
-def a_of(fam: Any, form: Any, par: Any, comp: Any, t: Any) -> Any:
+def a_of(fam: int, form: str, par: tuple[str, str, str], comp: object, t: object) -> object:
     """Return a(T) = Omega_a (R Tc)^2 / Pc alpha."""
     tc, pc, _ = (mpmath.mpf(v) for v in comp)
     oa, _ = F.omegas_o(fam)
     return oa * (F.gas() * tc) ** 2 / pc * alpha_fn(form, par, tc)(t)
 
 
-def b_of(fam: Any, comp: Any) -> Any:
+def b_of(fam: int, comp: object) -> object:
     """Return b = Omega_b R Tc / Pc."""
     tc, pc, _ = (mpmath.mpf(v) for v in comp)
     _, ob = F.omegas_o(fam)
     return ob * F.gas() * tc / pc
 
 
-def mix_ab(spec: Any, comps: Any, x: Any, kij: Any, t: Any) -> Any:
+def mix_ab(
+    spec: tuple[int, str, tuple[str, str, str]], comps: object, x: object, kij: object, t: object
+) -> object:
     """Return a, b, sum_j x_j a_ij of the one-fluid mixture."""
     xs = [mpmath.mpf(v) for v in x]
     tot = mpmath.fsum(xs)
@@ -91,7 +92,7 @@ def mix_ab(spec: Any, comps: Any, x: Any, kij: Any, t: Any) -> Any:
     return a, b, sxa
 
 
-def z_roots(fam: Any, a: Any, b: Any, t: Any, p: Any) -> Any:
+def z_roots(fam: int, a: object, b: object, t: object, p: object) -> object:
     """Return the real roots Z > B of the cubic, ascending, with A and B."""
     d1, d2 = F.deltas(fam)
     rt = F.gas() * t
@@ -108,24 +109,24 @@ def z_roots(fam: Any, a: Any, b: Any, t: Any, p: Any) -> Any:
     return real, ra, rb
 
 
-def pick(roots: Any, phase: Any) -> Any:
+def pick(roots: object, phase: str) -> object:
     """Return the largest (Vapor) or smallest (Liquid) root, or None."""
     if phase == "Liquid" and len(roots) < 2:
         return None
     return roots[-1] if phase == "Vapor" else roots[0]
 
 
-def fmt(v: Any) -> Any:
+def fmt(v: object) -> str:
     """Format an mpf with 20 significant digits."""
     return mpmath.nstr(v, 20)
 
 
-def comps_text(comps: Any) -> Any:
+def comps_text(comps: object) -> str:
     """Return the component column."""
     return ";".join(f"{tc!r}:{pc!r}:{w!r}" for tc, pc, w in comps)
 
 
-def ln_phi(fam: Any, z: Any, red: Any, bi: Any, two_sxa_over_a: Any) -> Any:
+def ln_phi(fam: int, z: object, red: object, bi: object, two_sxa_over_a: object) -> object:
     """Return ln phi from the closed form of the cubic (written out with logarithms)."""
     ra, rb = red
     d1, d2 = F.deltas(fam)
@@ -133,7 +134,7 @@ def ln_phi(fam: Any, z: Any, red: Any, bi: Any, two_sxa_over_a: Any) -> Any:
     return bi * (z - 1) - mpmath.log(z - rb) - ra / (rb * (d1 - d2)) * (two_sxa_over_a - bi) * lg
 
 
-def pure_rows(famname: Any, fam: Any, form: Any, par: Any) -> Any:
+def pure_rows(famname: str, fam: int, form: str, par: tuple[str, str, str]) -> list[list[str]]:
     """Rows of one pure component set for one form."""
     out = []
     d1, d2 = F.deltas(fam)
@@ -176,7 +177,7 @@ def pure_rows(famname: Any, fam: Any, form: Any, par: Any) -> Any:
     return out
 
 
-def mix_rows(famname: Any, fam: Any, form: Any, par: Any) -> Any:
+def mix_rows(famname: str, fam: int, form: str, par: tuple[str, str, str]) -> list[list[str]]:
     """Rows of the three-component mixture for one form."""
     out = []
     d1, d2 = F.deltas(fam)

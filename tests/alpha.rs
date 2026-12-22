@@ -238,6 +238,14 @@ fn given_invalid_arguments_when_called_then_the_argument_is_named() {
         alpha_derivs(mc(-5.0, 0.0, 0.0), 190.0, 100.0).map(|_| ()),
         "t",
     );
+}
+#[test]
+fn given_invalid_pressure_inputs_when_called_then_the_argument_is_named() {
+    let named = |r: Result<_, Error>, want: &str| match r {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, want),
+        other => panic!("expected {want}: {other:?}"),
+    };
+    let rk = AlphaForm::Rk1949;
     named(
         pressure_alpha(Family::Srk, rk, &C, 250.0, 1e-3 * 1e-3).map(|_| ()),
         "v",
