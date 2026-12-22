@@ -6,20 +6,48 @@ This package lets a Java program calculate how gases and liquids behave. You giv
 
 ## Install
 
-You need Java 22 or newer and a Rust toolchain. Build the C library, then compile the package:
+You need Java 22 or newer. Add the dependency with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-cubic-eos</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```gradle
+implementation("com.ricemath:ricemath-cubic-eos:0.1.2")
+```
+
+The jar includes the C library for Linux (x86_64 and aarch64, glibc), macOS (x86_64 and aarch64),
+and Windows (x86_64). It extracts the library into a private temporary folder, loads it, then
+closes and removes it when the Java process exits normally. Windows aarch64 is not bundled.
+An unsupported platform error names the platform and the override property.
+
+Run your program with `--enable-native-access=ALL-UNNAMED`:
+
+```text
+java --enable-native-access=ALL-UNNAMED -cp ricemath-cubic-eos-0.1.2.jar:. Example
+```
+
+On Windows, use `;` instead of `:` in the classpath. No separate C installation is needed.
+To use a different C library, set the system property `ricemath.cubic-eos.lib` to its full path,
+or set `RICEMATH_CUBIC_EOS_LIB`. The property takes precedence over the environment variable;
+both take precedence over the jar. To build from source:
 
 ```text
 cargo build --release -p ricemath-cubic-eos-capi
 javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
-```
-
-Tell the package where the C library is. It looks, in this order, at the system property `ricemath.cubic-eos.lib`, at the environment variable `RICEMATH_CUBIC_EOS_LIB`, at a library packed in the jar, and at the system library path. The expected file is `libricemath_cubic_eos_capi.so` on Linux, `libricemath_cubic_eos_capi.dylib` on macOS and `ricemath_cubic_eos_capi.dll` on Windows. When none works, the error message names the property and the file.
-
-Run your program with `--enable-native-access=ALL-UNNAMED`, for example:
-
-```text
 java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp out:. Example
 ```
+
+The Maven workflow builds and replays one jar on all five native platforms. A manual run only
+builds and tests. Publishing requires a matching `v*` tag and the `maven-central` environment,
+with `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored private key),
+and `MAVEN_GPG_PASSPHRASE` secrets. An existing Central version is left unchanged.
 
 ## Example
 
