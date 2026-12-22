@@ -391,7 +391,7 @@ impl<T: Float> Newton<'_, T> {
         curve.evaluate(q, self.r, self.eval)?;
         self.jacobian(curve, q, coord)?;
         tangent.fill(T::ZERO);
-        if let Some(v) = tangent.get_mut(coord) {
+        if let Some(v) = tangent.last_mut() {
             *v = T::ONE;
         }
         solve(self.matrix, tangent, self.pivot).ok_or_else(failed)?;
@@ -399,8 +399,6 @@ impl<T: Float> Newton<'_, T> {
             .iter()
             .zip(previous)
             .fold(T::ZERO, |s, (&a, &b)| s + a * b);
-        #[cfg(feature = "std")]
-        std::eprintln!("tangent {tangent:?}, previous {previous:?}, coord {coord}, dot {dot}");
         let scale = norm(tangent) * if dot < T::ZERO { -T::ONE } else { T::ONE };
         for v in tangent.iter_mut() {
             *v = *v / scale;
