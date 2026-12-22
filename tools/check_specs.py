@@ -25,6 +25,7 @@ MODULES = [
     "flash",
     "flash_energy",
     "flash_stable",
+    "envelope",
 ]
 KEYS = [
     "name",
