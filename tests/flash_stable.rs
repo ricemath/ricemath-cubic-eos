@@ -175,7 +175,7 @@ fn rust_only_documentation() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 m = runpy.run_path('tools/check_pages.py')
 f = m['available_functions']
@@ -184,7 +184,7 @@ assert f(c, {'pt_flash_stable'}, rust=True) == c
 assert f(c, {'pt_flash_stable'}, rust=False) == {'existing': 'Existing function.'}
 assert f(c, set(), rust=False) == c
 assert not m['check'](m['ROOT'])
-"#,
+",
         ])
         .output()
         .unwrap();

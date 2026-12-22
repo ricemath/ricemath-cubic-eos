@@ -7,7 +7,7 @@
 //! Least squares gives `lambda = dot(r,r_old)/dot(r_old,r_old)` and summing the
 //! geometric tail gives the accelerated correction `r/(1-lambda)`.
 //! Near the root, linearizing gives `J du = -r`. Forward differences use
-//! `h = sqrt(eps) max(1,|u_j|)`, balancing rounding `eps/h` and truncation `h`.
+//! `h = sqrt(eps) (1+|u_j|)`, balancing rounding `eps/h` and truncation `h`.
 //! Newton starts below `eps^(1/4)`, the geometric mean of unit and difference
 //! scales. Partial pivoting solves the dense system. Both accelerated and Newton
 //! proposals are accepted only when residual norm decreases and `0 < V < 1`.
