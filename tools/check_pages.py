@@ -132,6 +132,8 @@ def check(root: Path) -> list[str]:
     text = reference.read_text(encoding="utf-8")
     blocks = sections(text)
     canonical = {heading: plain_words(body) for heading, body in blocks}
+    rust_only = {heading for heading, body in blocks
+                 if "**Availability:** Rust only." in body}
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:

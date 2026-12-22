@@ -82,6 +82,7 @@ pub mod batch;
 pub mod envelope;
 pub mod eos;
 pub mod flash;
+pub mod flash_energy;
 pub mod flash_stable;
 pub mod fugacity;
 pub mod mixing;

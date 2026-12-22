@@ -41,7 +41,7 @@ The table lists the crate-root re-exports. The module-only extensions are listed
 
 ## Scope cuts (decisions the owner can change)
 
-1. The PH flash is deferred to a later release (seed brief). The stability test (Michelsen tangent plane
+1. PH and PS flashes with caller heat capacities are implemented in `flash_energy`. The stability test (Michelsen tangent plane
    distance: `fugacity::tangent_plane_distance`, `fugacity::stability_test`), the pure-component
    saturation functions (`fugacity::saturation_pressure`, `saturation_z`, `saturation_temperature`), the
    mixture bubble and dew pressures (`fugacity::bubble_pressure`, `dew_pressure`, `SATURATION_WORK`), the
@@ -199,7 +199,7 @@ and global envelope extrema remain unfinished, as documented there.
 
 ## Later, not in 0.1
 
-The PH (and PS) flash; other alpha functions and families; excess-Gibbs mixing
+Other alpha functions and families; excess-Gibbs mixing
 rules; temperature-dependent volume shifts; component data (THERMO-5); the Python package,
 WebAssembly and calculator pages; units.
 
