@@ -133,23 +133,26 @@ def pure_rows(famname, fam, form, par):
             tf = float(mpmath.mpf(tr) * tc)
             t = mpmath.mpf(tf)
             base = [famname, form, *par, comps_text([comp]), "1", "0", repr(tf)]
-            fns = {"alpha": alpha_fn(form, par, tc), "a": lambda tt, c=comp: a_of(fam, form, par, c, tt)}
+            fns = {
+                "alpha_derivs": alpha_fn(form, par, tc),
+                "pure_a_derivs": lambda tt, c=comp: a_of(fam, form, par, c, tt),
+            }
             for name, fn in fns.items():
                 for k in (0, 1, 2):
                     val = fn(t) if k == 0 else mpmath.diff(fn, t, k)
-                    out.append([f"{name}{k}", *base, "0", "-", "0", fmt(val)])
-            at = fns["a"](t)
+                    out.append([name, *base, "0", "-", str(k), fmt(val)])
+            at = fns["pure_a_derivs"](t)
             for v in (3.0, 10.0):
                 vv = mpmath.mpf(v) * b
                 pr = F.gas() * t / (vv - b) - at / ((vv + d1 * b) * (vv + d2 * b))
-                out.append(["pure_p", *base, repr(float(vv)), "-", "0", fmt(pr)])
+                out.append(["pressure_alpha", *base, repr(float(vv)), "-", "0", fmt(pr)])
             for p in (1e5, 2e6):
                 roots, ra, rb = z_roots(fam, at, b, t, mpmath.mpf(p))
                 for ph in PHASES:
                     z = pick(roots, ph)
                     if z is not None:
-                        out.append(["pure_z", *base, repr(p), ph, "0", fmt(z)])
-                        out.append(["pure_lnphi", *base, repr(p), ph, "0", fmt(ln_phi(fam, z, ra, rb, 1, 2))])
+                        out.append(["z_alpha", *base, repr(p), ph, "0", fmt(z)])
+                        out.append(["ln_phi_alpha", *base, repr(p), ph, "0", fmt(ln_phi(fam, z, ra, rb, 1, 2))])
     return out
 
 
@@ -165,18 +168,18 @@ def mix_rows(famname, fam, form, par):
             a, b, sxa = mix_ab(fam, form, par, COMPS, x, kij, t)
             v = mpmath.mpf(2.5e-4)
             pr = F.gas() * t / (v - b) - a / ((v + d1 * b) * (v + d2 * b))
-            out.append(["mix_p", *base, repr(float(v)), "-", "0", fmt(pr)])
+            out.append(["mixture_pressure_alpha", *base, repr(float(v)), "-", "0", fmt(pr)])
             for p in (1e5, 2e6):
                 roots, ra, rb = z_roots(fam, a, b, t, mpmath.mpf(p))
                 for ph in PHASES:
                     z = pick(roots, ph)
                     if z is None:
                         continue
-                    out.append(["mix_z", *base, repr(p), ph, "0", fmt(z)])
+                    out.append(["mixture_z_alpha", *base, repr(p), ph, "0", fmt(z)])
                     for i in range(3):
                         bi = b_of(fam, COMPS[i]) / b
                         lp = ln_phi(fam, z, ra, rb, bi, 2 * sxa[i] / a)
-                        out.append(["mix_lnphi", *base, repr(p), ph, str(i), fmt(lp)])
+                        out.append(["mixture_ln_phi_alpha", *base, repr(p), ph, str(i), fmt(lp)])
     return out
 
 
@@ -193,7 +196,7 @@ def main():
                 continue
             out += pure_rows(famname, fam, form, par)
             out += mix_rows(famname, fam, form, par)
-    header = "op\tfamily\tform\tp1\tp2\tp3\tcomps\tx\tkij\tt\targ\tphase\tidx\texpected"
+    header = "function\tfamily\tform\tp1\tp2\tp3\tcomps\tx\tkij\tt\targ\tphase\tidx\texpected"
     lines = [
         f"# generator: tools/oracle/gen_alpha.py 1.0; date {date}; python {platform.python_version()}; "
         f"mpmath {mpmath.__version__}; route O: mpmath {DPS} digits, derivatives by mpmath.diff",

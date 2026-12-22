@@ -3,7 +3,7 @@
 //! Reference rows: `tests/data/alpha.tsv`, made by `tools/oracle/gen_alpha.py` (mpmath).
 
 use ricemath_cubic_eos::alpha::{
-    ALPHA_WORK, AlphaForm, Conditions, alpha_derivs, ln_phi_alpha, mixture_ln_phi_alpha,
+    ALPHA_WORK, AlphaDerivs, AlphaForm, Conditions, alpha_derivs, ln_phi_alpha, mixture_ln_phi_alpha,
     mixture_pressure_alpha, mixture_z_alpha, pressure_alpha, pure_a_derivs, z_alpha,
 };
 use ricemath_cubic_eos::{Component, Error, Family, Float, Mixture, Phase, m_factor, pure_a, pure_da_dt};
@@ -60,19 +60,18 @@ fn replay<T: Float>(tol: f64) -> usize {
         let mut work = vec![T::ZERO; ALPHA_WORK * n];
         let forms = vec![fm; n];
         let cond = Conditions { t, p: arg, phase };
+        let al = || alpha_derivs(fm, comps[0].tc, t).unwrap();
+        let pa = || pure_a_derivs(fam, fm, &comps[0], t).unwrap();
+        let pick = |d: AlphaDerivs<T>| [d.value, d.d1, d.d2][idx];
         let got = match c[0] {
-            "alpha0" => alpha_derivs(fm, comps[0].tc, t).unwrap().value,
-            "alpha1" => alpha_derivs(fm, comps[0].tc, t).unwrap().d1,
-            "alpha2" => alpha_derivs(fm, comps[0].tc, t).unwrap().d2,
-            "a0" => pure_a_derivs(fam, fm, &comps[0], t).unwrap().value,
-            "a1" => pure_a_derivs(fam, fm, &comps[0], t).unwrap().d1,
-            "a2" => pure_a_derivs(fam, fm, &comps[0], t).unwrap().d2,
-            "pure_p" => pressure_alpha(fam, fm, &comps[0], t, arg).unwrap(),
-            "pure_z" => z_alpha(fam, fm, &comps[0], t, arg, phase).unwrap(),
-            "pure_lnphi" => ln_phi_alpha(fam, fm, &comps[0], t, arg, phase).unwrap().0,
-            "mix_p" => mixture_pressure_alpha(&mix, &forms, &x, t, arg, &mut work).unwrap(),
-            "mix_z" => mixture_z_alpha(&mix, &forms, &x, &cond, &mut work).unwrap(),
-            "mix_lnphi" => {
+            "alpha_derivs" => pick(al()),
+            "pure_a_derivs" => pick(pa()),
+            "pressure_alpha" => pressure_alpha(fam, fm, &comps[0], t, arg).unwrap(),
+            "z_alpha" => z_alpha(fam, fm, &comps[0], t, arg, phase).unwrap(),
+            "ln_phi_alpha" => ln_phi_alpha(fam, fm, &comps[0], t, arg, phase).unwrap().0,
+            "mixture_pressure_alpha" => mixture_pressure_alpha(&mix, &forms, &x, t, arg, &mut work).unwrap(),
+            "mixture_z_alpha" => mixture_z_alpha(&mix, &forms, &x, &cond, &mut work).unwrap(),
+            "mixture_ln_phi_alpha" => {
                 let mut out = vec![T::ZERO; n];
                 mixture_ln_phi_alpha(&mix, &forms, &x, &cond, &mut work, &mut out).unwrap();
                 out[idx]
