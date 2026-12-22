@@ -412,6 +412,53 @@ mod tests {
     }
 
     #[test]
+    fn stability_seed_forms_a_split() {
+        // Given an unstable feed, recovering W from the distance gives an interior seed.
+        use crate::{Component, Family, Mixture};
+        let comps = [
+            Component {
+                tc: 190.564_f64,
+                pc: 4.5992e6,
+                omega: 0.011_42,
+            },
+            Component {
+                tc: 425.125,
+                pc: 3.796e6,
+                omega: 0.201,
+            },
+        ];
+        let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+        let z = [0.4, 0.6];
+        let (mut work, mut trial) = ([0.0; 12], [0.0; 2]);
+        let d = super::stability_test(&mix, &z, 300.0, 1e6, &mut work, &mut trial).unwrap();
+        assert!(d < 0.0);
+        let (mut u, mut seed) = ([0.0; 2], [0.0; 2]);
+        super::initial(
+            &mix,
+            &z,
+            (300.0, 1e6, d),
+            &mut u,
+            &mut seed,
+            &mut work,
+            &trial,
+        )
+        .unwrap();
+        let (mut r, mut x, mut y) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+        let f = super::evaluate(
+            &mix,
+            &z,
+            (300.0, 1e6),
+            &seed,
+            &mut r,
+            &mut work,
+            &mut x,
+            &mut y,
+        )
+        .unwrap();
+        assert!(f.v > 0.0 && f.v < 1.0);
+    }
+
+    #[test]
     fn singular_newton_system() {
         // Given dependent equations, when solved, then substitution fallback is requested.
         let (mut a, mut rhs, mut pivot) = ([1.0_f64; 4], [1.0, 1.0], [0.0; 2]);

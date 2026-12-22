@@ -194,3 +194,24 @@ assert not m['check'](m['ROOT'])
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+/// Given a nonconvergent stability trial, when flashed, then its error passes through.
+#[test]
+fn stability_failure_propagates() {
+    let c = common::case(3.0);
+    let comps = c.comps::<f32>();
+    let mix = Mixture::new(common::family(2.0), &comps, &[]).unwrap();
+    let n = comps.len();
+    assert!(matches!(
+        pt_flash_stable(
+            &mix,
+            &c.x::<f32>(),
+            120.0,
+            9e6,
+            &mut vec![0.0; n * n + 12 * n],
+            &mut vec![0.0; n],
+            &mut vec![0.0; n]
+        ),
+        Err(Error::NoConvergence { .. })
+    ));
+}
