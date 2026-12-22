@@ -32,18 +32,28 @@ use crate::roots::z_phase;
 use crate::wilson::wilson_ln_k;
 
 fn norm<T: Float>(r: &[T]) -> T {
-    r.iter().fold(T::ZERO, |a, b| if b.abs() > a { b.abs() } else { a })
+    r.iter()
+        .fold(T::ZERO, |a, b| if b.abs() > a { b.abs() } else { a })
 }
 
 fn evaluate<T: Float>(
-    mix: &Mixture<'_, T>, z: &[T], t: T, p: T, u: &[T],
-    r: &mut [T], work: &mut [T], x: &mut [T], y: &mut [T],
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    tp: (T, T),
+    u: &[T],
+    r: &mut [T],
+    work: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
 ) -> Result<Flash<T>, Error> {
+    let (t, p) = tp;
     let n = mix.count();
     let (mw, rest) = work.split_at_mut(3 * n);
     let (k, rest) = rest.split_at_mut(n);
     let (pl, pv) = rest.split_at_mut(n);
-    for (ki, &ui) in k.iter_mut().zip(u) { *ki = value(ui.exp())?; }
+    for (ki, &ui) in k.iter_mut().zip(u) {
+        *ki = value(ui.exp())?;
+    }
     let v = rachford_rice(z, k)?;
     phase_compositions(z, k, v, x, y)?;
     let l = mixture_params(mix, x, t, mw)?.reduced(t, p);
@@ -55,20 +65,39 @@ fn evaluate<T: Float>(
     for (((ri, &li), &vi), &ui) in r.iter_mut().zip(pl.iter()).zip(pv.iter()).zip(u) {
         *ri = value(li - vi - ui)?;
     }
-    Ok(Flash { phase: FlashPhase::TwoPhase, v, z_liquid: zl, z_vapor: zv, iterations: 0 })
+    Ok(Flash {
+        phase: FlashPhase::TwoPhase,
+        v,
+        z_liquid: zl,
+        z_vapor: zv,
+        iterations: 0,
+    })
 }
 
 // Partial-pivot elimination, with a separate saved pivot row to avoid aliasing.
 fn solve<T: Float>(a: &mut [T], b: &mut [T], pivot: &mut [T]) -> Option<()> {
     let n = b.len();
     for i in 0..n {
-        let row = a.chunks_exact(n).enumerate().skip(i)
-            .max_by(|(_, x), (_, y)| x.get(i).map(|v| v.abs()).partial_cmp(&y.get(i).map(|v| v.abs())).unwrap_or(core::cmp::Ordering::Equal))?.0;
-        for j in 0..n { a.swap(i * n + j, row * n + j); }
+        let row = a
+            .chunks_exact(n)
+            .enumerate()
+            .skip(i)
+            .max_by(|(_, x), (_, y)| {
+                x.get(i)
+                    .map(|v| v.abs())
+                    .partial_cmp(&y.get(i).map(|v| v.abs()))
+                    .unwrap_or(core::cmp::Ordering::Equal)
+            })?
+            .0;
+        for j in 0..n {
+            a.swap(i * n + j, row * n + j);
+        }
         b.swap(i, row);
         pivot.copy_from_slice(a.chunks_exact(n).nth(i)?);
         let diagonal = *pivot.get(i)?;
-        if diagonal == T::ZERO || !diagonal.is_finite() { return None; }
+        if diagonal == T::ZERO || !diagonal.is_finite() {
+            return None;
+        }
         let rhs = *b.get(i)?;
         for (r, bi) in a.chunks_exact_mut(n).zip(b.iter_mut()).skip(i + 1) {
             let ratio = *r.get(i)? / diagonal;
@@ -80,13 +109,60 @@ fn solve<T: Float>(a: &mut [T], b: &mut [T], pivot: &mut [T]) -> Option<()> {
     }
     for i in (0..n).rev() {
         let row = a.chunks_exact(n).nth(i)?;
-        let tail = row.iter().zip(b.iter()).skip(i + 1)
+        let tail = row
+            .iter()
+            .zip(b.iter())
+            .skip(i + 1)
             .fold(T::ZERO, |s, (&a, &x)| s + a * x);
         let v = (*b.get(i)? - tail) / *row.get(i)?;
-        if !v.is_finite() { return None; }
+        if !v.is_finite() {
+            return None;
+        }
         *b.get_mut(i)? = v;
     }
     Some(())
+}
+
+fn newton<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    tp: (T, T),
+    ur: (&[T], &[T]),
+    system: (&mut [T], &mut [T], &mut [T]),
+    scratch: (&mut [T], &mut [T], &mut [T]),
+    phases: (&mut [T], &mut [T]),
+) {
+    let (t, p) = tp;
+    let (u, r) = ur;
+    let (a, step, prev) = system;
+    let (candidate, trial_r, eval) = scratch;
+    let (x, y) = phases;
+    let n = u.len();
+    let mut valid = true;
+    for j in 0..n {
+        candidate.copy_from_slice(u);
+        let h = T::EPSILON.sqrt() * (T::ONE + u.get(j).copied().unwrap_or(T::ZERO).abs());
+        if let Some(c) = candidate.get_mut(j) {
+            *c = *c + h;
+        }
+        if evaluate(mix, z, (t, p), candidate, trial_r, eval, x, y).is_err() {
+            valid = false;
+            break;
+        }
+        for ((row, &ri), &ti) in a.chunks_exact_mut(n).zip(r.iter()).zip(trial_r.iter()) {
+            if let Some(entry) = row.get_mut(j) {
+                *entry = (ti - ri) / h;
+            }
+        }
+    }
+    if valid {
+        for (s, &ri) in step.iter_mut().zip(r.iter()) {
+            *s = -ri;
+        }
+        if solve(a, step, prev).is_none() {
+            step.copy_from_slice(r);
+        }
+    }
 }
 
 /// Computes a stability-screened isothermal flash with accelerated substitution and Newton steps.
@@ -121,8 +197,13 @@ fn solve<T: Float>(a: &mut [T], b: &mut [T], pivot: &mut [T]) -> Option<()> {
 /// [`stability_test`] supplies the stability screen; [`crate::pt_flash`] keeps the
 /// original substitution method; [`ln_phi`] evaluates a specified phase.
 pub fn pt_flash_stable<T: Float>(
-    mix: &Mixture<'_, T>, z: &[T], t: T, p: T,
-    work: &mut [T], x: &mut [T], y: &mut [T],
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    t: T,
+    p: T,
+    work: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
 ) -> Result<Flash<T>, Error> {
     let n = mix.count();
     let sum = check_fractions("z", z, n)?;
@@ -140,11 +221,31 @@ pub fn pt_flash_stable<T: Float>(
         let feed = mixture_params(mix, z, t, screen)?.reduced(t, p);
         let root = z_phase(mix.family(), feed.a, feed.b, Phase::Stable)?;
         for ((xi, yi), &zi) in x.iter_mut().zip(y.iter_mut()).zip(z) {
-            *xi = zi / sum; *yi = *xi;
+            *xi = zi / sum;
+            *yi = *xi;
         }
-        return Ok(Flash { phase: FlashPhase::Single, v: T::from_f64(f64::NAN),
-            z_liquid: root, z_vapor: root, iterations: 0 });
+        return Ok(Flash {
+            phase: FlashPhase::Single,
+            v: T::from_f64(f64::NAN),
+            z_liquid: root,
+            z_vapor: root,
+            iterations: 0,
+        });
     }
+    split(mix, z, (t, p), work, x, y)
+}
+
+fn split<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    tp: (T, T),
+    work: &mut [T],
+    x: &mut [T],
+    y: &mut [T],
+) -> Result<Flash<T>, Error> {
+    let (t, p) = tp;
+    let n = mix.count();
+    let sum = z.iter().fold(T::ZERO, |s, &v| s + v);
     let (a, rest) = work.split_at_mut(n * n);
     let (u, rest) = rest.split_at_mut(n);
     let (r, rest) = rest.split_at_mut(n);
@@ -152,18 +253,24 @@ pub fn pt_flash_stable<T: Float>(
     let (candidate, rest) = rest.split_at_mut(n);
     let (trial_r, rest) = rest.split_at_mut(n);
     let (step, eval) = rest.split_at_mut(n);
-    for (ui, c) in u.iter_mut().zip(mix.components()) { *ui = wilson_ln_k(c, t, p)?; }
+    for (ui, c) in u.iter_mut().zip(mix.components()) {
+        *ui = wilson_ln_k(c, t, p)?;
+    }
     // Keep the stability trial as an alternate start when Wilson cannot form a split.
     for ((si, &xi), &zi) in step.iter_mut().zip(x.iter()).zip(z) {
-        *si = if zi > T::ZERO { (xi / (zi / sum)).ln() } else { T::ZERO };
+        *si = if zi > T::ZERO {
+            (xi / (zi / sum)).ln()
+        } else {
+            T::ZERO
+        };
     }
-    if evaluate(mix, z, t, p, u, r, eval, x, y).is_err() {
+    if evaluate(mix, z, (t, p), u, r, eval, x, y).is_err() {
         u.copy_from_slice(step);
     }
     prev.fill(T::ZERO);
     let tol = T::from_f64(4096.0) * T::EPSILON;
     for iterations in 1..=500 {
-        let mut state = evaluate(mix, z, t, p, u, r, eval, x, y)?;
+        let mut state = evaluate(mix, z, (t, p), u, r, eval, x, y)?;
         let size = norm(r);
         if size <= tol && state.v > T::ZERO && state.v < T::ONE {
             state.iterations = iterations;
@@ -171,48 +278,65 @@ pub fn pt_flash_stable<T: Float>(
         }
         let denominator = prev.iter().fold(T::ZERO, |s, &v| s + v * v);
         let lambda = if denominator > T::ZERO {
-            r.iter().zip(prev.iter()).fold(T::ZERO, |s, (&r, &p)| s + r * p) / denominator
-        } else { T::ZERO };
+            r.iter()
+                .zip(prev.iter())
+                .fold(T::ZERO, |s, (&r, &p)| s + r * p)
+                / denominator
+        } else {
+            T::ZERO
+        };
         let scale = if lambda > T::ZERO && lambda < T::ONE {
             T::ONE / (T::ONE - lambda)
-        } else { T::ONE };
-        for (s, &ri) in step.iter_mut().zip(r.iter()) { *s = ri * scale; }
+        } else {
+            T::ONE
+        };
+        for (s, &ri) in step.iter_mut().zip(r.iter()) {
+            *s = ri * scale;
+        }
         if size < T::EPSILON.sqrt().sqrt() {
-            let mut valid = true;
-            for j in 0..n {
-                candidate.copy_from_slice(u);
-                let h = T::EPSILON.sqrt() * (T::ONE + u.get(j).copied().unwrap_or(T::ZERO).abs());
-                if let Some(c) = candidate.get_mut(j) { *c = *c + h; }
-                if evaluate(mix, z, t, p, candidate, trial_r, eval, x, y).is_err() {
-                    valid = false; break;
-                }
-                for ((row, &ri), &ti) in a.chunks_exact_mut(n).zip(r.iter()).zip(trial_r.iter()) {
-                    if let Some(entry) = row.get_mut(j) { *entry = (ti - ri) / h; }
-                }
-            }
-            if valid {
-                for (s, &ri) in step.iter_mut().zip(r.iter()) { *s = -ri; }
-                if solve(a, step, prev).is_none() { step.copy_from_slice(r); }
-            }
+            newton(
+                mix,
+                z,
+                (t, p),
+                (u, r),
+                (a, step, prev),
+                (candidate, trial_r, eval),
+                (x, y),
+            );
         }
         prev.copy_from_slice(r);
         let mut accepted = false;
         for accelerated in [true, false] {
             let mut damping = T::ONE;
             while damping >= T::EPSILON {
-                for (((ci, &ui), &si), &ri) in candidate.iter_mut().zip(u.iter()).zip(step.iter()).zip(r.iter()) {
+                for (((ci, &ui), &si), &ri) in candidate
+                    .iter_mut()
+                    .zip(u.iter())
+                    .zip(step.iter())
+                    .zip(r.iter())
+                {
                     *ci = ui + damping * if accelerated { si } else { ri };
                 }
-                if let Ok(trial) = evaluate(mix, z, t, p, candidate, trial_r, eval, x, y) {
+                if let Ok(trial) = evaluate(mix, z, (t, p), candidate, trial_r, eval, x, y) {
                     if norm(trial_r) < size && trial.v > T::ZERO && trial.v < T::ONE {
-                        u.copy_from_slice(candidate); accepted = true; break;
+                        u.copy_from_slice(candidate);
+                        accepted = true;
+                        break;
                     }
                 }
                 damping = damping / T::from_f64(2.0);
             }
-            if accepted { break; }
+            if accepted {
+                break;
+            }
         }
-        if !accepted { return Err(Error::NoConvergence { reason: "stable flash line search failed" }); }
+        if !accepted {
+            return Err(Error::NoConvergence {
+                reason: "stable flash line search failed",
+            });
+        }
     }
-    Err(Error::NoConvergence { reason: "stable PT flash exceeded 500 steps" })
+    Err(Error::NoConvergence {
+        reason: "stable PT flash exceeded 500 steps",
+    })
 }

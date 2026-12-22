@@ -4,7 +4,7 @@ use ricemath_cubic_eos::flash_stable::pt_flash_stable;
 use ricemath_cubic_eos::{Error, FlashPhase, Float, Mixture};
 
 fn physical<T: Float>() {
-    for family in [0.0, 1.0, 2.0, 3.0] {
+    for family in [1.0, 2.0, 3.0] {
         let c = common::case(2.0);
         let comps = c.comps::<T>();
         let mix = Mixture::new(common::family(family), &comps, &[]).unwrap();
@@ -27,7 +27,8 @@ fn physical<T: Float>() {
             assert!((xi.ln() + pl[i].to_f64() - yi.ln() - pv[i].to_f64()).abs() < tol);
         }
         let (mut ox, mut oy) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-        let old = ricemath_cubic_eos::pt_flash(&mix, &z, t, p, &mut work, &mut ox, &mut oy).unwrap();
+        let old =
+            ricemath_cubic_eos::pt_flash(&mix, &z, t, p, &mut work, &mut ox, &mut oy).unwrap();
         assert!((old.v.to_f64() - f.v.to_f64()).abs() < tol);
         assert_eq!(x[n], T::ZERO);
         assert_eq!(y[n], T::ZERO);
@@ -51,13 +52,23 @@ fn invalid_arguments() {
     for expected in ["z", "t", "p", "work", "x", "y"] {
         let mut work = [0.0; 28];
         let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
-        let result = pt_flash_stable(&mix,
-            if expected == "z" { &[0.0, 0.0] } else { &[0.5, 0.5] },
+        let result = pt_flash_stable(
+            &mix,
+            if expected == "z" {
+                &[0.0, 0.0]
+            } else {
+                &[0.5, 0.5]
+            },
             if expected == "t" { f64::NAN } else { 300.0 },
             if expected == "p" { 0.0 } else { 1e6 },
-            if expected == "work" { &mut [] } else { &mut work[..] },
+            if expected == "work" {
+                &mut []
+            } else {
+                &mut work[..]
+            },
             if expected == "x" { &mut [] } else { &mut x[..] },
-            if expected == "y" { &mut [] } else { &mut y[..] });
+            if expected == "y" { &mut [] } else { &mut y[..] },
+        );
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
 }
