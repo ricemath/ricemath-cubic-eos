@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust `flash_stable::pt_flash_stable` with stability screening, dominant-eigenvalue acceleration and safeguarded Newton steps.
+
 ## Unreleased
 
 - Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.

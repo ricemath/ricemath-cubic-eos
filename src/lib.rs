@@ -31,6 +31,7 @@
 //! - module [`wilson`]: `wilson_bubble_pressure`, `wilson_dew_pressure`,
 //!   `wilson_bubble_temperature`, `wilson_dew_temperature`, `wilson_vapor_fraction` and
 //!   `wilson_flash` (Wilson K-value estimates);
+//! - module [`flash_stable`]: `pt_flash_stable` (stability-screened, accelerated PT flash);
 //! - module [`mixing`]: `mixture_d2a_dt2`.
 //!
 //! ```
@@ -80,6 +81,7 @@ mod float;
 pub mod batch;
 pub mod eos;
 pub mod flash;
+pub mod flash_stable;
 pub mod fugacity;
 pub mod mixing;
 pub mod rachford_rice;
