@@ -1,0 +1,27 @@
+# Spec of the asymmetric, temperature-dependent kij and the excess-Gibbs mixing rules.
+name: mixing_ge
+module: mixing_ge
+status: implemented
+row: CUBICEOS-MIXING-RULES-RS
+functions: [vdw_asym_params, huron_vidal_params, wong_sandler_params, ln_phi_ge]
+signatures: |
+  pub fn vdw_asym_params<T: Float>(mix: &MixtureGe<'_, T>, x: &[T], t: T, work: &mut [T]) -> Result<GeParams<T>, Error>
+  pub fn huron_vidal_params<T: Float>(mix: &MixtureGe<'_, T>, x: &[T], t: T, ge: T, ln_gamma: &[T], work: &mut [T]) -> Result<GeParams<T>, Error>
+  pub fn wong_sandler_params<T: Float>(mix: &MixtureGe<'_, T>, x: &[T], t: T, ge: T, ln_gamma: &[T], work: &mut [T]) -> Result<GeParams<T>, Error>
+  pub fn ln_phi_ge<T: Float>(mix: &MixtureGe<'_, T>, params: &GeParams<T>, t: T, p: T, z: T, work: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "van der Waals rule with asymmetric k_ij(T) = A + B T + C / T; Huron-Vidal and Wong-Sandler rules from gE and ln gamma; fugacity coefficients of each rule"
+fixture: ../data/mixing_ge.tsv
+formula: "HV: a/b = sum x a_i/b_i - gE/L; WS: b = Q/(1-D), a = D b R T; ln phi_i = (bbar_i/b) q - ln(Z-B) - (A/B)(abar_i/a - bbar_i/b) L'"
+range_note: "t > 0 K; gE in J/mol finite; ln_gamma finite, one per component; work >= 4n; k_ij(t) finite and < 1; z > B"
+citations:
+  - source: "Huron-Vidal and Wong-Sandler mixing rules; derived in the module doc, no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 50 digits: numerical derivative of the extensive residual Helmholtz energy; SRK, PR, PR78; two pairs; 144 states"
+    test: tests/mixing_ge.rs
+  - route: P
+    what: "constant symmetric kij equals the present Mixture; zero gE and a pure feed equal the pure component; invalid inputs"
+    test: tests/mixing_ge.rs
+types: [f32, f64]
