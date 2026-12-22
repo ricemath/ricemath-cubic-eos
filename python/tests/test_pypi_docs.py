@@ -65,7 +65,7 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the build matrix of the wheel job, when the table is read, then each row has a matrix entry."""
+    """Given the wheel build matrix, when the table is read, then each row has an entry."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     names = re.findall(r"^\s+- \{ name: ([\w-]+),", workflow, re.MULTILINE)
     assert names
@@ -76,7 +76,11 @@ def test_wheel_table_matches_the_workflow() -> None:
         entries.append((prefix[system], arch))
     rows = [line for line in read("python-wheels.md").split("\n") if line.startswith("| ")]
     for row in rows[2:]:
-        assert any(f"`{system}" in row and arch.replace("x64", "amd64") in row.lower() for system, arch in entries), row
+        lowered = row.lower()
+        assert any(
+            f"`{system}" in row and arch.replace("x64", "amd64") in lowered
+            for system, arch in entries
+        ), row
 
 
 def test_project_urls_and_readme_links() -> None:
