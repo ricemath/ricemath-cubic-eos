@@ -80,6 +80,7 @@ mod float;
 pub mod batch;
 pub mod eos;
 pub mod flash;
+pub mod flash_energy;
 pub mod fugacity;
 pub mod mixing;
 pub mod rachford_rice;
