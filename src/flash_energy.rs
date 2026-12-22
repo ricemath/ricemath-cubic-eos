@@ -183,10 +183,20 @@ impl<T: Float> Solver<'_, '_, T> {
         }
         let liquid = self.phase_property(x, t, zl, work)?;
         let vapor = self.phase_property(y, t, zv, work)?;
-        let v = (self.input.target - liquid) / (vapor - liquid);
-        if !(v >= T::ZERO && v <= T::ONE) {
+        let fraction = (self.input.target - liquid) / (vapor - liquid);
+        let tolerance =
+            T::from_f64(64.0) * T::EPSILON * (self.input.target.abs() + liquid.abs() + vapor.abs())
+                / (vapor - liquid).abs();
+        if !(fraction >= -tolerance && fraction <= T::ONE + tolerance) {
             return Ok(None);
         }
+        let v = if fraction < T::ZERO {
+            T::ZERO
+        } else if fraction > T::ONE {
+            T::ONE
+        } else {
+            fraction
+        };
         Ok(Some(EnergyFlash {
             t,
             flash: Flash {

@@ -200,7 +200,7 @@ fn replay<T: Float>() {
             &mut vec![T::ZERO; 6 * comps.len()],
         )
     });
-    assert!(report.rows > 0);
+    assert!(report.counts().0 > 0);
 }
 
 #[test]
