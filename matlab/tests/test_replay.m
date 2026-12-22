@@ -88,7 +88,7 @@ function seen = stable_references()
         t = str2double(f{4});
         p = str2double(f{5});
         r = ricemath.cubiceos.pt_flash_stable(mix, feed, t, p);
-        assert(r.out.phase, 2);
+        assert(double(r.out.phase), 2);
         actual = double([r.out.v; r.out.z_liquid; r.out.z_vapor; r.x; r.y]);
         epsilon = eps;
         if narrow
