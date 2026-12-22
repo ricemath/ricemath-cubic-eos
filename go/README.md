@@ -1679,6 +1679,368 @@ Test a kind with `errors.Is(err, cubiceos.ErrInvalidInput)`. Read the fields wit
 
 Go results can differ from Rust results in the last bits. They are not bit-identical. The Go tests replay the results of the Rust tests. They hold every replayed result within the tolerance of its test row. The same bounds are used as in the Rust tests. These checks cover the test inputs, not all possible valid inputs.
 
+## Explicit alpha and mixing functions
+
+Use these calls after the quick-start setup. All calls return an error except
+`Value`, `Count`, `Family`, and `Reduced`. Check each error before using a result.
+The plain calls below use these additional values:
+
+```go
+	form := cubiceos.AlphaForm[float64]{Kind: cubiceos.AlphaRk1949}
+	forms := []cubiceos.AlphaForm[float64]{form, form}
+	cond := cubiceos.Conditions[float64]{T: 300, P: 1e5, Phase: cubiceos.PhaseVapor}
+	kij, err := cubiceos.NewKijModel[float64](2, nil, nil, nil)
+	check(err)
+	gm, err := cubiceos.NewMixtureGe(cubiceos.FamilyPr, comps, kij)
+	check(err)
+```
+
+Options: set `form.Kind` to `AlphaTwu` (P1=L, P2=M, P3=N), or
+`AlphaMathiasCopeman` (P1=c1, P2=c2, P3=c3). All parameters are finite and
+dimensionless. Use `FamilySrk` with `AlphaRk1949` for Redlich-Kwong 1949.
+For mixtures, supply one form per component. `AlphaWork` is 2 and `GeWork` is 4.
+Keep borrowed components and interaction matrices alive and unchanged.
+
+### AlphaDerivs
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Inputs:** `form`: `AlphaForm::Rk1949`, `Twu { l, m, n }`, or `MathiasCopeman { c1, c2, c3 }`, with finite dimensionless parameters; finite positive `tc` and `t` in K.
+
+**Result:** `AlphaDerivatives` with dimensionless `value`, `d1` in 1/K and `d2` in 1/K².
+
+**It fails when:** Temperature or a parameter is invalid, the Mathias-Copeman root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Evaluates the chosen alpha definition and its analytic first and second temperature derivatives.
+
+<!-- example: alpha_derivs -->
+```go
+d, err := cubiceos.AlphaDerivs(form, comp.Tc, comp.Tc)
+check(err)
+fmt.Printf("%.6g\n", d.Value)
+```
+
+```text
+1
+```
+
+### PureADerivs
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Inputs:** `family`, `form`, a component with finite positive `tc` in K and `pc` in Pa and finite `omega` in [-1, 3], and finite positive `t` in K.
+
+**Result:** `AlphaDerivatives` with attraction in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K), and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** Component data, temperature or form parameters are invalid, the root factor is nonpositive, or arithmetic is nonfinite.
+
+**Method:** Scales `alpha_derivs` by the critical attraction constant of the selected family.
+
+<!-- example: pure_a_derivs -->
+```go
+d, err := cubiceos.PureADerivs(cubiceos.FamilyPr, form, &comp, 300.0)
+check(err)
+fmt.Printf("%.6g\n", d.Value)
+```
+
+```text
+0.198915
+```
+
+### PressureAlpha
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K, and finite positive molar volume `v` in m³/mol greater than the co-volume b.
+
+**Result:** Pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** Component data, temperature, form parameters or volume are invalid, or arithmetic is nonfinite.
+
+**Method:** Uses the attraction from `pure_a_derivs` in the cubic pressure equation.
+
+<!-- example: pressure_alpha -->
+```go
+v, err := cubiceos.PressureAlpha(cubiceos.FamilyPr, form, &comp, 300.0, 1e-3)
+check(err)
+fmt.Printf("%.6g\n", v)
+```
+
+```text
+2.37411e+06
+```
+
+### ZAlpha
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Inputs:** `family`, `form`, valid component data, finite positive `t` in K and `p` in Pa, and `phase` (`Liquid`, `Vapor`, or `Stable`).
+
+**Result:** The dimensionless compressibility factor Z for the selected phase.
+
+**It fails when:** Inputs or the root factor are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Builds reduced attraction and co-volume, then selects a cubic root with `z_phase`.
+
+<!-- example: z_alpha -->
+```go
+v, err := cubiceos.ZAlpha(cubiceos.FamilyPr, form, &comp, 300.0, 1e5, cubiceos.PhaseVapor)
+check(err)
+fmt.Printf("%.6g\n", v)
+```
+
+```text
+0.997881
+```
+
+### LnPhiAlpha
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Inputs:** The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`.
+
+**Result:** A pair `AlphaFugacity { LnPhi, Z }` of dimensionless values.
+
+**It fails when:** The inputs are invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Selects the phase root and evaluates the residual Helmholtz derivative for that root.
+
+<!-- example: ln_phi_alpha -->
+```go
+v, err := cubiceos.LnPhiAlpha(cubiceos.FamilyPr, form, &comp, 300.0, 1e5, cubiceos.PhaseVapor)
+check(err)
+fmt.Printf("%.6g %.6g\n", v.LnPhi, v.Z)
+```
+
+```text
+-0.00212087 0.997881
+```
+
+### MixturePressureAlpha
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, finite positive `t` in K, finite positive `v` in m³/mol greater than mixture b, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** Mixture pressure in Pa; a finite negative model pressure can be returned.
+
+**It fails when:** An amount, temperature, form parameter, volume or buffer length is invalid, or arithmetic is nonfinite.
+
+**Method:** Normalizes amounts and mixes attraction by geometric means with the supplied kij and co-volume by mole fractions before evaluating pressure.
+
+<!-- example: mixture_pressure_alpha -->
+```go
+v, err := cubiceos.MixturePressureAlpha(mix, forms, x, 300.0, 1e-3, work)
+check(err)
+fmt.Printf("%.6g\n", v)
+```
+
+```text
+2.29237e+06
+```
+
+### MixtureZAlpha
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, `Conditions` with finite positive temperature in K and pressure in Pa and a phase choice, and at least `ALPHA_WORK * n` scratch entries.
+
+**Result:** The dimensionless mixture compressibility factor Z for the chosen phase.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available.
+
+**Method:** Mixes attraction and co-volume, builds reduced parameters, and selects the phase root.
+
+<!-- example: mixture_z_alpha -->
+```go
+v, err := cubiceos.MixtureZAlpha(mix, forms, x, cond, work)
+check(err)
+fmt.Printf("%.6g\n", v)
+```
+
+```text
+0.99644
+```
+
+### MixtureLnPhiAlpha
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Inputs:** The mixture, forms, amounts, conditions and scratch of `mixture_z_alpha`, plus `out` with at least n entries.
+
+**Result:** Returns dimensionless Z and writes dimensionless ln phi for each component into `out`.
+
+**It fails when:** An input or buffer length is invalid, arithmetic is nonfinite, or no physical root is available. Output and scratch can be partly written on failure.
+
+**Method:** Uses geometric-mean mixture attraction and the residual Helmholtz composition derivative at the selected phase root.
+
+<!-- example: mixture_ln_phi_alpha -->
+```go
+z, err := cubiceos.MixtureLnPhiAlpha(mix, forms, x, cond, work, out)
+check(err)
+fmt.Printf("%.6g %.6g %.6g\n", z, out[0], out[1])
+```
+
+```text
+0.99644 -0.00195729 -0.00730237
+```
+
+### NewKijModel
+
+**Inputs:** Positive n and A (dimensionless), B (1/K), C (K), each empty or n*n finite row-major values, zero diagonal.
+
+**Result:** A borrowed KijModel.
+
+**It fails when:** A size, entry, or diagonal is invalid.
+
+<!-- example: kij_model -->
+```go
+k, err := cubiceos.NewKijModel(2, []float64{0, .03, .01, 0}, nil, nil)
+check(err)
+fmt.Printf("%.6g\n", k.Value(0, 1, 300))
+```
+
+```text
+0.03
+```
+
+### NewMixtureGe
+
+**Inputs:** Family, components (Tc K, Pc Pa, Omega in [-1,3]), and a KijModel with the same positive count.
+
+**Result:** A borrowed MixtureGe; Count and Family have no errors.
+
+**It fails when:** Components are invalid or the model count differs.
+
+<!-- example: mixture_ge -->
+```go
+m, err := cubiceos.NewMixtureGe(cubiceos.FamilyPr, comps, kij)
+check(err)
+fmt.Printf("%d %v\n", m.Count(), m.Family())
+```
+
+```text
+2 Pr
+```
+
+### Value
+
+**In plain words:** Gives the interaction parameter k_ij of one pair at one temperature. The matrix may be asymmetric.
+
+**Inputs:** `i`, `j` (index): component numbers. `t` (K): temperature > 0.
+
+**Result:** k_ij = A_ij + B_ij t + C_ij / t, dimensionless. An index outside the matrix gives 0.
+
+**It fails when:** It has no error return; a nonpositive t gives a nonfinite value that the rules reject.
+
+**Method:** Evaluates the stated form with the caller's A, B and C.
+
+<!-- example: value -->
+```go
+fmt.Printf("%.6g\n", kij.Value(0, 1, 300))
+```
+
+```text
+0
+```
+
+### VdwAsymParams
+
+**In plain words:** Finds the mixture a and b with the van der Waals one-fluid rule and an asymmetric, temperature-dependent k_ij. Call it first, then ln_phi_ge.
+
+**Inputs:** `mix` (no unit): a MixtureGe. `x` (1 or mol): n finite entries >= 0 with a sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 4 * n entries (GE_WORK * n).
+
+**Result:** GeParams with a in Pa m⁶/mol² and b in m³/mol; work holds the partial terms for ln_phi_ge.
+
+**It fails when:** An input breaks a stated rule, k_ij(t) is not finite or is >= 1, or the result is not finite.
+
+**Method:** a = sum x_i x_j (1 - k_ij) sqrt(a_i a_j); b = sum x_i b_i.
+
+<!-- example: vdw_asym_params -->
+```go
+v, err := cubiceos.VdwAsymParams(gm, x, 300.0, work)
+check(err)
+fmt.Printf("%.6g %.6g\n", v.A, v.B)
+```
+
+```text
+0.301562 3.0921e-05
+```
+
+### HuronVidalParams
+
+**In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
+
+**Inputs:** `mix`, `x`, `t`, `work` as for vdw_asym_params. `ge` (J/mol): finite molar excess Gibbs energy. `ln_gamma` (1): n finite values at the same t and x.
+
+**Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
+
+**It fails when:** An input breaks a stated rule, or a is not finite and > 0 (no value).
+
+**Method:** b = sum x_i b_i and a / b = sum x_i a_i / b_i - gE / L; the derivation is in the module doc.
+
+<!-- example: huron_vidal_params -->
+```go
+v, err := cubiceos.HuronVidalParams(gm, x, 300.0, 0.0, []float64{0, 0}, work)
+check(err)
+fmt.Printf("%.6g %.6g\n", v.A, v.B)
+```
+
+```text
+0.302983 3.0921e-05
+```
+
+### WongSandlerParams
+
+**In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
+
+**Inputs:** As for huron_vidal_params.
+
+**Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
+
+**It fails when:** An input breaks a stated rule, k_ij(t) is not finite or is >= 1, D is not finite or equals 1, or a or b is not finite and > 0.
+
+**Method:** b = Q / (1 - D) and a = D b R T; the derivation is in the module doc.
+
+<!-- example: wong_sandler_params -->
+```go
+v, err := cubiceos.WongSandlerParams(gm, x, 300.0, 0.0, []float64{0, 0}, work)
+check(err)
+fmt.Printf("%.6g %.6g\n", v.A, v.B)
+```
+
+```text
+0.33205 3.38875e-05
+```
+
+### LnPhiGe
+
+**In plain words:** Finds the natural log of the fugacity coefficient of each component for any rule of this module.
+
+**Inputs:** `mix`, `params` (the result of the rule), `t` (K), `p` (Pa), `z` (1): a root of the cubic with z > B, `work` (the slice that the rule filled), `out` (1): n entries.
+
+**Result:** ln phi for each component in out.
+
+**It fails when:** An input breaks a stated rule, z is not above B, a or b is not > 0, or a result is not finite.
+
+**Method:** Uses the partial terms of a and b from the rule in the cubic fugacity expression.
+
+<!-- example: ln_phi_ge -->
+```go
+v, err := cubiceos.VdwAsymParams(gm, x, 300.0, work)
+check(err)
+r := v.Reduced(300, 1e5)
+z, err := cubiceos.ZPhase(gm.Family(), r.A, r.B, cubiceos.PhaseVapor)
+check(err)
+check(cubiceos.LnPhiGe(gm, v, 300.0, 1e5, z, work, out))
+fmt.Printf("%.6g %.6g\n", out[0], out[1])
+```
+
+```text
+-0.00201362 -0.00732486
+```
+
+
 ## Release notes
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
