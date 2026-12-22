@@ -1,5 +1,8 @@
 # Release notes
 
+- Add native Go RK1949, Twu and Mathias-Copeman alpha functions, asymmetric temperature-dependent kij, Huron-Vidal and Wong-Sandler mixing.
+
+
 - Add Rust `mixing_ge`: asymmetric, temperature-dependent `kij` (A + B T + C / T), Huron-Vidal and Wong-Sandler mixing from a caller excess Gibbs energy and ln gamma, and `ln_phi_ge`; no change to `Mixture`.
 - Add Rust `flash_stable::pt_flash_stable` with stability screening, dominant-eigenvalue acceleration and safeguarded Newton steps.
 

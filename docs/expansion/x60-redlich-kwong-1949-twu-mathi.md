@@ -49,3 +49,9 @@ arguments. The reference data and generator are unchanged by the documentation f
 - Mathias-Copeman uses c2 and c3 only below Tc; at and above Tc it uses c1 alone.
   Its second derivative can be discontinuous at Tc. Parameter validity beyond
   finite values and a positive root factor is the caller's responsibility.
+
+## Native ports update
+
+Go now provides all alpha and mixing functions listed for this item, with
+float32 and float64 reference replay and checked user examples. Ada, WebAssembly
+and the Excel add-in remain pending in the native-ports task.

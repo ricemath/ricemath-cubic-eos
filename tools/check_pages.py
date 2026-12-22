@@ -117,11 +117,11 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
 
 
 def available_functions(
-    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+    canonical: dict[str, str], availability: dict[str, set[str]], *, language: str,
 ) -> dict[str, str]:
-    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
-    return canonical if rust else {key: value for key, value in canonical.items()
-                                   if key not in rust_only}
+    """Require each extension only on pages for languages that provide it."""
+    return {key: value for key, value in canonical.items()
+            if key not in availability or language in availability[key]}
 
 
 def check(root: Path) -> list[str]:
@@ -132,8 +132,9 @@ def check(root: Path) -> list[str]:
     text = reference.read_text(encoding="utf-8")
     blocks = sections(text)
     canonical = {heading: plain_words(body) for heading, body in blocks}
-    rust_only = {heading for heading, body in blocks
-                 if "**Availability:** Rust only." in body}
+    availability = {heading: set(match[1].removesuffix(" only").split(", "))
+                    for heading, body in blocks
+                    if (match := re.search(r"\*\*Availability:\*\* ([^.]+)\.", body))}
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:
@@ -144,21 +145,29 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
-    rust_only = {heading for heading, body in blocks
-                 if "**Availability:** Rust only." in body}
+    availability = {heading: set(match[1].removesuffix(" only").split(", "))
+                    for heading, body in blocks
+                    if (match := re.search(r"\*\*Availability:\*\* ([^.]+)\.", body))}
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
                           page_errors(path.name, path.read_text(encoding="utf-8"),
                                       available_functions(
-                                          canonical, rust_only,
-                                          rust=path in {reference, root / "README.md"},
+                                          canonical, availability,
+                                          language=("Rust" if path in {reference, root / "README.md"}
+                                                    else "Go" if path in {root / "go/README.md", root / "docs/go.md"}
+                                                    else "Other"),
                                       )))
     return errors
 
 
 def self_test() -> None:
     """Given marked pages, when each required part changes, then reject the fault."""
+    availability = {"extension": {"Rust", "Go"}}
+    reference = {"extension": "An extension.", "base": "A base call."}
+    assert available_functions(reference, availability, language="Go") == reference
+    assert available_functions(reference, availability, language="Rust") == reference
+    assert available_functions(reference, availability, language="Other") == {"base": "A base call."}
     canonical = {"rafter_length": "Tells you how long to cut a rafter."}
     page = (f"# Example\n{LANGUAGES}\n\n### RafterLength\n\n**In plain words:** "
             f"{canonical['rafter_length']}\n\n## Release notes\n\n{FOOTER}")

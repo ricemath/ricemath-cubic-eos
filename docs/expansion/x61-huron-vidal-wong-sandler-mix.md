@@ -57,3 +57,9 @@ The owner lifted scope cuts 3 and 4 for this item. New names only; `Mixture` is 
 - `ln_phi_ge(mix, params, t, p, z, work, out) -> Result<(), Error>`; `GE_WORK = 4`; `GeParams { a, b }` with `reduced(t, p)`
 
 Left out: the volume-shift correlation (its constants need a document, and the crate holds no data table); activity models themselves (the caller gives gE and ln gamma); the C ABI, wasm and other language ports (later tasks). Derivations are in the module doc; the citation is `read: none`, `locator: missing`.
+
+## Native ports update
+
+Go now provides all alpha and mixing functions listed for this item, with
+float32 and float64 reference replay and checked user examples. Ada, WebAssembly
+and the Excel add-in remain pending in the native-ports task.

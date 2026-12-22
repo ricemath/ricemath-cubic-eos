@@ -11,10 +11,6 @@ func readmeExpansion(e *readmeEnv) map[string]func() {
 	form := cubiceos.AlphaForm[float64]{Kind: cubiceos.AlphaRk1949}
 	forms := []cubiceos.AlphaForm[float64]{form, form}
 	cond := cubiceos.Conditions[float64]{T: 300, P: 1e5, Phase: cubiceos.PhaseVapor}
-	kij, err := cubiceos.NewKijModel[float64](2, nil, nil, nil)
-	check(err)
-	gm, err := cubiceos.NewMixtureGe(cubiceos.FamilyPr, comps, kij)
-	check(err)
 	return map[string]func(){
 		"alpha_derivs": func() {
 			// docs:begin alpha_derivs
@@ -72,6 +68,16 @@ func readmeExpansion(e *readmeEnv) map[string]func() {
 			fmt.Printf("%.6g %.6g %.6g\n", z, out[0], out[1])
 			// docs:end
 		},
+	}
+}
+
+func readmeMixingExpansion(e *readmeEnv) map[string]func() {
+	check, comps, x, work, out := e.check, e.comps, e.x, e.work, e.out
+	kij, err := cubiceos.NewKijModel[float64](2, nil, nil, nil)
+	check(err)
+	gm, err := cubiceos.NewMixtureGe(cubiceos.FamilyPr, comps, kij)
+	check(err)
+	return map[string]func(){
 		"kij_model": func() {
 			// docs:begin kij_model
 			k, err := cubiceos.NewKijModel(2, []float64{0, .03, .01, 0}, nil, nil)

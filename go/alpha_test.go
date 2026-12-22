@@ -29,14 +29,7 @@ func replayAlpha[T Float](t *testing.T, tol float64) {
 		if c[1] == "Srk" {
 			f = FamilySrk
 		}
-		form := AlphaForm[T]{Kind: AlphaRk1949}
-		if c[2] == "twu" {
-			form.Kind = AlphaTwu
-		}
-		if c[2] == "mc" {
-			form.Kind = AlphaMathiasCopeman
-		}
-		form.P1, form.P2, form.P3 = expansionNumber[T](t, c[3]), expansionNumber[T](t, c[4]), expansionNumber[T](t, c[5])
+		form := alphaRowForm[T](t, c)
 		var comps []Component[T]
 		for _, s := range strings.Split(c[6], ";") {
 			v := strings.Split(s, ":")
@@ -152,4 +145,17 @@ func callAlphaRow[T Float](op string, f Family, form AlphaForm[T], comps []Compo
 		panic("unknown alpha operation")
 	}
 	return got, err
+}
+
+func alphaRowForm[T Float](t *testing.T, c []string) AlphaForm[T] {
+	t.Helper()
+	form := AlphaForm[T]{Kind: AlphaRk1949}
+	if c[2] == "twu" {
+		form.Kind = AlphaTwu
+	}
+	if c[2] == "mc" {
+		form.Kind = AlphaMathiasCopeman
+	}
+	form.P1, form.P2, form.P3 = expansionNumber[T](t, c[3]), expansionNumber[T](t, c[4]), expansionNumber[T](t, c[5])
+	return form
 }

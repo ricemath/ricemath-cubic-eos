@@ -1010,7 +1010,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 ### value
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **In plain words:** Gives the interaction parameter k_ij of one pair at one temperature. The matrix may be asymmetric.
 
@@ -1024,7 +1024,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 ### vdw_asym_params
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **In plain words:** Finds the mixture a and b with the van der Waals one-fluid rule and an asymmetric, temperature-dependent k_ij. Call it first, then ln_phi_ge.
 
@@ -1038,7 +1038,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 ### huron_vidal_params
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
 
@@ -1052,7 +1052,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 ### wong_sandler_params
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
 
@@ -1066,7 +1066,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 ### ln_phi_ge
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **In plain words:** Finds the natural log of the fugacity coefficient of each component for any rule of this module.
 
@@ -1089,7 +1089,7 @@ alpha form, replace `AlphaForm::Rk1949` with its parameterized variant.
 
 **In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** `form`: `AlphaForm::Rk1949`, `Twu { l, m, n }`, or `MathiasCopeman { c1, c2, c3 }`, with finite dimensionless parameters; finite positive `tc` and `t` in K.
 
@@ -1110,7 +1110,7 @@ assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
 
 **In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** `family`, `form`, a component with finite positive `tc` in K and `pc` in Pa and finite `omega` in [-1, 3], and finite positive `t` in K.
 
@@ -1134,7 +1134,7 @@ assert!((d.value - a).abs() <= 1e-12 * a);
 
 **In plain words:** Calculates the pressure of one substance using a chosen alpha form.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** `family`, `form`, valid component data, finite positive `t` in K, and finite positive molar volume `v` in m³/mol greater than the co-volume b.
 
@@ -1157,7 +1157,7 @@ assert!(p > 0.0);
 
 **In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** `family`, `form`, valid component data, finite positive `t` in K and `p` in Pa, and `phase` (`Liquid`, `Vapor`, or `Stable`).
 
@@ -1180,7 +1180,7 @@ assert!(z > 0.9 && z < 1.0);
 
 **In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`.
 
@@ -1203,7 +1203,7 @@ assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 
 **In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, finite positive `t` in K, finite positive `v` in m³/mol greater than mixture b, and at least `ALPHA_WORK * n` scratch entries.
 
@@ -1233,7 +1233,7 @@ assert!(p > 0.0);
 
 **In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, `Conditions` with finite positive temperature in K and pressure in Pa and a phase choice, and at least `ALPHA_WORK * n` scratch entries.
 
@@ -1260,7 +1260,7 @@ assert!(z > 0.9 && z < 1.0);
 
 **In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go.
 
 **Inputs:** The mixture, forms, amounts, conditions and scratch of `mixture_z_alpha`, plus `out` with at least n entries.
 
