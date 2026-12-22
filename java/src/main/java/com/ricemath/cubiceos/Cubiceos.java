@@ -672,6 +672,52 @@ public record DewPressureF32(float pressure, float[] x) {}
     }
 
     /**
+     * Calls rm_cubiceos_pt_flash_stable.
+     * @param mixture the mixture
+     * @param z input values
+     * @param t value in the unit of the function
+     * @param p value in the unit of the function
+     * @return the result of the call
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static Flash ptFlashStable(Mixture mixture, double[] z, double t, double p) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 8), 8);
+            MemorySegment outS = arena.allocate(32, 8);
+            int rc = Native.call("rm_cubiceos_pt_flash_stable", "ppjddppjpp", mixtureS, zS, (long) z.length, t, p, xS, yS, (long) mixture.comps().length, outS, detail);
+            Native.check(rc, detail);
+            return new Flash(outS.get(ValueLayout.JAVA_DOUBLE, 0), outS.get(ValueLayout.JAVA_DOUBLE, 8), outS.get(ValueLayout.JAVA_DOUBLE, 16), phaseOf(outS.get(ValueLayout.JAVA_INT, 24)), outS.get(ValueLayout.JAVA_INT, 28), read(xS, 0, mixture.comps().length), read(yS, 0, mixture.comps().length));
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_pt_flash_stable_f32.
+     * @param mixture the mixture
+     * @param z input values
+     * @param t value in the unit of the function
+     * @param p value in the unit of the function
+     * @return the result of the call
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static FlashF32 ptFlashStable(MixtureF32 mixture, float[] z, float t, float p) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment xS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, (long) mixture.comps().length * 4), 8);
+            MemorySegment outS = arena.allocate(20, 8);
+            int rc = Native.call("rm_cubiceos_pt_flash_stable_f32", "ppjffppjpp", mixtureS, zS, (long) z.length, t, p, xS, yS, (long) mixture.comps().length, outS, detail);
+            Native.check(rc, detail);
+            return new FlashF32(outS.get(ValueLayout.JAVA_FLOAT, 0), outS.get(ValueLayout.JAVA_FLOAT, 4), outS.get(ValueLayout.JAVA_FLOAT, 8), phaseOf(outS.get(ValueLayout.JAVA_INT, 12)), outS.get(ValueLayout.JAVA_INT, 16), readF32(xS, 0, mixture.comps().length), readF32(yS, 0, mixture.comps().length));
+        }
+    }
+
+    /**
      * Calls rm_cubiceos_mixture_check.
      * @param mixture the mixture
      * @throws CubicEosException when the library rejects the input
