@@ -21,7 +21,7 @@
 //!   `s = sqrt(u)` and `q = c1 + 2 c2 w + 3 c3 w^2`: `f' = -q / (2 s)`,
 //!   `f'' = (2 c2 + 6 c3 w) / (4 u) + q / (4 s u)`, `alpha' = 2 f f'`,
 //!   `alpha'' = 2 f'^2 + 2 f f''`. With `c2 = c3 = 0` this is the Soave form with `m = c1`.
-//!   The first derivative jumps at `u = 1` when `c2` or `c3` is not 0.
+//!   The first derivative is continuous at `u = 1`; the second can jump when `c2` is not 0.
 //!
 //! No constant of a form is fitted here: `L, M, N` and `c1, c2, c3` come from the caller.
 //! Powers use `exp(e ln u)`. Mixing: van der Waals one-fluid rules,
@@ -115,6 +115,10 @@ fn pow<T: Float>(u: T, e: T) -> T {
 /// assert_eq!(d.value, 1.0);
 /// assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`AlphaForm`], [`pure_a_derivs`].
 pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDerivs<T>, Error> {
     check_positive("tc", tc)?;
     check_positive("t", t)?;
@@ -201,6 +205,10 @@ fn check_param<T: Float>(name: &'static str, p: T) -> Result<(), Error> {
 /// let a = pure_a(Family::Srk, &c, c.tc).unwrap();
 /// assert!((d.value - a).abs() <= 1e-12 * a);
 /// ```
+///
+/// # See also
+///
+/// [`alpha_derivs`], [`pressure_alpha`], [`z_alpha`].
 pub fn pure_a_derivs<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -236,6 +244,13 @@ fn pressure_from<T: Float>(family: Family, a: T, b: T, t: T, v: T) -> Result<T, 
 
 /// Pressure of a pure fluid in Pa from `T` in K and molar volume `v` in m^3/mol.
 ///
+/// # Usage
+///
+/// Plain call: `pressure_alpha(Family::Srk, AlphaForm::Rk1949, &comp, t, v)`.
+/// The component requires finite positive `tc` in K and `pc` in Pa and finite `omega` in [-1, 3].
+/// Temperature must be finite and positive; volume must be finite and greater than `b`.
+/// Choose Twu or Mathias-Copeman by supplying the corresponding parameterized form.
+///
 /// # Errors
 ///
 /// [`alpha_derivs`] errors, and `v` not finite, not `> 0`, or not `> b`.
@@ -249,6 +264,10 @@ fn pressure_from<T: Float>(family: Family, a: T, b: T, t: T, v: T) -> Result<T, 
 /// let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0, 1e-3).unwrap();
 /// assert!(p > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`pure_a_derivs`], [`mixture_pressure_alpha`].
 pub fn pressure_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -278,6 +297,12 @@ fn reduced_pure<T: Float>(
 
 /// Compressibility factor `Z` of a pure fluid at `T` in K and `P` in Pa for the chosen phase.
 ///
+/// # Usage
+///
+/// Plain call: `z_alpha(Family::Srk, AlphaForm::Rk1949, &comp, t, p, Phase::Vapor)`.
+/// Component limits are those of [`pure_a_derivs`]; `t` in K and `p` in Pa must be finite
+/// and positive. The dimensionless result uses the chosen liquid, vapor or stable root.
+///
 /// # Errors
 ///
 /// [`alpha_derivs`] errors, `p` not `> 0`, and the errors of [`crate::z_phase`].
@@ -291,6 +316,10 @@ fn reduced_pure<T: Float>(
 /// let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5, Phase::Vapor).unwrap();
 /// assert!(z > 0.9 && z < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`pressure_alpha`], [`ln_phi_alpha`], [`mixture_z_alpha`].
 pub fn z_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -320,6 +349,12 @@ fn ln_phi_core<T: Float>(
 
 /// `ln phi` of a pure fluid at `T` in K and `P` in Pa for the chosen phase; also returns `Z`.
 ///
+/// # Usage
+///
+/// Plain call: `ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &comp, t, p, Phase::Vapor)`.
+/// Inputs have the ranges and units of [`z_alpha`]. Both returned values are dimensionless;
+/// the pair is `(ln_phi, z)`. Choose a different form or phase through its argument.
+///
 /// # Errors
 ///
 /// As [`z_alpha`].
@@ -333,6 +368,10 @@ fn ln_phi_core<T: Float>(
 /// let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5, Phase::Vapor).unwrap();
 /// assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`z_alpha`], [`mixture_ln_phi_alpha`].
 pub fn ln_phi_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -387,6 +426,13 @@ fn mixture_terms<T: Float>(
 /// Pressure in Pa of a mixture at `T` in K and molar volume `v` in m^3/mol.
 /// `forms` holds one alpha form per component; `work` has at least `ALPHA_WORK * n` entries.
 ///
+/// # Usage
+///
+/// Plain call: `mixture_pressure_alpha(&mix, &forms, &x, t, v, &mut work)`.
+/// `x` has exactly `n` finite nonnegative entries with finite positive sum; amounts are normalized.
+/// Each form has finite caller parameters and a positive Mathias-Copeman root factor.
+/// `t` in K must be finite and positive; `v` in m^3/mol must be finite and greater than mixture `b`.
+///
 /// # Errors
 ///
 /// `x`, `t`, `forms`, `work`, the component errors, and `v` not `> b`.
@@ -406,6 +452,10 @@ fn mixture_terms<T: Float>(
 /// let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3, &mut work).unwrap();
 /// assert!(p > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`pressure_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
 pub fn mixture_pressure_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -439,6 +489,13 @@ fn mixture_reduced<T: Float>(
 
 /// Compressibility factor of a mixture at the given conditions.
 ///
+/// # Usage
+///
+/// Plain call: `mixture_z_alpha(&mix, &forms, &x, &cond, &mut work)`.
+/// Amounts, forms and scratch follow [`mixture_pressure_alpha`]. `cond.t` in K and
+/// `cond.p` in Pa must be finite and positive; `cond.phase` selects the root. The result
+/// is dimensionless. Use at least `ALPHA_WORK * n` scratch entries.
+///
 /// # Errors
 ///
 /// As [`mixture_pressure_alpha`], `p` not `> 0`, and the errors of [`crate::z_phase`].
@@ -455,6 +512,10 @@ fn mixture_reduced<T: Float>(
 /// let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut work).unwrap();
 /// assert!(z > 0.9 && z < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`z_alpha`], [`mixture_ln_phi_alpha`], [`Conditions`].
 pub fn mixture_z_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -467,6 +528,13 @@ pub fn mixture_z_alpha<T: Float>(
 }
 
 /// `ln phi_i` of each component of a mixture; `out` has at least `n` entries; returns `Z`.
+///
+/// # Usage
+///
+/// Plain call: `mixture_ln_phi_alpha(&mix, &forms, &x, &cond, &mut work, &mut out)`.
+/// Inputs follow [`mixture_z_alpha`]; temperature is in K, pressure in Pa and both
+/// must be finite and positive. Returns dimensionless `Z` and writes dimensionless
+/// `ln phi_i` into `out`. Scratch needs at least `ALPHA_WORK * n` entries.
 ///
 /// # Errors
 ///
@@ -488,6 +556,10 @@ pub fn mixture_z_alpha<T: Float>(
 /// let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut work, &mut out).unwrap();
 /// assert!(z < 1.0 && out[0] < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`ln_phi_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
 pub fn mixture_ln_phi_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
