@@ -135,7 +135,7 @@ fn references<T: Float>(precision: &str) {
                 &mut points,
                 &mut incipient,
             )
-            .unwrap();
+            .unwrap_or_else(|e| panic!("{first:?}: {e:?}"));
         }
         for (index, fields) in group.iter().enumerate() {
             let actual: Vec<_> = [points[index].t, points[index].p]

@@ -37,7 +37,7 @@ def jacobian(family: int, case: dict, branch: int, q: list) -> mp.matrix:
     return mp.calculus.optimization.jacobian(mp, equation, mp.matrix(q))
 
 
-def point(family: int, case: dict, branch: int, q: list, typ: type) -> list:
+def point(case: dict, branch: int, q: list, typ: type) -> list:
     """Return T, P and normalized incipient composition for a solved point."""
     exp = mp.exp if typ is mp.mpf else np.exp
     n = len(case["x"])
@@ -72,19 +72,19 @@ def segment(family: int, case: dict, branch: int, temp: int) -> list:
             tangent /= abs(tangent[coord])
             prediction = [a + b / 32 for a, b in zip(q, tangent, strict=True)]
             target = prediction[coord]
-            def square(*args: object) -> list:
-                return equations(family, case, branch, list(args), mp.mpf) + [args[coord] - target]
+            def square(*args: object, coord: int = coord, target: object = target) -> list:
+                return [*equations(family, case, branch, list(args), mp.mpf), args[coord] - target]
             q = list(mp.findroot(square, prediction, tol=mp.mpf("1e-45")))
             previous = tangent
         target = float(q[coord])
-        def square_x(args: np.ndarray) -> list:
-            return equations(family, case, branch, list(args), float) + [args[coord] - target]
+        def square_x(args: np.ndarray, coord: int = coord, target: float = target) -> list:
+            return [*equations(family, case, branch, list(args), float), args[coord] - target]
         independent = root(square_x, np.array([float(v) for v in q]), tol=1e-10)
         if max(abs(v) for v in square_x(independent.x)) > 1e-9:
             msg = "scipy residual too large"
             raise ArithmeticError(msg)
-        oracle = point(family, case, branch, q, mp.mpf)
-        check = point(family, case, branch, list(independent.x), float)
+        oracle = point(case, branch, q, mp.mpf)
+        check = point(case, branch, list(independent.x), float)
         if any(abs(float(o) / x - 1) > 1e-8 for o, x in zip(oracle, check, strict=True)):
             msg = "O and X disagree"
             raise ArithmeticError(msg)
