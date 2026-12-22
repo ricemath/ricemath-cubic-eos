@@ -270,7 +270,7 @@ fn huron_vidal_rejects_nonpositive_a() {
     assert!(matches!(r, Err(Error::NoValue { .. })));
 }
 
-/// Given Rust-only mixing rules, when pages are checked, then availability and footers agree.
+/// Given Rust and Go mixing rules, when pages are checked, then availability and footers agree.
 #[test]
 fn mixing_rule_documentation_pages() {
     let output = std::process::Command::new("python3")
@@ -286,7 +286,7 @@ blocks = dict(api['sections'](text))
 names = {'value', 'vdw_asym_params', 'huron_vidal_params',
          'wong_sandler_params', 'ln_phi_ge'}
 for name in names:
-    assert '**Availability:** Rust only.' in blocks[name], name
+    assert '**Availability:** Rust, Go.' in blocks[name], name
 canonical = {name: api['plain_words'](blocks[name]) for name in names}
 assert api['available_functions'](canonical, names, rust=True) == canonical
 assert not api['available_functions'](canonical, names, rust=False)
