@@ -116,14 +116,6 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
     return errors
 
 
-def available_functions(
-    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
-) -> dict[str, str]:
-    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
-    return canonical if rust else {key: value for key, value in canonical.items()
-                                   if key not in rust_only}
-
-
 def declared_functions(
     canonical: dict[str, str], availability: dict[str, set[str]], *, language: str,
 ) -> dict[str, str]:
