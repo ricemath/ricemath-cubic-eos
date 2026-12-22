@@ -117,6 +117,12 @@ def row(rule: str, fam: int, pair: tuple, temp: float, pres: float, x1: float):
             n[i] = ni
             return residual(rule, ctx, n, vol)
         out.append(mpmath.diff(f, x[i]) - mpmath.log(z))
+        # Route X: central difference at 15 digits and a coarse step (a different precision and step).
+        with mpmath.workdps(15):
+            h = mpf("1e-4")
+            slope = (f(x[i] + h) - f(x[i] - h)) / (2 * h) - mpmath.log(z)
+            if abs(slope - out[i]) > mpf("1e-6") * (1 + abs(out[i])):
+                raise RuntimeError(f"route X disagrees: {rule} {fam} {temp} {pres} {x1}")
     return a, b, z, out, big_l
 
 
@@ -132,7 +138,8 @@ def main() -> None:
         "# route O: mpmath 50 digits; ln phi_i = d(n A_res / RT)/d n_i at fixed T, V minus ln Z (numerical derivative)",
         "# k_ij(T) = A + B T + C / T; gE / (R T) = 0.3 x1 x2; ln gamma1 = 0.3 x2^2, ln gamma2 = 0.3 x1^2; largest root Z",
         "# bound: |y - o| <= 1e-9 |o| + 1e-12 (f64); 1e-3 |o| + 1e-5 (f32)",
-        "rule\tfamily\tpair\tt\tp\tx1\ta\tb\tz\tlnphi1\tlnphi2",
+        "# rows of a rule function: o1 = a, o2 = b, o3 = z; rows of ln_phi_ge: o1, o2 = ln phi 1 and 2, o3 = z",
+        "function\tfamily\tpair\tt\tp\tx1\trule\to1\to2\to3",
     ]
     body = []
     for rule in ("vdw", "hv", "ws"):
