@@ -7,7 +7,7 @@ import (
 )
 
 func readmeExpansion(e *readmeEnv) map[string]func() {
-	check, comp, comps, mix, x, work, out := e.check, e.comp, e.comps, e.mix, e.x, e.work, e.out
+	check, comp, mix, x, work, out := e.check, e.comp, e.mix, e.x, e.work, e.out
 	form := cubiceos.AlphaForm[float64]{Kind: cubiceos.AlphaRk1949}
 	forms := []cubiceos.AlphaForm[float64]{form, form}
 	cond := cubiceos.Conditions[float64]{T: 300, P: 1e5, Phase: cubiceos.PhaseVapor}
