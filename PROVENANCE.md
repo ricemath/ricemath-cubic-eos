@@ -40,3 +40,8 @@ The specifications in `spec/` record each source below with `read: none`. No sou
 | Michelsen and Mollerup, *Thermodynamic Models: Fundamentals and Computational Aspects* | missing | none |
 | Textbook cubic-root (Cardano) methods, van der Waals one-fluid mixing and residual Helmholtz departure formulas | missing | none |
 | mpmath, numpy and scipy reference values | route O, S and X values only | none |
+
+PH/PS caloric inversion uses polynomial integration, ideal-mixture entropy and a
+pure saturation lever rule derived in `src/flash_energy.rs`; no external source
+text was read (`read: none`, `locator: missing`). Reference quadrature uses the
+already listed mpmath/scipy packages, without reading their source.
