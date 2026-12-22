@@ -116,12 +116,20 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
     return errors
 
 
+def available_functions(
+    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+) -> dict[str, str]:
+    """Keep all functions for Rust or omit the supplied unavailable functions."""
+    return canonical if rust else {key: value for key, value in canonical.items()
+                                   if key not in rust_only}
+
+
 def declared_functions(
     canonical: dict[str, str], availability: dict[str, set[str]], *, language: str,
 ) -> dict[str, str]:
     """Require each extension only on pages for languages that provide it."""
-    return {key: value for key, value in canonical.items()
-            if key not in availability or language in availability[key]}
+    unavailable = {key for key, languages in availability.items() if language not in languages}
+    return available_functions(canonical, unavailable, rust=False)
 
 
 def page_language(root: Path, reference: Path, path: Path) -> str:
