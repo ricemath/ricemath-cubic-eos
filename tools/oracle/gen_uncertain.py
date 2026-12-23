@@ -15,7 +15,7 @@ from pathlib import Path
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
 mp.dps = 50
-DIGITS = mp.dps
+DIGITS = int(mp.dps)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
@@ -70,7 +70,7 @@ def row(family: int, k: int, linked: int) -> str:
 def main() -> None:
     head = (
         f"# generator: tools/oracle/gen_uncertain.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mpmath.__version__}; route O: mpmath 50 digits, gradient by mpmath.diff\n"
+        f"mpmath {mpmath.__version__}; route O: mpmath {DIGITS} digits, gradient by mpmath.diff\n"
     )
     cols = [
         "family",
