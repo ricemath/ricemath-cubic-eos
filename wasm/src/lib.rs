@@ -617,6 +617,45 @@ mod tests {
         all.push((a(&[&MIX, &xs, &[250.0]]), dp));
         let fl = flash::pt_flash(&m, &x, t, p, &mut w1, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
         all.push((a(&[&MIX, &xs, &tp]), fl));
+        all.extend(cases_alpha::<T>());
+        all
+    }
+    #[rustfmt::skip]
+    fn cases_alpha<T: Float>() -> Vec<Case> {
+        let cs = [Component { tc: T::from_f64(300.0), pc: T::from_f64(5e6), omega: T::from_f64(0.1) }, Component { tc: T::from_f64(400.0), pc: T::from_f64(4e6), omega: T::from_f64(0.2) }];
+        let Ok(m) = Mixture::new(Family::Pr, &cs, &[]) else { return Vec::new() };
+        let Ok(mg) = MixtureGe::new(Family::Pr, &cs, KijModel::new(2, &[0.0, 0.02, 0.02, 0.0], &[], &[]).unwrap_or_else(|_| unreachable!())) else { return Vec::new() };
+        let (pr, f, rk) = (Family::Pr, T::from_f64, AlphaForm::<T>::Rk1949);
+        let (t, p, v0, c) = (f(350.0), f(1e6), f(1e-3), &cs[0]);
+        let (h, xs, tp, fm, ph) = ([2.0], [0.4, 0.6], [350.0, 1e6], [0.0; 4], [1.0]);
+        let x = s::<T>(&xs);
+        let fs = [rk, rk];
+        let cond = Conditions { t, p, phase: Phase::Vapor };
+        let (mut w, mut o) = (vec![T::ZERO; 1000], vec![T::ZERO; 2]);
+        let mut all: Vec<Case> = Vec::new();
+        all.push((a(&[&fm, &[300.0], &[350.0]]), am::alpha_derivs(rk, f(300.0), t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
+        all.push((a(&[&h, &fm, &C1, &[350.0]]), am::pure_a_derivs(pr, rk, c, t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
+        all.push((a(&[&h, &fm, &C1, &[350.0, 1e-3]]), v(am::pressure_alpha(pr, rk, c, t, v0))));
+        all.push((a(&[&h, &fm, &C1, &tp, &ph]), v(am::z_alpha(pr, rk, c, t, p, Phase::Vapor))));
+        all.push((a(&[&h, &fm, &C1, &tp, &ph]), am::ln_phi_alpha(pr, rk, c, t, p, Phase::Vapor).map(|(q, r)| vec![q.to_f64(), r.to_f64()])));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &[350.0, 1e-3]]), v(am::mixture_pressure_alpha(&m, &fs, &x, t, v0, &mut w))));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &tp, &ph]), v(am::mixture_z_alpha(&m, &fs, &x, &cond, &mut w))));
+        let ml = am::mixture_ln_phi_alpha(&m, &fs, &x, &cond, &mut w, &mut o).map(|z| lead(&[], &[&o, &[z]]));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &tp, &ph]), ml));
+        let kj = [4.0, 0.0, 0.02, 0.02, 0.0, 0.0, 0.0];
+        let kv = KijModel::new(2, &s::<T>(&[0.0, 0.02, 0.02, 0.0]), &[], &[]);
+        let gp = mixing_ge::vdw_asym_params(&mg, &x, t, &mut w).map(|g| vec![g.a.to_f64(), g.b.to_f64()]);
+        all.push((a(&[&[0.0, 0.0], &COMPS, &kj, &xs, &[350.0, 1.0, 0.0]]), gp));
+        let g2 = mixing_ge::vdw_asym_params(&mg, &x, t, &mut w).map(|g| {
+            let rd = g.reduced(t, p);
+            (g, ricemath_cubic_eos::z_phase(pr, rd.a, rd.b, Phase::Vapor))
+        });
+        let ln = g2.and_then(|(g, z)| { mixing_ge::ln_phi_ge(&mg, &g, t, p, z?, &w, &mut o)?; Ok(lead(&[], &[&o])) });
+        all.push((a(&[&[0.0, 0.0], &COMPS, &kj, &xs, &[350.0, 1e6, 1.0, 1.0, 0.0]]), ln));
+        all.push((a(&[&[2.0], &kj, &[0.0, 1.0, 350.0]]), kv.map(|k| vec![k.value(0, 1, t).to_f64()])));
+        let (mut x1, mut y1) = (vec![T::ZERO; 2], vec![T::ZERO; 2]);
+        let fl = ricemath_cubic_eos::flash_stable::pt_flash_stable(&m, &x, t, p, &mut w, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
+        all.push((a(&[&MIX, &xs, &tp]), fl));
         all
     }
     fn bits(x: &[f64]) -> Vec<u64> {
@@ -696,6 +735,6 @@ mod tests {
         rm_cubiceos_wasm_args(1);
         assert_eq!(rm_cubiceos_wasm_call(2), RM_CUBICEOS_WASM_BAD_CALL);
         assert_eq!(rm_cubiceos_wasm_result_len(), 0);
-        assert_eq!(rm_cubiceos_wasm_function_count(), 37);
+        assert_eq!(rm_cubiceos_wasm_function_count(), 49);
     }
 }
