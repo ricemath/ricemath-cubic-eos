@@ -22,3 +22,4 @@ gate failed on fmt only; formatted, rerunning gate
 - 2026-12-23T13:08:23Z launcher: no commit for 60 s; 1307 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
 - 2026-12-23T13:09:23Z launcher: no commit for 60 s; 1367 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
 clippy fixed; rerun gate
+- 2026-12-23T13:10:54Z launcher: no commit for 60 s; 1458 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
