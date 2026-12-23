@@ -117,7 +117,8 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
 
 
 def available_functions(
-    canonical: dict[str, str], rust_only: set[str], *, rust: bool, go_functions: set[str] | None = None,
+    canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+    go_functions: set[str] | None = None,
 ) -> dict[str, str]:
     """Require extensions on each language page that declares their availability."""
     return canonical if rust else {key: value for key, value in canonical.items()

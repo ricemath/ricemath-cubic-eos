@@ -57,6 +57,15 @@ func TestGoReadmeFunctionExamples(t *testing.T) {
 		if got := runReadmeExample(t, run); block[1] != got {
 			t.Errorf("README.md: %s: page prints %q, the run prints %q", key, block[1], got)
 		}
+		if key == "ph_flash" || key == "ps_flash" {
+			data, err := os.ReadFile("../docs/go.md")
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			if err == nil && !strings.Contains(string(data), "```go\n"+block[0]+"```\n\n```text\n"+block[1]+"```") {
+				t.Errorf("docs/go.md: %s: example differs from tested example", key)
+			}
+		}
 	}
 	if !strings.Contains(doc, "<!-- user-page -->") {
 		t.Error("README.md: missing user-page marker")

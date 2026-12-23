@@ -140,21 +140,61 @@ fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`;
 limit. It performs no stability test. The single-phase and trivial-solution
 classifications therefore have the limits described in [PLAN.md](../PLAN.md).
 
-### `ph_flash` / `PhFlash`
+### PhFlash
 
-Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. See the runnable examples in [the Go user page](../go/README.md#phflash).
-The pressure is in Pa and the target is in J/mol. The result contains temperature in K and a `Flash`.
-Supply one `IdealGasCp` per component and `EnergyFlashInput` with positive increasing temperature bounds.
-Use `FlashWork*n` scratch entries and n entries each for liquid and vapor compositions.
-Named input errors, unbracketed targets, overflow and convergence errors match the Go error types.
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
-### `ps_flash` / `PsFlash`
+**Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/mol, and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
 
-Finds temperature and the liquid and vapor amounts from pressure and molar entropy. See the runnable examples in [the Go user page](../go/README.md#psflash).
-The pressure is in Pa and the target is in J/(mol K). The result contains temperature in K and a `Flash`.
-Supply one `IdealGasCp` per component and `EnergyFlashInput` with positive increasing temperature bounds.
-Use `FlashWork*n` scratch entries and n entries each for liquid and vapor compositions.
-Named input errors, unbracketed targets, overflow and convergence errors match the Go error types.
+**Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
+
+**It fails when:** The feed, heat-capacity data, pressure, target, bounds or slice lengths are invalid. An unbracketed target or overflow gives `ErrNoValue`; exhausted temperature resolution gives `ErrNoConvergence`. EOS errors pass through.
+
+**Method:** Integrates caller heat-capacity polynomials and adds the EOS departure, then bisects temperature. Pure coexistence uses a saturation lever rule. The caller ensures heat-capacity validity. Mixtures retain the phase-selection limits of `PtFlash`; multiple caloric roots are not searched globally.
+
+<!-- example: ph_flash -->
+```go
+cp := []cubiceos.IdealGasCp[float64]{
+	{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+	{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+}
+result, err := cubiceos.PhFlash(mix, x, cp,
+	cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 280, TMax: 340}, work, xo, yo)
+check(err)
+fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+```
+
+```text
+300.872 K Vapor
+```
+
+### PsFlash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/(mol K), and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
+
+**Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
+
+**It fails when:** The feed, heat-capacity data, pressure, target, bounds or slice lengths are invalid. An unbracketed target or overflow gives `ErrNoValue`; exhausted temperature resolution gives `ErrNoConvergence`. EOS errors pass through.
+
+**Method:** Integrates caller heat-capacity polynomials and adds the EOS departure, then bisects temperature. Pure coexistence uses a saturation lever rule. The caller ensures heat-capacity validity. Mixtures retain the phase-selection limits of `PtFlash`; multiple caloric roots are not searched globally.
+
+<!-- example: ps_flash -->
+```go
+cp := []cubiceos.IdealGasCp[float64]{
+	{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+	{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+}
+result, err := cubiceos.PsFlash(mix, x, cp,
+	cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 220, TMax: 340}, work, xo, yo)
+check(err)
+fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+```
+
+```text
+256.047 K Vapor
+```
 
 ## Errors
 
