@@ -118,6 +118,11 @@ def lnphi_x(fam: int, form: str, z: Num, *x: Num) -> Num:
     return ln_phi_f(fam, form, z, x)
 
 
+def alpha_deriv(form: str, k: int, a: Num, d: Num) -> Num:
+    """Return the k-th derivative with respect to T of alpha."""
+    return mp.diff(partial(alpha_f, form, a), d, k)
+
+
 def root_grad(fam: int, form: str, z: Num, x: Sequence[Num]) -> list[Num]:
     """Return the gradient of the root Z by the implicit derivative."""
     fz = mp.diff(lambda y: resid(fam, form, y, x), z)
@@ -175,9 +180,7 @@ def rows_alpha() -> Iterator[Row]:
         for tc, pc, w in COMPS:
             for t in (0.7 * tc, 1.3 * tc):
                 for k, nm in enumerate(["value", "d1", "d2"]):
-                    g2 = lambda a, d, k=k, form=form: mp.diff(
-                        partial(alpha_f, form, a), d, k
-                    )
+                    g2 = partial(alpha_deriv, form, k)
                     xs = list(map(mpf, [tc, t]))
                     yield (
                         "alpha_derivs",
