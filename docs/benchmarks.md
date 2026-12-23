@@ -61,3 +61,25 @@ These short samples show substantial timing variation. They are observations, no
 Processor load, clock changes, compiler choices and memory access can change the results.
 Measure your workload before you enable this feature for speed.
 The feature preserves the scalar result bits for each element.
+
+## Plain calls before uncertainty support
+
+Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+These are the same three scalar entry points as the existing batch benchmark;
+no usage telemetry is available to rank calls in downstream programs.
+The release-profile benchmark takes the median of five samples of 1,000,000 calls.
+Inputs, family selection and results pass through `black_box`. Timing includes
+input construction, dispatch and validation. Omega varies from 0.1 to 1.1;
+alpha uses tr=0.8 and PR78. Shift uses c=omega*1e-5, T=300 K and P=100 kPa.
+Both precisions run separately. Numbers are observations, not performance limits.
+Measured 2026-12-23 with the existing plain implementation; no uncertainty code is present.
+Library source revision: `133bd98fb06e7e14146b2432e7f9f069eb32739d` (library sources unchanged during this task).
+
+| Function | Type | Plain call ns/call |
+|---|---|---:|
+| m_factor | f64 | 10.756 |
+| alpha | f64 | 19.148 |
+| ln_phi_shift | f64 | 20.760 |
+| m_factor | f32 | 34.045 |
+| alpha | f32 | 37.545 |
+| ln_phi_shift | f32 | 21.151 |

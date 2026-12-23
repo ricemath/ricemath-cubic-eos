@@ -1,0 +1,111 @@
+//! Plain API compatibility pins. Regenerate deliberately with:
+//! `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate`
+//! The tests only read pins; generation is an explicit benchmark command.
+use std::collections::BTreeMap;
+use std::fs;
+
+#[path = "plain_support/mod.rs"]
+mod plain_api;
+
+fn mismatches(
+    pins: &str,
+    current: &BTreeMap<String, String>,
+) -> Result<Vec<String>, Box<dyn core::error::Error>> {
+    let mut failures = Vec::new();
+    for pin in pins
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+    {
+        let (name, expected) = pin.split_once('\t').ok_or("invalid pin row")?;
+        if current.get(name).map(String::as_str) != Some(expected) {
+            failures.push(name.to_owned());
+        }
+    }
+    Ok(failures)
+}
+
+// Given pinned signatures and bits, when the current API differs, then name the changed function.
+#[test]
+fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
+    let pins = fs::read_to_string("tests/data/plain_api.txt")?;
+    let current = plain_api::snapshot()?;
+    assert_ne!(plain_api::serialize(&current)?, "");
+    let failures = mismatches(&pins, &current)?;
+    assert!(
+        failures.is_empty(),
+        "changed or missing functions: {failures:?}"
+    );
+    assert!(pins.lines().count() > 100, "empty compatibility baseline");
+    Ok(())
+}
+
+// Given the public API, when the scope table is checked, then each function has a classification.
+#[test]
+fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error::Error>> {
+    let document = fs::read_to_string("docs/uncertainty-scope.md")?;
+    let observations = plain_api::snapshot()?;
+    for (name, _) in plain_api::signatures()? {
+        if let Some(name) = name.strip_prefix("rust::") {
+            let prefix = format!("| `{name}` | ");
+            let row = document.lines().find(|line| line.starts_with(&prefix));
+            assert!(row.is_some(), "missing scope row: {name}");
+            let row = row.ok_or("missing scope row")?;
+            assert!(
+                row.contains("In scope") || row.contains("Not in scope:"),
+                "{name}"
+            );
+            if row.contains("| In scope |") {
+                for precision in ["f64", "f32"] {
+                    for point in 0..3 {
+                        assert!(
+                            observations.iter().any(|(key, value)| {
+                                key.starts_with(&format!("bits::{name}::"))
+                                    && key.ends_with(&format!("::{precision}"))
+                                    && value
+                                        .split(';')
+                                        .any(|sample| sample.starts_with(&format!("{point}=")))
+                            }),
+                            "missing scalar observation: {name} {precision} {point}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+// Given changed or removed API rows, when checked, then reject each and permit additions.
+#[test]
+fn changed_signatures_and_bits_name_the_function() -> Result<(), Box<dyn core::error::Error>> {
+    let baseline = "rust::eos::alpha\told signature\nbits::eos::alpha::f64::0\t1234\n";
+    let current = BTreeMap::from([
+        ("rust::eos::alpha".to_owned(), "new signature".to_owned()),
+        ("bits::eos::alpha::f64::0".to_owned(), "1235".to_owned()),
+    ]);
+    assert_eq!(
+        mismatches(baseline, &current)?,
+        ["rust::eos::alpha", "bits::eos::alpha::f64::0"]
+    );
+    assert_eq!(mismatches(baseline, &BTreeMap::new())?.len(), 2);
+    let extended = BTreeMap::from([
+        ("rust::eos::alpha".to_owned(), "old signature".to_owned()),
+        ("bits::eos::alpha::f64::0".to_owned(), "1234".to_owned()),
+        ("rust::eos::new_function".to_owned(), "new".to_owned()),
+    ]);
+    assert_eq!(mismatches(baseline, &extended)?, Vec::<String>::new());
+    Ok(())
+}
+
+// Given generic methods, private functions and comment examples, when scanned, then keep public signatures.
+#[test]
+fn scanner_distinguishes_methods_and_ignores_comments() {
+    let source = "/// pub fn fake() {}\nimpl<'a, T: Float> Mixture<'a, T> {\n    pub fn count(&self) -> usize {\n}\nfn hidden() {}\npub fn scalar<T: Float>(\n x: T,\n) -> T {\n";
+    let found = plain_api::rust_signatures("example", source);
+    assert_eq!(found.len(), 2);
+    assert!(found.contains_key("rust::example::Mixture::count"));
+    assert_eq!(
+        found.get("rust::example::scalar").map(String::as_str),
+        Some("pubfnscalar<T:Float>(x:T,)->T")
+    );
+}
