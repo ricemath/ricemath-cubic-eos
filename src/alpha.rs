@@ -35,14 +35,14 @@
 
 use crate::dual::D;
 use crate::eos::{Component, Family, LIM_OMEGA, Phase, Reduced, gas, omega_a, omega_b};
-use crate::uncertain::{
-    Field, Inputs, Lim, Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError, assemble,
-    prepare,
-};
 use crate::error::{Error, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 use crate::mixing::Mixture;
 use crate::roots::z_phase;
+use crate::uncertain::{
+    Field, Inputs, Lim, Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError,
+    assemble, prepare,
+};
 
 /// Caller work length per component for the mixture functions of this module.
 pub const ALPHA_WORK: usize = 2;
@@ -688,9 +688,8 @@ fn tc_seam<const N: usize, const K: usize>(
     }
     core::array::from_fn(|k| {
         near.then(|| {
-            let side = |hi: bool, x: [f64; N]| {
-                eval(x, Some(hi)).get(k).copied().unwrap_or(D::c(f64::NAN))
-            };
+            let side =
+                |hi: bool, x: [f64; N]| eval(x, Some(hi)).get(k).copied().unwrap_or(D::c(f64::NAN));
             Seam {
                 input: "t",
                 grads: [side(false, inp.x).d, side(true, inp.x).d],
@@ -1073,7 +1072,13 @@ pub fn pressure_alpha_u<T: Float>(
     v: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let x = [tc.value(), pc.value(), omega.value(), t.value(), v.value()];
-    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev(), v.std_dev()];
+    let u = [
+        tc.std_dev(),
+        pc.std_dev(),
+        omega.std_dev(),
+        t.std_dev(),
+        v.std_dev(),
+    ];
     pressure_alpha_propagate(family, form, x, u, None).map(|p| p.output)
 }
 
@@ -1150,7 +1155,10 @@ pub fn z_alpha_propagate<T: Float>(
         let (a, b) = reduced_d(family, f64form, &D5::vars(x), hi);
         [z_root_d(family, z.to_f64(), a, b).unwrap_or(D5::c(f64::NAN))]
     };
-    if eval(inp.x, None).iter().any(|d| !d.d.iter().all(|g| g.is_finite())) {
+    if eval(inp.x, None)
+        .iter()
+        .any(|d| !d.d.iter().all(|g| g.is_finite()))
+    {
         return Err(fold());
     }
     single_5((&inp, "p"), z, is_mc(&form), &eval)
@@ -1193,7 +1201,13 @@ pub fn z_alpha_u<T: Float>(
     phase: Phase,
 ) -> Result<Uncertain<T>, UncertainError> {
     let x = [tc.value(), pc.value(), omega.value(), t.value(), p.value()];
-    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev(), p.std_dev()];
+    let u = [
+        tc.std_dev(),
+        pc.std_dev(),
+        omega.std_dev(),
+        t.std_dev(),
+        p.std_dev(),
+    ];
     z_alpha_propagate(family, form, x, u, phase, None).map(|p| p.output)
 }
 
@@ -1326,7 +1340,13 @@ pub fn ln_phi_alpha_u<T: Float>(
     phase: Phase,
 ) -> Result<LnPhiAlphaU<T>, UncertainError> {
     let x = [tc.value(), pc.value(), omega.value(), t.value(), p.value()];
-    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev(), p.std_dev()];
+    let u = [
+        tc.std_dev(),
+        pc.std_dev(),
+        omega.std_dev(),
+        t.std_dev(),
+        p.std_dev(),
+    ];
     ln_phi_alpha_propagate(family, form, x, u, phase, None).map(|r| LnPhiAlphaU {
         ln_phi: to_u(r.ln_phi),
         z: to_u(r.z),

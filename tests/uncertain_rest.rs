@@ -65,7 +65,11 @@ fn rows() -> Vec<Row> {
                 function: c[0].to_string(),
                 family,
                 form,
-                phase: if c[3] == "0" { Phase::Liquid } else { Phase::Vapor },
+                phase: if c[3] == "0" {
+                    Phase::Liquid
+                } else {
+                    Phase::Vapor
+                },
                 x: nums(c[4]),
                 output: c[5].to_string(),
                 value: c[6].parse().unwrap(),
@@ -92,8 +96,15 @@ fn near(a: f64, b: f64, rel: f64) -> bool {
 }
 
 fn check(r: &Row, value: f64, grad: &[f64]) {
-    let what = format!("{} {:?} {:?} {:?} {}", r.function, r.family, r.form, r.x, r.output);
-    assert!(near(value, r.value, 1e-9), "value {what}: {value} {}", r.value);
+    let what = format!(
+        "{} {:?} {:?} {:?} {}",
+        r.function, r.family, r.form, r.x, r.output
+    );
+    assert!(
+        near(value, r.value, 1e-9),
+        "value {what}: {value} {}",
+        r.value
+    );
     assert_eq!(grad.len(), r.grad.len(), "{what}");
     for (i, (g, e)) in grad.iter().zip(&r.grad).enumerate() {
         if *e == 0.0 {
@@ -104,7 +115,10 @@ fn check(r: &Row, value: f64, grad: &[f64]) {
     }
 }
 
-type Prop<const N: usize> = Result<ricemath_cubic_eos::uncertain::Propagated<f64, N>, ricemath_cubic_eos::uncertain::Unavailable>;
+type Prop<const N: usize> = Result<
+    ricemath_cubic_eos::uncertain::Propagated<f64, N>,
+    ricemath_cubic_eos::uncertain::Unavailable,
+>;
 
 fn pick<const N: usize>(name: &str, v: &Prop<N>, d1: &Prop<N>, d2: &Prop<N>) -> (f64, Vec<f64>) {
     let p = match name {
@@ -117,6 +131,39 @@ fn pick<const N: usize>(name: &str, v: &Prop<N>, d1: &Prop<N>, d2: &Prop<N>) -> 
     (p.output.value, p.gradient.to_vec())
 }
 
+fn simple(r: &Row) -> (f64, Vec<f64>) {
+    let x = &r.x;
+    match r.function.as_str() {
+        "ln_phi_shift" => {
+            let p = ln_phi_shift_propagate(arr::<3>(x), [0.0; 3], None).unwrap();
+            assert_eq!(
+                p.output.value.to_bits(),
+                ln_phi_shift(x[0], x[1], x[2]).unwrap().to_bits()
+            );
+            (p.output.value, p.gradient.to_vec())
+        }
+        "wilson_k" => {
+            let p = wilson_k_propagate(arr::<5>(x), [0.0; 5], None).unwrap();
+            let plain = wilson_k(&comp(x), x[3], x[4]).unwrap();
+            assert_eq!(p.output.value.to_bits(), plain.to_bits());
+            (p.output.value, p.gradient.to_vec())
+        }
+        "wilson_ln_k" => {
+            let p = wilson_ln_k_propagate(arr::<5>(x), [0.0; 5], None).unwrap();
+            let plain = wilson_ln_k(&comp(x), x[3], x[4]).unwrap();
+            assert_eq!(p.output.value.to_bits(), plain.to_bits());
+            (p.output.value, p.gradient.to_vec())
+        }
+        "wilson_pressure" => {
+            let p = wilson_pressure_propagate(arr::<4>(x), [0.0; 4], None).unwrap();
+            let plain = wilson_pressure(&comp(x), x[3]).unwrap();
+            assert_eq!(p.output.value.to_bits(), plain.to_bits());
+            (p.output.value, p.gradient.to_vec())
+        }
+        other => panic!("unknown function {other}"),
+    }
+}
+
 #[test]
 fn every_function_matches_the_mpmath_reference() {
     let all = rows();
@@ -126,13 +173,19 @@ fn every_function_matches_the_mpmath_reference() {
         let (value, grad) = match r.function.as_str() {
             "pure_b" => {
                 let p = pure_b_propagate(fam, arr::<3>(x), [0.0; 3], None).unwrap();
-                assert_eq!(p.output.value.to_bits(), pure_b(fam, &comp(x)).unwrap().to_bits());
+                assert_eq!(
+                    p.output.value.to_bits(),
+                    pure_b(fam, &comp(x)).unwrap().to_bits()
+                );
                 (p.output.value, p.gradient.to_vec())
             }
             "alpha_derivs" => {
                 let p = alpha_derivs_propagate(form, arr::<2>(x), [0.0; 2], None).unwrap();
                 let plain = alpha_derivs(form, x[0], x[1]).unwrap();
-                assert_eq!(p.value.unwrap().output.value.to_bits(), plain.value.to_bits());
+                assert_eq!(
+                    p.value.unwrap().output.value.to_bits(),
+                    plain.value.to_bits()
+                );
                 assert_eq!(p.d1.unwrap().output.value.to_bits(), plain.d1.to_bits());
                 assert_eq!(p.d2.unwrap().output.value.to_bits(), plain.d2.to_bits());
                 pick(&r.output, &p.value, &p.d1, &p.d2)
@@ -164,33 +217,7 @@ fn every_function_matches_the_mpmath_reference() {
                 let q = if r.output == "z" { p.z } else { p.ln_phi }.unwrap();
                 (q.output.value, q.gradient.to_vec())
             }
-            "ln_phi_shift" => {
-                let p = ln_phi_shift_propagate(arr::<3>(x), [0.0; 3], None).unwrap();
-                assert_eq!(
-                    p.output.value.to_bits(),
-                    ln_phi_shift(x[0], x[1], x[2]).unwrap().to_bits()
-                );
-                (p.output.value, p.gradient.to_vec())
-            }
-            "wilson_k" => {
-                let p = wilson_k_propagate(arr::<5>(x), [0.0; 5], None).unwrap();
-                let plain = wilson_k(&comp(x), x[3], x[4]).unwrap();
-                assert_eq!(p.output.value.to_bits(), plain.to_bits());
-                (p.output.value, p.gradient.to_vec())
-            }
-            "wilson_ln_k" => {
-                let p = wilson_ln_k_propagate(arr::<5>(x), [0.0; 5], None).unwrap();
-                let plain = wilson_ln_k(&comp(x), x[3], x[4]).unwrap();
-                assert_eq!(p.output.value.to_bits(), plain.to_bits());
-                (p.output.value, p.gradient.to_vec())
-            }
-            "wilson_pressure" => {
-                let p = wilson_pressure_propagate(arr::<4>(x), [0.0; 4], None).unwrap();
-                let plain = wilson_pressure(&comp(x), x[3]).unwrap();
-                assert_eq!(p.output.value.to_bits(), plain.to_bits());
-                (p.output.value, p.gradient.to_vec())
-            }
-            other => panic!("unknown function {other}"),
+            _ => simple(r),
         };
         check(r, value, &grad);
     }
@@ -201,11 +228,25 @@ fn std_dev_is_the_root_of_the_quadratic_form_and_exact_inputs_give_zero() {
     let x = [369.89, 4.2512e6, 0.1521, 300.0, 1e6];
     let u = [0.5, 1e4, 0.0, 0.3, 1e3];
     let p = z_alpha_propagate(Family::Pr, AlphaForm::Rk1949, x, u, Phase::Vapor, None).unwrap();
-    let var: f64 = p.gradient.iter().zip(u).map(|(g, u)| (g * u) * (g * u)).sum();
+    let var: f64 = p
+        .gradient
+        .iter()
+        .zip(u)
+        .map(|(g, u)| (g * u) * (g * u))
+        .sum();
     assert!(near(p.output.std_dev, var.sqrt(), 1e-12));
     let m = |i: usize| Measured::new(x[i], u[i]).unwrap();
-    let z = z_alpha_u(Family::Pr, AlphaForm::Rk1949, m(0), m(1), m(2), m(3), m(4), Phase::Vapor)
-        .unwrap();
+    let z = z_alpha_u(
+        Family::Pr,
+        AlphaForm::Rk1949,
+        m(0),
+        m(1),
+        m(2),
+        m(3),
+        m(4),
+        Phase::Vapor,
+    )
+    .unwrap();
     assert_eq!(z.value.to_bits(), p.output.value.to_bits());
     assert_eq!(z.std_dev.to_bits(), p.output.std_dev.to_bits());
     let e = Measured::exact;
@@ -230,8 +271,23 @@ fn f32_forms_calculate_in_f64() {
     let u = [0.5, 1e4, 0.0, 0.3, 100.0];
     let p = wilson_k_propagate(x, u, None).unwrap();
     let q = wilson_k_propagate(x.map(f64::from), u.map(f64::from), None).unwrap();
-    assert_eq!(p.gradient[3], ricemath_cubic_eos::Float::from_f64(q.gradient[3]));
-    assert_eq!(p.output.value, wilson_k(&Component { tc: x[0], pc: x[1], omega: x[2] }, x[3], x[4]).unwrap());
+    assert_eq!(
+        p.gradient[3],
+        ricemath_cubic_eos::Float::from_f64(q.gradient[3])
+    );
+    assert_eq!(
+        p.output.value,
+        wilson_k(
+            &Component {
+                tc: x[0],
+                pc: x[1],
+                omega: x[2]
+            },
+            x[3],
+            x[4]
+        )
+        .unwrap()
+    );
     let b = pure_b_u(
         Family::Pr,
         Measured::new(190.564_f32, 0.5).unwrap(),
@@ -244,12 +300,22 @@ fn f32_forms_calculate_in_f64() {
 
 #[test]
 fn bad_inputs_are_refused_as_in_the_plain_call() {
-    let bad = wilson_k_propagate([190.0, 4e6, 0.1, 150.0, 1e5], [1.0, 1.0, 0.0, -1.0, 1.0], None);
+    let bad = wilson_k_propagate(
+        [190.0, 4e6, 0.1, 150.0, 1e5],
+        [1.0, 1.0, 0.0, -1.0, 1.0],
+        None,
+    );
     assert_eq!(bad.unwrap_err(), UncertainError::BadStdDev { input: "t" });
     let e = ln_phi_shift_propagate([1e-5, -300.0, 1e5], [0.0; 3], None).unwrap_err();
     assert!(matches!(e, UncertainError::Plain(_)));
-    let e = pressure_alpha_propagate(Family::Pr, AlphaForm::Rk1949, [190.0, 4.6e6, 0.01, 250.0, 1e-9], [0.0; 5], None)
-        .unwrap_err();
+    let e = pressure_alpha_propagate(
+        Family::Pr,
+        AlphaForm::Rk1949,
+        [190.0, 4.6e6, 0.01, 250.0, 1e-9],
+        [0.0; 5],
+        None,
+    )
+    .unwrap_err();
     assert!(matches!(e, UncertainError::Plain(_)));
     let r = [[1.0, 0.5, 0.0], [0.4, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let e = pure_b_propagate(Family::Pr, [190.0, 4.6e6, 0.01], [1.0; 3], Some(&r)).unwrap_err();
@@ -258,7 +324,8 @@ fn bad_inputs_are_refused_as_in_the_plain_call() {
 
 #[test]
 fn near_limit_names_the_input() {
-    let w = wilson_pressure_propagate([190.0, 4.6e6, 0.01, 150.0], [1.0, 1.0, 0.0, 80.0], None).unwrap();
+    let w = wilson_pressure_propagate([190.0, 4.6e6, 0.01, 150.0], [1.0, 1.0, 0.0, 80.0], None)
+        .unwrap();
     let warn = w.output.warning.unwrap();
     assert_eq!((warn.kind, warn.input), (WarningKind::NearLimit, "t"));
     let s = ln_phi_shift_u(
@@ -268,24 +335,54 @@ fn near_limit_names_the_input() {
     )
     .unwrap();
     assert_eq!(s.warning.unwrap().input, "p");
-    assert!(wilson_k_u(Measured::exact(190.0), Measured::exact(4e6), Measured::exact(0.1), Measured::exact(150.0), Measured::exact(1e5)).unwrap().warning.is_none());
+    assert!(
+        wilson_k_u(
+            Measured::exact(190.0),
+            Measured::exact(4e6),
+            Measured::exact(0.1),
+            Measured::exact(150.0),
+            Measured::exact(1e5)
+        )
+        .unwrap()
+        .warning
+        .is_none()
+    );
 }
 
 #[test]
 fn mathias_copeman_switch_gives_a_corner_or_a_jump_per_output() {
-    let form = AlphaForm::MathiasCopeman { c1: 0.7, c2: 0.2, c3: 0.1 };
+    let form = AlphaForm::MathiasCopeman {
+        c1: 0.7,
+        c2: 0.2,
+        c3: 0.1,
+    };
     // the values agree at T = Tc (corner); the second derivative steps (jump)
-    let a = alpha_derivs_u(form, Measured::exact(190.0), Measured::new(190.0, 0.5).unwrap()).unwrap();
+    let a = alpha_derivs_u(
+        form,
+        Measured::exact(190.0),
+        Measured::new(190.0, 0.5).unwrap(),
+    )
+    .unwrap();
     assert!(a.value.is_ok());
     assert!(a.d2.is_err());
-    assert!(a.d2.unwrap_err().to_string().starts_with("unavailable: ") || true);
+    assert!(a.d2.unwrap_err().to_string().starts_with("unavailable: "));
     let v = a.value.unwrap();
     assert!(v.warning.is_some());
     // far from the switch: all outputs are normal
-    let far = alpha_derivs_u(form, Measured::exact(190.0), Measured::new(150.0, 0.5).unwrap()).unwrap();
+    let far = alpha_derivs_u(
+        form,
+        Measured::exact(190.0),
+        Measured::new(150.0, 0.5).unwrap(),
+    )
+    .unwrap();
     assert!(far.value.is_ok() && far.d1.is_ok() && far.d2.is_ok());
     // other forms have no seam
-    let rk = alpha_derivs_u(AlphaForm::Rk1949, Measured::exact(190.0), Measured::new(190.0, 0.5).unwrap()).unwrap();
+    let rk = alpha_derivs_u(
+        AlphaForm::Rk1949,
+        Measured::exact(190.0),
+        Measured::new(190.0, 0.5).unwrap(),
+    )
+    .unwrap();
     assert!(rk.d2.is_ok() && rk.value.unwrap().warning.is_none());
     // pure_a_derivs, pressure, z and ln_phi give a result with the near_limit warning
     let e = Measured::exact;
@@ -294,8 +391,28 @@ fn mathias_copeman_switch_gives_a_corner_or_a_jump_per_output() {
     assert!(pa.value.unwrap().warning.is_some());
     let p = pressure_alpha_u(Family::Pr, form, e(190.0), e(4.6e6), e(0.01), t, e(1e-3)).unwrap();
     assert_eq!(p.warning.unwrap().input, "t");
-    let z = z_alpha_u(Family::Pr, form, e(190.0), e(4.6e6), e(0.01), t, e(1e6), Phase::Vapor).unwrap();
+    let z = z_alpha_u(
+        Family::Pr,
+        form,
+        e(190.0),
+        e(4.6e6),
+        e(0.01),
+        t,
+        e(1e6),
+        Phase::Vapor,
+    )
+    .unwrap();
     assert_eq!(z.warning.unwrap().input, "t");
-    let l = ln_phi_alpha_u(Family::Pr, form, e(190.0), e(4.6e6), e(0.01), t, e(1e6), Phase::Vapor).unwrap();
+    let l = ln_phi_alpha_u(
+        Family::Pr,
+        form,
+        e(190.0),
+        e(4.6e6),
+        e(0.01),
+        t,
+        e(1e6),
+        Phase::Vapor,
+    )
+    .unwrap();
     assert!(l.ln_phi.unwrap().warning.is_some());
 }

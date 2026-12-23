@@ -42,10 +42,10 @@
 
 use crate::dual::D;
 use crate::eos::gas;
-use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 use crate::error::{Error, check_finite, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 use crate::mixing::{MIX_WORK, Mixture, mixture_params};
+use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 
 /// The pressure `P` in Pa at temperature `t` (K) and molar volume `v` (m^3/mol).
 ///
@@ -282,7 +282,10 @@ pub fn ln_phi_shift_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    ln_phi_shift_propagate([c.value(), t.value(), p.value()], [c.std_dev(), t.std_dev(), p.std_dev()], None).map(|p| p.output)
+    ln_phi_shift_propagate(
+        [c.value(), t.value(), p.value()],
+        [c.std_dev(), t.std_dev(), p.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
-
-

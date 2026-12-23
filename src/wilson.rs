@@ -39,9 +39,9 @@
 
 use crate::dual::D;
 use crate::eos::{Component, LIM_OMEGA, check_component};
-use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 
 // Published coefficient formula `5.373 (1 + omega)`: computed in `f64`, rounded once to `T`.
 fn wilson_factor<T: Float>(omega: T) -> T {
@@ -663,7 +663,18 @@ pub fn wilson_k_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    wilson_k_propagate([tc.value(), pc.value(), omega.value(), t.value(), p.value()], [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev(), p.std_dev()], None).map(|p| p.output)
+    wilson_k_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value(), p.value()],
+        [
+            tc.std_dev(),
+            pc.std_dev(),
+            omega.std_dev(),
+            t.std_dev(),
+            p.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// `wilson_ln_k` with standard deviations; the inputs and the gradient are
@@ -741,7 +752,18 @@ pub fn wilson_ln_k_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    wilson_ln_k_propagate([tc.value(), pc.value(), omega.value(), t.value(), p.value()], [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev(), p.std_dev()], None).map(|p| p.output)
+    wilson_ln_k_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value(), p.value()],
+        [
+            tc.std_dev(),
+            pc.std_dev(),
+            omega.std_dev(),
+            t.std_dev(),
+            p.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// `wilson_pressure` with standard deviations; the inputs and the gradient are
@@ -777,7 +799,12 @@ pub fn wilson_pressure_propagate<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     smooth(
         ["tc", "pc", "omega", "t"],
-        [Lim::positive("tc"), Lim::positive("pc"), LIM_OMEGA, Lim::positive("t")],
+        [
+            Lim::positive("tc"),
+            Lim::positive("pc"),
+            LIM_OMEGA,
+            Lim::positive("t"),
+        ],
         &x,
         &std_dev,
         corr,
@@ -818,7 +845,12 @@ pub fn wilson_pressure_u<T: Float>(
     omega: Measured<T>,
     t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    wilson_pressure_propagate([tc.value(), pc.value(), omega.value(), t.value()], [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()], None).map(|p| p.output)
+    wilson_pressure_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value()],
+        [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 #[cfg(test)]
