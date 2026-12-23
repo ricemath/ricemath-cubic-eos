@@ -479,9 +479,9 @@ export!("Writes a(T), da/dT and d2a/dT2 (three values) of a component with the c
 export!("Writes the pressure of a component with the chosen alpha form.", rm_cubiceos_pressure_alpha, rm_cubiceos_pressure_alpha_f32, a_pressure_alpha, (family: code, form: code, f1: real, f2: real, f3: real, comp: in_component, t: real, v: real, out: out_real));
 export!("Writes the compressibility factor of a component with the chosen alpha form.", rm_cubiceos_z_alpha, rm_cubiceos_z_alpha_f32, a_z_alpha, (family: code, form: code, f1: real, f2: real, f3: real, comp: in_component, t: real, p: real, phase: code, out: out_real));
 export!("Writes the ln fugacity coefficient and the compressibility factor (two values) of a component with the chosen alpha form.", rm_cubiceos_ln_phi_alpha, rm_cubiceos_ln_phi_alpha_f32, a_ln_phi_alpha, (family: code, form: code, f1: real, f2: real, f3: real, comp: in_component, t: real, p: real, phase: code, out: out_real));
-export!("Writes the mixture pressure with one alpha form per component (forms_len is 4 per component).", rm_cubiceos_mixture_pressure_alpha, rm_cubiceos_mixture_pressure_alpha_f32, a_mixture_pressure_alpha, (mixture: in_mixture, forms: in_real, forms_len: size, x: in_real, x_len: size, t: real, v: real, out: out_real));
+export!("Writes the mixture pressure with one alpha form per component (`forms_len` is 4 per component).", rm_cubiceos_mixture_pressure_alpha, rm_cubiceos_mixture_pressure_alpha_f32, a_mixture_pressure_alpha, (mixture: in_mixture, forms: in_real, forms_len: size, x: in_real, x_len: size, t: real, v: real, out: out_real));
 export!("Writes the mixture compressibility factor with one alpha form per component.", rm_cubiceos_mixture_z_alpha, rm_cubiceos_mixture_z_alpha_f32, a_mixture_z_alpha, (mixture: in_mixture, forms: in_real, forms_len: size, x: in_real, x_len: size, t: real, p: real, phase: code, out: out_real));
-export!("Writes the ln fugacity coefficients (one per component) and then Z (out_len at least n + 1) with one alpha form per component.", rm_cubiceos_mixture_ln_phi_alpha, rm_cubiceos_mixture_ln_phi_alpha_f32, a_mixture_ln_phi_alpha, (mixture: in_mixture, forms: in_real, forms_len: size, x: in_real, x_len: size, t: real, p: real, phase: code, out: out_real, out_len: size));
+export!("Writes the ln fugacity coefficients (one per component) and then Z (`out_len` at least n + 1) with one alpha form per component.", rm_cubiceos_mixture_ln_phi_alpha, rm_cubiceos_mixture_ln_phi_alpha_f32, a_mixture_ln_phi_alpha, (mixture: in_mixture, forms: in_real, forms_len: size, x: in_real, x_len: size, t: real, p: real, phase: code, out: out_real, out_len: size));
 export!("Writes a and b (two values) of an excess-Gibbs mixing rule; ka, kb and kc are n*n arrays of kij = A + B t + C / t.", rm_cubiceos_ge_params, rm_cubiceos_ge_params_f32, a_ge_params, (method: code, family: code, comps: in_components, comps_len: size, ka: in_real, kb: in_real, kc: in_real, k_len: size, x: in_real, x_len: size, t: real, ge: real, ln_gamma: in_real, ln_gamma_len: size, out: out_real));
 export!("Writes the ln fugacity coefficients (one per component) of an excess-Gibbs mixing rule.", rm_cubiceos_ge_ln_phi, rm_cubiceos_ge_ln_phi_f32, a_ge_ln_phi, (method: code, family: code, comps: in_components, comps_len: size, ka: in_real, kb: in_real, kc: in_real, k_len: size, x: in_real, x_len: size, t: real, p: real, phase: code, ge: real, ln_gamma: in_real, ln_gamma_len: size, out: out_real, out_len: size));
 export!("Writes the kij of the pair (i, j) at t for the model kij = A + B t + C / t.", rm_cubiceos_kij_value, rm_cubiceos_kij_value_f32, a_kij_value, (n: size, ka: in_real, kb: in_real, kc: in_real, k_len: size, i: size, j: size, t: real, out: out_real));
@@ -739,7 +739,7 @@ mod adapters {
         }
     }
     unsafe fn put_all<T: Float>(out: *mut T, values: &[T]) { for (k, v) in values.iter().enumerate() { sf!(out.add(k).write(*v)); } }
-    fn ph<T>(code: i32) -> Result<Phase, Fail> { phase(code).ok_or(Fail::At(1, "phase", "the code is not 0, 1 or 2")) }
+    fn ph(code: i32) -> Result<Phase, Fail> { phase(code).ok_or(Fail::At(1, "phase", "the code is not 0, 1 or 2")) }
     pub(super) unsafe fn a_alpha_derivs<T: Float>(f: (i32, T, T, T), tc: T, t: T, out: *mut T) -> Result<(), Fail> {
         let d = am::alpha_derivs(form_of(f)?, tc, t)?; sf!(put_all(out, &[d.value, d.d1, d.d2])); Ok(())
     }
@@ -752,11 +752,11 @@ mod adapters {
         sf!(put(out, am::pressure_alpha(fm, fo, &c, t, v)))
     }
     pub(super) unsafe fn a_z_alpha<T: Float>(family: i32, f: (i32, T, T, T), comp: Comp<T>, (t, p, phase): (T, T, i32), out: *mut T) -> Result<(), Fail> {
-        let (fm, fo, pc) = (fam(family)?, form_of(f)?, ph::<T>(phase)?); let c = component(sf!(&*comp));
+        let (fm, fo, pc) = (fam(family)?, form_of(f)?, ph(phase)?); let c = component(sf!(&*comp));
         sf!(put(out, am::z_alpha(fm, fo, &c, t, p, pc)))
     }
     pub(super) unsafe fn a_ln_phi_alpha<T: Float>(family: i32, f: (i32, T, T, T), comp: Comp<T>, (t, p, phase): (T, T, i32), out: *mut T) -> Result<(), Fail> {
-        let (fm, fo, pc) = (fam(family)?, form_of(f)?, ph::<T>(phase)?); let c = component(sf!(&*comp));
+        let (fm, fo, pc) = (fam(family)?, form_of(f)?, ph(phase)?); let c = component(sf!(&*comp));
         let (a, b) = am::ln_phi_alpha(fm, fo, &c, t, p, pc)?; sf!(put_all(out, &[a, b])); Ok(())
     }
     /// Decodes four reals per component into forms.
@@ -764,9 +764,10 @@ mod adapters {
         if n != 4 * count || count > 64 { return Err(Fail::At(1, "forms", "needs 4 values per component")); }
         let s = sf!(core::slice::from_raw_parts(fs, n));
         for (dst, q) in buf.iter_mut().zip(s.chunks_exact(4)) {
-            let code = q[0].to_f64();
-            let c = if code == 0.0 { 0 } else if code == 1.0 { 1 } else if code == 2.0 { 2 } else { -1 };
-            *dst = form_of((c, q[1], q[2], q[3]))?;
+            let &[c0, f1, f2, f3] = q else { return Err(Fail::At(1, "forms", "needs 4 values per component")); };
+            let code = c0.to_f64();
+            let c = if (-0.5..0.5).contains(&code) { 0 } else if (0.5..1.5).contains(&code) { 1 } else if (1.5..2.5).contains(&code) { 2 } else { -1 };
+            *dst = form_of((c, f1, f2, f3))?;
         }
         Ok(())
     }
@@ -774,25 +775,25 @@ mod adapters {
         sf!(with_mixture(mixture, |m| {
             let mut buf = [AlphaForm::Rk1949; 64]; forms_of(fs, nf, m.count(), &mut buf)?;
             let mut work = [T::ZERO; am::ALPHA_WORK * 64];
-            put(out, am::mixture_pressure_alpha(m, &buf[..m.count()], core::slice::from_raw_parts(x, nx), t, v, &mut work))
+            put(out, am::mixture_pressure_alpha(m, buf.get(..m.count()).ok_or(Fail::At(1, "forms", "too many components"))?, core::slice::from_raw_parts(x, nx), t, v, &mut work))
         }))
     }
     pub(super) unsafe fn a_mixture_z_alpha<T: Float>(mixture: *const RmCubiceosMixture<T>, (fs, nf): (*const T, usize), (x, nx): (*const T, usize), (t, p, phase): (T, T, i32), out: *mut T) -> Result<(), Fail> {
-        let pc = ph::<T>(phase)?;
+        let pc = ph(phase)?;
         sf!(with_mixture(mixture, |m| {
             let mut buf = [AlphaForm::Rk1949; 64]; forms_of(fs, nf, m.count(), &mut buf)?;
             let mut work = [T::ZERO; am::ALPHA_WORK * 64];
-            put(out, am::mixture_z_alpha(m, &buf[..m.count()], core::slice::from_raw_parts(x, nx), &am::Conditions { t, p, phase: pc }, &mut work))
+            put(out, am::mixture_z_alpha(m, buf.get(..m.count()).ok_or(Fail::At(1, "forms", "too many components"))?, core::slice::from_raw_parts(x, nx), &am::Conditions { t, p, phase: pc }, &mut work))
         }))
     }
     pub(super) unsafe fn a_mixture_ln_phi_alpha<T: Float>(mixture: *const RmCubiceosMixture<T>, (fs, nf): (*const T, usize), (x, nx): (*const T, usize), (t, p, phase): (T, T, i32), (out, no): (*mut T, usize)) -> Result<(), Fail> {
-        let pc = ph::<T>(phase)?;
+        let pc = ph(phase)?;
         sf!(with_mixture(mixture, |m| {
             let n = m.count();
             if no < n + 1 { return Err(Fail::At(1, "out_len", "must be at least the component count plus 1")); }
             let mut buf = [AlphaForm::Rk1949; 64]; forms_of(fs, nf, n, &mut buf)?;
             let mut work = [T::ZERO; am::ALPHA_WORK * 64]; let mut storage = [T::ZERO; 64];
-            let z = am::mixture_ln_phi_alpha(m, &buf[..n], core::slice::from_raw_parts(x, nx), &am::Conditions { t, p, phase: pc }, &mut work, output(&mut storage, n))?;
+            let z = am::mixture_ln_phi_alpha(m, buf.get(..n).ok_or(Fail::At(1, "forms", "too many components"))?, core::slice::from_raw_parts(x, nx), &am::Conditions { t, p, phase: pc }, &mut work, output(&mut storage, n))?;
             core::ptr::copy_nonoverlapping(storage.as_ptr(), out, n); out.add(n).write(z); Ok(())
         }))
     }
@@ -818,7 +819,7 @@ mod adapters {
         sf!(put_all(out, &[p.a, p.b])); Ok(())
     }
     pub(super) unsafe fn a_ge_ln_phi<T: Float>((method, family): (i32, i32), cs: (Comp<T>, usize), ks: (*const T, *const T, *const T, usize), (x, nx): (*const T, usize), (t, pr, phase): (T, T, i32), (ge, lg, nlg): (T, *const T, usize), (out, no): (*mut T, usize)) -> Result<(), Fail> {
-        let pc = ph::<T>(phase)?;
+        let pc = ph(phase)?;
         let (xs, ls) = (sf!(core::slice::from_raw_parts(x, nx)), sf!(core::slice::from_raw_parts(lg, nlg)));
         let mut storage = [T::ZERO; 64];
         let n = sf!(with_ge(family, cs, ks, |m| {
