@@ -520,8 +520,8 @@ macro_rules! export_propagate {
             out_note: *mut i32,
             detail: *mut RmCubiceosErrorDetail,
         ) -> i32 {
-            let e = Extra::<$t>::none().with(|x| {
-                $(x.$ep = $ep;)*
+            let e = Extra::<$t>::none().with(|_x| {
+                $(_x.$ep = $ep;)*
             });
             let a = Args { value, std_dev, corr, out_value, out_std_dev, out_grad, out_note };
             guarded(&a, &e, $core::<$t>, detail)
