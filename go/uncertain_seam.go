@@ -94,8 +94,10 @@ func assemble[T Float](v T, p prepared, grad []float64, lims []Limit, sm *seam) 
 			}
 		}
 		if sm.step > 0.01*best {
-			return Result[T]{Value: T(math.NaN()), StdDev: T(math.NaN()),
-				Err: &UnavailableError{"the formula changes within 2 standard deviations and the output steps"}}
+			return Result[T]{
+				Value: T(math.NaN()), StdDev: T(math.NaN()),
+				Err: &UnavailableError{"the formula changes within 2 standard deviations and the output steps"},
+			}
 		}
 		total := best + sm.step
 		scale := 1.0
