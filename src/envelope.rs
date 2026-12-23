@@ -603,7 +603,7 @@ fn trace<T: Float>(
     solver: &mut Newton<'_, T>,
     vectors: (&mut [T], &mut [T], &mut [T]),
     outputs: (&mut [EnvelopePoint<T>], &mut [T]),
-    stop: Option<(T, T, T)>,
+    target: Option<(T, T, T)>,
 ) -> Result<(EnvelopeSummary, bool), EnvelopeError> {
     let (q, tangent, saved) = vectors;
     let (out, incipient) = outputs;
@@ -637,7 +637,7 @@ fn trace<T: Float>(
         );
         let point = match result {
             Ok(point) => point,
-            Err(_) if last_distance.is_some_and(|d| stop.is_some_and(|c| d <= c.2 * T::from_f64(8.0))) => {
+            Err(_) if last_distance.is_some_and(|d| target.is_some_and(|c| d <= c.2 * T::from_f64(8.0))) => {
                 reached = true;
                 break;
             }
@@ -657,7 +657,7 @@ fn trace<T: Float>(
             summary.max_pressure = index;
         }
         summary.written += 1;
-        if let Some((lt, lp, radius)) = stop {
+        if let Some((lt, lp, radius)) = target {
             let d = (point.t.ln() - lt).abs() + (point.p.ln() - lp).abs();
             last_distance = Some(d);
             if index > 0 && crossed(curve, incipient, index, n) {
@@ -772,6 +772,16 @@ pub struct CriticalPoint<T> {
 }
 
 /// Work entries that [`critical_point`] and [`critical_point_from`] need for `n` components.
+/// # Usage
+/// Pass the component count; the result counts floating-point entries, not bytes.
+/// Overflow returns `usize::MAX`.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::envelope::critical_work_size;
+/// assert!(critical_work_size(2) >= 28);
+/// ```
+/// # See also
+/// [`critical_point`].
 #[must_use]
 pub fn critical_work_size(n: usize) -> usize {
     n.saturating_mul(MIX_WORK + 7)
@@ -1144,6 +1154,16 @@ pub struct FullEnvelopeSummary<T> {
 }
 
 /// Work entries that [`full_phase_envelope`] needs for `n` components.
+/// # Usage
+/// Pass the component count; the result counts floating-point entries, not bytes.
+/// Overflow returns `usize::MAX`.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::envelope::full_envelope_work_size;
+/// assert!(full_envelope_work_size(2) >= 28);
+/// ```
+/// # See also
+/// [`full_phase_envelope`].
 #[must_use]
 pub fn full_envelope_work_size(n: usize) -> usize {
     let env = workspace_size(n).map_or(usize::MAX, |(_, size)| size);
@@ -1294,7 +1314,7 @@ pub fn full_phase_envelope<T: Float>(
     check_min_len("out", out.len(), need)?;
     check_min_len("incipient", incipient.len() / n, need)?;
     let cp = critical_point(mix, z, work)?;
-    let stop = Some((cp.t.ln(), cp.p.ln(), options.step));
+    let target = Some((cp.t.ln(), cp.p.ln(), options.step));
     let mut scratch = split_scratch(work, n)?;
     let mut ends = [0_usize; 2];
     let mut base = 0;
@@ -1322,7 +1342,7 @@ pub fn full_phase_envelope<T: Float>(
             &mut scratch.newton,
             (&mut *scratch.q, &mut *scratch.tangent, &mut *scratch.saved),
             (rest, inc_rest),
-            stop,
+            target,
         )?;
         if !reached {
             return Err(EnvelopeError {

@@ -153,7 +153,7 @@ class Specs:
             if f in self.owner:
                 self.errors.append(f"{where}: {f} is also in {self.owner[f]}")
             self.owner[f] = where
-            if f"pub fn {f}<" not in text:
+            if not re.search(rf"pub fn {re.escape(f)}(?:<|\()", text):
                 self.errors.append(f"{where}: signatures do not name pub fn {f}")
         self.fixture(where, top["fixture"], listed)
         tests = self.citations_and_routes(where, text)
