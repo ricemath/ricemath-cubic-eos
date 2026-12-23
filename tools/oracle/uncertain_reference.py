@@ -109,6 +109,16 @@ def ln_phi_f(fam: int, form: str, z: Num, x: Sequence[Num]) -> Num:
     return q - mpmath.log(z - b) - a / b * big_l
 
 
+def lnphi_z(fam: int, form: str, x: Sequence[Num], z: Num) -> Num:
+    """Return ln phi as a function of Z."""
+    return ln_phi_f(fam, form, z, x)
+
+
+def lnphi_x(fam: int, form: str, z: Num, *x: Num) -> Num:
+    """Return ln phi as a function of the inputs."""
+    return ln_phi_f(fam, form, z, x)
+
+
 def root_grad(fam: int, form: str, z: Num, x: Sequence[Num]) -> list[Num]:
     """Return the gradient of the root Z by the implicit derivative."""
     fz = mp.diff(lambda y: resid(fam, form, y, x), z)
@@ -189,8 +199,8 @@ def rows() -> Iterator[Row]:
                 z = roots[-1] if ph == 1 else roots[0]
                 gz = root_grad(fam, form, z, x)
                 yield ("z_alpha", fam, form, str(ph), ins, "z", z, gz)
-                dz = mp.diff(lambda y: ln_phi_f(fam, form, y, x), z)
-                dx = grads(lambda *v: ln_phi_f(fam, form, z, v), x)
+                dz = mp.diff(partial(lnphi_z, fam, form, x), z)
+                dx = grads(partial(lnphi_x, fam, form, z), x)
                 g = [u + dz * v for u, v in zip(dx, gz, strict=True)]
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "ln_phi", ln_phi_f(fam, form, z, x), g)
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "z", z, gz)
