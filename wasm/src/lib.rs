@@ -6,7 +6,7 @@ use core::ffi::CStr;
 use ricemath_cubic_eos::alpha::{self as am, AlphaForm, Conditions};
 use ricemath_cubic_eos::mixing_ge::{self, KijModel, MixtureGe};
 use ricemath_cubic_eos::{
-    Component, Error, Family, Float, Phase, MIX_WORK, Mixture, eos, flash, fugacity, mixing,
+    Component, Error, Family, Float, MIX_WORK, Mixture, Phase, eos, flash, fugacity, mixing,
     rachford_rice, residual, roots, volume, wilson,
 };
 use ricemath_cubic_eos_capi::{
@@ -156,8 +156,16 @@ impl Rd<'_> {
         let (f1, f2, f3) = (self.t()?, self.t()?, self.t()?);
         match c {
             0 => Ok(AlphaForm::Rk1949),
-            1 => Ok(AlphaForm::Twu { l: f1, m: f2, n: f3 }),
-            2 => Ok(AlphaForm::MathiasCopeman { c1: f1, c2: f2, c3: f3 }),
+            1 => Ok(AlphaForm::Twu {
+                l: f1,
+                m: f2,
+                n: f3,
+            }),
+            2 => Ok(AlphaForm::MathiasCopeman {
+                c1: f1,
+                c2: f2,
+                c3: f3,
+            }),
             _ => Err(E::Bad("the alpha form code is not 0, 1 or 2")),
         }
     }
