@@ -164,14 +164,18 @@ def mpl(v: Sequence[float]) -> list[Num]:
     return [mpf(i) for i in v]
 
 
-def rows() -> Iterator[Row]:
-    """Yield (function, family, form, phase, inputs, output, value, gradient)."""
+def rows_b() -> Iterator[Row]:
+    """Yield the pure_b rows."""
     for fam in range(4):
         ob = consts(fam)[1]
         for tc, pc, w in COMPS:
             x = mpl([tc, pc, w])
             g = [ob * R / x[1], -ob * R * x[0] / x[1] ** 2, 0]
             yield ("pure_b", fam, "-", "-", [tc, pc, w], "b", ob * R * x[0] / x[1], g)
+
+
+def rows_alpha() -> Iterator[Row]:
+    """Yield the alpha_derivs and pure_a_derivs rows."""
     for form in FORMS:
         for tc, pc, w in COMPS:
             for t in (0.7 * tc, 1.3 * tc):
@@ -182,6 +186,10 @@ def rows() -> Iterator[Row]:
                         g = partial(a_deriv, (consts(fam)[0], form, k))
                         x = mpl([tc, pc, w, t])
                         yield ("pure_a_derivs", fam, form, "-", [tc, pc, w, t], nm, g(*x), grads(g, x))
+
+
+def rows_pressure() -> Iterator[Row]:
+    """Yield the pressure_alpha rows."""
     tc, pc, w = COMPS[1]
     for form in FORMS:
         for fam in range(4):
@@ -189,6 +197,11 @@ def rows() -> Iterator[Row]:
                 ins = [tc, pc, w, t, v]
                 g = partial(pressure_f, (fam, form))
                 yield ("pressure_alpha", fam, form, "-", ins, "p", g(*mpl(ins)), grads(g, mpl(ins)))
+
+
+def rows_z() -> Iterator[Row]:
+    """Yield the z_alpha and ln_phi_alpha rows."""
+    tc, pc, w = COMPS[1]
     states = ((1.1 * 300, 1.0e6, 1), (0.8 * tc, 3.0e6, 0), (1.05 * tc, 1.0e6, 1))
     for form in FORMS:
         for fam in range(4):
@@ -204,6 +217,10 @@ def rows() -> Iterator[Row]:
                 g = [u + dz * v for u, v in zip(dx, gz, strict=True)]
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "ln_phi", ln_phi_f(fam, form, z, x), g)
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "z", z, gz)
+
+
+def rows_wilson() -> Iterator[Row]:
+    """Yield the ln_phi_shift and Wilson rows."""
     for c in (1e-5, -2e-5):
         for t, p in ((300.0, 1e5), (450.0, 5e6)):
             x = mpl([c, t, p])
@@ -214,6 +231,12 @@ def rows() -> Iterator[Row]:
             for fn, kind, nm, n in (("wilson_k", "k", "k", 5), ("wilson_ln_k", "lnk", "ln_k", 5), ("wilson_pressure", "p", "p", 4)):
                 f = partial(wilson, kind)
                 yield (fn, 0, "-", "-", ins[:n], nm, f(*mpl(ins[:n])), grads(f, mpl(ins[:n])))
+
+
+def rows() -> Iterator[Row]:
+    """Yield (function, family, form, phase, inputs, output, value, gradient)."""
+    for part in (rows_b, rows_alpha, rows_pressure, rows_z, rows_wilson):
+        yield from part()
 
 
 def main() -> None:
