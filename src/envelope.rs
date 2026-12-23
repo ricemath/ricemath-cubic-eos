@@ -529,6 +529,35 @@ pub fn phase_envelope_with_options<T: Float>(
         .into());
     }
     check_min_len("points", options.points, 1)?;
+    let (_, size) = workspace_size(n)?;
+    check_min_len("work", work.len(), size)?;
+    let mut scratch = split_scratch(work, n)?;
+    let curve = Curve {
+        mix,
+        feed: z,
+        sum,
+        branch: options.branch,
+    };
+    trace(
+        &curve,
+        t,
+        options,
+        &mut scratch.newton,
+        (&mut *scratch.q, &mut *scratch.tangent, &mut *scratch.saved),
+        (out, incipient),
+        None,
+    )
+    .map(|(summary, _)| summary)
+}
+
+struct Scratch<'a, T> {
+    newton: Newton<'a, T>,
+    q: &'a mut [T],
+    tangent: &'a mut [T],
+    saved: &'a mut [T],
+}
+
+fn split_scratch<T: Float>(work: &mut [T], n: usize) -> Result<Scratch<'_, T>, Error> {
     let (m, size) = workspace_size(n)?;
     check_min_len("work", work.len(), size)?;
     let (work, _) = work.split_at_mut(size);
@@ -541,29 +570,20 @@ pub fn phase_envelope_with_options<T: Float>(
     let (pivot, rest) = rest.split_at_mut(m);
     let (tangent, rest) = rest.split_at_mut(m);
     let (saved, eval) = rest.split_at_mut(m);
-    let curve = Curve {
-        mix,
-        feed: z,
-        sum,
-        branch: options.branch,
-    };
-    let mut solver = Newton {
-        matrix,
-        r,
-        trial,
-        trial_r,
-        delta,
-        pivot,
-        eval,
-    };
-    trace(
-        &curve,
-        t,
-        options,
-        &mut solver,
-        (q, tangent, saved),
-        (out, incipient),
-    )
+    Ok(Scratch {
+        newton: Newton {
+            matrix,
+            r,
+            trial,
+            trial_r,
+            delta,
+            pivot,
+            eval,
+        },
+        q,
+        tangent,
+        saved,
+    })
 }
 
 fn workspace_size(n: usize) -> Result<(usize, usize), Error> {
@@ -583,10 +603,13 @@ fn trace<T: Float>(
     solver: &mut Newton<'_, T>,
     vectors: (&mut [T], &mut [T], &mut [T]),
     outputs: (&mut [EnvelopePoint<T>], &mut [T]),
-) -> Result<EnvelopeSummary, EnvelopeError> {
+    stop: Option<(T, T, T)>,
+) -> Result<(EnvelopeSummary, bool), EnvelopeError> {
     let (q, tangent, saved) = vectors;
     let (out, incipient) = outputs;
     let n = curve.feed.len();
+    let mut reached = false;
+    let mut last_distance = None;
     let mut summary = EnvelopeSummary {
         written: 0,
         max_temperature: 0,
@@ -612,10 +635,19 @@ fn trace<T: Float>(
             (&mut coord, &mut step),
             (out, incipient),
         );
-        let point = result.map_err(|error| EnvelopeError {
-            error,
-            written: summary.written,
-        })?;
+        let point = match result {
+            Ok(point) => point,
+            Err(_) if last_distance.is_some_and(|d| stop.is_some_and(|c| d <= c.2 * T::from_f64(8.0))) => {
+                reached = true;
+                break;
+            }
+            Err(error) => {
+                return Err(EnvelopeError {
+                    error,
+                    written: summary.written,
+                });
+            }
+        };
         if point.t > maxima.0 {
             maxima.0 = point.t;
             summary.max_temperature = index;
@@ -625,8 +657,16 @@ fn trace<T: Float>(
             summary.max_pressure = index;
         }
         summary.written += 1;
+        if let Some((lt, lp, radius)) = stop {
+            let d = (point.t.ln() - lt).abs() + (point.p.ln() - lp).abs();
+            last_distance = Some(d);
+            if index > 0 && d <= radius {
+                reached = true;
+                break;
+            }
+        }
     }
-    Ok(summary)
+    Ok((summary, reached))
 }
 
 fn append<T: Float>(
