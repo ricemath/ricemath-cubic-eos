@@ -12,6 +12,104 @@ fn nums(s: &str, sep: char) -> Vec<f64> {
     s.split(sep).map(|v| v.parse().unwrap()).collect()
 }
 
+macro_rules! ffi {
+    ($e:expr) => {
+        // SAFETY: every pointer refers to a live array of the stated length.
+        unsafe { $e }
+    };
+}
+
+struct Row<'a> {
+    family: i32,
+    form: i32,
+    p: (f64, f64, f64),
+    comps: &'a [c::RmCubiceosComponent<f64>],
+    mix: &'a c::RmCubiceosMixture<f64>,
+    forms: &'a [f64],
+    x: &'a [f64],
+    cond: (f64, f64, i32),
+}
+
+/// Calls the export that the row names with its own outputs, and returns the status code.
+fn call(op: &str, r: &Row<'_>, o: *mut f64) -> i32 {
+    let none = core::ptr::null_mut();
+    let (f1, f2, f3) = r.p;
+    let (t, arg, phase) = r.cond;
+    let cp = r.comps.as_ptr();
+    let (fp, fl, xp, n) = (r.forms.as_ptr(), r.forms.len(), r.x.as_ptr(), r.x.len());
+    let m = core::ptr::from_ref(r.mix);
+    {
+        match op {
+            "alpha_derivs" => {
+                ffi!(c::rm_cubiceos_alpha_derivs(
+                    r.form,
+                    f1,
+                    f2,
+                    f3,
+                    r.comps[0].tc,
+                    t,
+                    o,
+                    none
+                ))
+            }
+            "pure_a_derivs" => {
+                ffi!(c::rm_cubiceos_pure_a_derivs(
+                    r.family, r.form, f1, f2, f3, cp, t, o, none
+                ))
+            }
+            "pressure_alpha" => {
+                ffi!(c::rm_cubiceos_pressure_alpha(
+                    r.family, r.form, f1, f2, f3, cp, t, arg, o, none
+                ))
+            }
+            "z_alpha" => {
+                ffi!(c::rm_cubiceos_z_alpha(
+                    r.family, r.form, f1, f2, f3, cp, t, arg, phase, o, none
+                ))
+            }
+            "ln_phi_alpha" => ffi!(c::rm_cubiceos_ln_phi_alpha(
+                r.family, r.form, f1, f2, f3, cp, t, arg, phase, o, none,
+            )),
+            "mixture_pressure_alpha" => {
+                ffi!(c::rm_cubiceos_mixture_pressure_alpha(
+                    m, fp, fl, xp, n, t, arg, o, none
+                ))
+            }
+            "mixture_z_alpha" => {
+                ffi!(c::rm_cubiceos_mixture_z_alpha(
+                    m, fp, fl, xp, n, t, arg, phase, o, none
+                ))
+            }
+            "mixture_ln_phi_alpha" => {
+                ffi!(c::rm_cubiceos_mixture_ln_phi_alpha(
+                    m,
+                    fp,
+                    fl,
+                    xp,
+                    n,
+                    t,
+                    arg,
+                    phase,
+                    o,
+                    n + 1,
+                    none
+                ))
+            }
+            other => panic!("unknown op {other}"),
+        }
+    }
+}
+
+fn kij_matrix(n: usize, kij: f64) -> Vec<f64> {
+    let mut k = vec![0.0; n * n];
+    for (i, j) in (0..n).flat_map(|i| (0..n).map(move |j| (i, j))) {
+        if i != j {
+            k[i * n + j] = kij;
+        }
+    }
+    k
+}
+
 #[test]
 fn given_reference_rows_when_calling_c_exports_then_values_agree() {
     let mut rows = 0;
@@ -23,7 +121,7 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
             "twu" => 1,
             _ => 2,
         };
-        let (f1, f2, f3) = (
+        let p: (f64, f64, f64) = (
             f[3].parse().unwrap(),
             f[4].parse().unwrap(),
             f[5].parse().unwrap(),
@@ -40,16 +138,7 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
             })
             .collect();
         let n = comps.len();
-        let x = nums(f[7], ';');
-        let kij: f64 = f[8].parse().unwrap();
-        let mut k = vec![0.0; n * n];
-        for i in 0..n {
-            for j in 0..n {
-                if i != j {
-                    k[i * n + j] = kij;
-                }
-            }
-        }
+        let k = kij_matrix(n, f[8].parse().unwrap());
         let mix = c::RmCubiceosMixture {
             comps: comps.as_ptr(),
             comps_len: n,
@@ -57,118 +146,32 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
             kij_len: n * n,
             family,
         };
-        let t: f64 = f[9].parse().unwrap();
-        let arg: f64 = f[10].parse().unwrap();
-        let phase = i32::from(f[11] != "Liquid");
+        let forms: Vec<f64> = (0..n)
+            .flat_map(|_| [f64::from(form), p.0, p.1, p.2])
+            .collect();
+        let x = nums(f[7], ';');
+        let cond = (
+            f[9].parse().unwrap(),
+            f[10].parse().unwrap(),
+            i32::from(f[11] != "Liquid"),
+        );
+        let r = Row {
+            family,
+            form,
+            p,
+            comps: &comps,
+            mix: &mix,
+            forms: &forms,
+            x: &x,
+            cond,
+        };
         let idx: usize = f[12].parse().unwrap();
         let want: f64 = f[13].parse().unwrap();
-        let forms: Vec<f64> = (0..n).flat_map(|_| [f64::from(form), f1, f2, f3]).collect();
         let mut out = [0.0_f64; 70];
-        let o = out.as_mut_ptr();
-        let none = core::ptr::null_mut();
-        // SAFETY: every pointer refers to a live local array of the stated length.
-        let code = unsafe {
-            match f[0] {
-                "alpha_derivs" => {
-                    c::rm_cubiceos_alpha_derivs(form, f1, f2, f3, comps[0].tc, t, o, none)
-                }
-                "pure_a_derivs" => c::rm_cubiceos_pure_a_derivs(
-                    family,
-                    form,
-                    f1,
-                    f2,
-                    f3,
-                    comps.as_ptr(),
-                    t,
-                    o,
-                    none,
-                ),
-                "pressure_alpha" => c::rm_cubiceos_pressure_alpha(
-                    family,
-                    form,
-                    f1,
-                    f2,
-                    f3,
-                    comps.as_ptr(),
-                    t,
-                    arg,
-                    o,
-                    none,
-                ),
-                "z_alpha" => c::rm_cubiceos_z_alpha(
-                    family,
-                    form,
-                    f1,
-                    f2,
-                    f3,
-                    comps.as_ptr(),
-                    t,
-                    arg,
-                    phase,
-                    o,
-                    none,
-                ),
-                "ln_phi_alpha" => c::rm_cubiceos_ln_phi_alpha(
-                    family,
-                    form,
-                    f1,
-                    f2,
-                    f3,
-                    comps.as_ptr(),
-                    t,
-                    arg,
-                    phase,
-                    o,
-                    none,
-                ),
-                "mixture_pressure_alpha" => c::rm_cubiceos_mixture_pressure_alpha(
-                    &raw const mix,
-                    forms.as_ptr(),
-                    forms.len(),
-                    x.as_ptr(),
-                    n,
-                    t,
-                    arg,
-                    o,
-                    none,
-                ),
-                "mixture_z_alpha" => c::rm_cubiceos_mixture_z_alpha(
-                    &raw const mix,
-                    forms.as_ptr(),
-                    forms.len(),
-                    x.as_ptr(),
-                    n,
-                    t,
-                    arg,
-                    phase,
-                    o,
-                    none,
-                ),
-                "mixture_ln_phi_alpha" => c::rm_cubiceos_mixture_ln_phi_alpha(
-                    &raw const mix,
-                    forms.as_ptr(),
-                    forms.len(),
-                    x.as_ptr(),
-                    n,
-                    t,
-                    arg,
-                    phase,
-                    o,
-                    n + 1,
-                    none,
-                ),
-                other => panic!("unknown op {other}"),
-            }
-        };
+        let code = call(f[0], &r, out.as_mut_ptr());
         assert_eq!(code, 0, "{line}");
-        let got = if f[0] == "alpha_derivs"
-            || f[0] == "pure_a_derivs"
-            || f[0] == "mixture_ln_phi_alpha"
-        {
-            out[idx]
-        } else {
-            out[0]
-        };
+        let multi = ["alpha_derivs", "pure_a_derivs", "mixture_ln_phi_alpha"].contains(&f[0]);
+        let got = if multi { out[idx] } else { out[0] };
         assert!(close(got, want), "{line}: got {got}");
         rows += 1;
     }
