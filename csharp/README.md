@@ -6,7 +6,15 @@ This package lets a C#, F# or Visual Basic program calculate how gases and liqui
 
 ## Install
 
-You need .NET 10 or newer. Add the assembly `RiceMath.CubicEos` to your project with a project reference or a package reference:
+You need .NET 10 or newer. Add the NuGet package `RiceMath.CubicEos`. It has the C library inside, so you install nothing else:
+
+```text
+dotnet add package RiceMath.CubicEos
+```
+
+The package carries the C library for these platforms (in `runtimes/<rid>/native/`): linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so the package has no library for it; on win-arm64 set `RICEMATH_CUBIC_EOS_LIB` to a library that you built.
+
+To work from a source checkout, use a project reference instead:
 
 ```xml
 <ItemGroup>

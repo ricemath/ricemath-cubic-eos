@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Add the NuGet package `RiceMath.CubicEos` with the C library in `runtimes/<rid>/native/`, and the workflow `.github/workflows/nuget.yml`.
+
 - Add COBOL calls for the alpha, mixing-rule, `kij` and stable-flash functions (12 functions, with a test against `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv`).
 - Add twelve Excel XLL functions: `ALPHA_DERIVS`, `PURE_A_DERIVS`, `PRESSURE_ALPHA`, `Z_ALPHA`, `LN_PHI_ALPHA`, `MIXTURE_PRESSURE_ALPHA`, `MIXTURE_Z_ALPHA`, `MIXTURE_LN_PHI_ALPHA`, `GE_PARAMS`, `GE_LN_PHI`, `KIJ_VALUE` and `PT_FLASH_STABLE`.
 
