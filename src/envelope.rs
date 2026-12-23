@@ -859,10 +859,11 @@ fn chem<T: Float>(
         *x = v / tot;
     }
     let vm = vol / tot;
-    let p = crate::pressure(mix, xs, t, vm, mw)?;
-    check_positive("p", p)?;
-    let z = p * vm / (T::from_f64(crate::GAS_CONSTANT) * t);
-    ln_phi(mix, xs, t, p, z, mw, out)?;
+    // The derivative form of ln_phi is valid off a pressure root. Choose Z = 1
+    // and P = RT/v: ln(P) - ln(Z) is still ln(RT/v), including trial states
+    // with negative EOS pressure. This avoids a singular pressure logarithm.
+    let p = T::from_f64(crate::GAS_CONSTANT) * t / vm;
+    ln_phi(mix, xs, t, p, T::ONE, mw, out)?;
     let lp = p.ln();
     for (o, &x) in out.iter_mut().zip(xs.iter()) {
         *o = value(*o + x.ln() + lp)?;

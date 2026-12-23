@@ -19,8 +19,10 @@ def generate() -> None:
     for line in source.read_text().splitlines():
         if line.startswith("critical_point\t"):
             _, *fields = line.split("\t")
-            for name in ("critical_point", "critical_point_from", "full_phase_envelope"):
-                lines.append("\t".join([name, *fields]))
+            lines.extend(
+                "\t".join([name, *fields])
+                for name in ("critical_point", "critical_point_from", "full_phase_envelope")
+            )
     for n in (1, 2, 3, 10):
         critical = 2 * n * n + 10 * n
         envelope = max(critical, (n + 2) ** 2 + 8 * (n + 2) + 7 * n)
