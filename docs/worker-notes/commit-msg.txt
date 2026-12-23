@@ -1,0 +1,5 @@
+CUBICEOS-LANG-REST-XLL: fix XLL harness lint (clang-tidy, cppcheck)
+
+Split alpha_replay into helpers, remove the nested conditional, add const.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
