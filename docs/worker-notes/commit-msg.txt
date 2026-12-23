@@ -1,5 +1,0 @@
-CUBICEOS-REFACTORY-17-ALPHA: remove govet shadow of err in go/alpha.go
-
-Reuse the named result err in alphaMixtureReduced. Behaviour unchanged.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
