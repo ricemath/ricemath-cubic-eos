@@ -1072,3 +1072,335 @@ pub fn critical_point_from<T: Float>(
     let p = crate::pressure(mix, w.z, t, v, w.mw)?;
     Ok(CriticalPoint { t, p, v })
 }
+
+/// Numerical controls for [`full_phase_envelope`].
+#[derive(Clone, Copy, Debug)]
+pub struct FullEnvelopeOptions<T> {
+    /// Positive maximum log-coordinate displacement of each continuation step, at most 1.
+    pub step: T,
+    /// Maximum number of samples of each branch; must be positive.
+    pub points: usize,
+}
+
+impl<T: Float> Default for FullEnvelopeOptions<T> {
+    fn default() -> Self {
+        Self {
+            step: T::ONE / T::from_f64(32.0),
+            points: 64,
+        }
+    }
+}
+
+/// Result of [`full_phase_envelope`]; sample order is bubble branch (rising temperature),
+/// the critical point, then the dew branch from the critical point down to the seed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FullEnvelopeSummary<T> {
+    /// Number of points written.
+    pub written: usize,
+    /// Index of the critical point in `out`.
+    pub critical_index: usize,
+    /// The critical point.
+    pub critical: CriticalPoint<T>,
+    /// The point of highest temperature of the closed curve, refined between samples.
+    pub max_temperature: EnvelopePoint<T>,
+    /// The point of highest pressure of the closed curve, refined between samples.
+    pub max_pressure: EnvelopePoint<T>,
+}
+
+/// Work entries that [`full_phase_envelope`] needs for `n` components.
+#[must_use]
+pub fn full_envelope_work_size(n: usize) -> usize {
+    let env = workspace_size(n).map_or(usize::MAX, |(_, size)| size);
+    let crit = critical_work_size(n);
+    if env > crit { env } else { crit }
+}
+
+fn rebuild_q<T: Float>(
+    curve: &Curve<'_, '_, T>,
+    point: &EnvelopePoint<T>,
+    incipient: &[T],
+    q: &mut [T],
+) {
+    let n = curve.feed.len();
+    for (i, (&f, &o)) in curve.feed.iter().zip(incipient).enumerate() {
+        let feed = f / curve.sum;
+        let u = if curve.branch == EnvelopeBranch::Bubble {
+            (o / feed).ln()
+        } else {
+            (feed / o).ln()
+        };
+        put(q, i, u);
+    }
+    put(q, n, point.t.ln());
+    put(q, n + 1, point.p.ln());
+}
+
+fn probe<T: Float>(
+    curve: &Curve<'_, '_, T>,
+    solver: &mut Newton<'_, T>,
+    vectors: (&mut [T], &mut [T]),
+    coord: usize,
+    target: T,
+) -> Result<T, Error> {
+    let (q, best) = vectors;
+    let n = curve.feed.len();
+    q.copy_from_slice(best);
+    put(q, coord, target);
+    solver.correct(curve, q, coord, target)?;
+    best.copy_from_slice(q);
+    Ok(at(q, if coord == n + 1 { n } else { n + 1 }))
+}
+
+// Golden-section maximum of the other log coordinate along the branch, with `coord` the
+// parameter. `best` holds the converged state of a neighbouring sample on entry.
+fn refine_extreme<T: Float>(
+    curve: &Curve<'_, '_, T>,
+    solver: &mut Newton<'_, T>,
+    vectors: (&mut [T], &mut [T]),
+    coord: usize,
+    bracket: (T, T),
+) -> Result<EnvelopePoint<T>, Error> {
+    let (q, best) = vectors;
+    let phi = T::from_f64(0.618_033_988_749_894_9);
+    let (mut a, mut b) = bracket;
+    let mut c = b - phi * (b - a);
+    let mut d = a + phi * (b - a);
+    let mut fc = probe(curve, solver, (&mut *q, &mut *best), coord, c)?;
+    let mut fd = probe(curve, solver, (&mut *q, &mut *best), coord, d)?;
+    for _ in 0..80 {
+        if fc > fd {
+            b = d;
+            d = c;
+            fd = fc;
+            c = b - phi * (b - a);
+            fc = probe(curve, solver, (&mut *q, &mut *best), coord, c)?;
+        } else {
+            a = c;
+            c = d;
+            fc = fd;
+            d = a + phi * (b - a);
+            fd = probe(curve, solver, (&mut *q, &mut *best), coord, d)?;
+        }
+    }
+    probe(curve, solver, (&mut *q, &mut *best), coord, (a + b) * T::HALF)?;
+    curve.evaluate(q, solver.r, solver.eval)
+}
+
+fn too_short(name: &'static str, written: usize) -> EnvelopeError {
+    EnvelopeError {
+        error: Error::InvalidInput {
+            name,
+            reason: "too short for two branches and the critical point",
+        },
+        written,
+    }
+}
+
+/// Traces the bubble and dew branches to the critical point and joins them.
+/// # Usage
+/// `z`: n finite positive amounts. `t`: positive seed temperature in K below the critical
+/// temperature, where [`phase_envelope_with_options`] converges for both branches.
+/// `work`: [`full_envelope_work_size`] entries. `out` and `incipient` (n entries per point)
+/// need `2 * options.points + 1` points. Order: bubble samples, the critical point (found by
+/// [`critical_point`]; both phases equal the feed, `incipient` is the feed), then dew
+/// samples from the critical point down to the seed. A branch stops when a sample lies
+/// within one `options.step` (sum of absolute log distances in T and P) of the critical
+/// point, or when the corrector fails within eight steps of it, where the regular system is
+/// singular. The summary holds the true highest temperature and pressure of the curve: the
+/// sample maxima are refined between their neighbours by golden-section search on the
+/// branch, so they do not depend on the sampling step.
+/// # Errors
+/// Input errors name `z`, `t`, `step`, `points`, `work`, `out` or `incipient`. A branch that
+/// does not reach the critical point in `points` samples gives `NoConvergence`.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::envelope::{full_envelope_work_size, full_phase_envelope,
+///     EnvelopePoint, FullEnvelopeOptions};
+/// let c = [Component { tc: 190.56_f64, pc: 4.5992e6, omega: 0.0114 },
+///     Component { tc: 425.125, pc: 3.796e6, omega: 0.201 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let mut points = [EnvelopePoint::default(); 129];
+/// let mut inc = [0.0; 258];
+/// let mut work = [0.0; 200];
+/// let s = full_phase_envelope(&mix, &[0.4, 0.6], 250.0,
+///     FullEnvelopeOptions::default(), &mut work, &mut points, &mut inc).unwrap();
+/// assert!(s.max_temperature.t >= s.critical.t);
+/// ```
+/// # See also
+/// [`critical_point`], [`phase_envelope_with_options`].
+pub fn full_phase_envelope<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    t: T,
+    options: FullEnvelopeOptions<T>,
+    work: &mut [T],
+    out: &mut [EnvelopePoint<T>],
+    incipient: &mut [T],
+) -> Result<FullEnvelopeSummary<T>, EnvelopeError> {
+    let n = mix.count();
+    let sum = check_fractions("z", z, n)?;
+    check_positive("t", t)?;
+    if !options.step.is_finite() || options.step <= T::ZERO || options.step > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "step",
+            reason: "must be finite, positive and at most 1",
+        }
+        .into());
+    }
+    check_min_len("points", options.points, 1)?;
+    check_min_len("work", work.len(), full_envelope_work_size(n))?;
+    let need = options
+        .points
+        .checked_mul(2)
+        .and_then(|v| v.checked_add(1))
+        .ok_or_else(failed)?;
+    check_min_len("out", out.len(), need)?;
+    check_min_len("incipient", incipient.len() / n, need)?;
+    let cp = critical_point(mix, z, work)?;
+    let stop = Some((cp.t.ln(), cp.p.ln(), options.step));
+    let mut scratch = split_scratch(work, n)?;
+    let mut ends = [0_usize; 2];
+    let mut base = 0;
+    for (k, branch) in [EnvelopeBranch::Bubble, EnvelopeBranch::Dew]
+        .into_iter()
+        .enumerate()
+    {
+        let curve = Curve {
+            mix,
+            feed: z,
+            sum,
+            branch,
+        };
+        let opts = EnvelopeOptions {
+            branch,
+            step: options.step,
+            points: options.points,
+        };
+        let (_, rest) = out.split_at_mut(base);
+        let (_, inc_rest) = incipient.split_at_mut(base * n);
+        let (summary, reached) = trace(
+            &curve,
+            t,
+            opts,
+            &mut scratch.newton,
+            (&mut *scratch.q, &mut *scratch.tangent, &mut *scratch.saved),
+            (rest, inc_rest),
+            stop,
+        )?;
+        if !reached {
+            return Err(EnvelopeError {
+                error: Error::NoConvergence {
+                    reason: "a branch did not reach the critical point within points",
+                },
+                written: summary.written,
+            });
+        }
+        if let Some(e) = ends.get_mut(k) {
+            *e = summary.written;
+        }
+        base += summary.written;
+        if k == 0 {
+            base += 1;
+        }
+    }
+    let (nb, nd) = (at_usize(&ends, 0), at_usize(&ends, 1));
+    let total = nb + 1 + nd;
+    // The dew samples were written away from the critical point; put the critical point
+    // between the branches by reversing the dew block and writing the critical point first.
+    let (_, dew_out) = out.split_at_mut(nb + 1);
+    let (_, dew_inc) = incipient.split_at_mut((nb + 1) * n);
+    dew_out.get_mut(..nd).ok_or_else(|| too_short("out", 0))?.reverse();
+    for i in 0..nd / 2 {
+        for k in 0..n {
+            dew_inc.swap(i * n + k, (nd - 1 - i) * n + k);
+        }
+    }
+    let rt = T::from_f64(crate::GAS_CONSTANT) * cp.t;
+    let zc = cp.p * cp.v / rt;
+    *out.get_mut(nb).ok_or_else(|| too_short("out", 0))? = EnvelopePoint {
+        t: cp.t,
+        p: cp.p,
+        z_liquid: zc,
+        z_vapor: zc,
+    };
+    let dest = incipient
+        .chunks_exact_mut(n)
+        .nth(nb)
+        .ok_or_else(|| too_short("incipient", 0))?;
+    for (d, &f) in dest.iter_mut().zip(z) {
+        *d = f / sum;
+    }
+    let wrap = |error: Error| EnvelopeError {
+        error,
+        written: total,
+    };
+    let mut best = (0_usize, 0_usize);
+    for (i, point) in out.iter().take(total).enumerate() {
+        if point.t > out.get(best.0).map_or(T::ZERO, |b| b.t) {
+            best.0 = i;
+        }
+        if point.p > out.get(best.1).map_or(T::ZERO, |b| b.p) {
+            best.1 = i;
+        }
+    }
+    let mut result = [out.get(best.0).copied().unwrap_or_default(); 2];
+    if let Some(r) = result.get_mut(1) {
+        *r = out.get(best.1).copied().unwrap_or_default();
+    }
+    for (slot, &(k, coord)) in [(best.0, n + 1), (best.1, n)].iter().enumerate() {
+        let (branch, lo, hi) = if k < nb {
+            (EnvelopeBranch::Bubble, 1, nb.saturating_sub(2))
+        } else {
+            (EnvelopeBranch::Dew, nb + 2, total.saturating_sub(2))
+        };
+        if k < lo || k > hi || k == nb {
+            continue;
+        }
+        let curve = Curve {
+            mix,
+            feed: z,
+            sum,
+            branch,
+        };
+        let chunk = |i: usize| incipient.chunks_exact(n).nth(i).unwrap_or(&[]);
+        let point_at = |i: usize| out.get(i).copied().unwrap_or_default();
+        rebuild_q(&curve, &point_at(k), chunk(k), &mut *scratch.saved);
+        let coordinate = |i: usize| {
+            let p = point_at(i);
+            if coord == n + 1 { p.p.ln() } else { p.t.ln() }
+        };
+        let (c0, c1) = (coordinate(k - 1), coordinate(k + 1));
+        let bracket = if c0 < c1 { (c0, c1) } else { (c1, c0) };
+        let refined = refine_extreme(
+            &curve,
+            &mut scratch.newton,
+            (&mut *scratch.q, &mut *scratch.saved),
+            coord,
+            bracket,
+        )
+        .map_err(wrap)?;
+        let sample = point_at(k);
+        let better = if slot == 0 {
+            refined.t > sample.t
+        } else {
+            refined.p > sample.p
+        };
+        if better {
+            if let Some(r) = result.get_mut(slot) {
+                *r = refined;
+            }
+        }
+    }
+    Ok(FullEnvelopeSummary {
+        written: total,
+        critical_index: nb,
+        critical: cp,
+        max_temperature: result.first().copied().unwrap_or_default(),
+        max_pressure: result.get(1).copied().unwrap_or_default(),
+    })
+}
+
+fn at_usize(a: &[usize], i: usize) -> usize {
+    a.get(i).copied().unwrap_or(0)
+}
