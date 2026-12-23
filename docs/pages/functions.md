@@ -262,6 +262,10 @@ Call `deltas` as a method on a Family value.
 ### deltas
 **In plain words:** Gives the two constants that set the shape of the chosen pressure model. Use them when you build your own calculation.
 
+**More detail:** The pair sets the two volume offsets in the attraction denominator of a [cubic equation of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state). Each family returns its own fixed pair without using temperature or composition.
+
+**How it fits:** Use these constants with [`omega_a`](#omega_a) and [`omega_b`](#omega_b) when writing a model expression.
+
 **Inputs:** `self` (no unit): any Family choice.
 
 **Result:** Two dimensionless constants, d1 and d2.
@@ -272,6 +276,10 @@ Call `deltas` as a method on a Family value.
 
 ### omega_a
 **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+
+**More detail:** This constant sets the attraction scale at the critical point in a [cubic equation of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state). The temperature multiplier is applied separately. The stored value is rounded to the selected number type.
+
+**How it fits:** Call [`pure_a`](#pure_a) to include the component data and temperature rather than assembling the scale yourself.
 
 **Inputs:** `family` (no unit): any Family choice.
 
@@ -284,6 +292,10 @@ Call `deltas` as a method on a Family value.
 ### omega_b
 **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
 
+**More detail:** This constant sets the particle-space scale in a [cubic equation of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state). Multiplying it by the gas constant and critical temperature, then dividing by critical pressure, gives co-volume. The stored value is rounded to the selected number type.
+
+**How it fits:** Use [`pure_b`](#pure_b) to carry out that conversion for a component.
+
 **Inputs:** `family` (no unit): any Family choice.
 
 **Result:** The dimensionless co-volume constant.
@@ -294,6 +306,10 @@ Call `deltas` as a method on a Family value.
 
 ### m_factor
 **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+
+**More detail:** The [Soave and Peng–Robinson temperature rules](https://en.wikipedia.org/wiki/Cubic_equations_of_state) use this factor to set how attraction varies with temperature. The calculation evaluates a polynomial in the acentric factor. PR78 switches polynomial above omega = 0.491; input omega must stay in [-1, 3].
+
+**How it fits:** Pass the same family and omega to [`alpha`](#alpha) when you need the full temperature multiplier.
 
 **Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3].
 
@@ -306,6 +322,10 @@ Call `deltas` as a method on a Family value.
 ### alpha
 **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
 
+**More detail:** The [Soave-type alpha rule](https://en.wikipedia.org/wiki/Cubic_equations_of_state) first adjusts one by m times one minus the square root of the temperature ratio. Squaring that root factor gives alpha. The root factor must be positive; that check does not establish physical model accuracy.
+
+**How it fits:** Use [`m_factor`](#m_factor) to inspect m or [`pure_a`](#pure_a) to include the attraction scale.
+
 **Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
 
 **Result:** The dimensionless attraction multiplier.
@@ -316,6 +336,10 @@ Call `deltas` as a method on a Family value.
 
 ### pure_a
 **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+
+**More detail:** The [cubic model attraction rule](https://en.wikipedia.org/wiki/Cubic_equations_of_state) starts from the family constant and the component critical properties. It multiplies that scale by alpha at the requested temperature. A positive root factor is required, and a nonfinite attraction is rejected.
+
+**How it fits:** Use [`pure_b`](#pure_b) for the companion space parameter and [`pure_da_dt`](#pure_da_dt) for its temperature rate.
 
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
 
@@ -328,6 +352,10 @@ Call `deltas` as a method on a Family value.
 ### pure_da_dt
 **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
 
+**More detail:** This is the [derivative](https://en.wikipedia.org/wiki/Derivative) of pure attraction with respect to temperature. It differentiates the alpha rule while keeping the component critical properties fixed. It requires the same positive root factor as the attraction calculation.
+
+**How it fits:** Pair it with [`pure_a`](#pure_a) when building energy corrections such as [`residual_enthalpy`](#residual_enthalpy).
+
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
 
 **Result:** The derivative da/dT in Pa m⁶/(mol² K).
@@ -338,6 +366,10 @@ Call `deltas` as a method on a Family value.
 
 ### pure_b
 **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+
+**More detail:** The [cubic co-volume rule](https://en.wikipedia.org/wiki/Cubic_equations_of_state) scales critical temperature divided by critical pressure with the gas constant and family constant. This parameter accounts for particle space. It is independent of the working temperature in these models.
+
+**How it fits:** Combine it with [`pure_a`](#pure_a), or use [`mixture_params`](#mixture_params) to combine several components.
 
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
 
@@ -357,6 +389,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### new
 **In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
 
+**More detail:** This is a checked constructor for a [mixture model](https://en.wikipedia.org/wiki/Mixture). It borrows the component data and checks the supplied interaction table before later calculations use it. An empty interaction table means zero interactions; a supplied table must be symmetric with a zero diagonal.
+
+**How it fits:** Inspect the result with [`components`](#components) and [`count`](#count), then call [`mixture_params`](#mixture_params).
+
 **Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
 
 **Result:** A Mixture that borrows the input slices.
@@ -367,6 +403,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### family
 **In plain words:** Tells you which model a mixture uses. Use it to select matching root calculations.
+
+**More detail:** This accessor returns the stored [cubic model](https://en.wikipedia.org/wiki/Cubic_equations_of_state) choice. It performs no property calculation and introduces no numerical approximation.
+
+**How it fits:** Call it on a mixture made by [`new`](#new) to select the matching family for [`z_phase`](#z_phase).
 
 **Inputs:** `self` (no unit): a checked Mixture.
 
@@ -379,6 +419,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### components
 **In plain words:** Gives you the original substance data in their input order. Use it to inspect the mixture inputs.
 
+**More detail:** This accessor returns the borrowed [component](https://en.wikipedia.org/wiki/Component_(thermodynamics)) data. The input order is preserved, so each position still matches the composition and interaction inputs. No component values are recomputed.
+
+**How it fits:** Use [`count`](#count) for the length or [`kij`](#kij) to inspect interactions in that same order.
+
 **Inputs:** `self` (no unit): a checked Mixture.
 
 **Result:** A borrowed slice of the checked Component values.
@@ -389,6 +433,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### count
 **In plain words:** Tells you how many substances the mixture contains. Use it to size your arrays.
+
+**More detail:** This accessor returns the number of components in the checked [mixture](https://en.wikipedia.org/wiki/Mixture). It counts the stored slice entries exactly. A checked mixture always contains at least one component.
+
+**How it fits:** Use the result to size the work and output slices for [`mixture_params`](#mixture_params) or [`pt_flash`](#pt_flash).
 
 **Inputs:** `self` (no unit): a checked Mixture.
 
@@ -401,6 +449,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### kij
 **In plain words:** Gives the adjustment for attraction between two substances. Use it to inspect one pair in your mixture.
 
+**More detail:** The interaction table adjusts each pair contribution in the [one-fluid mixing rule](https://en.wikipedia.org/wiki/Combining_rules). This accessor reads the row-order offset without validating the two indices. Keep each index below the component count; an out-of-range column can select another row.
+
+**How it fits:** Use [`count`](#count) to bound the indices and [`mixture_params`](#mixture_params) to apply the table.
+
 **Inputs:** `self` (no unit): a checked Mixture. `i`, `j` (no unit): zero-based indices; use each in 0..n.
 
 **Result:** The dimensionless interaction value, or zero for an empty table or a missing flattened entry.
@@ -411,6 +463,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### mixture_params
 **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+
+**More detail:** The [van der Waals one-fluid rule](https://en.wikipedia.org/wiki/Combining_rules) sums pair attractions using the geometric mean of the pure attractions and the supplied interactions. It averages co-volumes by mole fraction and differentiates the attraction sum for its temperature rate. Amounts are normalized, and each component must have a positive alpha root factor.
+
+**How it fits:** Call [`reduced`](#reduced) on the result before [`z_roots`](#z_roots), or pass the same mixture to [`pressure`](#pressure).
 
 **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
 
@@ -423,6 +479,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### mixture_d2a_dt2
 **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
 
+**More detail:** This [second derivative](https://en.wikipedia.org/wiki/Second_derivative) measures the curvature of mixture attraction with temperature. The method differentiates the pair-attraction sum twice while keeping composition fixed. It uses the standard family alpha rule and requires a positive root factor for every component.
+
+**How it fits:** Use [`mixture_params`](#mixture_params) for attraction and its first temperature derivative.
+
 **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
 
 **Result:** The second derivative of a in Pa m⁶/(mol² K²).
@@ -433,6 +493,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### reduced
 **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+
+**More detail:** This [nondimensionalization](https://en.wikipedia.org/wiki/Nondimensionalization) converts attraction and co-volume to the scales used by the cubic in Z. Attraction is multiplied by pressure and divided by the square of gas constant times temperature. Co-volume is multiplied by pressure and divided by gas constant times temperature; the method does not check inputs or overflow.
+
+**How it fits:** Build the inputs with [`mixture_params`](#mixture_params), then pass A and B to [`z_phase`](#z_phase).
 
 **Inputs:** `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
@@ -445,6 +509,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### log_term
 **In plain words:** Gives the attraction part of a property calculation without losing small changes at low pressure. Use it when you build a residual-property calculation.
 
+**More detail:** This helper evaluates the attraction logarithm in [cubic residual properties](https://en.wikipedia.org/wiki/Departure_function). It uses the logarithm of one plus a small change to retain small low-pressure terms. The van der Waals limit has a direct expression; input validity remains the caller's responsibility.
+
+**How it fits:** Use [`ln_z_minus_b`](#ln_z_minus_b) for the space term, or [`ln_phi`](#ln_phi) for a complete coefficient calculation.
+
 **Inputs:** `self`: Reduced with finite dimensionless B >= 0; A is unused. `family` (no unit): any Family choice. `z` (1): finite compressibility factor > B.
 
 **Result:** The dimensionless attraction logarithm L.
@@ -455,6 +523,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### ln_z_minus_b
 **In plain words:** Gives the particle-space part of a property calculation with care near ideal-gas behavior. Use it when you build a residual-property calculation.
+
+**More detail:** This [logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) measures the available space term after subtracting reduced co-volume from Z. Near ideal-gas behavior it evaluates the small departure from one with log-one-plus. It requires Z greater than B but does not check that condition.
+
+**How it fits:** Use it with [`log_term`](#log_term) in custom properties, or call [`residual_gibbs`](#residual_gibbs) for the full energy correction.
 
 **Inputs:** `self`: Reduced with finite dimensionless B >= 0; A is unused. `z` (1): finite compressibility factor > B.
 
@@ -469,6 +541,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### z_roots
 **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
 
+**More detail:** The [cubic root method](https://en.wikipedia.org/wiki/Cubic_equation) finds real Z values that satisfy the pressure model. Removing a known root reduces the remaining equation, and [Newton refinement](https://en.wikipedia.org/wiki/Newton%27s_method) improves the candidates. Only roots greater than B are returned, in ascending order; nearly repeated roots are numerically sensitive.
+
+**How it fits:** Obtain A and B with [`reduced`](#reduced), or call [`z_phase`](#z_phase) when you need only one root.
+
 **Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0.
 
 **Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
@@ -479,6 +555,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### z_phase
 **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+
+**More detail:** The [cubic equation](https://en.wikipedia.org/wiki/Cubic_equation) can admit several real volume states at one temperature and pressure. Liquid selects the smallest available root, and vapor selects the largest. Stable selects the least residual Gibbs energy among those roots, choosing the first on a tie.
+
+**How it fits:** Use [`z_roots`](#z_roots) to inspect all candidates before passing a selected Z to [`ln_phi`](#ln_phi).
 
 **Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
 
@@ -491,6 +571,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### pressure
 **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
 
+**More detail:** The [cubic pressure equation](https://en.wikipedia.org/wiki/Cubic_equations_of_state) subtracts an attraction term from a particle-space term. It first mixes the component parameters at the supplied temperature. Volume must exceed mixture co-volume; cancellation between the two terms can reduce relative accuracy, and finite negative pressure is allowed.
+
+**How it fits:** Use [`z_phase`](#z_phase) for the opposite direction, or [`translated_volume`](#translated_volume) to adjust an unshifted volume afterward.
+
 **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `v` (m³/mol): finite volume > 0 and > the computed co-volume b. `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 
 **Result:** Pressure in Pa; the returned finite value can be negative.
@@ -502,6 +586,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### translated_volume
 **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
 
+**More detail:** The Peneloux-style [volume translation](https://en.wikipedia.org/wiki/Cubic_equations_of_state) subtracts the composition-weighted component shifts from the model volume. The shifts are caller inputs and do not depend on temperature in this operation. The arithmetic permits zero or negative translated volume, so check suitability for your application.
+
+**How it fits:** Apply it after a volume calculation and use [`ln_phi_shift`](#ln_phi_shift) for the matching coefficient correction.
+
 **Inputs:** `x` (1 or mol): finite amounts >= 0, with a finite sum > 0. `c` (m³/mol): one finite shift per entry of x; either sign. `v` (m³/mol): finite unshifted volume; either sign.
 
 **Result:** The shifted molar volume in m³/mol; it can be zero or negative.
@@ -512,6 +600,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### ln_phi_shift
 **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+
+**More detail:** The [volume-translation correction](https://en.wikipedia.org/wiki/Cubic_equations_of_state) is minus pressure times component shift divided by gas constant times temperature. Because the result is a logarithmic correction, adding it multiplies the original coefficient by the corresponding exponential factor. Both signs of finite shift are accepted.
+
+**How it fits:** Add the result to the component output of [`ln_phi`](#ln_phi), and use [`translated_volume`](#translated_volume) for the volume correction.
 
 **Inputs:** `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
@@ -525,6 +617,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### ln_phi
 **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+
+**More detail:** The [residual Helmholtz method](https://en.wikipedia.org/wiki/Helmholtz_free_energy) differentiates the mixture energy with respect to component amount. It returns the logarithmic correction for each component at the supplied composition and Z. Stable logarithms retain small low-pressure contributions, and the expression is defined at any valid Z greater than B, including a rounded root.
+
+**How it fits:** Choose a Z with [`z_phase`](#z_phase) first, or use [`pt_flash_stable`](#pt_flash_stable) to find both equilibrium phases.
 
 **Inputs:**
 
@@ -545,6 +641,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### residual_enthalpy
 **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
 
+**More detail:** The [departure-function method](https://en.wikipedia.org/wiki/Departure_function) gives the real-model enthalpy minus ideal-gas enthalpy at the same temperature and pressure. It combines the volume departure with attraction and its temperature derivative. Stable logarithms help near ideal-gas behavior; the supplied Z must be greater than B.
+
+**How it fits:** Select Z with [`z_phase`](#z_phase), or use [`ph_flash`](#ph_flash) to find temperature from total enthalpy.
+
 **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
@@ -563,6 +663,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### residual_entropy
 **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
 
+**More detail:** The [departure-function method](https://en.wikipedia.org/wiki/Departure_function) gives the model entropy minus ideal-gas entropy at the same temperature and pressure. It combines the available-space logarithm with the temperature derivative of attraction. The routine uses stable logarithms and requires Z greater than B.
+
+**How it fits:** Use [`residual_enthalpy`](#residual_enthalpy) for the companion energy correction, or [`ps_flash`](#ps_flash) to invert a total entropy target.
+
 **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
@@ -580,6 +684,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### residual_gibbs
 **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+
+**More detail:** The [departure-function method](https://en.wikipedia.org/wiki/Departure_function) gives the model Gibbs energy minus its ideal-gas value at the same temperature and pressure. It combines the Z departure, space logarithm and attraction term. Cancellation can reduce relative accuracy for liquids even though the logarithms use stable forms.
+
+**How it fits:** Use [`z_phase`](#z_phase) to select the root with least residual Gibbs energy, or [`residual_enthalpy`](#residual_enthalpy) for a heat balance.
 
 **Inputs:**
 
@@ -601,6 +709,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### rachford_rice
 **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
 
+**More detail:** The [Rachford–Rice equation](https://en.wikipedia.org/wiki/Flash_evaporation) enforces the component amount balances for supplied K values. Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) fall back to [bisection](https://en.wikipedia.org/wiki/Bisection_method) when needed. The solver permits an extended fraction outside zero to one and stops with an error after 200 steps.
+
+**How it fits:** Pass its result to [`phase_compositions`](#phase_compositions), or use [`wilson_vapor_fraction`](#wilson_vapor_fraction) when K values must first be estimated.
+
 **Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry.
 
 **Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
@@ -611,6 +723,10 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ### phase_compositions
 **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+
+**More detail:** The [flash amount balance](https://en.wikipedia.org/wiki/Flash_evaporation) divides each feed share by one plus vapor fraction times K minus one. Multiplying that liquid share by K gives the vapor share. Each positive feed contribution needs a positive denominator; both phase sums equal one when the supplied fraction solves the balance.
+
+**How it fits:** Call [`rachford_rice`](#rachford_rice) first, or use [`wilson_flash`](#wilson_flash) to estimate K and perform both steps.
 
 **Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry. `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
 
@@ -628,6 +744,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_k
 **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
 
+**More detail:** The Wilson correlation estimates the component ratio used in [flash calculations](https://en.wikipedia.org/wiki/Flash_evaporation) from critical properties and acentric factor. It divides the estimated pure vapor pressure by the working pressure. It is a starting estimate rather than an EOS equilibrium result; an exponential can underflow to zero.
+
+**How it fits:** Use [`wilson_ln_k`](#wilson_ln_k) for log ratios, or feed K values to [`rachford_rice`](#rachford_rice).
+
 **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** A dimensionless K estimate.
@@ -638,6 +758,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 ### wilson_ln_k
 **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+
+**More detail:** The Wilson correlation gives a starting ratio for a [flash calculation](https://en.wikipedia.org/wiki/Flash_evaporation) on the natural-logarithm scale. It combines a log pressure ratio with the temperature-dependent critical-property correction. Working directly in logs avoids first forming an extreme exponential K value.
+
+**How it fits:** Use [`wilson_k`](#wilson_k) when an ordinary ratio is needed, or [`pt_flash`](#pt_flash) to update ratios with the EOS.
 
 **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
 
@@ -650,6 +774,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_pressure
 **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
 
+**More detail:** The Wilson correlation makes a pure [vapor-pressure](https://en.wikipedia.org/wiki/Vapor_pressure) estimate from critical pressure, temperature and acentric factor. Its exponential temperature factor equals one at the critical temperature. This is an estimate for initialization; underflow can produce zero.
+
+**How it fits:** Use [`saturation_pressure`](#saturation_pressure) to enforce pure-fluid equilibrium with the chosen EOS.
+
 **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0.
 
 **Result:** An estimated vapor pressure in Pa.
@@ -660,6 +788,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 ### wilson_bubble_pressure
 **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**More detail:** The Wilson estimate forms an [arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean) of pure estimated vapor pressures with liquid mole-fraction weights. This makes the first-vapor amount balance hold for those estimates. It does not equalize EOS fugacities.
+
+**How it fits:** Use [`wilson_pressure`](#wilson_pressure) for one component or [`bubble_pressure`](#bubble_pressure) for an EOS calculation.
 
 **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
 
@@ -672,6 +804,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_bubble_temperature
 **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
 
+**More detail:** The Wilson bubble balance is solved at fixed pressure by varying inverse temperature. Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) and [bisection](https://en.wikipedia.org/wiki/Bisection_method) find where the liquid-weighted estimated pressures equal the supplied pressure. The temperature solve is limited to 100 steps and retains the accuracy limits of Wilson estimates.
+
+**How it fits:** Use [`wilson_bubble_pressure`](#wilson_bubble_pressure) when temperature is known, or [`bubble_pressure`](#bubble_pressure) for an EOS boundary pressure.
+
 **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** The estimated bubble temperature in K.
@@ -682,6 +818,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 ### wilson_dew_pressure
 **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**More detail:** The Wilson estimate forms a weighted [harmonic mean](https://en.wikipedia.org/wiki/Harmonic_mean) of pure estimated vapor pressures. Vapor composition supplies the weights. It solves the estimated first-liquid balance without an EOS equilibrium solve.
+
+**How it fits:** Use [`dew_pressure`](#dew_pressure) for an EOS boundary, or [`wilson_dew_temperature`](#wilson_dew_temperature) when pressure is known instead.
 
 **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
 
@@ -694,6 +834,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_dew_temperature
 **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
 
+**More detail:** The Wilson dew balance varies inverse temperature until the vapor-weighted reciprocal pressure relation is satisfied. It uses guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) with [bisection](https://en.wikipedia.org/wiki/Bisection_method). It can stop after 100 steps and remains a correlation estimate.
+
+**How it fits:** Use [`wilson_dew_pressure`](#wilson_dew_pressure) for a known temperature or [`dew_pressure`](#dew_pressure) for an EOS pressure calculation.
+
 **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
 
 **Result:** The estimated dew temperature in K.
@@ -705,6 +849,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 ### wilson_vapor_fraction
 **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
 
+**More detail:** This combines a Wilson starting estimate with the [Rachford–Rice balance](https://en.wikipedia.org/wiki/Flash_evaporation). It writes the estimated K values before solving for the vapor fraction. The fraction can lie outside zero to one, and positive feed components must have K values on both sides of one.
+
+**How it fits:** Use [`wilson_flash`](#wilson_flash) when phase compositions are also needed, or [`pt_flash_stable`](#pt_flash_stable) for an EOS split.
+
 **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. `k` (1): writable K output with at least n entries.
 
 **Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
@@ -715,6 +863,10 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 ### wilson_flash
 **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
+**More detail:** This estimate chains Wilson K values, the [Rachford–Rice balance](https://en.wikipedia.org/wiki/Flash_evaporation) and component amount balances. It returns a vapor share and both phase compositions without updating K from EOS fugacities. Extended shares outside zero to one are possible and do not represent physical phase amounts.
+
+**How it fits:** Use [`wilson_vapor_fraction`](#wilson_vapor_fraction) for the share alone or [`pt_flash_stable`](#pt_flash_stable) for a stability-screened EOS calculation.
 
 **Inputs:**
 
@@ -739,6 +891,10 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 ### pt_flash
 **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
 
+**More detail:** The [successive-substitution method](https://en.wikipedia.org/wiki/Fixed-point_iteration) updates log K values from liquid and vapor fugacity coefficients. Each update solves the extended amount balance until the log ratios change little enough. The call has a 500-step limit and does not perform a stability test, so its single-phase decisions have the limits stated below.
+
+**How it fits:** Use [`pt_flash_stable`](#pt_flash_stable) for stability screening or [`wilson_flash`](#wilson_flash) for a quick starting estimate.
+
 **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
@@ -757,6 +913,10 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 ### tangent_plane_distance
 **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
 
+**More detail:** The [Gibbs-energy stability test](https://en.wikipedia.org/wiki/Gibbs_free_energy) compares a trial composition with the tangent energy reference at the feed. It weights logarithmic composition and fugacity differences by the trial shares. A negative value proves an energy advantage for that trial; a nonnegative value for one trial does not exclude all possible splits.
+
+**How it fits:** Use [`stability_test`](#stability_test) to refine two starting trials, or [`pt_flash_stable`](#pt_flash_stable) to include screening in a flash.
+
 **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
@@ -774,6 +934,10 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
 ### stability_test
 **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+**More detail:** The Michelsen-style search uses [successive substitution](https://en.wikipedia.org/wiki/Fixed-point_iteration) to refine liquid-like and vapor-like Wilson trials. It compares their tangent-plane distances and returns the smaller value and composition. Each trial has a 500-step limit; two trials do not prove global stability.
+
+**How it fits:** Use [`tangent_plane_distance`](#tangent_plane_distance) to test a specific trial or [`pt_flash_stable`](#pt_flash_stable) to continue into a split solve.
 
 **Inputs:**
 
@@ -797,6 +961,10 @@ Import these functions from `fugacity`.
 ### saturation_pressure
 **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
 
+**More detail:** Pure-fluid [vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium) requires equal liquid and vapor fugacity. The method varies log pressure using guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) until the two root coefficients agree. It requires a subcritical state where distinct liquid and vapor roots can be found.
+
+**How it fits:** Use [`wilson_pressure`](#wilson_pressure) for a starting estimate or [`saturation_z`](#saturation_z) when both phase roots are needed.
+
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
 
 **Result:** Saturation pressure in Pa.
@@ -807,6 +975,10 @@ Import these functions from `fugacity`.
 
 ### saturation_z
 **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+**More detail:** This pure-fluid [saturation calculation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium) first finds pressure by matching liquid and vapor fugacity. It then returns the smallest and largest roots at that pressure. It inherits the saturation pressure solver's subcritical range and convergence limits.
+
+**How it fits:** Use [`saturation_pressure`](#saturation_pressure) for pressure alone or [`saturation_temperature`](#saturation_temperature) to invert a known pressure.
 
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
 
@@ -819,6 +991,10 @@ Import these functions from `fugacity`.
 ### saturation_temperature
 **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
 
+**More detail:** This inverts the pure-fluid [saturation relation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium). Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust temperature until the model saturation pressure matches the supplied pressure. The solve requires subcritical coexistence and can fail when a valid temperature bracket is unavailable.
+
+**How it fits:** Use [`saturation_pressure`](#saturation_pressure) for the forward calculation or [`wilson_dew_temperature`](#wilson_dew_temperature) for a quick estimate.
+
 **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `p` (Pa): finite pressure > 0 and < pc.
 
 **Result:** Saturation temperature in K.
@@ -830,6 +1006,10 @@ Import these functions from `fugacity`.
 ### bubble_pressure
 **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
 
+**More detail:** At a [bubble point](https://en.wikipedia.org/wiki/Bubble_point), the liquid composition is fixed and a first vapor composition is sought. Wilson estimates start pressure and component ratios, then updates enforce equal phase fugacities. This is an iterative EOS boundary calculation and can fail before reaching a valid two-root state.
+
+**How it fits:** Use [`wilson_bubble_pressure`](#wilson_bubble_pressure) for a quick estimate or [`phase_envelope`](#phase_envelope) to follow successive boundary points.
+
 **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries.
 
 **Result:** Pressure in Pa and the normalized new-phase composition in y.
@@ -840,6 +1020,10 @@ Import these functions from `fugacity`.
 
 ### dew_pressure
 **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+**More detail:** At a [dew point](https://en.wikipedia.org/wiki/Dew_point), the vapor composition is fixed and a first liquid composition is sought. The method starts with Wilson estimates and updates pressure and ratios to match phase fugacities. Convergence requires a suitable EOS coexistence state.
+
+**How it fits:** Use [`wilson_dew_pressure`](#wilson_dew_pressure) for a quick estimate or [`phase_envelope_with_options`](#phase_envelope_with_options) to follow a dew branch.
 
 **Inputs:** `mix` (no unit): a checked Mixture, made with new. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `x` (1): writable new-phase composition with at least n entries.
 
