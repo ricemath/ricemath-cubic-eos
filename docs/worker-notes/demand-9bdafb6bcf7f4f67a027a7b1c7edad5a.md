@@ -33,3 +33,4 @@ clippy fixed; rerun gate
 - 2026-12-23T13:18:57Z launcher: no commit for 60 s; 1941 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
 gate green; final: 4 of the in-scope functions done, others wait on the Rust _u rows
 - 2026-12-23T13:20:58Z launcher: no commit for 60 s; 2062 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
+- 2026-12-23T13:21:58Z launcher: no commit for 60 s; 2122 s elapsed. Files changed so far: capi/include/ricemath_cubic_eos_uncertain.h, capi/src/lib.rs, capi/src/propagate.rs, capi/tests/propagate.rs, docs/worker-notes/demand-9bdafb6bcf7f4f67a027a7b1c7edad5a.md, tools/gate.sh.
