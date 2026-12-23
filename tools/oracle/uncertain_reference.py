@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
-from collections.abc import Callable, Iterator, Sequence
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Sequence
 
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
@@ -143,8 +145,9 @@ def b_f(ob: Num, a: Num, b: Num) -> Num:
     return ob * R * a / b
 
 
-def a_deriv(oa: Num, form: str, k: int, a: Num, b: Num, _c: Num, d: Num) -> Num:
+def a_deriv(par: tuple[Num, str, int], a: Num, b: Num, _c: Num, d: Num) -> Num:
     """Return the k-th derivative with respect to T of a(T)."""
+    oa, form, k = par
     ac = oa * (R * a) ** 2 / b
     return ac * mp.diff(partial(alpha_f, form, a), d, k)
 
@@ -154,8 +157,10 @@ def alpha_deriv(form: str, k: int, a: Num, d: Num) -> Num:
     return mp.diff(partial(alpha_f, form, a), d, k)
 
 
-def pressure_f(fam: int, form: str, a: Num, b: Num, _c: Num, d: Num, e: Num) -> Num:
+def pressure_f(par: tuple[int, str], *x: Num) -> Num:
     """Return the pressure at the volume e."""
+    fam, form = par
+    a, b, _c, d, e = x
     oa, ob, e1, e2 = consts(fam)
     ac = oa * (R * a) ** 2 / b * alpha_f(form, a, d)
     bb = ob * R * a / b
@@ -213,7 +218,7 @@ def rows_alpha() -> Iterator[Row]:
                     x2 = mp_list([tc, t])
                     yield ("alpha_derivs", 1, form, "-", [tc, t], nm, g2(*x2), grads(g2, x2))
                     for fam in (1, 2):
-                        g = partial(a_deriv, consts(fam)[0], form, k)
+                        g = partial(a_deriv, (consts(fam)[0], form, k))
                         x = mp_list([tc, pc, w, t])
                         ins = [tc, pc, w, t]
                         yield ("pure_a_derivs", fam, form, "-", ins, nm, g(*x), grads(g, x))
@@ -227,7 +232,7 @@ def rows_pressure() -> Iterator[Row]:
             for t, v in ((0.9 * tc, 1e-3), (0.9 * tc, 2.0e-4)):
                 ins = [tc, pc, w, t, v]
                 x = mp_list(ins)
-                g = partial(pressure_f, fam, form)
+                g = partial(pressure_f, (fam, form))
                 yield ("pressure_alpha", fam, form, "-", ins, "p", g(*x), grads(g, x))
 
 
