@@ -172,3 +172,51 @@ func energyCheckNonfinite(check func([]IdealGasCp[float64], EnergyFlashInput[flo
 		check(cp, good, []float64{1}, short, name)
 	}
 }
+
+// Given one active component, when its target is in the dome, then inactive caloric data cannot change the split.
+func TestEnergyFlashInactiveComponent(t *testing.T) {
+	comps := []Component[float64]{{425.125, 3.796e6, 0.201}, {190.6, 4.6e6, 0.011}}
+	mix, err := NewMixture(FamilyPr, comps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pure, err := NewMixture(FamilyPr, comps[1:], nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sat, err := SaturationTemperature(FamilyPr, &comps[1], 1e6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots, err := SaturationZ(FamilyPr, &comps[1], sat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := IdealGasCp[float64]{[]float64{30}, sat, 1e6, 0, 0}
+	inactive := base
+	inactive.HRef, inactive.SRef = 1e20, -1e20
+	for _, entropy := range []bool{false, true} {
+		solve, residual := PhFlash[float64], ResidualEnthalpy[float64]
+		if entropy {
+			solve, residual = PsFlash[float64], ResidualEntropy[float64]
+		}
+		liquid, err := residual(pure, []float64{1}, sat, 1e6, roots[0], make([]float64, 6))
+		if err != nil {
+			t.Fatal(err)
+		}
+		vapor, err := residual(pure, []float64{1}, sat, 1e6, roots[1], make([]float64, 6))
+		if err != nil {
+			t.Fatal(err)
+		}
+		x, y := make([]float64, 2), make([]float64, 2)
+		got, err := solve(mix, []float64{0, 4}, []IdealGasCp[float64]{inactive, base}, EnergyFlashInput[float64]{1e6, (liquid + vapor) / 2, sat * 0.95, sat * 1.05}, make([]float64, 12), x, y)
+		if err != nil {
+			t.Fatal(err)
+		}
+		energyClose(t, got.T, sat)
+		energyClose(t, got.Flash.V, 0.5)
+		if got.Flash.Iterations != 0 || x[0] != 0 || y[0] != 0 || x[1] != 1 || y[1] != 1 {
+			t.Fatal("inactive component affected saturation split")
+		}
+	}
+}
