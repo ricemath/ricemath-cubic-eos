@@ -241,7 +241,7 @@ def mc_seams(lines: list[str]) -> str:
     return "\n".join(lines)
 
 
-def pr_m(w: mp.mpf, heavy: bool) -> mp.mpf:
+def pr_m(w: mp.mpf, *, heavy: bool) -> mp.mpf:
     """Evaluate each side of the source PR78 polynomial."""
     if heavy:
         return (
@@ -253,11 +253,11 @@ def pr_m(w: mp.mpf, heavy: bool) -> mp.mpf:
     return mp.mpf("0.37464") + mp.mpf("1.54226") * w - mp.mpf("0.26992") * w * w
 
 
-def saturation_state(t: mp.mpf, w: mp.mpf, heavy: bool) -> tuple[mp.mpf, ...]:
+def saturation_state(t: mp.mpf, w: mp.mpf, *, heavy: bool) -> tuple[mp.mpf, ...]:
     """Solve the two cubic roots and equal chemical potentials independently."""
     tc, pc = mp.mpf(400), mp.mpf(4000000)
     oa, ob = mp.mpf("0.4572355289213822"), mp.mpf("0.07779607390388846")
-    q = oa / ob * tc / t * (1 + pr_m(w, heavy) * (1 - mp.sqrt(t / tc))) ** 2
+    q = oa / ob * tc / t * (1 + pr_m(w, heavy=heavy) * (1 - mp.sqrt(t / tc))) ** 2
     d = 2 * mp.sqrt(2)
 
     def polynomial(z: mp.mpf, b: mp.mpf) -> mp.mpf:
@@ -281,7 +281,9 @@ def saturation_state(t: mp.mpf, w: mp.mpf, heavy: bool) -> tuple[mp.mpf, ...]:
 
     b0 = ob * tc / t * mp.exp(mp.mpf("5.373") * (1 + w) * (1 - tc / t))
     zl, zv, b = mp.findroot(equations, (b0 * mp.mpf("1.3"), mp.mpf("0.9"), b0))
-    assert b > 0 and zl > b and zv > zl
+    assert b > 0
+    assert zl > b
+    assert zv > zl
     return b * pc * t / (ob * tc), zl, zv
 
 
@@ -293,7 +295,10 @@ def equilibrium_seams() -> str:
         "### Numeric equilibrium examples",
         "",
         "All following derivatives vary A at fixed B, or omega at fixed T/P as stated.",
-        "| R: van der Waals, B=0.05; A increases | A at fold | Step in selected Z | Left slope | Right slope | sigma_Z | Result |",
+        (
+            "| R: van der Waals, B=0.05; A increases | A at fold | Step in selected Z | "
+            "Left slope | Right slope | sigma_Z | Result |"
+        ),
         "|---|---:|---:|---:|---:|---:|---|",
     ]
     b, total = mp.mpf("0.05"), mp.mpf("1.05")
@@ -314,19 +319,26 @@ def equilibrium_seams() -> str:
     lines.extend(
         [
             "",
-            "| P propagated, omega=0.491, Tc=400 K, Pc=4 MPa | Left | Right | Step | Left slope | Right slope | Typical std_dev | Result |",
+            (
+                "| P propagated, omega=0.491, Tc=400 K, Pc=4 MPa | Left | Right | Step | "
+                "Left slope | Right slope | Typical std_dev | Result |"
+            ),
             "|---|---:|---:|---:|---:|---:|---:|---|",
         ]
     )
     w, t = mp.mpf("0.491"), mp.mpf(300)
-    low, high = saturation_state(t, w, False), saturation_state(t, w, True)
+    low, high = saturation_state(t, w, heavy=False), saturation_state(t, w, heavy=True)
     for field, name, sigma in [
         (0, "saturation_pressure (Pa)", mp.mpf(10000)),
         (1, "saturation_z liquid", mp.mpf("0.01")),
         (2, "saturation_z vapor", mp.mpf("0.01")),
     ]:
-        sl = mp.diff(lambda x, field=field: saturation_state(t, x, False)[field], w)
-        sr = mp.diff(lambda x, field=field: saturation_state(t, x, True)[field], w)
+        sl = mp.diff(
+            lambda x, field=field: saturation_state(t, x, heavy=False)[field], w
+        )
+        sr = mp.diff(
+            lambda x, field=field: saturation_state(t, x, heavy=True)[field], w
+        )
         values = [low[field], high[field], high[field] - low[field], sl, sr, sigma]
         verdict = "corner" if abs(values[2]) <= sigma / 100 else "jump"
         lines.append(
