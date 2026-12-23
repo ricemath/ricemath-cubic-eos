@@ -72,9 +72,8 @@ internal static class Replay
             return Array.Empty<double>();
         }
 
-        return text.Split(',').Select(h => is32
-            ? BitConverter.UInt32BitsToSingle(Convert.ToUInt32(h, 16))
-            : BitConverter.UInt64BitsToDouble(Convert.ToUInt64(h, 16))).ToArray();
+        // The fixture rows hold the bits of an f64 value for both forms.
+        return text.Split(',').Select(h => BitConverter.UInt64BitsToDouble(Convert.ToUInt64(h, 16))).ToArray();
     }
 
     private static Mixture<double> Mix(double[] a, ref int i, out double[] x)
