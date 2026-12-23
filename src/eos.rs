@@ -637,6 +637,8 @@ pub fn m_factor_propagate<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
 ///
+/// Valid range: every value is finite and in the range of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -673,6 +675,8 @@ fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
 /// `[d/domega, d/dtr]`.
+///
+/// Valid range: every value is finite and in the range of the plain function.
 ///
 /// # Errors
 ///
@@ -715,6 +719,8 @@ pub fn alpha_propagate<T: Float>(
 ///
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
 ///
 /// # Errors
 ///
@@ -828,6 +834,8 @@ fn pure_prop<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
 ///
+/// Valid range: every value is finite and in the range of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -860,6 +868,8 @@ pub fn pure_a_propagate<T: Float>(
 /// Pass measured numbers in the order of the plain function.
 /// `[tc, pc, omega, t]`.
 ///
+/// Valid range: every value is finite and in the range of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -891,6 +901,8 @@ pub fn pure_da_dt_propagate<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
 /// temperature.
+///
+/// Valid range: every value is finite and in the range of the plain function.
 ///
 /// # Errors
 ///
@@ -926,6 +938,8 @@ pub fn pure_a_u<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function.
 /// temperature.
+///
+/// Valid range: every value is finite and in the range of the plain function.
 ///
 /// # Errors
 ///
