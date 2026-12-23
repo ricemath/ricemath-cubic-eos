@@ -10,6 +10,9 @@ use ricemath_cubic_eos::{
     eos, mixing, roots, volume, wilson,
 };
 
+/// Uncertainty propagation exports.
+pub mod propagate;
+
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
