@@ -211,6 +211,8 @@ fn single<T: Float>(
 /// [`phase_compositions`] computes compositions for supplied K values and vapor fraction;
 /// [`ln_phi`] evaluates a phase's fugacity coefficients;
 /// [`wilson_ln_k`] supplies initial log K estimates.
+///
+/// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
 pub fn pt_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

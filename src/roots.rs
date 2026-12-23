@@ -114,6 +114,8 @@ pub struct Roots<T> {
 ///
 /// [`z_phase`] selects one root; [`crate::MixParams::reduced`] forms the dimensionless inputs;
 /// [`crate::pressure`] evaluates pressure from molar volume instead.
+///
+/// Further reading: [Cubic equation](https://en.wikipedia.org/wiki/Cubic_equation).
 pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error> {
     if !(a.is_finite() && a >= T::ZERO) {
         return Err(Error::InvalidInput {
@@ -248,6 +250,8 @@ fn polish<T: Float>(mut z: T, c2: T, c1: T, c0: T) -> T {
 ///
 /// [`z_roots`] returns all roots; [`crate::residual_gibbs`] evaluates the dimensional Gibbs departure;
 /// [`crate::MixParams::reduced`] converts mixture parameters.
+///
+/// Further reading: [Cubic equation](https://en.wikipedia.org/wiki/Cubic_equation).
 pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error> {
     let roots = z_roots(family, a, b)?;
     let mut kept = roots.z.iter().take(roots.count).copied();

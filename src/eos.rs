@@ -76,6 +76,8 @@ impl Family {
     ///
     /// [`omega_a`] gives the attraction constant; [`omega_b`] gives the co-volume constant.
     /// [`Reduced::log_term`] evaluates the logarithm using these denominator constants.
+    ///
+    /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
     #[must_use]
     pub fn deltas<T: Float>(self) -> (T, T) {
         match self {
@@ -163,6 +165,8 @@ fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
 ///
 /// [`pure_a`] computes the dimensional attraction parameter; [`omega_b`] gives the other
 /// critical parameter constant; [`Family::deltas`] gives the denominator constants.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 #[must_use]
 pub fn omega_a<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -192,6 +196,8 @@ pub fn omega_a<T: Float>(family: Family) -> T {
 ///
 /// [`pure_b`] computes the dimensional co-volume; [`omega_a`] gives the other
 /// critical parameter constant; [`Family::deltas`] gives the denominator constants.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 #[must_use]
 pub fn omega_b<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -240,6 +246,8 @@ pub fn omega_b<T: Float>(family: Family) -> T {
 /// # See also
 ///
 /// [`alpha`] applies temperature scaling; [`pure_a`] includes critical constants.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error> {
     check_omega(omega)?;
     Ok(m_of(family, omega))
@@ -304,6 +312,8 @@ fn root_factor<T: Float>(
 /// # See also
 ///
 /// [`m_factor`] gives the correlation factor; [`pure_a`] gives dimensional attraction.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
     check_omega(omega)?;
     check_positive("tr", tr)?;
@@ -346,6 +356,8 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
 ///
 /// [`pure_da_dt`] gives its temperature derivative; [`pure_b`] gives the co-volume.
 /// [`crate::mixture_params`] combines components at a composition.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -392,6 +404,8 @@ fn critical_a<T: Float>(family: Family, comp: &Component<T>) -> T {
 /// # See also
 ///
 /// [`pure_a`] gives attraction itself; [`crate::residual_enthalpy`] uses its derivative.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -428,6 +442,8 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 ///
 /// [`pure_a`] gives attraction; [`omega_b`] gives just the dimensionless constant.
 /// [`crate::mixture_params`] computes the mixture co-volume.
+///
+/// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
 pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error> {
     check_component(comp)?;
     value(omega_b::<T>(family) * gas::<T>() * comp.tc / comp.pc)
@@ -469,6 +485,8 @@ impl<T: Float> Reduced<T> {
     ///
     /// [`Self::ln_z_minus_b`] evaluates the other stable logarithm;
     /// [`crate::ln_phi`] combines both for fugacity coefficients.
+    ///
+    /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
     #[must_use]
     pub fn log_term(&self, family: Family, z: T) -> T {
         if family == Family::VanDerWaals {
@@ -504,6 +522,8 @@ impl<T: Float> Reduced<T> {
     ///
     /// [`Self::log_term`] evaluates the attraction logarithm;
     /// [`crate::ln_phi`] combines both for fugacity coefficients.
+    ///
+    /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
     #[must_use]
     pub fn ln_z_minus_b(&self, z: T) -> T {
         let w = (z - T::ONE) - self.b;

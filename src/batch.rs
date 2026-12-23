@@ -26,6 +26,8 @@ pub use kernel::batch_kernel;
 /// # See also
 ///
 /// [`batch_kernel`] names the kernel in use.
+///
+/// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
@@ -92,6 +94,8 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
 /// # See also
 ///
 /// [`m_factor`](crate::m_factor) is the single-value function.
+///
+/// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 pub fn m_factor_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -127,6 +131,8 @@ pub fn m_factor_batch<T: Float>(
 /// # See also
 ///
 /// [`alpha`](crate::alpha()) is the single-value function.
+///
+/// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 pub fn alpha_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -168,6 +174,8 @@ pub fn alpha_batch<T: Float>(
 /// # See also
 ///
 /// [`ln_phi_shift`](crate::ln_phi_shift) is the single-value function.
+///
+/// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 pub fn ln_phi_shift_batch<T: Float>(
     c: &[T],
     t: &[T],
