@@ -67,6 +67,12 @@ internal static unsafe partial class Native
         }
         return "lib" + LibraryName + ".so";
     }
+    internal static string PlatformId()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return os + "-" + arch;
+    }
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? searchPath)
     {
         if (name != LibraryName)
@@ -85,7 +91,7 @@ internal static unsafe partial class Native
                 + $"Set it to the full path of {FileName()}.");
         }
         string packaged = Path.Combine(
-            AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName());
+            AppContext.BaseDirectory, "runtimes", PlatformId(), "native", FileName());
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out IntPtr packagedHandle))
         {
             return packagedHandle;

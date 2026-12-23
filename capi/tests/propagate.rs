@@ -335,7 +335,7 @@ fn plain_header_has_no_propagation_and_new_header_is_exported() {
 #[test]
 fn replay_matches_reference_file() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let path = format!("{root}/../tests/data/uncertain_reference.tsv");
+    let path = format!("{root}/../tests/data/uncertain_eos_reference.tsv");
     let text = std::fs::read_to_string(path).unwrap();
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {

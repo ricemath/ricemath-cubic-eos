@@ -30,10 +30,11 @@
 //! Every other step (the critical parameters, the square root, the products and
 //! quotients) uses the caller precision `T`.
 
+use crate::dual::D;
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Lim, Measured, Propagated, Seam, Uncertain, UncertainError, assemble, prepare,
+    Lim, Measured, Propagated, Seam, Uncertain, UncertainError, assemble, prepare, smooth,
 };
 
 /// The molar gas constant in J/(mol K): `N_A k`, exact since the SI of 2019.
@@ -546,7 +547,7 @@ impl<T: Float> Reduced<T> {
 /// The omega of the PR78 switch.
 const PR78_SWITCH: f64 = 0.491;
 
-const LIM_OMEGA: Lim = Lim {
+pub(crate) const LIM_OMEGA: Lim = Lim {
     name: "omega",
     lo: -1.0,
     lo_open: false,
@@ -978,6 +979,94 @@ fn split4<T: Float>(
         [a.value(), b.value(), c.value(), d.value()],
         [a.std_dev(), b.std_dev(), c.std_dev(), d.std_dev()],
     )
+}
+
+/// `pure_b` with standard deviations; the inputs are `[tc, pc, omega]`, the gradient is
+/// `[db/dtc, db/dpc, 0]` (the co-volume does not depend on `omega`, which is only checked).
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_b_propagate};
+/// let p = pure_b_propagate(Family::Pr, [300.0_f64, 5e6, 0.1], [1.0, 1e4, 0.0], None).unwrap();
+/// assert!(p.gradient[1] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `pure_b` and the module [`crate::uncertain`].
+pub fn pure_b_propagate<T: Float>(
+    family: Family,
+    x: [T; 3],
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let plain = || {
+        pure_b(
+            family,
+            &Component {
+                tc: x[0],
+                pc: x[1],
+                omega: x[2],
+            },
+        )
+    };
+    smooth(
+        ["tc", "pc", "omega"],
+        [Lim::positive("tc"), Lim::positive("pc"), LIM_OMEGA],
+        &x,
+        &std_dev,
+        corr,
+        plain,
+        |[tc, pc, _]| D::c(omega_b::<f64>(family) * gas::<f64>()) * tc / pc,
+    )
+}
+
+/// `pure_b` for a measured critical temperature, critical pressure and acentric factor.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_b_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let b = pure_b_u(Family::Pr, e(300.0_f64), e(5e6), e(0.1)).unwrap();
+/// assert_eq!(b.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `pure_b` and the module [`crate::uncertain`].
+pub fn pure_b_u<T: Float>(
+    family: Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let x = [tc.value(), pc.value(), omega.value()];
+    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev()];
+    pure_b_propagate(family, x, u, None).map(|p| p.output)
 }
 
 #[cfg(test)]

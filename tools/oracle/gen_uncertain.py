@@ -18,7 +18,7 @@ mp.dps = 50
 DIGITS = int(mp.dps)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
+OUT = ROOT / "tests" / "data" / "uncertain_eos_reference.tsv"
 
 spec = importlib.util.spec_from_file_location(
     "formulas", ROOT / "tools" / "oracle" / "formulas.py"
