@@ -1,0 +1,7 @@
+CUBICEOS-UNCERTAIN-02: uncertain module and eos _u/_propagate forms
+
+New src/uncertain.rs (types, correlation check, near_limit, seam rule) and the
+_u and _propagate forms of m_factor, alpha, pure_a, pure_da_dt with tests.
+Other function groups are not done yet.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
