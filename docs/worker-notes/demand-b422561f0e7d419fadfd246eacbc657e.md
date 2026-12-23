@@ -13,3 +13,4 @@ Fixed the documentation map's required backticked Rust/Go names after replacing 
 The completed scope is the native Go PH/PS API and its documentation; remaining work is Go stable flash/envelope, then all four APIs in Ada, wasm/JavaScript and Excel. No core or reference-data file changed. Awaiting gate completion before the final handoff.
 Added the zero-feed-component saturation edge case: huge inactive enthalpy and entropy references must not change the lever-rule split. Running race-enabled Go tests while the gate continues through Rust tests.
 Gate continues through the existing Rust workspace tests. Race-enabled Go checks include the additional inactive-component case; no test tolerance, dependency, lint baseline or Rust solver was changed.
+Go race tests passed (4.324 s); golangci-lint reports zero issues. Added explicit polynomial coefficient and reference units to both user pages. Full gate remains running in the existing C page-example tests.
