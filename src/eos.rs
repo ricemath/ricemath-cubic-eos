@@ -30,10 +30,11 @@
 //! Every other step (the critical parameters, the square root, the products and
 //! quotients) uses the caller precision `T`.
 
+use crate::dual::D;
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Lim, Measured, Propagated, Seam, Uncertain, UncertainError, assemble, prepare,
+    Lim, Measured, Propagated, Seam, Uncertain, UncertainError, assemble, prepare, smooth,
 };
 
 /// The molar gas constant in J/(mol K): `N_A k`, exact since the SI of 2019.
@@ -546,7 +547,7 @@ impl<T: Float> Reduced<T> {
 /// The omega of the PR78 switch.
 const PR78_SWITCH: f64 = 0.491;
 
-const LIM_OMEGA: Lim = Lim {
+pub(crate) const LIM_OMEGA: Lim = Lim {
     name: "omega",
     lo: -1.0,
     lo_open: false,
