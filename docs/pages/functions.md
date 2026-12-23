@@ -1004,6 +1004,76 @@ assert_eq!(summary.written, 4);
 
 **Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
 
+### critical_work_size
+
+**In plain words:** Tells you how many scratch entries the mixture critical-point solver needs.
+
+**Availability:** Rust only.
+
+**Inputs:** The number of components `n`.
+
+**Result:** A number of entries, independent of the floating-point type.
+
+**It fails when:** It has no error return; an overflowing size saturates at `usize::MAX`.
+
+**Method:** Computes `2*n*n + 10*n` with saturating integer arithmetic.
+
+### critical_point
+
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
+
+**Result:** A `CriticalPoint` with temperature in K, pressure in Pa and molar volume in m³/mol.
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+
+### critical_point_from
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries.
+
+**Result:** Critical temperature in K, pressure in Pa and molar volume in m³/mol. Numerical differences limit relative accuracy to about the square root of machine epsilon.
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+
+### full_envelope_work_size
+
+**In plain words:** Tells you how many scratch entries the joined bubble and dew curve needs.
+
+**Availability:** Rust only.
+
+**Inputs:** The number of components `n`.
+
+**Result:** Enough entries for both critical-point solving and branch continuation.
+
+**It fails when:** It has no error return; a size overflow gives `usize::MAX`.
+
+**Method:** Takes the larger of `critical_work_size(n)` and `(n+2)^2 + 8*(n+2) + 7*n`.
+
+### full_phase_envelope
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Availability:** Rust only.
+
+**Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
+
+**Result:** Bubble samples, one critical point with identical phase roots and feed composition, then dew samples in reverse order toward the seed. The summary gives the written count, critical index and point, and refined temperature and pressure maxima in K and Pa.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
 ## Excess-Gibbs mixing rules and asymmetric interaction matrices
 
 Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.

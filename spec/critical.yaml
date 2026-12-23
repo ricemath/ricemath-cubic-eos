@@ -1,0 +1,30 @@
+name: critical
+module: envelope
+status: implemented
+row: CUBICEOS-CRITICAL-POINT-AND-FULL-ENVELOPE-RS
+functions: [critical_point, critical_point_from, critical_work_size, full_envelope_work_size, full_phase_envelope]
+signatures: |
+  pub fn critical_point<T: Float>(mix: &Mixture<'_, T>, z: &[T], work: &mut [T]) -> Result<CriticalPoint<T>, Error>
+  pub fn critical_point_from<T: Float>(mix: &Mixture<'_, T>, z: &[T], guess: (T, T), work: &mut [T]) -> Result<CriticalPoint<T>, Error>
+  pub fn critical_work_size(n: usize) -> usize
+  pub fn full_envelope_work_size(n: usize) -> usize
+  pub fn full_phase_envelope<T: Float>(mix: &Mixture<'_, T>, z: &[T], t: T, options: FullEnvelopeOptions<T>, work: &mut [T], out: &mut [EnvelopePoint<T>], incipient: &mut [T]) -> Result<FullEnvelopeSummary<T>, EnvelopeError>
+summary: "mixture critical conditions and bubble/dew branches joined at the critical point, with refined extrema"
+fixture: data/critical_replay.tsv critical_point
+formula: "lambda_min(sqrt(z_i*z_j)*d mu_i/d n_j)=0 and the cubic derivative along its null direction is zero; damped Newton in ln T and ln V; golden-section extrema between neighbouring branch samples"
+range_note: "positive finite feed amounts and sum; T in K, P in Pa, V in m^3/mol; positive finite guess; critical scratch 2n^2+10n; full scratch max(critical,(n+2)^2+8(n+2)+7n); 0 < step <= 1; points > 0; output 2points+1, incipient n entries per point. Replay tolerance 1e-5 relative. Seed must converge on both branches below critical T."
+citations:
+  - source: "Critical derivative conditions derived from cubic Helmholtz energy; no published benchmark checked, see PROVENANCE.md"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "saved 40-digit mpmath Helmholtz derivatives and critical Newton solutions; replay both critical APIs and joined endpoint, exact workspace rows"
+    test: tests/critical_scratch.rs
+  - route: X
+    what: "saved generator checked a scipy root of the same high-precision residual against the mpmath solve to 1e-6 in temperature; solver agreement, not an independent thermodynamic backend"
+    test: tests/critical_scratch.rs
+  - route: P
+    what: "shared case reader; branch adjacency and identical critical phases; maxima bound every sample and agree for halved step to 1e-5 relative; named invalid inputs and workspace boundaries"
+    test: tests/critical_scratch.rs
+types: [f32, f64]
