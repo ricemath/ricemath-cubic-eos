@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Add Rust `_u` and `_propagate` forms of `z_roots`, `z_phase`, `saturation_pressure`, `saturation_z` and `saturation_temperature`; the plain calls do not change.
 - Add the NuGet package `RiceMath.CubicEos` with the C library in `runtimes/<rid>/native/`, and the workflow `.github/workflows/nuget.yml`.
 
 - Add COBOL calls for the alpha, mixing-rule, `kij` and stable-flash functions (12 functions, with a test against `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv`).
