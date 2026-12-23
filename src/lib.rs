@@ -102,6 +102,7 @@ pub mod roots;
     )
 )]
 mod simd;
+pub mod uncertain;
 pub mod volume;
 pub mod wilson;
 

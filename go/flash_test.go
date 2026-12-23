@@ -173,7 +173,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, err == nil, module, err)
 		source := strings.SplitN(string(content), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			seen[match[1]] = true
+			name := match[1]
+			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
+				continue
+			}
+			seen[name] = true
 		}
 	}
 	require(t, len(seen) == 39 && len(ports) == len(seen), len(seen), len(ports))

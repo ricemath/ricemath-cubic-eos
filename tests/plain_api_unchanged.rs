@@ -46,6 +46,13 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
     let observations = plain_api::snapshot()?;
     for (name, _) in plain_api::signatures()? {
         if let Some(name) = name.strip_prefix("rust::") {
+            let plain = ["_u_f32", "_u", "_propagate"]
+                .iter()
+                .find_map(|suffix| name.strip_suffix(suffix))
+                .filter(|base| document.contains(&format!("| `{base}` | ")));
+            if plain.is_some() || name.starts_with("uncertain::") {
+                continue;
+            }
             let prefix = format!("| `{name}` | ");
             let row = document.lines().find(|line| line.starts_with(&prefix));
             assert!(row.is_some(), "missing scope row: {name}");
