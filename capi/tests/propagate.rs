@@ -248,7 +248,7 @@ fn discontinuity_returns_unavailable_and_keeps_sentinels() {
 #[test]
 fn replay_matches_rust_for_independent_and_linked_inputs() {
     let fams = [
-        (c::RM_CUBICEOS_FAMILY_VDW, Family::VanDerWaals),
+        (c::RM_CUBICEOS_FAMILY_VAN_DER_WAALS, Family::VanDerWaals),
         (c::RM_CUBICEOS_FAMILY_SRK, Family::Srk),
         (c::RM_CUBICEOS_FAMILY_PR, Family::Pr),
     ];
@@ -321,7 +321,10 @@ fn plain_header_has_no_propagation_and_new_header_is_exported() {
     let mut seen = 0;
     for w in new.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')) {
         if w.starts_with("rm_cubiceos_") && w.contains("_propagate") {
-            assert!(src.contains(w.trim_end_matches("_f32")), "{w} is not exported");
+            assert!(
+                src.contains(w.trim_end_matches("_f32")),
+                "{w} is not exported"
+            );
             seen += 1;
         }
     }
