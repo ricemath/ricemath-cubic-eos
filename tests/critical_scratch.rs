@@ -38,7 +38,7 @@ fn independent_critical_references() {
                 &mut work,
             )
         }
-        .unwrap();
+        .unwrap_or_else(|error| panic!("{line}: {error:?}"));
         for (actual, reference) in
             [point.t, point.p, point.v]
                 .into_iter()
