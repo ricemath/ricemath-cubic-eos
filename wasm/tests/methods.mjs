@@ -28,6 +28,13 @@ const members = [
   ["stabilityTest", "stability_test", "mix z t p"], ["saturationPressure", "saturation_pressure", "family comp t"],
   ["saturationZ", "saturation_z", "family comp t"], ["saturationTemperature", "saturation_temperature", "family comp p"],
   ["bubblePressure", "bubble_pressure", "mix x t"], ["dewPressure", "dew_pressure", "mix y t"], ["ptFlash", "pt_flash", "mix z t p"],
+  ["alphaDerivs", "alpha_derivs", "form tc t"], ["pureADerivs", "pure_a_derivs", "family form comp t"],
+  ["pressureAlpha", "pressure_alpha", "family form comp t v"], ["zAlpha", "z_alpha", "family form comp t p phase"],
+  ["lnPhiAlpha", "ln_phi_alpha", "family form comp t p phase"], ["mixturePressureAlpha", "mixture_pressure_alpha", "mix forms x t v"],
+  ["mixtureZAlpha", "mixture_z_alpha", "mix forms x t p phase"], ["mixtureLnPhiAlpha", "mixture_ln_phi_alpha", "mix forms x t p phase"],
+  ["geParams", "ge_params", "method family comps ka kb kc x t ge lg"],
+  ["geLnPhi", "ge_ln_phi", "method family comps ka kb kc x t p phase ge lg"],
+  ["kijValue", "kij_value", "n ka kb kc i j t"], ["ptFlashStable", "pt_flash_stable", "mix z t p"],
 ];
 const byName = new Map(members.map(([member, name, params]) => [name, [member, params.split(" ")]]));
 for (const name of m.functionNames) assert.ok(byName.has(name), `no member for ${name}`);
