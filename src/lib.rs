@@ -93,6 +93,7 @@ pub mod mixing_ge;
 pub mod rachford_rice;
 pub mod residual;
 pub mod roots;
+pub mod uncertain;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
