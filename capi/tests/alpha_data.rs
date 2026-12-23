@@ -23,12 +23,20 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
             "twu" => 1,
             _ => 2,
         };
-        let (f1, f2, f3) = (f[3].parse().unwrap(), f[4].parse().unwrap(), f[5].parse().unwrap());
+        let (f1, f2, f3) = (
+            f[3].parse().unwrap(),
+            f[4].parse().unwrap(),
+            f[5].parse().unwrap(),
+        );
         let comps: Vec<c::RmCubiceosComponent<f64>> = f[6]
             .split(';')
             .map(|s| {
                 let v = nums(s, ':');
-                c::RmCubiceosComponent { tc: v[0], pc: v[1], omega: v[2] }
+                c::RmCubiceosComponent {
+                    tc: v[0],
+                    pc: v[1],
+                    omega: v[2],
+                }
             })
             .collect();
         let n = comps.len();
@@ -61,19 +69,106 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
         // SAFETY: every pointer refers to a live local array of the stated length.
         let code = unsafe {
             match f[0] {
-                "alpha_derivs" => c::rm_cubiceos_alpha_derivs(form, f1, f2, f3, comps[0].tc, t, o, none),
-                "pure_a_derivs" => c::rm_cubiceos_pure_a_derivs(family, form, f1, f2, f3, comps.as_ptr(), t, o, none),
-                "pressure_alpha" => c::rm_cubiceos_pressure_alpha(family, form, f1, f2, f3, comps.as_ptr(), t, arg, o, none),
-                "z_alpha" => c::rm_cubiceos_z_alpha(family, form, f1, f2, f3, comps.as_ptr(), t, arg, phase, o, none),
-                "ln_phi_alpha" => c::rm_cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comps.as_ptr(), t, arg, phase, o, none),
-                "mixture_pressure_alpha" => c::rm_cubiceos_mixture_pressure_alpha(&raw const mix, forms.as_ptr(), forms.len(), x.as_ptr(), n, t, arg, o, none),
-                "mixture_z_alpha" => c::rm_cubiceos_mixture_z_alpha(&raw const mix, forms.as_ptr(), forms.len(), x.as_ptr(), n, t, arg, phase, o, none),
-                "mixture_ln_phi_alpha" => c::rm_cubiceos_mixture_ln_phi_alpha(&raw const mix, forms.as_ptr(), forms.len(), x.as_ptr(), n, t, arg, phase, o, n + 1, none),
+                "alpha_derivs" => {
+                    c::rm_cubiceos_alpha_derivs(form, f1, f2, f3, comps[0].tc, t, o, none)
+                }
+                "pure_a_derivs" => c::rm_cubiceos_pure_a_derivs(
+                    family,
+                    form,
+                    f1,
+                    f2,
+                    f3,
+                    comps.as_ptr(),
+                    t,
+                    o,
+                    none,
+                ),
+                "pressure_alpha" => c::rm_cubiceos_pressure_alpha(
+                    family,
+                    form,
+                    f1,
+                    f2,
+                    f3,
+                    comps.as_ptr(),
+                    t,
+                    arg,
+                    o,
+                    none,
+                ),
+                "z_alpha" => c::rm_cubiceos_z_alpha(
+                    family,
+                    form,
+                    f1,
+                    f2,
+                    f3,
+                    comps.as_ptr(),
+                    t,
+                    arg,
+                    phase,
+                    o,
+                    none,
+                ),
+                "ln_phi_alpha" => c::rm_cubiceos_ln_phi_alpha(
+                    family,
+                    form,
+                    f1,
+                    f2,
+                    f3,
+                    comps.as_ptr(),
+                    t,
+                    arg,
+                    phase,
+                    o,
+                    none,
+                ),
+                "mixture_pressure_alpha" => c::rm_cubiceos_mixture_pressure_alpha(
+                    &raw const mix,
+                    forms.as_ptr(),
+                    forms.len(),
+                    x.as_ptr(),
+                    n,
+                    t,
+                    arg,
+                    o,
+                    none,
+                ),
+                "mixture_z_alpha" => c::rm_cubiceos_mixture_z_alpha(
+                    &raw const mix,
+                    forms.as_ptr(),
+                    forms.len(),
+                    x.as_ptr(),
+                    n,
+                    t,
+                    arg,
+                    phase,
+                    o,
+                    none,
+                ),
+                "mixture_ln_phi_alpha" => c::rm_cubiceos_mixture_ln_phi_alpha(
+                    &raw const mix,
+                    forms.as_ptr(),
+                    forms.len(),
+                    x.as_ptr(),
+                    n,
+                    t,
+                    arg,
+                    phase,
+                    o,
+                    n + 1,
+                    none,
+                ),
                 other => panic!("unknown op {other}"),
             }
         };
         assert_eq!(code, 0, "{line}");
-        let got = if f[0] == "alpha_derivs" || f[0] == "pure_a_derivs" || f[0] == "mixture_ln_phi_alpha" { out[idx] } else { out[0] };
+        let got = if f[0] == "alpha_derivs"
+            || f[0] == "pure_a_derivs"
+            || f[0] == "mixture_ln_phi_alpha"
+        {
+            out[idx]
+        } else {
+            out[0]
+        };
         assert!(close(got, want), "{line}: got {got}");
         rows += 1;
     }
@@ -82,16 +177,57 @@ fn given_reference_rows_when_calling_c_exports_then_values_agree() {
 
 #[test]
 fn given_invalid_inputs_when_calling_c_exports_then_code_and_outputs_unchanged() {
-    let comp = c::RmCubiceosComponent { tc: 190.6, pc: 4.6e6, omega: 0.011 };
+    let comp = c::RmCubiceosComponent {
+        tc: 190.6,
+        pc: 4.6e6,
+        omega: 0.011,
+    };
     let mut out = [7.0_f64; 3];
     // SAFETY: the pointers refer to live locals.
-    let bad_form = unsafe { c::rm_cubiceos_alpha_derivs(9, 0.0, 0.0, 0.0, 190.6, 150.0, out.as_mut_ptr(), core::ptr::null_mut()) };
+    let bad_form = unsafe {
+        c::rm_cubiceos_alpha_derivs(
+            9,
+            0.0,
+            0.0,
+            0.0,
+            190.6,
+            150.0,
+            out.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(bad_form & 255, 1);
     // SAFETY: as above.
-    let bad_t = unsafe { c::rm_cubiceos_pure_a_derivs(1, 0, 0.0, 0.0, 0.0, &raw const comp, -1.0, out.as_mut_ptr(), core::ptr::null_mut()) };
+    let bad_t = unsafe {
+        c::rm_cubiceos_pure_a_derivs(
+            1,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            &raw const comp,
+            -1.0,
+            out.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(bad_t & 255, 1);
     // SAFETY: as above.
-    let null = unsafe { c::rm_cubiceos_z_alpha(1, 0, 0.0, 0.0, 0.0, core::ptr::null(), 150.0, 1e5, 1, out.as_mut_ptr(), core::ptr::null_mut()) };
+    let null = unsafe {
+        c::rm_cubiceos_z_alpha(
+            1,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            core::ptr::null(),
+            150.0,
+            1e5,
+            1,
+            out.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(null & 255, 4);
     assert_eq!(out, [7.0; 3]);
 }
