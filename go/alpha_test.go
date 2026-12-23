@@ -33,13 +33,15 @@ func alphaReplayInputs[T Float](t *testing.T, c []string) (*Mixture[T], AlphaFor
 	default:
 		form.Kind = AlphaMathiasCopeman
 	}
-	var comps []Component[T]
-	for _, s := range strings.Split(c[6], ";") {
+	componentFields := strings.Split(c[6], ";")
+	comps := make([]Component[T], 0, len(componentFields))
+	for _, s := range componentFields {
 		v := strings.Split(s, ":")
 		comps = append(comps, Component[T]{T(alphaNum(t, v[0])), T(alphaNum(t, v[1])), T(alphaNum(t, v[2]))})
 	}
-	var x []T
-	for _, s := range strings.Split(c[7], ";") {
+	fractionFields := strings.Split(c[7], ";")
+	x := make([]T, 0, len(fractionFields))
+	for _, s := range fractionFields {
 		x = append(x, T(alphaNum(t, s)))
 	}
 	n := len(comps)
@@ -58,51 +60,58 @@ func alphaReplayInputs[T Float](t *testing.T, c []string) (*Mixture[T], AlphaFor
 	return mix, form, x
 }
 
+// alphaReplayValue evaluates the operation named by one reference row.
+func alphaReplayValue[T Float](t *testing.T, c []string) (T, error) {
+	t.Helper()
+	mix, form, x := alphaReplayInputs[T](t, c)
+	fam, comps, n := mix.family, mix.comps, mix.Count()
+	tt, arg := T(alphaNum(t, c[9])), T(alphaNum(t, c[10]))
+	phase := PhaseVapor
+	if c[11] == "Liquid" {
+		phase = PhaseLiquid
+	}
+	idx := int(alphaNum(t, c[12]))
+	forms := make([]AlphaForm[T], n)
+	for i := range forms {
+		forms[i] = form
+	}
+	work := make([]T, AlphaWork*n)
+	cond := AlphaConditions[T]{T: tt, P: arg, Phase: phase}
+	pick := func(d AlphaDerivs[T], e error) (T, error) { return [3]T{d.Value, d.D1, d.D2}[idx], e }
+	var got T
+	var err error
+	switch c[0] {
+	case "alpha_derivs":
+		got, err = pick(AlphaDerivations(form, comps[0].Tc, tt))
+	case "pure_a_derivs":
+		got, err = pick(PureADerivations(fam, form, &comps[0], tt))
+	case "pressure_alpha":
+		got, err = PressureAlpha(fam, form, &comps[0], tt, arg)
+	case "z_alpha":
+		got, err = ZAlpha(fam, form, &comps[0], tt, arg, phase)
+	case "ln_phi_alpha":
+		got, _, err = LnPhiAlpha(fam, form, &comps[0], tt, arg, phase)
+	case "mixture_pressure_alpha":
+		got, err = MixturePressureAlpha(mix, forms, x, tt, arg, work)
+	case "mixture_z_alpha":
+		got, err = MixtureZAlpha(mix, forms, x, cond, work)
+	case "mixture_ln_phi_alpha":
+		out := make([]T, n)
+		_, err = MixtureLnPhiAlpha(mix, forms, x, cond, work, out)
+		got = out[idx]
+	default:
+		t.Fatalf("unknown op %s", c[0])
+	}
+	return got, err
+}
+
 // alphaReplay replays every row of tests/data/alpha.tsv with the tolerance of tests/alpha.rs.
 func alphaReplay[T Float](t *testing.T, tol float64) int {
 	t.Helper()
 	rows := 0
 	for _, c := range dataTable(t, "alpha.tsv").Rows {
-		mix, form, x := alphaReplayInputs[T](t, c)
-		fam, comps, n := mix.family, mix.comps, mix.Count()
-		tt, arg := T(alphaNum(t, c[9])), T(alphaNum(t, c[10]))
-		phase := PhaseVapor
-		if c[11] == "Liquid" {
-			phase = PhaseLiquid
-		}
-		idx := int(alphaNum(t, c[12]))
+		got, err := alphaReplayValue[T](t, c)
 		want := alphaNum(t, c[13])
-		forms := make([]AlphaForm[T], n)
-		for i := range forms {
-			forms[i] = form
-		}
-		work := make([]T, AlphaWork*n)
-		cond := AlphaConditions[T]{T: tt, P: arg, Phase: phase}
-		pick := func(d AlphaDerivs[T], e error) (T, error) { return [3]T{d.Value, d.D1, d.D2}[idx], e }
-		var got T
-		var err error
-		switch c[0] {
-		case "alpha_derivs":
-			got, err = pick(AlphaDerivations(form, comps[0].Tc, tt))
-		case "pure_a_derivs":
-			got, err = pick(PureADerivations(fam, form, &comps[0], tt))
-		case "pressure_alpha":
-			got, err = PressureAlpha(fam, form, &comps[0], tt, arg)
-		case "z_alpha":
-			got, err = ZAlpha(fam, form, &comps[0], tt, arg, phase)
-		case "ln_phi_alpha":
-			got, _, err = LnPhiAlpha(fam, form, &comps[0], tt, arg, phase)
-		case "mixture_pressure_alpha":
-			got, err = MixturePressureAlpha(mix, forms, x, tt, arg, work)
-		case "mixture_z_alpha":
-			got, err = MixtureZAlpha(mix, forms, x, cond, work)
-		case "mixture_ln_phi_alpha":
-			out := make([]T, n)
-			_, err = MixtureLnPhiAlpha(mix, forms, x, cond, work, out)
-			got = out[idx]
-		default:
-			t.Fatalf("unknown op %s", c[0])
-		}
 		if err != nil {
 			t.Fatalf("%v: %v", c, err)
 		}
