@@ -303,3 +303,15 @@ outweigh the C call and conversion overhead.
 Agreement tests replay both fixture precisions against the oracle and compare
 Go/C differences within twice each fixture bound. This run found identical bits
 in 2715 of 2862 float64 value rows and 2682 of 2862 float32 value rows.
+
+## Alpha functions (Redlich-Kwong 1949, Twu, Mathias-Copeman)
+
+`PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `AlphaDerivations` and `PureADerivations` take an `AlphaForm` and a `Family`. The zero `AlphaForm` is Redlich-Kwong 1949; use it with `FamilySrk`. `MixturePressureAlpha`, `MixtureZAlpha` and `MixtureLnPhiAlpha` take one form per component and `AlphaWork*n` scratch entries.
+
+Inputs: t and tc in K, p in Pa, v in m^3/mol. Results: pressure in Pa, Z and ln phi without unit. Errors: `InvalidInputError` for a bad input, `NoValueError` for a nonfinite result.
+
+```go
+c := cubiceos.Component[float64]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}
+z, _ := cubiceos.ZAlpha(cubiceos.FamilySrk, cubiceos.AlphaForm[float64]{}, &c, 114.36, 1e5, cubiceos.PhaseVapor)
+// z = 0.96896822987...
+```
