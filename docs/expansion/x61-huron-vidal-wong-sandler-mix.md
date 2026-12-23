@@ -57,3 +57,7 @@ The owner lifted scope cuts 3 and 4 for this item. New names only; `Mixture` is 
 - `ln_phi_ge(mix, params, t, p, z, work, out) -> Result<(), Error>`; `GE_WORK = 4`; `GeParams { a, b }` with `reduced(t, p)`
 
 Left out: the volume-shift correlation (its constants need a document, and the crate holds no data table); activity models themselves (the caller gives gE and ln gamma); the C ABI, wasm and other language ports (later tasks). Derivations are in the module doc; the citation is `read: none`, `locator: missing`.
+
+## Languages (COBOL)
+
+COBOL and Fortran have all 12 alpha, mixing-rule, kij and stable-flash functions. See cobol/README.md.
