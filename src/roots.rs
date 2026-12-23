@@ -57,6 +57,9 @@
 use crate::eos::{Family, Phase, Reduced};
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Field, Lim, Measured, Propagated, Seam, Uncertain, UncertainError, Unavailable, assemble, prepare,
+};
 
 /// The real roots `Z > B` of `Z^3 + c2 Z^2 + c1 Z + c0 = 0`, ascending.
 ///
@@ -274,6 +277,391 @@ pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, 
         }
     }
     value(chosen)
+}
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----------------------------------------------
+//
+// The slope of a root is the implicit derivative of the cubic, `dZ = -(f_A dA + f_B dB)/f_Z`.
+// A seam is a change of the identity of the chosen root (its index or the root count) within
+// 2 standard deviations; it is found by sampling and bisection with the plain function in `f64`.
+
+/// The roots with their standard deviations: one [`Field`] for each of the three slots.
+///
+/// An unused slot (index `count` or more) is unavailable with the reason `no such root`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct RootsU<T> {
+    /// Number of roots greater than `B`, from 1 to 3.
+    pub count: usize,
+    /// The roots in ascending order.
+    pub z: [Field<T>; 3],
+}
+
+/// [`RootsU`] with the gradient `[dZ/dA, dZ/dB]` of each slot (zeros for an unavailable slot).
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct RootsPropagated<T> {
+    /// Number of roots greater than `B`, from 1 to 3.
+    pub count: usize,
+    /// The roots in ascending order.
+    pub z: [Field<T>; 3],
+    /// The partial derivatives of each slot with respect to `[a, b]`.
+    pub gradient: [[T; 2]; 3],
+}
+
+const NAMES_AB: [&str; 2] = ["a", "b"];
+
+fn lims_ab() -> [Lim; 2] {
+    [
+        Lim {
+            name: "a",
+            lo: 0.0,
+            lo_open: false,
+            hi: f64::INFINITY,
+        },
+        Lim::positive("b"),
+    ]
+}
+
+/// The implicit slopes `[dZ/dA, dZ/dB]` of the root `z`; none at a double root.
+pub(crate) fn root_grad(family: Family, a: f64, b: f64, z: f64) -> Option<[f64; 2]> {
+    let (d1, d2) = family.deltas::<f64>();
+    let (u, w) = (d1 + d2, d1 * d2);
+    let c2 = (u - 1.0) * b - 1.0;
+    let c1 = (a + w * b * b) - u * b * (b + 1.0);
+    let fz = (3.0 * z + 2.0 * c2) * z + c1;
+    let scale = 3.0 * z * z + 2.0 * c2.abs() * z.abs() + c1.abs();
+    if !fz.is_finite() || fz.abs() <= 1e-12 * scale {
+        return None;
+    }
+    let fa = z - b;
+    let fb = (u - 1.0) * z * z + (2.0 * w * b - u * (2.0 * b + 1.0)) * z
+        - (a + w * (3.0 * b * b + 2.0 * b));
+    let g = [-fa / fz, -fb / fz];
+    (g[0].is_finite() && g[1].is_finite()).then_some(g)
+}
+
+/// Identity, value and slopes of one output at `(a, b)`; `None` when the plain call fails.
+type Eval<'a> = &'a dyn Fn(f64, f64) -> Option<(u32, f64, Option<[f64; 2]>)>;
+
+/// Looks for a change of identity within 2 standard deviations of `(a, b)`; gives the seam
+/// with the largest step of the output value.
+fn find_seam(x: [f64; 2], u: [f64; 2], eval: Eval<'_>) -> Option<Seam<2>> {
+    let (nom_id, _, nom_grad) = eval(x[0], x[1])?;
+    let mut best: Option<Seam<2>> = None;
+    for da in [-2.0, 0.0, 2.0] {
+        for db in [-2.0, 0.0, 2.0] {
+            let skip = (da == 0.0 && db == 0.0)
+                || (da != 0.0 && u[0] == 0.0)
+                || (db != 0.0 && u[1] == 0.0);
+            let end = [x[0] + da * u[0], x[1] + db * u[1]];
+            if skip || end[0] < 0.0 || end[1] <= 0.0 {
+                continue;
+            }
+            let at = |t: f64| [x[0] + t * (end[0] - x[0]), x[1] + t * (end[1] - x[1])];
+            let same = |t: f64| {
+                let p = at(t);
+                eval(p[0], p[1]).map(|e| e.0)
+            };
+            if same(1.0) == Some(nom_id) {
+                continue;
+            }
+            let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+            for _ in 0..60 {
+                let mid = 0.5 * (lo + hi);
+                if same(mid) == Some(nom_id) {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            let (pl, ph) = (at(lo), at(hi));
+            let v_lo = eval(pl[0], pl[1]).map_or(f64::NAN, |e| e.1);
+            let other = eval(ph[0], ph[1]);
+            let v_hi = other.map_or(f64::NAN, |e| e.1);
+            let step = (v_hi - v_lo).abs();
+            let g_other = other.and_then(|e| e.2);
+            let (grads, step) = match (nom_grad, g_other) {
+                (Some(g0), Some(g1)) => ([g0, g1], step),
+                _ => ([[0.0; 2]; 2], f64::NAN),
+            };
+            let better = best
+                .as_ref()
+                .is_none_or(|b| step.is_nan() || (!b.step.is_nan() && step > b.step));
+            if better {
+                best = Some(Seam {
+                    input: if da != 0.0 { "a" } else { "b" },
+                    grads,
+                    step,
+                });
+            }
+        }
+    }
+    best
+}
+
+fn to_field<T: Float>(r: Result<Propagated<T, 2>, UncertainError>) -> (Field<T>, [T; 2]) {
+    match r {
+        Ok(p) => (Ok(p.output), p.gradient),
+        Err(UncertainError::Unavailable(un)) => (Err(un), [T::ZERO; 2]),
+        Err(_) => (
+            Err(Unavailable {
+                reason: "std_dev or gradient is not finite",
+            }),
+            [T::ZERO; 2],
+        ),
+    }
+}
+
+const NO_SLOPE: Unavailable = Unavailable {
+    reason: "the derivative at a double root is not finite or has no single value",
+};
+
+fn roots_core<T: Float>(
+    family: Family,
+    x: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<RootsPropagated<T>, UncertainError> {
+    let inp = prepare(NAMES_AB, &x, &std_dev, corr)?;
+    let roots = z_roots(family, x[0], x[1])?;
+    let exact = inp.u.iter().all(|u| *u == 0.0);
+    let mut out = RootsPropagated {
+        count: roots.count,
+        z: [Err(Unavailable {
+            reason: "no such root",
+        }); 3],
+        gradient: [[T::ZERO; 2]; 3],
+    };
+    for (i, (slot, grad)) in out.z.iter_mut().zip(out.gradient.iter_mut()).enumerate() {
+        if i >= roots.count {
+            continue;
+        }
+        let v = roots.z.get(i).copied().unwrap_or(T::ZERO);
+        let eval = |a: f64, b: f64| {
+            let r = z_roots::<f64>(family, a, b).ok()?;
+            let id = u32::try_from(r.count).ok()?;
+            let zi = r.z.get(i).copied().filter(|_| i < r.count);
+            Some((
+                id,
+                zi.unwrap_or(f64::NAN),
+                zi.and_then(|z| root_grad(family, a, b, z)),
+            ))
+        };
+        let Some((_, _, Some(g))) = eval(inp.x[0], inp.x[1]) else {
+            *slot = if exact && !strict {
+                Ok(Uncertain {
+                    value: v,
+                    std_dev: T::ZERO,
+                    warning: None,
+                })
+            } else {
+                Err(NO_SLOPE)
+            };
+            continue;
+        };
+        let seam = find_seam(inp.x, inp.u, &eval);
+        let (f, gr) = to_field(assemble(v, &inp, g, lims_ab(), seam));
+        *slot = f;
+        *grad = gr;
+    }
+    Ok(out)
+}
+
+/// `z_roots` with standard deviations of `a` and `b`; the gradient of each slot is `[dZ/da, dZ/db]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass the values `[a, b]`, their standard deviations and an optional correlation matrix.
+/// A slot is unavailable at a double root, where the slope is not finite, and where the root
+/// count changes within 2 standard deviations by more than 1 percent of its std_dev.
+///
+/// Valid range: `a` finite and at least 0, `b` finite and positive.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, roots::z_roots_propagate};
+/// let r = z_roots_propagate(Family::Pr, [0.0_f64, 0.125], [0.0, 0.001], None).unwrap();
+/// assert!(r.z[0].unwrap().std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`z_roots`] and the module [`crate::uncertain`].
+pub fn z_roots_propagate<T: Float>(
+    family: Family,
+    x: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<RootsPropagated<T>, UncertainError> {
+    roots_core(family, x, std_dev, corr, true)
+}
+
+/// `z_roots` for a measured `a` and a measured `b`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function. When all inputs are exact the
+/// result is the plain value with std_dev 0, also at a double root.
+///
+/// Valid range: as [`z_roots_propagate`].
+///
+/// # Errors
+///
+/// As [`z_roots_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, roots::z_roots_u, uncertain::Measured};
+/// let b = Measured::new(0.125_f64, 0.001).unwrap();
+/// let r = z_roots_u(Family::Pr, Measured::exact(0.0), b).unwrap();
+/// assert_eq!(r.count, 1);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`z_roots`] and the module [`crate::uncertain`].
+pub fn z_roots_u<T: Float>(
+    family: Family,
+    a: Measured<T>,
+    b: Measured<T>,
+) -> Result<RootsU<T>, UncertainError> {
+    let r = roots_core(
+        family,
+        [a.value(), b.value()],
+        [a.std_dev(), b.std_dev()],
+        None,
+        false,
+    )?;
+    Ok(RootsU {
+        count: r.count,
+        z: r.z,
+    })
+}
+
+fn phase_core<T: Float>(
+    family: Family,
+    x: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    phase: Phase,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let inp = prepare(NAMES_AB, &x, &std_dev, corr)?;
+    let v = z_phase(family, x[0], x[1], phase)?;
+    let eval = |a: f64, b: f64| {
+        let r = z_roots::<f64>(family, a, b).ok()?;
+        let z = z_phase::<f64>(family, a, b, phase).ok()?;
+        let idx = r.z.iter().take(r.count).position(|c| *c == z)?;
+        let id = u32::try_from(idx * 4 + r.count).ok()?;
+        Some((id, z, root_grad(family, a, b, z)))
+    };
+    let exact = inp.u.iter().all(|u| *u == 0.0);
+    let Some((_, _, Some(g))) = eval(inp.x[0], inp.x[1]) else {
+        if exact && !strict {
+            return Ok(Propagated {
+                output: Uncertain {
+                    value: v,
+                    std_dev: T::ZERO,
+                    warning: None,
+                },
+                gradient: [T::ZERO; 2],
+            });
+        }
+        return Err(UncertainError::Unavailable(NO_SLOPE));
+    };
+    let seam = find_seam(inp.x, inp.u, &eval);
+    assemble(v, &inp, g, lims_ab(), seam)
+}
+
+/// `z_phase` with standard deviations; the inputs and the gradient are `[a, b]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// A change of the selected root within 2 standard deviations (the root count, or the
+/// stable root switch) gives a corner with the `near_limit` warning when the step is at most
+/// 1 percent of the std_dev, else the error [`UncertainError::Unavailable`].
+///
+/// Valid range: `a` finite and at least 0, `b` finite and positive.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`], and [`UncertainError::Unavailable`] at a jump or a double root.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, Phase, roots::z_phase_propagate};
+/// let x = [0.0_f64, 0.125];
+/// let p = z_phase_propagate(Family::Pr, x, [0.0, 0.001], None, Phase::Stable).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`z_phase`] and the module [`crate::uncertain`].
+pub fn z_phase_propagate<T: Float>(
+    family: Family,
+    x: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    phase: Phase,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    phase_core(family, x, std_dev, corr, phase, true)
+}
+
+/// `z_phase` for a measured `a` and a measured `b`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function; `phase` stays plain.
+///
+/// Valid range: as [`z_phase_propagate`].
+///
+/// # Errors
+///
+/// As [`z_phase_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, Phase, roots::z_phase_u, uncertain::Measured};
+/// let (a, b) = (Measured::exact(0.0_f64), Measured::exact(0.125));
+/// let z = z_phase_u(Family::Pr, a, b, Phase::Stable).unwrap();
+/// assert_eq!(z.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`z_phase`] and the module [`crate::uncertain`].
+pub fn z_phase_u<T: Float>(
+    family: Family,
+    a: Measured<T>,
+    b: Measured<T>,
+    phase: Phase,
+) -> Result<Uncertain<T>, UncertainError> {
+    phase_core(
+        family,
+        [a.value(), b.value()],
+        [a.std_dev(), b.std_dev()],
+        None,
+        phase,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 #[cfg(test)]
