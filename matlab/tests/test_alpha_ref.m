@@ -22,7 +22,8 @@ function test_alpha_ref()
         want = str2double(c{14});
         fam = families.(c{2});
         form = forms.(c{3});
-        head = num2cell([fam, form, p, cm, t]);
+        comp = struct('tc', cm(1), 'pc', cm(2), 'omega', cm(3));
+        head = {fam, form, p(1), p(2), p(3), comp, t};
         phase = double(strcmp(c{12}, 'Vapor'));
         switch c{1}
             case 'alpha_derivs'
