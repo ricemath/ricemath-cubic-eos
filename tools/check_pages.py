@@ -19,7 +19,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
@@ -144,7 +144,7 @@ def check(root: Path) -> list[str]:
                       if not re.search(rf"\*\*{label}:\*\*\s*(?!\s|\*\*)\S", body))
     paths = [root / path for path in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "java/README.md")]
+              "fortran/README.md", "java/README.md", "csharp/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     rust_only = {heading for heading, body in blocks
                  if "**Availability:** Rust only." in body
