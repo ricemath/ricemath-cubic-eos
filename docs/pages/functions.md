@@ -1040,6 +1040,10 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 ### m_factor_batch
 **In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
 
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the same m-factor rule to each input lane. It processes chunks of at most 64 while retaining the scalar function's omega range and PR78 switch. A failure can leave earlier output entries written.
+
+**How it fits:** Use [`m_factor`](#m_factor) for one value or [`alpha_batch`](#alpha_batch) for full temperature multipliers.
+
 **Inputs:** `family`, `omega` (slice, each finite in [-1, 3]), `out` (slice of results, same length as `omega`).
 
 **Result:** Each lane of `out` holds the value or the error of `m_factor` for that element.
@@ -1050,6 +1054,10 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 ### alpha_batch
 **In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
+
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the alpha rule to corresponding omega and temperature-ratio entries. Each lane needs a positive temperature ratio and root factor, just as in the scalar call. Chunks contain at most 64 values, and errors can leave partial output.
+
+**How it fits:** Use [`alpha`](#alpha) for one value or [`m_factor_batch`](#m_factor_batch) for only the factors.
 
 **Inputs:** `family`, `omega` (slice), `tr` (slice, same length), `out` (slice of results, same length).
 
@@ -1062,6 +1070,10 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 ### ln_phi_shift_batch
 **In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
 
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) evaluates the volume-shift correction for each supplied lane. It multiplies negative shift by pressure divided by gas constant times temperature. Each lane follows the scalar input rules; chunks contain at most 64 values and can leave partial output on failure.
+
+**How it fits:** Use [`ln_phi_shift`](#ln_phi_shift) for a single correction or [`translated_volume`](#translated_volume) for the associated volume adjustment.
+
 **Inputs:** `c`, `t`, `p` (slices of the same length) and `out` (slice of results, same length).
 
 **Result:** Each lane of `out` holds the value or the error of `ln_phi_shift` for that triple.
@@ -1072,6 +1084,10 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 ### force_scalar_kernel
 **In plain words:** Makes the batch functions use the scalar kernel. It exists with the `simd` feature. Tests use it to compare the kernels.
+
+**More detail:** This control selects the scalar path instead of a [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) kernel when such a kernel is available. It changes dispatch rather than the physical model. The setting applies across threads, so coordinate callers that change it.
+
+**How it fits:** Use it when comparing execution paths of [`m_factor_batch`](#m_factor_batch) or [`alpha_batch`](#alpha_batch).
 
 **Inputs:** `on` (true forces the scalar kernel, false lets the processor check choose).
 
@@ -1089,6 +1105,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### from_f64
 **In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
 
+**More detail:** This [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) expresses an f64 input in the target Float type. Choosing f32 rounds to its smaller set of representable numbers; choosing f64 retains the value. Large finite f64 values can become infinity in f32.
+
+**How it fits:** Use [`to_f64`](#to_f64) for the reverse direction and [`is_finite`](#is_finite) to detect an infinite result.
+
 **Inputs:** `v` (units unchanged): any f64 value, including NaN and infinity.
 
 **Result:** The nearest value in the target f32 or f64 type.
@@ -1099,6 +1119,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### to_f64
 **In plain words:** Converts a stored number to f64. Use it to inspect or report a generic result.
+
+**More detail:** This [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) expresses the value as f64. Every finite f32 value fits exactly in f64, so widening introduces no rounding error. An f64 value is unchanged.
+
+**How it fits:** Use [`from_f64`](#from_f64) when entering generic code; widening does not recover digits already lost there.
 
 **Inputs:** `self` (units unchanged): any f32 or f64 value.
 
@@ -1111,6 +1135,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### abs
 **In plain words:** Gives the size of a number without its sign. Use it to compare errors.
 
+**More detail:** The [absolute-value operation](https://en.wikipedia.org/wiki/Absolute_value) returns magnitude by clearing the sign. It introduces no rounding for a finite floating-point input. NaN remains NaN and either infinity becomes positive infinity.
+
+**How it fits:** Apply [`is_finite`](#is_finite) when magnitude must be a usable finite value.
+
 **Inputs:** `self` (units unchanged): any number.
 
 **Result:** The absolute value.
@@ -1121,6 +1149,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### sqrt
 **In plain words:** Finds the nonnegative number whose square is your input. Use it in model calculations.
+
+**More detail:** The [square root](https://en.wikipedia.org/wiki/Square_root) is the nonnegative number whose square equals the input. The implementation delegates to libm in the selected precision. Negative inputs produce NaN rather than a library Error.
+
+**How it fits:** Use [`cbrt`](#cbrt) for a cube root, which also accepts negative real inputs.
 
 **Inputs:** `self` (input units): use a value >= 0 for a real result.
 
@@ -1133,6 +1165,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### cbrt
 **In plain words:** Finds the number whose cube is your input. Use it when solving cubic expressions.
 
+**More detail:** The [cube root](https://en.wikipedia.org/wiki/Cube_root) is the real number whose cube equals the input. It keeps the sign of a negative input. The implementation delegates to libm in the selected precision.
+
+**How it fits:** Use [`sqrt`](#sqrt) for square roots or [`abs`](#abs) when only magnitude is needed.
+
 **Inputs:** `self` (input units): any number, including negative values.
 
 **Result:** The cube root; its units are the cube root of the input units.
@@ -1143,6 +1179,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### exp
 **In plain words:** Converts a natural logarithm back to its value. Use it to recover K or phi from a log value.
+
+**More detail:** The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) raises e to the input power. This maps a logarithmic quantity back to an ordinary positive scale using libm. Extreme inputs can overflow to infinity or underflow to zero.
+
+**How it fits:** Use [`ln`](#ln) for the inverse on positive values and [`is_finite`](#is_finite) to detect overflow.
 
 **Inputs:** `self` (1): any exponent.
 
@@ -1155,6 +1195,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### ln
 **In plain words:** Finds the natural logarithm of a positive value. Use it to work with large ratios.
 
+**More detail:** The [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) gives the power of e corresponding to a positive input. The operation uses libm in the selected precision. Zero gives negative infinity, and a negative input gives NaN.
+
+**How it fits:** Use [`ln_1p`](#ln_1p) for the logarithm of one plus a small value, or [`exp`](#exp) for the inverse.
+
 **Inputs:** `self` (1): use a value > 0 for a finite result.
 
 **Result:** The dimensionless natural logarithm.
@@ -1165,6 +1209,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### ln_1p
 **In plain words:** Finds the logarithm of one plus a small change. Use it to keep small changes accurate.
+
+**More detail:** The [log-one-plus operation](https://en.wikipedia.org/wiki/Natural_logarithm) evaluates the natural logarithm of one plus the input. Its libm implementation avoids losing a small input by first rounding the sum to one. Inputs below minus one give NaN, and minus one gives negative infinity.
+
+**How it fits:** Use [`ln`](#ln) for a directly supplied positive argument; [`log_term`](#log_term) uses this stable idea in residual properties.
 
 **Inputs:** `self` (1): use a value > -1 for a finite result.
 
@@ -1177,6 +1225,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### cos
 **In plain words:** Finds the cosine of an angle. Use it in the three-root cubic calculation.
 
+**More detail:** The [cosine function](https://en.wikipedia.org/wiki/Trigonometric_functions) maps an angle in radians to a value between minus one and one. It uses libm in the selected precision. Infinite angles give NaN.
+
+**How it fits:** Use [`acos`](#acos) for a principal inverse angle in the range zero to pi.
+
 **Inputs:** `self` (rad): any finite angle for a defined result.
 
 **Result:** A dimensionless value in [-1, 1] for finite input.
@@ -1187,6 +1239,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### acos
 **In plain words:** Finds the angle with a given cosine. Use it in the three-root cubic calculation.
+
+**More detail:** The [inverse cosine](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) returns the principal angle whose cosine is the input. It uses libm and returns radians from zero to pi. Inputs outside [-1, 1] produce NaN.
+
+**How it fits:** Use [`cos`](#cos) for the forward operation and [`is_finite`](#is_finite) when checking a computed angle.
 
 **Inputs:** `self` (1): use a finite value in [-1, 1].
 
@@ -1199,6 +1255,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### mul_add
 **In plain words:** Multiplies two numbers and adds a third with one final rounding. Use it to keep a small balance accurate.
 
+**More detail:** The [fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation) multiplies self by the first argument and adds the second with one final rounding. A separate multiplication followed by addition can round twice and lose a small remainder. The implementation uses libm; extreme inputs can still give nonfinite results.
+
+**How it fits:** Use [`is_finite`](#is_finite) to check the result; [`rachford_rice`](#rachford_rice) uses this operation in its denominators.
+
 **Inputs:** `self`, `a`: numbers with any units whose product has the units of b. `b`: number with the same units as the product; all numeric values are accepted.
 
 **Result:** The rounded product plus b, in the units of b.
@@ -1209,6 +1269,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### is_finite
 **In plain words:** Tells you whether a number can be used as a finite value. Use it to detect infinity or an undefined result.
+
+**More detail:** This [floating-point classification](https://en.wikipedia.org/wiki/IEEE_754) checks whether a value is neither an infinity nor NaN. It returns a Boolean without approximating the input. True includes zero and negative values, so positivity must be checked separately.
+
+**How it fits:** Use it after [`from_f64`](#from_f64) or [`exp`](#exp) when overflow is possible.
 
 **Inputs:** `self` (any units): any number.
 
@@ -1223,6 +1287,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 ### ph_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
+**More detail:** This [enthalpy-based flash](https://en.wikipedia.org/wiki/Flash_evaporation) integrates the supplied ideal-gas heat capacities and adds the EOS enthalpy departure. [Bisection](https://en.wikipedia.org/wiki/Bisection_method) varies temperature around PT flashes until the energy target is met. Pure coexistence uses a [lever rule](https://en.wikipedia.org/wiki/Lever_rule); mixture results inherit the inner PT flash limitations and require valid heat-capacity data across the interval.
+
+**How it fits:** Use [`residual_enthalpy`](#residual_enthalpy) for a correction at known temperature, or [`ps_flash`](#ps_flash) for an entropy target.
+
 **Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
 
 **Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
@@ -1235,6 +1303,10 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 ### ps_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**More detail:** This [entropy-based flash](https://en.wikipedia.org/wiki/Flash_evaporation) integrates heat capacity divided by temperature and adds ideal mixing and residual entropy terms. [Bisection](https://en.wikipedia.org/wiki/Bisection_method) adjusts temperature around PT flashes to match the entropy target. Pure coexistence uses a [lever rule](https://en.wikipedia.org/wiki/Lever_rule); the caller's heat-capacity data must apply throughout the temperature interval.
+
+**How it fits:** Use [`residual_entropy`](#residual_entropy) at a known state or [`ph_flash`](#ph_flash) when the target is enthalpy.
 
 **Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
 
@@ -1286,6 +1358,10 @@ See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures a
 
 **In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
 
+**More detail:** The Michelsen-style stability screen tests two trial compositions before solving a split. An unstable feed proceeds through [successive substitution](https://en.wikipedia.org/wiki/Fixed-point_iteration), guarded acceleration and [Newton updates](https://en.wikipedia.org/wiki/Newton%27s_method) near convergence. Two trials do not prove global stability, and the split retains a 500-iteration cap. A nonnegative screen reports Single with a NaN vapor fraction.
+
+**How it fits:** Use [`pt_flash`](#pt_flash) for the original solver or [`stability_test`](#stability_test) for screening alone.
+
 **Availability:** Rust only.
 
 **Inputs:** A mixture, nonnegative feed amounts, temperature in K, pressure in Pa, caller scratch with `n*n + 12*n` entries, and two output slices with `n` entries each. Temperature and pressure must be finite and positive.
@@ -1309,6 +1385,10 @@ assert!(result.v.is_nan());
 ### phase_envelope
 
 **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**More detail:** The [numerical continuation method](https://en.wikipedia.org/wiki/Numerical_continuation) follows equal-fugacity states from an initial bubble point. Each new point uses a Newton correction after a step in the fastest-changing log coordinate. The default positive step is 1/32; reported maxima belong only to the returned samples and do not certify a critical point.
+
+**How it fits:** Use [`phase_envelope_with_options`](#phase_envelope_with_options) to choose the branch and step, or [`full_phase_envelope`](#full_phase_envelope) to join branches at a solved critical point.
 
 **Availability:** Rust only.
 
@@ -1335,6 +1415,10 @@ assert_eq!(summary.written, 4);
 
 **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
 
+**More detail:** This [continuation method](https://en.wikipedia.org/wiki/Numerical_continuation) uses the same equations as the default tracer while selecting either a fixed-liquid bubble branch or a fixed-vapor dew branch. The signed step initially raises or lowers temperature. Its nonzero magnitude must be at most one, and a singular or nonconvergent boundary can end the trace after a valid prefix.
+
+**How it fits:** Use [`phase_envelope`](#phase_envelope) for default bubble tracing or [`full_phase_envelope`](#full_phase_envelope) to seek joined branches and refined maxima.
+
 **Availability:** Rust only.
 
 **Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
@@ -1348,6 +1432,10 @@ assert_eq!(summary.written, 4);
 ### critical_work_size
 
 **In plain words:** Tells you how many scratch entries the mixture critical-point solver needs.
+
+**More detail:** This size calculation uses [saturating arithmetic](https://en.wikipedia.org/wiki/Saturation_arithmetic) to count temporary floating-point entries. It evaluates twice the square of the component count plus ten times that count. Overflow returns the largest usize value, which is a size-limit signal rather than practical storage.
+
+**How it fits:** Use the result to prepare work for [`critical_point`](#critical_point) or [`critical_point_from`](#critical_point_from).
 
 **Availability:** Rust only.
 
@@ -1363,6 +1451,10 @@ assert_eq!(summary.written, 4);
 
 **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
 
+**More detail:** The [critical-point calculation](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)) seeks the state where the two phases become identical. It starts from the feed-weighted component critical temperature and a volume of 3.9 times mixture co-volume. It then runs the same local solver as the caller-seeded variant, so a default guess does not guarantee convergence.
+
+**How it fits:** Use [`critical_work_size`](#critical_work_size) for storage, or [`critical_point_from`](#critical_point_from) when you have a better estimate.
+
 **Availability:** Rust only.
 
 **Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
@@ -1376,6 +1468,10 @@ assert_eq!(summary.written, 4);
 ### critical_point_from
 
 **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**More detail:** The critical conditions require a zero smallest [eigenvalue](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of the chemical-potential derivative matrix and a zero cubic derivative along its null direction. Damped [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust log temperature and log volume from your estimate. Numerical differences limit relative accuracy to about the square root of machine epsilon; the local solve need not find every critical solution.
+
+**How it fits:** Use [`critical_work_size`](#critical_work_size) for storage or [`critical_point`](#critical_point) to choose a default estimate.
 
 **Availability:** Rust only.
 
@@ -1391,6 +1487,10 @@ assert_eq!(summary.written, 4);
 
 **In plain words:** Tells you how many scratch entries the joined bubble and dew curve needs.
 
+**More detail:** This storage calculation chooses the larger workspace needed for critical solving and [numerical continuation](https://en.wikipedia.org/wiki/Numerical_continuation). Both stages reuse the same caller-owned scratch slice. Size overflow returns the largest usize value rather than a usable allocation size.
+
+**How it fits:** Call it before [`full_phase_envelope`](#full_phase_envelope); use [`critical_work_size`](#critical_work_size) for a critical solve alone.
+
 **Availability:** Rust only.
 
 **Inputs:** The number of components `n`.
@@ -1404,6 +1504,10 @@ assert_eq!(summary.written, 4);
 ### full_phase_envelope
 
 **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**More detail:** This [continuation calculation](https://en.wikipedia.org/wiki/Numerical_continuation) traces bubble and dew branches toward a separately solved critical point. It joins the samples at that point and uses [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) to refine interior maxima between neighboring samples. Near the singular critical state, continuation can stop within one step, or eight steps after corrector failure. The seed must allow both branches to converge below the critical point.
+
+**How it fits:** Use [`full_envelope_work_size`](#full_envelope_work_size) for storage or [`phase_envelope_with_options`](#phase_envelope_with_options) for a single regular segment.
 
 **Availability:** Rust only.
 
@@ -1425,6 +1529,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **In plain words:** Gives the interaction parameter k_ij of one pair at one temperature. The matrix may be asymmetric.
 
+**More detail:** This temperature-dependent [interaction model](https://en.wikipedia.org/wiki/Combining_rules) adds a constant, a term proportional to temperature and a term proportional to inverse temperature. Pair order can change the result because the matrix can be asymmetric. Missing indices give zero; the accessor itself does not return an Error for an invalid temperature.
+
+**How it fits:** Use it when inspecting data for [`vdw_asym_params`](#vdw_asym_params) or [`wong_sandler_params`](#wong_sandler_params).
+
 **Inputs:** `i`, `j` (index): component numbers. `t` (K): temperature > 0.
 
 **Result:** k_ij = A_ij + B_ij t + C_ij / t, dimensionless. An index outside the matrix gives 0.
@@ -1438,6 +1546,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Availability:** Rust only.
 
 **In plain words:** Finds the mixture a and b with the van der Waals one-fluid rule and an asymmetric, temperature-dependent k_ij. Call it first, then ln_phi_ge.
+
+**More detail:** The [van der Waals mixing rule](https://en.wikipedia.org/wiki/Combining_rules) sums composition-weighted geometric-mean pair attractions. It permits temperature-dependent interactions with different values for the two pair orders. Co-volume remains a mole-fraction average, and work storage retains the partial terms needed for coefficients.
+
+**How it fits:** Pass the resulting parameters and the same work slice to [`ln_phi_ge`](#ln_phi_ge); use [`mixture_params`](#mixture_params) for the symmetric constant-interaction path.
 
 **Inputs:** `mix` (no unit): a MixtureGe. `x` (1 or mol): n finite entries >= 0 with a sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 4 * n entries (GE_WORK * n).
 
@@ -1453,6 +1565,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
 
+**More detail:** The Huron–Vidal [mixing rule](https://en.wikipedia.org/wiki/Excess_Gibbs_energy) adjusts attraction to match caller-supplied excess Gibbs energy in the model's limiting state. Co-volume remains a composition-weighted sum. Supplied activity coefficients provide the component partial terms; the library does not fit or evaluate an activity model.
+
+**How it fits:** Use [`ln_phi_ge`](#ln_phi_ge) with the filled work slice, or [`wong_sandler_params`](#wong_sandler_params) when co-volume must also follow the excess-energy rule.
+
 **Inputs:** `mix`, `x`, `t`, `work` as for vdw_asym_params. `ge` (J/mol): finite molar excess Gibbs energy. `ln_gamma` (1): n finite values at the same t and x.
 
 **Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
@@ -1467,6 +1583,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
 
+**More detail:** The [Wong–Sandler mixing rule](https://en.wikipedia.org/wiki/Wong%E2%80%93Sandler_mixing_rule) combines caller-supplied excess Gibbs energy with a pair-weighted low-density constraint. It solves for co-volume as Q divided by one minus D, then obtains attraction from D times co-volume, gas constant and temperature. A singular denominator or invalid resulting parameters prevents a usable result.
+
+**How it fits:** Pass its result and retained partial terms to [`ln_phi_ge`](#ln_phi_ge), or choose [`huron_vidal_params`](#huron_vidal_params) for a linear co-volume rule.
+
 **Inputs:** As for huron_vidal_params.
 
 **Result:** GeParams (a in Pa m⁶/mol², b in m³/mol); work holds the partial terms.
@@ -1480,6 +1600,10 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 **Availability:** Rust only.
 
 **In plain words:** Finds the natural log of the fugacity coefficient of each component for any rule of this module.
+
+**More detail:** The [Helmholtz-energy derivative method](https://en.wikipedia.org/wiki/Helmholtz_free_energy) converts mixture attraction, co-volume and their component partial terms into log fugacity coefficients. The selected mixing rule must have filled the work slice for exactly this state. The routine requires a valid Z greater than B; it does not choose the phase root for you.
+
+**How it fits:** First call [`vdw_asym_params`](#vdw_asym_params), [`huron_vidal_params`](#huron_vidal_params) or [`wong_sandler_params`](#wong_sandler_params), then select Z with [`z_phase`](#z_phase).
 
 **Inputs:** `mix`, `params` (the result of the rule), `t` (K), `p` (Pa), `z` (1): a root of the cubic with z > B, `work` (the slice that the rule filled), `out` (1): n entries.
 
@@ -1499,6 +1623,10 @@ alpha form, replace `AlphaForm::Rk1949` with its parameterized variant.
 ### alpha_derivs
 
 **In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**More detail:** This [analytic differentiation](https://en.wikipedia.org/wiki/Derivative) evaluates the caller-selected Redlich–Kwong, Twu or Mathias–Copeman alpha rule and its first two temperature derivatives. The rates divide by critical temperature once and twice to convert from temperature ratio to temperature. Mathias–Copeman requires a positive root factor and can have a second-derivative jump at the critical temperature.
+
+**How it fits:** Use [`pure_a_derivs`](#pure_a_derivs) to scale these multipliers to attraction, or [`alpha`](#alpha) for the family's built-in rule.
 
 **Availability:** Rust only.
 
@@ -1520,6 +1648,10 @@ assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
 ### pure_a_derivs
 
 **In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**More detail:** The [cubic attraction construction](https://en.wikipedia.org/wiki/Cubic_equations_of_state) multiplies alpha and both derivatives by the same critical attraction scale. The family supplies the scale and shape constants while the caller-selected form supplies temperature dependence. Redlich–Kwong 1949 should be paired with the SRK family constants; finite parameters do not establish a fitted model's accuracy.
+
+**How it fits:** Use [`alpha_derivs`](#alpha_derivs) for multipliers alone or [`pressure_alpha`](#pressure_alpha) to calculate pressure from the scaled attraction.
 
 **Availability:** Rust only.
 
@@ -1545,6 +1677,10 @@ assert!((d.value - a).abs() <= 1e-12 * a);
 
 **In plain words:** Calculates the pressure of one substance using a chosen alpha form.
 
+**More detail:** The [cubic pressure equation](https://en.wikipedia.org/wiki/Cubic_equations_of_state) uses the selected alpha form for attraction and the family for shape and co-volume. It subtracts attraction from the particle-space pressure term. Volume must exceed co-volume, and a finite negative model pressure is allowed.
+
+**How it fits:** Use [`pure_a_derivs`](#pure_a_derivs) to inspect attraction or [`z_alpha`](#z_alpha) when pressure is known instead of volume.
+
 **Availability:** Rust only.
 
 **Inputs:** `family`, `form`, valid component data, finite positive `t` in K, and finite positive molar volume `v` in m³/mol greater than the co-volume b.
@@ -1567,6 +1703,10 @@ assert!(p > 0.0);
 ### z_alpha
 
 **In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**More detail:** The [cubic root calculation](https://en.wikipedia.org/wiki/Cubic_equation) scales the chosen pure attraction and co-volume with temperature and pressure. It then selects the liquid, vapor or least-Gibbs-energy root. The selected form replaces the family's built-in alpha rule, and a physical root must remain above reduced co-volume.
+
+**How it fits:** Use [`pressure_alpha`](#pressure_alpha) for the volume-to-pressure direction or [`ln_phi_alpha`](#ln_phi_alpha) for a coefficient with its matching root.
 
 **Availability:** Rust only.
 
@@ -1591,6 +1731,10 @@ assert!(z > 0.9 && z < 1.0);
 
 **In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
 
+**More detail:** The [Helmholtz-energy derivative method](https://en.wikipedia.org/wiki/Helmholtz_free_energy) evaluates a pure-fluid log fugacity coefficient after selecting the requested root. Attraction follows the caller-selected alpha form. Returning the coefficient and Z together keeps the two results tied to one phase; a missing physical root causes failure.
+
+**How it fits:** Use [`z_alpha`](#z_alpha) for Z alone or [`mixture_ln_phi_alpha`](#mixture_ln_phi_alpha) for multiple components.
+
 **Availability:** Rust only.
 
 **Inputs:** The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`.
@@ -1613,6 +1757,10 @@ assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 ### mixture_pressure_alpha
 
 **In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**More detail:** The [one-fluid mixing rule](https://en.wikipedia.org/wiki/Combining_rules) combines attractions from the separately supplied component alpha forms. It uses geometric means for pair attraction and mole-fraction averages for co-volume before evaluating cubic pressure. Volume must exceed mixture co-volume; the finite returned pressure can be negative.
+
+**How it fits:** Use [`mixture_z_alpha`](#mixture_z_alpha) when pressure is known, or [`pressure`](#pressure) for the standard family temperature rule.
 
 **Availability:** Rust only.
 
@@ -1644,6 +1792,10 @@ assert!(p > 0.0);
 
 **In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
 
+**More detail:** The [cubic root method](https://en.wikipedia.org/wiki/Cubic_equation) uses mixture parameters built from the caller's component alpha forms. It reduces them at the supplied temperature and pressure and selects the requested phase root. The same composition and forms must be used for any later property comparison.
+
+**How it fits:** Use [`mixture_pressure_alpha`](#mixture_pressure_alpha) for a known volume or [`mixture_ln_phi_alpha`](#mixture_ln_phi_alpha) to return Z with all log coefficients.
+
 **Availability:** Rust only.
 
 **Inputs:** A valid `Mixture`, at least n `forms`, exactly n finite nonnegative amounts `x` with finite positive sum, `Conditions` with finite positive temperature in K and pressure in Pa and a phase choice, and at least `ALPHA_WORK * n` scratch entries.
@@ -1670,6 +1822,10 @@ assert!(z > 0.9 && z < 1.0);
 ### mixture_ln_phi_alpha
 
 **In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**More detail:** The [Helmholtz-energy derivative method](https://en.wikipedia.org/wiki/Helmholtz_free_energy) evaluates component log fugacity coefficients for the selected mixture root. Each component's caller-selected alpha form enters the geometric-mean attraction sum. The returned Z and written coefficients describe the same state; failed calls can leave partial work and output.
+
+**How it fits:** Use [`mixture_z_alpha`](#mixture_z_alpha) for the root alone or [`ln_phi`](#ln_phi) for coefficients under the built-in family temperature rule.
 
 **Availability:** Rust only.
 
