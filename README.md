@@ -3449,7 +3449,7 @@ assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 
 ## Numbers with an uncertainty (Rust)
 
-Each plain function above keeps its form. The `_u` functions take one measured number (value and standard deviation) for each real input, in the order of the plain function. The `_propagate` functions take arrays and an optional correlation matrix, and also return the gradient. The value of the result has the same bits as the plain result. Details are in [the function reference](docs/pages/functions.md).
+Each plain function above keeps its form. The `_u` functions take one measured number (value and standard deviation) for each real input, in the order of the plain function. The `_propagate` functions take arrays and an optional correlation matrix, and also return the gradient. The value of the result has the same bits as the plain result. Details are in [the function reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md).
 
 ### exact
 
