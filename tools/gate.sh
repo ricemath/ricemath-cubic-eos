@@ -264,14 +264,16 @@ mkdir -p target/capi
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_cubiceos.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 printf '#include "ricemath_cubiceos.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+printf '#include "ricemath_cubic_eos_uncertain.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_cubic_eos_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-cubic-eos-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_cubic_eos_capi.a
 
 step "C library: header names equal the exported symbols"
-sed -nE 's/^(int32_t |size_t |const char \*)(rm_cubiceos_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_cubiceos.h | LC_ALL=C sort > target/capi/header-names.txt
-test "$(wc -l < target/capi/header-names.txt)" -eq 105
+sed -nE 's/^(int32_t |size_t |const char \*)(rm_cubiceos_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_cubiceos.h capi/include/ricemath_cubic_eos_uncertain.h | LC_ALL=C sort > target/capi/header-names.txt
+test "$(wc -l < target/capi/header-names.txt)" -eq 114
 nm -g --defined-only target/release/libricemath_cubic_eos_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_cubiceos_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
 diff -u target/capi/header-names.txt target/capi/symbols.txt
 
