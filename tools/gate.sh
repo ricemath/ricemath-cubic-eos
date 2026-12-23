@@ -743,5 +743,10 @@ test -s target/csharp/example.expected
 dotnet target/csharp/example/bin/Release/net10.0/Example.dll > target/csharp/example.log
 diff -u target/csharp/example.expected target/csharp/example.log
 awk '/^```csharp$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md | diff -u csharp/example/Example.cs -
+# The NuGet package: pack for this platform into target/csharp/pkg, check the metadata and the version of
+# Cargo.toml, then build and run the replay against that folder alone (no library variable set).
+bash csharp/pack.sh linux-x64 "$PWD/target/release/libricemath_cubic_eos_capi.so" target/csharp/fixture_results.tsv
+grep -q 'tags: \["v\*"\]' .github/workflows/nuget.yml || fail "nuget.yml must publish on a v* tag only"
+if grep -Eq 'uses:[[:space:]]+ricemath/' .github/workflows/nuget.yml; then fail "nuget.yml names a workflow of another repository"; fi
 
 printf '\nGATE GREEN\n'
