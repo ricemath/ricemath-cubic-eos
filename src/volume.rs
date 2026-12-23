@@ -40,7 +40,9 @@
 //! The translated volume `v_t = v - sum x_i c_i` changes the volume and the fugacity
 //! coefficients (`ln phi_i - c_i P / (R T)`), not the phase equilibrium.
 
+use crate::dual::D;
 use crate::eos::gas;
+use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 use crate::error::{Error, check_finite, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 use crate::mixing::{MIX_WORK, Mixture, mixture_params};
@@ -205,3 +207,82 @@ pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
     check_positive("p", p)?;
     value(-(c * p) / (gas::<T>() * t))
 }
+// ---- Uncertain forms (`_u`, `_propagate`) ----------------------------------------------
+
+/// `ln_phi_shift` with standard deviations; the inputs and the gradient are
+/// `[c, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::volume::ln_phi_shift_propagate;
+/// let p = ln_phi_shift_propagate([1e-5_f64, 300.0, 1e5], [1e-7, 1.0, 100.0], None).unwrap();
+/// assert!(p.gradient[0] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `ln_phi_shift` and the module [`crate::uncertain`].
+pub fn ln_phi_shift_propagate<T: Float>(
+    x: [T; 3],
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    smooth(
+        ["tc", "pc", "omega", "t"],
+        [Lim::positive("tc"), Lim::positive("pc"), LIM_OMEGA, Lim::positive("t")],
+        &x,
+        &std_dev,
+        corr,
+        || ln_phi_shift(x[0], x[1], x[2]),
+        |v| -(v[0] * v[2]) / (D::c(gas::<f64>()) * v[1]),
+    )
+}
+
+/// `ln_phi_shift` for measured inputs `[c, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{volume::ln_phi_shift_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let k = ln_phi_shift_u(e(1e-5_f64), e(300.0), e(1e5)).unwrap();
+/// assert_eq!(k.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `ln_phi_shift` and the module [`crate::uncertain`].
+pub fn ln_phi_shift_u<T: Float>(
+    c: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    ln_phi_shift_propagate([c.value(), t.value(), p.value()], [c.std_dev(), t.std_dev(), p.std_dev()], None).map(|p| p.output)
+}
+
+
