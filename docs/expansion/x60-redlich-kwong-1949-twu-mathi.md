@@ -49,3 +49,5 @@ arguments. The reference data and generator are unchanged by the documentation f
 - Mathias-Copeman uses c2 and c3 only below Tc; at and above Tc it uses c1 alone.
   Its second derivative can be discontinuous at Tc. Parameter validity beyond
   finite values and a positive root factor is the caller's responsibility.
+
+Go has the alpha functions now (go/alpha.go). Go `mixing_ge`, Ada, WebAssembly and Excel are not done yet.

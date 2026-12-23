@@ -138,6 +138,9 @@ impl<'a, T: Float> KijModel<'a, T> {
     /// [`KijModel::new`] and [`vdw_asym_params`].
     #[must_use]
     pub fn value(&self, i: usize, j: usize, t: T) -> T {
+        if i >= self.n || j >= self.n {
+            return T::ZERO;
+        }
         let idx = i * self.n + j;
         let c = at(self.c, idx);
         let cterm = if c == T::ZERO { T::ZERO } else { c / t };
