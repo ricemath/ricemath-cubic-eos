@@ -15,3 +15,4 @@ The rerun uses a writable cache under target without altering tracked settings. 
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
+The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
