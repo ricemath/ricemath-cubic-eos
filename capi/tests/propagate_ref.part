@@ -1,0 +1,61 @@
+
+#[test]
+fn replay_matches_reference_file() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let path = format!("{root}/../tests/data/uncertain_reference.tsv");
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut rows = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let fam: i32 = f[0].parse().unwrap();
+        let linked = f[1] == "1";
+        let n: Vec<f64> = f[2..].iter().map(|v| v.parse().unwrap()).collect();
+        let (x, u, value, grad, std) = (&n[0..4], &n[4..8], n[8], &n[9..13], n[13]);
+        let mut m = [0.0_f64; 16];
+        for (i, d) in m.iter_mut().enumerate() {
+            *d = if i / 4 == i % 4 {
+                1.0
+            } else if linked {
+                0.1
+            } else {
+                0.0
+            };
+        }
+        let cp = if linked { m.as_ptr() } else { null() };
+        let (mut v, mut s, mut g, mut note) = (SENT, SENT, [SENT; 4], 5_i32);
+        // SAFETY: all pointers are valid for the documented lengths.
+        let code = unsafe {
+            p::rm_cubiceos_pure_a_propagate(
+                fam,
+                x.as_ptr(),
+                u.as_ptr(),
+                cp,
+                &raw mut v,
+                &raw mut s,
+                g.as_mut_ptr(),
+                &raw mut note,
+                null_mut(),
+            )
+        };
+        assert_eq!(code, 0, "{line}");
+        assert!((v - value).abs() <= 1e-13 * value.abs(), "value {line}");
+        assert!((s - std).abs() <= 1e-6 * std, "std {line}: {s} vs {std}");
+        for i in 0..4 {
+            let tol = 1e-6 * grad[i].abs().max(1e-12 * value.abs());
+            assert!((g[i] - grad[i]).abs() <= tol, "grad {i} {line}");
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 36);
+}
+
+#[test]
+fn plain_header_is_byte_exact() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let plain = std::fs::read(format!("{root}/include/ricemath_cubiceos.h")).unwrap();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in &plain {
+        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    assert_eq!((plain.len(), h), (23084, 0x34fd_a2f9_7d40_df6e));
+}

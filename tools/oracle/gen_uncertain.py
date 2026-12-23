@@ -40,7 +40,7 @@ def row(family: int, k: int, linked: int) -> str:
 
     grad = [mpmath.diff(fn, x, tuple(int(i == j) for j in range(4))) for i in range(4)]
     var = mpmath.fsum(
-        grad[i] * grad[j] * u[i] * u[j] * (1 if (i == j or not linked) is True else mp.mpf("0.1"))
+        grad[i] * grad[j] * u[i] * u[j] * (1 if i == j else (mp.mpf("0.1") if linked else 0))
         for i in range(4)
         for j in range(4)
     )
