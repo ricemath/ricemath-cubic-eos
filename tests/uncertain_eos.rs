@@ -1,5 +1,6 @@
 //! Uncertain forms of the `eos` functions: value bits, gradient, limits, seams, matrices.
 
+use ricemath_cubic_eos::Float;
 use ricemath_cubic_eos::eos::{
     alpha_propagate, alpha_u, m_factor_propagate, m_factor_u, pure_a_propagate, pure_a_u,
     pure_da_dt_propagate, pure_da_dt_u,
@@ -46,10 +47,10 @@ fn value_has_the_bits_of_the_plain_result() {
         for w in [-0.2_f64, 0.0, 0.3, 0.7, 2.5] {
             let u = m_factor_u(fam, Measured::new(w, 0.001).unwrap()).unwrap();
             assert_eq!(u.value.to_bits(), m_factor(fam, w).unwrap().to_bits());
-            let u = m_factor_u(fam, Measured::new(w as f32, 0.001).unwrap()).unwrap();
+            let u = m_factor_u(fam, Measured::new(f32::from_f64(w), 0.001).unwrap()).unwrap();
             assert_eq!(
                 u.value.to_bits(),
-                m_factor(fam, w as f32).unwrap().to_bits()
+                m_factor(fam, f32::from_f64(w)).unwrap().to_bits()
             );
             let a = alpha_u(
                 fam,
@@ -111,8 +112,8 @@ fn gradients_match_finite_differences() {
         for x in [[0.2, 0.7], [0.45, 1.3], [0.8, 2.0]] {
             let p = alpha_propagate(fam, x, [0.01; 2], None).unwrap();
             let fa = |v: &[f64]| alpha(fam, v[0], v[1]).unwrap();
-            for i in 0..2 {
-                assert!(close(p.gradient[i], fd(&fa, &x, i), 1e-6) || fam == Family::VanDerWaals);
+            for (i, g) in p.gradient.iter().enumerate() {
+                assert!(close(*g, fd(&fa, &x, i), 1e-6) || fam == Family::VanDerWaals);
             }
             let q = m_factor_propagate(fam, [x[0]], [0.01], None).unwrap();
             let fm = |v: &[f64]| m_factor(fam, v[0]).unwrap();
@@ -139,7 +140,7 @@ fn correlated_inputs_use_the_full_formula() {
         .map(|(i, j)| g[i] * g[j] * u[i] * u[j] * r[i][j])
         .sum();
     assert!(close(linked.output.std_dev, var.sqrt(), 1e-12));
-    assert!(free.output.std_dev != linked.output.std_dev);
+    assert!((free.output.std_dev - linked.output.std_dev).abs() > 0.0);
 }
 
 #[test]
@@ -268,6 +269,6 @@ fn f32_forms_calculate_in_f64() {
     let x = [300.0_f32, 5e6, 0.1, 250.0];
     let p = pure_a_propagate(Family::Pr, x, [1.0, 1e4, 0.01, 1.0], None).unwrap();
     let q = pure_a_propagate(Family::Pr, x.map(f64::from), [1.0, 1e4, 0.01, 1.0], None).unwrap();
-    assert_eq!(p.output.std_dev, q.output.std_dev as f32);
-    assert_eq!(p.gradient[1], q.gradient[1] as f32);
+    assert_eq!(p.output.std_dev, f32::from_f64(q.output.std_dev));
+    assert_eq!(p.gradient[1], f32::from_f64(q.gradient[1]));
 }
