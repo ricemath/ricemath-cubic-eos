@@ -23,6 +23,10 @@ static size_t split_numbers(char *text, char sep, char inner, double *out, size_
     }
     return n;
 }
+static double form_code(const char *text) {
+    if (strcmp(text, "rk") == 0) { return 0.0; }
+    return strcmp(text, "twu") == 0 ? 1.0 : 2.0;
+}
 static int alpha_row(char *line, AlphaRow *row, char *name, size_t name_cap) {
     char *f[14]; char *cursor = line;
     for (size_t i = 0; i < 14; ++i) {
@@ -31,8 +35,7 @@ static int alpha_row(char *line, AlphaRow *row, char *name, size_t name_cap) {
     }
     (void)snprintf(name, name_cap, "%s", f[0]);
     row->family = strcmp(f[1], "Srk") == 0 ? 1 : 2;
-    double form = strcmp(f[2], "rk") == 0 ? 0.0 : (strcmp(f[2], "twu") == 0 ? 1.0 : 2.0);
-    row->form[0] = form; row->form[1] = strtod(f[3], NULL); row->form[2] = strtod(f[4], NULL); row->form[3] = strtod(f[5], NULL);
+    row->form[0] = form_code(f[2]); row->form[1] = strtod(f[3], NULL); row->form[2] = strtod(f[4], NULL); row->form[3] = strtod(f[5], NULL);
     size_t nc = split_numbers(f[6], ';', ':', row->comps, 9);
     size_t nx = split_numbers(f[7], ';', ';', row->x, 3);
     row->n = nc / 3; row->kij = strtod(f[8], NULL); row->t = strtod(f[9], NULL);
@@ -76,8 +79,29 @@ static XLOPER12 *alpha_call(HMODULE dll, const char *name, const AlphaRow *row) 
     if (strcmp(name, "mixture_pressure_alpha") == 0) { return ((Fn_QQQBB)p)(&mixq, &formsq, &xq, row->t, row->arg); }
     return ((Fn_QQQBBB)p)(&mixq, &formsq, &xq, row->t, row->arg, row->phase);
 }
+static const char *const alpha_functions[] = {"alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha"};
+/* Returns the function index of a row name, or 8 when the name is not one of the eight. */
+static size_t alpha_index(const char *name) {
+    size_t k = 0;
+    while (k < 8 && strcmp(name, alpha_functions[k]) != 0) { ++k; }
+    return k;
+}
+/* Returns 1 when the row matches the reference value. */
+static int alpha_row_ok(HMODULE dll, const char *name, const AlphaRow *row) {
+    const XLOPER12 *out = alpha_call(dll, name, row); int ok = out != NULL;
+    double got = ok ? cell_at(out, row->idx, &ok) : 0.0;
+    if (ok && close_to(got, row->want, 1e-9)) { return 1; }
+    printf("alpha row differs: %s idx %u got %.17g want %.17g\n", name, (unsigned)row->idx, got, row->want);
+    return 0;
+}
+static unsigned alpha_missing(const unsigned *rows) {
+    unsigned bad = 0;
+    for (size_t k = 0; k < 8; ++k) {
+        if (rows[k] == 0) { printf("no rows for %s\n", alpha_functions[k]); ++bad; }
+    }
+    return bad;
+}
 static void alpha_replay(HMODULE dll) {
-    static const char *const functions[] = {"alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha"};
     unsigned rows[8] = {0}; unsigned bad = 0;
     FILE *file = fopen("tests/data/alpha.tsv", "r");
     if (file == NULL) { puts("cannot open tests/data/alpha.tsv"); ++failures; return; }
@@ -85,16 +109,13 @@ static void alpha_replay(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
         if (!alpha_row(line, &row, name, sizeof name)) { ++bad; continue; }
-        for (size_t k = 0; k < 8; ++k) {
-            if (strcmp(name, functions[k]) != 0) { continue; }
-            const XLOPER12 *out = alpha_call(dll, name, &row); int ok = out != NULL;
-            double got = ok ? cell_at(out, row.idx, &ok) : 0.0;
-            if (!ok || !close_to(got, row.want, 1e-9)) { if (bad++ < 5) { printf("alpha row differs: %s idx %u got %.17g want %.17g\n", name, (unsigned)row.idx, got, row.want); } }
-            ++rows[k];
-        }
+        size_t k = alpha_index(name);
+        if (k == 8) { continue; }
+        if (!alpha_row_ok(dll, name, &row)) { ++bad; }
+        ++rows[k];
     }
     (void)fclose(file);
-    for (size_t k = 0; k < 8; ++k) { if (rows[k] == 0) { printf("no rows for %s\n", functions[k]); ++bad; } }
+    bad += alpha_missing(rows);
     printf("XLL alpha rows: %u %u %u %u %u %u %u %u, %u differences\n", rows[0], rows[1], rows[2], rows[3], rows[4], rows[5], rows[6], rows[7], bad);
     check(bad == 0);
 }
