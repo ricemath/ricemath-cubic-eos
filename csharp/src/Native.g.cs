@@ -8,43 +8,43 @@ internal static unsafe partial class Native
 {
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi(void* mixture, double* x, nuint xLen, double t, double p, double z, double* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_ln_phi(void* mixture, double* x, nuint xLen, double t, double p, double z, double* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_ln_phi_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_enthalpy(void* mixture, double* x, nuint xLen, double t, double p, double z, double* out, void* detail);
+    internal static partial int rm_cubiceos_residual_enthalpy(void* mixture, double* x, nuint xLen, double t, double p, double z, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_enthalpy_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* out, void* detail);
+    internal static partial int rm_cubiceos_residual_enthalpy_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_entropy(void* mixture, double* x, nuint xLen, double t, double p, double z, double* out, void* detail);
+    internal static partial int rm_cubiceos_residual_entropy(void* mixture, double* x, nuint xLen, double t, double p, double z, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_entropy_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* out, void* detail);
+    internal static partial int rm_cubiceos_residual_entropy_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_gibbs(void* mixture, double* x, nuint xLen, double t, double p, double z, double* out, void* detail);
+    internal static partial int rm_cubiceos_residual_gibbs(void* mixture, double* x, nuint xLen, double t, double p, double z, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_residual_gibbs_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* out, void* detail);
+    internal static partial int rm_cubiceos_residual_gibbs_f32(void* mixture, float* x, nuint xLen, float t, float p, float z, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pressure(void* mixture, double* x, nuint xLen, double t, double v, double* out, void* detail);
+    internal static partial int rm_cubiceos_pressure(void* mixture, double* x, nuint xLen, double t, double v, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pressure_f32(void* mixture, float* x, nuint xLen, float t, float v, float* out, void* detail);
+    internal static partial int rm_cubiceos_pressure_f32(void* mixture, float* x, nuint xLen, float t, float v, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -56,123 +56,123 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_tangent_plane_distance(void* mixture, double* z, nuint zLen, double* w, nuint wLen, double t, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_tangent_plane_distance(void* mixture, double* z, nuint zLen, double* w, nuint wLen, double t, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_tangent_plane_distance_f32(void* mixture, float* z, nuint zLen, float* w, nuint wLen, float t, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_tangent_plane_distance_f32(void* mixture, float* z, nuint zLen, float* w, nuint wLen, float t, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_stability_test(void* mixture, double* z, nuint zLen, double t, double p, double* out, nuint outLen, double* tm, void* detail);
+    internal static partial int rm_cubiceos_stability_test(void* mixture, double* z, nuint zLen, double t, double p, double* @out, nuint outLen, double* tm, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_stability_test_f32(void* mixture, float* z, nuint zLen, float t, float p, float* out, nuint outLen, float* tm, void* detail);
+    internal static partial int rm_cubiceos_stability_test_f32(void* mixture, float* z, nuint zLen, float t, float p, float* @out, nuint outLen, float* tm, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pt_flash(void* mixture, double* z, nuint zLen, double t, double p, double* x, double* y, nuint xyLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_pt_flash(void* mixture, double* z, nuint zLen, double t, double p, double* x, double* y, nuint xyLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pt_flash_f32(void* mixture, float* z, nuint zLen, float t, float p, float* x, float* y, nuint xyLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_pt_flash_f32(void* mixture, float* z, nuint zLen, float t, float p, float* x, float* y, nuint xyLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pt_flash_stable(void* mixture, double* z, nuint zLen, double t, double p, double* x, double* y, nuint xyLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_pt_flash_stable(void* mixture, double* z, nuint zLen, double t, double p, double* x, double* y, nuint xyLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pt_flash_stable_f32(void* mixture, float* z, nuint zLen, float t, float p, float* x, float* y, nuint xyLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_pt_flash_stable_f32(void* mixture, float* z, nuint zLen, float t, float p, float* x, float* y, nuint xyLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_alpha_derivs(int form, double f1, double f2, double f3, double tc, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_alpha_derivs(int form, double f1, double f2, double f3, double tc, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_alpha_derivs_f32(int form, float f1, float f2, float f3, float tc, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_alpha_derivs_f32(int form, float f1, float f2, float f3, float tc, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_a_derivs(int family, int form, double f1, double f2, double f3, void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_pure_a_derivs(int family, int form, double f1, double f2, double f3, void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_a_derivs_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_pure_a_derivs_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pressure_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double v, double* out, void* detail);
+    internal static partial int rm_cubiceos_pressure_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double v, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pressure_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float v, float* out, void* detail);
+    internal static partial int rm_cubiceos_pressure_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float v, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double p, int phase, double* out, void* detail);
+    internal static partial int rm_cubiceos_z_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double p, int phase, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float p, int phase, float* out, void* detail);
+    internal static partial int rm_cubiceos_z_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float p, int phase, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double p, int phase, double* out, void* detail);
+    internal static partial int rm_cubiceos_ln_phi_alpha(int family, int form, double f1, double f2, double f3, void* comp, double t, double p, int phase, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float p, int phase, float* out, void* detail);
+    internal static partial int rm_cubiceos_ln_phi_alpha_f32(int family, int form, float f1, float f2, float f3, void* comp, float t, float p, int phase, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_pressure_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double v, double* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_pressure_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double v, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_pressure_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float v, float* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_pressure_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float v, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_z_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double p, int phase, double* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_z_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double p, int phase, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_z_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float p, int phase, float* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_z_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float p, int phase, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_ln_phi_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double p, int phase, double* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_mixture_ln_phi_alpha(void* mixture, double* forms, nuint formsLen, double* x, nuint xLen, double t, double p, int phase, double* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_ln_phi_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float p, int phase, float* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_mixture_ln_phi_alpha_f32(void* mixture, float* forms, nuint formsLen, float* x, nuint xLen, float t, float p, int phase, float* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ge_params(int method, int family, void* comps, nuint compsLen, double* ka, double* kb, double* kc, nuint kLen, double* x, nuint xLen, double t, double ge, double* lnGamma, nuint lnGammaLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_ge_params(int method, int family, void* comps, nuint compsLen, double* ka, double* kb, double* kc, nuint kLen, double* x, nuint xLen, double t, double ge, double* lnGamma, nuint lnGammaLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ge_params_f32(int method, int family, void* comps, nuint compsLen, float* ka, float* kb, float* kc, nuint kLen, float* x, nuint xLen, float t, float ge, float* lnGamma, nuint lnGammaLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_ge_params_f32(int method, int family, void* comps, nuint compsLen, float* ka, float* kb, float* kc, nuint kLen, float* x, nuint xLen, float t, float ge, float* lnGamma, nuint lnGammaLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ge_ln_phi(int method, int family, void* comps, nuint compsLen, double* ka, double* kb, double* kc, nuint kLen, double* x, nuint xLen, double t, double p, int phase, double ge, double* lnGamma, nuint lnGammaLen, double* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_ge_ln_phi(int method, int family, void* comps, nuint compsLen, double* ka, double* kb, double* kc, nuint kLen, double* x, nuint xLen, double t, double p, int phase, double ge, double* lnGamma, nuint lnGammaLen, double* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ge_ln_phi_f32(int method, int family, void* comps, nuint compsLen, float* ka, float* kb, float* kc, nuint kLen, float* x, nuint xLen, float t, float p, int phase, float ge, float* lnGamma, nuint lnGammaLen, float* out, nuint outLen, void* detail);
+    internal static partial int rm_cubiceos_ge_ln_phi_f32(int method, int family, void* comps, nuint compsLen, float* ka, float* kb, float* kc, nuint kLen, float* x, nuint xLen, float t, float p, int phase, float ge, float* lnGamma, nuint lnGammaLen, float* @out, nuint outLen, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_kij_value(nuint n, double* ka, double* kb, double* kc, nuint kLen, nuint i, nuint j, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_kij_value(nuint n, double* ka, double* kb, double* kc, nuint kLen, nuint i, nuint j, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_kij_value_f32(nuint n, float* ka, float* kb, float* kc, nuint kLen, nuint i, nuint j, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_kij_value_f32(nuint n, float* ka, float* kb, float* kc, nuint kLen, nuint i, nuint j, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -184,235 +184,235 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_params(void* mixture, double* x, nuint xLen, double t, double* work, nuint workLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_params(void* mixture, double* x, nuint xLen, double t, double* work, nuint workLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_params_f32(void* mixture, float* x, nuint xLen, float t, float* work, nuint workLen, void* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_params_f32(void* mixture, float* x, nuint xLen, float t, float* work, nuint workLen, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_reduced(void* parameters, double t, double p, void* out, void* detail);
+    internal static partial int rm_cubiceos_reduced(void* parameters, double t, double p, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_reduced_f32(void* parameters, float t, float p, void* out, void* detail);
+    internal static partial int rm_cubiceos_reduced_f32(void* parameters, float t, float p, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_roots(int family, double a, double b, void* out, void* detail);
+    internal static partial int rm_cubiceos_z_roots(int family, double a, double b, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_roots_f32(int family, float a, float b, void* out, void* detail);
+    internal static partial int rm_cubiceos_z_roots_f32(int family, float a, float b, void* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_phase(int family, double a, double b, int phase, double* out, void* detail);
+    internal static partial int rm_cubiceos_z_phase(int family, double a, double b, int phase, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_z_phase_f32(int family, float a, float b, int phase, float* out, void* detail);
+    internal static partial int rm_cubiceos_z_phase_f32(int family, float a, float b, int phase, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_rachford_rice(double* z, nuint zLen, double* k, nuint kLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_rachford_rice(double* z, nuint zLen, double* k, nuint kLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_rachford_rice_f32(float* z, nuint zLen, float* k, nuint kLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_rachford_rice_f32(float* z, nuint zLen, float* k, nuint kLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_omega_a(int family, double* out, void* detail);
+    internal static partial int rm_cubiceos_omega_a(int family, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_omega_a_f32(int family, float* out, void* detail);
+    internal static partial int rm_cubiceos_omega_a_f32(int family, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_omega_b(int family, double* out, void* detail);
+    internal static partial int rm_cubiceos_omega_b(int family, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_omega_b_f32(int family, float* out, void* detail);
+    internal static partial int rm_cubiceos_omega_b_f32(int family, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_m_factor(int family, double omega, double* out, void* detail);
+    internal static partial int rm_cubiceos_m_factor(int family, double omega, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_m_factor_f32(int family, float omega, float* out, void* detail);
+    internal static partial int rm_cubiceos_m_factor_f32(int family, float omega, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_alpha(int family, double omega, double tr, double* out, void* detail);
+    internal static partial int rm_cubiceos_alpha(int family, double omega, double tr, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_alpha_f32(int family, float omega, float tr, float* out, void* detail);
+    internal static partial int rm_cubiceos_alpha_f32(int family, float omega, float tr, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_a(int family, void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_pure_a(int family, void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_a_f32(int family, void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_pure_a_f32(int family, void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_da_dt(int family, void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_pure_da_dt(int family, void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_da_dt_f32(int family, void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_pure_da_dt_f32(int family, void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_b(int family, void* comp, double* out, void* detail);
+    internal static partial int rm_cubiceos_pure_b(int family, void* comp, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_pure_b_f32(int family, void* comp, float* out, void* detail);
+    internal static partial int rm_cubiceos_pure_b_f32(int family, void* comp, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_k(void* comp, double t, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_k(void* comp, double t, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_k_f32(void* comp, float t, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_k_f32(void* comp, float t, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_ln_k(void* comp, double t, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_ln_k(void* comp, double t, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_ln_k_f32(void* comp, float t, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_ln_k_f32(void* comp, float t, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_pressure(void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_pressure(void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_pressure_f32(void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_pressure_f32(void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_translated_volume(double* x, nuint xLen, double* c, nuint cLen, double v, double* out, void* detail);
+    internal static partial int rm_cubiceos_translated_volume(double* x, nuint xLen, double* c, nuint cLen, double v, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_translated_volume_f32(float* x, nuint xLen, float* c, nuint cLen, float v, float* out, void* detail);
+    internal static partial int rm_cubiceos_translated_volume_f32(float* x, nuint xLen, float* c, nuint cLen, float v, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi_shift(double c, double t, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_ln_phi_shift(double c, double t, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_ln_phi_shift_f32(float c, float t, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_ln_phi_shift_f32(float c, float t, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_d2a_dt2(void* mixture, double* x, nuint xLen, double t, double* work, nuint workLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_d2a_dt2(void* mixture, double* x, nuint xLen, double t, double* work, nuint workLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_mixture_d2a_dt2_f32(void* mixture, float* x, nuint xLen, float t, float* work, nuint workLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_mixture_d2a_dt2_f32(void* mixture, float* x, nuint xLen, float t, float* work, nuint workLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_bubble_pressure(void* comps, nuint compsLen, double* x, nuint xLen, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_bubble_pressure(void* comps, nuint compsLen, double* x, nuint xLen, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_bubble_pressure_f32(void* comps, nuint compsLen, float* x, nuint xLen, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_bubble_pressure_f32(void* comps, nuint compsLen, float* x, nuint xLen, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_dew_pressure(void* comps, nuint compsLen, double* y, nuint yLen, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_dew_pressure(void* comps, nuint compsLen, double* y, nuint yLen, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_dew_pressure_f32(void* comps, nuint compsLen, float* y, nuint yLen, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_dew_pressure_f32(void* comps, nuint compsLen, float* y, nuint yLen, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_bubble_temperature(void* comps, nuint compsLen, double* x, nuint xLen, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_bubble_temperature(void* comps, nuint compsLen, double* x, nuint xLen, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_bubble_temperature_f32(void* comps, nuint compsLen, float* x, nuint xLen, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_bubble_temperature_f32(void* comps, nuint compsLen, float* x, nuint xLen, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_dew_temperature(void* comps, nuint compsLen, double* y, nuint yLen, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_dew_temperature(void* comps, nuint compsLen, double* y, nuint yLen, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_dew_temperature_f32(void* comps, nuint compsLen, float* y, nuint yLen, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_dew_temperature_f32(void* comps, nuint compsLen, float* y, nuint yLen, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_vapor_fraction(void* comps, nuint compsLen, double* z, nuint zLen, double t, double p, double* k, nuint kLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_vapor_fraction(void* comps, nuint compsLen, double* z, nuint zLen, double t, double p, double* k, nuint kLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_vapor_fraction_f32(void* comps, nuint compsLen, float* z, nuint zLen, float t, float p, float* k, nuint kLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_vapor_fraction_f32(void* comps, nuint compsLen, float* z, nuint zLen, float t, float p, float* k, nuint kLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_flash(void* comps, nuint compsLen, double* z, nuint zLen, double t, double p, double* k, double* x, double* y, nuint xykLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_flash(void* comps, nuint compsLen, double* z, nuint zLen, double t, double p, double* k, double* x, double* y, nuint xykLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_wilson_flash_f32(void* comps, nuint compsLen, float* z, nuint zLen, float t, float p, float* k, float* x, float* y, nuint xykLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_wilson_flash_f32(void* comps, nuint compsLen, float* z, nuint zLen, float t, float p, float* k, float* x, float* y, nuint xykLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_pressure(int family, void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_pressure(int family, void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_pressure_f32(int family, void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_pressure_f32(int family, void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_z(int family, void* comp, double t, double* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_z(int family, void* comp, double t, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_z_f32(int family, void* comp, float t, float* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_z_f32(int family, void* comp, float t, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_temperature(int family, void* comp, double p, double* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_temperature(int family, void* comp, double p, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_saturation_temperature_f32(int family, void* comp, float p, float* out, void* detail);
+    internal static partial int rm_cubiceos_saturation_temperature_f32(int family, void* comp, float p, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_bubble_pressure(void* mixture, double* x, nuint xLen, double t, double* y, nuint yLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_bubble_pressure(void* mixture, double* x, nuint xLen, double t, double* y, nuint yLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_bubble_pressure_f32(void* mixture, float* x, nuint xLen, float t, float* y, nuint yLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_bubble_pressure_f32(void* mixture, float* x, nuint xLen, float t, float* y, nuint yLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_dew_pressure(void* mixture, double* y, nuint yLen, double t, double* x, nuint xLen, double* out, void* detail);
+    internal static partial int rm_cubiceos_dew_pressure(void* mixture, double* y, nuint yLen, double t, double* x, nuint xLen, double* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    internal static partial int rm_cubiceos_dew_pressure_f32(void* mixture, float* y, nuint yLen, float t, float* x, nuint xLen, float* out, void* detail);
+    internal static partial int rm_cubiceos_dew_pressure_f32(void* mixture, float* y, nuint yLen, float t, float* x, nuint xLen, float* @out, void* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
