@@ -36,7 +36,7 @@ func readmeExamples() map[string]func() {
 
 // mergeEnv builds the four parts of the examples from one environment.
 func mergeEnv(e *readmeEnv) map[string]func() {
-	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e))
+	return mergeExamples(readmeExamples0(e), readmeExamples1(e), readmeExamples2(e), readmeExamples3(e), readmeEnergyExamples(e))
 }
 
 // mergeExamples joins the parts of the examples into one map.
@@ -446,4 +446,34 @@ func runReadmeExample(t *testing.T, run func()) string {
 		t.Fatal(err)
 	}
 	return buf.String()
+}
+
+func readmeEnergyExamples(e *readmeEnv) map[string]func() {
+	check, mix, x, work, xo, yo := e.check, e.mix, e.x, e.work, e.xo, e.yo
+	return map[string]func(){
+		"ph_flash": func() {
+			// docs:begin ph_flash
+			cp := []cubiceos.IdealGasCp[float64]{
+				{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+				{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+			}
+			result, err := cubiceos.PhFlash(mix, x, cp,
+				cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 280, TMax: 340}, work, xo, yo)
+			check(err)
+			fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+			// docs:end
+		},
+		"ps_flash": func() {
+			// docs:begin ps_flash
+			cp := []cubiceos.IdealGasCp[float64]{
+				{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+				{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+			}
+			result, err := cubiceos.PsFlash(mix, x, cp,
+				cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 220, TMax: 340}, work, xo, yo)
+			check(err)
+			fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+			// docs:end
+		},
+	}
 }

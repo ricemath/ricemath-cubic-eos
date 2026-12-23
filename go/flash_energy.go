@@ -36,7 +36,7 @@ func (cp IdealGasCp[T]) caloric(t T, entropy bool) (T, error) {
 	for _, a := range cp.Coefficients {
 		nt, nr := T(tp*t), T(rp*cp.TRef)
 		h += T(a*(nt-nr)) / (order + 1)
-		term := T(0)
+		var term T
 		if order == 0 {
 			term = ln(t) - ln(cp.TRef)
 		} else {
@@ -107,6 +107,17 @@ func (s energySolver[T]) state(t T, work, x, y []T) (T, Flash[T], error) {
 	return total, flash, err
 }
 
+func (s energySolver[T]) normalize(x, y []T) {
+	var sum T
+	for _, v := range s.z {
+		sum += v
+	}
+	for i, v := range s.z {
+		x[i] = v / sum
+		y[i] = x[i]
+	}
+}
+
 func (s energySolver[T]) dome(work, x, y []T) (EnergyFlash[T], bool, error) {
 	var out EnergyFlash[T]
 	active := -1
@@ -141,14 +152,7 @@ func (s energySolver[T]) dome(work, x, y []T) (EnergyFlash[T], bool, error) {
 	if err != nil {
 		return out, false, err
 	}
-	var sum T
-	for _, v := range s.z {
-		sum += v
-	}
-	for i, v := range s.z {
-		x[i] = v / sum
-		y[i] = x[i]
-	}
+	s.normalize(x, y)
 	liquid, err := s.phaseProperty(x, t, zl, work)
 	if err != nil {
 		return out, false, err
@@ -159,7 +163,7 @@ func (s energySolver[T]) dome(work, x, y []T) (EnergyFlash[T], bool, error) {
 	}
 	fraction := (s.input.Target - liquid) / (vapor - liquid)
 	tolerance := T(T(64)*epsilon[T]()) * (abs(s.input.Target) + abs(liquid) + abs(vapor)) / abs(vapor-liquid)
-	if !(fraction >= -tolerance && fraction <= 1+tolerance) {
+	if !(fraction >= -tolerance) || !(fraction <= 1+tolerance) {
 		return out, false, nil
 	}
 	v := min(T(1), max(T(0), fraction))
