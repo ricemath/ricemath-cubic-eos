@@ -14,7 +14,16 @@ fn plain4(
     fam: Family,
     x: [f64; 4],
 ) -> f64 {
-    f(fam, &Component { tc: x[0], pc: x[1], omega: x[2] }, x[3]).unwrap()
+    f(
+        fam,
+        &Component {
+            tc: x[0],
+            pc: x[1],
+            omega: x[2],
+        },
+        x[3],
+    )
+    .unwrap()
 }
 
 /// Central difference of `f` in input `i`.
@@ -38,9 +47,16 @@ fn value_has_the_bits_of_the_plain_result() {
             let u = m_factor_u(fam, Measured::new(w, 0.001).unwrap()).unwrap();
             assert_eq!(u.value.to_bits(), m_factor(fam, w).unwrap().to_bits());
             let u = m_factor_u(fam, Measured::new(w as f32, 0.001).unwrap()).unwrap();
-            assert_eq!(u.value.to_bits(), m_factor(fam, w as f32).unwrap().to_bits());
-            let a = alpha_u(fam, Measured::new(w, 0.001).unwrap(), Measured::new(0.8, 0.001).unwrap())
-                .unwrap();
+            assert_eq!(
+                u.value.to_bits(),
+                m_factor(fam, w as f32).unwrap().to_bits()
+            );
+            let a = alpha_u(
+                fam,
+                Measured::new(w, 0.001).unwrap(),
+                Measured::new(0.8, 0.001).unwrap(),
+            )
+            .unwrap();
             assert_eq!(a.value.to_bits(), alpha(fam, w, 0.8).unwrap().to_bits());
         }
         let x = [300.0_f64, 5e6, 0.3, 250.0];
@@ -59,14 +75,22 @@ fn exact_inputs_give_std_dev_zero_and_the_full_gradient() {
         let p = pure_a_propagate(fam, x, [0.0; 4], None).unwrap();
         assert_eq!(p.output.std_dev, 0.0);
         assert!(p.output.warning.is_none());
-        assert!(p.gradient.iter().all(|g| *g != 0.0 || fam == Family::VanDerWaals));
+        assert!(
+            p.gradient
+                .iter()
+                .all(|g| *g != 0.0 || fam == Family::VanDerWaals)
+        );
     }
 }
 
 #[test]
 fn gradients_match_finite_differences() {
     for fam in FAMILIES {
-        for x in [[300.0, 5e6, 0.1, 250.0], [400.0, 4e6, 0.6, 500.0], [190.0, 4.6e6, -0.1, 150.0]] {
+        for x in [
+            [300.0, 5e6, 0.1, 250.0],
+            [400.0, 4e6, 0.6, 500.0],
+            [190.0, 4.6e6, -0.1, 150.0],
+        ] {
             let pa = pure_a_propagate(fam, x, [1.0, 1.0, 1e-4, 1.0], None).unwrap();
             let pd = pure_da_dt_propagate(fam, x, [1.0, 1.0, 1e-4, 1.0], None).unwrap();
             for i in 0..4 {
@@ -78,7 +102,10 @@ fn gradients_match_finite_differences() {
                     continue;
                 }
                 assert!(close(pa.gradient[i], ea, 1e-6), "pure_a {fam:?} {x:?} {i}");
-                assert!(close(pd.gradient[i], eb, 1e-6), "pure_da_dt {fam:?} {x:?} {i}");
+                assert!(
+                    close(pd.gradient[i], eb, 1e-6),
+                    "pure_da_dt {fam:?} {x:?} {i}"
+                );
             }
         }
         for x in [[0.2, 0.7], [0.45, 1.3], [0.8, 2.0]] {
@@ -119,16 +146,31 @@ fn correlated_inputs_use_the_full_formula() {
 fn bad_matrices_and_std_devs_are_refused() {
     let x = [0.2, 0.8];
     let bad = |m: [[f64; 2]; 2]| alpha_propagate(Family::Pr, x, [0.1; 2], Some(&m)).unwrap_err();
-    assert!(matches!(bad([[1.0, 0.3], [0.2, 1.0]]), UncertainError::BadCorrelation { .. }));
-    assert!(matches!(bad([[0.9, 0.0], [0.0, 1.0]]), UncertainError::BadCorrelation { .. }));
-    assert!(matches!(bad([[1.0, 1.5], [1.5, 1.0]]), UncertainError::BadCorrelation { .. }));
+    assert!(matches!(
+        bad([[1.0, 0.3], [0.2, 1.0]]),
+        UncertainError::BadCorrelation { .. }
+    ));
+    assert!(matches!(
+        bad([[0.9, 0.0], [0.0, 1.0]]),
+        UncertainError::BadCorrelation { .. }
+    ));
+    assert!(matches!(
+        bad([[1.0, 1.5], [1.5, 1.0]]),
+        UncertainError::BadCorrelation { .. }
+    ));
     assert!(alpha_propagate(Family::Pr, x, [0.1; 2], Some(&[[1.0, 1.0], [1.0, 1.0]])).is_ok());
-    assert!(matches!(Measured::new(1.0, -1.0), Err(UncertainError::BadStdDev { .. })));
+    assert!(matches!(
+        Measured::new(1.0, -1.0),
+        Err(UncertainError::BadStdDev { .. })
+    ));
     assert!(Measured::new(1.0, f64::NAN).is_err());
     assert!(Measured::new(1.0, f64::INFINITY).is_err());
     let e = alpha_propagate(Family::Pr, x, [0.1, -1.0], None).unwrap_err();
     assert_eq!(e, UncertainError::BadStdDev { input: "tr" });
-    assert_eq!(e.to_string(), "std_dev of input `tr` is negative, infinite or NaN");
+    assert_eq!(
+        e.to_string(),
+        "std_dev of input `tr` is negative, infinite or NaN"
+    );
 }
 
 #[test]
@@ -158,7 +200,12 @@ fn near_limit_names_the_input() {
             assert_eq!(w.to_string(), format!("near_limit: {}", names[i]));
         }
     }
-    let a = alpha_u(Family::Pr, Measured::exact(0.2_f64), Measured::new(0.8, 0.5).unwrap()).unwrap();
+    let a = alpha_u(
+        Family::Pr,
+        Measured::exact(0.2_f64),
+        Measured::new(0.8, 0.5).unwrap(),
+    )
+    .unwrap();
     assert_eq!(a.warning.unwrap().input, "tr");
     assert!(a.to_string().contains("(warning: near_limit: tr)"));
 }
@@ -173,9 +220,19 @@ fn pr78_switch_corner_and_jump() {
     // both sides of the switch
     assert!(m_factor_u(Family::Pr78, Measured::new(0.50, 0.01).unwrap()).is_err());
     // far from the switch: normal result
-    assert!(m_factor_u(Family::Pr78, Measured::new(0.6, 0.01).unwrap()).unwrap().warning.is_none());
+    assert!(
+        m_factor_u(Family::Pr78, Measured::new(0.6, 0.01).unwrap())
+            .unwrap()
+            .warning
+            .is_none()
+    );
     // other families have no switch
-    assert!(m_factor_u(Family::Pr, Measured::new(0.491, 0.01).unwrap()).unwrap().warning.is_none());
+    assert!(
+        m_factor_u(Family::Pr, Measured::new(0.491, 0.01).unwrap())
+            .unwrap()
+            .warning
+            .is_none()
+    );
     // corner: a large std_dev makes the step at most 0.01 u
     let c = m_factor_u(Family::Pr78, Measured::new(0.491, 0.5).unwrap()).unwrap();
     assert!(c.warning.is_some());
@@ -183,7 +240,12 @@ fn pr78_switch_corner_and_jump() {
     let g = m_factor_propagate(Family::Pr78, [0.491_f64], [0.5], None).unwrap();
     assert!(close(g.gradient[0].abs() * 0.5, g.output.std_dev, 1e-12));
     // an exact omega at the switch is not a seam
-    assert!(m_factor_u(Family::Pr78, Measured::exact(0.491)).unwrap().warning.is_none());
+    assert!(
+        m_factor_u(Family::Pr78, Measured::exact(0.491))
+            .unwrap()
+            .warning
+            .is_none()
+    );
 }
 
 #[test]

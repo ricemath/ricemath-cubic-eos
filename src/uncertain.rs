@@ -21,6 +21,11 @@ impl<T: Float> Measured<T> {
     /// A measured number. The standard deviation must be finite and not negative; the value
     /// is not checked here, the function that receives it checks its range.
     ///
+    /// # Usage
+    ///
+    /// Use this when an input has a standard deviation; the plain call is unchanged.
+    /// Pass measured numbers in the order of the plain function.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
@@ -32,12 +37,32 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(0.2_f64, 0.01).is_ok());
     /// assert!(Measured::new(0.2_f64, -0.01).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and [`crate::uncertain::Uncertain`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev("", std_dev)?;
         Ok(Self { value, std_dev })
     }
 
     /// An exact number: standard deviation 0.
+    ///
+    /// # Usage
+    ///
+    /// Use this when an input has a standard deviation; the plain call is unchanged.
+    /// Pass measured numbers in the order of the plain function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and [`crate::uncertain::Uncertain`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -47,12 +72,44 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Use this when an input has a standard deviation; the plain call is unchanged.
+    /// Pass measured numbers in the order of the plain function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and [`crate::uncertain::Uncertain`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Use this when an input has a standard deviation; the plain call is unchanged.
+    /// Pass measured numbers in the order of the plain function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cubic_eos::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and [`crate::uncertain::Uncertain`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

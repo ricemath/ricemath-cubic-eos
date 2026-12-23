@@ -590,6 +590,11 @@ fn omega_seam<const N: usize>(
 
 /// `m_factor` with the standard deviation of `omega` and the gradient `[dm/domega]`.
 ///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
 /// `omega`, `std_dev` and the optional correlation matrix are in the order of the inputs.
 ///
 /// # Errors
@@ -604,6 +609,10 @@ fn omega_seam<const N: usize>(
 /// let p = m_factor_propagate(Family::Srk, [0.2_f64], [0.01], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `m_factor` and the module [`crate::uncertain`].
 pub fn m_factor_propagate<T: Float>(
     family: Family,
     omega: [T; 1],
@@ -623,6 +632,11 @@ pub fn m_factor_propagate<T: Float>(
 
 /// `m_factor` for a measured `omega`.
 ///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -634,6 +648,10 @@ pub fn m_factor_propagate<T: Float>(
 /// let m = m_factor_u(Family::Pr, Measured::new(0.2_f64, 0.01).unwrap()).unwrap();
 /// assert_eq!(m.value, ricemath_cubic_eos::m_factor(Family::Pr, 0.2_f64).unwrap());
 /// ```
+///
+/// # See also
+///
+/// The plain function `m_factor` and the module [`crate::uncertain`].
 pub fn m_factor_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -649,6 +667,11 @@ fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
 }
 
 /// `alpha` with standard deviations; the inputs are `[omega, tr]`, the gradient is
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
 /// `[d/domega, d/dtr]`.
 ///
 /// # Errors
@@ -662,6 +685,10 @@ fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
 /// let p = alpha_propagate(Family::Pr, [0.2_f64, 0.8], [0.01, 0.01], None).unwrap();
 /// assert!(p.gradient[1] < 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `alpha` and the module [`crate::uncertain`].
 pub fn alpha_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -684,6 +711,11 @@ pub fn alpha_propagate<T: Float>(
 
 /// `alpha` for a measured `omega` and a measured `tr`.
 ///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -695,6 +727,10 @@ pub fn alpha_propagate<T: Float>(
 /// let a = alpha_u(Family::Pr, Measured::exact(0.2_f64), Measured::exact(1.0)).unwrap();
 /// assert_eq!((a.value, a.std_dev), (1.0, 0.0));
 /// ```
+///
+/// # See also
+///
+/// The plain function `alpha` and the module [`crate::uncertain`].
 pub fn alpha_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -785,6 +821,11 @@ fn pure_prop<T: Float>(
 
 /// `pure_a` with standard deviations; the inputs and the gradient are `[tc, pc, omega, t]`.
 ///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
 /// # Errors
 ///
 /// As [`m_factor_propagate`].
@@ -796,6 +837,10 @@ fn pure_prop<T: Float>(
 /// let p = pure_a_propagate(Family::Pr, [300.0_f64, 5e6, 0.1, 250.0], [1.0, 1e4, 0.01, 1.0], None);
 /// assert!(p.unwrap().gradient[1] < 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `pure_a` and the module [`crate::uncertain`].
 pub fn pure_a_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -806,6 +851,11 @@ pub fn pure_a_propagate<T: Float>(
 }
 
 /// `pure_da_dt` with standard deviations; the inputs and the gradient are
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
 /// `[tc, pc, omega, t]`.
 ///
 /// # Errors
@@ -819,6 +869,10 @@ pub fn pure_a_propagate<T: Float>(
 /// let p = pure_da_dt_propagate(Family::Srk, [300.0_f64, 5e6, 0.1, 250.0], [1.0; 4], None);
 /// assert!(p.unwrap().output.value < 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `pure_da_dt` and the module [`crate::uncertain`].
 pub fn pure_da_dt_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -829,6 +883,11 @@ pub fn pure_da_dt_propagate<T: Float>(
 }
 
 /// `pure_a` for a measured critical temperature, critical pressure, acentric factor and
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
 /// temperature.
 ///
 /// # Errors
@@ -843,6 +902,10 @@ pub fn pure_da_dt_propagate<T: Float>(
 /// let a = pure_a_u(Family::Pr, e(300.0_f64), e(5e6), e(0.1), e(300.0)).unwrap();
 /// assert_eq!(a.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `pure_a` and the module [`crate::uncertain`].
 pub fn pure_a_u<T: Float>(
     family: Family,
     tc: Measured<T>,
@@ -855,6 +918,11 @@ pub fn pure_a_u<T: Float>(
 }
 
 /// `pure_da_dt` for a measured critical temperature, critical pressure, acentric factor and
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
 /// temperature.
 ///
 /// # Errors
@@ -869,6 +937,10 @@ pub fn pure_a_u<T: Float>(
 /// let d = pure_da_dt_u(Family::Srk, e(300.0_f64), e(5e6), e(0.1), e(250.0)).unwrap();
 /// assert_eq!(d.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// The plain function `pure_da_dt` and the module [`crate::uncertain`].
 pub fn pure_da_dt_u<T: Float>(
     family: Family,
     tc: Measured<T>,
