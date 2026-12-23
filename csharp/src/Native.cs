@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 namespace RiceMath.CubicEos;
+
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct NativeMixture
 {
