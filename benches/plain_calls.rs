@@ -18,15 +18,27 @@ fn measure<T: Float>(precision: &str, writer: &mut impl Write) -> io::Result<()>
                 let x = T::from_f64(0.1 + f64::from(i % 101) / 100.0);
                 let result = match name {
                     "m_factor" => m_factor(black_box(Family::Pr78), black_box(x)),
-                    "alpha" => alpha(black_box(Family::Pr78), black_box(x), black_box(T::from_f64(0.8))),
-                    _ => ln_phi_shift(black_box(x * T::from_f64(1e-5)), black_box(T::from_f64(300.0)), black_box(T::from_f64(1e5))),
+                    "alpha" => alpha(
+                        black_box(Family::Pr78),
+                        black_box(x),
+                        black_box(T::from_f64(0.8)),
+                    ),
+                    _ => ln_phi_shift(
+                        black_box(x * T::from_f64(1e-5)),
+                        black_box(T::from_f64(300.0)),
+                        black_box(T::from_f64(1e5)),
+                    ),
                 };
                 let _ = black_box(result);
             }
             *sample = start.elapsed().as_secs_f64() * 1e9 / f64::from(count);
         }
         samples.sort_by(f64::total_cmp);
-        writeln!(writer, "| {name} | {precision} | {:.3} |", samples.get(2).copied().unwrap_or(0.0))?;
+        writeln!(
+            writer,
+            "| {name} | {precision} | {:.3} |",
+            samples.get(2).copied().unwrap_or(0.0)
+        )?;
     }
     Ok(())
 }
@@ -39,9 +51,14 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         return Ok(());
     }
     // Cargo may invoke custom benchmarks with --test during all-target test runs.
-    if std::env::args().any(|arg| arg == "--test") { return Ok(()); }
+    if std::env::args().any(|arg| arg == "--test") {
+        return Ok(());
+    }
     let mut writer = io::stdout().lock();
-    writeln!(writer, "| Function | Type | Plain call ns/call |\n|---|---|---:|")?;
+    writeln!(
+        writer,
+        "| Function | Type | Plain call ns/call |\n|---|---|---:|"
+    )?;
     measure::<f64>("f64", &mut writer)?;
     measure::<f32>("f32", &mut writer)?;
     Ok(())
