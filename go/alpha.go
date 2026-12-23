@@ -81,11 +81,16 @@ func AlphaDerivations[T Float](form AlphaForm[T], tc, t T) (AlphaDerivs[T], erro
 	default:
 		return AlphaDerivs[T]{}, &InvalidInputError{Name: "form", Reason: "unknown alpha form"}
 	}
+	return alphaTemperatureDerivs(AlphaDerivs[T]{v, d1, d2}, tc)
+}
+
+// alphaTemperatureDerivs converts reduced-temperature derivatives to derivatives per K.
+func alphaTemperatureDerivs[T Float](d AlphaDerivs[T], tc T) (AlphaDerivs[T], error) {
 	var out AlphaDerivs[T]
 	var e1, e2, e3 error
-	out.Value, e1 = value(v)
-	out.D1, e2 = value(d1 / tc)
-	out.D2, e3 = value(d2 / (tc * tc))
+	out.Value, e1 = value(d.Value)
+	out.D1, e2 = value(d.D1 / tc)
+	out.D2, e3 = value(d.D2 / (tc * tc))
 	if err := firstError(e1, e2, e3); err != nil {
 		return AlphaDerivs[T]{}, err
 	}

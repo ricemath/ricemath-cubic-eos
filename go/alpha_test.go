@@ -17,46 +17,54 @@ func alphaNum(t *testing.T, s string) float64 {
 	return v
 }
 
+// alphaReplayInputs reads the mixture and alpha form of one reference row.
+func alphaReplayInputs[T Float](t *testing.T, c []string) (*Mixture[T], AlphaForm[T], []T) {
+	t.Helper()
+	fam := FamilyPr
+	if c[1] == "Srk" {
+		fam = FamilySrk
+	}
+	form := AlphaForm[T]{P1: T(alphaNum(t, c[3])), P2: T(alphaNum(t, c[4])), P3: T(alphaNum(t, c[5]))}
+	switch c[2] {
+	case "rk":
+		form.Kind = AlphaRk1949
+	case "twu":
+		form.Kind = AlphaTwu
+	default:
+		form.Kind = AlphaMathiasCopeman
+	}
+	var comps []Component[T]
+	for _, s := range strings.Split(c[6], ";") {
+		v := strings.Split(s, ":")
+		comps = append(comps, Component[T]{T(alphaNum(t, v[0])), T(alphaNum(t, v[1])), T(alphaNum(t, v[2]))})
+	}
+	var x []T
+	for _, s := range strings.Split(c[7], ";") {
+		x = append(x, T(alphaNum(t, s)))
+	}
+	n := len(comps)
+	kij := make([]T, n*n)
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if i != j {
+				kij[i*n+j] = T(alphaNum(t, c[8]))
+			}
+		}
+	}
+	mix, err := NewMixture(fam, comps, kij)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return mix, form, x
+}
+
 // alphaReplay replays every row of tests/data/alpha.tsv with the tolerance of tests/alpha.rs.
 func alphaReplay[T Float](t *testing.T, tol float64) int {
 	t.Helper()
 	rows := 0
 	for _, c := range dataTable(t, "alpha.tsv").Rows {
-		fam := FamilyPr
-		if c[1] == "Srk" {
-			fam = FamilySrk
-		}
-		form := AlphaForm[T]{P1: T(alphaNum(t, c[3])), P2: T(alphaNum(t, c[4])), P3: T(alphaNum(t, c[5]))}
-		switch c[2] {
-		case "rk":
-			form.Kind = AlphaRk1949
-		case "twu":
-			form.Kind = AlphaTwu
-		default:
-			form.Kind = AlphaMathiasCopeman
-		}
-		var comps []Component[T]
-		for _, s := range strings.Split(c[6], ";") {
-			v := strings.Split(s, ":")
-			comps = append(comps, Component[T]{T(alphaNum(t, v[0])), T(alphaNum(t, v[1])), T(alphaNum(t, v[2]))})
-		}
-		var x []T
-		for _, s := range strings.Split(c[7], ";") {
-			x = append(x, T(alphaNum(t, s)))
-		}
-		n := len(comps)
-		kij := make([]T, n*n)
-		for i := 0; i < n; i++ {
-			for j := 0; j < n; j++ {
-				if i != j {
-					kij[i*n+j] = T(alphaNum(t, c[8]))
-				}
-			}
-		}
-		mix, err := NewMixture(fam, comps, kij)
-		if err != nil {
-			t.Fatal(err)
-		}
+		mix, form, x := alphaReplayInputs[T](t, c)
+		fam, comps, n := mix.family, mix.comps, mix.Count()
 		tt, arg := T(alphaNum(t, c[9])), T(alphaNum(t, c[10]))
 		phase := PhaseVapor
 		if c[11] == "Liquid" {
@@ -72,6 +80,7 @@ func alphaReplay[T Float](t *testing.T, tol float64) int {
 		cond := AlphaConditions[T]{T: tt, P: arg, Phase: phase}
 		pick := func(d AlphaDerivs[T], e error) (T, error) { return [3]T{d.Value, d.D1, d.D2}[idx], e }
 		var got T
+		var err error
 		switch c[0] {
 		case "alpha_derivs":
 			got, err = pick(AlphaDerivations(form, comps[0].Tc, tt))
