@@ -133,9 +133,7 @@ Each function has its own section. Use this table as an index.
 | [`SaturationTemperature`](#saturationtemperature) | Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure. |
 | [`BubblePressure`](#bubblepressure) | Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature. |
 | [`DewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature. |
-
 | [`PhFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
-
 | [`PsFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
 
 Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.

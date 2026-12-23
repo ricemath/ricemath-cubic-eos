@@ -140,7 +140,7 @@ fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`;
 limit. It performs no stability test. The single-phase and trivial-solution
 classifications therefore have the limits described in [PLAN.md](../PLAN.md).
 
-### PhFlash
+### `ph_flash` / `PhFlash`
 
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
@@ -168,7 +168,7 @@ fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
 300.872 K Vapor
 ```
 
-### PsFlash
+### `ps_flash` / `PsFlash`
 
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
 
