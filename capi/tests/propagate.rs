@@ -200,3 +200,131 @@ fn near_limit_note_and_text() {
     assert!(text(0).starts_with("normal"));
     assert!(text(p::RM_CUBICEOS_NOTE_UNAVAILABLE).starts_with("unavailable"));
 }
+
+#[test]
+fn discontinuity_returns_unavailable_and_keeps_sentinels() {
+    // PR78 omega switch: step is larger than 0.01 times the deviation.
+    let x = [0.491_f64];
+    let u = [0.01];
+    let (mut v, mut s, mut g, mut n) = (SENT, SENT, [SENT], 77_i32);
+    let mut d = detail();
+    // SAFETY: all pointers are valid for the documented lengths.
+    let code = unsafe {
+        p::rm_cubiceos_m_factor_propagate(
+            c::RM_CUBICEOS_FAMILY_PR78,
+            x.as_ptr(),
+            u.as_ptr(),
+            null(),
+            &raw mut v,
+            &raw mut s,
+            g.as_mut_ptr(),
+            &raw mut n,
+            &raw mut d,
+        )
+    };
+    assert_eq!(code & 255, p::RM_CUBICEOS_UNAVAILABLE);
+    assert_eq!((v, s, g[0], n), (SENT, SENT, SENT, 77));
+    // A large deviation makes the step small: a corner, status 0, near_limit naming omega.
+    let u = [0.5];
+    // SAFETY: as above.
+    let code = unsafe {
+        p::rm_cubiceos_m_factor_propagate(
+            c::RM_CUBICEOS_FAMILY_PR78,
+            x.as_ptr(),
+            u.as_ptr(),
+            null(),
+            &raw mut v,
+            &raw mut s,
+            g.as_mut_ptr(),
+            &raw mut n,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(n, p::RM_CUBICEOS_NOTE_NEAR_LIMIT + 256);
+    assert!((g[0].abs() * 0.5 - s).abs() <= 1e-12 * s);
+}
+
+#[test]
+fn replay_matches_rust_for_independent_and_linked_inputs() {
+    let fams = [
+        (c::RM_CUBICEOS_FAMILY_VDW, Family::VanDerWaals),
+        (c::RM_CUBICEOS_FAMILY_SRK, Family::Srk),
+        (c::RM_CUBICEOS_FAMILY_PR, Family::Pr),
+    ];
+    for (code_f, fam) in fams {
+        for k in 0..6_u32 {
+            let t = f64::from(k);
+            let x = [
+                400.0 + 10.0 * t,
+                4.0e6 + 1.0e5 * t,
+                0.2 + 0.05 * t,
+                300.0 + 5.0 * t,
+            ];
+            let u = [1.0, 2.0e4, 0.005, 0.5];
+            let mut m = [[0.0_f64; 4]; 4];
+            for (i, row) in m.iter_mut().enumerate() {
+                for (j, d) in row.iter_mut().enumerate() {
+                    *d = if i == j { 1.0 } else { 0.1 };
+                }
+            }
+            let flat: Vec<f64> = m.iter().flatten().copied().collect();
+            for corr in [None, Some(&m)] {
+                let want = e::eos::pure_a_propagate(fam, x, u, corr).unwrap();
+                let (mut v, mut s, mut g, mut n) = (SENT, SENT, [SENT; 4], 5_i32);
+                let cp = if corr.is_some() {
+                    flat.as_ptr()
+                } else {
+                    null()
+                };
+                // SAFETY: all pointers are valid for the documented lengths.
+                let code = unsafe {
+                    p::rm_cubiceos_pure_a_propagate(
+                        code_f,
+                        x.as_ptr(),
+                        u.as_ptr(),
+                        cp,
+                        &raw mut v,
+                        &raw mut s,
+                        g.as_mut_ptr(),
+                        &raw mut n,
+                        null_mut(),
+                    )
+                };
+                assert_eq!(code, 0);
+                assert_eq!(v.to_bits(), want.output.value.to_bits());
+                assert_eq!(s.to_bits(), want.output.std_dev.to_bits());
+                assert_eq!(g.map(f64::to_bits), want.gradient.map(f64::to_bits));
+                // Full covariance: s^2 = g^T C g with C = D R D.
+                let mut var = 0.0;
+                for i in 0..4 {
+                    for j in 0..4 {
+                        let r = corr.map_or(f64::from(u8::from(i == j)), |r| r[i][j]);
+                        var += g[i] * g[j] * u[i] * u[j] * r;
+                    }
+                }
+                assert!((var.sqrt() - s).abs() <= 1e-9 * s.abs().max(1e-300));
+            }
+        }
+    }
+}
+
+#[test]
+fn plain_header_has_no_propagation_and_new_header_is_exported() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let plain = std::fs::read_to_string(format!("{root}/include/ricemath_cubiceos.h")).unwrap();
+    let new =
+        std::fs::read_to_string(format!("{root}/include/ricemath_cubic_eos_uncertain.h")).unwrap();
+    assert!(!plain.contains("_propagate") && !plain.contains("note_text"));
+    assert!(new.contains("#include \"ricemath_cubiceos.h\""));
+    let src = std::fs::read_to_string(format!("{root}/src/propagate.rs")).unwrap();
+    let mut seen = 0;
+    for w in new.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')) {
+        if w.starts_with("rm_cubiceos_") && w.contains("_propagate") {
+            assert!(src.contains(w.trim_end_matches("_f32")), "{w} is not exported");
+            seen += 1;
+        }
+    }
+    assert!(seen >= 8);
+    assert!(new.contains("rm_cubiceos_note_text"));
+}
