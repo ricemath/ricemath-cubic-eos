@@ -2151,7 +2151,7 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
   | `t` | `float` | K | temperature | finite temperature > 0 |
   | `p` | `float` | Pa | pressure | finite pressure > 0 |
   | `phase` | `int` | none | root to choose | any Phase value |
-- **Result:** `tuple[float, ...]`. One log fugacity coefficient for each component, without a unit.
+- **Result:** `tuple[float, ...]`. One log fugacity coefficient for each component, then Z at the end. None has a unit.
 - **Errors:**
 
   - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
