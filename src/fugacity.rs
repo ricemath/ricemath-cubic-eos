@@ -91,6 +91,8 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 /// [`mixture_params`] computes the mixture parameters used here;
 /// [`crate::pt_flash`] solves for equilibrium phase compositions;
 /// [`crate::ln_phi_shift`] gives the additive volume-translation correction.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn ln_phi<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -180,6 +182,8 @@ fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
 /// # See also
 ///
 /// [`stability_test`] searches Wilson trials; [`ln_phi`] evaluates fugacity coefficients.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn tangent_plane_distance<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -304,6 +308,8 @@ fn stability_trial<T: Float>(
 ///
 /// [`tangent_plane_distance`] evaluates a specified trial;
 /// [`crate::flash::pt_flash`] computes a phase split.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn stability_test<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -361,6 +367,8 @@ pub fn stability_test<T: Float>(
 /// ```
 /// # See also
 /// [`saturation_temperature`] inverts pressure; [`saturation_z`] gives both phase roots.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn saturation_pressure<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -459,6 +467,8 @@ pub fn saturation_pressure<T: Float>(
 /// ```
 /// # See also
 /// [`saturation_pressure`] returns the corresponding pressure.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn saturation_z<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -496,6 +506,8 @@ pub fn saturation_z<T: Float>(
 /// ```
 /// # See also
 /// [`saturation_pressure`] is the forward calculation; [`saturation_z`] gives phase roots.
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn saturation_temperature<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -578,6 +590,8 @@ pub const SATURATION_WORK: usize = MIX_WORK + 3;
 /// ```
 /// # See also
 /// [`dew_pressure`], [`ln_phi`] and [`saturation_pressure`].
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn bubble_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -600,6 +614,8 @@ pub fn bubble_pressure<T: Float>(
 /// Use the [`bubble_pressure`] example with `dew_pressure` for a vapor feed.
 /// # See also
 /// [`bubble_pressure`], [`ln_phi`] and [`saturation_pressure`].
+///
+/// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
 pub fn dew_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     y: &[T],

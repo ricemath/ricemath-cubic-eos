@@ -462,6 +462,8 @@ impl<T: Float> Newton<'_, T> {
 /// ```
 /// # See also
 /// [`phase_envelope_with_options`] selects branch, direction and point count.
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 pub fn phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -509,6 +511,8 @@ pub fn phase_envelope<T: Float>(
 /// ```
 /// # See also
 /// [`phase_envelope`], [`bubble_pressure`] and [`dew_pressure`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 pub fn phase_envelope_with_options<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -785,6 +789,8 @@ pub struct CriticalPoint<T> {
 /// ```
 /// # See also
 /// [`critical_point`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 #[must_use]
 pub fn critical_work_size(n: usize) -> usize {
     n.saturating_mul(MIX_WORK + 7)
@@ -1055,6 +1061,8 @@ fn newton_critical<T: Float>(
 /// ```
 /// # See also
 /// [`critical_point_from`], [`full_phase_envelope`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 pub fn critical_point<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1096,6 +1104,8 @@ pub fn critical_point<T: Float>(
 /// ```
 /// # See also
 /// [`critical_point`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 pub fn critical_point_from<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1168,6 +1178,8 @@ pub struct FullEnvelopeSummary<T> {
 /// ```
 /// # See also
 /// [`full_phase_envelope`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 #[must_use]
 pub fn full_envelope_work_size(n: usize) -> usize {
     let env = workspace_size(n).map_or(usize::MAX, |(_, size)| size);
@@ -1296,6 +1308,8 @@ fn too_short(name: &'static str, written: usize) -> EnvelopeError {
 /// ```
 /// # See also
 /// [`critical_point`], [`phase_envelope_with_options`].
+///
+/// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
 pub fn full_phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

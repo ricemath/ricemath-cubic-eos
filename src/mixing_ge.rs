@@ -88,6 +88,8 @@ impl<'a, T: Float> KijModel<'a, T> {
     /// # See also
     ///
     /// [`vdw_asym_params`] and [`ln_phi_ge`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     pub fn new(n: usize, a: &'a [T], b: &'a [T], c: &'a [T]) -> Result<Self, Error> {
         if n == 0 {
             return Err(Error::InvalidInput {
@@ -136,6 +138,8 @@ impl<'a, T: Float> KijModel<'a, T> {
     /// # See also
     ///
     /// [`KijModel::new`] and [`vdw_asym_params`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     #[must_use]
     pub fn value(&self, i: usize, j: usize, t: T) -> T {
         if i >= self.n || j >= self.n {
@@ -182,6 +186,8 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     /// # See also
     ///
     /// [`vdw_asym_params`] and [`ln_phi_ge`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     pub fn new(
         family: Family,
         comps: &'a [Component<T>],
@@ -219,6 +225,8 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     /// # See also
     ///
     /// [`MixtureGe::new`] and [`MixtureGe::family`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     #[must_use]
     pub fn count(&self) -> usize {
         self.comps.len()
@@ -244,6 +252,8 @@ impl<'a, T: Float> MixtureGe<'a, T> {
     /// # See also
     ///
     /// [`MixtureGe::new`] and [`MixtureGe::count`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
@@ -279,6 +289,8 @@ impl<T: Float> GeParams<T> {
     /// # See also
     ///
     /// [`crate::z_phase`] and [`ln_phi_ge`].
+    ///
+    /// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
     #[must_use]
     pub fn reduced(&self, t: T, p: T) -> Reduced<T> {
         let rt = gas::<T>() * t;
@@ -377,6 +389,8 @@ fn l_const<T: Float>(family: Family) -> T {
 /// # See also
 ///
 /// [`huron_vidal_params`], [`wong_sandler_params`] and [`ln_phi_ge`].
+///
+/// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
 pub fn vdw_asym_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -448,6 +462,8 @@ pub fn vdw_asym_params<T: Float>(
 /// # See also
 ///
 /// [`wong_sandler_params`] and [`ln_phi_ge`].
+///
+/// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
 pub fn huron_vidal_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -520,6 +536,8 @@ pub fn huron_vidal_params<T: Float>(
 /// # See also
 ///
 /// [`huron_vidal_params`] and [`ln_phi_ge`].
+///
+/// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
 pub fn wong_sandler_params<T: Float>(
     mix: &MixtureGe<'_, T>,
     x: &[T],
@@ -616,6 +634,8 @@ pub fn wong_sandler_params<T: Float>(
 /// # See also
 ///
 /// [`vdw_asym_params`], [`huron_vidal_params`] and [`wong_sandler_params`].
+///
+/// Further reading: [Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient).
 pub fn ln_phi_ge<T: Float>(
     mix: &MixtureGe<'_, T>,
     params: &GeParams<T>,

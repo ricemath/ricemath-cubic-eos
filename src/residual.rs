@@ -121,6 +121,8 @@ fn terms<T: Float>(
 ///
 /// [`crate::residual_entropy`] gives the entropy departure; [`crate::residual_gibbs`] gives
 /// the Gibbs departure; [`crate::z_phase`] selects the phase compressibility.
+///
+/// Further reading: [Departure function](https://en.wikipedia.org/wiki/Departure_function).
 pub fn residual_enthalpy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -173,6 +175,8 @@ pub fn residual_enthalpy<T: Float>(
 ///
 /// [`crate::residual_enthalpy`] gives the enthalpy departure; [`crate::residual_gibbs`] gives
 /// `h_res - t * s_res`; [`crate::z_phase`] selects the phase compressibility.
+///
+/// Further reading: [Departure function](https://en.wikipedia.org/wiki/Departure_function).
 pub fn residual_entropy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -225,6 +229,8 @@ pub fn residual_entropy<T: Float>(
 ///
 /// [`crate::residual_enthalpy`] and [`crate::residual_entropy`] give `h_res` and `s_res`;
 /// [`crate::ln_phi`] gives component fugacity coefficients; [`crate::z_phase`] selects a root.
+///
+/// Further reading: [Departure function](https://en.wikipedia.org/wiki/Departure_function).
 pub fn residual_gibbs<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

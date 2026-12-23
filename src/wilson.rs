@@ -85,6 +85,8 @@ fn exponent<T: Float>(comp: &Component<T>, t: T) -> T {
 ///
 /// - [`wilson_ln_k`] returns the natural logarithm without exponentiating.
 /// - [`wilson_pressure`] estimates the pressure at which K is 1.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -124,6 +126,8 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`wilson_k`] returns K rather than its natural logarithm.
 /// - [`wilson_pressure`] estimates the pressure at which ln K is 0.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -164,6 +168,8 @@ pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error
 ///
 /// - [`wilson_k`] estimates K at a supplied pressure.
 /// - [`wilson_ln_k`] estimates ln K at a supplied pressure.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -338,6 +344,8 @@ fn saturation_temperature<T: Float>(
 ///
 /// [`wilson_dew_pressure`] uses vapor composition;
 /// [`wilson_bubble_temperature`] solves for temperature at fixed pressure.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, x, t, false)
 }
@@ -363,6 +371,8 @@ pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -
 ///
 /// [`wilson_bubble_pressure`] uses liquid composition;
 /// [`wilson_dew_temperature`] solves for temperature at fixed pressure.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, y, t, true)
 }
@@ -390,6 +400,8 @@ pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> R
 ///
 /// [`wilson_bubble_pressure`] solves for pressure at fixed temperature;
 /// [`wilson_dew_temperature`] uses vapor composition.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_bubble_temperature<T: Float>(
     comps: &[Component<T>],
     x: &[T],
@@ -421,6 +433,8 @@ pub fn wilson_bubble_temperature<T: Float>(
 ///
 /// [`wilson_dew_pressure`] solves for pressure at fixed temperature;
 /// [`wilson_bubble_temperature`] uses liquid composition.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error> {
     saturation_temperature(comps, y, p, true)
 }
@@ -452,6 +466,8 @@ pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -
 /// # See also
 ///
 /// [`wilson_flash`] also computes phase compositions.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_vapor_fraction<T: Float>(
     comps: &[Component<T>],
     z: &[T],
@@ -509,6 +525,8 @@ pub fn wilson_vapor_fraction<T: Float>(
 /// # See also
 ///
 /// [`wilson_vapor_fraction`] returns only the fraction.
+///
+/// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
 pub fn wilson_flash<T: Float>(
     comps: &[Component<T>],
     z: &[T],

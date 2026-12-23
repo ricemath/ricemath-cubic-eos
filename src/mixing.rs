@@ -63,6 +63,8 @@ impl<'a, T: Float> Mixture<'a, T> {
     ///
     /// [`mixture_params`] calculates temperature-dependent parameters;
     /// [`Self::components`] exposes the checked component inputs.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     pub fn new(family: Family, comps: &'a [Component<T>], kij: &'a [T]) -> Result<Self, Error> {
         if comps.is_empty() {
             return Err(Error::InvalidInput {
@@ -113,6 +115,8 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// # See also
     ///
     /// [`crate::z_phase`] selects a phase root; [`Self::components`] returns component data.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
@@ -139,6 +143,8 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// # See also
     ///
     /// [`Self::count`] returns the slice length; [`mixture_params`] computes mixture parameters.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     #[must_use]
     pub fn components(&self) -> &'a [Component<T>] {
         self.comps
@@ -165,6 +171,8 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// # See also
     ///
     /// [`Self::components`] returns the component slice; [`mixture_params`] uses `n` fractions.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     #[must_use]
     pub fn count(&self) -> usize {
         self.comps.len()
@@ -192,6 +200,8 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// # See also
     ///
     /// [`Self::new`] validates the interaction table; [`Self::count`] gives its dimension.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     #[must_use]
     pub fn kij(&self, i: usize, j: usize) -> T {
         self.kij
@@ -237,6 +247,8 @@ impl<T: Float> MixParams<T> {
     ///
     /// [`mixture_params`] computes dimensional parameters; [`crate::z_phase`] selects a root
     /// from the reduced parameters.
+    ///
+    /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
     #[must_use]
     pub fn reduced(&self, t: T, p: T) -> Reduced<T> {
         let rt = gas::<T>() * t;
@@ -292,6 +304,8 @@ impl<T: Float> MixParams<T> {
 ///
 /// [`Mixture::new`] validates component inputs; [`MixParams::reduced`] converts to `A` and `B`;
 /// [`crate::pure_da_dt`] computes the pure-component temperature derivative.
+///
+/// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
 pub fn mixture_params<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -378,6 +392,8 @@ pub fn mixture_params<T: Float>(
 /// let mix = Mixture::new(Family::VanDerWaals, &c, &[]).unwrap();
 /// assert_eq!(mixture_d2a_dt2(&mix, &[1.0], 250.0, &mut [0.0; 3]).unwrap(), 0.0);
 /// ```
+///
+/// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
 pub fn mixture_d2a_dt2<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

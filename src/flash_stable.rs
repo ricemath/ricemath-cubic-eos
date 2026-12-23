@@ -199,6 +199,8 @@ fn newton<T: Float>(
 /// # See also
 /// [`stability_test`] supplies the stability screen; [`crate::pt_flash`] keeps the
 /// original substitution method; [`ln_phi`] evaluates a specified phase.
+///
+/// Further reading: [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
 pub fn pt_flash_stable<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

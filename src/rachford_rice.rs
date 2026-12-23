@@ -97,6 +97,8 @@ fn check_k<T: Float>(k: &[T], n: usize) -> Result<(), Error> {
 ///
 /// [`phase_compositions`] writes the liquid and vapor compositions;
 /// [`crate::pt_flash`] determines equilibrium K values from a mixture state.
+///
+/// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
 pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
     let sum = check_fractions("z", z, z.len())?;
     check_k(k, z.len())?;
@@ -197,6 +199,8 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
 /// # See also
 ///
 /// [`rachford_rice`] solves for the fraction; [`crate::pt_flash`] also determines equilibrium K values.
+///
+/// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
 pub fn phase_compositions<T: Float>(
     z: &[T],
     k: &[T],

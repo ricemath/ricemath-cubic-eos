@@ -119,6 +119,8 @@ fn pow<T: Float>(u: T, e: T) -> T {
 /// # See also
 ///
 /// [`AlphaForm`], [`pure_a_derivs`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDerivs<T>, Error> {
     check_positive("tc", tc)?;
     check_positive("t", t)?;
@@ -209,6 +211,8 @@ fn check_param<T: Float>(name: &'static str, p: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`alpha_derivs`], [`pressure_alpha`], [`z_alpha`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn pure_a_derivs<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -268,6 +272,8 @@ fn pressure_from<T: Float>(family: Family, a: T, b: T, t: T, v: T) -> Result<T, 
 /// # See also
 ///
 /// [`pure_a_derivs`], [`mixture_pressure_alpha`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn pressure_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -320,6 +326,8 @@ fn reduced_pure<T: Float>(
 /// # See also
 ///
 /// [`pressure_alpha`], [`ln_phi_alpha`], [`mixture_z_alpha`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn z_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -372,6 +380,8 @@ fn ln_phi_core<T: Float>(
 /// # See also
 ///
 /// [`z_alpha`], [`mixture_ln_phi_alpha`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn ln_phi_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -456,6 +466,8 @@ fn mixture_terms<T: Float>(
 /// # See also
 ///
 /// [`pressure_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn mixture_pressure_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -516,6 +528,8 @@ fn mixture_reduced<T: Float>(
 /// # See also
 ///
 /// [`z_alpha`], [`mixture_ln_phi_alpha`], [`Conditions`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn mixture_z_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -560,6 +574,8 @@ pub fn mixture_z_alpha<T: Float>(
 /// # See also
 ///
 /// [`ln_phi_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
+///
+/// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
 pub fn mixture_ln_phi_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],

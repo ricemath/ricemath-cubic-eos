@@ -90,6 +90,8 @@ use crate::mixing::{MIX_WORK, Mixture, mixture_params};
 ///
 /// [`crate::z_phase`] selects compressibility at a known pressure;
 /// [`translated_volume`] applies volume shifts; [`mixture_params`] computes `a` and `b`.
+///
+/// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 pub fn pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -146,6 +148,8 @@ pub fn pressure<T: Float>(
 ///
 /// [`ln_phi_shift`] corrects a component's log fugacity coefficient;
 /// [`pressure`] evaluates the untranslated EOS.
+///
+/// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
     let s = check_fractions("x", x, x.len())?;
     if c.len() != x.len() {
@@ -193,6 +197,8 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
 ///
 /// [`translated_volume`] applies the molar volume correction;
 /// [`crate::ln_phi`] computes untranslated log fugacity coefficients.
+///
+/// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
 pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
     check_finite("c", c)?;
     check_positive("t", t)?;
