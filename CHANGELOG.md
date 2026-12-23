@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Fix Rust `mixing_ge::KijModel::value`: an index outside the matrix now gives 0, as documented.
+
 - Add C and Java stability-screened PT flash calls in both precisions and generated MATLAB/Octave wrappers.
 
 - Add Rust caller-supplied RK1949, Twu and Mathias-Copeman alpha derivatives and pure/mixture pressure, Z and fugacity functions.
