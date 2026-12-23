@@ -14,7 +14,7 @@ from pathlib import Path
 
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
-mp.prec = 169  # about 50 decimal digits
+mp.dps = 50
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
