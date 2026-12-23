@@ -893,7 +893,7 @@ fn sat_output<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let x = inp.x;
     let lnp0 = libm::log(
-        crate::fugacity::saturation_pressure(
+        saturation_pressure(
             family,
             &crate::eos::Component {
                 tc: x[0],
@@ -1107,7 +1107,7 @@ pub fn saturation_z_u<T: Float>(
     let x = [tc.value(), pc.value(), omega.value(), t.value()];
     let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()];
     if u.iter().all(|s| *s == T::ZERO) {
-        let inp = prepare(NAMES_SAT, &x, &u, None)?;
+        prepare(NAMES_SAT, &x, &u, None)?;
         let v = saturation_z(family, &sat_comp(&x), x[3])?;
         let exact = |value| {
             Ok(Uncertain {
