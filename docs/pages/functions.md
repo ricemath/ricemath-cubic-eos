@@ -1929,6 +1929,190 @@ let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
 assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 ```
 
+## Numbers with an uncertainty (Rust)
+
+Each plain function above keeps its form. These functions are for a caller who also knows the standard deviation of an input. Each `_u` function takes one measured number (value and standard deviation) for each real input, in the order of the plain function. Each `_propagate` function takes arrays of values and standard deviations, an optional correlation matrix, and also returns the full gradient. The value of the result has the same bits as the plain result. A warning `near_limit` means that the value plus or minus 2 standard deviations leaves the range of an input, or comes close to a place where the formula changes (corner). At a jump of the formula the output is unavailable: a function with one output gives an error. Functions of the groups roots, alpha, volume, wilson and fugacity follow in later rows.
+
+### exact
+
+**In plain words:** Makes a measured number with no uncertainty.
+
+**More detail:** The standard deviation is 0, so the input counts as exact in the uncertain calls.
+
+**How it fits:** Use it with the `_u` functions, for example [`m_factor_u`](#m_factor_u), for an input that you know exactly.
+
+**Availability:** Rust only.
+
+**Inputs:** `value`: the number.
+
+**Result:** A measured number with standard deviation 0.
+
+**It fails when:** It does not fail.
+
+**Method:** Stores the value and a standard deviation of 0.
+
+### std_dev
+
+**In plain words:** Reads the standard deviation of a measured number.
+
+**More detail:** The standard deviation has the unit of the value. For a temperature it is a temperature difference.
+
+**How it fits:** Pair it with the method `value` of the same measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** A measured number.
+
+**Result:** Its standard deviation.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns the stored field.
+
+### m_factor_u
+
+**In plain words:** Gives the temperature-rule factor m with its uncertainty, for an acentric factor with a standard deviation.
+
+**More detail:** The derivative of the polynomial gives the standard deviation. For PR78 near omega = 0.491 the polynomial changes: a small step across this point is a corner (warning near_limit), a larger step is a jump and gives an error.
+
+**How it fits:** Same inputs as [`m_factor`](#m_factor), with a measured omega.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `omega`: measured acentric factor in [-1, 3].
+
+**Result:** The value of `m_factor` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact derivative of the polynomial, computed in f64.
+
+### m_factor_propagate
+
+**In plain words:** Gives the same as `m_factor_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`m_factor_u`](#m_factor_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of one value and one standard deviation; an optional correlation matrix.
+
+**Result:** The result of `m_factor_u` and the gradient.
+
+**It fails when:** As `m_factor_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### alpha_u
+
+**In plain words:** Gives the temperature multiplier alpha with its uncertainty, for a measured omega and a measured reduced temperature.
+
+**More detail:** The derivatives with respect to omega and the reduced temperature are exact. The PR78 switch of omega is a corner or a jump as for `m_factor_u`.
+
+**How it fits:** Same inputs as [`alpha`](#alpha), each as a measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `omega` and `tr`, each measured.
+
+**Result:** The value of `alpha` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of (1 + m (1 - sqrt(tr)))^2.
+
+### alpha_propagate
+
+**In plain words:** Gives the same as `alpha_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[omega, tr]`.
+
+**How it fits:** Lower-level form of [`alpha_u`](#alpha_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of two values and two standard deviations; an optional correlation matrix.
+
+**Result:** The result of `alpha_u` and the gradient.
+
+**It fails when:** As `alpha_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
+### pure_a_u
+
+**In plain words:** Gives the attraction parameter with its uncertainty, for a measured critical temperature, critical pressure, acentric factor and temperature.
+
+**More detail:** The inputs are in the order of the fields of the component, then the temperature. The PR78 switch of omega is a corner or a jump.
+
+**How it fits:** Same inputs as [`pure_a`](#pure_a).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `tc`, `pc`, `omega`, `t`, each measured.
+
+**Result:** The value of `pure_a` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of ac (1 + m (1 - sqrt(t / tc)))^2.
+
+### pure_a_propagate
+
+**In plain words:** Gives the same as `pure_a_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t]`.
+
+**How it fits:** Lower-level form of [`pure_a_u`](#pure_a_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of four values and four standard deviations; an optional correlation matrix.
+
+**Result:** The result of `pure_a_u` and the gradient.
+
+**It fails when:** As `pure_a_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
+### pure_da_dt_u
+
+**In plain words:** Gives the temperature derivative of the attraction parameter with its uncertainty.
+
+**More detail:** The inputs are as for `pure_a_u`. The PR78 switch of omega is a corner or a jump.
+
+**How it fits:** Same inputs as [`pure_da_dt`](#pure_da_dt).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `tc`, `pc`, `omega`, `t`, each measured.
+
+**Result:** The value of `pure_da_dt` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of -(ac m s) / sqrt(tc t).
+
+### pure_da_dt_propagate
+
+**In plain words:** Gives the same as `pure_da_dt_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t]`.
+
+**How it fits:** Lower-level form of [`pure_da_dt_u`](#pure_da_dt_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of four values and four standard deviations; an optional correlation matrix.
+
+**Result:** The result of `pure_da_dt_u` and the gradient.
+
+**It fails when:** As `pure_da_dt_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
