@@ -47,7 +47,7 @@ func (e *BadCorrelationError) Error() string { return "correlation matrix " + e.
 // Is reports whether target is the bad-correlation sentinel.
 func (e *BadCorrelationError) Is(target error) bool { return target == ErrBadCorrelation }
 
-// Warning kinds.
+// WarningNearLimit is the warning kind for an interval that leaves the range.
 const WarningNearLimit = "near_limit"
 
 // Warning names a kind and the input that caused it.
