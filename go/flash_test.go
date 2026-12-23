@@ -164,10 +164,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"wilson_bubble_pressure": WilsonBubblePressure[float64], "wilson_dew_pressure": WilsonDewPressure[float64],
 		"wilson_bubble_temperature": WilsonBubbleTemperature[float64], "wilson_dew_temperature": WilsonDewTemperature[float64],
 		"wilson_vapor_fraction": WilsonVaporFraction[float64], "wilson_flash": WilsonFlash[float64], "pt_flash": PtFlash[float64],
+		"ph_flash": PhFlash[float64], "ps_flash": PsFlash[float64],
 	}
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"eos", "flash", "fugacity", "mixing", "rachford_rice", "residual", "roots", "volume", "wilson"} {
+	for _, module := range []string{"eos", "flash", "flash_energy", "fugacity", "mixing", "rachford_rice", "residual", "roots", "volume", "wilson"} {
 		content, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		require(t, err == nil, module, err)
 		source := strings.SplitN(string(content), "#[cfg(test)]", 2)[0]
@@ -175,7 +176,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			seen[match[1]] = true
 		}
 	}
-	require(t, len(seen) == 37 && len(ports) == len(seen), len(seen), len(ports))
+	require(t, len(seen) == 39 && len(ports) == len(seen), len(seen), len(ports))
 	for name, fn := range ports {
 		require(t, seen[name] && reflect.TypeOf(fn).Kind() == reflect.Func, name)
 	}

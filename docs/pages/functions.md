@@ -1374,7 +1374,7 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
 
-**Availability:** Rust only.
+**Availability:** Rust and Go.
 
 ### ps_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
@@ -1391,7 +1391,7 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
 
-**Availability:** Rust only.
+**Availability:** Rust and Go.
 
 ## Pressure–enthalpy and pressure–entropy flashes (Rust)
 

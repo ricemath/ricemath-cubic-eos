@@ -48,7 +48,10 @@ endpoints, mixtures, mass balance, round trips and invalid inputs. Derivations a
 in the module doc; citations have `read: none`, `locator: missing`. No new physical
 or fitted constants are needed.
 
-Left out: other language interfaces (C, Go, wasm, Ada, Perl, Python, Java, MATLAB
+Go now provides native `PhFlash` and `PsFlash` for float32 and float64, with
+reference replay at the Rust tolerances, named errors and runnable user examples.
+
+Left out: other language interfaces (C, wasm, Ada, Perl, Python, Java, MATLAB
 and Excel). Those are separate tasks. No component heat-capacity database, volume
 translation, global caloric-root enumeration or added mixture stability analysis
 is included: caller data and the present PT model define this work's scope.

@@ -42,8 +42,8 @@ func TestGoReadmeFunctionExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	examples := readmeExamples()
-	if len(examples) != 45 || len(blocks) != len(examples) {
-		t.Fatalf("want 45 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
+	if len(examples) != 47 || len(blocks) != len(examples) {
+		t.Fatalf("want 47 examples on the page and in the test, got %d and %d", len(blocks), len(examples))
 	}
 	for key, run := range examples {
 		block, ok := blocks[key]
@@ -56,6 +56,15 @@ func TestGoReadmeFunctionExamples(t *testing.T) {
 		}
 		if got := runReadmeExample(t, run); block[1] != got {
 			t.Errorf("README.md: %s: page prints %q, the run prints %q", key, block[1], got)
+		}
+		if key == "ph_flash" || key == "ps_flash" {
+			data, err := os.ReadFile("../docs/go.md")
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			if err == nil && !strings.Contains(string(data), "```go\n"+block[0]+"```\n\n```text\n"+block[1]+"```") {
+				t.Errorf("docs/go.md: %s: example differs from tested example", key)
+			}
 		}
 	}
 	if !strings.Contains(doc, "<!-- user-page -->") {

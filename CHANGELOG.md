@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Add native Go `PhFlash` and `PsFlash` with caller polynomial heat capacities and pure saturation splits.
+
 - Add Go Redlich-Kwong 1949, Twu and Mathias-Copeman alpha functions (`PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, mixture calls).
 
 - Fix Rust `mixing_ge::KijModel::value`: an index outside the matrix now gives 0, as documented.

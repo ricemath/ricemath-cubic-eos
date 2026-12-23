@@ -121,8 +121,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	mapping, _, _ = strings.Cut(mapping, "\n\t}")
 	entries := regexp.MustCompile(`"([a-z0-9_]+)":\s*([A-Za-z0-9]+)\[`).FindAllStringSubmatch(mapping, -1)
-	if len(entries) != 37 {
-		t.Fatalf("want 37 mapped functions, got %d", len(entries))
+	if len(entries) != 39 {
+		t.Fatalf("want 39 mapped functions, got %d", len(entries))
 	}
 	for _, entry := range entries {
 		for _, name := range entry[1:] {

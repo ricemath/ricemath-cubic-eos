@@ -118,10 +118,11 @@ def function_errors(main: str, canonical: dict[str, str]) -> list[str]:
 
 def available_functions(
     canonical: dict[str, str], rust_only: set[str], *, rust: bool,
+    go_functions: set[str] | None = None,
 ) -> dict[str, str]:
-    """Require Rust-only extensions on Rust pages while their bindings remain deferred."""
+    """Require extensions on each language page that declares their availability."""
     return canonical if rust else {key: value for key, value in canonical.items()
-                                   if key not in rust_only}
+                                   if key not in rust_only or key in (go_functions or set())}
 
 
 def check(root: Path) -> list[str]:
@@ -133,7 +134,8 @@ def check(root: Path) -> list[str]:
     blocks = sections(text)
     canonical = {heading: plain_words(body) for heading, body in blocks}
     rust_only = {heading for heading, body in blocks
-                 if "**Availability:** Rust only." in body}
+                 if "**Availability:** Rust only." in body
+                 or "**Availability:** Rust and Go." in body}
     errors = [f"{reference.relative_to(root)}: missing function: {name}"
               for name in sorted(public_functions(root) - canonical.keys())]
     for heading, body in blocks:
@@ -145,7 +147,8 @@ def check(root: Path) -> list[str]:
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     rust_only = {heading for heading, body in blocks
-                 if "**Availability:** Rust only." in body}
+                 if "**Availability:** Rust only." in body
+                 or "**Availability:** Rust and Go." in body}
     for path in paths:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
@@ -153,6 +156,10 @@ def check(root: Path) -> list[str]:
                                       available_functions(
                                           canonical, rust_only,
                                           rust=path in {reference, root / "README.md"},
+                                          go_functions={heading for heading, body in blocks
+                                                        if "**Availability:** Rust and Go." in body}
+                                          if path in {root / "go/README.md", root / "docs/go.md"}
+                                          else None,
                                       )))
     return errors
 
