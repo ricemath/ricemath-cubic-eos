@@ -30,7 +30,7 @@ pub(crate) fn rust_signatures(module: &str, source: &str) -> Pins {
         }
         if line.starts_with("impl") && line.ends_with('{') {
             let target = line
-                .rsplit_once("> ")
+                .split_once("> ")
                 .map_or(line.trim_start_matches("impl "), |(_, target)| target);
             target
                 .split('<')
