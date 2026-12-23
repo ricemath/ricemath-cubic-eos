@@ -6,3 +6,4 @@ Outside reading-link verification may require supplied input because this run is
 - 2026-12-23T04:33:44Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-a924ae6db2cf41c4a12ddff08d005d33.md.
 Added function-specific explanations and related-call links throughout the reference; original contract paragraphs remain untouched. Next I will check coverage, terminology and source-supported limits.
 The page checker and its self-test pass after all 85 sections received both additions. The gate is running. A comparison command exposed truncated git-show output, so I will use the complete blob for fact-preservation checks.
+Linked existing glossary entries to background articles and defined solver, precision and alpha-rule terms introduced across the page. Corrected batch error behavior in the new prose after reading src/batch.rs.
