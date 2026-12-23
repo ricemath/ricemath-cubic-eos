@@ -79,12 +79,8 @@ fn fault_from(e: UncertainError) -> Fault {
     }
 }
 
-type Core<T, const N: usize> = fn(
-    Family,
-    [T; N],
-    [T; N],
-    Option<&[[T; N]; N]>,
-) -> Result<Propagated<T, N>, UncertainError>;
+type Core<T, const N: usize> =
+    fn(Family, [T; N], [T; N], Option<&[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>;
 
 struct Args<T> {
     family: i32,
@@ -211,10 +207,34 @@ macro_rules! export_propagate {
     };
 }
 
-export_propagate!("Propagates the standard deviation of `omega` into `m_factor`.", rm_cubiceos_m_factor_propagate, rm_cubiceos_m_factor_propagate_f32, ["omega"], m_factor_propagate);
-export_propagate!("Propagates the standard deviations of `omega` and `tr` into `alpha`.", rm_cubiceos_alpha_propagate, rm_cubiceos_alpha_propagate_f32, ["omega", "tr"], alpha_propagate);
-export_propagate!("Propagates the standard deviations of `tc`, `pc`, `omega` and `t` into `pure_a`.", rm_cubiceos_pure_a_propagate, rm_cubiceos_pure_a_propagate_f32, ["tc", "pc", "omega", "t"], pure_a_propagate);
-export_propagate!("Propagates the standard deviations of `tc`, `pc`, `omega` and `t` into `pure_da_dt`.", rm_cubiceos_pure_da_dt_propagate, rm_cubiceos_pure_da_dt_propagate_f32, ["tc", "pc", "omega", "t"], pure_da_dt_propagate);
+export_propagate!(
+    "Propagates the standard deviation of `omega` into `m_factor`.",
+    rm_cubiceos_m_factor_propagate,
+    rm_cubiceos_m_factor_propagate_f32,
+    ["omega"],
+    m_factor_propagate
+);
+export_propagate!(
+    "Propagates the standard deviations of `omega` and `tr` into `alpha`.",
+    rm_cubiceos_alpha_propagate,
+    rm_cubiceos_alpha_propagate_f32,
+    ["omega", "tr"],
+    alpha_propagate
+);
+export_propagate!(
+    "Propagates the standard deviations of `tc`, `pc`, `omega` and `t` into `pure_a`.",
+    rm_cubiceos_pure_a_propagate,
+    rm_cubiceos_pure_a_propagate_f32,
+    ["tc", "pc", "omega", "t"],
+    pure_a_propagate
+);
+export_propagate!(
+    "Propagates the standard deviations of `tc`, `pc`, `omega` and `t` into `pure_da_dt`.",
+    rm_cubiceos_pure_da_dt_propagate,
+    rm_cubiceos_pure_da_dt_propagate_f32,
+    ["tc", "pc", "omega", "t"],
+    pure_da_dt_propagate
+);
 
 /// The static text of a propagation note (0 normal, kind + 256 * (position + 1) otherwise).
 #[unsafe(no_mangle)]
