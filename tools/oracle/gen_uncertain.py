@@ -14,12 +14,14 @@ from pathlib import Path
 
 mpmath = importlib.import_module("mpmath")
 mp = mpmath.mp
-mp.dps = 50
+mp.prec = 169  # about 50 decimal digits
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 
-spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools" / "oracle" / "formulas.py")
+spec = importlib.util.spec_from_file_location(
+    "formulas", ROOT / "tools" / "oracle" / "formulas.py"
+)
 if spec is None or spec.loader is None:
     msg = "formulas"
     raise RuntimeError(msg)
@@ -31,8 +33,12 @@ U = ["1.0", "20000.0", "0.005", "0.5"]
 
 
 def row(family: int, k: int, linked: int) -> str:
-    x = [mp.mpf(400 + 10 * k), mp.mpf(4_000_000 + 100_000 * k), mp.mpf("0.2") + mp.mpf("0.05") * k,
-         mp.mpf(300 + 5 * k)]
+    x = [
+        mp.mpf(400 + 10 * k),
+        mp.mpf(4_000_000 + 100_000 * k),
+        mp.mpf("0.2") + mp.mpf("0.05") * k,
+        mp.mpf(300 + 5 * k),
+    ]
     u = [mp.mpf(v) for v in U]
 
     def fn(*a: object) -> object:
@@ -40,19 +46,49 @@ def row(family: int, k: int, linked: int) -> str:
 
     grad = [mpmath.diff(fn, x, tuple(int(i == j) for j in range(4))) for i in range(4)]
     var = mpmath.fsum(
-        grad[i] * grad[j] * u[i] * u[j] * (1 if i == j else (mp.mpf("0.1") if linked else 0))
+        grad[i]
+        * grad[j]
+        * u[i]
+        * u[j]
+        * (1 if i == j else (mp.mpf("0.1") if linked else 0))
         for i in range(4)
         for j in range(4)
     )
-    cols = [str(family), str(linked), *(mpmath.nstr(v, 18) for v in x), *U,
-            mpmath.nstr(fn(*x), 18), *(mpmath.nstr(g, 18) for g in grad), mpmath.nstr(mpmath.sqrt(var), 18)]
+    cols = [
+        str(family),
+        str(linked),
+        *(mpmath.nstr(v, 18) for v in x),
+        *U,
+        mpmath.nstr(fn(*x), 18),
+        *(mpmath.nstr(g, 18) for g in grad),
+        mpmath.nstr(mpmath.sqrt(var), 18),
+    ]
     return "\t".join(cols)
 
 
 def main() -> None:
-    head = (f"# generator: tools/oracle/gen_uncertain.py 1.0; python {platform.python_version()}; "
-            f"mpmath {mpmath.__version__}; route O: mpmath 50 digits, gradient by mpmath.diff\n")
-    cols = ("family linked tc pc omega t utc upc uomega ut value gtc gpc gomega gt std").split()
+    head = (
+        f"# generator: tools/oracle/gen_uncertain.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mpmath.__version__}; route O: mpmath 50 digits, gradient by mpmath.diff\n"
+    )
+    cols = [
+        "family",
+        "linked",
+        "tc",
+        "pc",
+        "omega",
+        "t",
+        "utc",
+        "upc",
+        "uomega",
+        "ut",
+        "value",
+        "gtc",
+        "gpc",
+        "gomega",
+        "gt",
+        "std",
+    ]
     lines = [head, "\t".join(cols) + "\n"]
     for fam in (0, 1, 2):
         for k in range(6):
