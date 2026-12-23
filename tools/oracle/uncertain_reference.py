@@ -109,16 +109,6 @@ def ln_phi_f(fam: int, form: str, z: Num, x: Sequence[Num]) -> Num:
     return q - mpmath.log(z - b) - a / b * big_l
 
 
-def lnphi_z(fam: int, form: str, x: Sequence[Num], z: Num) -> Num:
-    """Return ln phi as a function of Z."""
-    return ln_phi_f(fam, form, z, x)
-
-
-def lnphi_x(fam: int, form: str, z: Num, *x: Num) -> Num:
-    """Return ln phi as a function of the inputs."""
-    return ln_phi_f(fam, form, z, x)
-
-
 def root_grad(fam: int, form: str, z: Num, x: Sequence[Num]) -> list[Num]:
     """Return the gradient of the root Z by the implicit derivative."""
     fz = mp.diff(lambda y: resid(fam, form, y, x), z)
@@ -131,11 +121,6 @@ def a_deriv(par: tuple[Num, str, int], a: Num, b: Num, _c: Num, d: Num) -> Num:
     oa, form, k = par
     ac = oa * (R * a) ** 2 / b
     return ac * mp.diff(partial(alpha_f, form, a), d, k)
-
-
-def alpha_deriv(form: str, k: int, a: Num, d: Num) -> Num:
-    """Return the k-th derivative with respect to T of alpha."""
-    return mp.diff(partial(alpha_f, form, a), d, k)
 
 
 def pressure_f(par: tuple[int, str], *x: Num) -> Num:
@@ -184,7 +169,7 @@ def rows_alpha() -> Iterator[Row]:
         for tc, pc, w in COMPS:
             for t in (0.7 * tc, 1.3 * tc):
                 for k, nm in enumerate(["value", "d1", "d2"]):
-                    g2 = partial(alpha_deriv, form, k)
+                    g2 = lambda a, d, k=k, form=form: mp.diff(partial(alpha_f, form, a), d, k)
                     xs = mpl([tc, t])
                     yield ("alpha_derivs", 1, form, "-", [tc, t], nm, g2(*xs), grads(g2, xs))
                     for fam in (1, 2):
@@ -226,8 +211,8 @@ def rows_z() -> Iterator[Row]:
                 z = roots[-1] if ph == 1 else roots[0]
                 gz = root_grad(fam, form, z, x)
                 yield ("z_alpha", fam, form, str(ph), ins, "z", z, gz)
-                dz = mp.diff(partial(lnphi_z, fam, form, x), z)
-                dx = grads(partial(lnphi_x, fam, form, z), x)
+                dz = mp.diff(lambda y: ln_phi_f(fam, form, y, x), z)
+                dx = grads(lambda *v: ln_phi_f(fam, form, z, v), x)
                 g = [u + dz * v for u, v in zip(dx, gz, strict=True)]
                 lp = ln_phi_f(fam, form, z, x)
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "ln_phi", lp, g)
