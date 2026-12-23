@@ -111,7 +111,14 @@ await test("Given native results, when bound functions replay, then bits and map
     replayed++;
     seen.add(name);
   }
-  for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
+  // The alpha family has its reference file tests/data/alpha.tsv, replayed by wasm/tests/alpha_functions.mjs.
+  const alphaFamily = [
+    "alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha",
+    "mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params",
+    "ge_ln_phi", "kij_value", "pt_flash_stable",
+  ];
+  for (const name of Object.keys(functions))
+    if (!alphaFamily.includes(name)) assert.ok(seen.has(name), `no replay for ${name}`);
   assert.equal(replayed, rows.length);
   t.diagnostic(
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`,
