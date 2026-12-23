@@ -4,12 +4,52 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Protocol, Self
 
 import mpmath as mp
 
-if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import _mpf as MPFloat
+class MPFloat(Protocol):
+    """Arithmetic needed by callbacks; mpmath creates its concrete type dynamically."""
+
+    def __add__(self, other: object) -> Self:
+        """Add another number."""
+        ...
+
+    def __radd__(self, other: object) -> Self:
+        """Add to another number."""
+        ...
+
+    def __sub__(self, other: object) -> Self:
+        """Subtract another number."""
+        ...
+
+    def __rsub__(self, other: object) -> Self:
+        """Subtract from another number."""
+        ...
+
+    def __mul__(self, other: object) -> Self:
+        """Multiply by another number."""
+        ...
+
+    def __rmul__(self, other: object) -> Self:
+        """Multiply another number."""
+        ...
+
+    def __truediv__(self, other: object) -> Self:
+        """Divide by another number."""
+        ...
+
+    def __pow__(self, other: object) -> Self:
+        """Raise to a power."""
+        ...
+
+    def __abs__(self) -> Self:
+        """Return the magnitude."""
+        ...
+
+    def __le__(self, other: object) -> bool:
+        """Compare magnitudes."""
+        ...
 
 ROOT = Path(__file__).resolve().parents[2]
 
