@@ -634,7 +634,9 @@ mod tests {
         let fs = [rk, rk];
         let cond = Conditions { t, p, phase: Phase::Vapor };
         let (mut w, mut o) = (vec![T::ZERO; 1000], vec![T::ZERO; 2]);
-        let mut all: Vec<Case> = Vec::new();
+        let mut all: Vec<Case> = Vec::with_capacity(12);
+        let w0 = w.len();
+        all.reserve(w0 / 1000);
         all.push((a(&[&fm, &[300.0], &[350.0]]), am::alpha_derivs(rk, f(300.0), t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
         all.push((a(&[&h, &fm, &C1, &[350.0]]), am::pure_a_derivs(pr, rk, c, t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
         all.push((a(&[&h, &fm, &C1, &[350.0, 1e-3]]), v(am::pressure_alpha(pr, rk, c, t, v0))));
