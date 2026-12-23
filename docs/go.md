@@ -140,6 +140,22 @@ fugacity and pressure use `3*n` work entries; `TangentPlaneDistance` uses `5*n`;
 limit. It performs no stability test. The single-phase and trivial-solution
 classifications therefore have the limits described in [PLAN.md](../PLAN.md).
 
+### `ph_flash` / `PhFlash`
+
+Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. See the runnable examples in [the Go user page](../go/README.md#phflash).
+The pressure is in Pa and the target is in J/mol. The result contains temperature in K and a `Flash`.
+Supply one `IdealGasCp` per component and `EnergyFlashInput` with positive increasing temperature bounds.
+Use `FlashWork*n` scratch entries and n entries each for liquid and vapor compositions.
+Named input errors, unbracketed targets, overflow and convergence errors match the Go error types.
+
+### `ps_flash` / `PsFlash`
+
+Finds temperature and the liquid and vapor amounts from pressure and molar entropy. See the runnable examples in [the Go user page](../go/README.md#psflash).
+The pressure is in Pa and the target is in J/(mol K). The result contains temperature in K and a `Flash`.
+Supply one `IdealGasCp` per component and `EnergyFlashInput` with positive increasing temperature bounds.
+Use `FlashWork*n` scratch entries and n entries each for liquid and vapor compositions.
+Named input errors, unbracketed targets, overflow and convergence errors match the Go error types.
+
 ## Errors
 
 The three sentinels are `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.

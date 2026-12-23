@@ -134,6 +134,10 @@ Each function has its own section. Use this table as an index.
 | [`BubblePressure`](#bubblepressure) | Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature. |
 | [`DewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature. |
 
+| [`PhFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
+
+| [`PsFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
+
 Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 Go has no separate functions for these. The package keeps its number helpers private. Use the `math` package and the types `float32` and `float64`.
@@ -1655,6 +1659,62 @@ fmt.Printf("%.6g\n", v)
 ```
 
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### PhFlash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/mol, and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
+
+**Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
+
+**It fails when:** The feed, heat-capacity data, pressure, target, bounds or slice lengths are invalid. An unbracketed target or overflow gives `ErrNoValue`; exhausted temperature resolution gives `ErrNoConvergence`. EOS errors pass through.
+
+**Method:** Integrates caller heat-capacity polynomials and adds the EOS departure, then bisects temperature. Pure coexistence uses a saturation lever rule. The caller ensures heat-capacity validity. Mixtures retain the phase-selection limits of `PtFlash`; multiple caloric roots are not searched globally.
+
+<!-- example: ph_flash -->
+```go
+cp := []cubiceos.IdealGasCp[float64]{
+	{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+	{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+}
+result, err := cubiceos.PhFlash(mix, x, cp,
+	cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 280, TMax: 340}, work, xo, yo)
+check(err)
+fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+```
+
+```text
+pending
+```
+
+### PsFlash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/(mol K), and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
+
+**Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
+
+**It fails when:** The feed, heat-capacity data, pressure, target, bounds or slice lengths are invalid. An unbracketed target or overflow gives `ErrNoValue`; exhausted temperature resolution gives `ErrNoConvergence`. EOS errors pass through.
+
+**Method:** Integrates caller heat-capacity polynomials and adds the EOS departure, then bisects temperature. Pure coexistence uses a saturation lever rule. The caller ensures heat-capacity validity. Mixtures retain the phase-selection limits of `PtFlash`; multiple caloric roots are not searched globally.
+
+<!-- example: ps_flash -->
+```go
+cp := []cubiceos.IdealGasCp[float64]{
+	{Coefficients: []float64{30}, TRef: 300, PRef: 1e5},
+	{Coefficients: []float64{35}, TRef: 300, PRef: 1e5},
+}
+result, err := cubiceos.PsFlash(mix, x, cp,
+	cubiceos.EnergyFlashInput[float64]{P: 1e5, Target: 0, TMin: 220, TMax: 340}, work, xo, yo)
+check(err)
+fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
+```
+
+```text
+pending
+```
 
 ## Errors
 
