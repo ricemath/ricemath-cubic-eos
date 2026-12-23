@@ -203,7 +203,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -243,7 +243,7 @@ fn check_std_dev<T: Float>(input: &'static str, u: T) -> Result<(), UncertainErr
     }
 }
 
-/// The range of an input, for the near_limit warning.
+/// The range of an input, for the `near_limit` warning.
 #[derive(Clone, Copy)]
 pub(crate) struct Lim {
     pub name: &'static str,
@@ -297,27 +297,41 @@ pub(crate) fn prepare<T: Float, const N: usize>(
         u: [0.0; N],
         r: [[0.0; N]; N],
     };
-    for i in 0..N {
-        check_std_dev(names[i], u[i])?;
-        out.x[i] = x[i].to_f64();
-        out.u[i] = u[i].to_f64();
-        out.r[i][i] = 1.0;
+    for (i, row) in out.r.iter_mut().enumerate() {
+        if let Some(d) = row.get_mut(i) {
+            *d = 1.0;
+        }
+    }
+    for ((((nm, xv), uv), ox), ou) in names
+        .iter()
+        .zip(x)
+        .zip(u)
+        .zip(out.x.iter_mut())
+        .zip(out.u.iter_mut())
+    {
+        check_std_dev(nm, *uv)?;
+        *ox = xv.to_f64();
+        *ou = uv.to_f64();
     }
     if let Some(m) = corr {
         let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-        for i in 0..N {
-            for j in 0..N {
-                let v = m[i][j].to_f64();
+        for (i, (mrow, orow)) in m.iter().zip(out.r.iter_mut()).enumerate() {
+            for (j, (mv, ov)) in mrow.iter().zip(orow.iter_mut()).enumerate() {
+                let v = mv.to_f64();
                 if !v.is_finite() {
                     return bad("has an entry that is not finite");
                 }
-                if m[i][j] != m[j][i] {
+                let mirror = m
+                    .get(j)
+                    .and_then(|r| r.get(i))
+                    .map_or(f64::NAN, |t| t.to_f64());
+                if (v - mirror).abs() > 0.0 {
                     return bad("is not symmetric");
                 }
-                if i == j && v != 1.0 {
+                if i == j && (v - 1.0).abs() > 0.0 {
                     return bad("has a diagonal entry other than 1");
                 }
-                out.r[i][j] = v;
+                *ov = v;
             }
         }
         if !positive_semidefinite(out.r) {
@@ -327,27 +341,37 @@ pub(crate) fn prepare<T: Float, const N: usize>(
     Ok(out)
 }
 
+fn at<const N: usize>(a: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    a.get(i).and_then(|r| r.get(j)).copied().unwrap_or(0.0)
+}
+
+fn at1<const N: usize>(a: &[f64; N], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
 /// Gaussian elimination with a tolerance: a pivot below `-tol` or a zero pivot with a
 /// non-zero column means the matrix is not positive semidefinite.
 fn positive_semidefinite<const N: usize>(mut a: [[f64; N]; N]) -> bool {
     let tol = 1e-12;
     for k in 0..N {
-        let p = a[k][k];
+        let p = at(&a, k, k);
         if p < -tol {
             return false;
         }
         if p <= tol {
-            for row in a.iter().skip(k + 1) {
-                if row[k].abs() > 1e-9 {
-                    return false;
-                }
+            if a.iter()
+                .skip(k + 1)
+                .any(|row| row.get(k).is_some_and(|v| v.abs() > 1e-9))
+            {
+                return false;
             }
             continue;
         }
-        for i in (k + 1)..N {
-            let f = a[i][k] / p;
-            for j in k..N {
-                a[i][j] -= f * a[k][j];
+        let pivot = a.get(k).copied().unwrap_or([0.0; N]);
+        for row in a.iter_mut().skip(k + 1) {
+            let f = row.get(k).copied().unwrap_or(0.0) / p;
+            for (v, pv) in row.iter_mut().zip(pivot.iter()).skip(k) {
+                *v -= f * pv;
             }
         }
     }
@@ -358,7 +382,7 @@ fn std_of<const N: usize>(g: &[f64; N], inp: &Inputs<N>) -> f64 {
     let mut var = 0.0;
     for i in 0..N {
         for j in 0..N {
-            var += g[i] * g[j] * inp.u[i] * inp.u[j] * inp.r[i][j];
+            var += at1(g, i) * at1(g, j) * at1(&inp.u, i) * at1(&inp.u, j) * at(&inp.r, i, j);
         }
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
@@ -374,11 +398,12 @@ pub(crate) fn assemble<T: Float, const N: usize>(
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut grad = grad;
     let mut warning = None;
-    for i in 0..N {
-        if lims[i].near(inp.x[i], inp.u[i]) && inp.u[i] > 0.0 {
+    for (i, lim) in lims.iter().enumerate() {
+        let (xi, ui) = (at1(&inp.x, i), at1(&inp.u, i));
+        if lim.near(xi, ui) && ui > 0.0 {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: lims[i].name,
+                input: lim.name,
             });
             break;
         }
@@ -391,7 +416,10 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         if sm.step <= 0.01 * u {
             let total = u + sm.step;
             let scale = if u > 0.0 { total / u } else { 1.0 };
-            for (g, s) in grad.iter_mut().zip(sm.grads[side].iter()) {
+            for (g, s) in grad
+                .iter_mut()
+                .zip(sm.grads.get(side).into_iter().flatten())
+            {
                 *g = s * scale;
             }
             std = total;
@@ -412,8 +440,8 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         }));
     }
     let mut g_t = [T::ZERO; N];
-    for i in 0..N {
-        g_t[i] = T::from_f64(grad[i]);
+    for (t, g) in g_t.iter_mut().zip(grad.iter()) {
+        *t = T::from_f64(*g);
     }
     Ok(Propagated {
         output: Uncertain {

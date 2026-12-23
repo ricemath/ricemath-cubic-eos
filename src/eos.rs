@@ -798,13 +798,15 @@ fn pure_da_dt_g(family: Family, x: [f64; 4], hi: bool) -> (f64, [f64; 4]) {
     )
 }
 
+type PureGrad = fn(Family, [f64; 4], bool) -> (f64, [f64; 4]);
+
 fn pure_prop<T: Float>(
     family: Family,
     x: [T; 4],
     std_dev: [T; 4],
     corr: Option<&[[T; 4]; 4]>,
     plain: fn(Family, &Component<T>, T) -> Result<T, Error>,
-    g: fn(Family, [f64; 4], bool) -> (f64, [f64; 4]),
+    g: PureGrad,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let inp = prepare(NAMES_A, &x, &std_dev, corr)?;
     let comp = Component {
