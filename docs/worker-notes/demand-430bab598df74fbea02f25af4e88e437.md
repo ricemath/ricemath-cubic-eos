@@ -1,1 +1,2 @@
 Plan: read src/envelope.rs, add critical-point solver + joined envelope in it; new generator tools/oracle_cp/, new fixtures; tests/envelope_critical.rs.
+- 2026-12-23T01:51:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-430bab598df74fbea02f25af4e88e437.md.
