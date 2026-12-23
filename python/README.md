@@ -2347,7 +2347,11 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
   methane = eos.Component(190.564, 4.5992e6, 0.01142)
   butane = eos.Component(425.125, 3.796e6, 0.201)
 
-  print(eos.kij_value(2, [0.0, 0.03, 0.03, 0.0], [0.0, 1e-4, 1e-4, 0.0], [0.0, 2.0, 2.0, 0.0], 0, 1, 300.0))
+  print(
+      eos.kij_value(
+          2, [0.0, 0.03, 0.03, 0.0], [0.0, 1e-4, 1e-4, 0.0], [0.0, 2.0, 2.0, 0.0], 0, 1, 300.0
+      )
+  )
   ```
 
   The example prints:
