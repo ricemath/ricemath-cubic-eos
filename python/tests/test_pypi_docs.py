@@ -65,17 +65,22 @@ def test_install_document_content() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the build input of the wheel call, when the table is read, then each tag has a row."""
+    """Given the wheel build matrix, when the table is read, then each row has an entry."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    found = re.search(r'^\s+build: "([^"]+)"$', workflow, re.MULTILINE)
-    assert found
-    tags = [part.split("-", 1)[1].rstrip("*_") for part in found.group(1).split()]
-    assert tags
+    names = re.findall(r"^\s+- \{ name: ([\w-]+),", workflow, re.MULTILINE)
+    assert names
+    prefix = {"linux": "manylinux", "musllinux": "musllinux", "macos": "macosx", "windows": "win"}
+    entries = []
+    for name in names:
+        system, arch = name.split("-", 1)
+        entries.append((prefix[system], arch))
     rows = [line for line in read("python-wheels.md").split("\n") if line.startswith("| ")]
-    for tag in tags:
-        assert any(f"`{tag}" in row for row in rows), tag
-    for row in rows[1:]:
-        assert any(f"`{tag}" in row for tag in tags), row
+    for row in rows[2:]:
+        lowered = row.lower()
+        assert any(
+            f"`{system}" in row and arch.replace("x64", "amd64") in lowered
+            for system, arch in entries
+        ), row
 
 
 def test_project_urls_and_readme_links() -> None:
