@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::time::Instant;
 
-#[path = "../tools/oracle/plain_api.rs"]
+#[path = "../tests/plain_support/mod.rs"]
 mod plain_api;
 
 fn measure<T: Float>(precision: &str, writer: &mut impl Write) -> io::Result<()> {

@@ -383,7 +383,7 @@ pub(crate) fn snapshot() -> Result<Pins, Box<dyn core::error::Error>> {
 
 pub(crate) fn serialize(pins: &Pins) -> Result<String, core::fmt::Error> {
     let mut text = String::from(
-        "# Generated observed API baseline; not independent reference values.\n# Regenerate: nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate\n# Hexadecimal IEEE bits; record fields are comma separated; points defined in tools/oracle/plain_api.rs.\n",
+        "# Generated observed API baseline; not independent reference values.\n# Regenerate: nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate\n# Hexadecimal IEEE bits; record fields are comma separated; points defined in tests/plain_support/mod.rs.\n",
     );
     for (name, value) in pins {
         writeln!(text, "{name}\t{value}")?;

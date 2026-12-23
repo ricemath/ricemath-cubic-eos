@@ -1,6 +1,6 @@
 # Generated observed API baseline; not independent reference values.
 # Regenerate: nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate
-# Hexadecimal IEEE bits; record fields are comma separated; points defined in tools/oracle/plain_api.rs.
+# Hexadecimal IEEE bits; record fields are comma separated; points defined in tests/plain_support/mod.rs.
 bits::alpha::alpha_derivs::MC::f32::0	3fb7136a,bb598b91,377e7912
 bits::alpha::alpha_derivs::MC::f32::1	3fa77b9a,bb375b3d,373c15a3
 bits::alpha::alpha_derivs::MC::f32::2	3f9a355a,bb1d9a7a,37105f28

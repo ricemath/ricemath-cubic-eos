@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 
-#[path = "../tools/oracle/plain_api.rs"]
+#[path = "plain_support/mod.rs"]
 mod plain_api;
 
 fn mismatches(
@@ -43,6 +43,7 @@ fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::
 #[test]
 fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error::Error>> {
     let document = fs::read_to_string("docs/uncertainty-scope.md")?;
+    let observations = plain_api::snapshot()?;
     for (name, _) in plain_api::signatures()? {
         if let Some(name) = name.strip_prefix("rust::") {
             let prefix = format!("| `{name}` | ");
@@ -53,6 +54,19 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
                 row.contains("In scope") || row.contains("Not in scope:"),
                 "{name}"
             );
+            if row.contains("| In scope |") {
+                for precision in ["f64", "f32"] {
+                    for point in 0..3 {
+                        assert!(
+                            observations
+                                .keys()
+                                .any(|key| key.starts_with(&format!("bits::{name}::"))
+                                    && key.ends_with(&format!("::{precision}::{point}"))),
+                            "missing scalar observation: {name} {precision} {point}"
+                        );
+                    }
+                }
+            }
         }
     }
     Ok(())
