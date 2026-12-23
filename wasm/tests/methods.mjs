@@ -98,7 +98,10 @@ for (const line of (await readFile(process.argv[2] ?? "target/wasm/fixture_resul
   covered.add(`${type}:${member}`);
   rows++;
 }
-for (const type of ["f64", "f32"]) for (const [member] of members) assert.ok(covered.has(`${type}:${member}`), `no row for ${type} ${member}`);
+// Functions of the alpha family are replayed by alpha_functions.mjs from tests/data/alpha.tsv.
+const alphaFamily = new Set(["alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha",
+  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable"]);
+for (const type of ["f64", "f32"]) for (const [member, name] of members) if (!alphaFamily.has(name)) assert.ok(covered.has(`${type}:${member}`), `no row for ${type} ${member}`);
 
 // Malformed shapes: each gives BAD_CALL (100) or the documented invalid_input code at its argument.
 const comp = {tc: 300, pc: 4e6, omega: 0.1};
