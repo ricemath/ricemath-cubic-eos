@@ -657,12 +657,17 @@ fn trace<T: Float>(
             summary.max_pressure = index;
         }
         summary.written += 1;
-        if let Some((lt, lp, _)) = stop {
-            last_distance = Some((point.t.ln() - lt).abs() + (point.p.ln() - lp).abs());
+        if let Some((lt, lp, radius)) = stop {
+            let d = (point.t.ln() - lt).abs() + (point.p.ln() - lp).abs();
+            last_distance = Some(d);
             if index > 0 && crossed(curve, incipient, index, n) {
                 // The corrector stepped through the critical point: the sample is on the
                 // other side, so it belongs to the other branch and is dropped.
                 summary.written -= 1;
+                reached = true;
+                break;
+            }
+            if d <= radius * T::HALF && close_to_feed(curve, incipient, index, n, radius) {
                 reached = true;
                 break;
             }
@@ -682,6 +687,22 @@ fn crossed<T: Float>(curve: &Curve<'_, '_, T>, incipient: &[T], index: usize, n:
         .iter()
         .zip(prev.iter().zip(now))
         .all(|(&f, (&a, &b))| (a - f / curve.sum) * (b - f / curve.sum) < T::ZERO)
+}
+
+// True when the incipient phase is within `radius` (relative) of the feed in every component.
+fn close_to_feed<T: Float>(
+    curve: &Curve<'_, '_, T>,
+    incipient: &[T],
+    index: usize,
+    n: usize,
+    radius: T,
+) -> bool {
+    incipient.chunks_exact(n).nth(index).is_some_and(|now| {
+        curve.feed.iter().zip(now).all(|(&f, &o)| {
+            let feed = f / curve.sum;
+            (o - feed).abs() <= radius * feed
+        })
+    })
 }
 
 fn append<T: Float>(
