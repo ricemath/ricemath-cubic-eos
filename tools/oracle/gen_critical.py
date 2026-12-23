@@ -11,7 +11,7 @@ import argparse
 import platform
 from pathlib import Path
 
-import formulas as F
+import formulas
 import mpmath as mp
 import numpy as np
 import scipy
@@ -26,13 +26,15 @@ def energy(family: int, case: dict, tv: tuple, amounts: list) -> mp.mpf:
     t, v = tv
     total = mp.fsum(amounts)
     xs = [a / total for a in amounts]
-    a, b, *_ = F.mix_o(family, case, t, xs)
-    d1, d2 = F.deltas(family)
+    a, b, *_ = formulas.mix_o(family, case, t, xs)
+    d1, d2 = formulas.deltas(family)
     big_b = total * b
-    rt = F.gas() * t
+    rt = formulas.gas() * t
     ideal = mp.fsum(n * (mp.log(n / v) - 1) for n in amounts)
     rep = -total * mp.log(1 - big_b / v)
-    att = -(total * total * a / (rt * big_b * (d1 - d2))) * mp.log((v + d1 * big_b) / (v + d2 * big_b))
+    att = -(total * total * a / (rt * big_b * (d1 - d2))) * mp.log(
+        (v + d1 * big_b) / (v + d2 * big_b)
+    )
     return ideal + rep + att
 
 
@@ -72,7 +74,7 @@ def critical(family: int, case: dict) -> tuple:
     total = mp.fsum(mp.mpf(v) for v in case["x"])
     feed = [mp.mpf(v) / total for v in case["x"]]
     t0 = mp.fsum(z * mp.mpf(tc) for z, tc in zip(feed, case["tc"], strict=True))
-    *_, b = (None, F.mix_o(family, case, t0, feed)[1])
+    *_, b = (None, formulas.mix_o(family, case, t0, feed)[1])
     guess = [mp.log(t0), mp.log(mp.mpf("3.9") * b)]
 
     def system(lt: object, lv: object) -> list:
@@ -88,9 +90,9 @@ def critical(family: int, case: dict) -> tuple:
     x_float = list(coarse.x)
     sol = mp.findroot(system, tuple(mp.mpf(v) for v in x_float), tol=mp.mpf("1e-30"))
     t, v = mp.exp(sol[0]), mp.exp(sol[1])
-    a, b, *_ = F.mix_o(family, case, t, feed)
-    d1, d2 = F.deltas(family)
-    p = F.gas() * t / (v - b) - a / ((v + d1 * b) * (v + d2 * b))
+    a, b, *_ = formulas.mix_o(family, case, t, feed)
+    d1, d2 = formulas.deltas(family)
+    p = formulas.gas() * t / (v - b) - a / ((v + d1 * b) * (v + d2 * b))
     if abs(float(mp.exp(x_float[0]) / t) - 1) > 1e-6:
         msg = "O and X disagree"
         raise ArithmeticError(msg)
@@ -104,8 +106,8 @@ def generate(date: str) -> None:
         f"# generator: tools/oracle/gen_critical.py 1.0; date {date}",
         (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
          f"numpy {np.__version__}; scipy {scipy.__version__}"),
-        "# O: 40-digit closed-form Helmholtz energy, exact derivatives, Newton; "
-        "X: scipy root, agreement 1e-6; no Rust calls",
+        ("# O: 40-digit closed-form Helmholtz energy, exact derivatives, Newton; "
+         "X: scipy root, agreement 1e-6; no Rust calls"),
         "# no published value was checked: see PROVENANCE.md",
         "function\tfamily\tcase\tt\tp\tv",
     ]

@@ -239,7 +239,7 @@ func MixturePressureAlpha[T Float](mix *Mixture[T], forms []AlphaForm[T], x []T,
 }
 
 func alphaMixtureReduced[T Float](mix *Mixture[T], forms []AlphaForm[T], x []T, c AlphaConditions[T], work []T) (r Reduced[T], a T, err error) {
-	if err = checkPositive("p", c.P); err != nil {
+	if err := checkPositive("p", c.P); err != nil {
 		return r, 0, err
 	}
 	a, b, err := alphaMixtureTerms(mix, forms, x, c.T, work)
