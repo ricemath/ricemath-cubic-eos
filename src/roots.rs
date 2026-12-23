@@ -350,12 +350,10 @@ type Eval<'a> = &'a dyn Fn(f64, f64) -> Option<(u32, f64, Option<[f64; 2]>)>;
 fn find_seam(x: [f64; 2], u: [f64; 2], eval: Eval<'_>) -> Option<Seam<2>> {
     let (nom_id, _, nom_grad) = eval(x[0], x[1])?;
     let mut best: Option<Seam<2>> = None;
-    for da in [-2.0, 0.0, 2.0] {
-        for db in [-2.0, 0.0, 2.0] {
-            let skip = (da == 0.0 && db == 0.0)
-                || (da != 0.0 && u[0] == 0.0)
-                || (db != 0.0 && u[1] == 0.0);
-            let end = [x[0] + da * u[0], x[1] + db * u[1]];
+    for da in [-2_i32, 0, 2] {
+        for db in [-2_i32, 0, 2] {
+            let skip = (da == 0 && db == 0) || (da != 0 && u[0] == 0.0) || (db != 0 && u[1] == 0.0);
+            let end = [x[0] + f64::from(da) * u[0], x[1] + f64::from(db) * u[1]];
             if skip || end[0] < 0.0 || end[1] <= 0.0 {
                 continue;
             }
@@ -369,7 +367,7 @@ fn find_seam(x: [f64; 2], u: [f64; 2], eval: Eval<'_>) -> Option<Seam<2>> {
             }
             let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
             for _ in 0..60 {
-                let mid = 0.5 * (lo + hi);
+                let mid = lo.midpoint(hi);
                 if same(mid) == Some(nom_id) {
                     lo = mid;
                 } else {
@@ -391,7 +389,7 @@ fn find_seam(x: [f64; 2], u: [f64; 2], eval: Eval<'_>) -> Option<Seam<2>> {
                 .is_none_or(|b| step.is_nan() || (!b.step.is_nan() && step > b.step));
             if better {
                 best = Some(Seam {
-                    input: if da != 0.0 { "a" } else { "b" },
+                    input: if da == 0 { "b" } else { "a" },
                     grads,
                     step,
                 });
@@ -477,7 +475,7 @@ fn roots_core<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass the values `[a, b]`, their standard deviations and an optional correlation matrix.
 /// A slot is unavailable at a double root, where the slope is not finite, and where the root
-/// count changes within 2 standard deviations by more than 1 percent of its std_dev.
+/// count changes within 2 standard deviations by more than 1 percent of its `std_dev`.
 ///
 /// Valid range: `a` finite and at least 0, `b` finite and positive.
 ///
@@ -512,7 +510,7 @@ pub fn z_roots_propagate<T: Float>(
 ///
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function. When all inputs are exact the
-/// result is the plain value with std_dev 0, also at a double root.
+/// result is the plain value with `std_dev` 0, also at a double root.
 ///
 /// Valid range: as [`z_roots_propagate`].
 ///
@@ -563,7 +561,10 @@ fn phase_core<T: Float>(
     let eval = |a: f64, b: f64| {
         let r = z_roots::<f64>(family, a, b).ok()?;
         let z = z_phase::<f64>(family, a, b, phase).ok()?;
-        let idx = r.z.iter().take(r.count).position(|c| *c == z)?;
+        let idx =
+            r.z.iter()
+                .take(r.count)
+                .position(|c| c.to_bits() == z.to_bits())?;
         let id = u32::try_from(idx * 4 + r.count).ok()?;
         Some((id, z, root_grad(family, a, b, z)))
     };
@@ -592,7 +593,7 @@ fn phase_core<T: Float>(
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// A change of the selected root within 2 standard deviations (the root count, or the
 /// stable root switch) gives a corner with the `near_limit` warning when the step is at most
-/// 1 percent of the std_dev, else the error [`UncertainError::Unavailable`].
+/// 1 percent of the `std_dev`, else the error [`UncertainError::Unavailable`].
 ///
 /// Valid range: `a` finite and at least 0, `b` finite and positive.
 ///

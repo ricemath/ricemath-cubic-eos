@@ -380,7 +380,7 @@ mod roots_saturation {
         assert!(seen > 100);
     }
 
-    /// Given exact inputs, when `_u` runs, then the std_dev is 0; bad inputs are refused.
+    /// Given exact inputs, when `_u` runs, then the `std_dev` is 0; bad inputs are refused.
     #[test]
     fn exact_inputs_and_bad_std_dev() {
         let e = Measured::exact;
@@ -417,7 +417,7 @@ mod roots_saturation {
         assert!(saturation_z_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(200.0)).is_err());
     }
 
-    /// Given an input within 2 std_dev of its range, then near_limit names the input.
+    /// Given an input within 2 `std_dev` of its range, then `near_limit` names the input.
     #[test]
     fn near_limit_names_the_input() {
         let m = |v: f64, u: f64| Measured::new(v, u).unwrap();
@@ -450,21 +450,22 @@ mod roots_saturation {
         *s = s
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((*s >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(*s >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
 
     fn normal(s: &mut u64) -> f64 {
-        (-2.0 * lcg(s).ln()).sqrt() * (6.283_185_307_179_586 * lcg(s)).cos()
+        (-2.0 * lcg(s).ln()).sqrt() * (core::f64::consts::TAU * lcg(s)).cos()
     }
 
     fn mc_std(n: usize, mut f: impl FnMut(&mut u64) -> f64) -> f64 {
         let mut s = 12345_u64;
         let v: Vec<f64> = (0..n).map(|_| f(&mut s)).collect();
-        let mean = v.iter().sum::<f64>() / n as f64;
-        (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (n as f64 - 1.0)).sqrt()
+        let nf = f64::from(u32::try_from(n).unwrap());
+        let mean = v.iter().sum::<f64>() / nf;
+        (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (nf - 1.0)).sqrt()
     }
 
-    /// Given fixed-seed Monte Carlo runs through the plain function, then the std_dev agrees.
+    /// Given fixed-seed Monte Carlo runs through the plain function, then the `std_dev` agrees.
     #[test]
     fn monte_carlo_agrees_for_five_functions() {
         let f = Family::Pr;
@@ -508,12 +509,12 @@ mod roots_saturation {
         });
         assert!(near(sp.output.std_dev, mc), "{} {mc}", sp.output.std_dev);
         let sz = saturation_z_propagate(f, x, u, Some(&corr)).unwrap();
-        for k in 0..2 {
+        for (k, field) in sz.z.iter().enumerate() {
             let mc = mc_std(n, |s| {
                 let (c, t) = draw(s, x, u);
                 saturation_z(f, &c, t).unwrap()[k]
             });
-            let got = sz.z[k].unwrap().std_dev;
+            let got = field.unwrap().std_dev;
             assert!(near(got, mc), "{k}: {got} {mc}");
         }
         let xt = [190.6_f64, 4.6e6, 0.011, 1.0e5];
@@ -534,7 +535,7 @@ mod roots_saturation {
         )
     }
 
-    /// Given the Gibbs tie of the stable root, when b has a std_dev, then the output is a jump.
+    /// Given the Gibbs tie of the stable root, when b has a `std_dev`, then the output is a jump.
     #[test]
     fn stable_root_switch_is_a_jump_and_a_fold_is_not_silent() {
         let f = Family::Pr;
@@ -554,7 +555,7 @@ mod roots_saturation {
         assert_eq!(z_roots(f, lo, 0.03).unwrap().count, 1);
         assert_eq!(z_roots(f, hi, 0.03).unwrap().count, 3);
         for _ in 0..80 {
-            let mid = 0.5 * (lo + hi);
+            let mid = f64::midpoint(lo, hi);
             if z_roots(f, mid, 0.03).unwrap().count == 1 {
                 lo = mid;
             } else {
@@ -563,17 +564,15 @@ mod roots_saturation {
         }
         let a = Measured::new(hi * 1.001, hi * 1e-3).unwrap();
         let r = z_roots_u(f, a, Measured::exact(0.03_f64)).unwrap();
-        for z in r.z.iter().take(r.count) {
-            if let Ok(u) = z {
-                assert!(u.warning.is_some());
-            }
+        for u in r.z.iter().take(r.count).flatten() {
+            assert!(u.warning.is_some());
         }
         // the unused slot is unavailable with a reason
         let one = z_roots_u(f, Measured::exact(0.0_f64), Measured::exact(0.125)).unwrap();
         assert!(one.z[2].is_err());
     }
 
-    /// Given the PR78 switch within 2 std_dev of omega, then saturation outputs warn or are unavailable.
+    /// Given the PR78 switch within 2 `std_dev` of omega, then saturation outputs warn or are unavailable.
     #[test]
     fn pr78_switch_gives_corner_or_jump_in_saturation() {
         let m = |v: f64, u: f64| Measured::new(v, u).unwrap();

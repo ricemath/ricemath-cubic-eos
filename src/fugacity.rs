@@ -1071,7 +1071,7 @@ pub fn saturation_z_propagate<T: Float>(
 ///
 /// Use this when an input has a standard deviation; the plain call is unchanged.
 /// Pass measured numbers in the order of the plain function. With all inputs exact each root
-/// has std_dev 0.
+/// has `std_dev` 0.
 ///
 /// Valid range: as [`saturation_pressure_propagate`].
 ///
