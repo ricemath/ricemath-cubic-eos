@@ -57,7 +57,7 @@ static FARPROC need(HMODULE dll, const char *name) {
     return proc;
 }
 static XLOPER12 *alpha_call(HMODULE dll, const char *name, const AlphaRow *row) {
-    XLOPER12 c0[16]; XLOPER12 c1[16]; XLOPER12 c2[16]; XLOPER12 c3[16]; XLOPER12 c4[16];
+    XLOPER12 c0[32]; XLOPER12 c1[32]; XLOPER12 c2[32]; XLOPER12 c3[32]; XLOPER12 c4[32]; XLOPER12 c5[32];
     double pure_form[5] = {(double)row->family, row->form[0], row->form[1], row->form[2], row->form[3]};
     double mix[2 + 9 + 1 + 9] = {(double)row->family, (double)row->n};
     memcpy(mix + 2, row->comps, 3 * row->n * sizeof(double));
@@ -67,7 +67,7 @@ static XLOPER12 *alpha_call(HMODULE dll, const char *name, const AlphaRow *row) 
     FARPROC proc = need(dll, name); if (proc == NULL) { return NULL; }
     XLOPER12 form = operand(row->form, 4, c0); XLOPER12 pure = operand(pure_form, 5, c1); XLOPER12 comp = operand(row->comps, 3, c2);
     XLOPER12 mixq = operand(mix, at, c3); XLOPER12 formsq = operand(forms, 4 * row->n, c4);
-    XLOPER12 xq; { static XLOPER12 cx[3]; xq = operand(row->x, row->n, cx); }
+    XLOPER12 xq = operand(row->x, row->n, c5);
     void (*p)(void) = (void (*)(void))proc;
     if (strcmp(name, "alpha_derivs") == 0) { return ((Fn_QBB)p)(&form, row->comps[0], row->t); }
     if (strcmp(name, "pure_a_derivs") == 0) { return ((Fn_QQB)p)(&pure, &comp, row->t); }
@@ -108,7 +108,7 @@ static int same_cells(const XLOPER12 *out, const double *want, size_t n) {
 /* Three functions have no row in tests/data/alpha.tsv. Each is compared bit for bit with its C export,
  * which tests/mixing_ge.rs and tests/flash_stable.rs prove against the reference files. */
 static void other_checks(HMODULE dll) {
-    XLOPER12 c0[16]; XLOPER12 c1[16]; XLOPER12 c2[16]; XLOPER12 c3[16];
+    XLOPER12 c0[32]; XLOPER12 c1[32]; XLOPER12 c2[32]; XLOPER12 c3[32]; XLOPER12 c4[32];
     const double comps[6] = {190.6, 4.6e6, 0.011, 425.1, 3.8e6, 0.2};
     const double ka[4] = {0.0, 0.01, 0.01, 0.0}; const double kb[4] = {0.0, 1e-5, 1e-5, 0.0}; const double kc[4] = {0.0, 0.5, 0.5, 0.0};
     double kall[12]; memcpy(kall, ka, sizeof ka); memcpy(kall + 4, kb, sizeof kb); memcpy(kall + 8, kc, sizeof kc);
@@ -140,7 +140,7 @@ static void other_checks(HMODULE dll) {
     m.comps = mc; m.comps_len = 2; m.kij = mix + 9; m.kij_len = 4; m.family = 1;
     code = rm_cubiceos_pt_flash_stable(&m, z, 2, 300.0, 5e5, fx, fy, 2, &flash, NULL);
     double w[9] = {(double)flash.phase, flash.v, flash.z_liquid, flash.z_vapor, (double)flash.iterations, fx[0], fx[1], fy[0], fy[1]};
-    XLOPER12 qm = operand(mix, 13, c3); XLOPER12 qz = operand(z, 2, c0);
+    XLOPER12 qm = operand(mix, 13, c3); XLOPER12 qz = operand(z, 2, c4);
     proc = need(dll, "pt_flash_stable");
     if (proc != NULL) {
         const XLOPER12 *out = ((Fn_QQBB)(void (*)(void))proc)(&qm, &qz, 300.0, 5e5);
@@ -149,12 +149,12 @@ static void other_checks(HMODULE dll) {
     }
 }
 static void invalid_checks(HMODULE dll) {
-    XLOPER12 c0[16]; XLOPER12 c1[16]; XLOPER12 c2[16]; XLOPER12 c3[16];
+    XLOPER12 c0[32]; XLOPER12 c1[32]; XLOPER12 c2[32]; XLOPER12 c3[32]; XLOPER12 c4[32]; XLOPER12 c5[32]; XLOPER12 c6[32];
     double bad_form[4] = {7.0, 0.0, 0.0, 0.0}; double pure[5] = {1.0, 7.0, 0.0, 0.0, 0.0}; double comp[3] = {190.6, 4.6e6, 0.011};
     double mix[2 + 3 + 1 + 1] = {1.0, 1.0, 190.6, 4.6e6, 0.011, 1.0, 0.0}; double forms[4] = {7.0, 0.0, 0.0, 0.0}; double x[1] = {1.0};
     double odd[2] = {1.0, 2.0};
     XLOPER12 qf = operand(bad_form, 4, c0); XLOPER12 qp = operand(pure, 5, c1); XLOPER12 qc = operand(comp, 3, c2);
-    XLOPER12 qm = operand(mix, 7, c3); XLOPER12 qfo = operand(forms, 4, c0); XLOPER12 qx = operand(x, 1, c1); XLOPER12 qo = operand(odd, 2, c2);
+    XLOPER12 qm = operand(mix, 7, c3); XLOPER12 qfo = operand(forms, 4, c4); XLOPER12 qx = operand(x, 1, c5); XLOPER12 qo = operand(odd, 2, c6);
     void (*p)(void);
     p = (void (*)(void))need(dll, "alpha_derivs"); if (p != NULL) { check(is_num_error(((Fn_QBB)p)(&qf, 190.0, 200.0))); }
     p = (void (*)(void))need(dll, "pure_a_derivs"); if (p != NULL) { check(is_num_error(((Fn_QQB)p)(&qp, &qc, 200.0))); }
