@@ -1286,11 +1286,12 @@ fn too_short(name: &'static str, written: usize) -> EnvelopeError {
 /// let c = [Component { tc: 190.56_f64, pc: 4.5992e6, omega: 0.0114 },
 ///     Component { tc: 425.125, pc: 3.796e6, omega: 0.201 }];
 /// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
-/// let mut points = [EnvelopePoint::default(); 129];
-/// let mut inc = [0.0; 258];
+/// let mut points = [EnvelopePoint::default(); 801];
+/// let mut inc = [0.0; 1602];
 /// let mut work = [0.0; 200];
 /// let s = full_phase_envelope(&mix, &[0.4, 0.6], 250.0,
-///     FullEnvelopeOptions::default(), &mut work, &mut points, &mut inc).unwrap();
+///     FullEnvelopeOptions { points: 400, ..FullEnvelopeOptions::default() },
+///     &mut work, &mut points, &mut inc).unwrap();
 /// assert!(s.max_temperature.t >= s.critical.t);
 /// ```
 /// # See also
