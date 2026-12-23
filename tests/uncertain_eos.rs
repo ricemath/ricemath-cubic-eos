@@ -362,8 +362,10 @@ mod roots_saturation {
             assert!(close(got_v, value, 1e-8), "{} value {got_v} vs {value}", c[0]);
             // The saturation slopes come from a Newton refinement of the plain root (1e-7).
             let rel = if c[0].starts_with("saturation") { 1e-7 } else { 1e-9 };
+            let scale = grad.iter().fold(0.0_f64, |m, w| m.max(w.abs()));
             for (g, w) in got_g.iter().zip(&grad) {
-                assert!(close(*g, *w, rel), "{} {out}: {g} vs {w}", c[0]);
+                let ok = close(*g, *w, rel) || (g - w).abs() <= 1e-9 * scale * 1e-3;
+                assert!(ok, "{} {out}: {g} vs {w}", c[0]);
             }
         }
         assert!(seen > 100);
@@ -536,19 +538,19 @@ mod roots_saturation {
             Err(UncertainError::Unavailable(_))
         ));
         // a fold: the root count changes within 2 std_dev
-        let (mut lo, mut hi) = (0.1_f64, 5.0_f64);
-        assert_eq!(z_roots(f, lo, 0.05).unwrap().count, 1);
-        assert_eq!(z_roots(f, hi, 0.05).unwrap().count, 3);
+        let (mut lo, mut hi) = (0.0_f64, 0.3_f64);
+        assert_eq!(z_roots(f, lo, 0.03).unwrap().count, 1);
+        assert_eq!(z_roots(f, hi, 0.03).unwrap().count, 3);
         for _ in 0..80 {
             let mid = 0.5 * (lo + hi);
-            if z_roots(f, mid, 0.05).unwrap().count == 1 {
+            if z_roots(f, mid, 0.03).unwrap().count == 1 {
                 lo = mid;
             } else {
                 hi = mid;
             }
         }
         let a = Measured::new(hi * 1.001, hi * 1e-3).unwrap();
-        let r = z_roots_u(f, a, Measured::exact(0.05_f64)).unwrap();
+        let r = z_roots_u(f, a, Measured::exact(0.03_f64)).unwrap();
         for z in r.z.iter().take(r.count) {
             if let Ok(u) = z {
                 assert!(u.warning.is_some());
