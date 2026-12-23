@@ -36,6 +36,7 @@ pub(crate) fn rust_signatures(module: &str, source: &str) -> Pins {
                 .split('<')
                 .next()
                 .unwrap_or("")
+                .trim_end_matches('{')
                 .trim()
                 .clone_into(&mut owner);
         }
@@ -175,41 +176,7 @@ fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Err
                 record(pins, $name, point, &[$value]);
             };
         }
-        for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
-            let label = format!("{family:?}");
-            macro_rules! family_row {
-                ($name:expr, $value:expr) => {
-                    row!(&format!("{}::{label}", $name), $value);
-                };
-            }
-            family_row!("eos::omega_a", omega_a::<T>(family));
-            family_row!("eos::omega_b", omega_b::<T>(family));
-            family_row!("eos::m_factor", m_factor(family, c.omega)?);
-            family_row!("eos::alpha", alpha(family, c.omega, t / c.tc)?);
-            family_row!("eos::pure_a", pure_a(family, &c, t)?);
-            family_row!("eos::pure_b", pure_b(family, &c)?);
-            family_row!("eos::pure_da_dt", pure_da_dt(family, &c, t)?);
-            family_row!("eos::Reduced::log_term", r.log_term(family, z));
-            let (d1, d2) = family.deltas::<T>();
-            record(
-                pins,
-                &format!("eos::Family::deltas::{label}"),
-                point,
-                &[d1, d2],
-            );
-            let roots = z_roots(family, r.a, r.b)?;
-            record(pins, &format!("roots::z_roots::{label}"), point, &roots.z);
-            pins.insert(
-                format!("count::{label}::{}::{point}", T::MANTISSA_DIGITS),
-                roots.count.to_string(),
-            );
-            for phase in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
-                family_row!(
-                    &format!("roots::z_phase::{phase:?}"),
-                    z_phase(family, r.a, r.b, phase)?
-                );
-            }
-        }
+        family_bits(pins, point, &c, t, &r, z)?;
         row!("eos::Reduced::ln_z_minus_b", r.ln_z_minus_b(z));
         row!("wilson::wilson_k", wilson_k(&c, t, p)?);
         row!("wilson::wilson_ln_k", wilson_ln_k(&c, t, p)?);
@@ -256,6 +223,52 @@ fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Err
             &saturation_z(Family::Pr, &c, t)?,
         );
         float_bits(pins, point, t / c.tc);
+    }
+    Ok(())
+}
+
+fn family_bits<T: Float>(
+    pins: &mut Pins,
+    point: usize,
+    c: &Component<T>,
+    t: T,
+    r: &Reduced<T>,
+    z: T,
+) -> Result<(), Box<dyn core::error::Error>> {
+    for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
+        let label = format!("{family:?}");
+        macro_rules! family_row {
+            ($name:expr, $value:expr) => {
+                record(pins, &format!("{}::{label}", $name), point, &[$value]);
+            };
+        }
+        family_row!("eos::omega_a", omega_a::<T>(family));
+        family_row!("eos::omega_b", omega_b::<T>(family));
+        family_row!("eos::m_factor", m_factor(family, c.omega)?);
+        family_row!("eos::alpha", alpha(family, c.omega, t / c.tc)?);
+        family_row!("eos::pure_a", pure_a(family, &c, t)?);
+        family_row!("eos::pure_b", pure_b(family, &c)?);
+        family_row!("eos::pure_da_dt", pure_da_dt(family, &c, t)?);
+        family_row!("eos::Reduced::log_term", r.log_term(family, z));
+        let (d1, d2) = family.deltas::<T>();
+        record(
+            pins,
+            &format!("eos::Family::deltas::{label}"),
+            point,
+            &[d1, d2],
+        );
+        let roots = z_roots(family, r.a, r.b)?;
+        record(pins, &format!("roots::z_roots::{label}"), point, &roots.z);
+        pins.insert(
+            format!("count::{label}::{}::{point}", T::MANTISSA_DIGITS),
+            roots.count.to_string(),
+        );
+        for phase in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
+            family_row!(
+                &format!("roots::z_phase::{phase:?}"),
+                z_phase(family, r.a, r.b, phase)?
+            );
+        }
     }
     Ok(())
 }
