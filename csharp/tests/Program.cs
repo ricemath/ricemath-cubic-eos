@@ -42,7 +42,7 @@ internal static class Program
         catch (Exception e)
         {
             failures++;
-            Console.WriteLine("FAIL " + name + ": " + e.Message);
+            Console.WriteLine("FAIL " + name + ": " + e);
         }
     }
 
