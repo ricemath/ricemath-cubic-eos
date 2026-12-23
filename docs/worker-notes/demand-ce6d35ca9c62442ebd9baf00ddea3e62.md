@@ -14,3 +14,4 @@ Plan: run cargo fmt in wasm/ (gate finding is format only), commit, then check g
 - 2026-12-23T13:40:58Z launcher: no commit for 60 s; 821 s elapsed. Files changed so far: docs/worker-notes/demand-ce6d35ca9c62442ebd9baf00ddea3e62.md.
 - 2026-12-23T13:41:58Z launcher: no commit for 60 s; 882 s elapsed. Files changed so far: docs/worker-notes/demand-ce6d35ca9c62442ebd9baf00ddea3e62.md.
 prettier --write on excel/src/functions.ts and excel/tests/replay.test.ts (gate failed at prettier --check)
+- 2026-12-23T13:44:29Z launcher: no commit for 60 s; 1033 s elapsed. Files changed so far: docs/worker-notes/demand-ce6d35ca9c62442ebd9baf00ddea3e62.md, excel/src/functions.ts, excel/tests/replay.test.ts.
