@@ -13,3 +13,5 @@ for prog in replay errors; do
 done
 "$out/replay" "$results"
 "$out/errors"
+cobc -x -free -static-I "$root/copy" -o "$out/reference" "$here/reference.cob" "$here/rmref.c" "$lib" -ldl -lpthread -lm
+"$out/reference" "${RICEMATH_CUBIC_EOS_DATA:-$root/../tests/data}"
