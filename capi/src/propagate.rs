@@ -27,9 +27,7 @@ use ricemath_cubic_eos::wilson::{
 };
 use ricemath_cubic_eos::{Family, Float, Phase};
 
-use super::{
-    Fault, RmCubiceosErrorDetail, family, fault_of, finish, pack, phase as phase_of,
-};
+use super::{Fault, RmCubiceosErrorDetail, family, fault_of, finish, pack, phase as phase_of};
 
 /// Error kind: a standard deviation is negative, infinite or NaN.
 pub const RM_CUBICEOS_BAD_STD_DEV: i32 = 7;
@@ -142,7 +140,11 @@ fn prop<T: Float, const N: usize>(
     r.map_or_else(|_| missing(), |p| slot(p, names))
 }
 
-fn field_slot<T: Float, const N: usize>(f: Field<T>, grad: [T; N], names: &[&str; N]) -> Slot<T, N> {
+fn field_slot<T: Float, const N: usize>(
+    f: Field<T>,
+    grad: [T; N],
+    names: &[&str; N],
+) -> Slot<T, N> {
     match f {
         Ok(u) => {
             let note = u.warning.map_or(0, |w| {
@@ -196,7 +198,11 @@ impl<T: Float> Extra<T> {
         match self.form {
             0 => Ok(AlphaForm::Rk1949),
             1 => Ok(AlphaForm::Twu { l, m, n }),
-            2 => Ok(AlphaForm::MathiasCopeman { c1: l, c2: m, c3: n }),
+            2 => Ok(AlphaForm::MathiasCopeman {
+                c1: l,
+                c2: m,
+                c3: n,
+            }),
             _ => Err(Fault {
                 code: pack(1, None),
                 field: "form",
@@ -324,40 +330,89 @@ macro_rules! core1 {
     };
 }
 
-core1!(c_m_factor, 1, ["omega"], |e, x, u, m| m_factor_propagate(e.fam()?, x, u, m));
-core1!(c_alpha, 2, ["omega", "tr"], |e, x, u, m| alpha_propagate(e.fam()?, x, u, m));
-core1!(c_pure_a, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| pure_a_propagate(e.fam()?, x, u, m));
-core1!(c_pure_da_dt, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| pure_da_dt_propagate(e.fam()?, x, u, m));
-core1!(c_pure_b, 3, ["tc", "pc", "omega"], |e, x, u, m| pure_b_propagate(e.fam()?, x, u, m));
-core1!(c_wilson_k, 5, ["tc", "pc", "omega", "t", "p"], |e, x, u, m| {
-    let _ = e;
-    wilson_k_propagate(x, u, m)
+core1!(c_m_factor, 1, ["omega"], |e, x, u, m| m_factor_propagate(
+    e.fam()?,
+    x,
+    u,
+    m
+));
+core1!(c_alpha, 2, ["omega", "tr"], |e, x, u, m| alpha_propagate(
+    e.fam()?,
+    x,
+    u,
+    m
+));
+core1!(c_pure_a, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| {
+    pure_a_propagate(e.fam()?, x, u, m)
 });
-core1!(c_wilson_ln_k, 5, ["tc", "pc", "omega", "t", "p"], |e, x, u, m| {
-    let _ = e;
-    wilson_ln_k_propagate(x, u, m)
+core1!(c_pure_da_dt, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| {
+    pure_da_dt_propagate(e.fam()?, x, u, m)
 });
-core1!(c_wilson_pressure, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| {
-    let _ = e;
-    wilson_pressure_propagate(x, u, m)
+core1!(c_pure_b, 3, ["tc", "pc", "omega"], |e, x, u, m| {
+    pure_b_propagate(e.fam()?, x, u, m)
 });
+core1!(
+    c_wilson_k,
+    5,
+    ["tc", "pc", "omega", "t", "p"],
+    |e, x, u, m| {
+        let _ = e;
+        wilson_k_propagate(x, u, m)
+    }
+);
+core1!(
+    c_wilson_ln_k,
+    5,
+    ["tc", "pc", "omega", "t", "p"],
+    |e, x, u, m| {
+        let _ = e;
+        wilson_ln_k_propagate(x, u, m)
+    }
+);
+core1!(
+    c_wilson_pressure,
+    4,
+    ["tc", "pc", "omega", "t"],
+    |e, x, u, m| {
+        let _ = e;
+        wilson_pressure_propagate(x, u, m)
+    }
+);
 core1!(c_ln_phi_shift, 3, ["c", "t", "p"], |e, x, u, m| {
     let _ = e;
     ln_phi_shift_propagate(x, u, m)
 });
-core1!(c_z_phase, 2, ["a", "b"], |e, x, u, m| z_phase_propagate(e.fam()?, x, u, m, e.ph()?));
-core1!(c_pressure_alpha, 5, ["tc", "pc", "omega", "t", "v"], |e, x, u, m| {
-    pressure_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, m)
-});
-core1!(c_z_alpha, 5, ["tc", "pc", "omega", "t", "p"], |e, x, u, m| {
-    z_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, e.ph()?, m)
-});
-core1!(c_saturation_pressure, 4, ["tc", "pc", "omega", "t"], |e, x, u, m| {
-    saturation_pressure_propagate(e.fam()?, x, u, m)
-});
-core1!(c_saturation_temperature, 4, ["tc", "pc", "omega", "p"], |e, x, u, m| {
-    saturation_temperature_propagate(e.fam()?, x, u, m)
-});
+core1!(c_z_phase, 2, ["a", "b"], |e, x, u, m| z_phase_propagate(
+    e.fam()?,
+    x,
+    u,
+    m,
+    e.ph()?
+));
+core1!(
+    c_pressure_alpha,
+    5,
+    ["tc", "pc", "omega", "t", "v"],
+    |e, x, u, m| { pressure_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, m) }
+);
+core1!(
+    c_z_alpha,
+    5,
+    ["tc", "pc", "omega", "t", "p"],
+    |e, x, u, m| { z_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, e.ph()?, m) }
+);
+core1!(
+    c_saturation_pressure,
+    4,
+    ["tc", "pc", "omega", "t"],
+    |e, x, u, m| { saturation_pressure_propagate(e.fam()?, x, u, m) }
+);
+core1!(
+    c_saturation_temperature,
+    4,
+    ["tc", "pc", "omega", "p"],
+    |e, x, u, m| { saturation_temperature_propagate(e.fam()?, x, u, m) }
+);
 
 fn c_alpha_derivs<T: Float>(
     e: &Extra<T>,
@@ -388,8 +443,8 @@ fn c_ln_phi_alpha<T: Float>(
     m: Option<&[[T; 5]; 5]>,
 ) -> Result<[Slot<T, 5>; 2], Fault> {
     let n = ["tc", "pc", "omega", "t", "p"];
-    let p = ln_phi_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, e.ph()?, m)
-        .map_err(fault_from)?;
+    let p =
+        ln_phi_alpha_propagate(e.fam()?, e.alpha_form()?, x, u, e.ph()?, m).map_err(fault_from)?;
     Ok([prop(p.ln_phi, &n), prop(p.z, &n)])
 }
 

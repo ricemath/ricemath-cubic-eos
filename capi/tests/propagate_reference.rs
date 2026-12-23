@@ -9,7 +9,9 @@ const SENT: f64 = 123.456;
 fn slot_of(function: &str, output: &str, phase: &str) -> usize {
     match (function, output) {
         ("z_roots", _) => phase.parse().unwrap(),
-        ("alpha_derivs" | "pure_a_derivs", "d1") | ("ln_phi_alpha", "z") | ("saturation_z", "z_v") => 1,
+        ("alpha_derivs" | "pure_a_derivs", "d1")
+        | ("ln_phi_alpha", "z")
+        | ("saturation_z", "z_v") => 1,
         ("alpha_derivs" | "pure_a_derivs", "d2") => 2,
         _ => 0,
     }
@@ -18,7 +20,8 @@ fn slot_of(function: &str, output: &str, phase: &str) -> usize {
 #[test]
 fn replay_reference_file_for_the_fifteen_functions() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let text = std::fs::read_to_string(format!("{root}/../tests/data/uncertain_reference.tsv")).unwrap();
+    let text =
+        std::fs::read_to_string(format!("{root}/../tests/data/uncertain_reference.tsv")).unwrap();
     let mut rows = 0;
     let mut lines = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -54,7 +57,12 @@ fn replay_reference_file_for_the_fifteen_functions() {
             }
             let cp = if linked { cm.as_ptr() } else { null() };
             let (mut vo, mut so, mut go, mut no) = ([SENT; 3], [SENT; 3], [SENT; 15], [7_i32; 3]);
-            let (vp, sp, gp, np) = (vo.as_mut_ptr(), so.as_mut_ptr(), go.as_mut_ptr(), no.as_mut_ptr());
+            let (vp, sp, gp, np) = (
+                vo.as_mut_ptr(),
+                so.as_mut_ptr(),
+                go.as_mut_ptr(),
+                no.as_mut_ptr(),
+            );
             macro_rules! call {
                 ($f:path $(, $e:expr)*) => {
                     // SAFETY: the arrays are valid for the inputs and outputs of the function.
@@ -70,21 +78,42 @@ fn replay_reference_file_for_the_fifteen_functions() {
                 "z_roots" => call!(p::rm_cubiceos_z_roots_propagate, fam),
                 "z_phase" => call!(p::rm_cubiceos_z_phase_propagate, fam, ph),
                 "alpha_derivs" => call!(p::rm_cubiceos_alpha_derivs_propagate, fm, f1, f2, f3),
-                "pure_a_derivs" => call!(p::rm_cubiceos_pure_a_derivs_propagate, fam, fm, f1, f2, f3),
-                "pressure_alpha" => call!(p::rm_cubiceos_pressure_alpha_propagate, fam, fm, f1, f2, f3),
+                "pure_a_derivs" => {
+                    call!(p::rm_cubiceos_pure_a_derivs_propagate, fam, fm, f1, f2, f3)
+                }
+                "pressure_alpha" => {
+                    call!(p::rm_cubiceos_pressure_alpha_propagate, fam, fm, f1, f2, f3)
+                }
                 "z_alpha" => call!(p::rm_cubiceos_z_alpha_propagate, fam, fm, f1, f2, f3, ph),
-                "ln_phi_alpha" => call!(p::rm_cubiceos_ln_phi_alpha_propagate, fam, fm, f1, f2, f3, ph),
+                "ln_phi_alpha" => call!(
+                    p::rm_cubiceos_ln_phi_alpha_propagate,
+                    fam,
+                    fm,
+                    f1,
+                    f2,
+                    f3,
+                    ph
+                ),
                 "saturation_pressure" => call!(p::rm_cubiceos_saturation_pressure_propagate, fam),
                 "saturation_z" => call!(p::rm_cubiceos_saturation_z_propagate, fam),
-                "saturation_temperature" => call!(p::rm_cubiceos_saturation_temperature_propagate, fam),
+                "saturation_temperature" => {
+                    call!(p::rm_cubiceos_saturation_temperature_propagate, fam)
+                }
                 other => panic!("unknown function {other}"),
             };
             assert_eq!(code, 0, "{line}");
-            assert!((vo[k] - value).abs() <= 1e-8 * value.abs(), "value {line}: {}", vo[k]);
+            assert!(
+                (vo[k] - value).abs() <= 1e-8 * value.abs(),
+                "value {line}: {}",
+                vo[k]
+            );
             let gmax = grad.iter().fold(0.0_f64, |m, g| m.max(g.abs()));
             for i in 0..n {
                 let g = go[k * n + i];
-                assert!((g - grad[i]).abs() <= 1e-6 * grad[i].abs() + 1e-9 * gmax, "grad {i} {line}: {g}");
+                assert!(
+                    (g - grad[i]).abs() <= 1e-6 * grad[i].abs() + 1e-9 * gmax,
+                    "grad {i} {line}: {g}"
+                );
             }
             let mut var = 0.0;
             for i in 0..n {
@@ -93,7 +122,11 @@ fn replay_reference_file_for_the_fifteen_functions() {
                 }
             }
             let sd = var.sqrt();
-            assert!((so[k] - sd).abs() <= 1e-5 * sd, "std {line}: {} vs {sd}", so[k]);
+            assert!(
+                (so[k] - sd).abs() <= 1e-5 * sd,
+                "std {line}: {} vs {sd}",
+                so[k]
+            );
             rows += 1;
         }
     }
@@ -148,6 +181,9 @@ fn bad_inputs_keep_sentinels_for_a_multi_output_call() {
             )
         };
         assert_eq!(code & 255, p::RM_CUBICEOS_BAD_STD_DEV);
-        assert_eq!((vo, so, go, no), ([SENT; 3], [SENT; 3], [SENT; 6], [7_i32; 3]));
+        assert_eq!(
+            (vo, so, go, no),
+            ([SENT; 3], [SENT; 3], [SENT; 6], [7_i32; 3])
+        );
     }
 }
