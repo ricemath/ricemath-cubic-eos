@@ -656,6 +656,236 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Example:** No printed result is recorded for this function yet. Use the formula form above.
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
+### `CUBICEOS.ALPHA_DERIVS`
+- **In plain words:** Return the alpha function and its first two temperature derivatives.
+
+- **Call:** type `=CUBICEOS.ALPHA_DERIVS(form, tc, t)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `form` | range | see meaning | Row: code (0 RK1949, 1 Twu, 2 Mathias-Copeman), then three parameters; dimensionless. | Row: code (0 RK1949, 1 Twu, 2 Mathias-Copeman), then three parameters; dimensionless. |
+| `tc` | cell, number | K | Critical temperature in K, finite >0. | Critical temperature in K, finite >0. |
+| `t` | cell, number | K | c Critical temperature in K, finite >0. | c Critical temperature in K, finite >0. |
+- **Result:** Spills over cells as one row of numbers. Return the alpha function and its first two temperature derivatives.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.PURE_A_DERIVS`
+- **In plain words:** Return a pure-component attraction parameter a(T) and its first two derivatives.
+
+- **Call:** type `=CUBICEOS.PURE_A_DERIVS(family, form, comp, t)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `form` | range | see meaning | Row: alpha form code, then three parameters. | Row: alpha form code, then three parameters. |
+| `comp` | range | see meaning | Row-major tc (K), pc (Pa), omega. | Row-major tc (K), pc (Pa), omega. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+- **Result:** Spills over cells as one row of numbers. Return a pure-component attraction parameter a(T) and its first two derivatives.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.PRESSURE_ALPHA`
+- **In plain words:** Return the pressure of a pure component with a chosen alpha form.
+
+- **Call:** type `=CUBICEOS.PRESSURE_ALPHA(family, form, comp, t, v)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `form` | range | see meaning | Row: alpha form code, then three parameters. | Row: alpha form code, then three parameters. |
+| `comp` | range | see meaning | Row-major tc (K), pc (Pa), omega. | Row-major tc (K), pc (Pa), omega. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `v` | cell, number | m^3/mol | Molar volume in m^3/mol, finite >0. | Molar volume in m^3/mol, finite >0. |
+- **Result:** One number in the cell. Return the pressure of a pure component with a chosen alpha form.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.Z_ALPHA`
+- **In plain words:** Return the compressibility factor of a pure component with a chosen alpha form.
+
+- **Call:** type `=CUBICEOS.Z_ALPHA(family, form, comp, t, p, phase)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `form` | range | see meaning | Row: alpha form code, then three parameters. | Row: alpha form code, then three parameters. |
+| `comp` | range | see meaning | Row-major tc (K), pc (Pa), omega. | Row-major tc (K), pc (Pa), omega. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `phase` | cell, number | see meaning | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. |
+- **Result:** One number in the cell. Return the compressibility factor of a pure component with a chosen alpha form.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.LN_PHI_ALPHA`
+- **In plain words:** Return the log fugacity coefficient of a pure component with a chosen alpha form.
+
+- **Call:** type `=CUBICEOS.LN_PHI_ALPHA(family, form, comp, t, p, phase)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `form` | range | see meaning | Row: alpha form code, then three parameters. | Row: alpha form code, then three parameters. |
+| `comp` | range | see meaning | Row-major tc (K), pc (Pa), omega. | Row-major tc (K), pc (Pa), omega. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `phase` | cell, number | see meaning | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. |
+- **Result:** Spills over cells as one row of numbers. Return the log fugacity coefficient of a pure component with a chosen alpha form.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.MIXTURE_PRESSURE_ALPHA`
+- **In plain words:** Return the pressure of a mixture with one alpha form for each component.
+
+- **Call:** type `=CUBICEOS.MIXTURE_PRESSURE_ALPHA(mix, forms, x, t, v)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `forms` | range | see meaning | One row per component: alpha form code, then three parameters. | One row per component: alpha form code, then three parameters. |
+| `x` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `v` | cell, number | m^3/mol | Molar volume in m^3/mol, finite >0. | Molar volume in m^3/mol, finite >0. |
+- **Result:** One number in the cell. Return the pressure of a mixture with one alpha form for each component.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.MIXTURE_Z_ALPHA`
+- **In plain words:** Return the compressibility factor of a mixture with one alpha form for each component.
+
+- **Call:** type `=CUBICEOS.MIXTURE_Z_ALPHA(mix, forms, x, t, p, phase)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `forms` | range | see meaning | One row per component: alpha form code, then three parameters. | One row per component: alpha form code, then three parameters. |
+| `x` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `phase` | cell, number | see meaning | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. |
+- **Result:** One number in the cell. Return the compressibility factor of a mixture with one alpha form for each component.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.MIXTURE_LN_PHI_ALPHA`
+- **In plain words:** Return the log fugacity coefficients of a mixture with one alpha form for each component.
+
+- **Call:** type `=CUBICEOS.MIXTURE_LN_PHI_ALPHA(mix, forms, x, t, p, phase)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `forms` | range | see meaning | One row per component: alpha form code, then three parameters. | One row per component: alpha form code, then three parameters. |
+| `x` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `phase` | cell, number | see meaning | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. |
+- **Result:** Spills over cells as one row of numbers. Return the log fugacity coefficients of a mixture with one alpha form for each component.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.GE_PARAMS`
+- **In plain words:** Return a and b of an excess-Gibbs mixing rule.
+
+- **Call:** type `=CUBICEOS.GE_PARAMS(method, family, comps, ka, kb, kc, x, t, ge, lg)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | cell, number | see meaning | Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler. | Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler. |
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `comps` | range | see meaning | Rows: tc (K), pc (Pa), omega. | Rows: tc (K), pc (Pa), omega. |
+| `ka` | range | see meaning | kij constant term A, empty or n*n values. | kij constant term A, empty or n*n values. |
+| `kb` | range | see meaning | kij term B per K, empty or n*n values. | kij term B per K, empty or n*n values. |
+| `kc` | range | K | kij term C in K, empty or n*n values. | kij term C in K, empty or n*n values. |
+| `x` | range | see meaning | Dimensionless amounts, one per component. | Dimensionless amounts, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `ge` | cell, number | J/mol | Excess Gibbs energy in J/mol. | Excess Gibbs energy in J/mol. |
+| `lg` | range | see meaning | Log activity coefficients, one per component (dimensionless). | Log activity coefficients, one per component (dimensionless). |
+- **Result:** Spills over cells as one row of numbers. Return a and b of an excess-Gibbs mixing rule.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.GE_LN_PHI`
+- **In plain words:** Return the log fugacity coefficients of an excess-Gibbs mixing rule.
+
+- **Call:** type `=CUBICEOS.GE_LN_PHI(method, family, comps, ka, kb, kc, x, t, p, phase, ge, lg)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | cell, number | see meaning | Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler. | Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler. |
+| `family` | cell, number | see meaning | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. |
+| `comps` | range | see meaning | Rows: tc (K), pc (Pa), omega. | Rows: tc (K), pc (Pa), omega. |
+| `ka` | range | see meaning | kij constant term A, empty or n*n values. | kij constant term A, empty or n*n values. |
+| `kb` | range | see meaning | kij term B per K, empty or n*n values. | kij term B per K, empty or n*n values. |
+| `kc` | range | K | kij term C in K, empty or n*n values. | kij term C in K, empty or n*n values. |
+| `x` | range | see meaning | Dimensionless amounts, one per component. | Dimensionless amounts, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `phase` | cell, number | see meaning | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. | Dimensionless enum: 0 liquid, 1 vapor, 2 stable. |
+| `ge` | cell, number | J/mol | Excess Gibbs energy in J/mol. | Excess Gibbs energy in J/mol. |
+| `lg` | range | see meaning | Log activity coefficients, one per component (dimensionless). | Log activity coefficients, one per component (dimensionless). |
+- **Result:** Spills over cells as one row of numbers. Return the log fugacity coefficients of an excess-Gibbs mixing rule.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.KIJ_VALUE`
+- **In plain words:** Return kij = A + B t + C / t for one pair of components.
+
+- **Call:** type `=CUBICEOS.KIJ_VALUE(n, ka, kb, kc, i, j, t)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell, number | see meaning | Component count, whole number >0. | Component count, whole number >0. |
+| `ka` | range | see meaning | kij constant term A, empty or n*n values. | kij constant term A, empty or n*n values. |
+| `kb` | range | see meaning | kij term B per K, empty or n*n values. | kij term B per K, empty or n*n values. |
+| `kc` | range | K | kij term C in K, empty or n*n values. | kij term C in K, empty or n*n values. |
+| `i` | cell, number | see meaning | Row index from 0, below n. | Row index from 0, below n. |
+| `j` | cell, number | see meaning | Column index from 0, below n. | Column index from 0, below n. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+- **Result:** One number in the cell. Return kij = A + B t + C / t for one pair of components.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.PT_FLASH_STABLE`
+- **In plain words:** Solve phase equilibrium at fixed temperature and pressure with the stability screen.
+
+- **Call:** type `=CUBICEOS.PT_FLASH_STABLE(mix, z, t, p)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | K | Temperature in K, finite >0. | Temperature in K, finite >0. |
+| `p` | cell, number | Pa | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+- **Result:** Spills over cells as one row of numbers. Solve phase equilibrium at fixed temperature and pressure with the stability screen.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
+- **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
 ## Errors
 The adapter maps the low-byte wasm error kind (the full status can also encode argument position):
 

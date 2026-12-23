@@ -373,6 +373,29 @@ func readmeExamples3(e *readmeEnv) map[string]func() {
 			fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterations)
 			// docs:end
 		},
+		"pt_flash_stable": func() {
+			// docs:begin pt_flash_stable
+			f, err := cubiceos.PtFlashStable(mix, x, t, p, work, xo, yo)
+			check(err)
+			fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterations)
+			// docs:end
+		},
+		"kij_value": func() {
+			// docs:begin kij_value
+			v, err := cubiceos.KijValue(2, []float64{0, 0.1, 0.1, 0}, []float64{0, 1e-4, 1e-4, 0}, nil, 0, 1, 300)
+			check(err)
+			fmt.Printf("%.6g\n", v)
+			// docs:end
+		},
+		"ge_params": func() {
+			// docs:begin ge_params
+			model, err := cubiceos.NewKijModel(2, []float64{0, 0.03, 0.01, 0}, nil, nil)
+			check(err)
+			v, err := cubiceos.GeParams(cubiceos.GeVdwAsym, cubiceos.FamilyPr, comps, model, x, t, 0, nil)
+			check(err)
+			fmt.Printf("%.6g %.6g\n", v.A, v.B)
+			// docs:end
+		},
 		"tangent_plane_distance": func() {
 			// docs:begin tangent_plane_distance
 			v, err := cubiceos.TangentPlaneDistance(mix, x, w, t, p, work)

@@ -1,0 +1,36 @@
+# COBOL
+
+COBOL calls the C library directly with `CALL`. There is no wrapper layer: the copybooks in `copy/` give the status
+codes and the record layouts, and the C header `capi/include/ricemath_cubiceos.h` gives the arguments.
+Use `BY VALUE` for numbers, `BY REFERENCE` for records and tables. All numbers are `COMP-2` (f64).
+Every call returns a status in `RETURNING`. A status other than 0 is an error: the result is not written, and
+`RM-ERROR-DETAIL` names the field. A COBOL program goes on after an error; no error crosses the call.
+
+## Alpha, mixing-rule, kij and stable-flash functions
+
+| C name | Inputs | Result | Errors |
+|---|---|---|---|
+| `rm_cubiceos_alpha_derivs` | form (0 RK, 1 Twu, 2 Mathias-Copeman), f1, f2, f3, Tc (K), T (K), `OUT(3)` | alpha, d alpha/dT, d2 alpha/dT2 | form not 0 to 2, T or Tc not above 0 |
+| `rm_cubiceos_pure_a_derivs` | family, form, f1, f2, f3, `RM-COMPONENT`, T (K), `OUT(3)` | a(T), da/dT, d2a/dT2 in Pa m6/mol2 | T not above 0, bad family or form |
+| `rm_cubiceos_pressure_alpha` | family, form, f1, f2, f3, component, T (K), V (m3/mol) | P (Pa) | V not above the covolume |
+| `rm_cubiceos_z_alpha` | family, form, f1, f2, f3, component, T (K), P (Pa), phase | Z | P not above 0, bad phase |
+| `rm_cubiceos_ln_phi_alpha` | as `z_alpha` | ln phi | as `z_alpha` |
+| `rm_cubiceos_mixture_pressure_alpha` | `RM-MIXTURE`, forms (4 numbers per component: form, f1, f2, f3), x, T, V | P (Pa) | forms table too short, x not summing to 1 |
+| `rm_cubiceos_mixture_z_alpha` | mixture, forms, x, T, P, phase | Z | as above |
+| `rm_cubiceos_mixture_ln_phi_alpha` | mixture, forms, x, T, P, phase, `OUT(n + 1)` | ln phi of each component, then Z | as above, output table too short |
+| `rm_cubiceos_ge_params` | method (0 vdW, 1 Huron-Vidal, 2 Wong-Sandler), family, components, kA, kB, kC (n x n tables), x, T, gE, ln gamma | mixture a and b | bad method, length mismatch |
+| `rm_cubiceos_ge_ln_phi` | as `ge_params`, with P and phase | ln phi of each component | as `ge_params` |
+| `rm_cubiceos_kij_value` | n, kA, kB, kC, table length, i, j (0-based), T | kA + kB T + kC / T | index outside the table |
+| `rm_cubiceos_pt_flash_stable` | mixture, z, T, P, x, y | `RM-FLASH` record, x and y | T or P not above 0, bad z |
+
+The row `ln_phi_ge` of the fixture gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
+
+## Tests
+
+`tests/reference.cob` replays every row of `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv` (read in place) at the
+tolerance of the Rust tests (1e-9 relative), checks `kij_value` against A + B T + C / T, checks that `pt_flash_stable`
+and `pt_flash` agree on a two-phase state, and sends one invalid input to each of the 12 functions.
+`tests/rmref.c` reads the files for it. Run `tests/run.sh <results.tsv> <libricemath_cubic_eos_capi.a>`; the folder of
+the data files can be set with `RICEMATH_CUBIC_EOS_DATA`.
+
+The example output of these calls is the output of that test: `REFERENCE OK`.
