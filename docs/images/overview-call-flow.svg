@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" aria-labelledby="title description">
+  <title id="title">From substance data to properties or a phase split</title>
+  <desc id="description">Supply substance data to Mixture::new. For properties, call mixture_params, reduced, z_phase or z_roots, then a property function. As another path, call a PT flash with the mixture, feed, temperature and pressure to find phase amounts and compositions. Illustration, not to scale.</desc>
+  <rect x="1" y="1" width="898" height="518" rx="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <g font-family="sans-serif" fill="#172033" font-size="17">
+    <text x="26" y="35" font-size="21" font-weight="bold">Choose the path for your question</text>
+    <g stroke="#334155" stroke-width="2">
+      <rect x="26" y="65" width="245" height="78" rx="10" fill="#f1f5f9"/>
+      <rect x="325" y="65" width="245" height="78" rx="10" fill="#f1f5f9"/>
+      <rect x="26" y="210" width="245" height="82" rx="10" fill="#e0f2fe"/>
+      <rect x="325" y="210" width="245" height="82" rx="10" fill="#e0f2fe"/>
+      <rect x="624" y="210" width="250" height="82" rx="10" fill="#e0f2fe"/>
+      <rect x="26" y="370" width="280" height="86" rx="10" fill="#ecfdf5"/>
+      <rect x="390" y="370" width="355" height="86" rx="10" fill="#ecfdf5"/>
+    </g>
+    <g fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round">
+      <path d="M271 104 H310 M298 96 L310 104 L298 112"/>
+      <path d="M448 143 V171 H149 V198 M141 186 L149 198 L157 186"/>
+      <path d="M271 251 H310 M298 243 L310 251 L298 259"/>
+      <path d="M570 251 H609 M597 243 L609 251 L597 259"/>
+      <path d="M570 104 H852 V331 H166 V358 M158 346 L166 358 L174 346"/>
+      <path d="M306 413 H375 M363 405 L375 413 L363 421"/>
+    </g>
+    <text x="42" y="95" font-weight="bold">Your substance data</text>
+    <text x="42" y="122">model + interactions</text>
+    <text x="341" y="95" font-weight="bold">Mixture::new</text>
+    <text x="341" y="122">checked mixture</text>
+    <text x="42" y="240" font-weight="bold">mixture_params</text>
+    <text x="42" y="267">then reduced: A, B</text>
+    <text x="341" y="240" font-weight="bold">z_phase or z_roots</text>
+    <text x="341" y="267">volume factor Z</text>
+    <text x="640" y="240" font-weight="bold">Property functions</text>
+    <text x="640" y="267">ln_phi, residual energy</text>
+    <text x="42" y="400" font-weight="bold">PT flash</text>
+    <text x="42" y="428">pt_flash or pt_flash_stable</text>
+    <text x="406" y="400" font-weight="bold">Phase amounts + compositions</text>
+    <text x="406" y="428">liquid and gas results</text>
+    <text x="26" y="183" font-size="15">Property path: supply composition and temperature; scaling also needs pressure.</text>
+    <text x="26" y="355" font-size="15">Split path: supply feed, temperature and pressure.</text>
+    <text x="26" y="492" font-size="15">You supply temporary storage for each call. Illustration, not to scale.</text>
+  </g>
+</svg>

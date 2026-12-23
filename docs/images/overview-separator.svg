@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" role="img" aria-labelledby="title description">
+  <title id="title">A mixture separates into gas and liquid</title>
+  <desc id="description">A feed enters a vessel from the left. Gas leaves at the top right and liquid leaves at the bottom right. A flash calculation gives the amount and composition of each outlet. Illustration, not to scale.</desc>
+  <rect x="1" y="1" width="758" height="338" rx="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <g font-family="sans-serif" fill="#172033" font-size="17">
+    <text x="26" y="35" font-size="21" font-weight="bold">What a flash calculation tells you</text>
+    <rect x="288" y="65" width="184" height="210" rx="40" fill="#e0f2fe" stroke="#334155" stroke-width="3"/>
+    <path d="M290 183 H470 V235 Q470 273 432 273 H328 Q290 273 290 235 Z" fill="#bfdbfe"/>
+    <path d="M290 183 H470" stroke="#1e40af" stroke-width="2"/>
+    <g fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round">
+      <path d="M42 160 H270 M258 152 L270 160 L258 168"/>
+      <path d="M472 115 H695 M683 107 L695 115 L683 123"/>
+      <path d="M472 235 H695 M683 227 L695 235 L683 243"/>
+    </g>
+    <text x="46" y="124" font-weight="bold">Feed mixture</text>
+    <text x="46" y="145">known amounts</text>
+    <text x="329" y="125">Gas</text>
+    <text x="329" y="229">Liquid</text>
+    <text x="502" y="82" font-weight="bold">Gas outlet</text>
+    <text x="502" y="103">amount + composition</text>
+    <text x="502" y="202" font-weight="bold">Liquid outlet</text>
+    <text x="502" y="223">amount + composition</text>
+    <text x="26" y="314" font-size="15">Set pressure and temperature. Illustration, not to scale.</text>
+  </g>
+</svg>
