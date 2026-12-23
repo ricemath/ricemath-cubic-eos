@@ -50,4 +50,4 @@ arguments. The reference data and generator are unchanged by the documentation f
   Its second derivative can be discontinuous at Tc. Parameter validity beyond
   finite values and a positive root factor is the caller's responsibility.
 
-Go has the alpha functions now (go/alpha.go). Go `mixing_ge`, Ada, WebAssembly and Excel are not done yet.
+Go has the alpha functions now (go/alpha.go). The Excel XLL has the alpha functions, `ge_params`, `ge_ln_phi`, `kij_value` and `pt_flash_stable` now (excel-xll/). Go `mixing_ge`, Ada and WebAssembly are not done yet.

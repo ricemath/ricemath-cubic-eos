@@ -3,8 +3,10 @@
 //! list and the error detail of the C library. The module has no import and no formula of its own.
 use core::cell::RefCell;
 use core::ffi::CStr;
+use ricemath_cubic_eos::alpha::{self as am, AlphaForm, Conditions};
+use ricemath_cubic_eos::mixing_ge::{self, KijModel, MixtureGe};
 use ricemath_cubic_eos::{
-    Component, Error, Family, Float, MIX_WORK, Mixture, eos, flash, fugacity, mixing,
+    Component, Error, Family, Float, MIX_WORK, Mixture, Phase, eos, flash, fugacity, mixing,
     rachford_rice, residual, roots, volume, wilson,
 };
 use ricemath_cubic_eos_capi::{
@@ -20,7 +22,7 @@ const WORK: usize = 8 * MIX_WORK;
 
 /// The names of the functions; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+pub const FUNCTION_NAMES: [&CStr; 49] = [
     c"omega_a", c"omega_b", c"m_factor", c"alpha", c"pure_a", c"pure_da_dt", c"pure_b",
     c"mixture_params", c"mixture_d2a_dt2", c"rachford_rice", c"phase_compositions",
     c"residual_enthalpy", c"residual_entropy", c"residual_gibbs", c"z_roots", c"z_phase",
@@ -29,11 +31,13 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"wilson_bubble_temperature", c"wilson_dew_temperature", c"wilson_vapor_fraction",
     c"wilson_flash", c"ln_phi", c"tangent_plane_distance", c"stability_test",
     c"saturation_pressure", c"saturation_z", c"saturation_temperature", c"bubble_pressure",
-    c"dew_pressure", c"pt_flash",
+    c"dew_pressure", c"pt_flash", c"alpha_derivs", c"pure_a_derivs", c"pressure_alpha",
+    c"z_alpha", c"ln_phi_alpha", c"mixture_pressure_alpha", c"mixture_z_alpha",
+    c"mixture_ln_phi_alpha", c"ge_params", c"ge_ln_phi", c"kij_value", c"pt_flash_stable",
 ];
 /// The parameter names of each function, to find the position of an argument in an error code.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 37] = [
+const PARAMS: [&[&str]; 49] = [
     &["family"], &["family"], &["family", "omega"], &["family", "omega", "tr"],
     &["family", "comp", "t"], &["family", "comp", "t"], &["family", "comp"],
     &["mixture", "x", "t", "work"], &["mixture", "x", "t", "work"], &["z", "k"],
@@ -47,6 +51,13 @@ const PARAMS: [&[&str]; 37] = [
     &["mixture", "z", "t", "p", "work", "out"], &["family", "comp", "t"],
     &["family", "comp", "t"], &["family", "comp", "p"], &["mixture", "x", "t", "work", "y"],
     &["mixture", "y", "t", "work", "x"], &["mixture", "z", "t", "p", "work", "x", "y"],
+    &["form", "tc", "t"], &["family", "form", "comp", "t"], &["family", "form", "comp", "t", "v"],
+    &["family", "form", "comp", "t", "p", "phase"], &["family", "form", "comp", "t", "p", "phase"],
+    &["mixture", "forms", "x", "t", "v", "work"], &["mixture", "forms", "x", "t", "p", "phase", "work"],
+    &["mixture", "forms", "x", "t", "p", "phase", "work", "out"],
+    &["method", "family", "comps", "ka", "x", "t", "ge", "ln_gamma", "work"],
+    &["method", "family", "comps", "ka", "x", "t", "p", "phase", "ge", "ln_gamma", "work"],
+    &["n", "ka", "i", "j", "t"], &["mixture", "z", "t", "p", "work", "x", "y"],
 ];
 
 /// Why a call gave no result.
@@ -139,6 +150,40 @@ impl Rd<'_> {
         let cs = self.comps()?;
         let m = self.count()?;
         Ok((f, cs, self.vec(m)?))
+    }
+    fn form<T: Float>(&mut self) -> R<AlphaForm<T>> {
+        let c = self.code()?;
+        let (f1, f2, f3) = (self.t()?, self.t()?, self.t()?);
+        match c {
+            0 => Ok(AlphaForm::Rk1949),
+            1 => Ok(AlphaForm::Twu {
+                l: f1,
+                m: f2,
+                n: f3,
+            }),
+            2 => Ok(AlphaForm::MathiasCopeman {
+                c1: f1,
+                c2: f2,
+                c3: f3,
+            }),
+            _ => Err(E::Bad("the alpha form code is not 0, 1 or 2")),
+        }
+    }
+    fn forms<T: Float>(&mut self, n: usize) -> R<Vec<AlphaForm<T>>> {
+        (0..n).map(|_| self.form()).collect()
+    }
+    fn phase(&mut self) -> R<Phase> {
+        let c = self.code()?;
+        c_phase(c).ok_or(E::Bad("the phase code is not 0, 1 or 2"))
+    }
+    /// Three count-prefixed lists: the `kij = A + B t + C / t` arrays.
+    fn kij3<T: Float>(&mut self) -> R<[Vec<T>; 3]> {
+        let mut parts = [Vec::new(), Vec::new(), Vec::new()];
+        for part in &mut parts {
+            let k = self.count()?;
+            *part = self.vec(k)?;
+        }
+        Ok(parts)
     }
     fn end(&self) -> R<()> {
         if self.i == self.a.len() {
@@ -238,6 +283,14 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
         28 => { mix!(r, m, n); let (x, t, p, z) = (r.vec(n)?, r.t()?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); fugacity::ln_phi(&m, &x, t, p, z, &mut zeros(WORK * n), &mut o)?; put_all(out, &o); }
         29 => { mix!(r, m, n); let (z, w, t, p) = (r.vec(n)?, r.vec(n)?, r.t()?, r.t()?); r.end()?; put(out, fugacity::tangent_plane_distance(&m, &z, &w, t, p, &mut zeros(WORK * n))?); }
         30 => { mix!(r, m, n); let (z, t, p) = (r.vec(n)?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); put(out, fugacity::stability_test(&m, &z, t, p, &mut zeros(WORK * n), &mut o)?); put_all(out, &o); }
+        _ => return dispatch_b::<T>(f, r, out),
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn dispatch_b<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
+    match f {
         31..=33 => {
             let (fm, c, s) = (r.fam()?, r.comp::<T>()?, r.t::<T>()?);
             r.end()?;
@@ -257,6 +310,86 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
             r.end()?;
             let (mut x, mut y) = (zeros(n), zeros(n));
             let s = flash::pt_flash(&m, &z, t, p, &mut zeros(WORK * n), &mut x, &mut y)?;
+            put_n(out, u32::try_from(ricemath_cubic_eos_capi::flash_phase_code(s.phase)).unwrap_or(u32::MAX));
+            put_all(out, &[s.v, s.z_liquid, s.z_vapor]);
+            put_n(out, s.iterations);
+            put_all(out, &x); put_all(out, &y);
+        }
+        37 => { let (fo, tc, t) = (r.form::<T>()?, r.t::<T>()?, r.t::<T>()?); r.end()?; let d = am::alpha_derivs(fo, tc, t)?; put_all(out, &[d.value, d.d1, d.d2]); }
+        38 => { let (fm, fo, c, t) = (r.fam()?, r.form::<T>()?, r.comp::<T>()?, r.t::<T>()?); r.end()?; let d = am::pure_a_derivs(fm, fo, &c, t)?; put_all(out, &[d.value, d.d1, d.d2]); }
+        39 => { let (fm, fo, c, t, v) = (r.fam()?, r.form::<T>()?, r.comp::<T>()?, r.t::<T>()?, r.t::<T>()?); r.end()?; put(out, am::pressure_alpha(fm, fo, &c, t, v)?); }
+        40 | 41 => {
+            let (fm, fo, c, t, p, ph) = (r.fam()?, r.form::<T>()?, r.comp::<T>()?, r.t::<T>()?, r.t::<T>()?, r.phase()?);
+            r.end()?;
+            if f == 40 { put(out, am::z_alpha(fm, fo, &c, t, p, ph)?); } else { let (a, b) = am::ln_phi_alpha(fm, fo, &c, t, p, ph)?; put_all(out, &[a, b]); }
+        }
+        _ => return dispatch_c::<T>(f, r, out),
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn dispatch_c<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
+    match f {
+        42..=44 => {
+            mix!(r, m, n);
+            let fs = r.forms::<T>(n)?;
+            let x = r.vec::<T>(n)?;
+            let t = r.t::<T>()?;
+            let mut w = zeros(am::ALPHA_WORK * n);
+            if f == 42 { let v = r.t::<T>()?; r.end()?; put(out, am::mixture_pressure_alpha(&m, &fs, &x, t, v, &mut w)?); } else {
+                let (p, ph) = (r.t::<T>()?, r.phase()?);
+                r.end()?;
+                let cond = Conditions { t, p, phase: ph };
+                if f == 43 { put(out, am::mixture_z_alpha(&m, &fs, &x, &cond, &mut w)?); } else {
+                    let mut o = zeros(n);
+                    let z = am::mixture_ln_phi_alpha(&m, &fs, &x, &cond, &mut w, &mut o)?;
+                    put_all(out, &o); put(out, z);
+                }
+            }
+        }
+        45 | 46 => {
+            let (method, fm, cs) = (r.code()?, r.fam()?, r.comps::<T>()?);
+            let n = cs.len();
+            let [ka, kb, kc] = r.kij3::<T>()?;
+            let x = r.vec::<T>(n)?;
+            let t = r.t::<T>()?;
+            let (p, ph) = if f == 46 { (r.t::<T>()?, r.phase()?) } else { (T::ONE, Phase::Stable) };
+            let ge = r.t::<T>()?;
+            let nl = r.count()?;
+            let lg = r.vec::<T>(nl)?;
+            r.end()?;
+            let m = MixtureGe::new(fm, &cs, KijModel::new(n, &ka, &kb, &kc)?)?;
+            let mut w = zeros(mixing_ge::GE_WORK * n);
+            let gp = match method {
+                0 => mixing_ge::vdw_asym_params(&m, &x, t, &mut w)?,
+                1 => mixing_ge::huron_vidal_params(&m, &x, t, ge, &lg, &mut w)?,
+                2 => mixing_ge::wong_sandler_params(&m, &x, t, ge, &lg, &mut w)?,
+                _ => return Err(E::Core(Error::InvalidInput { name: "method", reason: "the code is not 0, 1 or 2" })),
+            };
+            if f == 45 { put_all(out, &[gp.a, gp.b]); } else {
+                let rd = gp.reduced(t, p);
+                let z = ricemath_cubic_eos::z_phase(fm, rd.a, rd.b, ph)?;
+                let mut o = zeros(n);
+                mixing_ge::ln_phi_ge(&m, &gp, t, p, z, &w, &mut o)?;
+                put_all(out, &o);
+            }
+        }
+        47 => {
+            let n = r.count()?;
+            let [ka, kb, kc] = r.kij3::<T>()?;
+            let (i, j, t) = (r.count()?, r.count()?, r.t::<T>()?);
+            r.end()?;
+            let k = KijModel::new(n, &ka, &kb, &kc)?;
+            if i >= n || j >= n { return Err(E::Core(Error::InvalidInput { name: "i", reason: "the index is not below n" })); }
+            put(out, k.value(i, j, t));
+        }
+        48 => {
+            mix!(r, m, n);
+            let (z, t, p) = (r.vec(n)?, r.t()?, r.t()?);
+            r.end()?;
+            let (mut x, mut y) = (zeros(n), zeros(n));
+            let s = ricemath_cubic_eos::flash_stable::pt_flash_stable(&m, &z, t, p, &mut zeros(WORK * n), &mut x, &mut y)?;
             put_n(out, u32::try_from(ricemath_cubic_eos_capi::flash_phase_code(s.phase)).unwrap_or(u32::MAX));
             put_all(out, &[s.v, s.z_liquid, s.z_vapor]);
             put_n(out, s.iterations);
@@ -484,6 +617,49 @@ mod tests {
         all.push((a(&[&MIX, &xs, &[250.0]]), dp));
         let fl = flash::pt_flash(&m, &x, t, p, &mut w1, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
         all.push((a(&[&MIX, &xs, &tp]), fl));
+        all.extend(cases_alpha::<T>());
+        all
+    }
+    #[rustfmt::skip]
+    fn cases_alpha<T: Float>() -> Vec<Case> {
+        let cs = [Component { tc: T::from_f64(300.0), pc: T::from_f64(5e6), omega: T::from_f64(0.1) }, Component { tc: T::from_f64(400.0), pc: T::from_f64(4e6), omega: T::from_f64(0.2) }];
+        let Ok(m) = Mixture::new(Family::Pr, &cs, &[]) else { return Vec::new() };
+        let ka = s::<T>(&[0.0, 0.02, 0.02, 0.0]);
+        let Ok(km) = KijModel::new(2, &ka, &[], &[]) else { return Vec::new() };
+        let Ok(mg) = MixtureGe::new(Family::Pr, &cs, km) else { return Vec::new() };
+        let (pr, f, rk) = (Family::Pr, T::from_f64, AlphaForm::<T>::Rk1949);
+        let (t, p, v0, c) = (f(350.0), f(1e6), f(1e-3), &cs[0]);
+        let (h, xs, tp, fm, ph) = ([2.0], [0.4, 0.6], [350.0, 1e6], [0.0; 4], [1.0]);
+        let x = s::<T>(&xs);
+        let fs = [rk, rk];
+        let cond = Conditions { t, p, phase: Phase::Vapor };
+        let (mut w, mut o) = (vec![T::ZERO; 1000], vec![T::ZERO; 2]);
+        let mut all: Vec<Case> = Vec::with_capacity(12);
+        let w0 = w.len();
+        all.reserve(w0 / 1000);
+        all.push((a(&[&fm, &[300.0], &[350.0]]), am::alpha_derivs(rk, f(300.0), t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
+        all.push((a(&[&h, &fm, &C1, &[350.0]]), am::pure_a_derivs(pr, rk, c, t).map(|d| vec![d.value.to_f64(), d.d1.to_f64(), d.d2.to_f64()])));
+        all.push((a(&[&h, &fm, &C1, &[350.0, 1e-3]]), v(am::pressure_alpha(pr, rk, c, t, v0))));
+        all.push((a(&[&h, &fm, &C1, &tp, &ph]), v(am::z_alpha(pr, rk, c, t, p, Phase::Vapor))));
+        all.push((a(&[&h, &fm, &C1, &tp, &ph]), am::ln_phi_alpha(pr, rk, c, t, p, Phase::Vapor).map(|(q, r)| vec![q.to_f64(), r.to_f64()])));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &[350.0, 1e-3]]), v(am::mixture_pressure_alpha(&m, &fs, &x, t, v0, &mut w))));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &tp, &ph]), v(am::mixture_z_alpha(&m, &fs, &x, &cond, &mut w))));
+        let ml = am::mixture_ln_phi_alpha(&m, &fs, &x, &cond, &mut w, &mut o).map(|z| lead(&[], &[&o, &[z]]));
+        all.push((a(&[&MIX, &fm, &fm, &xs, &tp, &ph]), ml));
+        let kj = [4.0, 0.0, 0.02, 0.02, 0.0, 0.0, 0.0];
+        let kv = KijModel::new(2, &ka, &[], &[]);
+        let gp = mixing_ge::vdw_asym_params(&mg, &x, t, &mut w).map(|g| vec![g.a.to_f64(), g.b.to_f64()]);
+        all.push((a(&[&[0.0, 2.0], &COMPS, &kj, &xs, &[350.0, 1.0, 0.0]]), gp));
+        let g2 = mixing_ge::vdw_asym_params(&mg, &x, t, &mut w).map(|g| {
+            let rd = g.reduced(t, p);
+            (g, ricemath_cubic_eos::z_phase(pr, rd.a, rd.b, Phase::Vapor))
+        });
+        let ln = g2.and_then(|(g, z)| { mixing_ge::ln_phi_ge(&mg, &g, t, p, z?, &w, &mut o)?; Ok(lead(&[], &[&o])) });
+        all.push((a(&[&[0.0, 2.0], &COMPS, &kj, &xs, &[350.0, 1e6, 1.0, 1.0, 0.0]]), ln));
+        all.push((a(&[&[2.0], &kj, &[0.0, 1.0, 350.0]]), kv.map(|k| vec![k.value(0, 1, t).to_f64()])));
+        let (mut x1, mut y1) = (vec![T::ZERO; 2], vec![T::ZERO; 2]);
+        let fl = ricemath_cubic_eos::flash_stable::pt_flash_stable(&m, &x, t, p, &mut w, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
+        all.push((a(&[&MIX, &xs, &tp]), fl));
         all
     }
     fn bits(x: &[f64]) -> Vec<u64> {
@@ -563,6 +739,6 @@ mod tests {
         rm_cubiceos_wasm_args(1);
         assert_eq!(rm_cubiceos_wasm_call(2), RM_CUBICEOS_WASM_BAD_CALL);
         assert_eq!(rm_cubiceos_wasm_result_len(), 0);
-        assert_eq!(rm_cubiceos_wasm_function_count(), 37);
+        assert_eq!(rm_cubiceos_wasm_function_count(), 49);
     }
 }

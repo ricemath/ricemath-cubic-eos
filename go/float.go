@@ -16,6 +16,7 @@ func choose[V any](ok bool, a, b V) V {
 func epsilon[T Float]() T                { return choose[T](is32[T](), 0x1p-23, 0x1p-52) }
 func fromF64[T Float](v float64) T       { return T(v) }
 func isFinite[T Float](x T) bool         { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
+func isNaN[T Float](x T) bool            { return math.IsNaN(float64(x)) }
 func abs[T Float](x T) T                 { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T                { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T                 { return T(math.Exp(float64(x))) }

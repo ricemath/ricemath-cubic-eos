@@ -1120,6 +1120,582 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ALPHA_DERIVS",
+      "name": "ALPHA_DERIVS",
+      "description": "Return the alpha function and its first two temperature derivatives.",
+      "parameters": [
+        {
+          "name": "form_",
+          "description": "Row: code (0 RK1949, 1 Twu, 2 Mathias-Copeman), then three parameters; dimensionless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "c Critical temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURE_A_DERIVS",
+      "name": "PURE_A_DERIVS",
+      "description": "Return a pure-component attraction parameter a(T) and its first two derivatives.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRESSURE_ALPHA",
+      "name": "PRESSURE_ALPHA",
+      "description": "Return the pressure of a pure component with a chosen alpha form.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Molar volume in m^3/mol, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Z_ALPHA",
+      "name": "Z_ALPHA",
+      "description": "Return the compressibility factor of a pure component with a chosen alpha form.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_PHI_ALPHA",
+      "name": "LN_PHI_ALPHA",
+      "description": "Return the log fugacity coefficient of a pure component with a chosen alpha form.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXTURE_PRESSURE_ALPHA",
+      "name": "MIXTURE_PRESSURE_ALPHA",
+      "description": "Return the pressure of a mixture with one alpha form for each component.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "forms_",
+          "description": "One row per component: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Molar volume in m^3/mol, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_Z_ALPHA",
+      "name": "MIXTURE_Z_ALPHA",
+      "description": "Return the compressibility factor of a mixture with one alpha form for each component.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "forms_",
+          "description": "One row per component: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_LN_PHI_ALPHA",
+      "name": "MIXTURE_LN_PHI_ALPHA",
+      "description": "Return the log fugacity coefficients of a mixture with one alpha form for each component.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "forms_",
+          "description": "One row per component: alpha form code, then three parameters.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GE_PARAMS",
+      "name": "GE_PARAMS",
+      "description": "Return a and b of an excess-Gibbs mixing rule.",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comps",
+          "description": "Rows: tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ka",
+          "description": "kij constant term A, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kb",
+          "description": "kij term B per K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kc",
+          "description": "kij term C in K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ge",
+          "description": "Excess Gibbs energy in J/mol.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lg",
+          "description": "Log activity coefficients, one per component (dimensionless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GE_LN_PHI",
+      "name": "GE_LN_PHI",
+      "description": "Return the log fugacity coefficients of an excess-Gibbs mixing rule.",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Dimensionless enum: 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comps",
+          "description": "Rows: tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ka",
+          "description": "kij constant term A, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kb",
+          "description": "kij term B per K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kc",
+          "description": "kij term C in K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless amounts, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ge",
+          "description": "Excess Gibbs energy in J/mol.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lg",
+          "description": "Log activity coefficients, one per component (dimensionless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KIJ_VALUE",
+      "name": "KIJ_VALUE",
+      "description": "Return kij = A + B t + C / t for one pair of components.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Component count, whole number >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ka",
+          "description": "kij constant term A, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kb",
+          "description": "kij term B per K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kc",
+          "description": "kij term C in K, empty or n*n values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i",
+          "description": "Row index from 0, below n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Column index from 0, below n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT_FLASH_STABLE",
+      "name": "PT_FLASH_STABLE",
+      "description": "Solve phase equilibrium at fixed temperature and pressure with the stability screen.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

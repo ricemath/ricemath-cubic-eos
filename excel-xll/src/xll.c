@@ -76,10 +76,68 @@ static int prepare(unsigned id, const Range *q, rm_cubiceos_mixture *mix, rm_cub
     if (component_id(id)) { return components(q->v,q->n,comps) && ((id >= 22 && id <= 27) || q->n == 3); }
     return q->n <= 64;
 }
+/* Alpha-form, excess-Gibbs and kij functions. A form range is [form, f1, f2, f3]; a pure
+ * range is [family, form, f1, f2, f3]. Mixture forms use four values per component. */
+static int pure_inputs(const Range *q, const Range *r, int32_t *family, int32_t *form, rm_cubiceos_component *comps) {
+    return q->n == 5 && r->n == 3 && integer(q->v[0], 3, family) && integer(q->v[1], 2, form) && components(r->v, r->n, comps);
+}
+static XLOPER12 *pure_alpha(unsigned id, const double *a4, const Range *q, const Range *r) {
+    rm_cubiceos_component comps[64] = {{0}}; int32_t family = 0; int32_t form = 0; int32_t phase = 0;
+    double v[4] = {0}; size_t n = 1; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
+    if (!pure_inputs(q, r, &family, &form, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    const double *f = q->v + 2;
+    if ((id == 40 || id == 41) && !integer(a4[2], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (id == 38) { code = rm_cubiceos_pure_a_derivs(family, form, f[0], f[1], f[2], comps, a4[0], v, NULL); n = 3; }
+    if (id == 39) { code = rm_cubiceos_pressure_alpha(family, form, f[0], f[1], f[2], comps, a4[0], a4[1], v, NULL); }
+    if (id == 40) { code = rm_cubiceos_z_alpha(family, form, f[0], f[1], f[2], comps, a4[0], a4[1], phase, v, NULL); }
+    if (id == 41) { code = rm_cubiceos_ln_phi_alpha(family, form, f[0], f[1], f[2], comps, a4[0], a4[1], phase, v, NULL); n = 2; }
+    return output(code, v, n);
+}
+static XLOPER12 *mixture_alpha(unsigned id, const double *a4, const Range *q, const Range *r, const Range *s) {
+    rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0}; int32_t phase = 0;
+    double v[65] = {0}; size_t n = 1; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
+    if (!mixture(q, &mix, comps) || s->n > 64) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (id != 42 && !integer(a4[2], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (id == 42) { code = rm_cubiceos_mixture_pressure_alpha(&mix, r->v, r->n, s->v, s->n, a4[0], a4[1], v, NULL); }
+    if (id == 43) { code = rm_cubiceos_mixture_z_alpha(&mix, r->v, r->n, s->v, s->n, a4[0], a4[1], phase, v, NULL); }
+    if (id == 44) { code = rm_cubiceos_mixture_ln_phi_alpha(&mix, r->v, r->n, s->v, s->n, a4[0], a4[1], phase, v, s->n + 1, NULL); n = s->n + 1; }
+    return output(code, v, n);
+}
+/* q: [method, family, components]; r: ka, kb, kc joined; s: x then ln gamma. */
+static XLOPER12 *ge_alpha(unsigned id, const double *a4, const Range *q, const Range *r, const Range *s) {
+    rm_cubiceos_component comps[64] = {{0}}; int32_t method = 0; int32_t family = 0; int32_t phase = 0;
+    double v[65] = {0}; size_t n = 2; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
+    if (q->n < 5 || !integer(q->v[0], 64, &method) || !integer(q->v[1], 3, &family) || !components(q->v + 2, q->n - 2, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    size_t nc = (q->n - 2) / 3; size_t k = r->n / 3;
+    if (r->n == 0 || r->n % 3 != 0 || s->n < nc || s->n > 2 * nc) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    const double *ln_gamma = s->v + nc; size_t nlg = s->n - nc;
+    if (id == 45) { code = rm_cubiceos_ge_params(method, family, comps, nc, r->v, r->v + k, r->v + 2 * k, k, s->v, nc, a4[0], a4[1], ln_gamma, nlg, v, NULL); }
+    if (id == 46) {
+        if (!integer(a4[2], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+        code = rm_cubiceos_ge_ln_phi(method, family, comps, nc, r->v, r->v + k, r->v + 2 * k, k, s->v, nc, a4[0], a4[1], phase, a4[3], ln_gamma, nlg, v, nc, NULL); n = nc;
+    }
+    return output(code, v, n);
+}
+static XLOPER12 *extended(unsigned id, const double *a4, const Range *q, const Range *r, const Range *s) {
+    double v[3] = {0}; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR; int32_t form = 0;
+    if (id == 37) {
+        if (q->n != 4 || !integer(q->v[0], 2, &form)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+        code = rm_cubiceos_alpha_derivs(form, q->v[1], q->v[2], q->v[3], a4[0], a4[1], v, NULL); return output(code, v, 3);
+    }
+    if (id >= 38 && id <= 41) { return pure_alpha(id, a4, q, r); }
+    if (id >= 42 && id <= 44) { return mixture_alpha(id, a4, q, r, s); }
+    if (id == 45 || id == 46) { return ge_alpha(id, a4, q, r, s); }
+    /* id 47: q joins ka, kb and kc; a4 is n, i, j, t. */
+    int32_t n = 0; int32_t i = 0; int32_t j = 0; size_t k = q->n / 3;
+    if (q->n == 0 || q->n % 3 != 0 || !integer(a4[0], 64, &n) || !integer(a4[1], 64, &i) || !integer(a4[2], 64, &j)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    code = rm_cubiceos_kij_value((size_t)n, q->v, q->v + k, q->v + 2 * k, k, (size_t)i, (size_t)j, a4[3], v, NULL);
+    return output(code, v, 1);
+}
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
                          const XLOPER12 *q0, const XLOPER12 *r0, const XLOPER12 *s0) {
     Range q = {0}; Range r = {0}; Range s = {0};
     if (!optional_range(q0,&q) || !optional_range(r0,&r) || !optional_range(s0,&s)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
+    if (id >= 37 && id <= 47) { const double a4[4] = {a, b, c, d}; return extended(id, a4, &q, &r, &s); }
     rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
     if (!prepare(id,&q,&mix,comps)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
     int32_t family = 0; int32_t phase = 0;
@@ -127,6 +185,7 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     case 34: code=rm_cubiceos_bubble_pressure(&mix,r.v,r.n,a,v+1,r.n,v,NULL); n=1+r.n; break;
     case 35: code=rm_cubiceos_dew_pressure(&mix,r.v,r.n,a,v+1,r.n,v,NULL); n=1+r.n; break;
     case 36: code=rm_cubiceos_pt_flash(&mix,r.v,r.n,a,b,v+5,v+5+r.n,r.n,&flash,NULL); n=5+2*r.n; v[0]=(double)flash.phase; v[1]=flash.v; v[2]=flash.z_liquid; v[3]=flash.z_vapor; v[4]=(double)flash.iterations; break;
+    case 48: code=rm_cubiceos_pt_flash_stable(&mix,r.v,r.n,a,b,v+5,v+5+r.n,r.n,&flash,NULL); n=5+2*r.n; v[0]=(double)flash.phase; v[1]=flash.v; v[2]=flash.z_liquid; v[3]=flash.z_vapor; v[4]=(double)flash.iterations; break;
     default: break;
     }
     return output(code,v,n);
@@ -157,6 +216,12 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, double b0, double b1, double b2) { return dispatch(index, b0, b1, b2, 0.0, q0, q1, NULL); }
 #define QQQBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1); \
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1) { return dispatch(index, b0, b1, 0.0, 0.0, q0, q1, q2); }
+#define QQQBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2); \
+    XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2) { return dispatch(index, b0, b1, b2, 0.0, q0, q1, q2); }
+#define QQQBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2, double b3); \
+    XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, q1, q2); }
+#define QBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3); \
+    XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, NULL, NULL); }
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 enum {
 #undef UDF
@@ -193,6 +258,12 @@ enum {
 #define QQBBB_ARGS "arg1,arg2,arg3,arg4,arg5"
 #define QQQBB_TYPE "QQQQBB$"
 #define QQQBB_ARGS "arg1,arg2,arg3,arg4,arg5"
+#define QQQBBB_TYPE "QQQQBBB$"
+#define QQQBBB_ARGS "arg1,arg2,arg3,arg4,arg5,arg6"
+#define QQQBBBB_TYPE "QQQQBBBB$"
+#define QQQBBBB_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7"
+#define QBBBB_TYPE "QQBBBB$"
+#define QBBBB_ARGS "arg1,arg2,arg3,arg4,arg5"
 static const struct { const char *proc; const char *type; const char *name; const char *args; const char *help; } rows[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, shape##_TYPE, "CUBICEOS." #id, shape##_ARGS, help},
 #include "udf_list.h"

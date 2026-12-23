@@ -58,6 +58,23 @@ export interface Functions {
   bubblePressure(mix: Mixture, x: Values, t: number): BubblePressure;
   dewPressure(mix: Mixture, y: Values, t: number): DewPressure;
   ptFlash(mix: Mixture, z: Values, t: number, p: number): Flash;
+  alphaDerivs(form: Values, tc: number, t: number): AlphaDerivs;
+  pureADerivs(family: number, form: Values, comp: Component, t: number): AlphaDerivs;
+  pressureAlpha(family: number, form: Values, comp: Component, t: number, v: number): number;
+  zAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): number;
+  lnPhiAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): {readonly ln_phi: number; readonly z: number};
+  mixturePressureAlpha(mix: Mixture, forms: Values, x: Values, t: number, v: number): number;
+  mixtureZAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): number;
+  mixtureLnPhiAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): {readonly ln_phi: Values; readonly z: number};
+  geParams(method: number, family: number, comps: readonly Component[], ka: Values, kb: Values, kc: Values, x: Values, t: number, ge: number, lg: Values): {readonly a: number; readonly b: number};
+  geLnPhi(method: number, family: number, comps: readonly Component[], ka: Values, kb: Values, kc: Values, x: Values, t: number, p: number, phase: number, ge: number, lg: Values): Values;
+  kijValue(n: number, ka: Values, kb: Values, kc: Values, i: number, j: number, t: number): number;
+  ptFlashStable(mix: Mixture, z: Values, t: number, p: number): Flash;
+}
+export interface AlphaDerivs {
+  readonly value: number;
+  readonly d1: number;
+  readonly d2: number;
 }
 export interface CubicEos {
   readonly version: string;

@@ -98,6 +98,18 @@ A list for `work` has 12 times the component count items.
 | `bubble_pressure`, `bubble_pressure_f32` | `rm_cubiceos_bubble_pressure` | float (fills `y`) |
 | `dew_pressure`, `dew_pressure_f32` | `rm_cubiceos_dew_pressure` | float (fills `x`) |
 | `pt_flash`, `pt_flash_f32` | `rm_cubiceos_pt_flash` | `Flash` (fills `x`, `y`) |
+| `alpha_derivs`, `alpha_derivs_f32` | `rm_cubiceos_alpha_derivs` | tuple of three floats |
+| `pure_a_derivs`, `pure_a_derivs_f32` | `rm_cubiceos_pure_a_derivs` | tuple of three floats |
+| `pressure_alpha`, `pressure_alpha_f32` | `rm_cubiceos_pressure_alpha` | float |
+| `z_alpha`, `z_alpha_f32` | `rm_cubiceos_z_alpha` | float |
+| `ln_phi_alpha`, `ln_phi_alpha_f32` | `rm_cubiceos_ln_phi_alpha` | tuple of two floats |
+| `mixture_pressure_alpha`, `mixture_pressure_alpha_f32` | `rm_cubiceos_mixture_pressure_alpha` | float |
+| `mixture_z_alpha`, `mixture_z_alpha_f32` | `rm_cubiceos_mixture_z_alpha` | float |
+| `mixture_ln_phi_alpha`, `mixture_ln_phi_alpha_f32` | `rm_cubiceos_mixture_ln_phi_alpha` | tuple of floats |
+| `ge_params`, `ge_params_f32` | `rm_cubiceos_ge_params` | tuple of two floats |
+| `ge_ln_phi`, `ge_ln_phi_f32` | `rm_cubiceos_ge_ln_phi` | tuple of floats |
+| `kij_value`, `kij_value_f32` | `rm_cubiceos_kij_value` | float |
+| `pt_flash_stable`, `pt_flash_stable_f32` | `rm_cubiceos_pt_flash_stable` | `Flash` (fills `x`, `y`) |
 
 Input and result types: `Component` (`tc`, `pc`, `omega`), `Mixture` (`family`, `comps`, `kij`),
 `Family` and `Phase` (integer enums), `MixParams` (`a`, `b`, `da_dt`), `Roots` (`count`, `z`) and

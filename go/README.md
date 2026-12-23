@@ -126,6 +126,9 @@ Each function has its own section. Use this table as an index.
 | [`WilsonVaporFraction`](#wilsonvaporfraction) | Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough. |
 | [`WilsonFlash`](#wilsonflash) | Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve. |
 | [`PtFlash`](#ptflash) | Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet. |
+| [`PtFlashStable`](#ptflashstable) | Finds how a feed divides into liquid and vapor, after a stability test. Use it when the feed may be a single phase. |
+| [`KijValue`](#kijvalue) | Gives the interaction value of one pair at a temperature. Use it to inspect a temperature-dependent pair table. |
+| [`GeParams`](#geparams) | Finds the mixture values a and b from a mixing rule. Use it for the Huron-Vidal or Wong-Sandler rule. |
 | [`TangentPlaneDistance`](#tangentplanedistance) | Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate. |
 | [`StabilityTest`](#stabilitytest) | Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state. |
 | [`SaturationPressure`](#saturationpressure) | Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature. |
@@ -1416,6 +1419,120 @@ fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterat
 ```
 
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### `PtFlashStable`
+
+- **In plain words:** Finds how a feed divides into liquid and vapor, after it tests whether the feed can split at all. Use it when the feed may be a single phase.
+
+- **Call:** `func PtFlashStable[T Float](mix *Mixture[T], z []T, t, p T, work, x, y []T) (Flash[T], error)`. `T` is `float64` or `float32`; the `float32` version uses single precision.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mix` | `*Mixture[T]` | none | a checked Mixture, made with new. |
+| `z` | `[]T` | 1 or mol | feed composition with n finite entries >= 0 and a finite sum > 0. |
+| `t` | `T` | K | finite temperature > 0. |
+| `p` | `T` | Pa | finite pressure > 0. |
+| `work` | `[]T` | temporary values | at least n * n + 12 * n entries (`FlashStableWork(n)`). |
+| `x` | `[]T` | none | writable liquid output with at least n entries. |
+| `y` | `[]T` | none | writable vapor output with at least n entries. |
+
+- **Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. A feed that the stability test finds stable gives Single, a NaN vapor fraction, the normalized feed in x and y, and zero iterations.
+
+- **Errors:** An input breaks a stated rule (z, t, p, work, x and y are checked in that order), a property is unavailable or nonfinite, or the stability test, the line search or the 500 steps of the split fail. Go error kinds: `ErrInvalidInput` (`*InvalidInputError`), `ErrNoValue` (`*NoValueError`), `ErrNoConvergence` (`*NoConvergenceError`). Test them with `errors.Is` or `errors.As`; see [Errors](#errors). Correct the input that the error names.
+
+- **Example:**
+
+<!-- example: pt_flash_stable -->
+```go
+f, err := cubiceos.PtFlashStable(mix, x, t, p, work, xo, yo)
+check(err)
+fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterations)
+```
+
+```text
+3 NaN 0.0327607 0.0327607 0
+```
+
+- **Method:** Tests the feed with two Wilson trial compositions. If the feed can split, it solves the split by accelerated substitution with Newton steps; the budget is 4096 eps in log fugacity.
+
+### `KijValue`
+
+- **In plain words:** Gives the interaction value of one pair of substances at a temperature, from A + B T + C / T. Use it to inspect a temperature-dependent pair table.
+
+- **Call:** `func KijValue[T Float](n int, a, b, c []T, i, j int, t T) (T, error)`. `T` is `float64` or `float32`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | `int` | none | number of substances, at least 1. |
+| `a` | `[]T` | none | the A table, empty (all zeros) or n * n finite entries with a zero diagonal. |
+| `b` | `[]T` | 1/K | the B table, with the same rules as `a`. |
+| `c` | `[]T` | K | the C table, with the same rules as `a`. |
+| `i` | `int` | none | row index, below n. |
+| `j` | `int` | none | column index, below n. |
+| `t` | `T` | K | temperature; it must be above 0 when `c` is not empty. |
+
+- **Result:** The dimensionless k_ij. The tables need not be symmetric.
+
+- **Errors:** A table has a wrong length, a nonfinite entry or a nonzero diagonal (names `kij_a`, `kij_b`, `kij_c`), n is below 1, or `i` or `j` is not below n. Go error kind: `ErrInvalidInput` (`*InvalidInputError`). See [Errors](#errors). Correct the input that the error names.
+
+- **Example:**
+
+<!-- example: kij_value -->
+```go
+v, err := cubiceos.KijValue(2, []float64{0, 0.1, 0.1, 0}, []float64{0, 1e-4, 1e-4, 0}, nil, 0, 1, 300)
+check(err)
+fmt.Printf("%.6g\n", v)
+```
+
+```text
+0.13
+```
+
+- **Method:** Evaluates A + B t + C / t for the pair, without a check of t.
+
+### `GeParams`
+
+- **In plain words:** Finds the mixture values a and b from a mixing rule. Use it with an activity model for the Huron-Vidal or Wong-Sandler rule, or with a temperature-dependent pair table.
+
+- **Call:** `func GeParams[T Float](method GeMethod, f Family, comps []Component[T], kij *KijModel[T], x []T, t, ge T, lnGamma []T) (GeValues[T], error)`. `T` is `float64` or `float32`. Make `kij` with `NewKijModel`. `method` is `GeVdwAsym`, `GeHuronVidal` or `GeWongSandler`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `method` | `GeMethod` | none | the mixing rule. |
+| `f` | `Family` | none | the EOS family. |
+| `comps` | `[]Component[T]` | K, Pa, none | the components, as many as the `kij` model. |
+| `kij` | `*KijModel[T]` | none | the pair model; each k_ij(t) must be finite and below 1. |
+| `x` | `[]T` | 1 or mol | n finite entries >= 0 with a sum > 0; it is normalized inside. |
+| `t` | `T` | K | finite temperature > 0. |
+| `ge` | `T` | J/mol | molar excess Gibbs energy; not used by `GeVdwAsym`. |
+| `lnGamma` | `[]T` | none | n values of ln gamma; not used by `GeVdwAsym`. |
+
+- **Result:** `GeValues` with `A` in Pa m^6/mol^2 and `B` in m^3/mol.
+
+- **Errors:** An input breaks a stated rule (`method`, `x`, `t`, `ge`, `ln_gamma`, `kij`, or a component), or the result is not finite or not above 0 (`ErrNoValue`). Go error kinds: `ErrInvalidInput` (`*InvalidInputError`), `ErrNoValue` (`*NoValueError`). See [Errors](#errors). Correct the input that the error names.
+
+- **Example:**
+
+<!-- example: ge_params -->
+```go
+model, err := cubiceos.NewKijModel(2, []float64{0, 0.03, 0.01, 0}, nil, nil)
+check(err)
+v, err := cubiceos.GeParams(cubiceos.GeVdwAsym, cubiceos.FamilyPr, comps, model, x, t, 0, nil)
+check(err)
+fmt.Printf("%.6g %.6g\n", v.A, v.B)
+```
+
+```text
+0.399461 3.0921e-05
+```
+
+- **Method:** Applies the van der Waals one-fluid rule with the asymmetric k_ij(T), the Huron-Vidal rule or the Wong-Sandler rule.
 
 ### `TangentPlaneDistance`
 
