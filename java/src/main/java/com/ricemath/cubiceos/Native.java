@@ -30,12 +30,24 @@ final class Native {
 
     private Native() {}
 
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(" ", "");
+        os = os.startsWith("windows") ? "windows" : os.equals("macosx") || os.equals("darwin") ? "macos" : os;
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
     static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.contains("win")) {
+        String os = platform();
+        if (os.startsWith("windows-")) {
             return BASE + ".dll";
         }
-        if (os.contains("mac")) {
+        if (os.startsWith("macos-")) {
             return "lib" + BASE + ".dylib";
         }
         return "lib" + BASE + ".so";
@@ -62,34 +74,36 @@ final class Native {
         if (path != null && !path.isEmpty()) {
             return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
         }
-        Path packed = unpack();
-        if (packed != null) {
-            return SymbolLookup.libraryLookup(packed, Arena.global());
-        }
-        try {
-            return SymbolLookup.libraryLookup(fileName(), Arena.global());
-        } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("cannot find the C library " + fileName() + ": set the system property "
-                    + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + fileName());
-        }
+        return unpack();
     }
 
-    private static Path unpack() {
-        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(" ", "");
-        String resource = "/native/" + os + "-" + arch + "/" + fileName();
+    private static SymbolLookup unpack() {
+        String resource = "/native/" + platform() + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
-                return null;
+                throw new UnsatisfiedLinkError("jar has no C library for " + platform()
+                        + "; set the system property " + PROPERTY + " to a C library file");
             }
-            Path dir = Files.createTempDirectory("ricemath-cubic-eos");
+            Path dir = Files.createTempDirectory("ricemath-cubic-eos-");
             Path file = dir.resolve(fileName());
+            Arena arena = Arena.ofShared();
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close();
+                try {
+                    Files.deleteIfExists(file);
+                    Files.deleteIfExists(dir);
+                } catch (IOException e) {
+                    dir.toFile().deleteOnExit();
+                    file.toFile().deleteOnExit();
+                }
+            }, "cubiceos-native-cleanup"));
             Files.copy(in, file);
-            file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
-            return file;
-        } catch (IOException e) {
-            return null;
+            return SymbolLookup.libraryLookup(file, arena);
+        } catch (IOException | IllegalArgumentException e) {
+            UnsatisfiedLinkError error = new UnsatisfiedLinkError("cannot load C library for " + platform()
+                    + "; set the system property " + PROPERTY + ": " + e.getMessage());
+            error.initCause(e);
+            throw error;
         }
     }
 
