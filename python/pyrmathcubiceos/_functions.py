@@ -115,6 +115,31 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "bubble_pressure": ("mix", "x", "t", "work", "y"),
     "dew_pressure": ("mix", "y", "t", "work", "x"),
     "pt_flash": ("mix", "z", "t", "p", "work", "x", "y"),
+    "alpha_derivs": ("form", "f1", "f2", "f3", "tc", "t"),
+    "pure_a_derivs": ("family", "form", "f1", "f2", "f3", "comp", "t"),
+    "pressure_alpha": ("family", "form", "f1", "f2", "f3", "comp", "t", "v"),
+    "z_alpha": ("family", "form", "f1", "f2", "f3", "comp", "t", "p", "phase"),
+    "ln_phi_alpha": ("family", "form", "f1", "f2", "f3", "comp", "t", "p", "phase"),
+    "mixture_pressure_alpha": ("mix", "forms", "x", "t", "v"),
+    "mixture_z_alpha": ("mix", "forms", "x", "t", "p", "phase"),
+    "mixture_ln_phi_alpha": ("mix", "forms", "x", "t", "p", "phase"),
+    "ge_params": ("method", "family", "comps", "ka", "kb", "kc", "x", "t", "ge", "ln_gamma"),
+    "ge_ln_phi": (
+        "method",
+        "family",
+        "comps",
+        "ka",
+        "kb",
+        "kc",
+        "x",
+        "t",
+        "p",
+        "phase",
+        "ge",
+        "ln_gamma",
+    ),
+    "kij_value": ("n", "ka", "kb", "kc", "i", "j", "t"),
+    "pt_flash_stable": ("mix", "z", "t", "p", "work", "x", "y"),
 }
 # The C functions `residual_*`, `pressure` and the part 2 mixture functions keep their own
 # scratch: their Python `work` argument is accepted for the Rust signature and not used.
@@ -130,6 +155,7 @@ UNUSED_WORK = frozenset(
         "bubble_pressure",
         "dew_pressure",
         "pt_flash",
+        "pt_flash_stable",
     },
 )
 # Arrays that share one C length argument: the C library takes the shortest of them.
@@ -137,6 +163,7 @@ SHARED_LENGTH = {
     "phase_compositions": ("x", "y"),
     "wilson_flash": ("k", "x", "y"),
     "pt_flash": ("x", "y"),
+    "pt_flash_stable": ("x", "y"),
 }
 # The part 2 functions that `PROTOTYPES` of the loader does not list (kinds, outputs last).
 EXTRA_PROTOTYPES: dict[str, str] = {
@@ -153,6 +180,18 @@ EXTRA_PROTOTYPES: dict[str, str] = {
     "saturation_temperature": "code in_component real out_real",
     "bubble_pressure": "in_mixture in_real size real out_real size out_real",
     "dew_pressure": "in_mixture in_real size real out_real size out_real",
+    "alpha_derivs": "code real real real real real out_triple",
+    "pure_a_derivs": "code code real real real in_component real out_triple",
+    "pressure_alpha": "code code real real real in_component real real out_real",
+    "z_alpha": "code code real real real in_component real real code out_real",
+    "ln_phi_alpha": "code code real real real in_component real real code out_pair",
+    "mixture_pressure_alpha": "in_mixture in_real size in_real size real real out_real",
+    "mixture_z_alpha": "in_mixture in_real size in_real size real real code out_real",
+    "mixture_ln_phi_alpha": "in_mixture in_real size in_real size real real code out_n1 size",
+    "ge_params": "code code in_components size in_real in_real in_real size in_real size real real in_real size out_pair",
+    "ge_ln_phi": "code code in_components size in_real in_real in_real size in_real size real real code real in_real size out_n size",
+    "kij_value": "usize in_real in_real in_real size usize usize real out_real",
+    "pt_flash_stable": "in_mixture in_real size real real out_real out_real size out_flash",
 }
 ALL_PROTOTYPES = {**PROTOTYPES, **EXTRA_PROTOTYPES}
 
@@ -163,6 +202,10 @@ TYPES: dict[str, dict[str, typing.Any]] = {
         "Flash": types["out_flash"]._type_,
         "in_components": ctypes.POINTER(types["Component"]),
         "out_pair": ctypes.POINTER(types["real"]),
+        "out_triple": ctypes.POINTER(types["real"]),
+        "out_n": ctypes.POINTER(types["real"]),
+        "out_n1": ctypes.POINTER(types["real"]),
+        "usize": types["size"],
     }
     for suffix, types in STRUCTS.items()
 }
@@ -173,6 +216,13 @@ for _suffix, _types in TYPES.items():
         _function.argtypes = [_types[_kind] for _kind in _kinds.split()] + [_DETAIL]
         _function.restype = ctypes.c_int32
 
+# Output arrays: kind -> (count, count is added to the last input length).
+ARRAY_OUT = {
+    "out_pair": (2, False),
+    "out_triple": (3, False),
+    "out_n": (0, True),
+    "out_n1": (1, True),
+}
 _OUT_TYPES = {
     "out_real": "real",
     "out_mix_params": "MixParams",
@@ -239,9 +289,16 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         for position, kind in enumerate(kinds):
             if kind == "size":
                 c_args.append(length)
+            elif kind in ARRAY_OUT:
+                out = (
+                    types["real"]
+                    * (length + ARRAY_OUT[kind][0] if ARRAY_OUT[kind][1] else ARRAY_OUT[kind][0])
+                )()
+                length = len(out)
+                c_args.append(out)
             elif position == len(kinds) - 1 and kind.startswith("out"):
-                out = (types["real"] * 2)() if kind == "out_pair" else types[_OUT_TYPES[kind]]()
-                c_args.append(out if kind == "out_pair" else ctypes.byref(out))
+                out = types[_OUT_TYPES[kind]]()
+                c_args.append(ctypes.byref(out))
             else:
                 value = next(values)
                 c_value = _argument(kind, value, types, keep)
@@ -258,7 +315,8 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         check(cfunction(*c_args, ctypes.byref(detail)), detail)
         for target, array in buffers:
             target[:] = array
-        return None if out is None else _result(kinds[-1], out)
+        last = next((k for k in kinds if k in ARRAY_OUT), kinds[-1])
+        return None if out is None else _result(last, out)
 
     # Introspection metadata for inspect and help(); one update keeps names out of the body.
     metadata = {
