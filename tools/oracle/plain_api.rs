@@ -139,7 +139,7 @@ fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Err
         let params = MixParams { a: T::from_f64(0.5), b: T::from_f64(4e-5), da_dt: T::from_f64(-0.001) };
         let reduced = params.reduced(t, p);
         record(pins, "mixing::MixParams::reduced", point, &[reduced.a, reduced.b]);
-        let ge = GeParams { a: params.a, b: params.b, da_dt: params.da_dt };
+        let ge = GeParams { a: params.a, b: params.b };
         let reduced = ge.reduced(t, p);
         record(pins, "mixing_ge::GeParams::reduced", point, &[reduced.a, reduced.b]);
         alpha_bits(pins, point, &c, t, p)?;

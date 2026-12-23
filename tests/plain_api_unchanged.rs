@@ -11,6 +11,7 @@ mod plain_api;
 fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     let pins = fs::read_to_string("tests/data/plain_api.txt")?;
     let current = plain_api::snapshot()?;
+    assert!(!plain_api::serialize(&current)?.is_empty());
     for pin in pins.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
         let (name, expected) = pin.split_once('\t').ok_or("invalid pin row")?;
         assert_eq!(current.get(name).map(String::as_str), Some(expected), "{name}");
