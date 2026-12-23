@@ -745,6 +745,462 @@ public record DewPressureF32(float pressure, float[] x) {}
         }
     }
 
+    private static double[] callOut(String name, String sig, int n, Object... args) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) n * 8), 8);
+            Object[] all = new Object[args.length + 2];
+            System.arraycopy(args, 0, all, 0, args.length);
+            all[args.length] = outS;
+            all[args.length + 1] = detail;
+            int rc = Native.call(name, sig, all);
+            Native.check(rc, detail);
+            return read(outS, 0, n);
+        }
+    }
+
+    private static float[] callOutF32(String name, String sig, int n, Object... args) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) n * 4), 8);
+            Object[] all = new Object[args.length + 2];
+            System.arraycopy(args, 0, all, 0, args.length);
+            all[args.length] = outS;
+            all[args.length + 1] = detail;
+            int rc = Native.call(name, sig, all);
+            Native.check(rc, detail);
+            return readF32(outS, 0, n);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_alpha_derivs.
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param tc critical temperature, K
+     * @param t temperature, K
+     * @return alpha, d alpha/dT and d2 alpha/dT2
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] alphaDerivs(int form, double f1, double f2, double f3, double tc, double t) {
+        return callOut("rm_cubiceos_alpha_derivs", "idddddpp", 3, form, f1, f2, f3, tc, t);
+    }
+
+    /**
+     * Calls rm_cubiceos_alpha_derivs_f32.
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param tc critical temperature, K
+     * @param t temperature, K
+     * @return alpha, d alpha/dT and d2 alpha/dT2
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] alphaDerivs(int form, float f1, float f2, float f3, float tc, float t) {
+        return callOutF32("rm_cubiceos_alpha_derivs_f32", "ifffffpp", 3, form, f1, f2, f3, tc, t);
+    }
+
+    /**
+     * Calls rm_cubiceos_pure_a_derivs.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @return a(T), da/dT and d2a/dT2
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] pureADerivs(Family family, int form, double f1, double f2, double f3, Component comp, double t) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_pure_a_derivs", "iidddpdpp", 3, family.code(), form, f1, f2, f3, seg(arena, comp), t);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_pure_a_derivs_f32.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @return a(T), da/dT and d2a/dT2
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] pureADerivs(Family family, int form, float f1, float f2, float f3, ComponentF32 comp, float t) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_pure_a_derivs_f32", "iifffpfpp", 3, family.code(), form, f1, f2, f3, seg(arena, comp), t);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_pressure_alpha.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param v molar volume, m3/mol
+     * @return the pressure, Pa
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double pressureAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double v) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_pressure_alpha", "iidddpddpp", 1, family.code(), form, f1, f2, f3, seg(arena, comp), t, v)[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_pressure_alpha_f32.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param v molar volume, m3/mol
+     * @return the pressure, Pa
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float pressureAlpha(Family family, int form, float f1, float f2, float f3, ComponentF32 comp, float t, float v) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_pressure_alpha_f32", "iifffpffpp", 1, family.code(), form, f1, f2, f3, seg(arena, comp), t, v)[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_z_alpha.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return the compressibility factor
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double zAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_z_alpha", "iidddpddipp", 1, family.code(), form, f1, f2, f3, seg(arena, comp), t, p, phase.code())[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_z_alpha_f32.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return the compressibility factor
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float zAlpha(Family family, int form, float f1, float f2, float f3, ComponentF32 comp, float t, float p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_z_alpha_f32", "iifffpffipp", 1, family.code(), form, f1, f2, f3, seg(arena, comp), t, p, phase.code())[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ln_phi_alpha.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return ln phi and Z
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] lnPhiAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_ln_phi_alpha", "iidddpddipp", 2, family.code(), form, f1, f2, f3, seg(arena, comp), t, p, phase.code());
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ln_phi_alpha_f32.
+     * @param family model family
+     * @param form alpha form code
+     * @param f1 first form parameter
+     * @param f2 second form parameter
+     * @param f3 third form parameter
+     * @param comp the component
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return ln phi and Z
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] lnPhiAlpha(Family family, int form, float f1, float f2, float f3, ComponentF32 comp, float t, float p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_ln_phi_alpha_f32", "iifffpffipp", 2, family.code(), form, f1, f2, f3, seg(arena, comp), t, p, phase.code());
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_pressure_alpha.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param v molar volume, m3/mol
+     * @return the pressure, Pa
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double mixturePressureAlpha(Mixture mixture, double[] forms, double[] x, double t, double v) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_mixture_pressure_alpha", "ppjpjddpp", 1, seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, v)[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_pressure_alpha_f32.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param v molar volume, m3/mol
+     * @return the pressure, Pa
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float mixturePressureAlpha(MixtureF32 mixture, float[] forms, float[] x, float t, float v) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_mixture_pressure_alpha_f32", "ppjpjffpp", 1, seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, v)[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_z_alpha.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return the compressibility factor
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double mixtureZAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_mixture_z_alpha", "ppjpjddipp", 1, seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code())[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_z_alpha_f32.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return the compressibility factor
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float mixtureZAlpha(MixtureF32 mixture, float[] forms, float[] x, float t, float p, Phase phase) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_mixture_z_alpha_f32", "ppjpjffipp", 1, seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code())[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_ln_phi_alpha.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return one ln phi per component, then Z
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] mixtureLnPhiAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase) {
+        int n = mixture.comps().length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) (n + 1) * 8), 8);
+            int rc = Native.call("rm_cubiceos_mixture_ln_phi_alpha", "ppjpjddipjp", seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code(), outS, (long) (n + 1), detail);
+            Native.check(rc, detail);
+            return read(outS, 0, n + 1);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_mixture_ln_phi_alpha_f32.
+     * @param mixture the mixture
+     * @param forms four values per component: form, f1, f2, f3
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @return one ln phi per component, then Z
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] mixtureLnPhiAlpha(MixtureF32 mixture, float[] forms, float[] x, float t, float p, Phase phase) {
+        int n = mixture.comps().length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) (n + 1) * 4), 8);
+            int rc = Native.call("rm_cubiceos_mixture_ln_phi_alpha_f32", "ppjpjffipjp", seg(arena, mixture), seg(arena, Objects.requireNonNull(forms, "forms")), (long) forms.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code(), outS, (long) (n + 1), detail);
+            Native.check(rc, detail);
+            return readF32(outS, 0, n + 1);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ge_params.
+     * @param method 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler
+     * @param family model family
+     * @param comps the components
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param ge excess Gibbs energy per mole, J/mol
+     * @param lnGamma ln activity coefficients
+     * @return a and b of the mixture
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] geParams(int method, Family family, Component[] comps, double[] ka, double[] kb, double[] kc, double[] x, double t, double ge, double[] lnGamma) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_ge_params", "iipjpppjpjddpjpp", 2, method, family.code(), seg(arena, Objects.requireNonNull(comps, "comps")), (long) comps.length, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, ge, seg(arena, Objects.requireNonNull(lnGamma, "ln_gamma")), (long) lnGamma.length);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ge_params_f32.
+     * @param method 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler
+     * @param family model family
+     * @param comps the components
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param ge excess Gibbs energy per mole, J/mol
+     * @param lnGamma ln activity coefficients
+     * @return a and b of the mixture
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] geParams(int method, Family family, ComponentF32[] comps, float[] ka, float[] kb, float[] kc, float[] x, float t, float ge, float[] lnGamma) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_ge_params_f32", "iipjpppjpjffpjpp", 2, method, family.code(), seg(arena, Objects.requireNonNull(comps, "comps")), (long) comps.length, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, ge, seg(arena, Objects.requireNonNull(lnGamma, "ln_gamma")), (long) lnGamma.length);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ge_ln_phi.
+     * @param method 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler
+     * @param family model family
+     * @param comps the components
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @param ge excess Gibbs energy per mole, J/mol
+     * @param lnGamma ln activity coefficients
+     * @return one ln phi per component
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double[] geLnPhi(int method, Family family, Component[] comps, double[] ka, double[] kb, double[] kc, double[] x, double t, double p, Phase phase, double ge, double[] lnGamma) {
+        int n = comps.length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) n * 8), 8);
+            int rc = Native.call("rm_cubiceos_ge_ln_phi", "iipjpppjpjddidpjpjp", method, family.code(), seg(arena, comps), (long) n, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code(), ge, seg(arena, Objects.requireNonNull(lnGamma, "ln_gamma")), (long) lnGamma.length, outS, (long) n, detail);
+            Native.check(rc, detail);
+            return read(outS, 0, n);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ge_ln_phi_f32.
+     * @param method 0 van der Waals asymmetric, 1 Huron-Vidal, 2 Wong-Sandler
+     * @param family model family
+     * @param comps the components
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param x mole fractions
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param phase the phase
+     * @param ge excess Gibbs energy per mole, J/mol
+     * @param lnGamma ln activity coefficients
+     * @return one ln phi per component
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float[] geLnPhi(int method, Family family, ComponentF32[] comps, float[] ka, float[] kb, float[] kc, float[] x, float t, float p, Phase phase, float ge, float[] lnGamma) {
+        int n = comps.length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(Math.max(8L, (long) n * 4), 8);
+            int rc = Native.call("rm_cubiceos_ge_ln_phi_f32", "iipjpppjpjffifpjpjp", method, family.code(), seg(arena, comps), (long) n, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, seg(arena, Objects.requireNonNull(x, "x")), (long) x.length, t, p, phase.code(), ge, seg(arena, Objects.requireNonNull(lnGamma, "ln_gamma")), (long) lnGamma.length, outS, (long) n, detail);
+            Native.check(rc, detail);
+            return readF32(outS, 0, n);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_kij_value.
+     * @param n component count
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param i row index
+     * @param j column index
+     * @param t temperature, K
+     * @return kij of the pair at t
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static double kijValue(int n, double[] ka, double[] kb, double[] kc, int i, int j, double t) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOut("rm_cubiceos_kij_value", "jpppjjjdpp", 1, (long) n, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, (long) i, (long) j, t)[0];
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_kij_value_f32.
+     * @param n component count
+     * @param ka kij constant term, n*n values
+     * @param kb kij term in T, n*n values
+     * @param kc kij term in 1/T, n*n values
+     * @param i row index
+     * @param j column index
+     * @param t temperature, K
+     * @return kij of the pair at t
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static float kijValue(int n, float[] ka, float[] kb, float[] kc, int i, int j, float t) {
+        try (Arena arena = Arena.ofConfined()) {
+            return callOutF32("rm_cubiceos_kij_value_f32", "jpppjjjfpp", 1, (long) n, seg(arena, Objects.requireNonNull(ka, "ka")), seg(arena, Objects.requireNonNull(kb, "kb")), seg(arena, Objects.requireNonNull(kc, "kc")), (long) ka.length, (long) i, (long) j, t)[0];
+        }
+    }
+
     /**
      * Calls rm_cubiceos_mixture_params.
      * @param mixture the mixture

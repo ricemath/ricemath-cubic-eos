@@ -477,6 +477,334 @@ static mxArray *call_pt_flash_stable_f32(const mxArray *const *in, mwIndex i, mx
     mxSetField(result, 0, "out", result_out);
     return result;
 }
+static mxArray *call_alpha_derivs(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    double result[3];
+    int32_t status = rm_cubiceos_alpha_derivs(enum_code(number(in[0], i)), number(in[1], i), number(in[2], i), number(in[3], i), number(in[4], i), number(in[5], i), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 3, cls, mxREAL);
+    put(out, 0, result[0]);
+    put(out, 1, result[1]);
+    put(out, 2, result[2]);
+    return out;
+}
+static mxArray *call_alpha_derivs_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    float result[3];
+    int32_t status = rm_cubiceos_alpha_derivs_f32(enum_code(number(in[0], i)), (float)number(in[1], i), (float)number(in[2], i), (float)number(in[3], i), (float)number(in[4], i), (float)number(in[5], i), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 3, cls, mxREAL);
+    put(out, 0, (double)result[0]);
+    put(out, 1, (double)result[1]);
+    put(out, 2, (double)result[2]);
+    return out;
+}
+static mxArray *call_pure_a_derivs(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component comp = {number(in[5], i), number(in[6], i), number(in[7], i)};
+    double result[3];
+    int32_t status = rm_cubiceos_pure_a_derivs(enum_code(number(in[0], i)), enum_code(number(in[1], i)), number(in[2], i), number(in[3], i), number(in[4], i), &comp, number(in[8], i), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 3, cls, mxREAL);
+    put(out, 0, result[0]);
+    put(out, 1, result[1]);
+    put(out, 2, result[2]);
+    return out;
+}
+static mxArray *call_pure_a_derivs_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component_f32 comp = {(float)number(in[5], i), (float)number(in[6], i), (float)number(in[7], i)};
+    float result[3];
+    int32_t status = rm_cubiceos_pure_a_derivs_f32(enum_code(number(in[0], i)), enum_code(number(in[1], i)), (float)number(in[2], i), (float)number(in[3], i), (float)number(in[4], i), &comp, (float)number(in[8], i), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 3, cls, mxREAL);
+    put(out, 0, (double)result[0]);
+    put(out, 1, (double)result[1]);
+    put(out, 2, (double)result[2]);
+    return out;
+}
+static mxArray *call_pressure_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component comp = {number(in[5], i), number(in[6], i), number(in[7], i)};
+    double result;
+    int32_t status = rm_cubiceos_pressure_alpha(enum_code(number(in[0], i)), enum_code(number(in[1], i)), number(in[2], i), number(in[3], i), number(in[4], i), &comp, number(in[8], i), number(in[9], i), &result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(out, 0, result);
+    return out;
+}
+static mxArray *call_pressure_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component_f32 comp = {(float)number(in[5], i), (float)number(in[6], i), (float)number(in[7], i)};
+    float result;
+    int32_t status = rm_cubiceos_pressure_alpha_f32(enum_code(number(in[0], i)), enum_code(number(in[1], i)), (float)number(in[2], i), (float)number(in[3], i), (float)number(in[4], i), &comp, (float)number(in[8], i), (float)number(in[9], i), &result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(out, 0, (double)result);
+    return out;
+}
+static mxArray *call_z_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component comp = {number(in[5], i), number(in[6], i), number(in[7], i)};
+    double result;
+    int32_t status = rm_cubiceos_z_alpha(enum_code(number(in[0], i)), enum_code(number(in[1], i)), number(in[2], i), number(in[3], i), number(in[4], i), &comp, number(in[8], i), number(in[9], i), enum_code(number(in[10], i)), &result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(out, 0, result);
+    return out;
+}
+static mxArray *call_z_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component_f32 comp = {(float)number(in[5], i), (float)number(in[6], i), (float)number(in[7], i)};
+    float result;
+    int32_t status = rm_cubiceos_z_alpha_f32(enum_code(number(in[0], i)), enum_code(number(in[1], i)), (float)number(in[2], i), (float)number(in[3], i), (float)number(in[4], i), &comp, (float)number(in[8], i), (float)number(in[9], i), enum_code(number(in[10], i)), &result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(out, 0, (double)result);
+    return out;
+}
+static mxArray *call_ln_phi_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component comp = {number(in[5], i), number(in[6], i), number(in[7], i)};
+    double result[2];
+    int32_t status = rm_cubiceos_ln_phi_alpha(enum_code(number(in[0], i)), enum_code(number(in[1], i)), number(in[2], i), number(in[3], i), number(in[4], i), &comp, number(in[8], i), number(in[9], i), enum_code(number(in[10], i)), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 2, cls, mxREAL);
+    put(out, 0, result[0]);
+    put(out, 1, result[1]);
+    return out;
+}
+static mxArray *call_ln_phi_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    rm_cubiceos_component_f32 comp = {(float)number(in[5], i), (float)number(in[6], i), (float)number(in[7], i)};
+    float result[2];
+    int32_t status = rm_cubiceos_ln_phi_alpha_f32(enum_code(number(in[0], i)), enum_code(number(in[1], i)), (float)number(in[2], i), (float)number(in[3], i), (float)number(in[4], i), &comp, (float)number(in[8], i), (float)number(in[9], i), enum_code(number(in[10], i)), result, detail);
+    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    mxArray *out = mxCreateNumericMatrix(1, 2, cls, mxREAL);
+    put(out, 0, (double)result[0]);
+    put(out, 1, (double)result[1]);
+    return out;
+}
+static mxArray *call_mixture_pressure_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 0, comps);
+    rm_cubiceos_mixture mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const double *forms = vector(in[5], &empty);
+    const double *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_pressure_alpha(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), scalar(in[7]), scalar(in[8]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_mixture_pressure_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 0, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const float *forms = vector(in[5], &empty);
+    const float *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_pressure_alpha_f32(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), (float)scalar(in[7]), (float)scalar(in[8]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_mixture_z_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 0, comps);
+    rm_cubiceos_mixture mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const double *forms = vector(in[5], &empty);
+    const double *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_z_alpha(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), scalar(in[7]), scalar(in[8]), enum_code(scalar(in[9])), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_mixture_z_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 0, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const float *forms = vector(in[5], &empty);
+    const float *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_z_alpha_f32(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), (float)scalar(in[7]), (float)scalar(in[8]), enum_code(scalar(in[9])), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_mixture_ln_phi_alpha(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 0, comps);
+    rm_cubiceos_mixture mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const double *forms = vector(in[5], &empty);
+    const double *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_ln_phi_alpha(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), scalar(in[7]), scalar(in[8]), enum_code(scalar(in[9])), vector(result_out, &empty), n, detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_mixture_ln_phi_alpha_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 0, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n,
+        vector(in[3], &empty), mxGetNumberOfElements(in[3]),
+        enum_code(scalar(in[4]))};
+    const float *forms = vector(in[5], &empty);
+    const float *x = vector(in[6], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_mixture_ln_phi_alpha_f32(&mixture, forms, mxGetNumberOfElements(in[5]), x, mxGetNumberOfElements(in[6]), (float)scalar(in[7]), (float)scalar(in[8]), enum_code(scalar(in[9])), vector(result_out, &empty), n, detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_ge_params(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 2, comps);
+    const double *ka = vector(in[5], &empty);
+    const double *kb = vector(in[6], &empty);
+    const double *kc = vector(in[7], &empty);
+    const double *x = vector(in[8], &empty);
+    const double *ln_gamma = vector(in[11], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_ge_params(enum_code(scalar(in[0])), enum_code(scalar(in[1])), comps, n, ka, kb, kc, n, x, mxGetNumberOfElements(in[8]), scalar(in[9]), scalar(in[10]), ln_gamma, mxGetNumberOfElements(in[11]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_ge_params_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 2, comps);
+    const float *ka = vector(in[5], &empty);
+    const float *kb = vector(in[6], &empty);
+    const float *kc = vector(in[7], &empty);
+    const float *x = vector(in[8], &empty);
+    const float *ln_gamma = vector(in[11], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_ge_params_f32(enum_code(scalar(in[0])), enum_code(scalar(in[1])), comps, n, ka, kb, kc, n, x, mxGetNumberOfElements(in[8]), (float)scalar(in[9]), (float)scalar(in[10]), ln_gamma, mxGetNumberOfElements(in[11]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_ge_ln_phi(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in + 2, comps);
+    const double *ka = vector(in[5], &empty);
+    const double *kb = vector(in[6], &empty);
+    const double *kc = vector(in[7], &empty);
+    const double *x = vector(in[8], &empty);
+    const double *ln_gamma = vector(in[13], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_ge_ln_phi(enum_code(scalar(in[0])), enum_code(scalar(in[1])), comps, n, ka, kb, kc, n, x, mxGetNumberOfElements(in[8]), scalar(in[9]), scalar(in[10]), enum_code(scalar(in[11])), scalar(in[12]), ln_gamma, mxGetNumberOfElements(in[13]), vector(result_out, &empty), n, detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_ge_ln_phi_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in + 2, comps);
+    const float *ka = vector(in[5], &empty);
+    const float *kb = vector(in[6], &empty);
+    const float *kc = vector(in[7], &empty);
+    const float *x = vector(in[8], &empty);
+    const float *ln_gamma = vector(in[13], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_ge_ln_phi_f32(enum_code(scalar(in[0])), enum_code(scalar(in[1])), comps, n, ka, kb, kc, n, x, mxGetNumberOfElements(in[8]), (float)scalar(in[9]), (float)scalar(in[10]), enum_code(scalar(in[11])), (float)scalar(in[12]), ln_gamma, mxGetNumberOfElements(in[13]), vector(result_out, &empty), n, detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_kij_value(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    const double *ka = vector(in[0], &empty);
+    const double *kb = vector(in[1], &empty);
+    const double *kc = vector(in[2], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_kij_value(mxGetNumberOfElements(in[0]), ka, kb, kc, mxGetNumberOfElements(in[0]), mxGetNumberOfElements(in[0]), mxGetNumberOfElements(in[0]), scalar(in[3]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
+static mxArray *call_kij_value_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    const float *ka = vector(in[0], &empty);
+    const float *kb = vector(in[1], &empty);
+    const float *kc = vector(in[2], &empty);
+    mxArray *result_out = mxCreateNumericMatrix((mwSize)(1), 1, cls, mxREAL);
+    int32_t status = rm_cubiceos_kij_value_f32(mxGetNumberOfElements(in[0]), ka, kb, kc, mxGetNumberOfElements(in[0]), mxGetNumberOfElements(in[0]), mxGetNumberOfElements(in[0]), (float)scalar(in[3]), vector(result_out, &empty), detail);
+    if (status != 0) {
+        mxDestroyArray(result_out);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result_out;
+}
 static mxArray *call_mixture_check(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
 {
     (void)i;
@@ -1338,6 +1666,17 @@ static const Entry entries[] = {
     {"stability_test", call_stability_test, call_stability_test_f32, 8, 1},
     {"pt_flash", call_pt_flash, call_pt_flash_f32, 8, 1},
     {"pt_flash_stable", call_pt_flash_stable, call_pt_flash_stable_f32, 8, 1},
+    {"alpha_derivs", call_alpha_derivs, call_alpha_derivs_f32, 6, 0},
+    {"pure_a_derivs", call_pure_a_derivs, call_pure_a_derivs_f32, 9, 0},
+    {"pressure_alpha", call_pressure_alpha, call_pressure_alpha_f32, 10, 0},
+    {"z_alpha", call_z_alpha, call_z_alpha_f32, 11, 0},
+    {"ln_phi_alpha", call_ln_phi_alpha, call_ln_phi_alpha_f32, 11, 0},
+    {"mixture_pressure_alpha", call_mixture_pressure_alpha, call_mixture_pressure_alpha_f32, 9, 1},
+    {"mixture_z_alpha", call_mixture_z_alpha, call_mixture_z_alpha_f32, 10, 1},
+    {"mixture_ln_phi_alpha", call_mixture_ln_phi_alpha, call_mixture_ln_phi_alpha_f32, 10, 1},
+    {"ge_params", call_ge_params, call_ge_params_f32, 12, 1},
+    {"ge_ln_phi", call_ge_ln_phi, call_ge_ln_phi_f32, 14, 1},
+    {"kij_value", call_kij_value, call_kij_value_f32, 4, 1},
     {"mixture_check", call_mixture_check, call_mixture_check_f32, 5, 1},
     {"mixture_params", call_mixture_params, call_mixture_params_f32, 7, 1},
     {"reduced", call_reduced, call_reduced_f32, 5, 0},

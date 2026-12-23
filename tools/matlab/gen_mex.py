@@ -70,9 +70,11 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             call.append(f"enum_code({value})" if kind == "int32_t" else f"({real}){value}")
     output = "roots" if name == "z_roots" else "reduced_values" if name == "reduced" else ""
     out_type = f"{PREFIX}{output}{suffix}" if output else real
-    pair = name == "saturation_z"
+    widths = {"saturation_z": 2, "alpha_derivs": 3, "pure_a_derivs": 3, "ln_phi_alpha": 2}
+    width = widths.get(name, 1)
+    pair = width > 1
     result = "result" if pair else "&result"
-    lines += [f"    {out_type} result" + ("[2];" if pair else ";"),
+    lines += [f"    {out_type} result" + (f"[{width}];" if pair else ";"),
         f"    int32_t status = {PREFIX}{name}{suffix}({', '.join([*call, result, 'detail'])});",
         "    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     if output:
@@ -89,10 +91,10 @@ def adapter(name: str, args: list, *, single: bool) -> str:
             lines.append(f'    mxSetField(out, 0, "{field}", {field});')
         lines.append("    return out;")
     else:
-        length = 2 if pair else 1
+        length = width
         lines.append(f"    mxArray *out = mxCreateNumericMatrix(1, {length}, cls, mxREAL);")
         if pair:
-            lines.extend(f"    put(out, {j}, (double)result[{j}]);" for j in range(2))
+            lines.extend(f"    put(out, {j}, (double)result[{j}]);" for j in range(width))
         else:
             lines.append("    put(out, 0, (double)result);")
         lines.append("    return out;")

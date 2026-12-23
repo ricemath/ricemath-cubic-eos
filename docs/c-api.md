@@ -129,6 +129,17 @@ double zs = 0.0;
 | [`rm_cubiceos_omega_b`](#omega_b) | Gives the fixed scale for co-volume in your chosen model. |
 | [`rm_cubiceos_m_factor`](#m_factor) | Tells you how strongly the model changes attraction with temperature for this substance. |
 | [`rm_cubiceos_alpha`](#alpha) | Tells you how much to change attraction at a chosen temperature. |
+| [`rm_cubiceos_alpha_derivs`](#alpha_derivs) | Gives the attraction multiplier of an alpha form and its first two temperature derivatives. Use it to check an alpha form alone. |
+| [`rm_cubiceos_pure_a_derivs`](#pure_a_derivs) | Gives the attraction term of one component with an alpha form, with its first two temperature derivatives. |
+| [`rm_cubiceos_pressure_alpha`](#pressure_alpha) | Gives the pressure of one component at a temperature and molar volume with an alpha form. |
+| [`rm_cubiceos_z_alpha`](#z_alpha) | Gives the compressibility factor of one component with an alpha form. |
+| [`rm_cubiceos_ln_phi_alpha`](#ln_phi_alpha) | Gives the log fugacity coefficient and the compressibility factor of one component with an alpha form. |
+| [`rm_cubiceos_mixture_pressure_alpha`](#mixture_pressure_alpha) | Gives the pressure of a mixture when each component has its own alpha form. |
+| [`rm_cubiceos_mixture_z_alpha`](#mixture_z_alpha) | Gives the compressibility factor of a mixture when each component has its own alpha form. |
+| [`rm_cubiceos_mixture_ln_phi_alpha`](#mixture_ln_phi_alpha) | Gives the log fugacity coefficients of a mixture when each component has its own alpha form. |
+| [`rm_cubiceos_ge_params`](#ge_params) | Gives the mixture parameters a and b from an excess-Gibbs mixing rule. Method 0 needs no excess energy. |
+| [`rm_cubiceos_ge_ln_phi`](#ge_ln_phi) | Gives the log fugacity coefficients of a mixture with an excess-Gibbs mixing rule. |
+| [`rm_cubiceos_kij_value`](#kij_value) | Gives the binary interaction parameter of one pair at a temperature, from kij = A + B t + C / t. |
 | [`rm_cubiceos_pure_a`](#pure_a) | Finds how strongly one substance attracts itself at a temperature. |
 | [`rm_cubiceos_pure_da_dt`](#pure_da_dt) | Finds how fast attraction changes as you heat one substance. |
 | [`rm_cubiceos_pure_b`](#pure_b) | Finds the model space taken by particles of one substance. |
@@ -2186,6 +2197,551 @@ printf("%s\n", rm_cubiceos_version());
 ```
 
 - **Method:** Returns the version text of the crate.
+
+### `alpha_derivs`
+
+- **In plain words:** Gives the attraction multiplier of an alpha form and its first two temperature derivatives. Use it to check an alpha form alone.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_alpha_derivs(int32_t form, double f1, double f2, double f3, double tc, double t, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_alpha_derivs_f32(int32_t form, float f1, float f2, float f3, float tc, float t, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `form` | `int32_t` | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1` | `double` | no unit | First form constant (Twu L, Mathias-Copeman c1). | Finite. Not used by form 0. |
+| `f2` | `double` | no unit | Second form constant (Twu M, Mathias-Copeman c2). | Finite. Not used by form 0. |
+| `f3` | `double` | no unit | Third form constant (Twu N, Mathias-Copeman c3). | Finite. Not used by form 0. |
+| `tc` | `double` | K | Critical temperature. | Finite and greater than 0. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Three values in `out`: alpha, d alpha/dT and d2 alpha/dT2.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_alpha_derivs(2, 0.6, 0.1, 0.05, 190.564, 150, out, NULL);
+printf("%d %.15g %.15g %.15g\n", (int)code, out[0], out[1], out[2]);
+```
+
+```text
+0 1.14280262591493 -0.00394847075966776 2.43552875957822e-05
+```
+
+### `pure_a_derivs`
+
+- **In plain words:** Gives the attraction term of one component with an alpha form, with its first two temperature derivatives.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_pure_a_derivs(int32_t family, int32_t form, double f1, double f2, double f3, const rm_cubiceos_component *comp, double t, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_pure_a_derivs_f32(int32_t family, int32_t form, float f1, float f2, float f3, const rm_cubiceos_component_f32 *comp, float t, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `form` | `int32_t` | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1` | `double` | no unit | First form constant (Twu L, Mathias-Copeman c1). | Finite. Not used by form 0. |
+| `f2` | `double` | no unit | Second form constant (Twu M, Mathias-Copeman c2). | Finite. Not used by form 0. |
+| `f3` | `double` | no unit | Third form constant (Twu N, Mathias-Copeman c3). | Finite. Not used by form 0. |
+| `comp` | `const rm_cubiceos_component *` | see fields | One component: tc, pc and omega. | Not null. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Three values in `out`: a(T) in Pa m6/mol2, da/dT and d2a/dT2.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_pure_a_derivs(RM_CUBICEOS_FAMILY_PR, 1, 0.45, 0.9, 1.2, &c[0], 150, out, NULL);
+printf("%d %.15g %.15g %.15g\n", (int)code, out[0], out[1], out[2]);
+```
+
+```text
+0 0.284576893138006 -0.000939660007829194 4.24072567301762e-06
+```
+
+### `pressure_alpha`
+
+- **In plain words:** Gives the pressure of one component at a temperature and molar volume with an alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_pressure_alpha(int32_t family, int32_t form, double f1, double f2, double f3, const rm_cubiceos_component *comp, double t, double v, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_pressure_alpha_f32(int32_t family, int32_t form, float f1, float f2, float f3, const rm_cubiceos_component_f32 *comp, float t, float v, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `form` | `int32_t` | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1` | `double` | no unit | First form constant (Twu L, Mathias-Copeman c1). | Finite. Not used by form 0. |
+| `f2` | `double` | no unit | Second form constant (Twu M, Mathias-Copeman c2). | Finite. Not used by form 0. |
+| `f3` | `double` | no unit | Third form constant (Twu N, Mathias-Copeman c3). | Finite. Not used by form 0. |
+| `comp` | `const rm_cubiceos_component *` | see fields | One component: tc, pc and omega. | Not null. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `v` | `double` | m3/mol | Molar volume. | Finite and greater than 0. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Pressure in Pa in `out[0]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double out = 0.0;
+int32_t code = rm_cubiceos_pressure_alpha(RM_CUBICEOS_FAMILY_SRK, 0, 0, 0, 0, &c[0], 150, 1e-3, &out, NULL);
+printf("%d %.15g\n", (int)code, out);
+```
+
+```text
+0 1030160.76002433
+```
+
+### `z_alpha`
+
+- **In plain words:** Gives the compressibility factor of one component with an alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_z_alpha(int32_t family, int32_t form, double f1, double f2, double f3, const rm_cubiceos_component *comp, double t, double p, int32_t phase, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_z_alpha_f32(int32_t family, int32_t form, float f1, float f2, float f3, const rm_cubiceos_component_f32 *comp, float t, float p, int32_t phase, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `form` | `int32_t` | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1` | `double` | no unit | First form constant (Twu L, Mathias-Copeman c1). | Finite. Not used by form 0. |
+| `f2` | `double` | no unit | Second form constant (Twu M, Mathias-Copeman c2). | Finite. Not used by form 0. |
+| `f3` | `double` | no unit | Third form constant (Twu N, Mathias-Copeman c3). | Finite. Not used by form 0. |
+| `comp` | `const rm_cubiceos_component *` | see fields | One component: tc, pc and omega. | Not null. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `phase` | `int32_t` | code | Phase choice: 0 liquid, 1 vapor, 2 stable. | 0, 1 or 2. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Compressibility factor in `out[0]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double out = 0.0;
+int32_t code = rm_cubiceos_z_alpha(RM_CUBICEOS_FAMILY_PR, 2, 0.6, 0.1, 0.05, &c[0], 150, 1e6, RM_CUBICEOS_PHASE_STABLE, &out, NULL);
+printf("%d %.15g\n", (int)code, out);
+```
+
+```text
+0 0.0318723304321626
+```
+
+### `ln_phi_alpha`
+
+- **In plain words:** Gives the log fugacity coefficient and the compressibility factor of one component with an alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_ln_phi_alpha(int32_t family, int32_t form, double f1, double f2, double f3, const rm_cubiceos_component *comp, double t, double p, int32_t phase, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ln_phi_alpha_f32(int32_t family, int32_t form, float f1, float f2, float f3, const rm_cubiceos_component_f32 *comp, float t, float p, int32_t phase, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `form` | `int32_t` | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1` | `double` | no unit | First form constant (Twu L, Mathias-Copeman c1). | Finite. Not used by form 0. |
+| `f2` | `double` | no unit | Second form constant (Twu M, Mathias-Copeman c2). | Finite. Not used by form 0. |
+| `f3` | `double` | no unit | Third form constant (Twu N, Mathias-Copeman c3). | Finite. Not used by form 0. |
+| `comp` | `const rm_cubiceos_component *` | see fields | One component: tc, pc and omega. | Not null. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `phase` | `int32_t` | code | Phase choice: 0 liquid, 1 vapor, 2 stable. | 0, 1 or 2. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Two values in `out`: ln phi and Z.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double out[2] = {0.0, 0.0};
+int32_t code = rm_cubiceos_ln_phi_alpha(RM_CUBICEOS_FAMILY_PR, 1, 0.45, 0.9, 1.2, &c[0], 150, 1e6, RM_CUBICEOS_PHASE_STABLE, out, NULL);
+printf("%d %.15g %.15g\n", (int)code, out[0], out[1]);
+```
+
+```text
+0 -0.294466611039202 0.03192646738616
+```
+
+### `mixture_pressure_alpha`
+
+- **In plain words:** Gives the pressure of a mixture when each component has its own alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_mixture_pressure_alpha(const rm_cubiceos_mixture *mixture, const double *forms, size_t forms_len, const double *x, size_t x_len, double t, double v, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_mixture_pressure_alpha_f32(const rm_cubiceos_mixture_f32 *mixture, const float *forms, size_t forms_len, const float *x, size_t x_len, float t, float v, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. |
+| `forms` | `const double *` | no unit | Four values per component: form code, f1, f2, f3. | Not null. Length is 4 times the component count. |
+| `forms_len` | `size_t` | count | Number of entries of `forms`. | 4 times the component count. |
+| `x` | `const double *` | no unit | Mole fractions. | Not null. Finite, nonnegative, positive sum. |
+| `x_len` | `size_t` | count | Number of entries of `x`. | Equals the component count. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `v` | `double` | m3/mol | Molar volume. | Finite and greater than 0. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Pressure in Pa in `out[0]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double forms[8] = {1, 0.45, 0.9, 1.2, 2, 0.6, 0.1, 0.05};
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_mixture_pressure_alpha(&m, forms, 8, z, 2, 250, 1e-3, out, NULL);
+printf("%d %.15g\n", (int)code, out[0]);
+```
+
+```text
+0 1246201.18096777
+```
+
+### `mixture_z_alpha`
+
+- **In plain words:** Gives the compressibility factor of a mixture when each component has its own alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_mixture_z_alpha(const rm_cubiceos_mixture *mixture, const double *forms, size_t forms_len, const double *x, size_t x_len, double t, double p, int32_t phase, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_mixture_z_alpha_f32(const rm_cubiceos_mixture_f32 *mixture, const float *forms, size_t forms_len, const float *x, size_t x_len, float t, float p, int32_t phase, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. |
+| `forms` | `const double *` | no unit | Four values per component: form code, f1, f2, f3. | Not null. Length is 4 times the component count. |
+| `forms_len` | `size_t` | count | Number of entries of `forms`. | 4 times the component count. |
+| `x` | `const double *` | no unit | Mole fractions. | Not null. Finite, nonnegative, positive sum. |
+| `x_len` | `size_t` | count | Number of entries of `x`. | Equals the component count. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `phase` | `int32_t` | code | Phase choice: 0 liquid, 1 vapor, 2 stable. | 0, 1 or 2. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Compressibility factor in `out[0]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double forms[8] = {1, 0.45, 0.9, 1.2, 2, 0.6, 0.1, 0.05};
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_mixture_z_alpha(&m, forms, 8, z, 2, 250, 3e6, RM_CUBICEOS_PHASE_STABLE, out, NULL);
+printf("%d %.15g\n", (int)code, out[0]);
+```
+
+```text
+0 0.108026333920043
+```
+
+### `mixture_ln_phi_alpha`
+
+- **In plain words:** Gives the log fugacity coefficients of a mixture when each component has its own alpha form.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_mixture_ln_phi_alpha(const rm_cubiceos_mixture *mixture, const double *forms, size_t forms_len, const double *x, size_t x_len, double t, double p, int32_t phase, double *out, size_t out_len, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_mixture_ln_phi_alpha_f32(const rm_cubiceos_mixture_f32 *mixture, const float *forms, size_t forms_len, const float *x, size_t x_len, float t, float p, int32_t phase, float *out, size_t out_len, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. |
+| `forms` | `const double *` | no unit | Four values per component: form code, f1, f2, f3. | Not null. Length is 4 times the component count. |
+| `forms_len` | `size_t` | count | Number of entries of `forms`. | 4 times the component count. |
+| `x` | `const double *` | no unit | Mole fractions. | Not null. Finite, nonnegative, positive sum. |
+| `x_len` | `size_t` | count | Number of entries of `x`. | Equals the component count. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `phase` | `int32_t` | code | Phase choice: 0 liquid, 1 vapor, 2 stable. | 0, 1 or 2. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `out_len` | `size_t` | count | Number of entries of `out`. | At least the component count plus 1. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. The ln phi of each component in `out`, then Z in `out[n]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double forms[8] = {1, 0.45, 0.9, 1.2, 2, 0.6, 0.1, 0.05};
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_mixture_ln_phi_alpha(&m, forms, 8, z, 2, 250, 3e6, RM_CUBICEOS_PHASE_STABLE, out, 3, NULL);
+printf("%d %.15g %.15g %.15g\n", (int)code, out[0], out[1], out[2]);
+```
+
+```text
+0 1.29651437314457 -4.02066730859812 0.108026333920043
+```
+
+### `ge_params`
+
+- **In plain words:** Gives the mixture parameters a and b from an excess-Gibbs mixing rule. Method 0 needs no excess energy.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_ge_params(int32_t method, int32_t family, const rm_cubiceos_component *comps, size_t comps_len, const double *ka, const double *kb, const double *kc, size_t k_len, const double *x, size_t x_len, double t, double ge, const double *ln_gamma, size_t ln_gamma_len, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ge_params_f32(int32_t method, int32_t family, const rm_cubiceos_component_f32 *comps, size_t comps_len, const float *ka, const float *kb, const float *kc, size_t k_len, const float *x, size_t x_len, float t, float ge, const float *ln_gamma, size_t ln_gamma_len, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `method` | `int32_t` | code | Mixing rule: 0 asymmetric van der Waals, 1 Huron-Vidal, 2 Wong-Sandler. | 0, 1 or 2. |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `comps` | `const rm_cubiceos_component *` | see fields | Components. | Not null. At most 64. |
+| `comps_len` | `size_t` | count | Number of components. | At most 64. |
+| `ka` | `const double *` | no unit | A part of kij = A + B t + C / t, n by n. | Not null. Symmetric, zero diagonal. |
+| `kb` | `const double *` | 1/K | B part of kij, n by n. | Not null. Same size as `ka`. |
+| `kc` | `const double *` | K | C part of kij, n by n. | Not null. Same size as `ka`. |
+| `k_len` | `size_t` | count | Number of entries of each of `ka`, `kb` and `kc`. | n times n. |
+| `x` | `const double *` | no unit | Mole fractions. | Not null. Finite, nonnegative, positive sum. |
+| `x_len` | `size_t` | count | Number of entries of `x`. | Equals the component count. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `ge` | `double` | J/mol | Excess Gibbs energy of the mixture. | Finite. Not used by method 0. |
+| `ln_gamma` | `const double *` | no unit | Natural log of the activity coefficients. | Not null. Finite. |
+| `ln_gamma_len` | `size_t` | count | Number of entries of `ln_gamma`. | Equals the component count. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Two values in `out`: a in Pa m6/mol2 and b in m3/mol.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double ka[4] = {0, 0.02, 0.02, 0};
+const double kb[4] = {0, 0, 0, 0};
+const double kc[4] = {0, 0, 0, 0};
+const double lg[2] = {0.1, 0.05};
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_ge_params(1, RM_CUBICEOS_FAMILY_PR, c, 2, ka, kb, kc, 4, z, 2, 250, -150.0, lg, 2, out, NULL);
+printf("%d %.15g %.15g\n", (int)code, out[0], out[1]);
+```
+
+```text
+0 1.09676170764147 5.41847727488763e-05
+```
+
+### `ge_ln_phi`
+
+- **In plain words:** Gives the log fugacity coefficients of a mixture with an excess-Gibbs mixing rule.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_ge_ln_phi(int32_t method, int32_t family, const rm_cubiceos_component *comps, size_t comps_len, const double *ka, const double *kb, const double *kc, size_t k_len, const double *x, size_t x_len, double t, double p, int32_t phase, double ge, const double *ln_gamma, size_t ln_gamma_len, double *out, size_t out_len, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ge_ln_phi_f32(int32_t method, int32_t family, const rm_cubiceos_component_f32 *comps, size_t comps_len, const float *ka, const float *kb, const float *kc, size_t k_len, const float *x, size_t x_len, float t, float p, int32_t phase, float ge, const float *ln_gamma, size_t ln_gamma_len, float *out, size_t out_len, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `method` | `int32_t` | code | Mixing rule: 0 asymmetric van der Waals, 1 Huron-Vidal, 2 Wong-Sandler. | 0, 1 or 2. |
+| `family` | `int32_t` | code | Equation family. | A family code of the header. |
+| `comps` | `const rm_cubiceos_component *` | see fields | Components. | Not null. At most 64. |
+| `comps_len` | `size_t` | count | Number of components. | At most 64. |
+| `ka` | `const double *` | no unit | A part of kij = A + B t + C / t, n by n. | Not null. Symmetric, zero diagonal. |
+| `kb` | `const double *` | 1/K | B part of kij, n by n. | Not null. Same size as `ka`. |
+| `kc` | `const double *` | K | C part of kij, n by n. | Not null. Same size as `ka`. |
+| `k_len` | `size_t` | count | Number of entries of each of `ka`, `kb` and `kc`. | n times n. |
+| `x` | `const double *` | no unit | Mole fractions. | Not null. Finite, nonnegative, positive sum. |
+| `x_len` | `size_t` | count | Number of entries of `x`. | Equals the component count. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `phase` | `int32_t` | code | Phase choice: 0 liquid, 1 vapor, 2 stable. | 0, 1 or 2. |
+| `ge` | `double` | J/mol | Excess Gibbs energy of the mixture. | Finite. Not used by method 0. |
+| `ln_gamma` | `const double *` | no unit | Natural log of the activity coefficients. | Not null. Finite. |
+| `ln_gamma_len` | `size_t` | count | Number of entries of `ln_gamma`. | Equals the component count. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `out_len` | `size_t` | count | Number of entries of `out`. | At least the component count plus 1. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. The ln phi of each component in `out`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double ka[4] = {0, 0.02, 0.02, 0};
+const double kb[4] = {0, 0, 0, 0};
+const double kc[4] = {0, 0, 0, 0};
+const double lg[2] = {0.1, 0.05};
+double out[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_ge_ln_phi(1, RM_CUBICEOS_FAMILY_PR, c, 2, ka, kb, kc, 4, z, 2, 250, 3e6, RM_CUBICEOS_PHASE_STABLE, -150.0, lg, 2, out, 2, NULL);
+printf("%d %.15g %.15g\n", (int)code, out[0], out[1]);
+```
+
+```text
+0 1.26873808796249 -4.13955940712552
+```
+
+### `kij_value`
+
+- **In plain words:** Gives the binary interaction parameter of one pair at a temperature, from kij = A + B t + C / t.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_kij_value(size_t n, const double *ka, const double *kb, const double *kc, size_t k_len, size_t i, size_t j, double t, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_kij_value_f32(size_t n, const float *ka, const float *kb, const float *kc, size_t k_len, size_t i, size_t j, float t, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `size_t` | count | Matrix size. | Greater than 0, at most 64. |
+| `ka` | `const double *` | no unit | A part of kij = A + B t + C / t, n by n. | Not null. Symmetric, zero diagonal. |
+| `kb` | `const double *` | 1/K | B part of kij, n by n. | Not null. Same size as `ka`. |
+| `kc` | `const double *` | K | C part of kij, n by n. | Not null. Same size as `ka`. |
+| `k_len` | `size_t` | count | Number of entries of each of `ka`, `kb` and `kc`. | n times n. |
+| `i` | `size_t` | index | Row of the pair. | Less than `n`. |
+| `j` | `size_t` | index | Column of the pair. | Less than `n`. |
+| `t` | `double` | K | Temperature. | Finite and greater than 0. |
+| `out` | `double *` | see Result | Result. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. kij in `out[0]`.
+
+- **Errors:**
+
+- `invalid_input` (kind 1): an input is outside its limits, for example a code that is not listed or a temperature that is not above 0. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double ka[4] = {0, 0.02, 0.02, 0};
+const double kb[4] = {0, 0.0001, 0.0001, 0};
+const double kc[4] = {0, 1.0, 1.0, 0};
+double out = 0.0;
+int32_t code = rm_cubiceos_kij_value(2, ka, kb, kc, 4, 0, 1, 250, &out, NULL);
+printf("%d %.15g\n", (int)code, out);
+```
+
+```text
+0 0.049
+```
 
 ## Errors
 

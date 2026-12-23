@@ -104,7 +104,7 @@ alpha error 769 invalid_input tr
 
 ## Functions
 Prefix each call with `ricemath.cubiceos.`. Click a name to read its section.
-Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots)
+Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots), [alpha_derivs](#alpha_derivs), [pure_a_derivs](#pure_a_derivs), [pressure_alpha](#pressure_alpha), [z_alpha](#z_alpha), [ln_phi_alpha](#ln_phi_alpha), [mixture_pressure_alpha](#mixture_pressure_alpha), [mixture_z_alpha](#mixture_z_alpha), [mixture_ln_phi_alpha](#mixture_ln_phi_alpha), [ge_params](#ge_params), [ge_ln_phi](#ge_ln_phi), [kij_value](#kij_value)
 Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, sqrt, to_f64, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 ### `alpha`
@@ -761,6 +761,221 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Errors:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
 - **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
+
+### `alpha_derivs`
+- **In plain words:** Gives the attraction multiplier of an alpha form and its first two temperature derivatives. Use it to check an alpha form alone.
+
+- **Call:** `ricemath.cubiceos.alpha_derivs(form, f1, f2, f3, tc, t)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `form` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+| `f1` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+| `f2` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+| `f3` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+| `tc` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#alpha_derivs). | Same limits as the C argument. |
+- **Result:** Three values: alpha, d alpha/dT and d2 alpha/dT2.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `pure_a_derivs`
+- **In plain words:** Gives the attraction term of one component with an alpha form, with its first two temperature derivatives.
+
+- **Call:** `ricemath.cubiceos.pure_a_derivs(family, form, f1, f2, f3, comp, t)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `form` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `f1` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `f2` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `f3` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `comp` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pure_a_derivs). | Same limits as the C argument. |
+- **Result:** Three values: a, da/dT and d2a/dT2.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `pressure_alpha`
+- **In plain words:** Gives the pressure of one component at a temperature and molar volume with an alpha form.
+
+- **Call:** `ricemath.cubiceos.pressure_alpha(family, form, f1, f2, f3, comp, t, v)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `form` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `f1` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `f2` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `f3` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `comp` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+| `v` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#pressure_alpha). | Same limits as the C argument. |
+- **Result:** Pressure in Pa.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `z_alpha`
+- **In plain words:** Gives the compressibility factor of one component with an alpha form.
+
+- **Call:** `ricemath.cubiceos.z_alpha(family, form, f1, f2, f3, comp, t, p, phase)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `form` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `f1` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `f2` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `f3` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `comp` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `p` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+| `phase` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#z_alpha). | Same limits as the C argument. |
+- **Result:** Compressibility factor Z (1).
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `ln_phi_alpha`
+- **In plain words:** Gives the log fugacity coefficient and the compressibility factor of one component with an alpha form.
+
+- **Call:** `ricemath.cubiceos.ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `form` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `f1` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `f2` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `f3` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `comp` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `p` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+| `phase` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ln_phi_alpha). | Same limits as the C argument. |
+- **Result:** Two values: ln phi and Z.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `mixture_pressure_alpha`
+- **In plain words:** Gives the pressure of a mixture when each component has its own alpha form.
+
+- **Call:** `ricemath.cubiceos.mixture_pressure_alpha(mixture, forms, x, t, v)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_pressure_alpha). | Same limits as the C argument. |
+| `forms` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_pressure_alpha). | Same limits as the C argument. |
+| `x` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_pressure_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_pressure_alpha). | Same limits as the C argument. |
+| `v` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_pressure_alpha). | Same limits as the C argument. |
+- **Result:** Pressure in Pa.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `mixture_z_alpha`
+- **In plain words:** Gives the compressibility factor of a mixture when each component has its own alpha form.
+
+- **Call:** `ricemath.cubiceos.mixture_z_alpha(mixture, forms, x, t, p, phase)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+| `forms` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+| `x` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+| `p` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+| `phase` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_z_alpha). | Same limits as the C argument. |
+- **Result:** Compressibility factor Z (1).
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `mixture_ln_phi_alpha`
+- **In plain words:** Gives the log fugacity coefficients of a mixture when each component has its own alpha form.
+
+- **Call:** `ricemath.cubiceos.mixture_ln_phi_alpha(mixture, forms, x, t, p, phase)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+| `forms` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+| `x` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+| `p` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+| `phase` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#mixture_ln_phi_alpha). | Same limits as the C argument. |
+- **Result:** Log fugacity coefficients, one per component.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `ge_params`
+- **In plain words:** Gives the mixture parameters a and b from an excess-Gibbs mixing rule. Method 0 needs no excess energy.
+
+- **Call:** `ricemath.cubiceos.ge_params(method, family, comps, ka, kb, kc, x, t, ge, ln_gamma)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `comps` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `ka` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `kb` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `kc` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `x` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `ge` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+| `ln_gamma` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_params). | Same limits as the C argument. |
+- **Result:** Mixture parameters a and b.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `ge_ln_phi`
+- **In plain words:** Gives the log fugacity coefficients of a mixture with an excess-Gibbs mixing rule.
+
+- **Call:** `ricemath.cubiceos.ge_ln_phi(method, family, comps, ka, kb, kc, x, t, p, phase, ge, ln_gamma)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `family` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `comps` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `ka` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `kb` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `kc` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `x` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `p` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `phase` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `ge` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+| `ln_gamma` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#ge_ln_phi). | Same limits as the C argument. |
+- **Result:** Log fugacity coefficients, one per component.
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
+### `kij_value`
+- **In plain words:** Gives the binary interaction parameter of one pair at a temperature, from kij = A + B t + C / t.
+
+- **Call:** `ricemath.cubiceos.kij_value(ka, kb, kc, t)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ka` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#kij_value). | Same limits as the C argument. |
+| `kb` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#kij_value). | Same limits as the C argument. |
+| `kc` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#kij_value). | Same limits as the C argument. |
+| `t` | see the C page | see the C page | Same meaning as the C argument of this name in [c-api.md](c-api.md#kij_value). | Same limits as the C argument. |
+- **Result:** The binary interaction parameter kij (1).
+- **Errors:** An input breaks a stated rule or a computed result is not finite. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. Correct the input that the error names. With two outputs, read `err.kind_name` and `err.field`.
+- **Example:** No printed result is recorded for this function yet. Use the call form above.
+- **Method:** Calls the C function of the same name through the gateway.
 
 ## Errors
 Flash `out` contains `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`. Flash phases are
