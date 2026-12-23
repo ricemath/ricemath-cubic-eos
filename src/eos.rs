@@ -545,7 +545,7 @@ impl<T: Float> Reduced<T> {
 // The only formula switch is the PR78 polynomial of `m_of` at omega = 0.491 (seam P).
 
 /// The omega of the PR78 switch.
-const PR78_SWITCH: f64 = 0.491;
+pub(crate) const PR78_SWITCH: f64 = 0.491;
 
 pub(crate) const LIM_OMEGA: Lim = Lim {
     name: "omega",
@@ -555,7 +555,7 @@ pub(crate) const LIM_OMEGA: Lim = Lim {
 };
 
 /// `m` and `dm/domega` in `f64`; `hi` selects the PR78 polynomial above the switch.
-fn m_poly(family: Family, w: f64, hi: bool) -> (f64, f64) {
+pub(crate) fn m_poly(family: Family, w: f64, hi: bool) -> (f64, f64) {
     match family {
         Family::VanDerWaals => (0.0, 0.0),
         Family::Srk => ((-0.176 * w + 1.574) * w + 0.480, -0.352 * w + 1.574),
@@ -571,7 +571,7 @@ fn m_poly(family: Family, w: f64, hi: bool) -> (f64, f64) {
 }
 
 /// The seam of the PR78 switch when `omega` is within 2 standard deviations of it.
-fn omega_seam<const N: usize>(
+pub(crate) fn omega_seam<const N: usize>(
     family: Family,
     w: f64,
     uw: f64,
