@@ -14,7 +14,7 @@ inputs (comma separated), output name, value, gradient (comma separated).
 from __future__ import annotations
 
 import importlib
-import importlib.util
+import sys
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -22,18 +22,14 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Sequence
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 mpmath = importlib.import_module("mpmath")
+formulas = importlib.import_module("formulas")
 mp = mpmath.mp
 mpf = mpmath.mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
-mp.dps = 50
-
-spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools" / "oracle" / "formulas.py")
-formulas = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(formulas)
-mp.dps = 50
 
 R = mpf("8.31446261815324")
 COMPS = [(190.564, 4.5992e6, 0.01142), (369.89, 4.2512e6, 0.1521)]
@@ -113,36 +109,11 @@ def ln_phi_f(fam: int, form: str, z: Num, x: Sequence[Num]) -> Num:
     return q - mpmath.log(z - b) - a / b * big_l
 
 
-def resid_z(fam: int, form: str, x: Sequence[Num], z: Num) -> Num:
-    """Return F as a function of Z."""
-    return resid(fam, form, z, x)
-
-
-def resid_x(fam: int, form: str, z: Num, *x: Num) -> Num:
-    """Return F as a function of the inputs."""
-    return resid(fam, form, z, x)
-
-
-def lnphi_z(fam: int, form: str, x: Sequence[Num], z: Num) -> Num:
-    """Return ln phi as a function of Z."""
-    return ln_phi_f(fam, form, z, x)
-
-
-def lnphi_x(fam: int, form: str, z: Num, *x: Num) -> Num:
-    """Return ln phi as a function of the inputs."""
-    return ln_phi_f(fam, form, z, x)
-
-
 def root_grad(fam: int, form: str, z: Num, x: Sequence[Num]) -> list[Num]:
     """Return the gradient of the root Z by the implicit derivative."""
-    fz = mp.diff(partial(resid_z, fam, form, x), z)
-    fx = grads(partial(resid_x, fam, form, z), x)
+    fz = mp.diff(lambda y: resid(fam, form, y, x), z)
+    fx = grads(lambda *v: resid(fam, form, z, v), x)
     return [-g / fz for g in fx]
-
-
-def b_f(ob: Num, a: Num, b: Num) -> Num:
-    """Return the co-volume."""
-    return ob * R * a / b
 
 
 def a_deriv(par: tuple[Num, str, int], a: Num, b: Num, _c: Num, d: Num) -> Num:
@@ -167,12 +138,22 @@ def pressure_f(par: tuple[int, str], *x: Num) -> Num:
     return R * d / (e - bb) - ac / ((e + e1 * bb) * (e + e2 * bb))
 
 
+def pressure_f(par: tuple[int, str], *x: Num) -> Num:
+    """Return the pressure at the volume e."""
+    fam, form = par
+    a, b, _c, d, e = x
+    oa, ob, e1, e2 = consts(fam)
+    ac = oa * (R * a) ** 2 / b * alpha_f(form, a, d)
+    bb = ob * R * a / b
+    return R * d / (e - bb) - ac / ((e + e1 * bb) * (e + e2 * bb))
+
+
 def shift_f(a: Num, b: Num, d: Num) -> Num:
     """Return the volume-translation term."""
     return -(a * d) / (R * b)
 
 
-def wexp(a: Num, c: Num, d: Num) -> Num:
+def _wexp_unused(a: Num, c: Num, d: Num) -> Num:
     """Return the Wilson exponent."""
     return mpf("5.373") * (1 + c) * (1 - a / d)
 
@@ -190,11 +171,6 @@ def wlk(a: Num, b: Num, c: Num, d: Num, f: Num) -> Num:
 def wp(a: Num, b: Num, c: Num, d: Num) -> Num:
     """Return the Wilson pressure."""
     return b * mpmath.exp(wexp(a, c, d))
-
-
-def mp_list(v: Sequence[float]) -> list[Num]:
-    """Return the inputs as mpf numbers."""
-    return [mpf(i) for i in v]
 
 
 def rows_b() -> Iterator[Row]:
@@ -252,8 +228,8 @@ def rows_root() -> Iterator[Row]:
                 ph_s = str(ph)
                 yield ("z_alpha", fam, form, ph_s, ins, "z", z, gz)
                 lp = ln_phi_f(fam, form, z, x)
-                dz = mp.diff(partial(lnphi_z, fam, form, x), z)
-                dx = grads(partial(lnphi_x, fam, form, z), x)
+                dz = mp.diff(lambda y: ln_phi_f(fam, form, y, x), z)
+                dx = grads(lambda *v: ln_phi_f(fam, form, z, v), x)
                 g = [u + dz * v for u, v in zip(dx, gz, strict=True)]
                 yield ("ln_phi_alpha", fam, form, ph_s, ins, "ln_phi", lp, g)
                 yield ("ln_phi_alpha", fam, form, ph_s, ins, "z", z, gz)
