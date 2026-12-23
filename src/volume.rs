@@ -241,8 +241,8 @@ pub fn ln_phi_shift_propagate<T: Float>(
     corr: Option<&[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     smooth(
-        ["tc", "pc", "omega", "t"],
-        [Lim::positive("tc"), Lim::positive("pc"), LIM_OMEGA, Lim::positive("t")],
+        ["c", "t", "p"],
+        [Lim::free("c"), Lim::positive("t"), Lim::positive("p")],
         &x,
         &std_dev,
         corr,
