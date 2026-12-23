@@ -3,9 +3,8 @@
 import math
 from pathlib import Path
 
-import pytest
-
 import pyrmathcubiceos as eos
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 FAMILY = {"Srk": 1, "Pr": 2}
@@ -23,15 +22,18 @@ MARGULES = 0.3
 
 
 def rows(name: str) -> list[list[str]]:
+    """Read the data rows of a reference file."""
     lines = (DATA / name).read_text().splitlines()
     return [line.split("\t") for line in lines if not line.startswith("#")][1:]
 
 
 def close(got: float, want: float, tol: float) -> bool:
+    """Say whether got is within the relative tolerance."""
     return abs(got - want) <= tol * max(abs(want), 1e-3)
 
 
 def alpha_row(c: list[str], suffix: str, tol: float) -> None:
+    """Check one alpha reference row."""
     form = FORM[c[2]]
     f = [float(v) for v in c[3:6]]
     comps = [eos.Component(*(float(q) for q in s.split(":"))) for s in c[6].split(";")]
@@ -59,6 +61,7 @@ def alpha_row(c: list[str], suffix: str, tol: float) -> None:
 
 @pytest.mark.parametrize(("suffix", "tol"), [("", 1e-9), ("_f32", 2e-3)])
 def test_alpha_rows_agree_with_the_reference_file(suffix: str, tol: float) -> None:
+    """Given the alpha rows, when replayed, then the values agree."""
     table = rows("alpha.tsv")
     for c in table:
         alpha_row(c, suffix, tol)
@@ -66,6 +69,7 @@ def test_alpha_rows_agree_with_the_reference_file(suffix: str, tol: float) -> No
 
 
 def ge_inputs(c: list[str]) -> tuple[list[eos.Component], float, float, list[float], list[float]]:
+    """Make the inputs of one excess-Gibbs row."""
     comps = [eos.Component(*q) for q in PAIRS[int(c[2])]]
     t, x1 = float(c[3]), float(c[5])
     x = [x1, 1.0 - x1]
@@ -74,6 +78,7 @@ def ge_inputs(c: list[str]) -> tuple[list[eos.Component], float, float, list[flo
 
 
 def test_ge_rows_agree_with_the_reference_file() -> None:
+    """Given the mixing rows, when replayed, then the values agree."""
     method = {"vdw": 0, "hv": 1, "ws": 2}
     table = rows("mixing_ge.tsv")
     for c in table:
@@ -94,6 +99,7 @@ def test_ge_rows_agree_with_the_reference_file() -> None:
 
 
 def test_kij_value_follows_a_plus_b_t_plus_c_over_t() -> None:
+    """Given the kij model, when evaluated, then it is A plus B t plus C over t."""
     for t in (150.0, 300.0, 500.0):
         got = eos.kij_value(2, KA, KB, KC, 0, 1, t)
         assert math.isclose(got, KA[1] + KB[1] * t + KC[1] / t, rel_tol=1e-12)
@@ -104,6 +110,7 @@ def test_kij_value_follows_a_plus_b_t_plus_c_over_t() -> None:
 
 
 def cases() -> dict[int, dict[str, list[float]]]:
+    """Read the case table."""
     out: dict[int, dict[str, list[float]]] = {}
     for c in rows("../fixtures/cases.tsv"):
         out.setdefault(int(c[0]), {})[c[1]] = (
@@ -113,6 +120,7 @@ def cases() -> dict[int, dict[str, list[float]]]:
 
 
 def test_flash_stable_rows_agree_with_the_reference_file() -> None:
+    """Given the flash rows, when solved, then they agree with the oracle."""
     table = [c for c in rows("flash_stable.tsv") if c[5] == "64"]
     assert table
     for c in table:
@@ -137,6 +145,7 @@ def test_flash_stable_rows_agree_with_the_reference_file() -> None:
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_invalid_input_raises_the_python_error(suffix: str) -> None:
+    """Given invalid input, when called, then the Python error is raised."""
     comp = eos.Component(190.6, 4.6e6, 0.011)
     with pytest.raises(eos.InvalidInputError):
         getattr(eos, "alpha_derivs" + suffix)(0, 0.0, 0.0, 0.0, -1.0, 300.0)

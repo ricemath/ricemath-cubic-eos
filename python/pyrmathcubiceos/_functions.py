@@ -188,8 +188,14 @@ EXTRA_PROTOTYPES: dict[str, str] = {
     "mixture_pressure_alpha": "in_mixture in_real size in_real size real real out_real",
     "mixture_z_alpha": "in_mixture in_real size in_real size real real code out_real",
     "mixture_ln_phi_alpha": "in_mixture in_real size in_real size real real code out_n1 size",
-    "ge_params": "code code in_components size in_real in_real in_real size in_real size real real in_real size out_pair",
-    "ge_ln_phi": "code code in_components size in_real in_real in_real size in_real size real real code real in_real size out_n size",
+    "ge_params": (
+        "code code in_components size in_real in_real in_real size in_real size"
+        " real real in_real size out_pair"
+    ),
+    "ge_ln_phi": (
+        "code code in_components size in_real in_real in_real size in_real size"
+        " real real code real in_real size out_n size"
+    ),
     "kij_value": "usize in_real in_real in_real size usize usize real out_real",
     "pt_flash_stable": "in_mixture in_real size real real out_real out_real size out_flash",
 }
