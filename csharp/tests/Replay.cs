@@ -88,8 +88,9 @@ internal static class Replay
             i += 3;
         }
 
-        double[] kij = a[i..(i + (n * n))];
-        i += n * n;
+        int kc = (int)a[i++];
+        double[]? kij = kc == 0 ? null : a[i..(i + kc)];
+        i += kc;
         x = a[i..(i + n)];
         i += n;
         return new Mixture<double>(family, comps, kij);
