@@ -1,0 +1,132 @@
+"""Generate the public-function scope table and 50-digit seam examples from local sources."""
+
+import re
+from pathlib import Path
+
+import mpmath as mp
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def inventory() -> dict[str, str]:
+    """Read public modules, inherent methods, and the exported Float trait."""
+    modules = re.findall(r"^pub mod (\w+);", (ROOT / "src/lib.rs").read_text(), re.M)
+    entries = {}
+    for module in [*modules, "float"]:
+        source = (ROOT / f"src/{module}.rs").read_text().split("#[cfg(test)]")[0]
+        if module == "float":
+            source = source.split("macro_rules!")[0]
+        pattern = r"(?m)^(    fn |(?:    )?pub fn )(\w+)([^\{;]*)[\{;]"
+        for match in re.finditer(pattern, source):
+            owner = ""
+            if match[1] == "    fn ":
+                owner = "Float::"
+            elif match[0].startswith("    "):
+                owners = re.findall(r"(?m)^impl(?:<.*>)?\s+(\w+)", source[:match.start()])
+                owner = owners[-1] + "::"
+            entries[f"{module}::{owner}{match[2]}"] = match[3]
+    entries["batch::batch_kernel"] = ""
+    return entries
+
+
+def classification(name: str, signature: str) -> tuple[str, str, str]:
+    """Classify each explicit function by its arguments, output, and role."""
+    short = name.split("::")[-1]
+    if name.startswith("batch::"):
+        return "Not in scope: batch or kernel control", "See scalar counterpart", "None"
+    if name.startswith("float::"):
+        return "Not in scope: arithmetic/conversion helper", "Float trait contract", "None"
+    if "::" in name.split("::", 1)[1]:
+        return "Not in scope: accessor, constructor or conversion helper", "Method rustdoc", "None"
+    if short in {"omega_a", "omega_b", "critical_work_size", "full_envelope_work_size"}:
+        return "Not in scope: exact family constant or integer workspace size", "Discrete family or size", "None"
+    if "&[" in signature or "&mut [" in signature or "impl Fn" in signature:
+        return "Not in scope: array, workspace or callback input", "Function rustdoc", "None"
+    limits = {
+        "m_factor": "Finite omega in [-1, 3]",
+        "alpha": "Finite omega in [-1, 3]; tr > 0; 1+m(1-sqrt(tr)) > 0",
+        "pure_a": "C; T > 0; positive alpha base",
+        "pure_da_dt": "C; T > 0; positive alpha base",
+        "pure_b": "C",
+        "alpha_derivs": "Tc,T > 0; finite form coefficients; MC base > 0",
+        "pure_a_derivs": "C; T > 0; finite form coefficients; MC base > 0",
+        "pressure_alpha": "C; T > 0; v > b; finite form coefficients; MC base > 0",
+        "z_alpha": "C; T,P > 0; finite form coefficients; MC base > 0; root Z > B",
+        "ln_phi_alpha": "C; T,P > 0; finite form coefficients; MC base > 0; root Z > B",
+        "z_roots": "Finite A >= 0, B > 0; return real roots Z > B",
+        "z_phase": "Finite A >= 0, B > 0; return selected root Z > B",
+        "saturation_pressure": "C; 0 < T < Tc; positive alpha base; representable iterates",
+        "saturation_z": "C; 0 < T < Tc; saturation solver converges",
+        "saturation_temperature": "C; 0 < P < Pc; saturation solver converges",
+        "ln_phi_shift": "Finite c; finite T,P > 0",
+        "wilson_k": "C; finite T,P > 0",
+        "wilson_ln_k": "C; finite T,P > 0",
+        "wilson_pressure": "C; finite T > 0",
+    }
+    seams = {
+        "m_factor": "P",
+        "alpha": "P (propagated by alpha)",
+        "pure_a": "P (scaled alpha)",
+        "pure_da_dt": "P (temperature derivative)",
+        "alpha_derivs": "M (all three fields)",
+        "pure_a_derivs": "M (scaled by ac and Tc)",
+        "pressure_alpha": "M (value field); rational pressure has no other interior seam",
+        "z_alpha": "M (value field), R, G for stable phase",
+        "ln_phi_alpha": "M (value field), R, G; L is algebraically identical",
+        "z_roots": "R; root count changes at a fold",
+        "z_phase": "R, G; L is algebraically identical",
+        "saturation_pressure": "P through a(T); iteration guards I",
+        "saturation_z": "P through a(T); root coalescence at excluded T=Tc; I",
+        "saturation_temperature": "P through a(T); excluded P=Pc; I",
+    }
+    return "In scope", limits[short], seams.get(short, "None: smooth throughout the valid open domain")
+
+
+def numeric_seams() -> str:
+    """Calculate limiting values and one-sided derivatives at formula switches."""
+    mp.mp.dps = 50
+    w = mp.mpf("0.491")
+    low = lambda x: mp.mpf("0.37464") + mp.mpf("1.54226")*x - mp.mpf("0.26992")*x*x
+    high = lambda x: mp.mpf("0.379642") + mp.mpf("1.48503")*x - mp.mpf("0.164423")*x*x + mp.mpf("0.016666")*x**3
+    tc, pc, t = mp.mpf(400), mp.mpf(4000000), mp.mpf(300)
+    ac = mp.mpf("0.4572355289213822")*(mp.mpf("8.31446261815324")*tc)**2/pc
+    al = lambda m: (1+m*(1-mp.sqrt(t/tc)))**2
+    da = lambda m: -ac*m*(1+m*(1-mp.sqrt(t/tc)))/(tc*mp.sqrt(t/tc))
+    lines = ["| P: function; varying omega | Left value | Right value | Right minus left | Left slope | Right slope | Typical output std_dev | Result |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+    for name, transform, sigma in [("m_factor", lambda x: x, mp.mpf("0.01")), ("alpha", al, mp.mpf("0.01")), ("pure_a", lambda m: ac*al(m), mp.mpf("0.01")), ("pure_da_dt", da, mp.mpf("0.0001"))]:
+        left, right = transform(low(w)), transform(high(w))
+        step = right-left
+        verdict = "corner" if abs(step) <= sigma/100 else "jump"
+        nums = [left, right, step, mp.diff(lambda x: transform(low(x)), w), mp.diff(lambda x: transform(high(x)), w), sigma]
+        lines.append(f"| {name} | " + " | ".join(mp.nstr(x, 18) for x in nums) + f" | {verdict} |")
+    # MC one-sided polynomials in u, with all derivatives taken before evaluation at u=1.
+    c1, c2, c3 = mp.mpf("0.7"), mp.mpf("0.2"), mp.mpf("0.1")
+    left = lambda u: (1+c1*(1-mp.sqrt(u))+c2*(1-mp.sqrt(u))**2+c3*(1-mp.sqrt(u))**3)**2
+    right = lambda u: (1+c1*(1-mp.sqrt(u)))**2
+    lines.extend(["", "| M: alpha_derivs field; varying u=T/Tc, Tc=400 K | Left value | Right value | Step | Left slope | Right slope | Typical output std_dev | Result |", "|---|---:|---:|---:|---:|---:|---:|---|"])
+    for order, sigma in [(0, mp.mpf("0.01")), (1, mp.mpf("0.0001")), (2, mp.mpf("0.000001"))]:
+        lv, rv = mp.diff(left, 1, order)/tc**order, mp.diff(right, 1, order)/tc**order
+        nums = [lv, rv, rv-lv, mp.diff(left, 1, order+1)/tc**order, mp.diff(right, 1, order+1)/tc**order, sigma]
+        verdict = "corner" if abs(rv-lv) <= sigma/100 else "jump"
+        lines.append(f"| order {order} | " + " | ".join(mp.nstr(x, 18) for x in nums) + f" | {verdict} |")
+    lines.extend(["", "| L: logarithm switch; varying Z, B=0.01 | Step | Left slope | Right slope | Typical std_dev | Result |", "|---|---:|---:|---:|---:|---|"])
+    for offset in [mp.mpf("0.5"), mp.mpf("1.5")]:
+        z = offset + mp.mpf("0.01")
+        f = lambda x: mp.log1p((x-1)-mp.mpf("0.01"))
+        g = lambda x: mp.log(x-mp.mpf("0.01"))
+        lines.append(f"| Z={mp.nstr(z)} | {mp.nstr(g(z)-f(z), 18)} | {mp.nstr(mp.diff(f,z),18)} | {mp.nstr(mp.diff(g,z),18)} | 0.01 | corner (smooth identity) |")
+    return "\n".join(lines)
+
+
+def generate() -> None:
+    """Write the generated scope document; tests never regenerate it."""
+    lines = ["# Uncertainty scope of the plain Rust API", "", "Generated by `python3 tools/oracle/gen_uncertainty_scope.py` from public declarations in `src/`.", f"Seam arithmetic: mpmath {mp.__version__}, 50 decimal digits; printed values rounded to 18 digits.", "No library code is changed. The compatibility test reads source declarations at runtime.", "", "In scope means real scalar inputs (including a component or a parameter record) and a scalar or small numeric record result.", "Arrays as inputs, callbacks, batches, exact/integer operations and helpers are excluded.", "C is a component: finite Tc > 0 K, Pc > 0 Pa and omega in [-1,3]. All other real inputs must be finite.", "Nonfinite results report errors; numerical overflow and domain boundaries do not have two valid sides.", "No component property table is supplied. Parameters in the examples are caller test inputs.", "", "| Public function | Classification | Input limits | Seams |", "|---|---|---|---|"]
+    for name, signature in sorted(inventory().items()):
+        decision, limits, seams = classification(name, signature)
+        lines.append(f"| `{name}` | {decision} | {limits} | {seams} |")
+    lines.extend(["", "## Formula switches", "", "P: `src/eos.rs::m_of`, PR78 at omega=0.491; the low polynomial includes equality.", "The table varies omega with Tc=400 K, Pc=4 MPa, T=300 K. PR and other families have no omega switch.", "A corner means abs(step) <= 0.01 times the stated typical output std_dev; otherwise it is a jump.", "These std_dev values are examples, not promised caller uncertainties; changing them can change the classification.", "For example, the P step of m_factor requires std_dev >= 100 abs(step) to qualify as a corner.", "", "M: `src/alpha.rs::alpha_derivs`, Mathias-Copeman at u=1, c1=0.7,c2=0.2,c3=0.1.", "The table includes value, d/dT and d2/dT2, each slope taken with respect to u.", "Multiply every M column by ac for pure_a_derivs. Pressure uses -ac times the value divided by (v+d1*b)(v+d2*b).", "For an implicit Z branch, propagate by dZ/da=-F_a/F_Z; this requires F_Z != 0.", "The value and first derivative are continuous; the second derivative has a finite step when c2 != 0.", "Twu and RK1949 have no interior formula switch.", "", numeric_seams(), "", "## Root selection and iterative seams", "", "R: `src/roots.rs::largest`, discriminant D=(q/2)^2+(p/3)^3 changes sign at zero.", "The cbrt and acos formulas solve the same cubic, so their common-root value step is zero.", "The acos argument clamps at -1 and 1; these are repeated-root endpoints, not extra physical formula branches.", "Deflation changes at z1=0; quadratic recovery changes at its discriminant=0 and q=0.", "The mathematical roots agree at these algebraic seams, but ordered root records change length at coalescence.", "A phase-selected branch can disappear: a liquid or vapor root then jumps to a remaining root.", "For any double root zd and remaining root zs, the value step is zs-zd (or its negative on entry).", "Slopes on a simple branch are -F_A/F_Z and -F_B/F_Z; they diverge at a generic fold F_Z=0.", "For van der Waals B=0.05, F=Z^3-1.05Z^2+AZ-0.05A, so dZ/dA=-(Z-0.05)/(3Z^2-2.1Z+A).", "A repeated-root crossing therefore needs a phase/regime decision and cannot use a finite linear slope.", "", "G: `src/roots.rs::z_phase`, stable selection switches when g_res(ZL)=g_res(ZV); the first root wins equality.", "The Z step is ZV-ZL and slopes are the implicit slopes of the two roots; it is a jump when |ZV-ZL| > 0.01 sigma_Z.", "For ln_phi_alpha, the returned ln_phi values agree at the tie (zero step, corner), but the returned Z jumps.", "For z_alpha and ln_phi_alpha, fold and tie surfaces move with T, P and form parameters; no single universal slope exists.", "L: `src/eos.rs::Reduced::ln_z_minus_b` changes at abs((Z-1)-B)=0.5.", "Both forms are ln(Z-B), with slope 1/(Z-B), so step=0; finite-precision rounding can still differ.", "", "I: `src/fugacity.rs::saturation_pressure` and saturation_temperature use safeguarded Newton steps.", "Initial estimates are replaced by bracket midpoints outside their bracket; Newton steps use midpoints outside the current bracket.", "One-root vs multiple-root iterates choose bracket updates by Z/B vs xc; pressure uses log-space and temperature uses T-space.", "Stopping uses four eps, an unchanged next iterate, or the 100-iteration cap; representability checks can return NoValue.", "These are numerical search seams rather than new equilibrium formulas. In exact converged arithmetic their value step is zero and their slopes are the same implicit equilibrium derivatives on both sides.", "At the excluded critical boundary the two roots coalesce; do not assign two-sided uncertainty to that boundary.", "P propagates into all three saturation results because they depend on a(T,omega); determine a caller-specific step by solving the equilibrium on each polynomial side.", "The compatibility pins preserve the current finite-precision iteration results as well as formula evaluations.", "", "## Plain compatibility measurements", "", "`tests/plain_api_unchanged.rs` checks signatures in the actual generated C header `capi/include/ricemath_cubiceos.h`.", "That path is the checkout's spelling of the C interface. New functions may be added; existing signatures and sampled result bits must remain.", "The observations are produced from the existing Rust implementation, not from an independent accuracy oracle.", "The separate generated numerical fixtures continue to validate accuracy. Each scalar pin uses both f32 and f64 at three normal points.", ""])
+    (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    generate()
