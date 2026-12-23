@@ -32,6 +32,9 @@
 
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Lim, Measured, Propagated, Seam, Uncertain, UncertainError, assemble, prepare,
+};
 
 /// The molar gas constant in J/(mol K): `N_A k`, exact since the SI of 2019.
 pub const GAS_CONSTANT: f64 = 8.314_462_618_153_24;
@@ -533,6 +536,360 @@ impl<T: Float> Reduced<T> {
             (z - self.b).ln()
         }
     }
+}
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----------------------------------------------
+//
+// Derivatives are exact and computed in `f64`; the value is the value of the plain call.
+// The only formula switch is the PR78 polynomial of `m_of` at omega = 0.491 (seam P).
+
+/// The omega of the PR78 switch.
+const PR78_SWITCH: f64 = 0.491;
+
+const LIM_OMEGA: Lim = Lim {
+    name: "omega",
+    lo: -1.0,
+    lo_open: false,
+    hi: 3.0,
+};
+
+/// `m` and `dm/domega` in `f64`; `hi` selects the PR78 polynomial above the switch.
+fn m_poly(family: Family, w: f64, hi: bool) -> (f64, f64) {
+    match family {
+        Family::VanDerWaals => (0.0, 0.0),
+        Family::Srk => ((-0.176 * w + 1.574) * w + 0.480, -0.352 * w + 1.574),
+        Family::Pr78 if hi => (
+            ((0.016_666 * w + -0.164_423) * w + 1.485_03) * w + 0.379_642,
+            (3.0 * 0.016_666 * w + 2.0 * -0.164_423) * w + 1.485_03,
+        ),
+        Family::Pr | Family::Pr78 => (
+            (-0.269_92 * w + 1.542_26) * w + 0.374_64,
+            -0.539_84 * w + 1.542_26,
+        ),
+    }
+}
+
+/// The seam of the PR78 switch when `omega` is within 2 standard deviations of it.
+fn omega_seam<const N: usize>(
+    family: Family,
+    w: f64,
+    uw: f64,
+    f: &dyn Fn(bool, f64) -> (f64, [f64; N]),
+) -> Option<Seam<N>> {
+    if family != Family::Pr78 || uw <= 0.0 || (w - PR78_SWITCH).abs() > 2.0 * uw {
+        return None;
+    }
+    let lo = f(false, PR78_SWITCH).0;
+    let hi = f(true, PR78_SWITCH).0;
+    Some(Seam {
+        input: "omega",
+        grads: [f(false, w).1, f(true, w).1],
+        step: (hi - lo).abs(),
+    })
+}
+
+/// `m_factor` with the standard deviation of `omega` and the gradient `[dm/domega]`.
+///
+/// `omega`, `std_dev` and the optional correlation matrix are in the order of the inputs.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`], and [`UncertainError::Unavailable`] at a jump of the PR78 switch.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::m_factor_propagate};
+/// let p = m_factor_propagate(Family::Srk, [0.2_f64], [0.01], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn m_factor_propagate<T: Float>(
+    family: Family,
+    omega: [T; 1],
+    std_dev: [T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let inp = prepare(["omega"], &omega, &std_dev, corr)?;
+    let v = m_factor(family, omega[0])?;
+    let w = inp.x[0];
+    let f = |hi: bool, w: f64| {
+        let (m, dm) = m_poly(family, w, hi);
+        (m, [dm])
+    };
+    let seam = omega_seam(family, w, inp.u[0], &f);
+    assemble(v, &inp, f(w > PR78_SWITCH, w).1, [LIM_OMEGA], seam)
+}
+
+/// `m_factor` for a measured `omega`.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::m_factor_u, uncertain::Measured};
+/// let m = m_factor_u(Family::Pr, Measured::new(0.2_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(m.value, ricemath_cubic_eos::m_factor(Family::Pr, 0.2_f64).unwrap());
+/// ```
+pub fn m_factor_u<T: Float>(
+    family: Family,
+    omega: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    m_factor_propagate(family, [omega.value()], [omega.std_dev()], None).map(|p| p.output)
+}
+
+fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
+    let (m, dm) = m_poly(family, w, hi);
+    let st = libm::sqrt(tr);
+    let s = 1.0 + m * (1.0 - st);
+    (s * s, [2.0 * s * (1.0 - st) * dm, -s * m / st])
+}
+
+/// `alpha` with standard deviations; the inputs are `[omega, tr]`, the gradient is
+/// `[d/domega, d/dtr]`.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::alpha_propagate};
+/// let p = alpha_propagate(Family::Pr, [0.2_f64, 0.8], [0.01, 0.01], None).unwrap();
+/// assert!(p.gradient[1] < 0.0);
+/// ```
+pub fn alpha_propagate<T: Float>(
+    family: Family,
+    x: [T; 2],
+    std_dev: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let inp = prepare(["omega", "tr"], &x, &std_dev, corr)?;
+    let v = alpha(family, x[0], x[1])?;
+    let (w, tr) = (inp.x[0], inp.x[1]);
+    let f = |hi: bool, w: f64| alpha_g(family, w, tr, hi);
+    let seam = omega_seam(family, w, inp.u[0], &f);
+    assemble(
+        v,
+        &inp,
+        f(w > PR78_SWITCH, w).1,
+        [LIM_OMEGA, Lim::positive("tr")],
+        seam,
+    )
+}
+
+/// `alpha` for a measured `omega` and a measured `tr`.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::alpha_u, uncertain::Measured};
+/// let a = alpha_u(Family::Pr, Measured::exact(0.2_f64), Measured::exact(1.0)).unwrap();
+/// assert_eq!((a.value, a.std_dev), (1.0, 0.0));
+/// ```
+pub fn alpha_u<T: Float>(
+    family: Family,
+    omega: Measured<T>,
+    tr: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    alpha_propagate(
+        family,
+        [omega.value(), tr.value()],
+        [omega.std_dev(), tr.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+const NAMES_A: [&str; 4] = ["tc", "pc", "omega", "t"];
+
+fn comp_lims() -> [Lim; 4] {
+    [
+        Lim::positive("tc"),
+        Lim::positive("pc"),
+        LIM_OMEGA,
+        Lim::positive("t"),
+    ]
+}
+
+fn pure_a_g(family: Family, x: [f64; 4], hi: bool) -> (f64, [f64; 4]) {
+    let [tc, pc, w, t] = x;
+    let rtc = gas::<f64>() * tc;
+    let ac = omega_a::<f64>(family) * rtc * rtc / pc;
+    let tr = t / tc;
+    let st = libm::sqrt(tr);
+    let (m, dm) = m_poly(family, w, hi);
+    let s = 1.0 + m * (1.0 - st);
+    let val = ac * s * s;
+    let ds = -m / (2.0 * st);
+    (
+        val,
+        [
+            2.0 * ac / tc * s * s + ac * 2.0 * s * ds * (-tr / tc),
+            -val / pc,
+            ac * 2.0 * s * (1.0 - st) * dm,
+            ac * 2.0 * s * ds / tc,
+        ],
+    )
+}
+
+fn pure_da_dt_g(family: Family, x: [f64; 4], hi: bool) -> (f64, [f64; 4]) {
+    let [tc, pc, w, t] = x;
+    let rtc = gas::<f64>() * tc;
+    let ac = omega_a::<f64>(family) * rtc * rtc / pc;
+    let st = libm::sqrt(t / tc);
+    let rt = libm::sqrt(tc * t);
+    let (m, dm) = m_poly(family, w, hi);
+    let s = 1.0 + m * (1.0 - st);
+    let d = -ac * m * s / rt;
+    let s_tc = m * t / (2.0 * st * tc * tc);
+    (
+        d,
+        [
+            1.5 * d / tc + (-ac * m / rt) * s_tc,
+            -d / pc,
+            -ac / rt * (dm * s + m * dm * (1.0 - st)),
+            -d / (2.0 * t) + ac * m * m / (2.0 * tc * t),
+        ],
+    )
+}
+
+fn pure_prop<T: Float>(
+    family: Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+    plain: fn(Family, &Component<T>, T) -> Result<T, Error>,
+    g: fn(Family, [f64; 4], bool) -> (f64, [f64; 4]),
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let inp = prepare(NAMES_A, &x, &std_dev, corr)?;
+    let comp = Component {
+        tc: x[0],
+        pc: x[1],
+        omega: x[2],
+    };
+    let v = plain(family, &comp, x[3])?;
+    let xs = inp.x;
+    let f = |hi: bool, w: f64| g(family, [xs[0], xs[1], w, xs[3]], hi);
+    let seam = omega_seam(family, xs[2], inp.u[2], &f);
+    assemble(v, &inp, f(xs[2] > PR78_SWITCH, xs[2]).1, comp_lims(), seam)
+}
+
+/// `pure_a` with standard deviations; the inputs and the gradient are `[tc, pc, omega, t]`.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_a_propagate};
+/// let p = pure_a_propagate(Family::Pr, [300.0_f64, 5e6, 0.1, 250.0], [1.0, 1e4, 0.01, 1.0], None);
+/// assert!(p.unwrap().gradient[1] < 0.0);
+/// ```
+pub fn pure_a_propagate<T: Float>(
+    family: Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    pure_prop(family, x, std_dev, corr, pure_a::<T>, pure_a_g)
+}
+
+/// `pure_da_dt` with standard deviations; the inputs and the gradient are
+/// `[tc, pc, omega, t]`.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_da_dt_propagate};
+/// let p = pure_da_dt_propagate(Family::Srk, [300.0_f64, 5e6, 0.1, 250.0], [1.0; 4], None);
+/// assert!(p.unwrap().output.value < 0.0);
+/// ```
+pub fn pure_da_dt_propagate<T: Float>(
+    family: Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    pure_prop(family, x, std_dev, corr, pure_da_dt::<T>, pure_da_dt_g)
+}
+
+/// `pure_a` for a measured critical temperature, critical pressure, acentric factor and
+/// temperature.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_a_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let a = pure_a_u(Family::Pr, e(300.0_f64), e(5e6), e(0.1), e(300.0)).unwrap();
+/// assert_eq!(a.std_dev, 0.0);
+/// ```
+pub fn pure_a_u<T: Float>(
+    family: Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (x, u) = split4(tc, pc, omega, t);
+    pure_a_propagate(family, x, u, None).map(|p| p.output)
+}
+
+/// `pure_da_dt` for a measured critical temperature, critical pressure, acentric factor and
+/// temperature.
+///
+/// # Errors
+///
+/// As [`m_factor_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, eos::pure_da_dt_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let d = pure_da_dt_u(Family::Srk, e(300.0_f64), e(5e6), e(0.1), e(250.0)).unwrap();
+/// assert_eq!(d.std_dev, 0.0);
+/// ```
+pub fn pure_da_dt_u<T: Float>(
+    family: Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (x, u) = split4(tc, pc, omega, t);
+    pure_da_dt_propagate(family, x, u, None).map(|p| p.output)
+}
+
+fn split4<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+    d: Measured<T>,
+) -> ([T; 4], [T; 4]) {
+    (
+        [a.value(), b.value(), c.value(), d.value()],
+        [a.std_dev(), b.std_dev(), c.std_dev(), d.std_dev()],
+    )
 }
 
 #[cfg(test)]
