@@ -149,9 +149,13 @@ fn record<T: Float>(pins: &mut Pins, name: &str, point: usize, values: &[T]) {
         .map(|x| bits(*x))
         .collect::<Vec<_>>()
         .join(",");
-    pins.entry(format!("bits::{name}::{precision}"))
-        .or_default()
-        .push_str(&format!("{point}={value};"));
+    let samples = pins
+        .entry(format!("bits::{name}::{precision}"))
+        .or_default();
+    samples.push_str(&point.to_string());
+    samples.push('=');
+    samples.push_str(&value);
+    samples.push(';');
 }
 
 fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Error>> {
