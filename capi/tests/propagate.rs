@@ -28,11 +28,11 @@ fn alpha_matches_rust_bits_and_gradient() {
             x.as_ptr(),
             u.as_ptr(),
             null(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             g.as_mut_ptr(),
-            &mut n,
-            &mut d,
+            &raw mut n,
+            &raw mut d,
         )
     };
     assert_eq!(code, 0);
@@ -54,10 +54,10 @@ fn all_exact_inputs_give_zero_deviation_and_optional_grad_is_skipped() {
             x.as_ptr(),
             u.as_ptr(),
             null(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             null_mut(),
-            &mut n,
+            &raw mut n,
             null_mut(),
         )
     };
@@ -82,11 +82,11 @@ fn bad_std_dev_names_std_dev_and_keeps_sentinels() {
                 x.as_ptr(),
                 u.as_ptr(),
                 null(),
-                &mut v,
-                &mut s,
+                &raw mut v,
+                &raw mut s,
                 g.as_mut_ptr(),
-                &mut n,
-                &mut d,
+                &raw mut n,
+                &raw mut d,
             )
         };
         assert_eq!(code, p::RM_CUBICEOS_BAD_STD_DEV + 256 * 3);
@@ -114,10 +114,10 @@ fn out_of_range_and_null_pointer_keep_sentinels() {
             x.as_ptr(),
             u.as_ptr(),
             null(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             null_mut(),
-            &mut n,
+            &raw mut n,
             null_mut(),
         )
     };
@@ -129,10 +129,10 @@ fn out_of_range_and_null_pointer_keep_sentinels() {
             x.as_ptr(),
             null(),
             null(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             null_mut(),
-            &mut n,
+            &raw mut n,
             null_mut(),
         )
     };
@@ -153,10 +153,10 @@ fn bad_correlation_has_its_own_code() {
             x.as_ptr(),
             u.as_ptr(),
             corr.as_ptr(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             null_mut(),
-            &mut n,
+            &raw mut n,
             null_mut(),
         )
     };
@@ -176,10 +176,10 @@ fn near_limit_note_and_text() {
             x.as_ptr(),
             u.as_ptr(),
             null(),
-            &mut v,
-            &mut s,
+            &raw mut v,
+            &raw mut s,
             null_mut(),
-            &mut n,
+            &raw mut n,
             null_mut(),
         )
     };

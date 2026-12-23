@@ -97,7 +97,7 @@ fn read<T: Float, const N: usize>(p: *const T) -> [T; N] {
     let mut a = [T::ZERO; N];
     for (i, d) in a.iter_mut().enumerate() {
         // SAFETY: the caller guarantees N readable elements behind a non-null pointer.
-        *d = unsafe { p.add(i).read() };
+        *d = unsafe { p.wrapping_add(i).read() };
     }
     a
 }
@@ -132,7 +132,7 @@ fn propagate<T: Float, const N: usize>(
         for (i, row) in m.iter_mut().enumerate() {
             for (j, d) in row.iter_mut().enumerate() {
                 // SAFETY: the caller guarantees N * N readable elements behind a non-null corr.
-                *d = unsafe { a.corr.add(i * N + j).read() };
+                *d = unsafe { a.corr.wrapping_add(i * N + j).read() };
             }
         }
         Some(m)
@@ -151,7 +151,7 @@ fn propagate<T: Float, const N: usize>(
     if !a.out_grad.is_null() {
         for (i, g) in r.gradient.iter().enumerate() {
             // SAFETY: a non-null out_grad is valid for N writes (one output row).
-            unsafe { a.out_grad.add(i).write(*g) };
+            unsafe { a.out_grad.wrapping_add(i).write(*g) };
         }
     }
     Ok(())
