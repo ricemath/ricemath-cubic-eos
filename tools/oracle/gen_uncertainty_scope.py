@@ -1,9 +1,15 @@
 """Generate the public-function scope table and 50-digit seam examples from local sources."""
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import _mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -110,10 +116,10 @@ def numeric_seams() -> str:
     """Calculate limiting values and one-sided derivatives at formula switches."""
     w = mp.mpf("0.491")
 
-    def low(x):
+    def low(x: MPFloat) -> MPFloat:
         return mp.mpf("0.37464") + mp.mpf("1.54226") * x - mp.mpf("0.26992") * x * x
 
-    def high(x):
+    def high(x: MPFloat) -> MPFloat:
         return (
             mp.mpf("0.379642")
             + mp.mpf("1.48503") * x
@@ -124,10 +130,10 @@ def numeric_seams() -> str:
     tc, pc, t = mp.mpf(400), mp.mpf(4000000), mp.mpf(300)
     ac = mp.mpf("0.4572355289213822") * (mp.mpf("8.31446261815324") * tc) ** 2 / pc
 
-    def al(m):
+    def al(m: MPFloat) -> MPFloat:
         return (1 + m * (1 - mp.sqrt(t / tc))) ** 2
 
-    def da(m):
+    def da(m: MPFloat) -> MPFloat:
         return -ac * m * (1 + m * (1 - mp.sqrt(t / tc))) / (tc * mp.sqrt(t / tc))
 
     lines = [
@@ -168,7 +174,7 @@ def mc_seams(lines: list[str]) -> str:
     # MC one-sided polynomials in u, with all derivatives taken before evaluation at u=1.
     c1, c2, c3 = mp.mpf("0.7"), mp.mpf("0.2"), mp.mpf("0.1")
 
-    def left(u):
+    def left(u: MPFloat) -> MPFloat:
         return (
             1
             + c1 * (1 - mp.sqrt(u))
@@ -176,7 +182,7 @@ def mc_seams(lines: list[str]) -> str:
             + c3 * (1 - mp.sqrt(u)) ** 3
         ) ** 2
 
-    def right(u):
+    def right(u: MPFloat) -> MPFloat:
         return (1 + c1 * (1 - mp.sqrt(u))) ** 2
 
     lines.extend(
@@ -226,10 +232,10 @@ def mc_seams(lines: list[str]) -> str:
     for offset in (mp.mpf("0.5"), mp.mpf("1.5")):
         z = offset + mp.mpf("0.01")
 
-        def f(x):
+        def f(x: MPFloat) -> MPFloat:
             return mp.log1p((x - 1) - mp.mpf("0.01"))
 
-        def g(x):
+        def g(x: MPFloat) -> MPFloat:
             return mp.log(x - mp.mpf("0.01"))
 
         lines.append(
@@ -240,7 +246,7 @@ def mc_seams(lines: list[str]) -> str:
     return "\n".join(lines)
 
 
-def pr_m(w, *, heavy: bool):
+def pr_m(w: MPFloat, *, heavy: bool) -> MPFloat:
     """Evaluate each side of the source PR78 polynomial."""
     if heavy:
         return (
@@ -252,14 +258,14 @@ def pr_m(w, *, heavy: bool):
     return mp.mpf("0.37464") + mp.mpf("1.54226") * w - mp.mpf("0.26992") * w * w
 
 
-def saturation_state(t, w, *, heavy: bool):
+def saturation_state(t: MPFloat, w: MPFloat, *, heavy: bool) -> tuple[MPFloat, ...]:
     """Solve the two cubic roots and equal chemical potentials independently."""
     tc, pc = mp.mpf(400), mp.mpf(4000000)
     oa, ob = mp.mpf("0.4572355289213822"), mp.mpf("0.07779607390388846")
     q = oa / ob * tc / t * (1 + pr_m(w, heavy=heavy) * (1 - mp.sqrt(t / tc))) ** 2
     d = 2 * mp.sqrt(2)
 
-    def polynomial(z, b):
+    def polynomial(z: MPFloat, b: MPFloat) -> MPFloat:
         return (
             z**3
             - (1 - b) * z * z
@@ -267,7 +273,7 @@ def saturation_state(t, w, *, heavy: bool):
             - (q * b * b - b * b - b**3)
         )
 
-    def phi(z, b):
+    def phi(z: MPFloat, b: MPFloat) -> MPFloat:
         return (
             z
             - 1
@@ -275,7 +281,7 @@ def saturation_state(t, w, *, heavy: bool):
             - q / d * mp.log((z + (1 + mp.sqrt(2)) * b) / (z + (1 - mp.sqrt(2)) * b))
         )
 
-    def equations(zl, zv, b):
+    def equations(zl: MPFloat, zv: MPFloat, b: MPFloat) -> tuple[MPFloat, ...]:
         return polynomial(zl, b), polynomial(zv, b), phi(zl, b) - phi(zv, b)
 
     b0 = ob * tc / t * mp.exp(mp.mpf("5.373") * (1 + w) * (1 - tc / t))
@@ -286,7 +292,7 @@ def saturation_state(t, w, *, heavy: bool):
     return b * pc * t / (ob * tc), zl, zv
 
 
-def inverse_saturation(w, target, *, heavy: bool):
+def inverse_saturation(w: MPFloat, target: MPFloat, *, heavy: bool) -> MPFloat:
     """Invert the independent saturation solution at fixed pressure."""
     return mp.findroot(
         lambda t: saturation_state(t, w, heavy=heavy)[0] - target,
@@ -298,7 +304,7 @@ def tie_example() -> str:
     """Calculate the Gibbs tie and one-sided root slopes at fixed B."""
     b = mp.mpf("0.05")
 
-    def equations(zl, zv, a):
+    def equations(zl: MPFloat, zv: MPFloat, a: MPFloat) -> tuple[MPFloat, ...]:
         fl = zl**3 - (1 + b) * zl * zl + a * zl - a * b
         fv = zv**3 - (1 + b) * zv * zv + a * zv - a * b
         gl = zl - 1 - mp.log(zl - b) - a / zl
