@@ -3447,6 +3447,130 @@ let z = mixture_ln_phi_alpha(&mix, &forms, &[0.4, 0.6], &cond, &mut
 assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 ```
 
+## Numbers with an uncertainty (Rust)
+
+Each plain function above keeps its form. The `_u` functions take one measured number (value and standard deviation) for each real input, in the order of the plain function. The `_propagate` functions take arrays and an optional correlation matrix, and also return the gradient. The value of the result has the same bits as the plain result. Details are in [the function reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md).
+
+### exact
+
+**In plain words:** Makes a measured number with no uncertainty.
+
+**Inputs:** `value`: the number.
+
+**Result:** A measured number with standard deviation 0.
+
+**It fails when:** It does not fail.
+
+**Method:** Stores the value and a standard deviation of 0.
+
+### std_dev
+
+**In plain words:** Reads the standard deviation of a measured number.
+
+**Inputs:** A measured number.
+
+**Result:** Its standard deviation.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns the stored field.
+
+### m_factor_u
+
+**In plain words:** Gives the temperature-rule factor m with its uncertainty, for an acentric factor with a standard deviation.
+
+**Inputs:** `family`; `omega`: measured acentric factor in [-1, 3].
+
+**Result:** The value of `m_factor` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact derivative of the polynomial, computed in f64.
+
+### m_factor_propagate
+
+**In plain words:** Gives the same as `m_factor_u` from arrays, with a correlation matrix, and the gradient.
+
+**Inputs:** `family`; arrays of one value and one standard deviation; an optional correlation matrix.
+
+**Result:** The result of `m_factor_u` and the gradient.
+
+**It fails when:** As `m_factor_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### alpha_u
+
+**In plain words:** Gives the temperature multiplier alpha with its uncertainty, for a measured omega and a measured reduced temperature.
+
+**Inputs:** `family`; `omega` and `tr`, each measured.
+
+**Result:** The value of `alpha` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of (1 + m (1 - sqrt(tr)))^2.
+
+### alpha_propagate
+
+**In plain words:** Gives the same as `alpha_u` from arrays, with a correlation matrix, and the gradient.
+
+**Inputs:** `family`; arrays of two values and two standard deviations; an optional correlation matrix.
+
+**Result:** The result of `alpha_u` and the gradient.
+
+**It fails when:** As `alpha_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
+### pure_a_u
+
+**In plain words:** Gives the attraction parameter with its uncertainty, for a measured critical temperature, critical pressure, acentric factor and temperature.
+
+**Inputs:** `family`; `tc`, `pc`, `omega`, `t`, each measured.
+
+**Result:** The value of `pure_a` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of ac (1 + m (1 - sqrt(t / tc)))^2.
+
+### pure_a_propagate
+
+**In plain words:** Gives the same as `pure_a_u` from arrays, with a correlation matrix, and the gradient.
+
+**Inputs:** `family`; arrays of four values and four standard deviations; an optional correlation matrix.
+
+**Result:** The result of `pure_a_u` and the gradient.
+
+**It fails when:** As `pure_a_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
+### pure_da_dt_u
+
+**In plain words:** Gives the temperature derivative of the attraction parameter with its uncertainty.
+
+**Inputs:** `family`; `tc`, `pc`, `omega`, `t`, each measured.
+
+**Result:** The value of `pure_da_dt` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact partial derivatives of -(ac m s) / sqrt(tc t).
+
+### pure_da_dt_propagate
+
+**In plain words:** Gives the same as `pure_da_dt_u` from arrays, with a correlation matrix, and the gradient.
+
+**Inputs:** `family`; arrays of four values and four standard deviations; an optional correlation matrix.
+
+**Result:** The result of `pure_da_dt_u` and the gradient.
+
+**It fails when:** As `pure_da_dt_u`, or the matrix is not valid.
+
+**Method:** Variance with the full gradient and the matrix.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
