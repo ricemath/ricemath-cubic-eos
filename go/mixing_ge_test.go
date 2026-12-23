@@ -19,7 +19,7 @@ var (
 
 const geMargules = 0.3
 
-func geInputs[T Float](pair int, f Family) ([]Component[T], *KijModel[T]) {
+func geInputs[T Float](pair int, _ Family) ([]Component[T], *KijModel[T]) {
 	comps := make([]Component[T], 2)
 	for i, c := range gePairs[pair] {
 		comps[i] = Component[T]{T(c[0]), T(c[1]), T(c[2])}

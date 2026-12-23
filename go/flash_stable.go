@@ -67,7 +67,7 @@ func stableSolve[T Float](a, b, pivot []T) bool {
 	for i := range n {
 		row, best := i, abs(a[i*n+i])
 		for c := i + 1; c < n; c++ {
-			if v := abs(a[c*n+i]); !(best > v) {
+			if v := abs(a[c*n+i]); best <= v || isNaN(best) || isNaN(v) {
 				row, best = c, v
 			}
 		}
@@ -83,9 +83,9 @@ func stableSolve[T Float](a, b, pivot []T) bool {
 		for c := i + 1; c < n; c++ {
 			ratio := a[c*n+i] / diagonal
 			for j := i; j < n; j++ {
-				a[c*n+j] = a[c*n+j] - T(ratio*pivot[j])
+				a[c*n+j] -= T(ratio * pivot[j])
 			}
-			b[c] = b[c] - T(ratio*b[i])
+			b[c] -= T(ratio * b[i])
 		}
 	}
 	for i := n - 1; i >= 0; i-- {
@@ -192,7 +192,7 @@ func stableSplit[T Float](mix *Mixture[T], z []T, t, p, distance T, work, x, y [
 	if err := stableInitial(mix, z, t, p, distance, u, step, eval, x); err != nil {
 		return Flash[T]{}, err
 	}
-	if f, err := stableEvaluate(mix, z, t, p, u, r, eval, x, y); err != nil || !(f.V > 0 && f.V < 1) {
+	if f, err := stableEvaluate(mix, z, t, p, u, r, eval, x, y); err != nil || f.V <= 0 || f.V >= 1 || isNaN(f.V) {
 		copy(u, step)
 	}
 	clear(prev)

@@ -134,9 +134,11 @@ func GeParams[T Float](method GeMethod, f Family, comps []Component[T], kij *Kij
 	case GeVdwAsym:
 		return geVdw(kij, x, total, t, ai, bi)
 	case GeHuronVidal:
-		return geHuronVidal(f, x, total, t, ge, lnGamma, ai, bi)
+		return geHuronVidal(f, x, total, ge, ai, bi)
+	case GeWongSandler:
+		return geWongSandler(f, kij, x, total, t, ge, ai, bi)
 	}
-	return geWongSandler(f, kij, x, total, t, ge, lnGamma, ai, bi)
+	return GeValues[T]{}, &NoValueError{"unknown mixing method"}
 }
 
 func geVdw[T Float](kij *KijModel[T], x []T, total, t T, ai, bi []T) (GeValues[T], error) {
@@ -159,7 +161,7 @@ func geVdw[T Float](kij *KijModel[T], x []T, total, t T, ai, bi []T) (GeValues[T
 	return GeValues[T]{a, b}, firstError(ea, eb)
 }
 
-func geHuronVidal[T Float](f Family, x []T, total, t, ge T, lnGamma, ai, bi []T) (GeValues[T], error) {
+func geHuronVidal[T Float](f Family, x []T, total, ge T, ai, bi []T) (GeValues[T], error) {
 	l := geLConst[T](f)
 	var b T
 	alpha := -ge / l
@@ -178,7 +180,7 @@ func geHuronVidal[T Float](f Family, x []T, total, t, ge T, lnGamma, ai, bi []T)
 	return GeValues[T]{a, b}, nil
 }
 
-func geWongSandler[T Float](f Family, kij *KijModel[T], x []T, total, t, ge T, lnGamma, ai, bi []T) (GeValues[T], error) {
+func geWongSandler[T Float](f Family, kij *KijModel[T], x []T, total, t, ge T, ai, bi []T) (GeValues[T], error) {
 	l := geLConst[T](f)
 	rt := fromF64[T](GasConstant) * t
 	d := -ge / (l * rt)
