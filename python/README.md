@@ -138,6 +138,18 @@ Index of the functions:
 - [`saturation_temperature`](#saturation_temperature)
 - [`bubble_pressure`](#bubble_pressure)
 - [`dew_pressure`](#dew_pressure)
+- [`alpha_derivs`](#alpha_derivs)
+- [`pure_a_derivs`](#pure_a_derivs)
+- [`pressure_alpha`](#pressure_alpha)
+- [`z_alpha`](#z_alpha)
+- [`ln_phi_alpha`](#ln_phi_alpha)
+- [`mixture_pressure_alpha`](#mixture_pressure_alpha)
+- [`mixture_z_alpha`](#mixture_z_alpha)
+- [`mixture_ln_phi_alpha`](#mixture_ln_phi_alpha)
+- [`ge_params`](#ge_params)
+- [`ge_ln_phi`](#ge_ln_phi)
+- [`kij_value`](#kij_value)
+- [`pt_flash_stable`](#pt_flash_stable)
 
 Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 These items are helpers of the Rust core. The Python classes `Component` and `Mixture` replace them.
@@ -1765,6 +1777,646 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
   ['0.0338167', '0.966183']
   ```
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+
+### `alpha_derivs`
+
+- **In plain words:** Gives the temperature function alpha and its first two derivatives. Use it to check an alpha form.
+
+- **Call:**
+
+  ```pyi
+  def alpha_derivs(
+      form: int, f1: float, f2: float, f3: float, tc: float, t: float
+  ) -> tuple[float, float, float]: ...
+  ```
+
+  The form `alpha_derivs_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `form` | `int` | none | alpha form code | 0 Soave, 1 Twu, 2 Mathias-Copeman |
+  | `f1` | `float` | none | first parameter of the form | finite; 0 for form 0 |
+  | `f2` | `float` | none | second parameter of the form | finite; 0 for form 0 |
+  | `f3` | `float` | none | third parameter of the form | finite; 0 for form 0 |
+  | `tc` | `float` | K | critical temperature | finite temperature > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+- **Result:** `tuple[float, float, float]`. Alpha, d(alpha)/dT in 1/K and d²(alpha)/dT² in 1/K².
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(eos.alpha_derivs(0, 0.0, 0.0, 0.0, 190.564, 250.0))
+  ```
+
+  The example prints:
+
+  ```text
+  (0.8730727346561683, -0.0017461454693123368, 1.0476872815874022e-05)
+  ```
+- **Method:** Selects the form and evaluates it with its derivatives at T/Tc.
+
+### `pure_a_derivs`
+
+- **In plain words:** Gives a pure substance attraction and its two temperature derivatives for a chosen alpha form.
+
+- **Call:**
+
+  ```pyi
+  def pure_a_derivs(
+      family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float
+  ) -> tuple[float, float, float]: ...
+  ```
+
+  The form `pure_a_derivs_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `int` | none | equation family | any Family value |
+  | `form` | `int` | none | alpha form code | 0 Soave, 1 Twu, 2 Mathias-Copeman |
+  | `f1` | `float` | none | first parameter of the form | finite; 0 for form 0 |
+  | `f2` | `float` | none | second parameter of the form | finite; 0 for form 0 |
+  | `f3` | `float` | none | third parameter of the form | finite; 0 for form 0 |
+  | `comp` | `Component` | none | the substance | tc > 0 K, pc > 0 Pa, omega in [-1, 3] |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+- **Result:** `tuple[float, float, float]`. a in Pa m⁶/mol², da/dT and d²a/dT².
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(eos.pure_a_derivs(eos.Family.PR, 0, 0.0, 0.0, 0.0, methane, 250.0))
+  ```
+
+  The example prints:
+
+  ```text
+  (0.217900481562485, -0.00043580096312497004, 2.6148057787498206e-06)
+  ```
+- **Method:** Multiplies the critical attraction by alpha and by its derivatives.
+
+### `pressure_alpha`
+
+- **In plain words:** Finds the pressure of a pure fluid at a temperature and a molar volume with a chosen alpha form.
+
+- **Call:**
+
+  ```pyi
+  def pressure_alpha(
+      family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float, v: float
+  ) -> float: ...
+  ```
+
+  The form `pressure_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `int` | none | equation family | any Family value |
+  | `form` | `int` | none | alpha form code | 0 Soave, 1 Twu, 2 Mathias-Copeman |
+  | `f1` | `float` | none | first parameter of the form | finite; 0 for form 0 |
+  | `f2` | `float` | none | second parameter of the form | finite; 0 for form 0 |
+  | `f3` | `float` | none | third parameter of the form | finite; 0 for form 0 |
+  | `comp` | `Component` | none | the substance | tc > 0 K, pc > 0 Pa, omega in [-1, 3] |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `v` | `float` | m³/mol | molar volume | finite volume larger than the co-volume b |
+- **Result:** `float`. Pressure in Pa.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(eos.pressure_alpha(eos.Family.PR, 0, 0.0, 0.0, 0.0, methane, 250.0, 1e-3))
+  ```
+
+  The example prints:
+
+  ```text
+  1928902.8287423742
+  ```
+- **Method:** Evaluates the cubic equation with the attraction of the chosen alpha form.
+
+### `z_alpha`
+
+- **In plain words:** Finds the compressibility factor of a pure fluid with a chosen alpha form.
+
+- **Call:**
+
+  ```pyi
+  def z_alpha(
+      family: int,
+      form: int,
+      f1: float,
+      f2: float,
+      f3: float,
+      comp: Component,
+      t: float,
+      p: float,
+      phase: int,
+  ) -> float: ...
+  ```
+
+  The form `z_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `int` | none | equation family | any Family value |
+  | `form` | `int` | none | alpha form code | 0 Soave, 1 Twu, 2 Mathias-Copeman |
+  | `f1` | `float` | none | first parameter of the form | finite; 0 for form 0 |
+  | `f2` | `float` | none | second parameter of the form | finite; 0 for form 0 |
+  | `f3` | `float` | none | third parameter of the form | finite; 0 for form 0 |
+  | `comp` | `Component` | none | the substance | tc > 0 K, pc > 0 Pa, omega in [-1, 3] |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `phase` | `int` | none | root to choose | any Phase value |
+- **Result:** `float`. The dimensionless compressibility factor Z.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(eos.z_alpha(eos.Family.PR, 0, 0.0, 0.0, 0.0, methane, 250.0, 1e6, eos.Phase.VAPOR))
+  ```
+
+  The example prints:
+
+  ```text
+  0.9625403702631757
+  ```
+- **Method:** Solves the cubic for Z and selects the root of the phase.
+
+### `ln_phi_alpha`
+
+- **In plain words:** Finds the log fugacity coefficient of a pure fluid with a chosen alpha form.
+
+- **Call:**
+
+  ```pyi
+  def ln_phi_alpha(
+      family: int,
+      form: int,
+      f1: float,
+      f2: float,
+      f3: float,
+      comp: Component,
+      t: float,
+      p: float,
+      phase: int,
+  ) -> tuple[float, float]: ...
+  ```
+
+  The form `ln_phi_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `int` | none | equation family | any Family value |
+  | `form` | `int` | none | alpha form code | 0 Soave, 1 Twu, 2 Mathias-Copeman |
+  | `f1` | `float` | none | first parameter of the form | finite; 0 for form 0 |
+  | `f2` | `float` | none | second parameter of the form | finite; 0 for form 0 |
+  | `f3` | `float` | none | third parameter of the form | finite; 0 for form 0 |
+  | `comp` | `Component` | none | the substance | tc > 0 K, pc > 0 Pa, omega in [-1, 3] |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `phase` | `int` | none | root to choose | any Phase value |
+- **Result:** `tuple[float, float]`. The log fugacity coefficient and Z, both without a unit.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(eos.ln_phi_alpha(eos.Family.PR, 0, 0.0, 0.0, 0.0, methane, 250.0, 1e6, eos.Phase.VAPOR))
+  ```
+
+  The example prints:
+
+  ```text
+  (-0.03750294771875437, 0.9625403702631757)
+  ```
+- **Method:** Solves the cubic for Z and applies the residual-property formula.
+
+### `mixture_pressure_alpha`
+
+- **In plain words:** Finds the pressure of a mixture with an alpha form for each component.
+
+- **Call:**
+
+  ```pyi
+  def mixture_pressure_alpha(
+      mix: Mixture, forms: list[float], x: list[float], t: float, v: float
+  ) -> float: ...
+  ```
+
+  The form `mixture_pressure_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `forms` | `list[float]` | none | four numbers for each component | form code, f1, f2, f3 |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `v` | `float` | m³/mol | molar volume | finite volume larger than the co-volume b |
+- **Result:** `float`. Pressure in Pa.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  forms = [0.0, 0.0, 0.0, 0.0] * 2
+
+  print(eos.mixture_pressure_alpha(mix, forms, [0.4, 0.6], 250.0, 1e-3))
+  ```
+
+  The example prints:
+
+  ```text
+  1243103.0344475657
+  ```
+- **Method:** Mixes the attraction of each component and evaluates the cubic equation.
+
+### `mixture_z_alpha`
+
+- **In plain words:** Finds the compressibility factor of a mixture with an alpha form for each component.
+
+- **Call:**
+
+  ```pyi
+  def mixture_z_alpha(
+      mix: Mixture, forms: list[float], x: list[float], t: float, p: float, phase: int
+  ) -> float: ...
+  ```
+
+  The form `mixture_z_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `forms` | `list[float]` | none | four numbers for each component | form code, f1, f2, f3 |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `phase` | `int` | none | root to choose | any Phase value |
+- **Result:** `float`. The dimensionless compressibility factor Z.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  forms = [0.0, 0.0, 0.0, 0.0] * 2
+
+  print(eos.mixture_z_alpha(mix, forms, [0.4, 0.6], 250.0, 1e6, eos.Phase.VAPOR))
+  ```
+
+  The example prints:
+
+  ```text
+  0.7213526765912698
+  ```
+- **Method:** Mixes the attraction, solves the cubic and selects the root of the phase.
+
+### `mixture_ln_phi_alpha`
+
+- **In plain words:** Finds the log fugacity coefficient of each component of a mixture with an alpha form for each component.
+
+- **Call:**
+
+  ```pyi
+  def mixture_ln_phi_alpha(
+      mix: Mixture, forms: list[float], x: list[float], t: float, p: float, phase: int
+  ) -> tuple[float, ...]: ...
+  ```
+
+  The form `mixture_ln_phi_alpha_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `forms` | `list[float]` | none | four numbers for each component | form code, f1, f2, f3 |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `phase` | `int` | none | root to choose | any Phase value |
+- **Result:** `tuple[float, ...]`. One log fugacity coefficient for each component, then Z at the end. None has a unit.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  forms = [0.0, 0.0, 0.0, 0.0] * 2
+
+  print(eos.mixture_ln_phi_alpha(mix, forms, [0.4, 0.6], 250.0, 1e6, eos.Phase.VAPOR))
+  ```
+
+  The example prints:
+
+  ```text
+  (0.09014851142245403, -0.46384262957841227, 0.7213526765912698)
+  ```
+- **Method:** Mixes the attraction, solves the cubic and applies the mixture fugacity formula.
+
+### `ge_params`
+
+- **In plain words:** Finds the mixture attraction and co-volume from an excess Gibbs energy and a mixing rule.
+
+- **Call:**
+
+  ```pyi
+  def ge_params(
+      method: int,
+      family: int,
+      comps: list[Component],
+      ka: list[float],
+      kb: list[float],
+      kc: list[float],
+      x: list[float],
+      t: float,
+      ge: float,
+      ln_gamma: list[float],
+  ) -> tuple[float, float]: ...
+  ```
+
+  The form `ge_params_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `method` | `int` | none | mixing rule code | 0 van der Waals, 1 Huron-Vidal, 2 Wong-Sandler |
+  | `family` | `int` | none | equation family | any Family value |
+  | `comps` | `list[Component]` | none | the substances | n components |
+  | `ka` | `list[float]` | none | constant part of kij | n*n finite entries |
+  | `kb` | `list[float]` | none | part of kij that grows with T | n*n finite entries |
+  | `kc` | `list[float]` | none | part of kij that falls with T | n*n finite entries |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `ge` | `float` | J/mol | molar excess Gibbs energy | finite |
+  | `ln_gamma` | `list[float]` | none | log activity coefficients | n finite entries |
+- **Result:** `tuple[float, float]`. a in Pa m⁶/mol² and b in m³/mol.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  comps = [methane, butane]
+  zeros = [0.0] * 4
+  x = [0.4, 0.6]
+  t = 250.0
+  ge = 8.314462618 * t * 0.3 * x[0] * x[1]
+  ln_gamma = [0.3 * x[1] ** 2, 0.3 * x[0] ** 2]
+
+  print(eos.ge_params(1, eos.Family.PR, comps, zeros, zeros, zeros, x, t, ge, ln_gamma))
+  ```
+
+  The example prints:
+
+  ```text
+  (1.0707084837325425, 5.4184772748876255e-05)
+  ```
+- **Method:** Applies the chosen mixing rule: van der Waals, Huron-Vidal or Wong-Sandler.
+
+### `ge_ln_phi`
+
+- **In plain words:** Finds the log fugacity coefficient of each component with an excess-Gibbs mixing rule.
+
+- **Call:**
+
+  ```pyi
+  def ge_ln_phi(
+      method: int,
+      family: int,
+      comps: list[Component],
+      ka: list[float],
+      kb: list[float],
+      kc: list[float],
+      x: list[float],
+      t: float,
+      p: float,
+      phase: int,
+      ge: float,
+      ln_gamma: list[float],
+  ) -> tuple[float, ...]: ...
+  ```
+
+  The form `ge_ln_phi_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `method` | `int` | none | mixing rule code | 0 van der Waals, 1 Huron-Vidal, 2 Wong-Sandler |
+  | `family` | `int` | none | equation family | any Family value |
+  | `comps` | `list[Component]` | none | the substances | n components |
+  | `ka` | `list[float]` | none | constant part of kij | n*n finite entries |
+  | `kb` | `list[float]` | none | part of kij that grows with T | n*n finite entries |
+  | `kc` | `list[float]` | none | part of kij that falls with T | n*n finite entries |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `phase` | `int` | none | root to choose | any Phase value |
+  | `ge` | `float` | J/mol | molar excess Gibbs energy | finite |
+  | `ln_gamma` | `list[float]` | none | log activity coefficients | n finite entries |
+- **Result:** `tuple[float, ...]`. One log fugacity coefficient for each component, without a unit.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  comps = [methane, butane]
+  zeros = [0.0] * 4
+  x = [0.4, 0.6]
+  t = 250.0
+  ge = 8.314462618 * t * 0.3 * x[0] * x[1]
+  ln_gamma = [0.3 * x[1] ** 2, 0.3 * x[0] ** 2]
+
+  print(eos.ge_ln_phi(1, eos.Family.PR, comps, zeros, zeros, zeros, x, t, 1e6, 1, ge, ln_gamma))
+  ```
+
+  The example prints:
+
+  ```text
+  (0.09823533539507445, -0.47726246009406853)
+  ```
+- **Method:** Applies the chosen mixing rule and the fugacity formula of the cubic equation.
+
+### `kij_value`
+
+- **In plain words:** Gives the pair interaction value at a temperature from the constants a, b and c.
+
+- **Call:**
+
+  ```pyi
+  def kij_value(
+      n: int, ka: list[float], kb: list[float], kc: list[float], i: int, j: int, t: float
+  ) -> float: ...
+  ```
+
+  The form `kij_value_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `int` | none | component count | n >= 1 |
+  | `ka` | `list[float]` | none | constant part of kij | n*n finite entries |
+  | `kb` | `list[float]` | none | part of kij that grows with T | n*n finite entries |
+  | `kc` | `list[float]` | none | part of kij that falls with T | n*n finite entries |
+  | `i` | `int` | none | row index | 0 <= i < n |
+  | `j` | `int` | none | column index | 0 <= j < n |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+- **Result:** `float`. The value a + b T + c / T of the pair; 0 on the diagonal.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+
+  print(
+      eos.kij_value(
+          2, [0.0, 0.03, 0.03, 0.0], [0.0, 1e-4, 1e-4, 0.0], [0.0, 2.0, 2.0, 0.0], 0, 1, 300.0
+      )
+  )
+  ```
+
+  The example prints:
+
+  ```text
+  0.06666666666666667
+  ```
+- **Method:** Reads the three tables at the pair and sums the three terms.
+
+### `pt_flash_stable`
+
+- **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test.
+
+- **Call:**
+
+  ```pyi
+  def pt_flash_stable(
+      mix: Mixture,
+      z: list[float],
+      t: float,
+      p: float,
+      work: list[float],
+      x: list[float],
+      y: list[float],
+  ) -> Flash: ...
+  ```
+
+  The form `pt_flash_stable_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | none | feed amounts | n finite entries >= 0, finite sum > 0 |
+  | `t` | `float` | K | temperature | finite temperature > 0 |
+  | `p` | `float` | Pa | pressure | finite pressure > 0 |
+  | `work` | `list[float]` | none | scratch list | n*n + 12*n + 1 floats |
+  | `x` | `list[float]` | none | mole fractions | n finite entries >= 0 with a sum > 0 |
+  | `y` | `list[float]` | none | vapor amounts | list that the call fills, n + 1 entries |
+- **Result:** `Flash`. The class `Flash` has the fields `v`, `z_liquid`, `z_vapor`, `phase` and `iterations`; the call writes x and y. A single phase gives a NaN vapor fraction.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): no finite result exists for these inputs. Change the state or the substance values.
+  - `NoConvergenceError` (also an `ArithmeticError`): the solver did not finish in its step limit. Change the state, for example move away from the critical point.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  forms = [0.0, 0.0, 0.0, 0.0] * 2
+  x, y = [0.0] * 3, [0.0] * 3
+
+  print(eos.pt_flash_stable(mix, [0.4, 0.6], 250.0, 3e6, [0.0] * 40, x, y))
+  ```
+
+  The example prints:
+
+  ```text
+  Flash(v=0.21601594946700906, z_liquid=0.1136212370406872, z_vapor=0.8703438593783941, phase=2, iterations=7)
+  ```
+- **Method:** Tests stability with Wilson trials, then minimizes the Gibbs energy of the split.
 
 ## Errors
 

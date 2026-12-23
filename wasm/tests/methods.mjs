@@ -28,6 +28,13 @@ const members = [
   ["stabilityTest", "stability_test", "mix z t p"], ["saturationPressure", "saturation_pressure", "family comp t"],
   ["saturationZ", "saturation_z", "family comp t"], ["saturationTemperature", "saturation_temperature", "family comp p"],
   ["bubblePressure", "bubble_pressure", "mix x t"], ["dewPressure", "dew_pressure", "mix y t"], ["ptFlash", "pt_flash", "mix z t p"],
+  ["alphaDerivs", "alpha_derivs", "form tc t"], ["pureADerivs", "pure_a_derivs", "family form comp t"],
+  ["pressureAlpha", "pressure_alpha", "family form comp t v"], ["zAlpha", "z_alpha", "family form comp t p phase"],
+  ["lnPhiAlpha", "ln_phi_alpha", "family form comp t p phase"], ["mixturePressureAlpha", "mixture_pressure_alpha", "mix forms x t v"],
+  ["mixtureZAlpha", "mixture_z_alpha", "mix forms x t p phase"], ["mixtureLnPhiAlpha", "mixture_ln_phi_alpha", "mix forms x t p phase"],
+  ["geParams", "ge_params", "method family comps ka kb kc x t ge lg"],
+  ["geLnPhi", "ge_ln_phi", "method family comps ka kb kc x t p phase ge lg"],
+  ["kijValue", "kij_value", "n ka kb kc i j t"], ["ptFlashStable", "pt_flash_stable", "mix z t p"],
 ];
 const byName = new Map(members.map(([member, name, params]) => [name, [member, params.split(" ")]]));
 for (const name of m.functionNames) assert.ok(byName.has(name), `no member for ${name}`);
@@ -91,7 +98,10 @@ for (const line of (await readFile(process.argv[2] ?? "target/wasm/fixture_resul
   covered.add(`${type}:${member}`);
   rows++;
 }
-for (const type of ["f64", "f32"]) for (const [member] of members) assert.ok(covered.has(`${type}:${member}`), `no row for ${type} ${member}`);
+// Functions of the alpha family are replayed by alpha_functions.mjs from tests/data/alpha.tsv.
+const alphaFamily = new Set(["alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha",
+  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable"]);
+for (const type of ["f64", "f32"]) for (const [member, name] of members) if (!alphaFamily.has(name)) assert.ok(covered.has(`${type}:${member}`), `no row for ${type} ${member}`);
 
 // Malformed shapes: each gives BAD_CALL (100) or the documented invalid_input code at its argument.
 const comp = {tc: 300, pc: 4e6, omega: 0.1};

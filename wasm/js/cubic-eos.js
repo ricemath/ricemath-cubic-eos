@@ -61,7 +61,22 @@ const members = [
   ["bubblePressure", "bubble_pressure", "mix x t"],
   ["dewPressure", "dew_pressure", "mix y t"],
   ["ptFlash", "pt_flash", "mix z t p"],
+  ["alphaDerivs", "alpha_derivs", "form tc t"],
+  ["pureADerivs", "pure_a_derivs", "family form comp t"],
+  ["pressureAlpha", "pressure_alpha", "family form comp t v"],
+  ["zAlpha", "z_alpha", "family form comp t p phase"],
+  ["lnPhiAlpha", "ln_phi_alpha", "family form comp t p phase"],
+  ["mixturePressureAlpha", "mixture_pressure_alpha", "mix forms x t v"],
+  ["mixtureZAlpha", "mixture_z_alpha", "mix forms x t p phase"],
+  ["mixtureLnPhiAlpha", "mixture_ln_phi_alpha", "mix forms x t p phase"],
+  ["geParams", "ge_params", "method family comps ka kb kc x t ge lg"],
+  ["geLnPhi", "ge_ln_phi", "method family comps ka kb kc x t p phase ge lg"],
+  ["kijValue", "kij_value", "n ka kb kc i j t"],
+  ["ptFlashStable", "pt_flash_stable", "mix z t p"],
 ];
+
+// Arguments that carry a count in front of their values.
+const counted = new Set(["ka", "kb", "kc", "lg"]);
 
 /** @param {Component} c @returns {number[]} */
 const component = c => [c.tc, c.pc, c.omega];
@@ -90,6 +105,9 @@ const pack = (names, args) => {
         out.push(kij.length);
         for (const v of kij) out.push(v);
       }
+    } else if (counted.has(name)) {
+      const list = /** @type {readonly number[]} */ (a);
+      out.push(list.length, ...list);
     } else if (typeof a === "number") out.push(a);
     else for (const v of /** @type {readonly number[]} */ (a)) out.push(v);
   });
@@ -107,7 +125,12 @@ const unpack = (name, r) => {
     case "stability_test": return Object.freeze({tm: r[0], w: list(1)});
     case "bubble_pressure": return Object.freeze({p: r[0], y: list(1)});
     case "dew_pressure": return Object.freeze({p: r[0], x: list(1)});
-    case "pt_flash": return Object.freeze({phase: r[0], v: r[1], z_liquid: r[2], z_vapor: r[3],
+    case "alpha_derivs": case "pure_a_derivs": return Object.freeze({value: r[0], d1: r[1], d2: r[2]});
+    case "ln_phi_alpha": return Object.freeze({ln_phi: r[0], z: r[1]});
+    case "ge_params": return Object.freeze({a: r[0], b: r[1]});
+    case "mixture_ln_phi_alpha": return Object.freeze({ln_phi: list(0, r.length - 1), z: r[r.length - 1]});
+    case "ge_ln_phi": return list();
+    case "pt_flash_stable": case "pt_flash": return Object.freeze({phase: r[0], v: r[1], z_liquid: r[2], z_vapor: r[3],
       iterations: r[4], x: list(5, (r.length + 5) / 2), y: list((r.length + 5) / 2)});
     case "ln_phi": case "saturation_z": return list();
     default: return r[0];

@@ -81,6 +81,18 @@ Units and range formats:
 | `CUBICEOS.BUBBLE_PRESSURE` | mix, x, t | `bubble_pressure` | Pressure (Pa), then vapor y |
 | `CUBICEOS.DEW_PRESSURE` | mix, y, t | `dew_pressure` | Pressure (Pa), then liquid x |
 | `CUBICEOS.PT_FLASH` | mix, z, t, p | `pt_flash` | Phase, V, liquid Z, vapor Z, iterations, all x, all y |
+| `CUBICEOS.ALPHA_DERIVS` | form, tc, t | `alpha_derivs` | alpha, d alpha/dT, d2 alpha/dT2 |
+| `CUBICEOS.PURE_A_DERIVS` | pure, comp, t | `pure_a_derivs` | a, da/dT, d2a/dT2 |
+| `CUBICEOS.PRESSURE_ALPHA` | pure, comp, t, v | `pressure_alpha` | Pressure in Pa |
+| `CUBICEOS.Z_ALPHA` | pure, comp, t, p, phase | `z_alpha` | Z |
+| `CUBICEOS.LN_PHI_ALPHA` | pure, comp, t, p, phase | `ln_phi_alpha` | ln phi, then Z |
+| `CUBICEOS.MIXTURE_PRESSURE_ALPHA` | mix, forms, x, t, v | `mixture_pressure_alpha` | Pressure in Pa |
+| `CUBICEOS.MIXTURE_Z_ALPHA` | mix, forms, x, t, p, phase | `mixture_z_alpha` | Z |
+| `CUBICEOS.MIXTURE_LN_PHI_ALPHA` | mix, forms, x, t, p, phase | `mixture_ln_phi_alpha` | ln phi of each component, then Z |
+| `CUBICEOS.GE_PARAMS` | head, k, xg, t, ge | `ge_params` | a, b |
+| `CUBICEOS.GE_LN_PHI` | head, k, xg, t, p, phase, ge | `ge_ln_phi` | ln phi of each component |
+| `CUBICEOS.KIJ_VALUE` | k, n, i, j, t | `kij_value` | kij = A + B t + C / t |
+| `CUBICEOS.PT_FLASH_STABLE` | mix, z, t, p | `pt_flash_stable` | Same cells as PT_FLASH |
 
 Every multi-cell result is **one horizontal row**, including LN_PHI and SATURATION_Z.
 Keep its destination cells empty; dynamic-array Excel spills these results. Z_ROOTS
@@ -167,6 +179,19 @@ Both inspect xll.c and harness.c, including the inline fixture replay and docs.h
 Exceptions use only `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`.
 
+## Alpha, excess-Gibbs and kij functions
+
+Each range is one row of numbers. All ranges hold plain numbers; a text cell gives `#VALUE!`.
+An input that the library refuses gives `#NUM!`.
+
+- `form` is `[code, f1, f2, f3]`. Code 0 is Redlich-Kwong 1949 (f1 to f3 unused), 1 is Twu (l, m, n) and 2 is Mathias-Copeman (c1, c2, c3).
+- `pure` is `[family, code, f1, f2, f3]`; `comp` is `[Tc, Pc, omega]`. Family 0 to 3 is as for the other functions.
+- `phase` is 0 liquid, 1 vapor or 2 stable. T is in K, P in Pa, V in m^3/mol.
+- `forms` holds four numbers per component: `[code, f1, f2, f3]`. `x` holds the mole fractions.
+- `head` is `[method, family, Tc, Pc, omega, ...]` with method 0, 1 or 2. `k` is ka, kb and kc joined; each is the n by n matrix of kij = A + B t + C / t. `xg` is x, then ln gamma.
+- KIJ_VALUE: `k` is ka, kb and kc joined; n is the component count; i and j are the zero-based pair.
+- The example outputs of these twelve functions are not in this page yet: the run that wrote them could not start Wine. The harness replays `tests/data/alpha.tsv` at 1e-9 and compares the other four with the C export bit for bit.
+
 Run the harness after building, from the repository root:
 
 ```sh
@@ -176,7 +201,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
-The harness checks 37 registrations, numeric bits and invalid inputs, replays the f64
+The harness checks 49 registrations, numeric bits and invalid inputs, replays the f64
 fixture results through exported UDFs, and checks this document's table and example.
 It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
 harness translation unit. A missing document, missing/duplicate function row or altered
