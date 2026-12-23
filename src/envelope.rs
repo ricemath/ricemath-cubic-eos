@@ -657,16 +657,31 @@ fn trace<T: Float>(
             summary.max_pressure = index;
         }
         summary.written += 1;
-        if let Some((lt, lp, radius)) = stop {
-            let d = (point.t.ln() - lt).abs() + (point.p.ln() - lp).abs();
-            last_distance = Some(d);
-            if index > 0 && d <= radius {
+        if let Some((lt, lp, _)) = stop {
+            last_distance = Some((point.t.ln() - lt).abs() + (point.p.ln() - lp).abs());
+            if index > 0 && crossed(curve, incipient, index, n) {
+                // The corrector stepped through the critical point: the sample is on the
+                // other side, so it belongs to the other branch and is dropped.
+                summary.written -= 1;
                 reached = true;
                 break;
             }
         }
     }
     Ok((summary, reached))
+}
+
+// True when every incipient mole fraction moved from one side of the feed to the other.
+fn crossed<T: Float>(curve: &Curve<'_, '_, T>, incipient: &[T], index: usize, n: usize) -> bool {
+    let mut chunks = incipient.chunks_exact(n).skip(index - 1);
+    let (Some(prev), Some(now)) = (chunks.next(), chunks.next()) else {
+        return false;
+    };
+    curve
+        .feed
+        .iter()
+        .zip(prev.iter().zip(now))
+        .all(|(&f, (&a, &b))| (a - f / curve.sum) * (b - f / curve.sum) < T::ZERO)
 }
 
 fn append<T: Float>(
