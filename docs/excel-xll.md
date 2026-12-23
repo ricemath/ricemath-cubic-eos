@@ -188,7 +188,7 @@ An input that the library refuses gives `#NUM!`.
 - `pure` is `[family, code, f1, f2, f3]`; `comp` is `[Tc, Pc, omega]`. Family 0 to 3 is as for the other functions.
 - `phase` is 0 liquid, 1 vapor or 2 stable. T is in K, P in Pa, V in m^3/mol.
 - `forms` holds four numbers per component: `[code, f1, f2, f3]`. `x` holds the mole fractions.
-- `head` is `[method, family, Tc, Pc, omega, ...]` with method 0, 1 or 2. `k` is ka, kb and kc joined; each is the n by n matrix of kij = A + B t + C / t. `xg` is x, then ln gamma (it may be empty after x for the vdW rule).
+- `head` is `[method, family, Tc, Pc, omega, ...]` with method 0, 1 or 2. `k` is ka, kb and kc joined; each is the n by n matrix of kij = A + B t + C / t. `xg` is x, then ln gamma.
 - KIJ_VALUE: `k` is ka, kb and kc joined; n is the component count; i and j are the zero-based pair.
 - The example outputs of these twelve functions are not in this page yet: the run that wrote them could not start Wine. The harness replays `tests/data/alpha.tsv` at 1e-9 and compares the other four with the C export bit for bit.
 
