@@ -3607,6 +3607,186 @@ Each plain function above keeps its form. The `_u` functions take one measured n
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
 
+### z_roots_u
+
+**In plain words:** Gives the real roots of the cubic with their uncertainty, for a measured A and a measured B.
+
+**More detail:** Each of the three result slots is available or has a reason. An unused slot is unavailable with the reason `no such root`. At a double root the slope is not finite: the slot is unavailable. When the number of roots changes within 2 standard deviations, a small step is a corner (warning near_limit) and a larger step is a jump, so the slot is unavailable. A or B within 2 standard deviations of its limit gives the warning near_limit.
+
+**How it fits:** Same inputs as [`z_roots`](#z_roots), each as a measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `a`: measured A, at least 0; `b`: measured B, above 0.
+
+**Result:** The count of roots and, for each slot, the root with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact slope of each root from the derivative of the cubic, computed in f64.
+
+### z_roots_propagate
+
+**In plain words:** Gives the same as `z_roots_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[a, b]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite. This form promises the full gradient, so a slot at a double root is unavailable also when the inputs are exact.
+
+**How it fits:** Lower-level form of [`z_roots_u`](#z_roots_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of 2 values and 2 standard deviations; an optional correlation matrix.
+
+**Result:** The result of `z_roots_u` and the gradient of each slot.
+
+**It fails when:** As `z_roots_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### z_phase_u
+
+**In plain words:** Gives the chosen root of the cubic with its uncertainty, for a measured A and a measured B.
+
+**More detail:** The root count changes at a fold, and the stable root switches where the Gibbs energies of two roots are equal. A change within 2 standard deviations is a corner (warning near_limit) when the step is small and a jump (an error) when it is larger. A or B within 2 standard deviations of its limit gives the warning near_limit.
+
+**How it fits:** Same inputs as [`z_phase`](#z_phase); the phase stays a plain argument.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `a` and `b`, each measured; `phase`.
+
+**Result:** The value of `z_phase` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the change of root is a jump.
+
+**Method:** Exact slope of the chosen root from the derivative of the cubic, computed in f64.
+
+### z_phase_propagate
+
+**In plain words:** Gives the same as `z_phase_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[a, b]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`z_phase_u`](#z_phase_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of 2 values and 2 standard deviations; an optional correlation matrix; `phase`.
+
+**Result:** The result of `z_phase_u` and the gradient.
+
+**It fails when:** As `z_phase_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### saturation_pressure_u
+
+**In plain words:** Gives the saturation pressure of a pure component with its uncertainty, for measured critical data, acentric factor and temperature.
+
+**More detail:** The slope comes from the condition that the liquid and the vapor have equal fugacity, not from the loop of the solver. A temperature within 2 standard deviations of the critical temperature gives the warning near_limit. For PR78 near omega = 0.491 the polynomial of m changes: a small step is a corner and a larger step is a jump, which gives an error.
+
+**How it fits:** Same inputs as [`saturation_pressure`](#saturation_pressure), each as a measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `tc`, `pc`, `omega` and `t`, each measured.
+
+**Result:** The value of `saturation_pressure` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact implicit derivative of equal fugacity, computed in f64.
+
+### saturation_pressure_propagate
+
+**In plain words:** Gives the same as `saturation_pressure_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs and the gradient are `[tc, pc, omega, t]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`saturation_pressure_u`](#saturation_pressure_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of 4 values and 4 standard deviations; an optional correlation matrix.
+
+**Result:** The result of `saturation_pressure_u` and the gradient.
+
+**It fails when:** As `saturation_pressure_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### saturation_z_u
+
+**In plain words:** Gives the liquid and vapor compressibility at saturation with their uncertainty, for measured critical data, acentric factor and temperature.
+
+**More detail:** Each of the two roots is available or has a reason. The slope includes the change of the saturation pressure. For PR78 near omega = 0.491 a root is a corner (warning near_limit) or a jump (unavailable), root by root.
+
+**How it fits:** Same inputs as [`saturation_z`](#saturation_z), each as a measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `tc`, `pc`, `omega` and `t`, each measured.
+
+**Result:** The liquid and the vapor root, each with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact implicit derivative of the root and of equal fugacity, computed in f64.
+
+### saturation_z_propagate
+
+**In plain words:** Gives the same as `saturation_z_u` from arrays, with a correlation matrix, and the gradient of each root.
+
+**More detail:** The inputs and each gradient are `[tc, pc, omega, t]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`saturation_z_u`](#saturation_z_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of 4 values and 4 standard deviations; an optional correlation matrix.
+
+**Result:** The result of `saturation_z_u` and a gradient for each root.
+
+**It fails when:** As `saturation_z_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### saturation_temperature_u
+
+**In plain words:** Gives the saturation temperature of a pure component with its uncertainty, for measured critical data, acentric factor and pressure.
+
+**More detail:** The slope comes from the condition of equal fugacity. A pressure within 2 standard deviations of the critical pressure gives the warning near_limit. For PR78 near omega = 0.491 the result is a corner or a jump, as for `saturation_pressure_u`.
+
+**How it fits:** Same inputs as [`saturation_temperature`](#saturation_temperature), each as a measured number.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; `tc`, `pc`, `omega` and `p`, each measured.
+
+**Result:** The value of `saturation_temperature` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or the PR78 switch is a jump.
+
+**Method:** Exact implicit derivative of equal fugacity, computed in f64.
+
+### saturation_temperature_propagate
+
+**In plain words:** Gives the same as `saturation_temperature_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs and the gradient are `[tc, pc, omega, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`saturation_temperature_u`](#saturation_temperature_u).
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; arrays of 4 values and 4 standard deviations; an optional correlation matrix.
+
+**Result:** The result of `saturation_temperature_u` and the gradient.
+
+**It fails when:** As `saturation_temperature_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
 ### alpha_derivs_u
 
 **In plain words:** Gives alpha and its first and second derivatives with respect to T with its uncertainty, for measured inputs.
