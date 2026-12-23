@@ -637,7 +637,10 @@ fn trace<T: Float>(
         );
         let point = match result {
             Ok(point) => point,
-            Err(_) if last_distance.is_some_and(|d| target.is_some_and(|c| d <= c.2 * T::from_f64(8.0))) => {
+            Err(_)
+                if last_distance
+                    .is_some_and(|d| target.is_some_and(|c| d <= c.2 * T::from_f64(8.0))) =>
+            {
                 reached = true;
                 break;
             }
@@ -1238,7 +1241,13 @@ fn refine_extreme<T: Float>(
             fd = probe(curve, solver, (&mut *q, &mut *best), coord, d)?;
         }
     }
-    probe(curve, solver, (&mut *q, &mut *best), coord, (a + b) * T::HALF)?;
+    probe(
+        curve,
+        solver,
+        (&mut *q, &mut *best),
+        coord,
+        (a + b) * T::HALF,
+    )?;
     curve.evaluate(q, solver.r, solver.eval)
 }
 
@@ -1361,12 +1370,29 @@ pub fn full_phase_envelope<T: Float>(
         }
     }
     let (nb, nd) = (at_usize(&ends, 0), at_usize(&ends, 1));
+    let total = join_branches(cp, (nb, nd), z, out, incipient)?;
+    envelope_extrema(mix, z, cp, (nb, total), out, incipient, &mut scratch)
+}
+
+fn join_branches<T: Float>(
+    cp: CriticalPoint<T>,
+    counts: (usize, usize),
+    z: &[T],
+    out: &mut [EnvelopePoint<T>],
+    incipient: &mut [T],
+) -> Result<usize, EnvelopeError> {
+    let (nb, nd) = counts;
+    let n = z.len();
+    let sum = z.iter().copied().fold(T::ZERO, |a, b| a + b);
     let total = nb + 1 + nd;
     // The dew samples were written away from the critical point; put the critical point
     // between the branches by reversing the dew block and writing the critical point first.
     let (_, dew_out) = out.split_at_mut(nb + 1);
     let (_, dew_inc) = incipient.split_at_mut((nb + 1) * n);
-    dew_out.get_mut(..nd).ok_or_else(|| too_short("out", 0))?.reverse();
+    dew_out
+        .get_mut(..nd)
+        .ok_or_else(|| too_short("out", 0))?
+        .reverse();
     for i in 0..nd / 2 {
         for k in 0..n {
             dew_inc.swap(i * n + k, (nd - 1 - i) * n + k);
@@ -1387,6 +1413,21 @@ pub fn full_phase_envelope<T: Float>(
     for (d, &f) in dest.iter_mut().zip(z) {
         *d = f / sum;
     }
+    Ok(total)
+}
+
+fn envelope_extrema<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    cp: CriticalPoint<T>,
+    counts: (usize, usize),
+    out: &[EnvelopePoint<T>],
+    incipient: &[T],
+    scratch: &mut Scratch<'_, T>,
+) -> Result<FullEnvelopeSummary<T>, EnvelopeError> {
+    let (nb, total) = counts;
+    let n = z.len();
+    let sum = z.iter().copied().fold(T::ZERO, |a, b| a + b);
     let wrap = |error: Error| EnvelopeError {
         error,
         written: total,
