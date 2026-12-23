@@ -235,6 +235,24 @@ The calculation returns amounts and <abbr title="The amounts or mole fractions o
 - **<abbr title="A Rust interface that specifies shared operations for types.">Trait</abbr>:** A Rust interface that specifies shared operations for types.
 - **<abbr title="A Rust declaration that permits future variants beyond those known by a caller.">Non-exhaustive</abbr>:** A Rust declaration that permits future variants beyond those known by a caller.
 
+- **<abbr title="Dividing each component amount by the total so the resulting shares sum to one.">[Normalization](https://en.wikipedia.org/wiki/Mole_fraction)</abbr>:** Dividing each component amount by the total so the resulting shares sum to one.
+- **<abbr title="A table whose value is unchanged when its row and column indices are swapped.">[Symmetric matrix](https://en.wikipedia.org/wiki/Symmetric_matrix)</abbr>:** A table whose value is unchanged when its row and column indices are swapped.
+- **<abbr title="The entries whose row and column indices are equal.">[Diagonal](https://en.wikipedia.org/wiki/Main_diagonal)</abbr>:** The entries whose row and column indices are equal.
+- **<abbr title="A position number starting at zero for these slices.">[Index](https://en.wikipedia.org/wiki/Array_(data_structure))</abbr>:** A position number starting at zero for these slices.
+- **<abbr title="A flat table layout that stores every entry of one row before the next row.">[Row order](https://en.wikipedia.org/wiki/Row-_and_column-major_order)</abbr>:** A flat table layout that stores every entry of one row before the next row.
+- **<abbr title="An ordered collection of values addressed by position.">[Array](https://en.wikipedia.org/wiki/Array_(data_structure))</abbr>:** An ordered collection of values addressed by position.
+- **<abbr title="A rule that combines inputs through weighted sums without products between those inputs.">[Linear rule](https://en.wikipedia.org/wiki/Linear_combination)</abbr>:** A rule that combines inputs through weighted sums without products between those inputs.
+- **<abbr title="The accuracy restriction imposed by finite representable digits and numerical operations.">[Precision limit](https://en.wikipedia.org/wiki/Floating-point_arithmetic)</abbr>:** The accuracy restriction imposed by finite representable digits and numerical operations.
+- **<abbr title="The saturation pressure rate with temperature obtained from the phase entropy and volume differences.">[Clapeyron slope](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation)</abbr>:** The saturation pressure rate with temperature obtained from the phase entropy and volume differences.
+- **<abbr title="The behavior approached as volume per mole grows and density tends to zero.">[Low-density limit](https://en.wikipedia.org/wiki/Virial_expansion)</abbr>:** The behavior approached as volume per mole grows and density tends to zero.
+- **<abbr title="A table of rates of change of several outputs with respect to several inputs.">[Derivative matrix](https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant)</abbr>:** A table of rates of change of several outputs with respect to several inputs.
+- **<abbr title="The attraction parameter before applying the temperature multiplier.">[Critical attraction scale](https://en.wikipedia.org/wiki/Cubic_equations_of_state)</abbr>:** The attraction parameter before applying the temperature multiplier.
+- **<abbr title="The chosen angle in a fixed range when many angles have the same trigonometric value.">[Principal angle](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions)</abbr>:** The chosen angle in a fixed range when many angles have the same trigonometric value.
+- **<abbr title="The enthalpy change per degree at fixed pressure.">[Constant-pressure heat capacity (Cp)](https://en.wikipedia.org/wiki/Heat_capacity)</abbr>:** The enthalpy change per degree at fixed pressure.
+- **<abbr title="The international system of measurement units used for the inputs and outputs.">[SI units](https://en.wikipedia.org/wiki/International_System_of_Units)</abbr>:** The international system of measurement units used for the inputs and outputs.
+- **<abbr title="A step whose sign selects the initial tracing direction.">Signed step</abbr>:** A step whose sign selects the initial tracing direction.
+- **<abbr title="A property that stays unchanged during an operation.">Invariant</abbr>:** A property that stays unchanged during an operation.
+
 Wikipedia links are optional background reading, not citations for the implementation or its numerical bounds.
 
 ## How the parts fit together
@@ -1048,7 +1066,7 @@ Import these functions from `fugacity`.
 ### saturation_temperature
 **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
 
-**More detail:** This inverts the pure-fluid [saturation relation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium). Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust temperature until the model saturation pressure matches the supplied pressure. Pressure must be below critical pressure; the temperature solver permits 100 updates and uses the Clapeyron saturation slope.
+**More detail:** This inverts the pure-fluid [saturation relation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium). Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust temperature until the model saturation pressure matches the supplied pressure. Pressure must be below critical pressure; the temperature solver permits 100 updates and uses the [Clapeyron saturation slope](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation).
 
 **How it fits:** Use [`saturation_pressure`](#saturation_pressure) for the forward calculation or [`wilson_dew_temperature`](#wilson_dew_temperature) for a quick estimate.
 
@@ -1640,7 +1658,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **In plain words:** Finds a and b with the Wong-Sandler rule from the molar excess Gibbs energy and ln gamma that you give, with the interaction matrix k_ij(T).
 
-**More detail:** The [Wong–Sandler mixing rule](https://en.wikipedia.org/wiki/Wong%E2%80%93Sandler_mixing_rule) combines caller-supplied excess Gibbs energy with a pair-weighted low-density constraint. It solves for co-volume as Q divided by one minus D, then obtains attraction from D times co-volume, gas constant and temperature. A singular denominator or invalid resulting parameters prevents a usable result.
+**More detail:** The [Wong–Sandler mixing rule](https://en.wikipedia.org/wiki/Wong%E2%80%93Sandler_mixing_rule) combines caller-supplied excess Gibbs energy with a pair-weighted low-density constraint. It solves for co-volume as Q divided by one minus D, then obtains attraction from D times co-volume, gas constant and temperature. A zero denominator or invalid resulting parameters prevents a usable result.
 
 **How it fits:** Pass its result and retained partial terms to [`ln_phi_ge`](#ln_phi_ge), or choose [`huron_vidal_params`](#huron_vidal_params) for a linear co-volume rule.
 
