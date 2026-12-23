@@ -452,3 +452,35 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         gradient: g_t,
     })
 }
+
+/// The range of an input without a limit.
+pub(crate) const FREE: f64 = f64::INFINITY;
+
+/// A result with no seam: checks the inputs, calls the plain function, then gives the
+/// gradient of the exact derivative `f` of the formula evaluated at the nominal inputs.
+pub(crate) fn smooth<T: Float, const N: usize>(
+    names: [&'static str; N],
+    lims: [Lim; N],
+    x: &[T; N],
+    std_dev: &[T; N],
+    corr: Option<&[[T; N]; N]>,
+    plain: impl FnOnce() -> Result<T, Error>,
+    f: impl FnOnce([crate::dual::D<N>; N]) -> crate::dual::D<N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let inp = prepare(names, x, std_dev, corr)?;
+    let v = plain()?;
+    let g = f(crate::dual::D::vars(inp.x)).d;
+    assemble(v, &inp, g, lims, None)
+}
+
+impl Lim {
+    /// An input with no range limit.
+    pub(crate) const fn free(name: &'static str) -> Self {
+        Self {
+            name,
+            lo: -FREE,
+            lo_open: false,
+            hi: FREE,
+        }
+    }
+}
