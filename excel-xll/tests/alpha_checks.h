@@ -15,7 +15,7 @@ typedef struct {
     double t; double arg; double phase; size_t idx; double want; int family;
 } AlphaRow;
 static size_t split_numbers(char *text, char sep, char inner, double *out, size_t cap) {
-    size_t n = 0; char *cursor = text;
+    size_t n = 0; const char *cursor = text;
     while (*cursor != '\0' && n < cap) {
         char *end = NULL; out[n++] = strtod(cursor, &end);
         if (end == cursor) { return cap + 1; }
@@ -61,7 +61,7 @@ static FARPROC need(HMODULE dll, const char *name) {
 }
 static XLOPER12 *alpha_call(HMODULE dll, const char *name, const AlphaRow *row) {
     XLOPER12 c0[32]; XLOPER12 c1[32]; XLOPER12 c2[32]; XLOPER12 c3[32]; XLOPER12 c4[32]; XLOPER12 c5[32];
-    double pure_form[5] = {(double)row->family, row->form[0], row->form[1], row->form[2], row->form[3]};
+    const double pure_form[5] = {(double)row->family, row->form[0], row->form[1], row->form[2], row->form[3]};
     double mix[2 + 9 + 1 + 9] = {(double)row->family, (double)row->n};
     memcpy(mix + 2, row->comps, 3 * row->n * sizeof(double));
     size_t at = 2 + 3 * row->n; mix[at++] = (double)(row->n * row->n);
@@ -135,7 +135,7 @@ static void other_checks(HMODULE dll) {
     double kall[12]; memcpy(kall, ka, sizeof ka); memcpy(kall + 4, kb, sizeof kb); memcpy(kall + 8, kc, sizeof kc);
     const double x[2] = {0.3, 0.7}; const double lg[2] = {0.3 * 0.7 * 0.7, 0.3 * 0.3 * 0.3};
     double head[8] = {1.0, 1.0}; memcpy(head + 2, comps, sizeof comps);
-    double xl[4] = {x[0], x[1], lg[0], lg[1]};
+    const double xl[4] = {x[0], x[1], lg[0], lg[1]};
     XLOPER12 qh = operand(head, 8, c0); XLOPER12 qk = operand(kall, 12, c1); XLOPER12 qx = operand(xl, 4, c2);
     rm_cubiceos_component cc[2] = {{190.6, 4.6e6, 0.011}, {425.1, 3.8e6, 0.2}};
     double want[4] = {0}; int32_t code;
@@ -156,14 +156,14 @@ static void other_checks(HMODULE dll) {
     }
     /* pt_flash_stable: same inputs and layout as pt_flash. */
     double mix[2 + 6 + 1 + 4] = {1.0, 2.0, 190.6, 4.6e6, 0.011, 425.1, 3.8e6, 0.2, 4.0, 0.0, 0.0, 0.0, 0.0};
-    double z[2] = {0.5, 0.5}; double fx[2] = {0}; double fy[2] = {0}; rm_cubiceos_mixture m = {0};
+    const double z[2] = {0.5, 0.5}; double fx[2] = {0}; double fy[2] = {0}; rm_cubiceos_mixture m = {0};
     rm_cubiceos_component mc[2] = {{190.6, 4.6e6, 0.011}, {425.1, 3.8e6, 0.2}}; rm_cubiceos_flash flash = {0};
     m.comps = mc; m.comps_len = 2; m.kij = mix + 9; m.kij_len = 4; m.family = 1;
     code = rm_cubiceos_pt_flash_stable(&m, z, 2, 300.0, 5e5, fx, fy, 2, &flash, NULL);
-    double w[9] = {(double)flash.phase, flash.v, flash.z_liquid, flash.z_vapor, (double)flash.iterations, fx[0], fx[1], fy[0], fy[1]};
     XLOPER12 qm = operand(mix, 13, c3); XLOPER12 qz = operand(z, 2, c4);
     proc = need(dll, "pt_flash_stable");
     if (proc != NULL) {
+        const double w[9] = {(double)flash.phase, flash.v, flash.z_liquid, flash.z_vapor, (double)flash.iterations, fx[0], fx[1], fy[0], fy[1]};
         const XLOPER12 *out = ((Fn_QQBB)(void (*)(void))proc)(&qm, &qz, 300.0, 5e5);
         check(code == 0 && same_cells(out, w, 9));
         check(is_num_error(((Fn_QQBB)(void (*)(void))proc)(&qm, &qz, 300.0, -1.0)));
@@ -171,9 +171,9 @@ static void other_checks(HMODULE dll) {
 }
 static void invalid_checks(HMODULE dll) {
     XLOPER12 c0[32]; XLOPER12 c1[32]; XLOPER12 c2[32]; XLOPER12 c3[32]; XLOPER12 c4[32]; XLOPER12 c5[32]; XLOPER12 c6[32];
-    double bad_form[4] = {7.0, 0.0, 0.0, 0.0}; double pure[5] = {1.0, 7.0, 0.0, 0.0, 0.0}; double comp[3] = {190.6, 4.6e6, 0.011};
-    double mix[2 + 3 + 1 + 1] = {1.0, 1.0, 190.6, 4.6e6, 0.011, 1.0, 0.0}; double forms[4] = {7.0, 0.0, 0.0, 0.0}; double x[1] = {1.0};
-    double odd[2] = {1.0, 2.0};
+    const double bad_form[4] = {7.0, 0.0, 0.0, 0.0}; const double pure[5] = {1.0, 7.0, 0.0, 0.0, 0.0}; const double comp[3] = {190.6, 4.6e6, 0.011};
+    const double mix[2 + 3 + 1 + 1] = {1.0, 1.0, 190.6, 4.6e6, 0.011, 1.0, 0.0}; const double forms[4] = {7.0, 0.0, 0.0, 0.0}; const double x[1] = {1.0};
+    const double odd[2] = {1.0, 2.0};
     XLOPER12 qf = operand(bad_form, 4, c0); XLOPER12 qp = operand(pure, 5, c1); XLOPER12 qc = operand(comp, 3, c2);
     XLOPER12 qm = operand(mix, 7, c3); XLOPER12 qfo = operand(forms, 4, c4); XLOPER12 qx = operand(x, 1, c5); XLOPER12 qo = operand(odd, 2, c6);
     void (*p)(void);
