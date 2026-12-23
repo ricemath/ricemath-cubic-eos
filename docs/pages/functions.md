@@ -42,7 +42,7 @@ A model result is an estimate whose accuracy depends on your substance data and 
   Compare the tendency of substances to move between liquid and gas, and calculate corrections to energy properties.
 - [Liquid and gas amounts from supplied ratios](#phase-amounts-from-supplied-ratios).
   Find liquid and gas shares when you already know how each substance divides between them.
-- [Wilson estimates](#wilson-estimates).
+- [Quick starting estimates](#wilson-estimates).
   Make quick starting estimates before a more detailed calculation.
 - [Liquid and gas splits](#equilibrium-flash-and-stability).
   Calculate the split and check whether a single state can separate.
@@ -95,86 +95,90 @@ The calculation returns amounts and <abbr title="The amounts or mole fractions o
 
 ## Words to know
 
-- **Fluid:** a gas or a liquid.
-- **Component:** one substance in a mixture.
-- **Mole (mol):** a unit for an amount of substance, based on the number of particles.
-- **Mole fraction:** a component's share of the total amount, counted in moles.
-- **Composition:** the amounts or mole fractions of all components.
-- **Feed:** the mixture before it separates.
-- **Separator:** a container with separate outlets for liquid and vapor.
-- **Phase:** a part of a fluid with one physical form, such as liquid or gas.
-- **Vapor:** the gas phase of a substance that can also be liquid.
-- **Equilibrium:** a state with no net transfer of a component between phases.
-- **Equation of state (EOS):** a mathematical model that relates pressure, temperature and volume.
-- **Cubic:** a model whose volume equation has a highest power of three.
-- **Family:** one model choice, named van der Waals, SRK, PR or PR78 in this library.
-- **SRK:** the Soave-Redlich-Kwong model.
-- **PR:** the Peng-Robinson model.
-- **PR78:** the Peng-Robinson model with a revised rule for some substances.
-- **Critical point:** the temperature and pressure where liquid and vapor become the same phase.
-- **Acentric factor (omega):** a number that describes a substance's vapor-pressure behavior.
-- **Attraction parameter (a):** a model value that describes forces that draw particles together.
-- **Co-volume (b):** a model value that accounts for the space taken by particles.
-- **Alpha:** the multiplier that changes attraction with temperature.
-- **Root factor:** the positive square root of alpha used by this model.
-- **Binary interaction (kij):** a supplied adjustment for the attraction between two components.
-- **Reduced parameters (A and B):** versions of a and b scaled by pressure and temperature, with no units.
-- **Compressibility factor (Z):** a ratio that compares a fluid's molar volume with that of an ideal gas.
-- **Ideal gas:** a reference model that ignores particle size and attraction.
-- **Root:** a value that satisfies an equation.
-- **Stable root:** the available root with the least Gibbs energy in the model.
-- **Fugacity coefficient (phi):** a factor that corrects ideal-gas behavior in phase-equilibrium calculations.
-- **Natural logarithm (ln):** a logarithm with base e, where e is about 2.718.
-- **Enthalpy:** an energy measure used to calculate heat transfer at constant pressure.
-- **Entropy:** a property used to track energy spread and reversible heat transfer.
-- **Helmholtz energy:** an energy measure used at fixed temperature and volume.
-- **Gas constant:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
-- **Geometric mean:** the square root of the product of two values.
-- **Deflation:** removal of a known root to reduce the degree of an equation.
-- **Polynomial:** a sum of terms with whole-number powers of a variable.
-- **Iteration:** one repeat of a solver update.
-- **Convergence:** a solver reaching its required small change or error.
-- **Gibbs energy:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
-- **Residual property:** the difference from the ideal gas at the same temperature and pressure.
-- **Derivative:** the rate at which one value changes as another value changes.
-- **Tangent-plane distance:** a dimensionless energy test that compares a trial composition with the feed.
-- **Bubble point:** the state where the first vapor forms from a liquid.
-- **Dew point:** the state where the first liquid forms from a vapor.
-- **Saturation:** the state where liquid and vapor coexist in equilibrium.
-- **K value:** the ratio of a component's vapor mole fraction to its liquid mole fraction.
-- **Wilson estimate:** a quick estimate of K values from supplied critical properties and omega.
-- **Rachford-Rice equation:** the amount balance used to find the vapor share from K values.
-- **Flash:** a calculation of the liquid and vapor shares and their compositions.
-- **PT flash:** a flash at a specified pressure and temperature.
-- **Negative flash:** an extended balance calculation whose vapor share can be outside zero to one.
-- **Successive substitution:** a method that repeatedly updates estimates from the previous result.
-- **Newton step:** a solver update that uses a derivative to choose the next estimate.
-- **Bisection:** a solver step that halves an interval containing a solution.
-- **Volume translation:** a supplied shift of the model's molar volume.
-- **Molar volume:** volume per mole, in cubic metres per mole (m³/mol).
-- **Kelvin (K):** the unit of absolute temperature; do not supply degrees Celsius.
-- **Pascal (Pa):** the pressure unit; do not supply bar.
-- **Joule (J):** a unit of energy.
-- **Cosine:** a ratio of the side next to an angle to the longest side in a right triangle.
-- **Pi:** the ratio of a circle's circumference to its diameter.
-- **Radian (rad):** an angle unit, with a full turn equal to twice pi.
-- **Dimensionless (1):** a value with no physical unit.
-- **Finite:** a value that is neither infinity nor NaN, which means an undefined number.
-- **Slice:** a borrowed array of values supplied by the caller.
-- **Work slice:** a caller-owned slice used for temporary values.
-- **f32 and f64:** Rust number types with about seven and sixteen significant decimal digits.
-- **Float:** the library trait that provides number operations for f32 and f64.
-- **libm:** the math library used for the elementary number operations.
+- **<abbr title="a gas or a liquid.">Fluid</abbr>:** a gas or a liquid.
+- **<abbr title="one substance in a mixture.">Component</abbr>:** one substance in a mixture.
+- **<abbr title="a unit for an amount of substance, based on the number of particles.">Mole (mol)</abbr>:** a unit for an amount of substance, based on the number of particles.
+- **<abbr title="a component&#x27;s share of the total amount, counted in moles.">Mole fraction</abbr>:** a component's share of the total amount, counted in moles.
+- **<abbr title="the amounts or mole fractions of all components.">Composition</abbr>:** the amounts or mole fractions of all components.
+- **<abbr title="the mixture before it separates.">Feed</abbr>:** the mixture before it separates.
+- **<abbr title="a container with separate outlets for liquid and vapor.">Separator</abbr>:** a container with separate outlets for liquid and vapor.
+- **<abbr title="a part of a fluid with one physical form, such as liquid or gas.">Phase</abbr>:** a part of a fluid with one physical form, such as liquid or gas.
+- **<abbr title="the gas phase of a substance that can also be liquid.">Vapor</abbr>:** the gas phase of a substance that can also be liquid.
+- **<abbr title="a state with no net transfer of a component between phases.">Equilibrium</abbr>:** a state with no net transfer of a component between phases.
+- **<abbr title="a mathematical model that relates pressure, temperature and volume.">Equation of state (EOS)</abbr>:** a mathematical model that relates pressure, temperature and volume.
+- **<abbr title="a model whose volume equation has a highest power of three.">Cubic</abbr>:** a model whose volume equation has a highest power of three.
+- **<abbr title="one model choice, named van der Waals, SRK, PR or PR78 in this library.">Family</abbr>:** one model choice, named van der Waals, SRK, PR or PR78 in this library.
+- **<abbr title="the Soave-Redlich-Kwong model.">SRK</abbr>:** the Soave-Redlich-Kwong model.
+- **<abbr title="the Peng-Robinson model.">PR</abbr>:** the Peng-Robinson model.
+- **<abbr title="the Peng-Robinson model with a revised rule for some substances.">PR78</abbr>:** the Peng-Robinson model with a revised rule for some substances.
+- **<abbr title="the temperature and pressure where liquid and vapor become the same phase.">Critical point</abbr>:** the temperature and pressure where liquid and vapor become the same phase.
+- **<abbr title="a number that describes a substance&#x27;s vapor-pressure behavior.">Acentric factor (omega)</abbr>:** a number that describes a substance's vapor-pressure behavior.
+- **<abbr title="a model value that describes forces that draw particles together.">Attraction parameter (a)</abbr>:** a model value that describes forces that draw particles together.
+- **<abbr title="a model value that accounts for the space taken by particles.">Co-volume (b)</abbr>:** a model value that accounts for the space taken by particles.
+- **<abbr title="the multiplier that changes attraction with temperature.">Alpha</abbr>:** the multiplier that changes attraction with temperature.
+- **<abbr title="the positive square root of alpha used by this model.">Root factor</abbr>:** the positive square root of alpha used by this model.
+- **<abbr title="a supplied adjustment for the attraction between two components.">Binary interaction (kij)</abbr>:** a supplied adjustment for the attraction between two components.
+- **<abbr title="versions of a and b scaled by pressure and temperature, with no units.">Reduced parameters (A and B)</abbr>:** versions of a and b scaled by pressure and temperature, with no units.
+- **<abbr title="a ratio that compares a fluid&#x27;s molar volume with that of an ideal gas.">Compressibility factor (Z)</abbr>:** a ratio that compares a fluid's molar volume with that of an ideal gas.
+- **<abbr title="a reference model that ignores particle size and attraction.">Ideal gas</abbr>:** a reference model that ignores particle size and attraction.
+- **<abbr title="a value that satisfies an equation.">Root</abbr>:** a value that satisfies an equation.
+- **<abbr title="the available root with the least Gibbs energy in the model.">Stable root</abbr>:** the available root with the least Gibbs energy in the model.
+- **<abbr title="a factor that corrects ideal-gas behavior in phase-equilibrium calculations.">Fugacity coefficient (phi)</abbr>:** a factor that corrects ideal-gas behavior in phase-equilibrium calculations.
+- **<abbr title="a logarithm with base e, where e is about 2.718.">Natural logarithm (ln)</abbr>:** a logarithm with base e, where e is about 2.718.
+- **<abbr title="an energy measure used to calculate heat transfer at constant pressure.">Enthalpy</abbr>:** an energy measure used to calculate heat transfer at constant pressure.
+- **<abbr title="a property used to track energy spread and reversible heat transfer.">Entropy</abbr>:** a property used to track energy spread and reversible heat transfer.
+- **<abbr title="an energy measure used at fixed temperature and volume.">Helmholtz energy</abbr>:** an energy measure used at fixed temperature and volume.
+- **<abbr title="the constant that relates pressure, volume, amount and temperature in an ideal gas.">Gas constant</abbr>:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
+- **<abbr title="the square root of the product of two values.">Geometric mean</abbr>:** the square root of the product of two values.
+- **<abbr title="removal of a known root to reduce the degree of an equation.">Deflation</abbr>:** removal of a known root to reduce the degree of an equation.
+- **<abbr title="a sum of terms with whole-number powers of a variable.">Polynomial</abbr>:** a sum of terms with whole-number powers of a variable.
+- **<abbr title="one repeat of a solver update.">Iteration</abbr>:** one repeat of a solver update.
+- **<abbr title="a solver reaching its required small change or error.">Convergence</abbr>:** a solver reaching its required small change or error.
+- **<abbr title="an energy measure used to compare equilibrium states at fixed temperature and pressure.">Gibbs energy</abbr>:** an energy measure used to compare equilibrium states at fixed temperature and pressure.
+- **<abbr title="the difference from the ideal gas at the same temperature and pressure.">Residual property</abbr>:** the difference from the ideal gas at the same temperature and pressure.
+- **<abbr title="the rate at which one value changes as another value changes.">Derivative</abbr>:** the rate at which one value changes as another value changes.
+- **<abbr title="a dimensionless energy test that compares a trial composition with the feed.">Tangent-plane distance</abbr>:** a dimensionless energy test that compares a trial composition with the feed.
+- **<abbr title="the state where the first vapor forms from a liquid.">Bubble point</abbr>:** the state where the first vapor forms from a liquid.
+- **<abbr title="the state where the first liquid forms from a vapor.">Dew point</abbr>:** the state where the first liquid forms from a vapor.
+- **<abbr title="the state where liquid and vapor coexist in equilibrium.">Saturation</abbr>:** the state where liquid and vapor coexist in equilibrium.
+- **<abbr title="the ratio of a component&#x27;s vapor mole fraction to its liquid mole fraction.">K value</abbr>:** the ratio of a component's vapor mole fraction to its liquid mole fraction.
+- **<abbr title="a quick estimate of K values from supplied critical properties and omega.">Wilson estimate</abbr>:** a quick estimate of K values from supplied critical properties and omega.
+- **<abbr title="the amount balance used to find the vapor share from K values.">Rachford-Rice equation</abbr>:** the amount balance used to find the vapor share from K values.
+- **<abbr title="a calculation of the liquid and vapor shares and their compositions.">Flash</abbr>:** a calculation of the liquid and vapor shares and their compositions.
+- **<abbr title="a flash at a specified pressure and temperature.">PT flash</abbr>:** a flash at a specified pressure and temperature.
+- **<abbr title="an extended balance calculation whose vapor share can be outside zero to one.">Negative flash</abbr>:** an extended balance calculation whose vapor share can be outside zero to one.
+- **<abbr title="a method that repeatedly updates estimates from the previous result.">Successive substitution</abbr>:** a method that repeatedly updates estimates from the previous result.
+- **<abbr title="a solver update that uses a derivative to choose the next estimate.">Newton step</abbr>:** a solver update that uses a derivative to choose the next estimate.
+- **<abbr title="a solver step that halves an interval containing a solution.">Bisection</abbr>:** a solver step that halves an interval containing a solution.
+- **<abbr title="a supplied shift of the model&#x27;s molar volume.">Volume translation</abbr>:** a supplied shift of the model's molar volume.
+- **<abbr title="volume per mole, in cubic metres per mole (m³/mol).">Molar volume</abbr>:** volume per mole, in cubic metres per mole (m³/mol).
+- **<abbr title="the unit of absolute temperature; do not supply degrees Celsius.">Kelvin (K)</abbr>:** the unit of absolute temperature; do not supply degrees Celsius.
+- **<abbr title="the pressure unit; do not supply bar.">Pascal (Pa)</abbr>:** the pressure unit; do not supply bar.
+- **<abbr title="a unit of energy.">Joule (J)</abbr>:** a unit of energy.
+- **<abbr title="a ratio of the side next to an angle to the longest side in a right triangle.">Cosine</abbr>:** a ratio of the side next to an angle to the longest side in a right triangle.
+- **<abbr title="the ratio of a circle&#x27;s circumference to its diameter.">Pi</abbr>:** the ratio of a circle's circumference to its diameter.
+- **<abbr title="an angle unit, with a full turn equal to twice pi.">Radian (rad)</abbr>:** an angle unit, with a full turn equal to twice pi.
+- **<abbr title="a value with no physical unit.">Dimensionless (1)</abbr>:** a value with no physical unit.
+- **<abbr title="a value that is neither infinity nor NaN, which means an undefined number.">Finite</abbr>:** a value that is neither infinity nor NaN, which means an undefined number.
+- **<abbr title="a borrowed array of values supplied by the caller.">Slice</abbr>:** a borrowed array of values supplied by the caller.
+- **<abbr title="a caller-owned slice used for temporary values.">Work slice</abbr>:** a caller-owned slice used for temporary values.
+- **<abbr title="Rust number types with about seven and sixteen significant decimal digits.">f32 and f64</abbr>:** Rust number types with about seven and sixteen significant decimal digits.
+- **<abbr title="the library trait that provides number operations for f32 and f64.">Float</abbr>:** the library trait that provides number operations for f32 and f64.
+- **<abbr title="the math library used for the elementary number operations.">libm</abbr>:** the math library used for the elementary number operations.
 
-- **Vapor fraction:** the share of the total amount that is in the gas phase.
-- **Stability test:** a check for whether a single phase can lower its energy by separating.
-- **Phase envelope:** a curve of conditions where a mixture starts to separate into liquid and vapor.
-- **Heat capacity:** the energy needed per degree of temperature change under stated conditions.
-- **Caloric flash:** a flash that finds temperature from pressure and an enthalpy or entropy target.
-- **Mixing rule:** a rule that combines pure-substance parameters into mixture parameters.
-- **Excess Gibbs energy:** the difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.
-- **Activity coefficient:** a factor that corrects ideal-mixture behavior for a component.
-- **Asymmetric matrix:** a table whose entry for a component pair may differ when the pair order is reversed.
+- **<abbr title="the share of the total amount that is in the gas phase.">Vapor fraction</abbr>:** the share of the total amount that is in the gas phase.
+- **<abbr title="a check for whether a single phase can lower its energy by separating.">Stability test</abbr>:** a check for whether a single phase can lower its energy by separating.
+- **<abbr title="a curve of conditions where a mixture starts to separate into liquid and vapor.">Phase envelope</abbr>:** a curve of conditions where a mixture starts to separate into liquid and vapor.
+- **<abbr title="the energy needed per degree of temperature change under stated conditions.">Heat capacity</abbr>:** the energy needed per degree of temperature change under stated conditions.
+- **<abbr title="a flash that finds temperature from pressure and an enthalpy or entropy target.">Caloric flash</abbr>:** a flash that finds temperature from pressure and an enthalpy or entropy target.
+- **<abbr title="a rule that combines pure-substance parameters into mixture parameters.">Mixing rule</abbr>:** a rule that combines pure-substance parameters into mixture parameters.
+- **<abbr title="the difference between a mixture&#x27;s Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.">Excess Gibbs energy</abbr>:** the difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.
+- **<abbr title="a factor that corrects ideal-mixture behavior for a component.">Activity coefficient</abbr>:** a factor that corrects ideal-mixture behavior for a component.
+- **<abbr title="a table whose entry for a component pair may differ when the pair order is reversed.">Asymmetric matrix</abbr>:** a table whose entry for a component pair may differ when the pair order is reversed.
+
+- **<abbr title="a group of inputs processed by one function call.">Batch</abbr>:** a group of inputs processed by one function call.
+- **<abbr title="one number rather than an array of numbers.">Scalar</abbr>:** one number rather than an array of numbers.
+- **<abbr title="the number of significant digits a number type can retain.">Precision</abbr>:** the number of significant digits a number type can retain.
 
 ## How the parts fit together
 
