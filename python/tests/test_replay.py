@@ -19,7 +19,8 @@ from pyrmathcubiceos._functions import FUNCTIONS as ALL_FUNCTIONS
 VARIABLE = "RICEMATH_CUBIC_EOS_RESULTS"
 MAX_REPORTED = 10
 
-# Functions that tests/test_alpha_ge.py replays from the files of tests/data; the results file has none.
+# Functions that tests/test_alpha_ge.py replays from the files of tests/data;
+# the results file has none.
 OWN_TESTS = frozenset(
     {
         "alpha_derivs",
