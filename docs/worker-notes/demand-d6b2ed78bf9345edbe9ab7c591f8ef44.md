@@ -6,3 +6,4 @@ Fixed plain_api_unchanged scope test to skip _u/_propagate/uncertain:: names; ru
 - 2026-12-23T11:30:58Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, src/eos.rs, tests/plain_api_unchanged.rs.
 - 2026-12-23T11:31:59Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, src/eos.rs, tests/plain_api_unchanged.rs.
 Fixed README link, rustdoc ranges; now Go flash_test count of Rust fns (47 vs 39).
+- 2026-12-23T11:33:59Z launcher: no commit for 60 s; 542 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, go/flash_test.go, src/eos.rs, tests/plain_api_unchanged.rs.
