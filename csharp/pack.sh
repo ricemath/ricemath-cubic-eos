@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Pack the NuGet package for this platform into target/csharp/pkg, then build and run the replay against
-# that package alone (one local source, a fresh package cache, no library variable set).
+# Pack the NuGet package for this platform into target/csharp/pkg, then run csharp/replay-package.sh on it.
 # Usage: csharp/pack.sh <rid> <path of the built C library> <fixture_results.tsv>
 # Run from the repository root. A release build of the C library must exist.
 set -euo pipefail
@@ -25,9 +24,6 @@ grep -q "<version>$version</version>" target/csharp/package.nuspec
 grep -q '<license type="expression">MIT OR Apache-2.0</license>' target/csharp/package.nuspec
 grep -q '<readme>README.md</readme>' target/csharp/package.nuspec
 grep -q '<repository type="git" url="https://github.com/ricemath/ricemath-cubic-eos"' target/csharp/package.nuspec
-grep -q 'projectUrl>https://ricemath.com<' target/csharp/package.nuspec
+grep -q 'projectUrl>https://ricemath.com/\?<' target/csharp/package.nuspec
 if grep -q '<dependency ' target/csharp/package.nuspec; then echo "csharp: ERROR: the package has a dependency" >&2; exit 1; fi
-dotnet restore csharp/package-test --configfile csharp/package-test/NuGet.config --packages target/csharp/pkg-cache -p:CubicEosPackageVersion="$version"
-dotnet build csharp/package-test -c Release --no-restore -p:CubicEosPackageVersion="$version"
-env -u RICEMATH_CUBIC_EOS_LIB dotnet target/csharp/package-test/bin/Release/net10.0/RiceMath.CubicEos.PackageTests.dll \
-  capi/include/ricemath_cubiceos.h csharp/README.md "$tsv"
+bash csharp/replay-package.sh "$tsv"
