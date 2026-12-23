@@ -46,6 +46,18 @@ export const bindings = {
   BUBBLE_PRESSURE: functions.bubble_pressure,
   DEW_PRESSURE: functions.dew_pressure,
   PT_FLASH: functions.pt_flash,
+  ALPHA_DERIVS: functions.alpha_derivs,
+  PURE_A_DERIVS: functions.pure_a_derivs,
+  PRESSURE_ALPHA: functions.pressure_alpha,
+  Z_ALPHA: functions.z_alpha,
+  LN_PHI_ALPHA: functions.ln_phi_alpha,
+  MIXTURE_PRESSURE_ALPHA: functions.mixture_pressure_alpha,
+  MIXTURE_Z_ALPHA: functions.mixture_z_alpha,
+  MIXTURE_LN_PHI_ALPHA: functions.mixture_ln_phi_alpha,
+  GE_PARAMS: functions.ge_params,
+  GE_LN_PHI: functions.ge_ln_phi,
+  KIJ_VALUE: functions.kij_value,
+  PT_FLASH_STABLE: functions.pt_flash_stable,
 };
 
 Office.onReady(async (): Promise<void> => {
