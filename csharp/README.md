@@ -49,7 +49,6 @@ error kind: InvalidInput
 ```
 
 ### In F#
-
 ```fsharp
 open RiceMath.CubicEos
 
@@ -59,7 +58,6 @@ printfn "Z = %.4f" z
 ```
 
 ### In Visual Basic
-
 ```vb
 Imports RiceMath.CubicEos
 
@@ -108,236 +106,121 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 ## Functions
 
 ### omega_a
-
-**C#:** `CubicEos.OmegaA(Family family)` returns `double`
-
-**In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
-
-**Inputs:** `family` (no unit): any Family choice.
-
-**Result:** The dimensionless attraction constant.
-
-**It fails when:** It has no error return.
-
-**Method:** Selects the family constant and rounds it to the chosen precision.
-
+- **C#:** `CubicEos.OmegaA(Family family)` returns `double`
+- **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
+- **Inputs:** `family` (no unit): any Family choice.
+- **Result:** The dimensionless attraction constant.
+- **It fails when:** It has no error return.
+- **Method:** Selects the family constant and rounds it to the chosen precision.
 ### omega_b
-
-**C#:** `CubicEos.OmegaB(Family family)` returns `double`
-
-**In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
-
-**Inputs:** `family` (no unit): any Family choice.
-
-**Result:** The dimensionless co-volume constant.
-
-**It fails when:** It has no error return.
-
-**Method:** Selects the family constant and rounds it to the chosen precision.
-
+- **C#:** `CubicEos.OmegaB(Family family)` returns `double`
+- **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
+- **Inputs:** `family` (no unit): any Family choice.
+- **Result:** The dimensionless co-volume constant.
+- **It fails when:** It has no error return.
+- **Method:** Selects the family constant and rounds it to the chosen precision.
 ### m_factor
-
-**C#:** `CubicEos.MFactor(Family family, double omega)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
-
-**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3].
-
-**Result:** The dimensionless factor m.
-
-**It fails when:** Omega is nonfinite or outside [-1, 3].
-
-**Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
-
+- **C#:** `CubicEos.MFactor(Family family, double omega)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
+- **Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3].
+- **Result:** The dimensionless factor m.
+- **It fails when:** Omega is nonfinite or outside [-1, 3].
+- **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 ### alpha
-
-**C#:** `CubicEos.Alpha(Family family, double omega, double tr)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
-
-**Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
-
-**Result:** The dimensionless attraction multiplier.
-
-**It fails when:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
-
-**Method:** Squares the temperature root factor.
-
+- **C#:** `CubicEos.Alpha(Family family, double omega, double tr)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
+- **Inputs:** `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive.
+- **Result:** The dimensionless attraction multiplier.
+- **It fails when:** Omega or tr breaks a stated rule, or the root factor is not positive; overflow can give infinity without an Error.
+- **Method:** Squares the temperature root factor.
 ### pure_a
-
-**C#:** `CubicEos.PureA(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
-
-**Result:** Attraction a in Pa m⁶/mol².
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Scales the critical attraction parameter by alpha.
-
+- **C#:** `CubicEos.PureA(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
+- **Result:** Attraction a in Pa m⁶/mol².
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Scales the critical attraction parameter by alpha.
 ### pure_da_dt
-
-**C#:** `CubicEos.PureDaDt(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
-
-**Result:** The derivative da/dT in Pa m⁶/(mol² K).
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Differentiates the attraction rule analytically.
-
+- **C#:** `CubicEos.PureDaDt(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. The root factor must be positive.
+- **Result:** The derivative da/dT in Pa m⁶/(mol² K).
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Differentiates the attraction rule analytically.
 ### pure_b
-
-**C#:** `CubicEos.PureB(Family family, Component<double> comp)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
-
-**Result:** Co-volume b in m³/mol.
-
-**It fails when:** A component field breaks a stated rule or the result is not finite.
-
-**Method:** Scales the critical molar volume by the family constant.
-
+- **C#:** `CubicEos.PureB(Family family, Component<double> comp)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite.
+- **Result:** Co-volume b in m³/mol.
+- **It fails when:** A component field breaks a stated rule or the result is not finite.
+- **Method:** Scales the critical molar volume by the family constant.
 ### new
-
-**C#:** `new Mixture<double>(Family family, Component<double>[] comps, double[]? kij = null)` makes a mixture; `Component<double>(tc, pc, omega)` makes a substance (`float` forms use `<float>`)
-
-**In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
-
-**Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
-
-**Result:** A Mixture that borrows the input slices.
-
-**It fails when:** Components are empty, a component is invalid, or kij breaks a stated rule.
-
-**Method:** Validates the component fields and interaction table before borrowing them.
-
+- **C#:** `new Mixture<double>(Family family, Component<double>[] comps, double[]? kij = null)` makes a mixture; `Component<double>(tc, pc, omega)` makes a substance (`float` forms use `<float>`)
+- **In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
+- **Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, or n * n finite entries < 1 in row order; exact symmetry and zero diagonal.
+- **Result:** A Mixture that borrows the input slices.
+- **It fails when:** Components are empty, a component is invalid, or kij breaks a stated rule.
+- **Method:** Validates the component fields and interaction table before borrowing them.
 ### mixture_params
-
-**C#:** `CubicEos.MixtureParams(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `MixParams<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
-
-**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
-
-**Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
-
+- **C#:** `CubicEos.MixtureParams(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `MixParams<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Combines the substances into one set of model values at your chosen temperature. Use it before finding volumes or phase properties.
+- **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
+- **Result:** MixParams: a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K).
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 ### mixture_d2a_dt2
-
-**C#:** `CubicEos.MixtureD2aDt2(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
-
-**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
-
-**Result:** The second derivative of a in Pa m⁶/(mol² K²).
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
-
+- **C#:** `CubicEos.MixtureD2aDt2(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
+- **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component.
+- **Result:** The second derivative of a in Pa m⁶/(mol² K²).
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 ### reduced
-
-**C#:** `CubicEos.Reduced(MixParams<double> parameters, double t, double p)` returns `ReducedValues<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
-
-**Inputs:** `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** Reduced with dimensionless A and B.
-
-**It fails when:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
-
-**Method:** Scales a and b with temperature, pressure and the gas constant.
-
+- **C#:** `CubicEos.Reduced(MixParams<double> parameters, double t, double p)` returns `ReducedValues<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
+- **Inputs:** `self`: MixParams with a in Pa m⁶/mol², b in m³/mol, and da_dt in Pa m⁶/(mol² K); da_dt is unused. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+- **Result:** Reduced with dimensionless A and B.
+- **It fails when:** It has no checks or error return; bad inputs or overflow can give nonfinite values.
+- **Method:** Scales a and b with temperature, pressure and the gas constant.
 ### z_roots
-
-**C#:** `CubicEos.ZRoots(Family family, double a, double b)` returns `Roots<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
-
-**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0.
-
-**Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
-
-**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
-
-**Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
-
+- **C#:** `CubicEos.ZRoots(Family family, double a, double b)` returns `Roots<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the possible volume states in the chosen model. Use it when you need to compare liquid and vapor states.
+- **Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0.
+- **Result:** Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots.
+- **It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+- **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 ### z_phase
-
-**C#:** `CubicEos.ZPhase(Family family, double a, double b, Phase phase)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
-
-**Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
-
-**Result:** One dimensionless compressibility factor Z > B.
-
-**It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
-
-**Method:** Selects from z_roots by size or residual Gibbs energy.
-
+- **C#:** `CubicEos.ZPhase(Family family, double a, double b, Phase phase)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
+- **Inputs:** `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie.
+- **Result:** One dimensionless compressibility factor Z > B.
+- **It fails when:** A or B breaks a stated rule, no root is greater than B, or a required result is not finite.
+- **Method:** Selects from z_roots by size or residual Gibbs energy.
 ### pressure
-
-**C#:** `CubicEos.Pressure(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double v)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
-
-**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `v` (m³/mol): finite volume > 0 and > the computed co-volume b. `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
-
-**Result:** Pressure in Pa; the returned finite value can be negative.
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Evaluates the chosen cubic pressure model without volume translation.
-
+- **C#:** `CubicEos.Pressure(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double v)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
+- **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `v` (m³/mol): finite volume > 0 and > the computed co-volume b. `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
+- **Result:** Pressure in Pa; the returned finite value can be negative.
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Evaluates the chosen cubic pressure model without volume translation.
 ### translated_volume
-
-**C#:** `CubicEos.TranslatedVolume(ReadOnlySpan<double> x, ReadOnlySpan<double> c, double v)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
-
-**Inputs:** `x` (1 or mol): finite amounts >= 0, with a finite sum > 0. `c` (m³/mol): one finite shift per entry of x; either sign. `v` (m³/mol): finite unshifted volume; either sign.
-
-**Result:** The shifted molar volume in m³/mol; it can be zero or negative.
-
-**It fails when:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
-
-**Method:** Subtracts the composition-weighted shift from v.
-
+- **C#:** `CubicEos.TranslatedVolume(ReadOnlySpan<double> x, ReadOnlySpan<double> c, double v)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
+- **Inputs:** `x` (1 or mol): finite amounts >= 0, with a finite sum > 0. `c` (m³/mol): one finite shift per entry of x; either sign. `v` (m³/mol): finite unshifted volume; either sign.
+- **Result:** The shifted molar volume in m³/mol; it can be zero or negative.
+- **It fails when:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
+- **Method:** Subtracts the composition-weighted shift from v.
 ### ln_phi_shift
-
-**C#:** `CubicEos.LnPhiShift(double c, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
-
-**Inputs:** `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** An additive dimensionless correction to ln phi.
-
-**It fails when:** An input breaks a stated rule or the result is not finite.
-
-**Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
-
+- **C#:** `CubicEos.LnPhiShift(double c, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
+- **Inputs:** `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+- **Result:** An additive dimensionless correction to ln phi.
+- **It fails when:** An input breaks a stated rule or the result is not finite.
+- **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 ### ln_phi
-
-**C#:** `CubicEos.LnPhi(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double[]` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
-
-**Inputs:**
+- **C#:** `CubicEos.LnPhi(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double[]` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
@@ -347,19 +230,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 - `out` (1): writable output with at least n entries.
 
-**Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
-
+- **Result:** Writes n dimensionless natural logarithms of fugacity coefficients.
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 ### residual_enthalpy
-
-**C#:** `CubicEos.ResidualEnthalpy(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
-
-**Inputs:**
+- **C#:** `CubicEos.ResidualEnthalpy(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
@@ -368,19 +245,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `z` (1): finite compressibility factor > 0 and > B at this state.
 - `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 
-**Result:** Residual enthalpy in J/mol.
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Combines the cubic residual-property terms with stable logarithms.
-
+- **Result:** Residual enthalpy in J/mol.
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### residual_entropy
-
-**C#:** `CubicEos.ResidualEntropy(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
-
-**Inputs:**
+- **C#:** `CubicEos.ResidualEntropy(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
@@ -389,19 +260,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `z` (1): finite compressibility factor > 0 and > B at this state.
 - `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 
-**Result:** Residual entropy in J/(mol K).
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Combines the cubic residual-property terms with stable logarithms.
-
+- **Result:** Residual entropy in J/(mol K).
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### residual_gibbs
-
-**C#:** `CubicEos.ResidualGibbs(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
-
-**Inputs:**
+- **C#:** `CubicEos.ResidualGibbs(Mixture<double> mixture, ReadOnlySpan<double> x, double t, double p, double z)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0.
@@ -410,159 +275,83 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `z` (1): finite compressibility factor > 0 and > B at this state.
 - `work` (temporary values): at least 3 * n entries (MIX_WORK * n).
 
-**Result:** Residual Gibbs energy in J/mol.
-
-**It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
-
-**Method:** Combines the cubic residual-property terms with stable logarithms.
-
+- **Result:** Residual Gibbs energy in J/mol.
+- **It fails when:** An input breaks a stated rule, the root factor is not positive, or a computed result is not finite.
+- **Method:** Combines the cubic residual-property terms with stable logarithms.
 ### rachford_rice
-
-**C#:** `CubicEos.RachfordRice(ReadOnlySpan<double> z, ReadOnlySpan<double> k)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
-
-**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry.
-
-**Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
-
-**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
-
-**Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
-
+- **C#:** `CubicEos.RachfordRice(ReadOnlySpan<double> z, ReadOnlySpan<double> k)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
+- **Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry.
+- **Result:** A dimensionless vapor fraction, which can be outside [0, 1] for a negative flash.
+- **It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps.
+- **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 ### phase_compositions
-
-**C#:** `CubicEos.PhaseCompositions(ReadOnlySpan<double> z, ReadOnlySpan<double> k, double v)` returns `PhaseCompositionsResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
-
-**Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry. `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
-
-**Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
-
-**It fails when:** An input breaks a stated rule or an output value is not finite.
-
-**Method:** Uses the component amount balance and multiplies liquid fractions by K.
-
+- **C#:** `CubicEos.PhaseCompositions(ReadOnlySpan<double> z, ReadOnlySpan<double> k, double v)` returns `PhaseCompositionsResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
+- **Inputs:** `z` (1 or mol): feed composition with one or more finite entries >= 0 and a finite sum > 0. `k` (1): exactly one finite K value > 0 per feed entry. `v` (1): finite vapor fraction; for each positive feed entry, 1 + v * (k - 1) must be > 0. `x`, `y` (1): writable liquid and vapor outputs, each with at least one slot per feed entry.
+- **Result:** Writes liquid x and vapor y; with a balance root, each phase sums to one.
+- **It fails when:** An input breaks a stated rule or an output value is not finite.
+- **Method:** Uses the component amount balance and multiplies liquid fractions by K.
 ### wilson_k
-
-**C#:** `CubicEos.WilsonK(Component<double> comp, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
-
-**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** A dimensionless K estimate.
-
-**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
-
-**Method:** Uses the Wilson correlation from supplied critical properties and omega.
-
+- **C#:** `CubicEos.WilsonK(Component<double> comp, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
+- **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+- **Result:** A dimensionless K estimate.
+- **It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### wilson_ln_k
-
-**C#:** `CubicEos.WilsonLnK(Component<double> comp, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
-
-**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** The dimensionless natural logarithm of the K estimate.
-
-**It fails when:** A component or state input breaks a stated rule or the result is not finite.
-
-**Method:** Uses the Wilson correlation from supplied critical properties and omega.
-
+- **C#:** `CubicEos.WilsonLnK(Component<double> comp, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
+- **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0.
+- **Result:** The dimensionless natural logarithm of the K estimate.
+- **It fails when:** A component or state input breaks a stated rule or the result is not finite.
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### wilson_pressure
-
-**C#:** `CubicEos.WilsonPressure(Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
-
-**Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0.
-
-**Result:** An estimated vapor pressure in Pa.
-
-**It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
-
-**Method:** Uses the Wilson correlation from supplied critical properties and omega.
-
+- **C#:** `CubicEos.WilsonPressure(Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
+- **Inputs:** `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0.
+- **Result:** An estimated vapor pressure in Pa.
+- **It fails when:** A component or state input breaks a stated rule or the result is not finite; an exponential can underflow to zero.
+- **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 ### wilson_bubble_pressure
-
-**C#:** `CubicEos.WilsonBubblePressure(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> x, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
-**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
-
-**Result:** The estimated bubble pressure in Pa.
-
-**It fails when:** An input breaks a stated rule, no finite result exists.
-
-**Method:** Combines pure Wilson pressures with composition weights.
-
+- **C#:** `CubicEos.WilsonBubblePressure(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> x, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+- **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
+- **Result:** The estimated bubble pressure in Pa.
+- **It fails when:** An input breaks a stated rule, no finite result exists.
+- **Method:** Combines pure Wilson pressures with composition weights.
 ### wilson_bubble_temperature
-
-**C#:** `CubicEos.WilsonBubbleTemperature(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> x, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
-
-**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** The estimated bubble temperature in K.
-
-**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
-
-**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
-
+- **C#:** `CubicEos.WilsonBubbleTemperature(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> x, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+- **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
+- **Result:** The estimated bubble temperature in K.
+- **It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+- **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### wilson_dew_pressure
-
-**C#:** `CubicEos.WilsonDewPressure(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> y, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
-**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
-
-**Result:** The estimated dew pressure in Pa.
-
-**It fails when:** An input breaks a stated rule, no finite result exists.
-
-**Method:** Combines pure Wilson pressures with composition weights.
-
+- **C#:** `CubicEos.WilsonDewPressure(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> y, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+- **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0.
+- **Result:** The estimated dew pressure in Pa.
+- **It fails when:** An input breaks a stated rule, no finite result exists.
+- **Method:** Combines pure Wilson pressures with composition weights.
 ### wilson_dew_temperature
-
-**C#:** `CubicEos.WilsonDewTemperature(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> y, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
-
-**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
-
-**Result:** The estimated dew temperature in K.
-
-**It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
-
-**Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
-
+- **C#:** `CubicEos.WilsonDewTemperature(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> y, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+- **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `p` (Pa): finite pressure > 0.
+- **Result:** The estimated dew temperature in K.
+- **It fails when:** An input breaks a stated rule, no finite result exists, or the temperature solver exceeds 100 steps.
+- **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 ### wilson_vapor_fraction
-
-**C#:** `CubicEos.WilsonVaporFraction(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> z, double t, double p)` returns `WilsonVaporFractionResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
-
-**Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. `k` (1): writable K output with at least n entries.
-
-**Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
-
-**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
-
-**Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
-
+- **C#:** `CubicEos.WilsonVaporFraction(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> z, double t, double p)` returns `WilsonVaporFractionResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+- **Inputs:** `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. `k` (1): writable K output with at least n entries.
+- **Result:** A dimensionless vapor fraction; writes K. The fraction can be outside [0, 1].
+- **It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+- **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 ### wilson_flash
-
-**C#:** `CubicEos.WilsonFlash(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> z, double t, double p)` returns `WilsonFlashResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
-
-**Inputs:**
+- **C#:** `CubicEos.WilsonFlash(ReadOnlySpan<Component<double>> comps, ReadOnlySpan<double> z, double t, double p)` returns `WilsonFlashResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+- **Inputs:**
 
 - `comps` (components): a nonempty slice; each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3].
 - `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
@@ -571,19 +360,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `k` (1): writable K output with at least n entries.
 - `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
 
-**Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
-
-**It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
-
-**Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
-
+- **Result:** A dimensionless vapor fraction; writes K and liquid x and vapor y. The fraction can be outside [0, 1].
+- **It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
+- **Method:** Computes Wilson K values, then solves the Rachford-Rice balance and phase compositions.
 ### pt_flash
-
-**C#:** `CubicEos.PtFlash(Mixture<double> mixture, ReadOnlySpan<double> z, double t, double p)` returns `PtFlashResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
-
-**Inputs:**
+- **C#:** `CubicEos.PtFlash(Mixture<double> mixture, ReadOnlySpan<double> z, double t, double p)` returns `PtFlashResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
@@ -592,19 +375,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `work` (temporary values): at least 6 * n entries (FLASH_WORK * n).
 - `x`, `y` (1): writable liquid and vapor outputs, each with at least n entries.
 
-**Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
-
-**It fails when:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point.
-
-**Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
-
+- **Result:** Flash with phase, vapor fraction v, liquid and vapor Z, and iteration count; writes x and y. Liquid and Vapor give both compositions as the normalized feed; Single marks a trivial solution and has a NaN vapor fraction.
+- **It fails when:** An input breaks a stated rule, a property is unavailable or nonfinite, or an iteration fails; flash limit is 500 steps. It does not run stability_test and can converge slowly near a critical point.
+- **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 ### tangent_plane_distance
-
-**C#:** `CubicEos.TangentPlaneDistance(Mixture<double> mixture, ReadOnlySpan<double> z, ReadOnlySpan<double> w, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
-
-**Inputs:**
+- **C#:** `CubicEos.TangentPlaneDistance(Mixture<double> mixture, ReadOnlySpan<double> z, ReadOnlySpan<double> w, double t, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
@@ -613,19 +390,13 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `p` (Pa): finite pressure > 0.
 - `work` (temporary values): at least 5 * n entries.
 
-**Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
-
-**It fails when:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
-
-**Method:** Compares the feed and trial using stable-root log fugacity coefficients.
-
+- **Result:** A dimensionless tangent-plane distance. Zero trial fractions contribute zero.
+- **It fails when:** An input breaks a stated rule, a positive trial entry has zero feed amount, a model calculation fails, or the result is nonfinite.
+- **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 ### stability_test
-
-**C#:** `CubicEos.StabilityTest(Mixture<double> mixture, ReadOnlySpan<double> z, double t, double p)` returns `StabilityTestResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
-
-**Inputs:**
+- **C#:** `CubicEos.StabilityTest(Mixture<double> mixture, ReadOnlySpan<double> z, double t, double p)` returns `StabilityTestResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+- **Inputs:**
 
 - `mix` (no unit): a checked Mixture, made with new.
 - `z` (1 or mol): feed composition with n finite entries >= 0 and a finite sum > 0.
@@ -634,87 +405,47 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 - `work` (temporary values): at least 6 * n entries.
 - `out` (1): writable trial-composition output with at least n entries.
 
-**Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
-
-**It fails when:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps.
-
-**Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
-
+- **Result:** The smaller dimensionless trial energy and its normalized composition in out; a negative value indicates instability. Zero can indicate a trivial trial, so this is a two-trial test, not a global proof.
+- **It fails when:** An input breaks a stated rule, a model calculation fails, a trial amount underflows, a result is nonfinite, or a trial exceeds 500 steps.
+- **Method:** Refines vapor-like and liquid-like Wilson trials by successive substitution.
 ### saturation_pressure
-
-**C#:** `CubicEos.SaturationPressure(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
-
-**Result:** Saturation pressure in Pa.
-
-**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
-
-**Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
-
+- **C#:** `CubicEos.SaturationPressure(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
+- **Result:** Saturation pressure in Pa.
+- **It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+- **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 ### saturation_z
-
-**C#:** `CubicEos.SaturationZ(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
-
-**Result:** Two dimensionless Z values in liquid, vapor order.
-
-**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
-
-**Method:** Solves saturation pressure, then selects the smallest and largest roots.
-
+- **C#:** `CubicEos.SaturationZ(Family family, Component<double> comp, double t)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `t` (K): finite temperature > 0 and < tc.
+- **Result:** Two dimensionless Z values in liquid, vapor order.
+- **It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+- **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 ### saturation_temperature
-
-**C#:** `CubicEos.SaturationTemperature(Family family, Component<double> comp, double p)` returns `double` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
-
-**Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `p` (Pa): finite pressure > 0 and < pc.
-
-**Result:** Saturation temperature in K.
-
-**It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
-
-**Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
-
+- **C#:** `CubicEos.SaturationTemperature(Family family, Component<double> comp, double p)` returns `double` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+- **Inputs:** `family` (no unit): any Family choice. `comp` (component): tc > 0 K, pc > 0 Pa, omega in [-1, 3]; all fields finite. `p` (Pa): finite pressure > 0 and < pc.
+- **Result:** Saturation temperature in K.
+- **It fails when:** An input is invalid, the temperature is at or above tc or the pressure is at or above pc as applicable, no finite phase state is available, or a saturation solver exceeds 100 steps.
+- **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 ### bubble_pressure
-
-**C#:** `CubicEos.BubblePressure(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `BubblePressureResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
-
-**Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries.
-
-**Result:** Pressure in Pa and the normalized new-phase composition in y.
-
-**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
-
-**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
-
+- **C#:** `CubicEos.BubblePressure(Mixture<double> mixture, ReadOnlySpan<double> x, double t)` returns `BubblePressureResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+- **Inputs:** `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries.
+- **Result:** Pressure in Pa and the normalized new-phase composition in y.
+- **It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+- **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### dew_pressure
-
-**C#:** `CubicEos.DewPressure(Mixture<double> mixture, ReadOnlySpan<double> y, double t)` returns `DewPressureResult<double>` (an overload with `float` gives the f32 form)
-
-**In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
-
-**Inputs:** `mix` (no unit): a checked Mixture, made with new. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `x` (1): writable new-phase composition with at least n entries.
-
-**Result:** Pressure in Pa and the normalized new-phase composition in x.
-
-**It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
-
-**Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
-
+- **C#:** `CubicEos.DewPressure(Mixture<double> mixture, ReadOnlySpan<double> y, double t)` returns `DewPressureResult<double>` (an overload with `float` gives the f32 form)
+- **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+- **Inputs:** `mix` (no unit): a checked Mixture, made with new. `y` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `x` (1): writable new-phase composition with at least n entries.
+- **Result:** Pressure in Pa and the normalized new-phase composition in x.
+- **It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.
+- **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 ### mixtureCheck
-
-**C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)
-
-**In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
+- **C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)
+- **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
 
 Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
 
