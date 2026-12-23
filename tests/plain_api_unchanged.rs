@@ -58,10 +58,11 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
                 for precision in ["f64", "f32"] {
                     for point in 0..3 {
                         assert!(
-                            observations
-                                .keys()
-                                .any(|key| key.starts_with(&format!("bits::{name}::"))
-                                    && key.ends_with(&format!("::{precision}::{point}"))),
+                            observations.iter().any(|(key, value)| {
+                                key.starts_with(&format!("bits::{name}::"))
+                                    && key.ends_with(&format!("::{precision}"))
+                                    && value.split(';').any(|sample| sample.starts_with(&format!("{point}=")))
+                            }),
                             "missing scalar observation: {name} {precision} {point}"
                         );
                     }

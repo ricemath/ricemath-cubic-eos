@@ -4,7 +4,6 @@ import re
 from pathlib import Path
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -109,26 +108,26 @@ def classification(name: str, signature: str) -> tuple[str, str, str]:
 
 def numeric_seams() -> str:
     """Calculate limiting values and one-sided derivatives at formula switches."""
-    w = mpf("0.491")
+    w = mp.mpf("0.491")
 
-    def low(x: mpf) -> mpf:
-        return mpf("0.37464") + mpf("1.54226") * x - mpf("0.26992") * x * x
+    def low(x):
+        return mp.mpf("0.37464") + mp.mpf("1.54226") * x - mp.mpf("0.26992") * x * x
 
-    def high(x: mpf) -> mpf:
+    def high(x):
         return (
-            mpf("0.379642")
-            + mpf("1.48503") * x
-            - mpf("0.164423") * x * x
-            + mpf("0.016666") * x**3
+            mp.mpf("0.379642")
+            + mp.mpf("1.48503") * x
+            - mp.mpf("0.164423") * x * x
+            + mp.mpf("0.016666") * x**3
         )
 
-    tc, pc, t = mpf(400), mpf(4000000), mpf(300)
-    ac = mpf("0.4572355289213822") * (mpf("8.31446261815324") * tc) ** 2 / pc
+    tc, pc, t = mp.mpf(400), mp.mpf(4000000), mp.mpf(300)
+    ac = mp.mpf("0.4572355289213822") * (mp.mpf("8.31446261815324") * tc) ** 2 / pc
 
-    def al(m: mpf) -> mpf:
+    def al(m):
         return (1 + m * (1 - mp.sqrt(t / tc))) ** 2
 
-    def da(m: mpf) -> mpf:
+    def da(m):
         return -ac * m * (1 + m * (1 - mp.sqrt(t / tc))) / (tc * mp.sqrt(t / tc))
 
     lines = [
@@ -139,10 +138,10 @@ def numeric_seams() -> str:
         "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for name, transform, sigma in (
-        ("m_factor", lambda x: x, mpf("0.01")),
-        ("alpha", al, mpf("0.01")),
-        ("pure_a", lambda m: ac * al(m), mpf("0.01")),
-        ("pure_da_dt", da, mpf("0.0001")),
+        ("m_factor", lambda x: x, mp.mpf("0.01")),
+        ("alpha", al, mp.mpf("0.01")),
+        ("pure_a", lambda m: ac * al(m), mp.mpf("0.01")),
+        ("pure_da_dt", da, mp.mpf("0.0001")),
     ):
         left, right = transform(low(w)), transform(high(w))
         step = right - left
@@ -165,11 +164,11 @@ def numeric_seams() -> str:
 
 def mc_seams(lines: list[str]) -> str:
     """Append Mathias-Copeman and stable logarithm seam values."""
-    tc = mpf(400)
+    tc = mp.mpf(400)
     # MC one-sided polynomials in u, with all derivatives taken before evaluation at u=1.
-    c1, c2, c3 = mpf("0.7"), mpf("0.2"), mpf("0.1")
+    c1, c2, c3 = mp.mpf("0.7"), mp.mpf("0.2"), mp.mpf("0.1")
 
-    def left(u: mpf) -> mpf:
+    def left(u):
         return (
             1
             + c1 * (1 - mp.sqrt(u))
@@ -177,7 +176,7 @@ def mc_seams(lines: list[str]) -> str:
             + c3 * (1 - mp.sqrt(u)) ** 3
         ) ** 2
 
-    def right(u: mpf) -> mpf:
+    def right(u):
         return (1 + c1 * (1 - mp.sqrt(u))) ** 2
 
     lines.extend(
@@ -192,9 +191,9 @@ def mc_seams(lines: list[str]) -> str:
         ]
     )
     for order, sigma in (
-        (0, mpf("0.01")),
-        (1, mpf("0.0001")),
-        (2, mpf("0.000001")),
+        (0, mp.mpf("0.01")),
+        (1, mp.mpf("0.0001")),
+        (2, mp.mpf("0.000001")),
     ):
         lv, rv = (
             mp.diff(left, 1, order) / tc**order,
@@ -224,14 +223,14 @@ def mc_seams(lines: list[str]) -> str:
             "|---|---:|---:|---:|---:|---|",
         ]
     )
-    for offset in (mpf("0.5"), mpf("1.5")):
-        z = offset + mpf("0.01")
+    for offset in (mp.mpf("0.5"), mp.mpf("1.5")):
+        z = offset + mp.mpf("0.01")
 
-        def f(x: mpf) -> mpf:
-            return mp.log1p((x - 1) - mpf("0.01"))
+        def f(x):
+            return mp.log1p((x - 1) - mp.mpf("0.01"))
 
-        def g(x: mpf) -> mpf:
-            return mp.log(x - mpf("0.01"))
+        def g(x):
+            return mp.log(x - mp.mpf("0.01"))
 
         lines.append(
             f"| Z={mp.nstr(z)} | {mp.nstr(g(z) - f(z), 18)} | "
@@ -241,26 +240,26 @@ def mc_seams(lines: list[str]) -> str:
     return "\n".join(lines)
 
 
-def pr_m(w: mpf, *, heavy: bool) -> mpf:
+def pr_m(w, *, heavy: bool):
     """Evaluate each side of the source PR78 polynomial."""
     if heavy:
         return (
-            mpf("0.379642")
-            + mpf("1.48503") * w
-            - mpf("0.164423") * w * w
-            + mpf("0.016666") * w**3
+            mp.mpf("0.379642")
+            + mp.mpf("1.48503") * w
+            - mp.mpf("0.164423") * w * w
+            + mp.mpf("0.016666") * w**3
         )
-    return mpf("0.37464") + mpf("1.54226") * w - mpf("0.26992") * w * w
+    return mp.mpf("0.37464") + mp.mpf("1.54226") * w - mp.mpf("0.26992") * w * w
 
 
-def saturation_state(t: mpf, w: mpf, *, heavy: bool) -> tuple[mpf, ...]:
+def saturation_state(t, w, *, heavy: bool):
     """Solve the two cubic roots and equal chemical potentials independently."""
-    tc, pc = mpf(400), mpf(4000000)
-    oa, ob = mpf("0.4572355289213822"), mpf("0.07779607390388846")
+    tc, pc = mp.mpf(400), mp.mpf(4000000)
+    oa, ob = mp.mpf("0.4572355289213822"), mp.mpf("0.07779607390388846")
     q = oa / ob * tc / t * (1 + pr_m(w, heavy=heavy) * (1 - mp.sqrt(t / tc))) ** 2
     d = 2 * mp.sqrt(2)
 
-    def polynomial(z: mpf, b: mpf) -> mpf:
+    def polynomial(z, b):
         return (
             z**3
             - (1 - b) * z * z
@@ -268,7 +267,7 @@ def saturation_state(t: mpf, w: mpf, *, heavy: bool) -> tuple[mpf, ...]:
             - (q * b * b - b * b - b**3)
         )
 
-    def phi(z: mpf, b: mpf) -> mpf:
+    def phi(z, b):
         return (
             z
             - 1
@@ -276,37 +275,37 @@ def saturation_state(t: mpf, w: mpf, *, heavy: bool) -> tuple[mpf, ...]:
             - q / d * mp.log((z + (1 + mp.sqrt(2)) * b) / (z + (1 - mp.sqrt(2)) * b))
         )
 
-    def equations(zl: mpf, zv: mpf, b: mpf) -> tuple[mpf, ...]:
+    def equations(zl, zv, b):
         return polynomial(zl, b), polynomial(zv, b), phi(zl, b) - phi(zv, b)
 
-    b0 = ob * tc / t * mp.exp(mpf("5.373") * (1 + w) * (1 - tc / t))
-    zl, zv, b = mp.findroot(equations, (b0 * mpf("1.3"), mpf("0.9"), b0))
+    b0 = ob * tc / t * mp.exp(mp.mpf("5.373") * (1 + w) * (1 - tc / t))
+    zl, zv, b = mp.findroot(equations, (b0 * mp.mpf("1.3"), mp.mpf("0.9"), b0))
     assert b > 0
     assert zl > b
     assert zv > zl
     return b * pc * t / (ob * tc), zl, zv
 
 
-def inverse_saturation(w: mpf, target: mpf, *, heavy: bool) -> mpf:
+def inverse_saturation(w, target, *, heavy: bool):
     """Invert the independent saturation solution at fixed pressure."""
     return mp.findroot(
         lambda t: saturation_state(t, w, heavy=heavy)[0] - target,
-        (mpf(299), mpf(301)),
+        (mp.mpf(299), mp.mpf(301)),
     )
 
 
 def tie_example() -> str:
     """Calculate the Gibbs tie and one-sided root slopes at fixed B."""
-    b = mpf("0.05")
+    b = mp.mpf("0.05")
 
-    def equations(zl: mpf, zv: mpf, a: mpf) -> tuple[mpf, ...]:
+    def equations(zl, zv, a):
         fl = zl**3 - (1 + b) * zl * zl + a * zl - a * b
         fv = zv**3 - (1 + b) * zv * zv + a * zv - a * b
         gl = zl - 1 - mp.log(zl - b) - a / zl
         gv = zv - 1 - mp.log(zv - b) - a / zv
         return fl, fv, gl - gv
 
-    zl, zv, a = mp.findroot(equations, (mpf("0.08"), mpf("0.7"), mpf("0.24")))
+    zl, zv, a = mp.findroot(equations, (mp.mpf("0.08"), mp.mpf("0.7"), mp.mpf("0.24")))
     sl = -(zv - b) / (3 * zv * zv - 2 * (1 + b) * zv + a)
     sr = -(zl - b) / (3 * zl * zl - 2 * (1 + b) * zl + a)
     return (
@@ -329,7 +328,7 @@ def equilibrium_seams() -> str:
         ),
         "|---|---:|---:|---:|---:|---:|---|",
     ]
-    b, total = mpf("0.05"), mpf("1.05")
+    b, total = mp.mpf("0.05"), mp.mpf("1.05")
     for sign, phase in ((-1, "liquid appears"), (1, "vapor disappears")):
         zd = (total + 3 * b + sign * mp.sqrt((total + 3 * b) ** 2 - 16 * total * b)) / 4
         a = zd**2 * (total - zd) / (zd - b)
@@ -354,12 +353,12 @@ def equilibrium_seams() -> str:
             "|---|---:|---:|---:|---:|---:|---:|---|",
         ]
     )
-    w, t = mpf("0.491"), mpf(300)
+    w, t = mp.mpf("0.491"), mp.mpf(300)
     low, high = saturation_state(t, w, heavy=False), saturation_state(t, w, heavy=True)
     for field, name, sigma in (
-        (0, "saturation_pressure (Pa)", mpf(10000)),
-        (1, "saturation_z liquid", mpf("0.01")),
-        (2, "saturation_z vapor", mpf("0.01")),
+        (0, "saturation_pressure (Pa)", mp.mpf(10000)),
+        (1, "saturation_z liquid", mp.mpf("0.01")),
+        (2, "saturation_z vapor", mp.mpf("0.01")),
     ):
         sl = mp.diff(
             lambda x, field=field: saturation_state(t, x, heavy=False)[field], w
@@ -379,8 +378,8 @@ def equilibrium_seams() -> str:
     tr = inverse_saturation(w, target, heavy=True)
     sl = mp.diff(lambda x: inverse_saturation(x, target, heavy=False), w)
     sr = mp.diff(lambda x: inverse_saturation(x, target, heavy=True), w)
-    values = [tl, tr, tr - tl, sl, sr, mpf(1)]
-    verdict = "corner" if abs(tr - tl) <= mpf("0.01") else "jump"
+    values = [tl, tr, tr - tl, sl, sr, mp.mpf(1)]
+    verdict = "corner" if abs(tr - tl) <= mp.mpf("0.01") else "jump"
     lines.append(
         f"| saturation_temperature (K), fixed P={mp.nstr(target, 12)} Pa | "
         + " | ".join(str(mp.nstr(v, 18)) for v in values)
