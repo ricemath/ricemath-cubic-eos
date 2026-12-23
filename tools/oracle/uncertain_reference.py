@@ -148,17 +148,12 @@ def shift(a: Num, b: Num, d: Num) -> Num:
     return -(a * d) / (R * b)
 
 
-def mpl(v: Sequence[float]) -> list[Num]:
-    """Return the inputs as mpf numbers."""
-    return [mpf(i) for i in v]
-
-
 def rows_b() -> Iterator[Row]:
     """Yield the pure_b rows."""
     for fam in range(4):
         ob = consts(fam)[1]
         for tc, pc, w in COMPS:
-            x = mpl([tc, pc, w])
+            x = list(map(mpf, [tc, pc, w])
             g = [ob * R / x[1], -ob * R * x[0] / x[1] ** 2, 0]
             yield ("pure_b", fam, "-", "-", [tc, pc, w], "b", ob * R * x[0] / x[1], g)
 
@@ -170,11 +165,11 @@ def rows_alpha() -> Iterator[Row]:
             for t in (0.7 * tc, 1.3 * tc):
                 for k, nm in enumerate(["value", "d1", "d2"]):
                     g2 = lambda a, d, k=k, form=form: mp.diff(partial(alpha_f, form, a), d, k)
-                    xs = mpl([tc, t])
+                    xs = list(map(mpf, [tc, t])
                     yield ("alpha_derivs", 1, form, "-", [tc, t], nm, g2(*xs), grads(g2, xs))
                     for fam in (1, 2):
                         g = partial(a_deriv, (consts(fam)[0], form, k))
-                        x = mpl([tc, pc, w, t])
+                        x = list(map(mpf, [tc, pc, w, t])
                         yield (
                             "pure_a_derivs",
                             fam,
@@ -195,7 +190,7 @@ def rows_pressure() -> Iterator[Row]:
             for t, v in ((0.9 * tc, 1e-3), (0.9 * tc, 2.0e-4)):
                 ins = [tc, pc, w, t, v]
                 g = partial(pressure_f, (fam, form))
-                yield ("pressure_alpha", fam, form, "-", ins, "p", g(*mpl(ins)), grads(g, mpl(ins)))
+                yield ("pressure_alpha", fam, form, "-", ins, "p", g(*list(map(mpf, ins)), grads(g, list(map(mpf, ins)))
 
 
 def rows_z() -> Iterator[Row]:
@@ -206,7 +201,7 @@ def rows_z() -> Iterator[Row]:
         for fam in range(4):
             for t, p, ph in states:
                 ins = [tc, pc, w, t, p]
-                x = mpl(ins)
+                x = list(map(mpf, ins)
                 roots = cubic_roots(fam, *ab(fam, form, x))
                 z = roots[-1] if ph == 1 else roots[0]
                 gz = root_grad(fam, form, z, x)
@@ -223,7 +218,7 @@ def rows_wilson() -> Iterator[Row]:
     """Yield the ln_phi_shift and Wilson rows."""
     for c in (1e-5, -2e-5):
         for t, p in ((300.0, 1e5), (450.0, 5e6)):
-            x = mpl([c, t, p])
+            x = list(map(mpf, [c, t, p])
             yield (
                 "ln_phi_shift",
                 0,
@@ -240,7 +235,7 @@ def rows_wilson() -> Iterator[Row]:
             kinds = (("wilson_k", "k", "k", 5), ("wilson_ln_k", "lnk", "ln_k", 5))
             for fn, kind, nm, n in (*kinds, ("wilson_pressure", "p", "p", 4)):
                 f = partial(wilson, kind)
-                yield (fn, 0, "-", "-", ins[:n], nm, f(*mpl(ins[:n])), grads(f, mpl(ins[:n])))
+                yield (fn, 0, "-", "-", ins[:n], nm, f(*list(map(mpf, ins[:n])), grads(f, list(map(mpf, ins[:n])))
 
 
 def rows() -> Iterator[Row]:
