@@ -130,7 +130,7 @@ The calculation returns amounts and <abbr title="The amounts or mole fractions o
 - **<abbr title="an energy measure used at fixed temperature and volume.">[Helmholtz energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy)</abbr>:** an energy measure used at fixed temperature and volume.
 - **<abbr title="the constant that relates pressure, volume, amount and temperature in an ideal gas.">[Gas constant](https://en.wikipedia.org/wiki/Gas_constant)</abbr>:** the constant that relates pressure, volume, amount and temperature in an ideal gas.
 - **<abbr title="the square root of the product of two values.">[Geometric mean](https://en.wikipedia.org/wiki/Geometric_mean)</abbr>:** the square root of the product of two values.
-- **<abbr title="removal of a known root to reduce the degree of an equation.">[Deflation](https://en.wikipedia.org/wiki/Polynomial_deflation)</abbr>:** removal of a known root to reduce the degree of an equation.
+- **<abbr title="removal of a known root to reduce the degree of an equation.">[Deflation](https://en.wikipedia.org/wiki/Polynomial_long_division)</abbr>:** removal of a known root to reduce the degree of an equation.
 - **<abbr title="a sum of terms with whole-number powers of a variable.">[Polynomial](https://en.wikipedia.org/wiki/Polynomial)</abbr>:** a sum of terms with whole-number powers of a variable.
 - **<abbr title="one repeat of a solver update.">[Iteration](https://en.wikipedia.org/wiki/Iteration)</abbr>:** one repeat of a solver update.
 - **<abbr title="a solver reaching its required small change or error.">[Convergence](https://en.wikipedia.org/wiki/Rate_of_convergence)</abbr>:** a solver reaching its required small change or error.
@@ -166,13 +166,13 @@ The calculation returns amounts and <abbr title="The amounts or mole fractions o
 - **<abbr title="the library trait that provides number operations for f32 and f64.">Float</abbr>:** the library trait that provides number operations for f32 and f64.
 - **<abbr title="the math library used for the elementary number operations.">libm</abbr>:** the math library used for the elementary number operations.
 
-- **<abbr title="the share of the total amount that is in the gas phase.">[Vapor fraction](https://en.wikipedia.org/wiki/Vapor_quality)</abbr>:** the share of the total amount that is in the gas phase.
+- **<abbr title="the share of the total amount that is in the gas phase.">[Vapor fraction](https://en.wikipedia.org/wiki/Flash_evaporation)</abbr>:** the share of the total amount that is in the gas phase.
 - **<abbr title="a check for whether a single phase can lower its energy by separating.">[Stability test](https://en.wikipedia.org/wiki/Thermodynamic_equilibrium)</abbr>:** a check for whether a single phase can lower its energy by separating.
 - **<abbr title="a curve of conditions where a mixture starts to separate into liquid and vapor.">[Phase envelope](https://en.wikipedia.org/wiki/Phase_diagram)</abbr>:** a curve of conditions where a mixture starts to separate into liquid and vapor.
 - **<abbr title="the energy needed per degree of temperature change under stated conditions.">[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity)</abbr>:** the energy needed per degree of temperature change under stated conditions.
 - **<abbr title="a flash that finds temperature from pressure and an enthalpy or entropy target.">[Caloric flash](https://en.wikipedia.org/wiki/Flash_evaporation)</abbr>:** a flash that finds temperature from pressure and an enthalpy or entropy target.
 - **<abbr title="a rule that combines pure-substance parameters into mixture parameters.">[Mixing rule](https://en.wikipedia.org/wiki/Combining_rules)</abbr>:** a rule that combines pure-substance parameters into mixture parameters.
-- **<abbr title="the difference between a mixture&#x27;s Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.">[Excess Gibbs energy](https://en.wikipedia.org/wiki/Excess_Gibbs_energy)</abbr>:** the difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.
+- **<abbr title="the difference between a mixture&#x27;s Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.">[Excess Gibbs energy](https://en.wikipedia.org/wiki/Excess_molar_quantity)</abbr>:** the difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.
 - **<abbr title="a factor that corrects ideal-mixture behavior for a component.">[Activity coefficient](https://en.wikipedia.org/wiki/Activity_coefficient)</abbr>:** a factor that corrects ideal-mixture behavior for a component.
 - **<abbr title="a table whose entry for a component pair may differ when the pair order is reversed.">[Asymmetric matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics))</abbr>:** a table whose entry for a component pair may differ when the pair order is reversed.
 
@@ -781,7 +781,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 ### phase_compositions
 **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
 
-**More detail:** The [flash amount balance](https://en.wikipedia.org/wiki/Flash_evaporation) divides each feed share by one plus vapor fraction times K minus one. Multiplying that liquid share by K gives the vapor share. Each positive feed contribution needs a positive denominator; both phase sums equal one when the supplied fraction solves the balance.
+**More detail:** The [flash amount balance](https://en.wikipedia.org/wiki/Flash_evaporation) divides each feed share by one plus the product of vapor fraction and the difference between K and one. Multiplying that liquid share by K gives the vapor share. Each positive feed contribution needs a positive denominator; both phase sums equal one when the supplied fraction solves the balance.
 
 **How it fits:** Call [`rachford_rice`](#rachford_rice) first, or use [`wilson_flash`](#wilson_flash) to estimate K and perform both steps.
 
@@ -1018,7 +1018,7 @@ Import these functions from `fugacity`.
 ### saturation_pressure
 **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
 
-**More detail:** Pure-fluid [vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium) requires equal liquid and vapor fugacity. The method varies log pressure using guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) until the two root coefficients agree. It requires a subcritical state where distinct liquid and vapor roots can be found.
+**More detail:** Pure-fluid [vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium) requires equal liquid and vapor fugacity. The method varies log pressure using guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) until the two root coefficients agree. It requires temperature below the critical temperature and allows 100 updates to find distinct liquid and vapor roots.
 
 **How it fits:** Use [`wilson_pressure`](#wilson_pressure) for a starting estimate or [`saturation_z`](#saturation_z) when both phase roots are needed.
 
@@ -1048,7 +1048,7 @@ Import these functions from `fugacity`.
 ### saturation_temperature
 **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
 
-**More detail:** This inverts the pure-fluid [saturation relation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium). Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust temperature until the model saturation pressure matches the supplied pressure. The solve requires subcritical coexistence and can fail when a valid temperature bracket is unavailable.
+**More detail:** This inverts the pure-fluid [saturation relation](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium). Guarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) adjust temperature until the model saturation pressure matches the supplied pressure. Pressure must be below critical pressure; the temperature solver permits 100 updates and uses the Clapeyron saturation slope.
 
 **How it fits:** Use [`saturation_pressure`](#saturation_pressure) for the forward calculation or [`wilson_dew_temperature`](#wilson_dew_temperature) for a quick estimate.
 
@@ -1622,7 +1622,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **In plain words:** Finds a and b with the Huron-Vidal rule from the molar excess Gibbs energy and ln gamma that you give. The interaction matrix is not used.
 
-**More detail:** The Huron–Vidal [mixing rule](https://en.wikipedia.org/wiki/Excess_Gibbs_energy) adjusts attraction to match caller-supplied excess Gibbs energy in the model's limiting state. Co-volume remains a composition-weighted sum. Supplied activity coefficients provide the component partial terms; the library does not fit or evaluate an activity model.
+**More detail:** The Huron–Vidal [mixing rule](https://en.wikipedia.org/wiki/Excess_molar_quantity) adjusts attraction to match caller-supplied excess Gibbs energy in the model's limiting state. Co-volume remains a composition-weighted sum. Supplied activity coefficients provide the component partial terms; the library does not fit or evaluate an activity model.
 
 **How it fits:** Use [`ln_phi_ge`](#ln_phi_ge) with the filled work slice, or [`wong_sandler_params`](#wong_sandler_params) when co-volume must also follow the excess-energy rule.
 
