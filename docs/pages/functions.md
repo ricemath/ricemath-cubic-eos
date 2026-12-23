@@ -4,13 +4,94 @@
 
 ## In plain words
 
-This library helps you calculate how gases and liquids behave.
-It helps you find the pressure in a tank or the space that a gas or liquid needs.
-It can also estimate how much of a mixture becomes gas when you cool it.
-Engineers and scientists can use it in their own programs.
-For example, an engineer can estimate how much liquid forms when a gas mixture cools in a tank.
-You must supply the properties of each substance in the mixture.
+This library helps you estimate the pressure in a tank and how much space a gas or liquid needs.
+It also estimates how much liquid forms when you cool a mixture.
+
+You supply the properties of each substance, called a <abbr title="One substance in a mixture.">component</abbr>.
 The library has no table of substance properties.
+It uses a <abbr title="A mathematical model that relates pressure, temperature and volume.">cubic equation of state (EOS)</abbr> to describe the mixture.
+Here, cubic means that the volume equation has a highest power of three.
+A model result is an estimate whose accuracy depends on your substance data and model choice.
+
+#### What you can do with it
+
+- [Find the pressure in a vessel](#pressure) from its temperature and <abbr title="Volume per mole, in cubic metres per mole.">molar volume</abbr>.
+- [Find possible liquid and gas volumes](#z_roots) at a chosen temperature and pressure.
+- [Calculate liquid and gas amounts](#pt_flash_stable) for a <abbr title="The mixture before it separates.">feed</abbr> at a set pressure and temperature.
+  This calculation is called a <abbr title="A calculation of the liquid and vapor shares and their compositions.">flash</abbr>.
+- [Find when the first liquid drop forms](#dew_pressure) as pressure changes.
+- [Calculate an energy correction](#residual_enthalpy) for a heat balance using <abbr title="An energy measure used to calculate heat transfer at constant pressure.">enthalpy</abbr>.
+- [Find temperature from an energy target](#ph_flash) when pressure and enthalpy are known.
+
+#### Who uses it
+
+- Process engineers estimate the liquid collected in a <abbr title="A container with separate outlets for liquid and vapor.">separator</abbr>.
+- Mechanical engineers estimate pressure changes in a vessel as its contents warm.
+- Chemical researchers compare model choices against measurements for their mixtures.
+- Software developers put these calculations into simulation programs and equipment tools.
+
+#### Main topics
+
+- [Model choices and pure substances](#model-choices-and-pure-substances).
+  Choose a pressure model and prepare the data for one substance.
+- [Mixtures and scaled parameters](#mixtures-and-scaled-parameters).
+  Combine substance data into the values that the pressure model needs.
+- [Volumes and phase roots](#volumes-and-phase-roots).
+  Find the possible volume states and select a liquid or gas state.
+- [Fugacity and residual properties](#fugacity-and-residual-properties).
+  Compare the tendency of substances to move between liquid and gas, and calculate corrections to energy properties.
+- [Phase amounts from supplied ratios](#phase-amounts-from-supplied-ratios).
+  Find liquid and gas shares when you already know how each substance divides between them.
+- [Wilson estimates](#wilson-estimates).
+  Make quick starting estimates before a more detailed calculation.
+- [Equilibrium flash and stability](#equilibrium-flash-and-stability).
+  Calculate the split and check whether a single state can separate.
+- [Saturation and first drops or bubbles](#saturation-and-first-drops-or-bubbles).
+  Find conditions where liquid and gas begin to coexist.
+- [Batch functions](#batch-functions).
+  Apply the same calculation to several inputs in one call.
+- [Number operations through Float](#number-operations-through-float).
+  Use the common number operations that support both available precisions.
+- [Caloric flashes](#caloric-flashes-rust).
+  Find temperature from pressure and an energy target.
+- [Boundary curves and critical points](#phase_envelope).
+  Follow where separation begins and find where liquid and gas become indistinguishable.
+- [Alternative mixing rules](#excess-gibbs-mixing-rules-and-asymmetric-interaction-matrices).
+  Supply extra mixture information when the default rule does not suit your model.
+- [Caller-supplied alpha functions](#caller-supplied-alpha-functions).
+  Choose another rule for how particle attraction changes with temperature.
+
+#### A short worked example
+
+Suppose a feed contains equal amounts of two components.
+You already know their <abbr title="The ratio of a component's vapor mole fraction to its liquid mole fraction.">K values</abbr>: 2 and 0.5.
+The <abbr title="The amount balance used to find the vapor share from K values.">Rachford-Rice equation</abbr> gives a gas share of 0.5.
+Half the total amount is gas and half is liquid.
+The liquid <abbr title="A component's share of the total amount, counted in moles.">mole fractions</abbr> are 1/3 and 2/3.
+The gas mole fractions are 2/3 and 1/3.
+For example, the first component's total share is `0.5 * (1/3) + 0.5 * (2/3) = 0.5`.
+
+```rust
+use ricemath_cubic_eos::{rachford_rice, phase_compositions};
+let feed = [0.5_f64, 0.5];
+let k = [2.0, 0.5];
+let gas_share = rachford_rice(&feed, &k).unwrap();
+let (mut liquid, mut gas) = ([0.0; 2], [0.0; 2]);
+phase_compositions(&feed, &k, gas_share, &mut liquid, &mut gas).unwrap();
+assert!((gas_share - 0.5).abs() < 1e-14);
+assert!((liquid[0] - 1.0 / 3.0).abs() < 1e-14);
+assert!((liquid[1] - 2.0 / 3.0).abs() < 1e-14);
+assert!((gas[0] - 2.0 / 3.0).abs() < 1e-14);
+assert!((gas[1] - 1.0 / 3.0).abs() < 1e-14);
+```
+
+This example checks the amount balance for supplied K values.
+Use [a flash at set pressure and temperature](#pt_flash_stable) when the model must determine the split instead.
+
+![A feed enters a separator; gas leaves above and liquid leaves below.](../images/overview-separator.svg)
+
+The separator drawing is an illustration, not to scale.
+The calculation returns amounts and compositions; it does not size a separator.
 
 ## Words to know
 
@@ -84,6 +165,78 @@ The library has no table of substance properties.
 - **f32 and f64:** Rust number types with about seven and sixteen significant decimal digits.
 - **Float:** the library trait that provides number operations for f32 and f64.
 - **libm:** the math library used for the elementary number operations.
+
+- **Vapor fraction:** the share of the total amount that is in the gas phase.
+- **Stability test:** a check for whether a single phase can lower its energy by separating.
+- **Phase envelope:** a curve of conditions where a mixture starts to separate into liquid and vapor.
+- **Heat capacity:** the energy needed per degree of temperature change under stated conditions.
+- **Caloric flash:** a flash that finds temperature from pressure and an enthalpy or entropy target.
+- **Mixing rule:** a rule that combines pure-substance parameters into mixture parameters.
+- **Excess Gibbs energy:** the difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.
+- **Activity coefficient:** a factor that corrects ideal-mixture behavior for a component.
+- **Asymmetric matrix:** a table whose entry for a component pair may differ when the pair order is reversed.
+
+## How the parts fit together
+
+The usual path starts with your substance data and ends with a property or a liquid and gas split.
+The diagram shows that path.
+The bullets give the same information without the drawing.
+
+![Substance data form a mixture; scaled parameters lead to volume roots and properties, while flash functions find phase amounts and compositions.](../images/overview-call-flow.svg)
+
+The call-flow drawing is an illustration, not to scale.
+
+- **Choose and prepare.** Select a <abbr title="One model choice, named van der Waals, SRK, PR or PR78 in this library.">family</abbr>.
+  The model choices are van der Waals, <abbr title="The Soave-Redlich-Kwong model.">SRK</abbr>, <abbr title="The Peng-Robinson model.">PR</abbr> and <abbr title="The Peng-Robinson model with a revised rule for some substances.">PR78</abbr>.
+  Supply each component's <abbr title="The temperature and pressure where liquid and vapor become the same phase.">critical point</abbr> and <abbr title="A number that describes a substance's vapor-pressure behavior.">acentric factor</abbr>.
+  Use [`pure_a`](#pure_a), [`pure_b`](#pure_b) and [`pure_da_dt`](#pure_da_dt) for one substance.
+  [`alpha`](#alpha) gives the <abbr title="The multiplier that changes attraction with temperature.">alpha</abbr> multiplier alone.
+- **Build the mixture.** [`Mixture::new`](#new) checks and borrows your component data and <abbr title="A supplied adjustment for the attraction between two components.">binary interaction</abbr> table.
+  [`family`](#family), [`components`](#components), [`count`](#count) and [`kij`](#kij) inspect that mixture.
+  Pass it with a <abbr title="The amounts or mole fractions of all components.">composition</abbr> and temperature to [`mixture_params`](#mixture_params).
+  Its <abbr title="A model value that describes forces that draw particles together.">attraction parameter a</abbr> and <abbr title="A model value that accounts for the space taken by particles.">co-volume b</abbr> feed [`reduced`](#reduced) together with temperature and pressure.
+  That method returns the <abbr title="Versions of a and b scaled by pressure and temperature, with no units.">reduced parameters A and B</abbr>.
+  [`mixture_d2a_dt2`](#mixture_d2a_dt2) supplies the second temperature <abbr title="The rate at which one value changes as another value changes.">derivative</abbr> of attraction when needed.
+- **Choose a volume state.** Pass A, B and the same family to [`z_roots`](#z_roots) for all available <abbr title="A value that satisfies an equation.">roots</abbr>, or to [`z_phase`](#z_phase) for one selected root.
+  Its result is the <abbr title="A ratio that compares a fluid's molar volume with that of an ideal gas.">compressibility factor Z</abbr>.
+  Convert it to molar volume with `v = Z * R * T / P`, where R is the <abbr title="The constant that relates pressure, volume, amount and temperature in an ideal gas.">gas constant</abbr>.
+  [`pressure`](#pressure) is the alternative direction: it starts from a known molar volume.
+  [`translated_volume`](#translated_volume) applies a caller-supplied <abbr title="A supplied shift of the model's molar volume.">volume translation</abbr> afterward.
+  [`ln_phi_shift`](#ln_phi_shift) gives its matching correction for phase comparisons.
+- **Calculate properties of that state.** Pass Z, mixture, composition, temperature and pressure to [`ln_phi`](#ln_phi) for <abbr title="A factor that corrects ideal-gas behavior in phase-equilibrium calculations.">fugacity coefficients</abbr> in <abbr title="A logarithm with base e, where e is about 2.718.">natural logarithm</abbr> form.
+  A <abbr title="A part of a fluid with one physical form, such as liquid or gas.">phase</abbr> has its own composition and Z.
+  The <abbr title="The difference from the ideal gas at the same temperature and pressure.">residual property</abbr> functions give corrections for [enthalpy](#residual_enthalpy), [<abbr title="A property used to track energy spread and reversible heat transfer.">entropy</abbr>](#residual_entropy) and [<abbr title="An energy measure used to compare equilibrium states at fixed temperature and pressure.">Gibbs energy</abbr>](#residual_gibbs).
+  Add them to your <abbr title="A reference model that ignores particle size and attraction.">ideal gas</abbr> values at the same temperature and pressure.
+- **Find the split.** If K values are known, call [`rachford_rice`](#rachford_rice), then feed its <abbr title="The share of the total amount that is in the gas phase.">vapor fraction</abbr> to [`phase_compositions`](#phase_compositions).
+  The balance permits fractions outside zero to one; those extended results do not describe physical phase amounts.
+  [`wilson_k`](#wilson_k) and the other [Wilson functions](#wilson-estimates) provide quick estimates.
+  [`pt_flash`](#pt_flash) instead updates the split from the pressure model at fixed pressure and temperature.
+  It does not call [`stability_test`](#stability_test).
+  [`pt_flash_stable`](#pt_flash_stable) is the alternative that starts with a <abbr title="A check for whether a single phase can lower its energy by separating.">stability test</abbr>.
+  The test uses a <abbr title="A dimensionless energy test that compares a trial composition with the feed.">tangent-plane distance</abbr>.
+  Its limited starting trials do not guarantee a global search.
+- **Find separation boundaries.** The [saturation functions](#saturation_pressure) find where a pure substance's liquid and <abbr title="The gas phase of a substance that can also be liquid.">vapor</abbr> coexist in <abbr title="A state with no net transfer of a component between phases.">equilibrium</abbr>.
+  [`bubble_pressure`](#bubble_pressure) finds a mixture's first vapor; [`dew_pressure`](#dew_pressure) finds its first liquid.
+  [`phase_envelope`](#phase_envelope) follows a <abbr title="A curve of conditions where a mixture starts to separate into liquid and vapor.">phase envelope</abbr> from one boundary point to the next.
+  [`phase_envelope_with_options`](#phase_envelope_with_options) chooses the boundary and direction.
+  [`critical_point`](#critical_point) and [`critical_point_from`](#critical_point_from) solve for a mixture critical point.
+  [`full_phase_envelope`](#full_phase_envelope) joins boundary tracing with a critical-point calculation.
+  Use [`critical_work_size`](#critical_work_size) and [`full_envelope_work_size`](#full_envelope_work_size) to size their temporary storage.
+- **Start from an energy target.** [`ph_flash`](#ph_flash) uses pressure and enthalpy; [`ps_flash`](#ps_flash) uses pressure and entropy.
+  Each finds temperature and a phase split.
+  Both need your ideal-gas <abbr title="The energy needed per degree of temperature change under stated conditions.">heat capacity</abbr> data and reference values.
+- **Choose another attraction or mixture rule.** The [caller-supplied alpha functions](#caller-supplied-alpha-functions) replace the temperature rule for attraction.
+  Their `pressure`, `z` and `ln_phi` variants support that chosen rule for pure substances or mixtures.
+  The [alternative mixing functions](#excess-gibbs-mixing-rules-and-asymmetric-interaction-matrices) use supplied interaction data or <abbr title="The difference between a mixture's Gibbs energy and that of an ideal mixture at the same temperature, pressure and composition.">excess Gibbs energy</abbr>.
+  Choose `vdw_asym_params`, `huron_vidal_params` or `wong_sandler_params`, then pass its result and filled work storage to [`ln_phi_ge`](#ln_phi_ge).
+  These are separate property paths; selecting one does not change the existing flash functions.
+- **Supply storage and precision.** [Batch functions](#batch-functions) repeat selected scalar operations over arrays.
+  [Float operations](#number-operations-through-float) support <abbr title="Rust number types with about seven and sixteen significant decimal digits.">f32 and f64</abbr>.
+  A <abbr title="A borrowed array of values supplied by the caller.">slice</abbr> holds input or output values.
+  A <abbr title="A caller-owned slice used for temporary values.">work slice</abbr> provides temporary storage.
+  You own this storage; the library does not allocate it.
+
+#### Shared input rules
 
 All numeric inputs use f32 or f64 through Float.
 Use one precision for all numbers in a call.
