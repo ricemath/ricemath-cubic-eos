@@ -167,8 +167,8 @@ fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Err
             omega: T::from_f64(omega),
         };
         let r = Reduced {
-            a: T::from_f64(0.1),
-            b: T::from_f64(0.01),
+            a: T::from_f64(temperature / 2200.0),
+            b: T::from_f64(temperature / 22000.0),
         };
         let z = T::from_f64(0.9);
         macro_rules! row {
@@ -246,9 +246,9 @@ fn family_bits<T: Float>(
         family_row!("eos::omega_b", omega_b::<T>(family));
         family_row!("eos::m_factor", m_factor(family, c.omega)?);
         family_row!("eos::alpha", alpha(family, c.omega, t / c.tc)?);
-        family_row!("eos::pure_a", pure_a(family, &c, t)?);
-        family_row!("eos::pure_b", pure_b(family, &c)?);
-        family_row!("eos::pure_da_dt", pure_da_dt(family, &c, t)?);
+        family_row!("eos::pure_a", pure_a(family, c, t)?);
+        family_row!("eos::pure_b", pure_b(family, c)?);
+        family_row!("eos::pure_da_dt", pure_da_dt(family, c, t)?);
         family_row!("eos::Reduced::log_term", r.log_term(family, z));
         let (d1, d2) = family.deltas::<T>();
         record(
