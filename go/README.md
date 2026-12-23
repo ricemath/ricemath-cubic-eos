@@ -1685,7 +1685,7 @@ fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
 ```
 
 ```text
-pending
+300.872 K Vapor
 ```
 
 ### PsFlash
@@ -1713,7 +1713,7 @@ fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
 ```
 
 ```text
-pending
+256.047 K Vapor
 ```
 
 ## Errors
