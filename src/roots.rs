@@ -595,7 +595,7 @@ fn phase_core<T: Float>(
 /// stable root switch) gives a corner with the `near_limit` warning when the step is at most
 /// 1 percent of the `std_dev`, else the error [`UncertainError::Unavailable`].
 ///
-/// Valid range: `a` finite and at least 0, `b` finite and positive.
+/// Valid range: `a` finite and at least 0, `b` finite and positive. Units: dimensionless.
 ///
 /// # Errors
 ///

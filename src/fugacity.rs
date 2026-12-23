@@ -927,7 +927,7 @@ fn sat_comp<T: Float>(x: &[T; 4]) -> crate::eos::Component<T> {
 /// A PR78 switch at omega 0.491 within 2 standard deviations gives a corner with the
 /// `near_limit` warning, or the error [`UncertainError::Unavailable`] at a jump.
 ///
-/// Valid range: `0 < t < tc`, positive `tc`, `pc`, finite omega.
+/// Valid range: `0 < t < tc`, positive `tc`, `pc`, finite omega. Units: K, Pa, dimensionless.
 ///
 /// # Errors
 ///
@@ -1030,7 +1030,7 @@ fn zfield<T: Float>(
 /// Each of the two roots is a [`Field`]: one root can be unavailable at a jump of the PR78
 /// switch while the other is normal. The slope includes the move of the saturation pressure.
 ///
-/// Valid range: as [`saturation_pressure_propagate`].
+/// Valid range: as [`saturation_pressure_propagate`]. Units: K, Pa, dimensionless.
 ///
 /// # Errors
 ///
@@ -1145,7 +1145,7 @@ fn sat_temp_point(
 /// A PR78 switch at omega 0.491 within 2 standard deviations gives a corner with the
 /// `near_limit` warning, or the error [`UncertainError::Unavailable`] at a jump.
 ///
-/// Valid range: `0 < p < pc`, positive `tc`, `pc`, finite omega.
+/// Valid range: `0 < p < pc`, positive `tc`, `pc`, finite omega. Units: K, Pa, dimensionless.
 ///
 /// # Errors
 ///
