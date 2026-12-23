@@ -73,6 +73,7 @@ input construction, dispatch and validation. Omega varies from 0.1 to 1.1;
 alpha uses tr=0.8 and PR78. Shift uses c=omega*1e-5, T=300 K and P=100 kPa.
 Both precisions run separately. Numbers are observations, not performance limits.
 Measured 2026-12-23 with the existing plain implementation; no uncertainty code is present.
+Library source revision: `133bd98fb06e7e14146b2432e7f9f069eb32739d` (library sources unchanged during this task).
 
 | Function | Type | Plain call ns/call |
 |---|---|---:|
