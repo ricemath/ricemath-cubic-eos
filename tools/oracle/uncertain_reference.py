@@ -148,10 +148,14 @@ def pressure_f(par: tuple[int, str], *x: Num) -> Num:
     return R * d / (e - bb) - ac / ((e + e1 * bb) * (e + e2 * bb))
 
 
-def wilson(kind: str, a: Num, b: Num, c: Num, d: Num, f: Num = 1) -> Num:
-    """Return K, ln K or the Wilson pressure (kind k, lnk, p); a=Tc, b=Pc, c=omega, d=T, f=P."""
+def wilson(kind: str, *x: Num) -> Num:
+    """Return K, ln K or the Wilson pressure (kind k, lnk, p); x=Tc, Pc, omega, T[, P]."""
+    a, b, c, d = x[:4]
+    f = x[4] if len(x) > 4 else 1
     ex = mpf("5.373") * (1 + c) * (1 - a / d)
-    return {"k": b / f * mpmath.exp(ex), "lnk": mpmath.log(b / f) + ex, "p": b * mpmath.exp(ex)}[kind]
+    return {"k": b / f * mpmath.exp(ex), "lnk": mpmath.log(b / f) + ex, "p": b * mpmath.exp(ex)}[
+        kind
+    ]
 
 
 def shift(a: Num, b: Num, d: Num) -> Num:
@@ -181,11 +185,21 @@ def rows_alpha() -> Iterator[Row]:
             for t in (0.7 * tc, 1.3 * tc):
                 for k, nm in enumerate(["value", "d1", "d2"]):
                     g2 = partial(alpha_deriv, form, k)
-                    yield ("alpha_derivs", 1, form, "-", [tc, t], nm, g2(*mpl([tc, t])), grads(g2, mpl([tc, t])))
+                    xs = mpl([tc, t])
+                    yield ("alpha_derivs", 1, form, "-", [tc, t], nm, g2(*xs), grads(g2, xs))
                     for fam in (1, 2):
                         g = partial(a_deriv, (consts(fam)[0], form, k))
                         x = mpl([tc, pc, w, t])
-                        yield ("pure_a_derivs", fam, form, "-", [tc, pc, w, t], nm, g(*x), grads(g, x))
+                        yield (
+                            "pure_a_derivs",
+                            fam,
+                            form,
+                            "-",
+                            [tc, pc, w, t],
+                            nm,
+                            g(*x),
+                            grads(g, x),
+                        )
 
 
 def rows_pressure() -> Iterator[Row]:
@@ -215,7 +229,8 @@ def rows_z() -> Iterator[Row]:
                 dz = mp.diff(partial(lnphi_z, fam, form, x), z)
                 dx = grads(partial(lnphi_x, fam, form, z), x)
                 g = [u + dz * v for u, v in zip(dx, gz, strict=True)]
-                yield ("ln_phi_alpha", fam, form, str(ph), ins, "ln_phi", ln_phi_f(fam, form, z, x), g)
+                lp = ln_phi_f(fam, form, z, x)
+                yield ("ln_phi_alpha", fam, form, str(ph), ins, "ln_phi", lp, g)
                 yield ("ln_phi_alpha", fam, form, str(ph), ins, "z", z, gz)
 
 
@@ -224,11 +239,21 @@ def rows_wilson() -> Iterator[Row]:
     for c in (1e-5, -2e-5):
         for t, p in ((300.0, 1e5), (450.0, 5e6)):
             x = mpl([c, t, p])
-            yield ("ln_phi_shift", 0, "-", "-", [c, t, p], "ln_phi_shift", shift(*x), grads(shift, x))
+            yield (
+                "ln_phi_shift",
+                0,
+                "-",
+                "-",
+                [c, t, p],
+                "ln_phi_shift",
+                shift(*x),
+                grads(shift, x),
+            )
     for tc, pc, w in COMPS:
         for t, p in ((0.8 * tc, 1e5), (1.2 * tc, 3e6)):
             ins = [tc, pc, w, t, p]
-            for fn, kind, nm, n in (("wilson_k", "k", "k", 5), ("wilson_ln_k", "lnk", "ln_k", 5), ("wilson_pressure", "p", "p", 4)):
+            kinds = (("wilson_k", "k", "k", 5), ("wilson_ln_k", "lnk", "ln_k", 5))
+            for fn, kind, nm, n in (*kinds, ("wilson_pressure", "p", "p", 4)):
                 f = partial(wilson, kind)
                 yield (fn, 0, "-", "-", ins[:n], nm, f(*mpl(ins[:n])), grads(f, mpl(ins[:n])))
 
