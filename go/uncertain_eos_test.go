@@ -120,6 +120,9 @@ func TestEosPr78SeamCornerAndJump(t *testing.T) {
 	if math.Abs(math.Abs(c.Gradient[0])*0.5-c.StdDev) > 1e-12 {
 		t.Fatalf("scaled gradient %v std %v", c.Gradient, c.StdDev)
 	}
+}
+
+func TestEosPr78PropagateJump(t *testing.T) {
 	x := []float64{400, 4e6, 0.491, 300}
 	u := []float64{0, 0, 0.01, 0}
 	if !errors.Is(PureAPropagate(FamilyPr78, x, u, nil).Err, ErrUnavailable) ||
