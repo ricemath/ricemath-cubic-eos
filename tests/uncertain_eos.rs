@@ -330,8 +330,9 @@ mod roots_saturation {
                     (p.output.value, p.gradient.to_vec())
                 }
                 "saturation_pressure" => {
-                    let p = saturation_pressure_propagate(f, [x[0], x[1], x[2], x[3]], [0.0; 4], None)
-                        .unwrap();
+                    let p =
+                        saturation_pressure_propagate(f, [x[0], x[1], x[2], x[3]], [0.0; 4], None)
+                            .unwrap();
                     let plain = saturation_pressure(f, &comp(&x), x[3]).unwrap();
                     assert_eq!(p.output.value.to_bits(), plain.to_bits());
                     (p.output.value, p.gradient.to_vec())
@@ -359,9 +360,17 @@ mod roots_saturation {
                 _ => continue,
             };
             seen += 1;
-            assert!(close(got_v, value, 1e-8), "{} value {got_v} vs {value}", c[0]);
+            assert!(
+                close(got_v, value, 1e-8),
+                "{} value {got_v} vs {value}",
+                c[0]
+            );
             // The saturation slopes come from a Newton refinement of the plain root (1e-7).
-            let rel = if c[0].starts_with("saturation") { 1e-7 } else { 1e-9 };
+            let rel = if c[0].starts_with("saturation") {
+                1e-7
+            } else {
+                1e-9
+            };
             let scale = grad.iter().fold(0.0_f64, |m, w| m.max(w.abs()));
             for (g, w) in got_g.iter().zip(&grad) {
                 let ok = close(*g, *w, rel) || (g - w).abs() <= 1e-9 * scale * 1e-3;
@@ -378,8 +387,8 @@ mod roots_saturation {
         let r = z_roots_u(Family::Pr, e(0.3_f64), e(0.03)).unwrap();
         assert_eq!(r.count, 3);
         assert!(r.z.iter().all(|z| z.unwrap().std_dev == 0.0));
-        let t = saturation_temperature_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(1e5))
-            .unwrap();
+        let t =
+            saturation_temperature_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(1e5)).unwrap();
         assert_eq!(t.std_dev, 0.0);
         assert!(matches!(
             Measured::new(0.1_f64, -1.0),
@@ -395,12 +404,15 @@ mod roots_saturation {
             Err(UncertainError::BadCorrelation { .. })
         ));
         let corr = [[1.0, 1.5], [1.5, 1.0]];
-        assert!(z_phase_propagate(Family::Pr, bad, [0.1, 0.1], Some(&corr), Phase::Liquid).is_err());
+        assert!(
+            z_phase_propagate(Family::Pr, bad, [0.1, 0.1], Some(&corr), Phase::Liquid).is_err()
+        );
         assert!(matches!(
             z_phase_u(Family::Pr, e(-1.0_f64), e(0.1), Phase::Liquid),
             Err(UncertainError::Plain(_))
         ));
-        let sat = |t: f64| saturation_pressure_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(t));
+        let sat =
+            |t: f64| saturation_pressure_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(t));
         assert!(sat(200.0).is_err());
         assert!(saturation_z_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(200.0)).is_err());
     }
@@ -566,16 +578,28 @@ mod roots_saturation {
     fn pr78_switch_gives_corner_or_jump_in_saturation() {
         let m = |v: f64, u: f64| Measured::new(v, u).unwrap();
         let f = Family::Pr78;
-        let at = |u: f64| saturation_pressure_u(f, m(540.0, 0.0), m(2.7e6, 0.0), m(0.491, u), m(378.0, 0.0));
+        let at = |u: f64| {
+            saturation_pressure_u(f, m(540.0, 0.0), m(2.7e6, 0.0), m(0.491, u), m(378.0, 0.0))
+        };
         assert!(at(0.0).unwrap().warning.is_none());
         match at(0.01) {
             Ok(p) => assert!(p.warning.is_some()),
             Err(e) => assert!(matches!(e, UncertainError::Unavailable(_))),
         }
-        let z = saturation_z_u(f, m(540.0, 0.0), m(2.7e6, 0.0), m(0.491, 0.01), m(378.0, 0.0))
-            .unwrap();
-        assert!(z.z.iter().all(|k| k.is_err() || k.unwrap().warning.is_some()));
-        let t = saturation_temperature_u(f, m(540.0, 0.0), m(2.7e6, 0.0), m(0.491, 0.01), m(1e5, 0.0));
+        let z = saturation_z_u(
+            f,
+            m(540.0, 0.0),
+            m(2.7e6, 0.0),
+            m(0.491, 0.01),
+            m(378.0, 0.0),
+        )
+        .unwrap();
+        assert!(
+            z.z.iter()
+                .all(|k| k.is_err() || k.unwrap().warning.is_some())
+        );
+        let t =
+            saturation_temperature_u(f, m(540.0, 0.0), m(2.7e6, 0.0), m(0.491, 0.01), m(1e5, 0.0));
         assert!(t.is_err() || t.unwrap().warning.is_some());
     }
 

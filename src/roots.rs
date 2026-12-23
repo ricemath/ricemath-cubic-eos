@@ -58,7 +58,8 @@ use crate::eos::{Family, Phase, Reduced};
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Field, Lim, Measured, Propagated, Seam, Uncertain, UncertainError, Unavailable, assemble, prepare,
+    Field, Lim, Measured, Propagated, Seam, Unavailable, Uncertain, UncertainError, assemble,
+    prepare,
 };
 
 /// The real roots `Z > B` of `Z^3 + c2 Z^2 + c1 Z + c0 = 0`, ascending.

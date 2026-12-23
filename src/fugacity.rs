@@ -41,14 +41,14 @@
 //! `B`); the plain `ln(Z - B)` and `ln((Z + d1 B)/(Z + d2 B))` fail the fixture rows at
 //! low pressure.
 
+use crate::dual::D;
 use crate::eos::pure_b;
 use crate::error::{Error, check_fractions, check_min_len, check_positive, value};
-use crate::dual::D;
 use crate::float::Float;
-use crate::uncertain::{
-    Field, Lim, Measured, Propagated, Uncertain, UncertainError, Unavailable, assemble, prepare,
-};
 use crate::mixing::{MIX_WORK, Mixture, mixture_params};
+use crate::uncertain::{
+    Field, Lim, Measured, Propagated, Unavailable, Uncertain, UncertainError, assemble, prepare,
+};
 
 /// Writes the logarithms of the mixture fugacity coefficients at any `z > B`.
 ///
@@ -743,11 +743,7 @@ pub struct SaturationZPropagated<T> {
 }
 
 /// `G` and both roots as `D<5>` in the variables `[tc, pc, omega, t, ln p]`.
-fn sat_g(
-    family: crate::eos::Family,
-    x: [f64; 5],
-    hi: bool,
-) -> Option<(D<5>, D<5>, D<5>)> {
+fn sat_g(family: crate::eos::Family, x: [f64; 5], hi: bool) -> Option<(D<5>, D<5>, D<5>)> {
     use crate::eos::{gas, m_poly, omega_a, omega_b};
     let [tc, pc, w, t, lnp] = D::<5>::vars(x);
     let r = D::c(gas::<f64>());
@@ -755,7 +751,10 @@ fn sat_g(
     let ac = D::c(omega_a::<f64>(family)) * rtc * rtc / pc;
     let st = (t / tc).sqrt();
     let (m0, dm) = m_poly(family, w.v, hi);
-    let m = D { v: m0, d: w.d.map(|k| k * dm) };
+    let m = D {
+        v: m0,
+        d: w.d.map(|k| k * dm),
+    };
     let s = D::c(1.0) + m * (D::c(1.0) - st);
     let a = ac * s * s;
     let b = D::c(omega_b::<f64>(family)) * rtc / pc;
@@ -819,12 +818,7 @@ struct SatP {
     zv: (f64, [f64; 4]),
 }
 
-fn sat_point(
-    family: crate::eos::Family,
-    x: [f64; 4],
-    lnp0: f64,
-    hi: bool,
-) -> Option<SatP> {
+fn sat_point(family: crate::eos::Family, x: [f64; 4], lnp0: f64, hi: bool) -> Option<SatP> {
     let (x5, g, zl, zv) = sat_newton(family, [x[0], x[1], x[2], x[3], lnp0], hi, 4)?;
     let mut dl = [0.0; 4];
     for (o, gk) in dl.iter_mut().zip(g.d) {

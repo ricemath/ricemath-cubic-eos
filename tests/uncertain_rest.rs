@@ -39,7 +39,9 @@ fn rows() -> Vec<Row> {
     TSV.lines()
         .skip(2)
         // z_roots, z_phase and the saturation rows are replayed by tests/uncertain_eos.rs.
-        .filter(|l| !l.starts_with("z_roots") && !l.starts_with("z_phase") && !l.starts_with("saturation_"))
+        .filter(|l| {
+            !l.starts_with("z_roots") && !l.starts_with("z_phase") && !l.starts_with("saturation_")
+        })
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             let family = match c[1] {
