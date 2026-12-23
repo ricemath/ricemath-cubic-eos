@@ -18,7 +18,7 @@
       <path d="M448 143 V171 H149 V198 M141 186 L149 198 L157 186"/>
       <path d="M271 251 H310 M298 243 L310 251 L298 259"/>
       <path d="M570 251 H609 M597 243 L609 251 L597 259"/>
-      <path d="M570 104 H852 V331 H166 V358 M158 346 L166 358 L174 346"/>
+      <path d="M570 104 H887 V331 H166 V358 M158 346 L166 358 L174 346"/>
       <path d="M306 413 H375 M363 405 L375 413 L363 421"/>
     </g>
     <text x="42" y="95" font-weight="bold">Your substance data</text>
@@ -35,7 +35,7 @@
     <text x="42" y="428">pt_flash or pt_flash_stable</text>
     <text x="406" y="400" font-weight="bold">Phase amounts + compositions</text>
     <text x="406" y="428">liquid and gas results</text>
-    <text x="26" y="183" font-size="15">Property path: supply composition and temperature; scaling also needs pressure.</text>
+    <text x="325" y="183" font-size="15">Property path: composition, temperature and pressure.</text>
     <text x="26" y="355" font-size="15">Split path: supply feed, temperature and pressure.</text>
     <text x="26" y="492" font-size="15">You supply temporary storage for each call. Illustration, not to scale.</text>
   </g>
