@@ -14,10 +14,30 @@ from pathlib import Path
 
 import pyrmathcubiceos as eos
 import pytest
-from pyrmathcubiceos._functions import FUNCTIONS
+from pyrmathcubiceos._functions import FUNCTIONS as ALL_FUNCTIONS
 
 VARIABLE = "RICEMATH_CUBIC_EOS_RESULTS"
 MAX_REPORTED = 10
+
+# Functions that tests/test_alpha_ge.py replays from the files of tests/data;
+# the results file has none.
+OWN_TESTS = frozenset(
+    {
+        "alpha_derivs",
+        "pure_a_derivs",
+        "pressure_alpha",
+        "z_alpha",
+        "ln_phi_alpha",
+        "mixture_pressure_alpha",
+        "mixture_z_alpha",
+        "mixture_ln_phi_alpha",
+        "ge_params",
+        "ge_ln_phi",
+        "kij_value",
+        "pt_flash_stable",
+    },
+)
+FUNCTIONS = {k: v for k, v in ALL_FUNCTIONS.items() if k not in OWN_TESTS}
 
 # Argument tokens, in the order of the Python parameters (the order of `FUNCTIONS`):
 # F family code, I other code, R real, C component, S count then components, M mixture,

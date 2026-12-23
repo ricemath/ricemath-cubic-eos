@@ -104,6 +104,31 @@ dew_pressure_f32 = _IMPL["dew_pressure_f32"]
 pt_flash = _IMPL["pt_flash"]
 pt_flash_f32 = _IMPL["pt_flash_f32"]
 __version__ = LIB.rm_cubiceos_version().decode("ascii")
+alpha_derivs = _IMPL["alpha_derivs"]
+alpha_derivs_f32 = _IMPL["alpha_derivs_f32"]
+pure_a_derivs = _IMPL["pure_a_derivs"]
+pure_a_derivs_f32 = _IMPL["pure_a_derivs_f32"]
+pressure_alpha = _IMPL["pressure_alpha"]
+pressure_alpha_f32 = _IMPL["pressure_alpha_f32"]
+z_alpha = _IMPL["z_alpha"]
+z_alpha_f32 = _IMPL["z_alpha_f32"]
+ln_phi_alpha = _IMPL["ln_phi_alpha"]
+ln_phi_alpha_f32 = _IMPL["ln_phi_alpha_f32"]
+mixture_pressure_alpha = _IMPL["mixture_pressure_alpha"]
+mixture_pressure_alpha_f32 = _IMPL["mixture_pressure_alpha_f32"]
+mixture_z_alpha = _IMPL["mixture_z_alpha"]
+mixture_z_alpha_f32 = _IMPL["mixture_z_alpha_f32"]
+mixture_ln_phi_alpha = _IMPL["mixture_ln_phi_alpha"]
+mixture_ln_phi_alpha_f32 = _IMPL["mixture_ln_phi_alpha_f32"]
+ge_params = _IMPL["ge_params"]
+ge_params_f32 = _IMPL["ge_params_f32"]
+ge_ln_phi = _IMPL["ge_ln_phi"]
+ge_ln_phi_f32 = _IMPL["ge_ln_phi_f32"]
+kij_value = _IMPL["kij_value"]
+kij_value_f32 = _IMPL["kij_value_f32"]
+pt_flash_stable = _IMPL["pt_flash_stable"]
+pt_flash_stable_f32 = _IMPL["pt_flash_stable_f32"]
+
 __all__ = [
     "Component",
     "CubicEosError",
@@ -121,12 +146,22 @@ __all__ = [
     "Roots",
     "UnknownError",
     "alpha",
+    "alpha_derivs",
+    "alpha_derivs_f32",
     "alpha_f32",
     "bubble_pressure",
     "bubble_pressure_f32",
     "dew_pressure",
     "dew_pressure_f32",
+    "ge_ln_phi",
+    "ge_ln_phi_f32",
+    "ge_params",
+    "ge_params_f32",
+    "kij_value",
+    "kij_value_f32",
     "ln_phi",
+    "ln_phi_alpha",
+    "ln_phi_alpha_f32",
     "ln_phi_f32",
     "ln_phi_shift",
     "ln_phi_shift_f32",
@@ -134,8 +169,14 @@ __all__ = [
     "m_factor_f32",
     "mixture_d2a_dt2",
     "mixture_d2a_dt2_f32",
+    "mixture_ln_phi_alpha",
+    "mixture_ln_phi_alpha_f32",
     "mixture_params",
     "mixture_params_f32",
+    "mixture_pressure_alpha",
+    "mixture_pressure_alpha_f32",
+    "mixture_z_alpha",
+    "mixture_z_alpha_f32",
     "omega_a",
     "omega_a_f32",
     "omega_b",
@@ -143,10 +184,16 @@ __all__ = [
     "phase_compositions",
     "phase_compositions_f32",
     "pressure",
+    "pressure_alpha",
+    "pressure_alpha_f32",
     "pressure_f32",
     "pt_flash",
     "pt_flash_f32",
+    "pt_flash_stable",
+    "pt_flash_stable_f32",
     "pure_a",
+    "pure_a_derivs",
+    "pure_a_derivs_f32",
     "pure_a_f32",
     "pure_b",
     "pure_b_f32",
@@ -190,6 +237,8 @@ __all__ = [
     "wilson_pressure_f32",
     "wilson_vapor_fraction",
     "wilson_vapor_fraction_f32",
+    "z_alpha",
+    "z_alpha_f32",
     "z_phase",
     "z_phase_f32",
     "z_roots",
