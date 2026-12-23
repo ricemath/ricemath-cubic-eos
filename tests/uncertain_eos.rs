@@ -602,7 +602,7 @@ mod roots_saturation {
         assert!(t.is_err() || t.unwrap().warning.is_some());
     }
 
-    /// Given f32 inputs, then the value is the plain f32 result and the std_dev comes from f64.
+    /// Given f32 inputs, then the value is the plain f32 result and the `std_dev` comes from f64.
     #[test]
     fn f32_forms_round_once() {
         let x = [190.6_f32, 4.6e6, 0.011, 140.0];
