@@ -15,25 +15,26 @@ function test_alpha_ref()
             continue
         end
         p = [str2double(c{4}), str2double(c{5}), str2double(c{6})];
-        comp = cellfun(@str2double, strsplit(c{7}, ':'));
+        cm = cellfun(@str2double, strsplit(c{7}, ':'));
         t = str2double(c{10});
         arg = str2double(c{11});
         idx = str2double(c{13}) + 1;
         want = str2double(c{14});
         fam = families.(c{2});
         form = forms.(c{3});
+        head = num2cell([fam, form, p, cm, t]);
         phase = double(strcmp(c{12}, 'Vapor'));
         switch c{1}
             case 'alpha_derivs'
-                out = ricemath.cubiceos.alpha_derivs(form, p(1), p(2), p(3), comp(1), t);
+                out = ricemath.cubiceos.alpha_derivs(form, p(1), p(2), p(3), cm(1), t);
             case 'pure_a_derivs'
-                out = ricemath.cubiceos.pure_a_derivs(fam, form, p(1), p(2), p(3), comp(1), comp(2), comp(3), t);
+                out = ricemath.cubiceos.pure_a_derivs(head{:});
             case 'pressure_alpha'
-                out = ricemath.cubiceos.pressure_alpha(fam, form, p(1), p(2), p(3), comp(1), comp(2), comp(3), t, arg);
+                out = ricemath.cubiceos.pressure_alpha(head{:}, arg);
             case 'z_alpha'
-                out = ricemath.cubiceos.z_alpha(fam, form, p(1), p(2), p(3), comp(1), comp(2), comp(3), t, arg, phase);
+                out = ricemath.cubiceos.z_alpha(head{:}, arg, phase);
             otherwise
-                out = ricemath.cubiceos.ln_phi_alpha(fam, form, p(1), p(2), p(3), comp(1), comp(2), comp(3), t, arg, phase);
+                out = ricemath.cubiceos.ln_phi_alpha(head{:}, arg, phase);
         end
         got = out(min(idx, numel(out)));
         assert(abs(got - want) <= 1e-9 * max(abs(want), 1e-3), sprintf('%s row differs', c{1}));
