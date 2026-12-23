@@ -55,7 +55,7 @@ func replayGeParams[T Float](t *testing.T) {
 		if !ok {
 			continue
 		}
-		comps, k := geInputs[T](int(number(row[2])), family(number(row[1])-0))
+		comps, k := geInputs[T](int(number(row[2])), family(number(row[1])))
 		x1, temp := number(row[5]), T(number(row[3]))
 		x := []T{T(x1), T(1 - x1)}
 		ge := T(8.31446261815324 * number(row[3]) * geMargules * x1 * (1 - x1))
@@ -90,7 +90,7 @@ func TestKijValue(t *testing.T) {
 	v, err = KijValue(2, nil, nil, []float64{0, 6, 6, 0}, 0, 1, 300)
 	require(t, err == nil && math.Abs(v-0.02) < 1e-15, v, err)
 	var bad *InvalidInputError
-	_, err = KijValue(2, nil, nil, nil, 2, 0, 300)
+	_, err = KijValue[float64](2, nil, nil, nil, 2, 0, 300)
 	require(t, errors.As(err, &bad) && bad.Name == "i", err)
 	_, err = KijValue(2, []float64{0.1, 0, 0, 0}, nil, nil, 0, 1, 300)
 	require(t, errors.As(err, &bad) && bad.Name == "kij_a", err)

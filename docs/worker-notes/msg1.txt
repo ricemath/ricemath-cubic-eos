@@ -1,0 +1,5 @@
+Go: add ge_params (GeParams) and kij_value (KijValue) with replay tests
+
+Native port of src/mixing_ge.rs; tests replay tests/data/mixing_ge.tsv (f64, f32).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
