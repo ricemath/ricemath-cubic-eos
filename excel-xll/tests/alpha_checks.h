@@ -89,7 +89,7 @@ static void alpha_replay(HMODULE dll) {
             if (strcmp(name, functions[k]) != 0) { continue; }
             const XLOPER12 *out = alpha_call(dll, name, &row); int ok = out != NULL;
             double got = ok ? cell_at(out, row.idx, &ok) : 0.0;
-            if (!ok || !close_to(got, row.want, 1e-9)) { if (bad++ < 5) { printf("alpha row differs: %s idx %zu got %.17g want %.17g\n", name, row.idx, got, row.want); } }
+            if (!ok || !close_to(got, row.want, 1e-9)) { if (bad++ < 5) { printf("alpha row differs: %s idx %u got %.17g want %.17g\n", name, (unsigned)row.idx, got, row.want); } }
             ++rows[k];
         }
     }
