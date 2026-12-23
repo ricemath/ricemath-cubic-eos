@@ -145,7 +145,7 @@ contains
       case ("mixture_z_alpha")
         stat = cubiceos_mixture_z_alpha(mixture, forms(1:4 * nc), x(1:nx), t, arg, phase, got, detail)
       case ("mixture_ln_phi_alpha")
-        stat = cubiceos_mixture_ln_phi_alpha(mixture, forms(1:4 * nc), x(1:nx), t, arg, phase, out(1:nc), detail)
+        stat = cubiceos_mixture_ln_phi_alpha(mixture, forms(1:4 * nc), x(1:nx), t, arg, phase, out(1:nc + 1), detail)
         got = out(idx + 1)
       case default
         call expect(.false., "unknown function " // trim(f(1)))
@@ -170,7 +170,7 @@ contains
     character(len=64) :: f(MAXF)
     type(rm_cubiceos_component) :: comps(2)
     type(rm_cubiceos_error_detail) :: detail
-    real(c_double) :: x(2), lng(2), ab(2), phi(2), o(3), t, p, x1, ge, kv
+    real(c_double) :: x(2), lng(2), ab(2), phi(3), o(3), t, p, x1, ge, kv
     integer :: unit, ios, nf, pair, method, i, j
     integer(c_int32_t) :: stat
 
@@ -207,7 +207,7 @@ contains
         stat = cubiceos_ge_ln_phi(method, int(num(f(2)), c_int32_t), comps, KA, KB, KC, x, t, p, &
             CUBICEOS_PHASE_VAPOR, ge, lng, phi, detail)
         call expect(stat == CUBICEOS_OK, "ge_ln_phi status")
-        call expect(all(abs(phi - o(1:2)) <= 1.0e-9_c_double * abs(o(1:2)) + 1.0e-12_c_double), "ge_ln_phi row")
+        call expect(all(abs(phi(1:2) - o(1:2)) <= 1.0e-9_c_double * abs(o(1:2)) + 1.0e-12_c_double), "ge_ln_phi row")
       else
         stat = cubiceos_ge_params(method, int(num(f(2)), c_int32_t), comps, KA, KB, KC, x, t, ge, lng, ab, detail)
         call expect(stat == CUBICEOS_OK, "ge_params status")
@@ -250,7 +250,7 @@ contains
     type(rm_cubiceos_mixture) :: mixture
     type(rm_cubiceos_flash) :: fl
     type(rm_cubiceos_error_detail) :: detail
-    real(c_double) :: res(3), v, z(2), x(2), y(2), k(4), phi(2), ab(2), lng(2)
+    real(c_double) :: res(3), v, z(2), x(2), y(2), k(4), phi(3), ab(2), lng(2)
     integer(c_int32_t) :: stat
 
     comps(1) = rm_cubiceos_component(190.564_c_double, 4.5992e6_c_double, 0.01142_c_double)
