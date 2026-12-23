@@ -14,7 +14,7 @@ typedef struct {
     double form[4]; double comps[3 * 3]; double x[3]; double kij; size_t n;
     double t; double arg; double phase; size_t idx; double want; int family;
 } AlphaRow;
-static size_t split_numbers(char *text, char sep, char inner, double *out, size_t cap) {
+static size_t split_numbers(const char *text, char sep, char inner, double *out, size_t cap) {
     size_t n = 0; const char *cursor = text;
     while (*cursor != '\0' && n < cap) {
         char *end = NULL; out[n++] = strtod(cursor, &end);
