@@ -1601,7 +1601,7 @@ public static unsafe partial class CubicEos
         {
             fixed (double* pk = k)
             {
-                code = Native.rm_cubiceos_rachford_rice((pz == null ? &dummy : pz), (nuint)z.Length, (pk == null ? &dummy : pk), (nuint)count, &oOut, &detail);
+                code = Native.rm_cubiceos_rachford_rice((pz == null ? &dummy : pz), (nuint)z.Length, (pk == null ? &dummy : pk), (nuint)k.Length, &oOut, &detail);
             }
         }
 
@@ -1623,7 +1623,7 @@ public static unsafe partial class CubicEos
         {
             fixed (float* pk = k)
             {
-                code = Native.rm_cubiceos_rachford_rice_f32((pz == null ? &dummy : pz), (nuint)z.Length, (pk == null ? &dummy : pk), (nuint)count, &oOut, &detail);
+                code = Native.rm_cubiceos_rachford_rice_f32((pz == null ? &dummy : pz), (nuint)z.Length, (pk == null ? &dummy : pk), (nuint)k.Length, &oOut, &detail);
             }
         }
 
