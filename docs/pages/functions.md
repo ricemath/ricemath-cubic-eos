@@ -2113,6 +2113,366 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Variance with the full gradient and the matrix.
 
+### pure_b_u
+
+**In plain words:** Gives the co-volume b with its uncertainty, for measured inputs.
+
+**More detail:** The gradient with respect to omega is 0: omega is only checked.
+
+**How it fits:** Same inputs as [`pure_b`](#pure_b), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`; measured `tc`, `pc`, `omega`.
+
+**Result:** The value of `pure_b` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### pure_b_propagate
+
+**In plain words:** Gives the same as `pure_b_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`pure_b_u`](#pure_b_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 3 values and 3 standard deviations; an optional correlation matrix; plain arguments as for `pure_b_u`.
+
+**Result:** The result of `pure_b_u` and the gradient.
+
+**It fails when:** As `pure_b_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### alpha_derivs_u
+
+**In plain words:** Gives alpha and its first and second derivatives with respect to T with its uncertainty, for measured inputs.
+
+**More detail:** Each of the three outputs has its own standard deviation. For the Mathias-Copeman form, within 2 standard deviations of T = Tc the value is a corner (warning near_limit) and a second derivative that steps is unavailable.
+
+**How it fits:** Same inputs as [`alpha_derivs`](#alpha_derivs), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `form` (plain); measured `tc`, `t`.
+
+**Result:** `value`, `d1` and `d2`, each with its standard deviation (or the reason why it is unavailable).
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### alpha_derivs_propagate
+
+**In plain words:** Gives the same as `alpha_derivs_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, t]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`alpha_derivs_u`](#alpha_derivs_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 2 values and 2 standard deviations; an optional correlation matrix; plain arguments as for `alpha_derivs_u`.
+
+**Result:** The result of `alpha_derivs_u` and the gradient.
+
+**It fails when:** As `alpha_derivs_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### pure_a_derivs_u
+
+**In plain words:** Gives the attraction a and its first and second derivatives with respect to T with its uncertainty, for measured inputs.
+
+**More detail:** Each of the three outputs has its own standard deviation. The Mathias-Copeman switch at T = Tc is a corner or, for an output that steps, unavailable.
+
+**How it fits:** Same inputs as [`pure_a_derivs`](#pure_a_derivs), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form` (plain); measured `tc`, `pc`, `omega`, `t`.
+
+**Result:** `value`, `d1` and `d2`, each with its standard deviation (or the reason why it is unavailable).
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### pure_a_derivs_propagate
+
+**In plain words:** Gives the same as `pure_a_derivs_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`pure_a_derivs_u`](#pure_a_derivs_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 4 values and 4 standard deviations; an optional correlation matrix; plain arguments as for `pure_a_derivs_u`.
+
+**Result:** The result of `pure_a_derivs_u` and the gradient.
+
+**It fails when:** As `pure_a_derivs_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### pressure_alpha_u
+
+**In plain words:** Gives the pressure from the volume with a caller alpha form with its uncertainty, for measured inputs.
+
+**More detail:** The Mathias-Copeman switch at T = Tc is a corner and gives the warning near_limit.
+
+**How it fits:** Same inputs as [`pressure_alpha`](#pressure_alpha), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form` (plain); measured `tc`, `pc`, `omega`, `t`, `v`.
+
+**Result:** The value of `pressure_alpha` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### pressure_alpha_propagate
+
+**In plain words:** Gives the same as `pressure_alpha_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t, v]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`pressure_alpha_u`](#pressure_alpha_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 5 values and 5 standard deviations; an optional correlation matrix; plain arguments as for `pressure_alpha_u`.
+
+**Result:** The result of `pressure_alpha_u` and the gradient.
+
+**It fails when:** As `pressure_alpha_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### z_alpha_u
+
+**In plain words:** Gives the compressibility factor of a chosen root with a caller alpha form with its uncertainty, for measured inputs.
+
+**More detail:** The slope of the root is the implicit derivative of the cubic. At a fold of the cubic it has no single slope and the call gives an error.
+
+**How it fits:** Same inputs as [`z_alpha`](#z_alpha), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, `phase` (plain); measured `tc`, `pc`, `omega`, `t`, `p`.
+
+**Result:** The value of `z_alpha` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### z_alpha_propagate
+
+**In plain words:** Gives the same as `z_alpha_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`z_alpha_u`](#z_alpha_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 5 values and 5 standard deviations; an optional correlation matrix; plain arguments as for `z_alpha_u`.
+
+**Result:** The result of `z_alpha_u` and the gradient.
+
+**It fails when:** As `z_alpha_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### ln_phi_alpha_u
+
+**In plain words:** Gives the logarithm of the fugacity coefficient and Z with a caller alpha form with its uncertainty, for measured inputs.
+
+**More detail:** Both outputs use the implicit derivative of the root Z. At a fold of the cubic the call gives an error.
+
+**How it fits:** Same inputs as [`ln_phi_alpha`](#ln_phi_alpha), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** `family`, `form`, `phase` (plain); measured `tc`, `pc`, `omega`, `t`, `p`.
+
+**Result:** `ln_phi` and `z`, each with its standard deviation (or the reason why it is unavailable).
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### ln_phi_alpha_propagate
+
+**In plain words:** Gives the same as `ln_phi_alpha_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`ln_phi_alpha_u`](#ln_phi_alpha_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 5 values and 5 standard deviations; an optional correlation matrix; plain arguments as for `ln_phi_alpha_u`.
+
+**Result:** The result of `ln_phi_alpha_u` and the gradient.
+
+**It fails when:** As `ln_phi_alpha_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### ln_phi_shift_u
+
+**In plain words:** Gives the volume-translation term of ln phi with its uncertainty, for measured inputs.
+
+**More detail:** The function is smooth for `t` > 0 and `p` > 0.
+
+**How it fits:** Same inputs as [`ln_phi_shift`](#ln_phi_shift), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `c`, `t`, `p`.
+
+**Result:** The value of `ln_phi_shift` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### ln_phi_shift_propagate
+
+**In plain words:** Gives the same as `ln_phi_shift_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[c, t, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`ln_phi_shift_u`](#ln_phi_shift_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 3 values and 3 standard deviations; an optional correlation matrix; plain arguments as for `ln_phi_shift_u`.
+
+**Result:** The result of `ln_phi_shift_u` and the gradient.
+
+**It fails when:** As `ln_phi_shift_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### wilson_k_u
+
+**In plain words:** Gives the Wilson K value with its uncertainty, for measured inputs.
+
+**More detail:** The function is smooth for `t` > 0 and `p` > 0.
+
+**How it fits:** Same inputs as [`wilson_k`](#wilson_k), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `tc`, `pc`, `omega`, `t`, `p`.
+
+**Result:** The value of `wilson_k` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### wilson_k_propagate
+
+**In plain words:** Gives the same as `wilson_k_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`wilson_k_u`](#wilson_k_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 5 values and 5 standard deviations; an optional correlation matrix; plain arguments as for `wilson_k_u`.
+
+**Result:** The result of `wilson_k_u` and the gradient.
+
+**It fails when:** As `wilson_k_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### wilson_ln_k_u
+
+**In plain words:** Gives the natural logarithm of the Wilson K value with its uncertainty, for measured inputs.
+
+**More detail:** The function is smooth for `t` > 0 and `p` > 0.
+
+**How it fits:** Same inputs as [`wilson_ln_k`](#wilson_ln_k), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `tc`, `pc`, `omega`, `t`, `p`.
+
+**Result:** The value of `wilson_ln_k` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### wilson_ln_k_propagate
+
+**In plain words:** Gives the same as `wilson_ln_k_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t, p]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`wilson_ln_k_u`](#wilson_ln_k_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 5 values and 5 standard deviations; an optional correlation matrix; plain arguments as for `wilson_ln_k_u`.
+
+**Result:** The result of `wilson_ln_k_u` and the gradient.
+
+**It fails when:** As `wilson_ln_k_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+### wilson_pressure_u
+
+**In plain words:** Gives the Wilson pressure estimate at which K is 1 with its uncertainty, for measured inputs.
+
+**More detail:** The function is smooth for `t` > 0.
+
+**How it fits:** Same inputs as [`wilson_pressure`](#wilson_pressure), with a measured number for each real input.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `tc`, `pc`, `omega`, `t`.
+
+**Result:** The value of `wilson_pressure` with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails or a standard deviation is bad.
+
+**Method:** Exact derivatives, computed in f64.
+
+### wilson_pressure_propagate
+
+**In plain words:** Gives the same as `wilson_pressure_u` from arrays, with a correlation matrix, and the gradient.
+
+**More detail:** The inputs are `[tc, pc, omega, t]`. The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+
+**How it fits:** Lower-level form of [`wilson_pressure_u`](#wilson_pressure_u).
+
+**Availability:** Rust only.
+
+**Inputs:** Arrays of 4 values and 4 standard deviations; an optional correlation matrix; plain arguments as for `wilson_pressure_u`.
+
+**Result:** The result of `wilson_pressure_u` and the gradient.
+
+**It fails when:** As `wilson_pressure_u`, or the matrix is not valid.
+
+**Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
