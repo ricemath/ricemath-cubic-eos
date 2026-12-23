@@ -461,14 +461,13 @@ fn c_z_roots<T: Float>(
 ) -> Result<[Slot<T, 2>; 3], Fault> {
     let n = ["a", "b"];
     let r = z_roots_propagate(e.fam()?, x, u, m).map_err(fault_from)?;
-    let one = |k: usize| {
+    let mut out = [missing(); 3];
+    for (k, ((o, f), g)) in out.iter_mut().zip(r.z).zip(r.gradient).enumerate() {
         if k < r.count {
-            field_slot(r.z[k], r.gradient[k], &n)
-        } else {
-            missing()
+            *o = field_slot(f, g, &n);
         }
-    };
-    Ok([one(0), one(1), one(2)])
+    }
+    Ok(out)
 }
 
 fn c_saturation_z<T: Float>(
