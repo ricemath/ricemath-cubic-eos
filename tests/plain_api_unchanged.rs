@@ -61,7 +61,9 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
                             observations.iter().any(|(key, value)| {
                                 key.starts_with(&format!("bits::{name}::"))
                                     && key.ends_with(&format!("::{precision}"))
-                                    && value.split(';').any(|sample| sample.starts_with(&format!("{point}=")))
+                                    && value
+                                        .split(';')
+                                        .any(|sample| sample.starts_with(&format!("{point}=")))
                             }),
                             "missing scalar observation: {name} {precision} {point}"
                         );

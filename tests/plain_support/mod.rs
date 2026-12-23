@@ -144,14 +144,14 @@ fn record<T: Float>(pins: &mut Pins, name: &str, point: usize, values: &[T]) {
     } else {
         "f64"
     };
-    pins.insert(
-        format!("bits::{name}::{precision}::{point}"),
-        values
-            .iter()
-            .map(|x| bits(*x))
-            .collect::<Vec<_>>()
-            .join(","),
-    );
+    let value = values
+        .iter()
+        .map(|x| bits(*x))
+        .collect::<Vec<_>>()
+        .join(",");
+    pins.entry(format!("bits::{name}::{precision}"))
+        .or_default()
+        .push_str(&format!("{point}={value};"));
 }
 
 fn scalar_bits<T: Float>(pins: &mut Pins) -> Result<(), Box<dyn core::error::Error>> {
@@ -383,7 +383,7 @@ pub(crate) fn snapshot() -> Result<Pins, Box<dyn core::error::Error>> {
 
 pub(crate) fn serialize(pins: &Pins) -> Result<String, core::fmt::Error> {
     let mut text = String::from(
-        "# Generated observed API baseline; not independent reference values.\n# Regenerate: nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate\n# Hexadecimal IEEE bits; record fields are comma separated; points defined in tests/plain_support/mod.rs.\n",
+        "# Generated observed API baseline; not independent reference values.\n# Regenerate: nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --generate\n# Hexadecimal IEEE bits; record fields are comma separated; points use point=fields; and are defined in tests/plain_support/mod.rs.\n",
     );
     for (name, value) in pins {
         writeln!(text, "{name}\t{value}")?;
