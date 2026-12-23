@@ -1040,7 +1040,7 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 ### m_factor_batch
 **In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
 
-**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the same m-factor rule to each input lane. It processes chunks of at most 64 while retaining the scalar function's omega range and PR78 switch. A failure can leave earlier output entries written.
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the same m-factor rule to each input lane. It processes chunks of at most 64 while retaining the scalar function's omega range and PR78 switch. A bad input lane stores its own error while other lanes are still evaluated.
 
 **How it fits:** Use [`m_factor`](#m_factor) for one value or [`alpha_batch`](#alpha_batch) for full temperature multipliers.
 
@@ -1055,7 +1055,7 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 ### alpha_batch
 **In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
 
-**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the alpha rule to corresponding omega and temperature-ratio entries. Each lane needs a positive temperature ratio and root factor, just as in the scalar call. Chunks contain at most 64 values, and errors can leave partial output.
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) applies the alpha rule to corresponding omega and temperature-ratio entries. Each lane needs a positive temperature ratio and root factor, just as in the scalar call. Chunks contain at most 64 values, and a bad lane stores its own error without stopping other lanes.
 
 **How it fits:** Use [`alpha`](#alpha) for one value or [`m_factor_batch`](#m_factor_batch) for only the factors.
 
@@ -1070,7 +1070,7 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 ### ln_phi_shift_batch
 **In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
 
-**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) evaluates the volume-shift correction for each supplied lane. It multiplies negative shift by pressure divided by gas constant times temperature. Each lane follows the scalar input rules; chunks contain at most 64 values and can leave partial output on failure.
+**More detail:** This [batch operation](https://en.wikipedia.org/wiki/Array_programming) evaluates the volume-shift correction for each supplied lane. It multiplies negative shift by pressure divided by gas constant times temperature. Each lane follows the scalar input rules; chunks contain at most 64 values and store a separate result or error for each lane.
 
 **How it fits:** Use [`ln_phi_shift`](#ln_phi_shift) for a single correction or [`translated_volume`](#translated_volume) for the associated volume adjustment.
 
