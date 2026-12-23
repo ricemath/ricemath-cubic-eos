@@ -1,7 +1,0 @@
-CUBICEOS-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-3: add Wikipedia reading links to every See also section
-
-Doc comments only. Each of the 79 See also blocks in src/ gains one
-Further reading line linking an English Wikipedia article already used
-on docs/pages/functions.md. No non-doc line changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
