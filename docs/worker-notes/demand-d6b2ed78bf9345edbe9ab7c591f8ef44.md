@@ -3,3 +3,4 @@ Start: fix check_specs (new _u/_propagate names map to plain spec) and plain_api
 Fixed plain_api_unchanged scope test to skip _u/_propagate/uncertain:: names; running gate.
 - 2026-12-23T11:28:58Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, src/eos.rs, tests/plain_api_unchanged.rs.
 - 2026-12-23T11:29:58Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, src/eos.rs, tests/plain_api_unchanged.rs.
+- 2026-12-23T11:30:58Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-d6b2ed78bf9345edbe9ab7c591f8ef44.md, src/eos.rs, tests/plain_api_unchanged.rs.
