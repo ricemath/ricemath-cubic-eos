@@ -76,7 +76,7 @@ fn changed_signatures_and_bits_name_the_function() -> Result<(), Box<dyn core::e
         ("bits::eos::alpha::f64::0".to_owned(), "1234".to_owned()),
         ("rust::eos::new_function".to_owned(), "new".to_owned()),
     ]);
-    assert!(mismatches(baseline, &extended)?.is_empty());
+    assert_eq!(mismatches(baseline, &extended)?, Vec::<String>::new());
     Ok(())
 }
 

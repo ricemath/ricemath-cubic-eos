@@ -155,6 +155,20 @@ Twu and RK1949 have no interior formula switch.
 | Z=0.51 | 0.0 | 2.0 | 2.0 | 0.01 | corner (smooth identity) |
 | Z=1.51 | -6.68191177523048912e-52 | 0.666666666666666667 | 0.666666666666666667 | 0.01 | corner (smooth identity) |
 
+### Numeric equilibrium examples
+
+All following derivatives vary A at fixed B, or omega at fixed T/P as stated.
+| R: van der Waals, B=0.05; A increases | A at fold | Step in selected Z | Left slope | Right slope | sigma_Z | Result |
+|---|---:|---:|---:|---:|---:|---|
+| liquid appears | 0.189405249806888747 | -0.730947501931112533 | -1.47355706960678764 | -infinity | 0.01 | jump |
+| vapor disappears | 0.305594750193111253 | -0.430947501931112533 | -infinity | -0.0683930437718971637 | 0.01 | jump |
+
+| P propagated, omega=0.491, Tc=400 K, Pc=4 MPa | Left | Right | Step | Left slope | Right slope | Typical std_dev | Result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| saturation_pressure (Pa) | 284863.802240546081 | 283302.60065684801 | -1561.20158369807172 | -463983.178223310784 | -482805.800194574788 | 10000.0 | jump |
+| saturation_z liquid | 0.00988077188879178589 | 0.00982210994321816929 | -0.0000586619455736166 | -0.0174403426167236985 | -0.0181348746043652692 | 0.01 | corner |
+| saturation_z vapor | 0.927794305314192113 | 0.928127613489451979 | 0.000333308175259865525 | 0.0990128770525414166 | 0.103123431482942139 | 0.01 | jump |
+
 ## Root selection and iterative seams
 
 R: `src/roots.rs::largest`, discriminant D=(q/2)^2+(p/3)^3 changes sign at zero.
