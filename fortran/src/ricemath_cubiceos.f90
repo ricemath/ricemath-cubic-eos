@@ -192,6 +192,30 @@ module ricemath_cubiceos
   public :: cubiceos_error_kind
   public :: cubiceos_error_kind_name
   public :: cubiceos_version
+public :: cubiceos_alpha_derivs
+  public :: cubiceos_pure_a_derivs
+  public :: cubiceos_pressure_alpha
+  public :: cubiceos_z_alpha
+  public :: cubiceos_ln_phi_alpha
+  public :: cubiceos_mixture_pressure_alpha
+  public :: cubiceos_mixture_z_alpha
+  public :: cubiceos_mixture_ln_phi_alpha
+  public :: cubiceos_ge_params
+  public :: cubiceos_ge_ln_phi
+  public :: cubiceos_kij_value
+  public :: cubiceos_pt_flash_stable
+  public :: cubiceos_alpha_derivs_f32
+  public :: cubiceos_pure_a_derivs_f32
+  public :: cubiceos_pressure_alpha_f32
+  public :: cubiceos_z_alpha_f32
+  public :: cubiceos_ln_phi_alpha_f32
+  public :: cubiceos_mixture_pressure_alpha_f32
+  public :: cubiceos_mixture_z_alpha_f32
+  public :: cubiceos_mixture_ln_phi_alpha_f32
+  public :: cubiceos_ge_params_f32
+  public :: cubiceos_ge_ln_phi_f32
+  public :: cubiceos_kij_value_f32
+  public :: cubiceos_pt_flash_stable_f32
   public :: cubiceos_text
 
   interface
@@ -1111,6 +1135,400 @@ module ricemath_cubiceos
       type(c_ptr), value :: text
       integer(c_size_t) :: length
     end function c_strlen
+    function c_cubiceos_alpha_derivs(form, f1, f2, f3, tc, t, out, detail) &
+        bind(c, name="rm_cubiceos_alpha_derivs") result(stat)
+      import
+      integer(c_int32_t), value :: form
+      real(c_double), value :: f1
+      real(c_double), value :: f2
+      real(c_double), value :: f3
+      real(c_double), value :: tc
+      real(c_double), value :: t
+      real(c_double), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_alpha_derivs
+    function c_cubiceos_pure_a_derivs(family, form, f1, f2, f3, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_a_derivs") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_double), value :: f1
+      real(c_double), value :: f2
+      real(c_double), value :: f3
+      type(rm_cubiceos_component), intent(in) :: comp
+      real(c_double), value :: t
+      real(c_double), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pure_a_derivs
+    function c_cubiceos_pressure_alpha(family, form, f1, f2, f3, comp, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_pressure_alpha") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_double), value :: f1
+      real(c_double), value :: f2
+      real(c_double), value :: f3
+      type(rm_cubiceos_component), intent(in) :: comp
+      real(c_double), value :: t
+      real(c_double), value :: v
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pressure_alpha
+    function c_cubiceos_z_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_z_alpha") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_double), value :: f1
+      real(c_double), value :: f2
+      real(c_double), value :: f3
+      type(rm_cubiceos_component), intent(in) :: comp
+      real(c_double), value :: t
+      real(c_double), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_z_alpha
+    function c_cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_ln_phi_alpha") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_double), value :: f1
+      real(c_double), value :: f2
+      real(c_double), value :: f3
+      type(rm_cubiceos_component), intent(in) :: comp
+      real(c_double), value :: t
+      real(c_double), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ln_phi_alpha
+    function c_cubiceos_mixture_pressure_alpha(mixture, forms, forms_len, x, x_len, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_pressure_alpha") result(stat)
+      import
+      type(rm_cubiceos_mixture), intent(in) :: mixture
+      real(c_double), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: t
+      real(c_double), value :: v
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_pressure_alpha
+    function c_cubiceos_mixture_z_alpha(mixture, forms, forms_len, x, x_len, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_z_alpha") result(stat)
+      import
+      type(rm_cubiceos_mixture), intent(in) :: mixture
+      real(c_double), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: t
+      real(c_double), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_z_alpha
+    function c_cubiceos_mixture_ln_phi_alpha(mixture, forms, forms_len, x, x_len, t, p, phase, out, &
+        out_len, detail) &
+        bind(c, name="rm_cubiceos_mixture_ln_phi_alpha") result(stat)
+      import
+      type(rm_cubiceos_mixture), intent(in) :: mixture
+      real(c_double), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: t
+      real(c_double), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_ln_phi_alpha
+    function c_cubiceos_ge_params(method, family, comps, comps_len, ka, kb, kc, k_len, x, x_len, t, ge, &
+        ln_gamma, ln_gamma_len, out, detail) &
+        bind(c, name="rm_cubiceos_ge_params") result(stat)
+      import
+      integer(c_int32_t), value :: method
+      integer(c_int32_t), value :: family
+      type(rm_cubiceos_component), intent(in) :: comps(*)
+      integer(c_size_t), value :: comps_len
+      real(c_double), intent(in) :: ka(*)
+      real(c_double), intent(in) :: kb(*)
+      real(c_double), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: t
+      real(c_double), value :: ge
+      real(c_double), intent(in) :: ln_gamma(*)
+      integer(c_size_t), value :: ln_gamma_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ge_params
+    function c_cubiceos_ge_ln_phi(method, family, comps, comps_len, ka, kb, kc, k_len, x, x_len, t, p, &
+        phase, ge, ln_gamma, ln_gamma_len, out, out_len, detail) &
+        bind(c, name="rm_cubiceos_ge_ln_phi") result(stat)
+      import
+      integer(c_int32_t), value :: method
+      integer(c_int32_t), value :: family
+      type(rm_cubiceos_component), intent(in) :: comps(*)
+      integer(c_size_t), value :: comps_len
+      real(c_double), intent(in) :: ka(*)
+      real(c_double), intent(in) :: kb(*)
+      real(c_double), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), value :: t
+      real(c_double), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_double), value :: ge
+      real(c_double), intent(in) :: ln_gamma(*)
+      integer(c_size_t), value :: ln_gamma_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ge_ln_phi
+    function c_cubiceos_kij_value(n, ka, kb, kc, k_len, i, j, t, out, detail) &
+        bind(c, name="rm_cubiceos_kij_value") result(stat)
+      import
+      integer(c_size_t), value :: n
+      real(c_double), intent(in) :: ka(*)
+      real(c_double), intent(in) :: kb(*)
+      real(c_double), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      integer(c_size_t), value :: i
+      integer(c_size_t), value :: j
+      real(c_double), value :: t
+      real(c_double), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_kij_value
+    function c_cubiceos_pt_flash_stable(mixture, z, z_len, t, p, x, y, xy_len, out, detail) &
+        bind(c, name="rm_cubiceos_pt_flash_stable") result(stat)
+      import
+      type(rm_cubiceos_mixture), intent(in) :: mixture
+      real(c_double), intent(in) :: z(*)
+      integer(c_size_t), value :: z_len
+      real(c_double), value :: t
+      real(c_double), value :: p
+      real(c_double), intent(inout) :: x(*)
+      real(c_double), intent(inout) :: y(*)
+      integer(c_size_t), value :: xy_len
+      type(rm_cubiceos_flash), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pt_flash_stable
+    function c_cubiceos_alpha_derivs_f32(form, f1, f2, f3, tc, t, out, detail) &
+        bind(c, name="rm_cubiceos_alpha_derivs_f32") result(stat)
+      import
+      integer(c_int32_t), value :: form
+      real(c_float), value :: f1
+      real(c_float), value :: f2
+      real(c_float), value :: f3
+      real(c_float), value :: tc
+      real(c_float), value :: t
+      real(c_float), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_alpha_derivs_f32
+    function c_cubiceos_pure_a_derivs_f32(family, form, f1, f2, f3, comp, t, out, detail) &
+        bind(c, name="rm_cubiceos_pure_a_derivs_f32") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_float), value :: f1
+      real(c_float), value :: f2
+      real(c_float), value :: f3
+      type(rm_cubiceos_component_f32), intent(in) :: comp
+      real(c_float), value :: t
+      real(c_float), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pure_a_derivs_f32
+    function c_cubiceos_pressure_alpha_f32(family, form, f1, f2, f3, comp, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_pressure_alpha_f32") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_float), value :: f1
+      real(c_float), value :: f2
+      real(c_float), value :: f3
+      type(rm_cubiceos_component_f32), intent(in) :: comp
+      real(c_float), value :: t
+      real(c_float), value :: v
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pressure_alpha_f32
+    function c_cubiceos_z_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_z_alpha_f32") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_float), value :: f1
+      real(c_float), value :: f2
+      real(c_float), value :: f3
+      type(rm_cubiceos_component_f32), intent(in) :: comp
+      real(c_float), value :: t
+      real(c_float), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_z_alpha_f32
+    function c_cubiceos_ln_phi_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_ln_phi_alpha_f32") result(stat)
+      import
+      integer(c_int32_t), value :: family
+      integer(c_int32_t), value :: form
+      real(c_float), value :: f1
+      real(c_float), value :: f2
+      real(c_float), value :: f3
+      type(rm_cubiceos_component_f32), intent(in) :: comp
+      real(c_float), value :: t
+      real(c_float), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ln_phi_alpha_f32
+    function c_cubiceos_mixture_pressure_alpha_f32(mixture, forms, forms_len, x, x_len, t, v, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_pressure_alpha_f32") result(stat)
+      import
+      type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+      real(c_float), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), value :: t
+      real(c_float), value :: v
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_pressure_alpha_f32
+    function c_cubiceos_mixture_z_alpha_f32(mixture, forms, forms_len, x, x_len, t, p, phase, out, detail) &
+        bind(c, name="rm_cubiceos_mixture_z_alpha_f32") result(stat)
+      import
+      type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+      real(c_float), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), value :: t
+      real(c_float), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_z_alpha_f32
+    function c_cubiceos_mixture_ln_phi_alpha_f32(mixture, forms, forms_len, x, x_len, t, p, phase, out, &
+        out_len, detail) &
+        bind(c, name="rm_cubiceos_mixture_ln_phi_alpha_f32") result(stat)
+      import
+      type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+      real(c_float), intent(in) :: forms(*)
+      integer(c_size_t), value :: forms_len
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), value :: t
+      real(c_float), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_mixture_ln_phi_alpha_f32
+    function c_cubiceos_ge_params_f32(method, family, comps, comps_len, ka, kb, kc, k_len, x, x_len, t, &
+        ge, ln_gamma, ln_gamma_len, out, detail) &
+        bind(c, name="rm_cubiceos_ge_params_f32") result(stat)
+      import
+      integer(c_int32_t), value :: method
+      integer(c_int32_t), value :: family
+      type(rm_cubiceos_component_f32), intent(in) :: comps(*)
+      integer(c_size_t), value :: comps_len
+      real(c_float), intent(in) :: ka(*)
+      real(c_float), intent(in) :: kb(*)
+      real(c_float), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), value :: t
+      real(c_float), value :: ge
+      real(c_float), intent(in) :: ln_gamma(*)
+      integer(c_size_t), value :: ln_gamma_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ge_params_f32
+    function c_cubiceos_ge_ln_phi_f32(method, family, comps, comps_len, ka, kb, kc, k_len, x, x_len, t, &
+        p, phase, ge, ln_gamma, ln_gamma_len, out, out_len, detail) &
+        bind(c, name="rm_cubiceos_ge_ln_phi_f32") result(stat)
+      import
+      integer(c_int32_t), value :: method
+      integer(c_int32_t), value :: family
+      type(rm_cubiceos_component_f32), intent(in) :: comps(*)
+      integer(c_size_t), value :: comps_len
+      real(c_float), intent(in) :: ka(*)
+      real(c_float), intent(in) :: kb(*)
+      real(c_float), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), value :: t
+      real(c_float), value :: p
+      integer(c_int32_t), value :: phase
+      real(c_float), value :: ge
+      real(c_float), intent(in) :: ln_gamma(*)
+      integer(c_size_t), value :: ln_gamma_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_ge_ln_phi_f32
+    function c_cubiceos_kij_value_f32(n, ka, kb, kc, k_len, i, j, t, out, detail) &
+        bind(c, name="rm_cubiceos_kij_value_f32") result(stat)
+      import
+      integer(c_size_t), value :: n
+      real(c_float), intent(in) :: ka(*)
+      real(c_float), intent(in) :: kb(*)
+      real(c_float), intent(in) :: kc(*)
+      integer(c_size_t), value :: k_len
+      integer(c_size_t), value :: i
+      integer(c_size_t), value :: j
+      real(c_float), value :: t
+      real(c_float), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_kij_value_f32
+    function c_cubiceos_pt_flash_stable_f32(mixture, z, z_len, t, p, x, y, xy_len, out, detail) &
+        bind(c, name="rm_cubiceos_pt_flash_stable_f32") result(stat)
+      import
+      type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+      real(c_float), intent(in) :: z(*)
+      integer(c_size_t), value :: z_len
+      real(c_float), value :: t
+      real(c_float), value :: p
+      real(c_float), intent(inout) :: x(*)
+      real(c_float), intent(inout) :: y(*)
+      integer(c_size_t), value :: xy_len
+      type(rm_cubiceos_flash_f32), intent(inout) :: out
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_pt_flash_stable_f32
   end interface
 
 contains
@@ -2063,4 +2481,419 @@ contains
     stat = c_cubiceos_dew_pressure_f32(mixture, y, int(size(y), c_size_t), t, x, &
         int(size(x), c_size_t), out, detail)
   end function cubiceos_dew_pressure_f32
+  function cubiceos_alpha_derivs(form, f1, f2, f3, tc, t, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: form
+    real(c_double), intent(in) :: f1
+    real(c_double), intent(in) :: f2
+    real(c_double), intent(in) :: f3
+    real(c_double), intent(in) :: tc
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 3) then
+      return
+    end if
+    stat = c_cubiceos_alpha_derivs(form, f1, f2, f3, tc, t, out, &
+        detail)
+  end function cubiceos_alpha_derivs
+
+  function cubiceos_pure_a_derivs(family, form, f1, f2, f3, comp, t, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_double), intent(in) :: f1
+    real(c_double), intent(in) :: f2
+    real(c_double), intent(in) :: f3
+    type(rm_cubiceos_component), intent(in) :: comp
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 3) then
+      return
+    end if
+    stat = c_cubiceos_pure_a_derivs(family, form, f1, f2, f3, comp, t, out, &
+        detail)
+  end function cubiceos_pure_a_derivs
+
+  function cubiceos_pressure_alpha(family, form, f1, f2, f3, comp, t, v, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_double), intent(in) :: f1
+    real(c_double), intent(in) :: f2
+    real(c_double), intent(in) :: f3
+    type(rm_cubiceos_component), intent(in) :: comp
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: v
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_pressure_alpha(family, form, f1, f2, f3, comp, t, v, out, &
+        detail)
+  end function cubiceos_pressure_alpha
+
+  function cubiceos_z_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_double), intent(in) :: f1
+    real(c_double), intent(in) :: f2
+    real(c_double), intent(in) :: f3
+    type(rm_cubiceos_component), intent(in) :: comp
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_z_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, &
+        detail)
+  end function cubiceos_z_alpha
+
+  function cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_double), intent(in) :: f1
+    real(c_double), intent(in) :: f2
+    real(c_double), intent(in) :: f3
+    type(rm_cubiceos_component), intent(in) :: comp
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, &
+        detail)
+  end function cubiceos_ln_phi_alpha
+
+  function cubiceos_mixture_pressure_alpha(mixture, forms, x, t, v, out, detail) result(stat)
+    type(rm_cubiceos_mixture), intent(in) :: mixture
+    real(c_double), intent(in), contiguous :: forms(:)
+    real(c_double), intent(in), contiguous :: x(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: v
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_pressure_alpha(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, v, out, &
+        detail)
+  end function cubiceos_mixture_pressure_alpha
+
+  function cubiceos_mixture_z_alpha(mixture, forms, x, t, p, phase, out, detail) result(stat)
+    type(rm_cubiceos_mixture), intent(in) :: mixture
+    real(c_double), intent(in), contiguous :: forms(:)
+    real(c_double), intent(in), contiguous :: x(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_z_alpha(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, p, phase, out, &
+        detail)
+  end function cubiceos_mixture_z_alpha
+
+  function cubiceos_mixture_ln_phi_alpha(mixture, forms, x, t, p, phase, out, detail) result(stat)
+    type(rm_cubiceos_mixture), intent(in) :: mixture
+    real(c_double), intent(in), contiguous :: forms(:)
+    real(c_double), intent(in), contiguous :: x(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_double), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_ln_phi_alpha(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, p, phase, out, int(size(out), c_size_t), &
+        detail)
+  end function cubiceos_mixture_ln_phi_alpha
+
+  function cubiceos_ge_params(method, family, comps, ka, kb, kc, x, t, ge, ln_gamma, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: method
+    integer(c_int32_t), intent(in) :: family
+    type(rm_cubiceos_component), intent(in), contiguous :: comps(:)
+    real(c_double), intent(in), contiguous :: ka(:)
+    real(c_double), intent(in), contiguous :: kb(:)
+    real(c_double), intent(in), contiguous :: kc(:)
+    real(c_double), intent(in), contiguous :: x(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: ge
+    real(c_double), intent(in), contiguous :: ln_gamma(:)
+    real(c_double), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 2) then
+      return
+    end if
+    stat = c_cubiceos_ge_params(method, family, comps, int(size(comps), c_size_t), ka, kb, kc, &
+        int(size(ka), c_size_t), x, int(size(x), c_size_t), t, ge, ln_gamma, &
+        int(size(ln_gamma), c_size_t), out, &
+        detail)
+  end function cubiceos_ge_params
+
+  function cubiceos_ge_ln_phi(method, family, comps, ka, kb, kc, x, t, p, phase, ge, ln_gamma, out, &
+        detail) result(stat)
+    integer(c_int32_t), intent(in) :: method
+    integer(c_int32_t), intent(in) :: family
+    type(rm_cubiceos_component), intent(in), contiguous :: comps(:)
+    real(c_double), intent(in), contiguous :: ka(:)
+    real(c_double), intent(in), contiguous :: kb(:)
+    real(c_double), intent(in), contiguous :: kc(:)
+    real(c_double), intent(in), contiguous :: x(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_double), intent(in) :: ge
+    real(c_double), intent(in), contiguous :: ln_gamma(:)
+    real(c_double), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_ge_ln_phi(method, family, comps, int(size(comps), c_size_t), ka, kb, kc, &
+        int(size(ka), c_size_t), x, int(size(x), c_size_t), t, p, phase, ge, ln_gamma, &
+        int(size(ln_gamma), c_size_t), out, int(size(out), c_size_t), &
+        detail)
+  end function cubiceos_ge_ln_phi
+
+  function cubiceos_kij_value(n, ka, kb, kc, i, j, t, out, detail) result(stat)
+    integer(c_size_t), intent(in) :: n
+    real(c_double), intent(in), contiguous :: ka(:)
+    real(c_double), intent(in), contiguous :: kb(:)
+    real(c_double), intent(in), contiguous :: kc(:)
+    integer(c_size_t), intent(in) :: i
+    integer(c_size_t), intent(in) :: j
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_kij_value(n, ka, kb, kc, int(size(ka), c_size_t), i, j, t, out, &
+        detail)
+  end function cubiceos_kij_value
+
+  function cubiceos_pt_flash_stable(mixture, z, t, p, x, y, out, detail) result(stat)
+    type(rm_cubiceos_mixture), intent(in) :: mixture
+    real(c_double), intent(in), contiguous :: z(:)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: p
+    real(c_double), intent(inout), contiguous :: x(:)
+    real(c_double), intent(inout), contiguous :: y(:)
+    type(rm_cubiceos_flash), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_pt_flash_stable(mixture, z, int(size(z), c_size_t), t, p, x, y, &
+        int(min(size(x), size(y)), c_size_t), out, &
+        detail)
+  end function cubiceos_pt_flash_stable
+
+  function cubiceos_alpha_derivs_f32(form, f1, f2, f3, tc, t, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: form
+    real(c_float), intent(in) :: f1
+    real(c_float), intent(in) :: f2
+    real(c_float), intent(in) :: f3
+    real(c_float), intent(in) :: tc
+    real(c_float), intent(in) :: t
+    real(c_float), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 3) then
+      return
+    end if
+    stat = c_cubiceos_alpha_derivs_f32(form, f1, f2, f3, tc, t, out, &
+        detail)
+  end function cubiceos_alpha_derivs_f32
+
+  function cubiceos_pure_a_derivs_f32(family, form, f1, f2, f3, comp, t, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_float), intent(in) :: f1
+    real(c_float), intent(in) :: f2
+    real(c_float), intent(in) :: f3
+    type(rm_cubiceos_component_f32), intent(in) :: comp
+    real(c_float), intent(in) :: t
+    real(c_float), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 3) then
+      return
+    end if
+    stat = c_cubiceos_pure_a_derivs_f32(family, form, f1, f2, f3, comp, t, out, &
+        detail)
+  end function cubiceos_pure_a_derivs_f32
+
+  function cubiceos_pressure_alpha_f32(family, form, f1, f2, f3, comp, t, v, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_float), intent(in) :: f1
+    real(c_float), intent(in) :: f2
+    real(c_float), intent(in) :: f3
+    type(rm_cubiceos_component_f32), intent(in) :: comp
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: v
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_pressure_alpha_f32(family, form, f1, f2, f3, comp, t, v, out, &
+        detail)
+  end function cubiceos_pressure_alpha_f32
+
+  function cubiceos_z_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_float), intent(in) :: f1
+    real(c_float), intent(in) :: f2
+    real(c_float), intent(in) :: f3
+    type(rm_cubiceos_component_f32), intent(in) :: comp
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_z_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, &
+        detail)
+  end function cubiceos_z_alpha_f32
+
+  function cubiceos_ln_phi_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: family
+    integer(c_int32_t), intent(in) :: form
+    real(c_float), intent(in) :: f1
+    real(c_float), intent(in) :: f2
+    real(c_float), intent(in) :: f3
+    type(rm_cubiceos_component_f32), intent(in) :: comp
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_ln_phi_alpha_f32(family, form, f1, f2, f3, comp, t, p, phase, out, &
+        detail)
+  end function cubiceos_ln_phi_alpha_f32
+
+  function cubiceos_mixture_pressure_alpha_f32(mixture, forms, x, t, v, out, detail) result(stat)
+    type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+    real(c_float), intent(in), contiguous :: forms(:)
+    real(c_float), intent(in), contiguous :: x(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: v
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_pressure_alpha_f32(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, v, out, &
+        detail)
+  end function cubiceos_mixture_pressure_alpha_f32
+
+  function cubiceos_mixture_z_alpha_f32(mixture, forms, x, t, p, phase, out, detail) result(stat)
+    type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+    real(c_float), intent(in), contiguous :: forms(:)
+    real(c_float), intent(in), contiguous :: x(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_z_alpha_f32(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, p, phase, out, &
+        detail)
+  end function cubiceos_mixture_z_alpha_f32
+
+  function cubiceos_mixture_ln_phi_alpha_f32(mixture, forms, x, t, p, phase, out, detail) result(stat)
+    type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+    real(c_float), intent(in), contiguous :: forms(:)
+    real(c_float), intent(in), contiguous :: x(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_float), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_mixture_ln_phi_alpha_f32(mixture, forms, int(size(forms), c_size_t), x, &
+        int(size(x), c_size_t), t, p, phase, out, int(size(out), c_size_t), &
+        detail)
+  end function cubiceos_mixture_ln_phi_alpha_f32
+
+  function cubiceos_ge_params_f32(method, family, comps, ka, kb, kc, x, t, ge, ln_gamma, out, detail) result(stat)
+    integer(c_int32_t), intent(in) :: method
+    integer(c_int32_t), intent(in) :: family
+    type(rm_cubiceos_component_f32), intent(in), contiguous :: comps(:)
+    real(c_float), intent(in), contiguous :: ka(:)
+    real(c_float), intent(in), contiguous :: kb(:)
+    real(c_float), intent(in), contiguous :: kc(:)
+    real(c_float), intent(in), contiguous :: x(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: ge
+    real(c_float), intent(in), contiguous :: ln_gamma(:)
+    real(c_float), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = CUBICEOS_INVALID_INPUT
+    if (size(out) < 2) then
+      return
+    end if
+    stat = c_cubiceos_ge_params_f32(method, family, comps, int(size(comps), c_size_t), ka, kb, kc, &
+        int(size(ka), c_size_t), x, int(size(x), c_size_t), t, ge, ln_gamma, &
+        int(size(ln_gamma), c_size_t), out, &
+        detail)
+  end function cubiceos_ge_params_f32
+
+  function cubiceos_ge_ln_phi_f32(method, family, comps, ka, kb, kc, x, t, p, phase, ge, ln_gamma, out, &
+        detail) result(stat)
+    integer(c_int32_t), intent(in) :: method
+    integer(c_int32_t), intent(in) :: family
+    type(rm_cubiceos_component_f32), intent(in), contiguous :: comps(:)
+    real(c_float), intent(in), contiguous :: ka(:)
+    real(c_float), intent(in), contiguous :: kb(:)
+    real(c_float), intent(in), contiguous :: kc(:)
+    real(c_float), intent(in), contiguous :: x(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    integer(c_int32_t), intent(in) :: phase
+    real(c_float), intent(in) :: ge
+    real(c_float), intent(in), contiguous :: ln_gamma(:)
+    real(c_float), intent(inout), contiguous :: out(:)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_ge_ln_phi_f32(method, family, comps, int(size(comps), c_size_t), ka, kb, kc, &
+        int(size(ka), c_size_t), x, int(size(x), c_size_t), t, p, phase, ge, ln_gamma, &
+        int(size(ln_gamma), c_size_t), out, int(size(out), c_size_t), &
+        detail)
+  end function cubiceos_ge_ln_phi_f32
+
+  function cubiceos_kij_value_f32(n, ka, kb, kc, i, j, t, out, detail) result(stat)
+    integer(c_size_t), intent(in) :: n
+    real(c_float), intent(in), contiguous :: ka(:)
+    real(c_float), intent(in), contiguous :: kb(:)
+    real(c_float), intent(in), contiguous :: kc(:)
+    integer(c_size_t), intent(in) :: i
+    integer(c_size_t), intent(in) :: j
+    real(c_float), intent(in) :: t
+    real(c_float), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_kij_value_f32(n, ka, kb, kc, int(size(ka), c_size_t), i, j, t, out, &
+        detail)
+  end function cubiceos_kij_value_f32
+
+  function cubiceos_pt_flash_stable_f32(mixture, z, t, p, x, y, out, detail) result(stat)
+    type(rm_cubiceos_mixture_f32), intent(in) :: mixture
+    real(c_float), intent(in), contiguous :: z(:)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: p
+    real(c_float), intent(inout), contiguous :: x(:)
+    real(c_float), intent(inout), contiguous :: y(:)
+    type(rm_cubiceos_flash_f32), intent(inout) :: out
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+    stat = c_cubiceos_pt_flash_stable_f32(mixture, z, int(size(z), c_size_t), t, p, x, y, &
+        int(min(size(x), size(y)), c_size_t), out, &
+        detail)
+  end function cubiceos_pt_flash_stable_f32
 end module ricemath_cubiceos

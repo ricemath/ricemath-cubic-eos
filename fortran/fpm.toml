@@ -25,6 +25,11 @@ name = "errors"
 source-dir = "test"
 main = "errors.f90"
 
+[[test]]
+name = "reference"
+source-dir = "test"
+main = "reference.f90"
+
 [[example]]
 name = "example"
 source-dir = "example"
