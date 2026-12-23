@@ -398,8 +398,8 @@ def rows_saturation() -> Iterator[Row]:
             a, b = sat_ab(fam, x)
             roots = cubic_roots(fam, a, b)
             for nm, z in (("z_l", roots[0]), ("z_v", roots[-1])):
-                gx = grads(lambda *y, z=z: cubic_fx(fam, z, y), x)
-                fz = mp.diff(lambda y: cubic_ab(fam, y, a, b), z)
+                gx = grads(partial(cubic_fx, fam, z), x)
+                fz = mp.diff(partial(cubic_z, fam, a, b), z)
                 tot = [-gx[k] / fz + (-gx[4] / fz) * dl[k] for k in range(4)]
                 yield ("saturation_z", fam, "-", "-", ins, nm, z, tot)
             pf = float(p)
@@ -411,7 +411,12 @@ def rows_saturation() -> Iterator[Row]:
             yield ("saturation_temperature", fam, "-", "-", [tc, pc, w, pf], "t", tsat, dt)
 
 
-def cubic_fx(fam: int, z: Num, y: Sequence[Num]) -> Num:
+def cubic_z(fam: int, a: Num, b: Num, z: Num) -> Num:
+    """Return the cubic as a function of Z."""
+    return cubic_ab(fam, z, a, b)
+
+
+def cubic_fx(fam: int, z: Num, *y: Num) -> Num:
     """Return the cubic at fixed z as a function of x = (tc, pc, omega, t, ln p)."""
     a, b = sat_ab(fam, y)
     return cubic_ab(fam, z, a, b)
