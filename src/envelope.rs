@@ -32,7 +32,7 @@ use core::fmt;
 
 use crate::error::{check_fractions, check_min_len, check_positive, value};
 use crate::fugacity::{bubble_pressure, dew_pressure, ln_phi};
-use crate::{Error, Float, Mixture, Phase, mixture_params, z_phase};
+use crate::{Error, Float, MIX_WORK, Mixture, Phase, mixture_params, z_phase};
 
 /// Which phase has the fixed feed composition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -722,4 +722,353 @@ fn append<T: Float>(
     dest.copy_from_slice(other);
     *out.get_mut(index).ok_or_else(failed)? = point;
     Ok(point)
+}
+
+/// The critical point of a mixture of fixed overall composition.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CriticalPoint<T> {
+    /// Critical temperature in K.
+    pub t: T,
+    /// Critical pressure in Pa.
+    pub p: T,
+    /// Total volume of one mole of feed in m^3/mol.
+    pub v: T,
+}
+
+/// Work entries that [`critical_point`] and [`critical_point_from`] need for `n` components.
+#[must_use]
+pub fn critical_work_size(n: usize) -> usize {
+    n.saturating_mul(MIX_WORK + 7)
+        .saturating_add(n.saturating_mul(n).saturating_mul(2))
+}
+
+fn at<T: Float>(a: &[T], i: usize) -> T {
+    a.get(i).copied().unwrap_or(T::ZERO)
+}
+
+fn bigger<T: Float>(a: T, b: T) -> T {
+    if b > a { b } else { a }
+}
+
+fn put<T: Float>(a: &mut [T], i: usize, v: T) {
+    if let Some(s) = a.get_mut(i) {
+        *s = v;
+    }
+}
+
+struct CritWork<'a, T> {
+    mw: &'a mut [T],
+    z: &'a mut [T],
+    nv: &'a mut [T],
+    xs: &'a mut [T],
+    m0: &'a mut [T],
+    mp: &'a mut [T],
+    mm: &'a mut [T],
+    u: &'a mut [T],
+    s: &'a mut [T],
+    vecs: &'a mut [T],
+}
+
+fn split_critical<T: Float>(work: &mut [T], n: usize) -> Result<CritWork<'_, T>, Error> {
+    check_min_len("work", work.len(), critical_work_size(n))?;
+    let (mw, rest) = work.split_at_mut(MIX_WORK * n);
+    let (z, rest) = rest.split_at_mut(n);
+    let (nv, rest) = rest.split_at_mut(n);
+    let (xs, rest) = rest.split_at_mut(n);
+    let (m0, rest) = rest.split_at_mut(n);
+    let (mp, rest) = rest.split_at_mut(n);
+    let (mm, rest) = rest.split_at_mut(n);
+    let (u, rest) = rest.split_at_mut(n);
+    let (s, rest) = rest.split_at_mut(n * n);
+    let (vecs, _) = rest.split_at_mut(n * n);
+    Ok(CritWork {
+        mw,
+        z,
+        nv,
+        xs,
+        m0,
+        mp,
+        mm,
+        u,
+        s,
+        vecs,
+    })
+}
+
+// ln(phi_i x_i P) at fixed total volume for the amounts `nv`; `state` is (t, volume).
+fn chem<T: Float>(
+    mix: &Mixture<'_, T>,
+    nv: &[T],
+    state: (T, T),
+    scratch: (&mut [T], &mut [T]),
+    out: &mut [T],
+) -> Result<(), Error> {
+    let (t, vol) = state;
+    let (xs, mw) = scratch;
+    let tot = nv.iter().fold(T::ZERO, |a, &b| a + b);
+    for (x, &v) in xs.iter_mut().zip(nv) {
+        *x = v / tot;
+    }
+    let vm = vol / tot;
+    let p = crate::pressure(mix, xs, t, vm, mw)?;
+    check_positive("p", p)?;
+    let z = p * vm / (T::from_f64(crate::GAS_CONSTANT) * t);
+    ln_phi(mix, xs, t, p, z, mw, out)?;
+    let lp = p.ln();
+    for (o, &x) in out.iter_mut().zip(xs.iter()) {
+        *o = value(*o + x.ln() + lp)?;
+    }
+    Ok(())
+}
+
+// Symmetric Jacobi rotations; `a` ends diagonal and the columns of `v` are eigenvectors.
+fn jacobi<T: Float>(a: &mut [T], v: &mut [T], n: usize) {
+    v.fill(T::ZERO);
+    for i in 0..n {
+        put(v, i * n + i, T::ONE);
+    }
+    for _ in 0..64 {
+        let mut off = T::ZERO;
+        for p in 0..n {
+            for q in (p + 1)..n {
+                off = off + at(a, p * n + q).abs();
+            }
+        }
+        if off <= T::EPSILON * T::EPSILON {
+            return;
+        }
+        for p in 0..n {
+            for q in (p + 1)..n {
+                let apq = at(a, p * n + q);
+                if apq == T::ZERO {
+                    continue;
+                }
+                let theta = (at(a, q * n + q) - at(a, p * n + p)) / (apq + apq);
+                let sign = if theta < T::ZERO { -T::ONE } else { T::ONE };
+                let t = sign / (theta.abs() + (theta * theta + T::ONE).sqrt());
+                let c = T::ONE / (t * t + T::ONE).sqrt();
+                let s = t * c;
+                for m in [&mut *a, &mut *v] {
+                    for k in 0..n {
+                        let (kp, kq) = (at(m, k * n + p), at(m, k * n + q));
+                        put(m, k * n + p, c * kp - s * kq);
+                        put(m, k * n + q, s * kp + c * kq);
+                    }
+                }
+                for k in 0..n {
+                    let (pk, qk) = (at(a, p * n + k), at(a, q * n + k));
+                    put(a, p * n + k, c * pk - s * qk);
+                    put(a, q * n + k, s * pk + c * qk);
+                }
+            }
+        }
+    }
+}
+
+// (smallest eigenvalue of the scaled Hessian of the Helmholtz energy, cubic form along its
+// eigenvector) at the state (t, volume), for the normalized feed `w.z`.
+fn critical_residuals<T: Float>(
+    mix: &Mixture<'_, T>,
+    state: (T, T),
+    w: &mut CritWork<'_, T>,
+) -> Result<(T, T), Error> {
+    let n = w.z.len();
+    let h0 = T::EPSILON.cbrt();
+    for j in 0..n {
+        let zj = at(w.z, j);
+        let h = h0 * zj;
+        w.nv.copy_from_slice(w.z);
+        put(w.nv, j, zj + h);
+        chem(mix, w.nv, state, (&mut *w.xs, &mut *w.mw), w.mp)?;
+        put(w.nv, j, zj - h);
+        chem(mix, w.nv, state, (&mut *w.xs, &mut *w.mw), w.mm)?;
+        for i in 0..n {
+            put(w.s, i * n + j, (at(w.mp, i) - at(w.mm, i)) / (h + h));
+        }
+    }
+    for i in 0..n {
+        for j in i..n {
+            let avg = (at(w.s, i * n + j) + at(w.s, j * n + i)) * T::HALF;
+            let v = avg * (at(w.z, i) * at(w.z, j)).sqrt();
+            put(w.s, i * n + j, v);
+            put(w.s, j * n + i, v);
+        }
+    }
+    jacobi(w.s, w.vecs, n);
+    let k = (0..n)
+        .min_by(|&a, &b| {
+            at(w.s, a * n + a)
+                .partial_cmp(&at(w.s, b * n + b))
+                .unwrap_or(core::cmp::Ordering::Equal)
+        })
+        .ok_or_else(failed)?;
+    let lambda = at(w.s, k * n + k);
+    let mut big = (T::ZERO, T::ONE);
+    for i in 0..n {
+        let u = at(w.vecs, i * n + k) * at(w.z, i).sqrt();
+        put(w.u, i, u);
+        let rel = (u / at(w.z, i)).abs();
+        if rel > big.0 {
+            big = (rel, if u < T::ZERO { -T::ONE } else { T::ONE });
+        }
+    }
+    let scale = big.1 / big.0;
+    for u in w.u.iter_mut() {
+        *u = *u * scale;
+    }
+    let eps = T::EPSILON.sqrt().sqrt();
+    for (sign, plus) in [(T::ONE, true), (-T::ONE, false)] {
+        for ((v, &zi), &ui) in w.nv.iter_mut().zip(w.z.iter()).zip(w.u.iter()) {
+            *v = zi + sign * eps * ui;
+        }
+        let dest = if plus { &mut *w.mp } else { &mut *w.mm };
+        chem(mix, w.nv, state, (&mut *w.xs, &mut *w.mw), dest)?;
+    }
+    chem(mix, w.z, state, (&mut *w.xs, &mut *w.mw), w.m0)?;
+    let mut cubic = T::ZERO;
+    for i in 0..n {
+        let second = at(w.mp, i) - (at(w.m0, i) + at(w.m0, i)) + at(w.mm, i);
+        cubic = cubic + at(w.u, i) * second / (eps * eps);
+    }
+    Ok((value(lambda)?, value(cubic)?))
+}
+
+fn newton_critical<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &mut [T; 2],
+    w: &mut CritWork<'_, T>,
+) -> Result<(), Error> {
+    let state = |x: &[T; 2]| (x[0].exp(), x[1].exp());
+    let (mut f1, mut f2) = critical_residuals(mix, state(x), w)?;
+    let floor = T::EPSILON.sqrt();
+    let (s1, s2) = (bigger(f1.abs(), floor), bigger(f2.abs(), floor));
+    let merit = |a: T, b: T| a.abs() / s1 + b.abs() / s2;
+    let h = T::EPSILON.sqrt().sqrt();
+    let tol = T::EPSILON.cbrt();
+    let limit = T::from_f64(0.1);
+    for _ in 0..200 {
+        let (a1, a2) = critical_residuals(mix, state(&[x[0] + h, x[1]]), w)?;
+        let (b1, b2) = critical_residuals(mix, state(&[x[0], x[1] + h]), w)?;
+        let (j11, j12, j21, j22) = ((a1 - f1) / h, (b1 - f1) / h, (a2 - f2) / h, (b2 - f2) / h);
+        let det = j11 * j22 - j12 * j21;
+        if det == T::ZERO || !det.is_finite() {
+            return Err(failed());
+        }
+        let mut d = [-(j22 * f1 - j12 * f2) / det, -(j11 * f2 - j21 * f1) / det];
+        let size = bigger(d[0].abs(), d[1].abs());
+        if !size.is_finite() {
+            return Err(failed());
+        }
+        if size <= tol {
+            x[0] = x[0] + d[0];
+            x[1] = x[1] + d[1];
+            return Ok(());
+        }
+        if size > limit {
+            d = [d[0] * limit / size, d[1] * limit / size];
+        }
+        let mut scale = T::ONE;
+        let mut accepted = false;
+        for _ in 0..12 {
+            let trial = [x[0] + scale * d[0], x[1] + scale * d[1]];
+            if let Ok((g1, g2)) = critical_residuals(mix, state(&trial), w) {
+                if merit(g1, g2) < merit(f1, f2) {
+                    *x = trial;
+                    (f1, f2) = (g1, g2);
+                    accepted = true;
+                    break;
+                }
+            }
+            scale = scale * T::HALF;
+        }
+        if !accepted {
+            return Err(failed());
+        }
+    }
+    Err(failed())
+}
+
+/// Solves for the critical point of the feed `z` from a default guess.
+/// # Usage
+/// The guess is the weighted critical temperature of the components and `3.9 b` of the feed
+/// for the volume. See [`critical_point_from`] for the method, units and errors.
+/// # Errors
+/// See [`critical_point_from`].
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::envelope::{critical_point, critical_work_size};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let cp = critical_point(&mix, &[1.0], &mut [0.0; 12]).unwrap();
+/// assert!((cp.t - 190.6).abs() < 1e-3);
+/// ```
+/// # See also
+/// [`critical_point_from`], [`full_phase_envelope`].
+pub fn critical_point<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    work: &mut [T],
+) -> Result<CriticalPoint<T>, Error> {
+    let n = mix.count();
+    let sum = check_fractions("z", z, n)?;
+    check_min_len("work", work.len(), critical_work_size(n))?;
+    let t0 = mix
+        .components()
+        .iter()
+        .zip(z)
+        .fold(T::ZERO, |a, (c, &zi)| a + c.tc * zi / sum);
+    let b = mixture_params(mix, z, t0, work)?.b;
+    critical_point_from(mix, z, (t0, T::from_f64(3.9) * b), work)
+}
+
+/// Solves for the critical point of the feed `z`, starting from `guess = (t, v)`.
+/// # Usage
+/// `z`: n finite positive amounts, normalized internally. `guess`: positive temperature in K
+/// and positive volume of one mole of feed in m^3/mol. `work`: [`critical_work_size`] entries.
+/// Results are K, Pa and m^3/mol.
+/// Method (derived here, no source text read): with `mu_i = ln(phi_i x_i P)` at fixed
+/// temperature and total volume, `Q_ij = d mu_i / d n_j` by central differences. The critical
+/// point solves `lambda_min(S) = 0` for `S_ij = sqrt(z_i z_j) Q_ij`, and the cubic condition
+/// `sum_i u_i d2 mu_i / de2 = 0` (second difference along `n + e u`) for the null direction `u`.
+/// A damped two-variable Newton method on `(ln T, ln V)` with forward differences solves both.
+/// Differences limit the accuracy to about `eps^(1/2)` relative.
+/// # Errors
+/// Input errors name `z`, `guess` or `work`; a failed iteration is `NoConvergence`.
+/// # Examples
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture};
+/// use ricemath_cubic_eos::envelope::critical_point_from;
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let cp = critical_point_from(&mix, &[1.0], (200.0, 1.2e-4), &mut [0.0; 12]).unwrap();
+/// assert!((cp.p - 4.6e6).abs() < 4.6e6 * 1e-5);
+/// ```
+/// # See also
+/// [`critical_point`].
+pub fn critical_point_from<T: Float>(
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    guess: (T, T),
+    work: &mut [T],
+) -> Result<CriticalPoint<T>, Error> {
+    let n = mix.count();
+    let sum = check_fractions("z", z, n)?;
+    if z.iter().any(|&v| v <= T::ZERO) {
+        return Err(Error::InvalidInput {
+            name: "z",
+            reason: "critical point needs positive amounts",
+        });
+    }
+    check_positive("guess", guess.0)?;
+    check_positive("guess", guess.1)?;
+    let mut w = split_critical(work, n)?;
+    for (d, &v) in w.z.iter_mut().zip(z) {
+        *d = v / sum;
+    }
+    let mut x = [guess.0.ln(), guess.1.ln()];
+    newton_critical(mix, &mut x, &mut w)?;
+    let (t, v) = (x[0].exp(), x[1].exp());
+    let p = crate::pressure(mix, w.z, t, v, w.mw)?;
+    Ok(CriticalPoint { t, p, v })
 }
