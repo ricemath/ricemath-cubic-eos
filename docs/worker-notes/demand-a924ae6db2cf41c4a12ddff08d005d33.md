@@ -19,3 +19,4 @@ The gate rerun is still progressing with the writable target cache; external Wik
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
 The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
+Final: XDG_CACHE_HOME="$PWD/target/task-cache" nice -n 10 tools/gate.sh completed with GATE GREEN. All 85 original function sections are preserved with both new paragraphs; page checks and navigation checks pass. Saved NEEDS_INPUT.json for Wikipedia article text; article suitability and per-link HTTP verification remain incomplete, so this task is partial.
