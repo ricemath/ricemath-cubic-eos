@@ -160,6 +160,14 @@ class Specs:
         self.status(where, top, listed, tests)
 
 
+def plain_of(name: str) -> str | None:
+    """Return the plain function name of a `_u`, `_u_f32` or `_propagate` name, else None."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return None
+
+
 def main() -> int:
     """Check every spec; return the exit code."""
     state = Specs()
@@ -170,7 +178,7 @@ def main() -> int:
     errors += [
         f"src/{m}.rs: pub fn {n} is in no spec"
         for n, m in state.fns.items()
-        if n not in state.owner
+        if n not in state.owner and plain_of(n) not in state.owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
