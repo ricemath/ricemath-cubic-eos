@@ -283,6 +283,14 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
         28 => { mix!(r, m, n); let (x, t, p, z) = (r.vec(n)?, r.t()?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); fugacity::ln_phi(&m, &x, t, p, z, &mut zeros(WORK * n), &mut o)?; put_all(out, &o); }
         29 => { mix!(r, m, n); let (z, w, t, p) = (r.vec(n)?, r.vec(n)?, r.t()?, r.t()?); r.end()?; put(out, fugacity::tangent_plane_distance(&m, &z, &w, t, p, &mut zeros(WORK * n))?); }
         30 => { mix!(r, m, n); let (z, t, p) = (r.vec(n)?, r.t()?, r.t()?); r.end()?; let mut o = zeros(n); put(out, fugacity::stability_test(&m, &z, t, p, &mut zeros(WORK * n), &mut o)?); put_all(out, &o); }
+        _ => return dispatch_b::<T>(f, r, out),
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn dispatch_b<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
+    match f {
         31..=33 => {
             let (fm, c, s) = (r.fam()?, r.comp::<T>()?, r.t::<T>()?);
             r.end()?;
@@ -315,6 +323,14 @@ fn dispatch<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
             r.end()?;
             if f == 40 { put(out, am::z_alpha(fm, fo, &c, t, p, ph)?); } else { let (a, b) = am::ln_phi_alpha(fm, fo, &c, t, p, ph)?; put_all(out, &[a, b]); }
         }
+        _ => return dispatch_c::<T>(f, r, out),
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn dispatch_c<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
+    match f {
         42..=44 => {
             mix!(r, m, n);
             let fs = r.forms::<T>(n)?;
