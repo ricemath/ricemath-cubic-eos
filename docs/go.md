@@ -146,6 +146,10 @@ classifications therefore have the limits described in [PLAN.md](../PLAN.md).
 
 **Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/mol, and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
 
+`IdealGasCp.Coefficients[k]` has units J/(mol K^(k+1)). `TRef` is in K,
+`PRef` is in Pa, `HRef` is in J/mol, and `SRef` is in J/(mol K).
+Reference temperature and pressure must be positive; all values must be finite.
+
 **Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
 
 **It fails when:** The feed, heat-capacity data, pressure, target, bounds or slice lengths are invalid. An unbracketed target or overflow gives `ErrNoValue`; exhausted temperature resolution gives `ErrNoConvergence`. EOS errors pass through.
@@ -173,6 +177,10 @@ fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
 
 **Inputs:** `mix`, feed amounts `z`, one `IdealGasCp` per component, and `EnergyFlashInput` with `P` in Pa, `Target` in J/(mol K), and `0 < TMin < TMax` in K. `work` needs `6*mix.Count()` entries; `x` and `y` need `mix.Count()` each.
+
+`IdealGasCp.Coefficients[k]` has units J/(mol K^(k+1)). `TRef` is in K,
+`PRef` is in Pa, `HRef` is in J/mol, and `SRef` is in J/(mol K).
+Reference temperature and pressure must be positive; all values must be finite.
 
 **Result:** `EnergyFlash` has temperature `T` in K and the phase result `Flash`. The call writes normalized liquid and vapor compositions. Buffer tails are unchanged.
 
