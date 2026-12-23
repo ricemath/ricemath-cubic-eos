@@ -1452,7 +1452,7 @@ fmt.Printf("%d %.6g %.6g %.6g %d\n", f.Phase, f.V, f.ZLiquid, f.ZVapor, f.Iterat
 ```
 
 ```text
-PLACEHOLDER
+3 NaN 0.0327607 0.0327607 0
 ```
 
 - **Method:** Tests the feed with two Wilson trial compositions. If the feed can split, it solves the split by accelerated substitution with Newton steps; the budget is 4096 eps in log fugacity.
@@ -1489,7 +1489,7 @@ fmt.Printf("%.6g\n", v)
 ```
 
 ```text
-PLACEHOLDER
+0.13
 ```
 
 - **Method:** Evaluates A + B t + C / t for the pair, without a check of t.
@@ -1529,7 +1529,7 @@ fmt.Printf("%.6g %.6g\n", v.A, v.B)
 ```
 
 ```text
-PLACEHOLDER
+0.399461 3.0921e-05
 ```
 
 - **Method:** Applies the van der Waals one-fluid rule with the asymmetric k_ij(T), the Huron-Vidal rule or the Wong-Sandler rule.
