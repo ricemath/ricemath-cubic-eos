@@ -8,38 +8,39 @@ from typing import Protocol, Self
 
 import mpmath as mp
 
+
 class MPFloat(Protocol):
     """Arithmetic needed by callbacks; mpmath creates its concrete type dynamically."""
 
-    def __add__(self, other: object) -> Self:
+    def __add__(self, _other: object) -> Self:
         """Add another number."""
         ...
 
-    def __radd__(self, other: object) -> Self:
+    def __radd__(self, _other: object) -> Self:
         """Add to another number."""
         ...
 
-    def __sub__(self, other: object) -> Self:
+    def __sub__(self, _other: object) -> Self:
         """Subtract another number."""
         ...
 
-    def __rsub__(self, other: object) -> Self:
+    def __rsub__(self, _other: object) -> Self:
         """Subtract from another number."""
         ...
 
-    def __mul__(self, other: object) -> Self:
+    def __mul__(self, _other: object) -> Self:
         """Multiply by another number."""
         ...
 
-    def __rmul__(self, other: object) -> Self:
+    def __rmul__(self, _other: object) -> Self:
         """Multiply another number."""
         ...
 
-    def __truediv__(self, other: object) -> Self:
+    def __truediv__(self, _other: object) -> Self:
         """Divide by another number."""
         ...
 
-    def __pow__(self, other: object) -> Self:
+    def __pow__(self, _other: object) -> Self:
         """Raise to a power."""
         ...
 
@@ -47,9 +48,10 @@ class MPFloat(Protocol):
         """Return the magnitude."""
         ...
 
-    def __le__(self, other: object) -> bool:
+    def __le__(self, _other: object) -> bool:
         """Compare magnitudes."""
         ...
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
