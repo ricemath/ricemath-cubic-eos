@@ -281,9 +281,158 @@ def rows_wilson() -> Iterator[Row]:
                 )
 
 
+SAT_COMPS = [*COMPS, (540.0, 2.7e6, 0.6)]
+PHASES = {0: "liquid", 1: "vapor", 2: "stable"}
+
+
+def m_of(fam: int, w: Num) -> Num:
+    """Return the m factor of the alpha function of the family (spec/)."""
+    if fam == 0:
+        return mpf(0)
+    if fam == 1:
+        return mpf("0.48") + mpf("1.574") * w - mpf("0.176") * w**2
+    if fam == 3 and w > mpf("0.491"):
+        return (
+            mpf("0.379642")
+            + mpf("1.48503") * w
+            - mpf("0.164423") * w**2
+            + mpf("0.016666") * w**3
+        )
+    return mpf("0.37464") + mpf("1.54226") * w - mpf("0.26992") * w**2
+
+
+def cubic_ab(fam: int, z: Num, a: Num, b: Num) -> Num:
+    """Return the cubic of Z in A and B."""
+    _, _, d1, d2 = consts(fam)
+    return (z - b) * (z + d1 * b) * (z + d2 * b) - (z + d1 * b) * (z + d2 * b) + a * (z - b)
+
+
+def lnphi_ab(fam: int, z: Num, a: Num, b: Num) -> Num:
+    """Return ln phi of the pure component at the root z."""
+    _, _, d1, d2 = consts(fam)
+    big_l = b / z if d1 == d2 else mpmath.log((z + d1 * b) / (z + d2 * b)) / (d1 - d2)
+    return z - 1 - mpmath.log(z - b) - a / b * big_l
+
+
+def sat_ab(fam: int, x: Sequence[Num]) -> tuple[Num, Num]:
+    """Return A and B at x = (tc, pc, omega, t, ln p)."""
+    tc, pc, w, t, lnp = x
+    oa, ob, _, _ = consts(fam)
+    s = 1 + m_of(fam, w) * (1 - mpmath.sqrt(t / tc))
+    a = oa * (R * tc) ** 2 / pc * s * s
+    b = ob * R * tc / pc
+    p = mpmath.exp(lnp)
+    return a * p / (R * t) ** 2, b * p / (R * t)
+
+
+def sat_roots(fam: int, x: Sequence[Num]) -> list[Num]:
+    """Return the roots of the cubic at x."""
+    return cubic_roots(fam, *sat_ab(fam, x))
+
+
+def sat_g(fam: int, *x: Num) -> Num:
+    """Return ln phi of the liquid root minus that of the vapor root."""
+    a, b = sat_ab(fam, x)
+    roots = cubic_roots(fam, a, b)
+    return lnphi_ab(fam, roots[0], a, b) - lnphi_ab(fam, roots[-1], a, b)
+
+
+def solve_sat(fam: int, x: list[Num], var: int, lo: Num, hi: Num) -> Num:
+    """Return the value of x[var] in [lo, hi] where G = 0 and there are two roots."""
+
+    def g(v: Num) -> Num:
+        y = list(x)
+        y[var] = v
+        return sat_g(fam, *y) if len(sat_roots(fam, y)) > 1 else mpf(0)
+
+    pts = [lo + (hi - lo) * i / 400 for i in range(401)]
+    vals = [g(v) for v in pts]
+    for i in range(400):
+        if vals[i] != 0 and vals[i + 1] != 0 and vals[i] * vals[i + 1] < 0:
+            return mpmath.findroot(g, (pts[i], pts[i + 1]), solver="illinois", tol=mpf(10) ** -45)
+    msg = "no saturation root"
+    raise ValueError(msg)
+
+
+def rows_roots() -> Iterator[Row]:
+    """Yield the z_roots and z_phase rows."""
+    states = ((0.0, 0.125), (0.3, 0.03), (1.2, 0.05), (0.9, 0.04), (3.0, 0.5))
+    for fam in range(4):
+        for a, b in states:
+            roots = cubic_roots(fam, mpf(a), mpf(b))
+            for i, z in enumerate(roots):
+                gz = root_slope(fam, z, a, b)
+                yield ("z_roots", fam, "-", str(i), [a, b], "z", z, gz)
+            if len(roots) > 1:
+                for code, z in ((0, roots[0]), (1, roots[-1])):
+                    yield ("z_phase", fam, "-", str(code), [a, b], "z", z, root_slope(fam, z, a, b))
+                gib = [lnphi_ab(fam, r, mpf(a), mpf(b)) for r in roots]
+                z = roots[gib.index(min(gib))]
+                yield ("z_phase", fam, "-", "2", [a, b], "z", z, root_slope(fam, z, a, b))
+            else:
+                z = roots[0]
+                for code in (0, 1, 2):
+                    yield ("z_phase", fam, "-", str(code), [a, b], "z", z, root_slope(fam, z, a, b))
+
+
+def root_slope(fam: int, z: Num, a: float, b: float) -> list[Num]:
+    """Return [dZ/dA, dZ/dB] by the implicit derivative."""
+    fz = mp.diff(lambda y: cubic_ab(fam, y, mpf(a), mpf(b)), z)
+    fx = grads(lambda u, v: cubic_ab(fam, z, u, v), [mpf(a), mpf(b)])
+    return [-g / fz for g in fx]
+
+
+def rows_saturation() -> Iterator[Row]:
+    """Yield the saturation_pressure, saturation_z and saturation_temperature rows."""
+    for fam in (1, 2, 3):
+        for tc, pc, w in SAT_COMPS:
+            t = 0.7 * tc
+            x = [mpf(tc), mpf(pc), mpf(w), mpf(t), mpf(0)]
+            lnp = solve_sat(fam, x, 4, mpmath.log(pc) - 9, mpmath.log(pc) - mpf("0.05"))
+            x[4] = lnp
+            ins = [tc, pc, w, t]
+            gl = grads(partial(sat_g, fam), x)
+            dl = [-v / gl[4] for v in gl[:4]]
+            p = mpmath.exp(lnp)
+            yield ("saturation_pressure", fam, "-", "-", ins, "p", p, [p * v for v in dl])
+            a, b = sat_ab(fam, x)
+            roots = cubic_roots(fam, a, b)
+            for nm, z in (("z_l", roots[0]), ("z_v", roots[-1])):
+                gx = grads(partial(cubic_fx, fam, z), x)
+                fz = mp.diff(partial(cubic_z, fam, a, b), z)
+                tot = [-gx[k] / fz + (-gx[4] / fz) * dl[k] for k in range(4)]
+                yield ("saturation_z", fam, "-", "-", ins, nm, z, tot)
+            pf = float(p)
+            x2 = [mpf(tc), mpf(pc), mpf(w), mpf(t), mpmath.log(mpf(pf))]
+            tsat = solve_sat(fam, x2, 3, mpf("0.4") * tc, mpf("0.999") * tc)
+            x2[3] = tsat
+            gt = grads(partial(sat_g, fam), x2)
+            dt = [-gt[k] / gt[3] for k in range(3)] + [-gt[4] / gt[3] / mpf(pf)]
+            yield ("saturation_temperature", fam, "-", "-", [tc, pc, w, pf], "t", tsat, dt)
+
+
+def cubic_z(fam: int, a: Num, b: Num, z: Num) -> Num:
+    """Return the cubic as a function of Z."""
+    return cubic_ab(fam, z, a, b)
+
+
+def cubic_fx(fam: int, z: Num, *y: Num) -> Num:
+    """Return the cubic at fixed z as a function of x = (tc, pc, omega, t, ln p)."""
+    a, b = sat_ab(fam, y)
+    return cubic_ab(fam, z, a, b)
+
+
 def rows() -> Iterator[Row]:
     """Yield (function, family, form, phase, inputs, output, value, gradient)."""
-    for part in (rows_b, rows_alpha, rows_pressure, rows_z, rows_wilson):
+    for part in (
+        rows_b,
+        rows_alpha,
+        rows_pressure,
+        rows_z,
+        rows_wilson,
+        rows_roots,
+        rows_saturation,
+    ):
         yield from part()
 
 

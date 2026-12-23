@@ -41,10 +41,14 @@
 //! `B`); the plain `ln(Z - B)` and `ln((Z + d1 B)/(Z + d2 B))` fail the fixture rows at
 //! low pressure.
 
+use crate::dual::D;
 use crate::eos::pure_b;
 use crate::error::{Error, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 use crate::mixing::{MIX_WORK, Mixture, mixture_params};
+use crate::uncertain::{
+    Field, Lim, Measured, Propagated, Unavailable, Uncertain, UncertainError, assemble, prepare,
+};
 
 /// Writes the logarithms of the mixture fugacity coefficients at any `z > B`.
 ///
@@ -711,6 +715,531 @@ fn mix_pressure<T: Float>(
     Err(Error::NoConvergence {
         reason: "mixture saturation pressure exceeded 500 steps",
     })
+}
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----------------------------------------------
+//
+// The saturation condition is `G = ln phi_L - ln phi_V = 0` with the roots as implicit
+// functions of `(A, B)`. The slope of a result is the implicit derivative of `G` in `f64`
+// (`dlnP/dx = -G_x / G_lnP`, `dT/dx = -G_x / G_T`); the loop of the plain solver is not
+// differentiated. The only formula switch is the PR78 polynomial of `m` at omega = 0.491.
+
+/// The saturation result `[Z_L, Z_V]` with standard deviations.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct SaturationZU<T> {
+    /// The liquid and the vapor compressibility.
+    pub z: [Field<T>; 2],
+}
+
+/// [`SaturationZU`] with the gradients `[tc, pc, omega, t]` of the liquid and the vapor root.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct SaturationZPropagated<T> {
+    /// The liquid and the vapor compressibility.
+    pub z: [Field<T>; 2],
+    /// The partial derivatives of each root (zeros when it is unavailable).
+    pub gradient: [[T; 4]; 2],
+}
+
+/// `G` and both roots as `D<5>` in the variables `[tc, pc, omega, t, ln p]`.
+fn sat_g(family: crate::eos::Family, x: [f64; 5], hi: bool) -> Option<(D<5>, D<5>, D<5>)> {
+    use crate::eos::{gas, m_poly, omega_a, omega_b};
+    let [tc, pc, w, t, lnp] = D::<5>::vars(x);
+    let r = D::c(gas::<f64>());
+    let rtc = r * tc;
+    let ac = D::c(omega_a::<f64>(family)) * rtc * rtc / pc;
+    let st = (t / tc).sqrt();
+    let (m0, dm) = m_poly(family, w.v, hi);
+    let m = D {
+        v: m0,
+        d: w.d.map(|k| k * dm),
+    };
+    let s = D::c(1.0) + m * (D::c(1.0) - st);
+    let a = ac * s * s;
+    let b = D::c(omega_b::<f64>(family)) * rtc / pc;
+    let rt = r * t;
+    let p = lnp.exp();
+    let (ra, rb) = (a * p / (rt * rt), b * p / rt);
+    let roots = crate::roots::z_roots::<f64>(family, ra.v, rb.v).ok()?;
+    let zl = roots.z.first().copied()?;
+    let zv = roots.z.get(roots.count.checked_sub(1)?).copied()?;
+    let root = |z: f64| -> Option<D<5>> {
+        let g = crate::roots::root_grad(family, ra.v, rb.v, z)?;
+        let mut d = [0.0; 5];
+        for ((o, x), y) in d.iter_mut().zip(ra.d).zip(rb.d) {
+            *o = g[0] * x + g[1] * y;
+        }
+        Some(D { v: z, d })
+    };
+    let (dl, dv) = (root(zl)?, root(zv)?);
+    let (d1, d2) = family.deltas::<f64>();
+    let phi = |z: D<5>| {
+        let lt = if family == crate::eos::Family::VanDerWaals {
+            rb / z
+        } else {
+            let dd = d1 - d2;
+            (D::c(1.0) + D::c(dd) * rb / (z + D::c(d2) * rb)).ln() / D::c(dd)
+        };
+        (z - D::c(1.0)) - (z - rb).ln() - (ra / rb) * lt
+    };
+    Some((phi(dl) - phi(dv), dl, dv))
+}
+
+/// Newton steps on the variable `var` of `x` until `G = 0`; gives the point and `G`, `Z_L`, `Z_V`.
+fn sat_newton(
+    family: crate::eos::Family,
+    mut x: [f64; 5],
+    hi: bool,
+    var: usize,
+) -> Option<([f64; 5], D<5>, D<5>, D<5>)> {
+    for _ in 0..40 {
+        let (g, _, _) = sat_g(family, x, hi)?;
+        let slope = *g.d.get(var)?;
+        let step = g.v / slope;
+        let xv = x.get_mut(var)?;
+        *xv -= step;
+        if !step.is_finite() {
+            return None;
+        }
+        if step.abs() <= 1e-14 * xv.abs().max(1.0) {
+            let (g, zl, zv) = sat_g(family, x, hi)?;
+            return Some((x, g, zl, zv));
+        }
+    }
+    None
+}
+
+/// Pressure, the roots and their total slopes in `[tc, pc, omega, t]` at one polynomial side.
+struct SatP {
+    p: f64,
+    dp: [f64; 4],
+    zl: (f64, [f64; 4]),
+    zv: (f64, [f64; 4]),
+}
+
+fn sat_point(family: crate::eos::Family, x: [f64; 4], lnp0: f64, hi: bool) -> Option<SatP> {
+    let (x5, g, zl, zv) = sat_newton(family, [x[0], x[1], x[2], x[3], lnp0], hi, 4)?;
+    let mut dl = [0.0; 4];
+    for (o, gk) in dl.iter_mut().zip(g.d) {
+        *o = -gk / g.d[4];
+    }
+    let p = libm::exp(x5[4]);
+    let total = |z: D<5>| {
+        let mut d = [0.0; 4];
+        for ((o, zk), l) in d.iter_mut().zip(z.d).zip(dl) {
+            *o = zk + z.d[4] * l;
+        }
+        (z.v, d)
+    };
+    let mut dp = [0.0; 4];
+    for (o, l) in dp.iter_mut().zip(dl) {
+        *o = p * l;
+    }
+    Some(SatP {
+        p,
+        dp,
+        zl: total(zl),
+        zv: total(zv),
+    })
+}
+
+fn sat_lims(tc: f64) -> [Lim; 4] {
+    [
+        Lim::positive("tc"),
+        Lim::positive("pc"),
+        crate::eos::LIM_OMEGA,
+        Lim {
+            name: "t",
+            lo: 0.0,
+            lo_open: true,
+            hi: tc,
+        },
+    ]
+}
+
+const NAMES_SAT: [&str; 4] = ["tc", "pc", "omega", "t"];
+const NO_SAT: Unavailable = Unavailable {
+    reason: "the saturation slope could not be found",
+};
+
+/// Which output of the saturation point a seam function reads.
+#[derive(Clone, Copy)]
+enum Pick {
+    P,
+    Zl,
+    Zv,
+}
+
+fn pick(s: &SatP, k: Pick) -> (f64, [f64; 4]) {
+    match k {
+        Pick::P => (s.p, s.dp),
+        Pick::Zl => s.zl,
+        Pick::Zv => s.zv,
+    }
+}
+
+fn sat_output<T: Float>(
+    family: crate::eos::Family,
+    inp: &crate::uncertain::Inputs<4>,
+    value: T,
+    k: Pick,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let x = inp.x;
+    let lnp0 = libm::log(
+        saturation_pressure(
+            family,
+            &crate::eos::Component {
+                tc: x[0],
+                pc: x[1],
+                omega: x[2],
+            },
+            x[3],
+        )
+        .map_err(|_| UncertainError::Unavailable(NO_SAT))?,
+    );
+    let f = |hi: bool, w: f64| match sat_point(family, [x[0], x[1], w, x[3]], lnp0, hi) {
+        Some(s) => pick(&s, k),
+        None => (f64::NAN, [f64::NAN; 4]),
+    };
+    let nominal = f(x[2] > crate::eos::PR78_SWITCH, x[2]);
+    if !nominal.0.is_finite() {
+        return Err(UncertainError::Unavailable(NO_SAT));
+    }
+    let seam = crate::eos::omega_seam(family, x[2], inp.u[2], &f);
+    assemble(value, inp, nominal.1, sat_lims(x[0]), seam)
+}
+
+fn sat_comp<T: Float>(x: &[T; 4]) -> crate::eos::Component<T> {
+    crate::eos::Component {
+        tc: x[0],
+        pc: x[1],
+        omega: x[2],
+    }
+}
+
+/// `saturation_pressure` with standard deviations; inputs and gradient are `[tc, pc, omega, t]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// The slope is the implicit derivative of the equal-fugacity condition.
+/// A PR78 switch at omega 0.491 within 2 standard deviations gives a corner with the
+/// `near_limit` warning, or the error [`UncertainError::Unavailable`] at a jump.
+///
+/// Valid range: `0 < t < tc`, positive `tc`, `pc`, finite omega. Units: K, Pa, dimensionless.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`], and [`UncertainError::Unavailable`] at a jump.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_pressure_propagate};
+/// let x = [190.6_f64, 4.6e6, 0.011, 140.0];
+/// let p = saturation_pressure_propagate(Family::Pr, x, [0.1, 1e4, 0.001, 0.1], None).unwrap();
+/// assert!(p.gradient[3] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_pressure`] and the module [`crate::uncertain`].
+pub fn saturation_pressure_propagate<T: Float>(
+    family: crate::eos::Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let inp = prepare(NAMES_SAT, &x, &std_dev, corr)?;
+    let v = saturation_pressure(family, &sat_comp(&x), x[3])?;
+    sat_output(family, &inp, v, Pick::P)
+}
+
+/// `saturation_pressure` for a measured `tc`, `pc`, `omega` and `t`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: as [`saturation_pressure_propagate`].
+///
+/// # Errors
+///
+/// As [`saturation_pressure_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_pressure_u, uncertain::Measured};
+/// let m = |v, u| Measured::new(v, u).unwrap();
+/// let p = saturation_pressure_u(Family::Pr, m(190.6_f64, 0.1), m(4.6e6, 1e4), m(0.011, 0.001), m(140.0, 0.1))
+///     .unwrap();
+/// assert!(p.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_pressure`] and the module [`crate::uncertain`].
+pub fn saturation_pressure_u<T: Float>(
+    family: crate::eos::Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let x = [tc.value(), pc.value(), omega.value(), t.value()];
+    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()];
+    let inp = prepare(NAMES_SAT, &x, &u, None)?;
+    let v = saturation_pressure(family, &sat_comp(&x), x[3])?;
+    if u.iter().all(|s| *s == T::ZERO) {
+        return Ok(Uncertain {
+            value: v,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    sat_output(family, &inp, v, Pick::P).map(|p| p.output)
+}
+
+fn zfield<T: Float>(
+    family: crate::eos::Family,
+    inp: &crate::uncertain::Inputs<4>,
+    value: T,
+    k: Pick,
+) -> (Field<T>, [T; 4]) {
+    match sat_output(family, inp, value, k) {
+        Ok(p) => (Ok(p.output), p.gradient),
+        Err(UncertainError::Unavailable(un)) => (Err(un), [T::ZERO; 4]),
+        Err(_) => (
+            Err(Unavailable {
+                reason: "std_dev or gradient is not finite",
+            }),
+            [T::ZERO; 4],
+        ),
+    }
+}
+
+/// `saturation_z` with standard deviations; inputs and gradients are `[tc, pc, omega, t]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Each of the two roots is a [`Field`]: one root can be unavailable at a jump of the PR78
+/// switch while the other is normal. The slope includes the move of the saturation pressure.
+///
+/// Valid range: as [`saturation_pressure_propagate`]. Units: K, Pa, dimensionless.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_z_propagate};
+/// let x = [190.6_f64, 4.6e6, 0.011, 140.0];
+/// let r = saturation_z_propagate(Family::Pr, x, [0.1, 1e4, 0.001, 0.1], None).unwrap();
+/// assert!(r.z[0].unwrap().value < r.z[1].unwrap().value);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_z`] and the module [`crate::uncertain`].
+pub fn saturation_z_propagate<T: Float>(
+    family: crate::eos::Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<SaturationZPropagated<T>, UncertainError> {
+    let inp = prepare(NAMES_SAT, &x, &std_dev, corr)?;
+    let v = saturation_z(family, &sat_comp(&x), x[3])?;
+    let (l, gl) = zfield(family, &inp, v[0], Pick::Zl);
+    let (h, gh) = zfield(family, &inp, v[1], Pick::Zv);
+    Ok(SaturationZPropagated {
+        z: [l, h],
+        gradient: [gl, gh],
+    })
+}
+
+/// `saturation_z` for a measured `tc`, `pc`, `omega` and `t`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function. With all inputs exact each root
+/// has `std_dev` 0.
+///
+/// Valid range: as [`saturation_pressure_propagate`].
+///
+/// # Errors
+///
+/// As [`saturation_z_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_z_u, uncertain::Measured};
+/// let m = Measured::exact;
+/// let r = saturation_z_u(Family::Pr, m(190.6_f64), m(4.6e6), m(0.011), m(140.0)).unwrap();
+/// assert_eq!(r.z[0].unwrap().std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_z`] and the module [`crate::uncertain`].
+pub fn saturation_z_u<T: Float>(
+    family: crate::eos::Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<SaturationZU<T>, UncertainError> {
+    let x = [tc.value(), pc.value(), omega.value(), t.value()];
+    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()];
+    if u.iter().all(|s| *s == T::ZERO) {
+        prepare(NAMES_SAT, &x, &u, None)?;
+        let v = saturation_z(family, &sat_comp(&x), x[3])?;
+        let exact = |value| {
+            Ok(Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            })
+        };
+        return Ok(SaturationZU {
+            z: [exact(v[0]), exact(v[1])],
+        });
+    }
+    saturation_z_propagate(family, x, u, None).map(|r| SaturationZU { z: r.z })
+}
+
+const NAMES_TEMP: [&str; 4] = ["tc", "pc", "omega", "p"];
+
+/// The saturation temperature and its slopes in `[tc, pc, omega, p]` at one polynomial side.
+fn sat_temp_point(
+    family: crate::eos::Family,
+    x: [f64; 4],
+    t0: f64,
+    hi: bool,
+) -> Option<(f64, [f64; 4])> {
+    let (x5, g, _, _) = sat_newton(family, [x[0], x[1], x[2], t0, libm::log(x[3])], hi, 3)?;
+    let s = g.d[3];
+    let mut d = [0.0; 4];
+    for (o, gk) in d.iter_mut().zip(g.d.iter().take(3)) {
+        *o = -gk / s;
+    }
+    d[3] = -g.d[4] / s / x[3];
+    Some((x5[3], d))
+}
+
+/// `saturation_temperature` with standard deviations; inputs and gradient are `[tc, pc, omega, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// The slope is the implicit derivative of the equal-fugacity condition in the temperature.
+/// A PR78 switch at omega 0.491 within 2 standard deviations gives a corner with the
+/// `near_limit` warning, or the error [`UncertainError::Unavailable`] at a jump.
+///
+/// Valid range: `0 < p < pc`, positive `tc`, `pc`, finite omega. Units: K, Pa, dimensionless.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`], and [`UncertainError::Unavailable`] at a jump.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_temperature_propagate};
+/// let x = [190.6_f64, 4.6e6, 0.011, 1e5];
+/// let p = saturation_temperature_propagate(Family::Pr, x, [0.1, 1e4, 0.001, 100.0], None).unwrap();
+/// assert!(p.gradient[3] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_temperature`] and the module [`crate::uncertain`].
+pub fn saturation_temperature_propagate<T: Float>(
+    family: crate::eos::Family,
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let inp = prepare(NAMES_TEMP, &x, &std_dev, corr)?;
+    let v = saturation_temperature(family, &sat_comp(&x), x[3])?;
+    let (xs, t0) = (inp.x, v.to_f64());
+    let f = |hi: bool, w: f64| {
+        sat_temp_point(family, [xs[0], xs[1], w, xs[3]], t0, hi)
+            .unwrap_or((f64::NAN, [f64::NAN; 4]))
+    };
+    let nominal = f(xs[2] > crate::eos::PR78_SWITCH, xs[2]);
+    if !nominal.0.is_finite() {
+        return Err(UncertainError::Unavailable(NO_SAT));
+    }
+    let seam = crate::eos::omega_seam(family, xs[2], inp.u[2], &f);
+    let lims = [
+        Lim::positive("tc"),
+        Lim::positive("pc"),
+        crate::eos::LIM_OMEGA,
+        Lim {
+            name: "p",
+            lo: 0.0,
+            lo_open: true,
+            hi: xs[1],
+        },
+    ];
+    assemble(v, &inp, nominal.1, lims, seam)
+}
+
+/// `saturation_temperature` for a measured `tc`, `pc`, `omega` and `p`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: as [`saturation_temperature_propagate`].
+///
+/// # Errors
+///
+/// As [`saturation_temperature_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Family, fugacity::saturation_temperature_u, uncertain::Measured};
+/// let m = Measured::exact;
+/// let t = saturation_temperature_u(Family::Pr, m(190.6_f64), m(4.6e6), m(0.011), m(1e5)).unwrap();
+/// assert_eq!(t.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function [`saturation_temperature`] and the module [`crate::uncertain`].
+pub fn saturation_temperature_u<T: Float>(
+    family: crate::eos::Family,
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let x = [tc.value(), pc.value(), omega.value(), p.value()];
+    let u = [tc.std_dev(), pc.std_dev(), omega.std_dev(), p.std_dev()];
+    if u.iter().all(|s| *s == T::ZERO) {
+        prepare(NAMES_TEMP, &x, &u, None)?;
+        let value = saturation_temperature(family, &sat_comp(&x), x[3])?;
+        return Ok(Uncertain {
+            value,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    saturation_temperature_propagate(family, x, u, None).map(|r| r.output)
 }
 
 #[cfg(test)]
