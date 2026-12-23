@@ -287,6 +287,41 @@ def saturation_state(t: mp.mpf, w: mp.mpf, *, heavy: bool) -> tuple[mp.mpf, ...]
     return b * pc * t / (ob * tc), zl, zv
 
 
+def inverse_saturation(w: mp.mpf, target: mp.mpf, *, heavy: bool) -> mp.mpf:
+    """Invert the independent saturation solution at fixed pressure."""
+    return mp.findroot(
+        lambda t: saturation_state(t, w, heavy=heavy)[0] - target,
+        (mp.mpf(299), mp.mpf(301)),
+    )
+
+
+def tie_example() -> str:
+    """Calculate the Gibbs tie and one-sided root slopes at fixed B."""
+    b = mp.mpf("0.05")
+
+    def equations(zl: mp.mpf, zv: mp.mpf, a: mp.mpf) -> tuple[mp.mpf, ...]:
+        fl = zl**3 - (1 + b) * zl * zl + a * zl - a * b
+        fv = zv**3 - (1 + b) * zv * zv + a * zv - a * b
+        gl = zl - 1 - mp.log(zl - b) - a / zl
+        gv = zv - 1 - mp.log(zv - b) - a / zv
+        return fl, fv, gl - gv
+
+    zl, zv, a = mp.findroot(equations, (mp.mpf("0.08"), mp.mpf("0.7"), mp.mpf("0.24")))
+    sl = -(zv - b) / (3 * zv * zv - 2 * (1 + b) * zv + a)
+    sr = -(zl - b) / (3 * zl * zl - 2 * (1 + b) * zl + a)
+    return (
+        "G: stable van der Waals, B=0.05, increasing A; A="
+        + mp.nstr(a, 18)
+        + ", Z step="
+        + mp.nstr(zl - zv, 18)
+        + ", left slope="
+        + mp.nstr(sl, 18)
+        + ", right slope="
+        + mp.nstr(sr, 18)
+        + "; sigma_Z=0.01: jump."
+    )
+
+
 def equilibrium_seams() -> str:
     """Report representative root folds and propagated saturation PR78 jumps."""
     mp.mp.dps = 50
@@ -346,6 +381,21 @@ def equilibrium_seams() -> str:
             + " | ".join(mp.nstr(v, 18) for v in values)
             + f" | {verdict} |"
         )
+    target = low[0]
+    tl = inverse_saturation(w, target, heavy=False)
+    tr = inverse_saturation(w, target, heavy=True)
+    sl = mp.diff(lambda x: inverse_saturation(x, target, heavy=False), w)
+    sr = mp.diff(lambda x: inverse_saturation(x, target, heavy=True), w)
+    values = [tl, tr, tr - tl, sl, sr, mp.mpf(1)]
+    verdict = "corner" if abs(tr - tl) <= mp.mpf("0.01") else "jump"
+    lines.append(
+        "| saturation_temperature (K), fixed P="
+        + mp.nstr(target, 12)
+        + " Pa | "
+        + " | ".join(mp.nstr(v, 18) for v in values)
+        + f" | {verdict} |"
+    )
+    lines.extend(["", tie_example()])
     return "\n".join(lines)
 
 
