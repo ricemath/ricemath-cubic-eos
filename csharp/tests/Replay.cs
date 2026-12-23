@@ -116,61 +116,61 @@ internal static class Replay
             case 6:
                 return new[] { CubicEos.PureB(family, new Component<double>(a[1], a[2], a[3])) };
             case 7:
-            {
-                Mixture<double> m = Mix(a, ref i, out double[] x);
-                MixParams<double> p = CubicEos.MixtureParams(m, x, a[i]);
-                return new[] { p.A, p.B, p.DaDt };
-            }
+                {
+                    Mixture<double> m = Mix(a, ref i, out double[] x);
+                    MixParams<double> p = CubicEos.MixtureParams(m, x, a[i]);
+                    return new[] { p.A, p.B, p.DaDt };
+                }
 
             case 9:
-            {
-                int n = (int)a[0];
-                return new[] { CubicEos.RachfordRice(a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))]) };
-            }
+                {
+                    int n = (int)a[0];
+                    return new[] { CubicEos.RachfordRice(a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))]) };
+                }
 
             case 10:
-            {
-                int n = (int)a[0];
-                PhaseCompositionsResult<double> r = CubicEos.PhaseCompositions(
-                    a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))], a[1 + (2 * n)]);
-                return r.X.Concat(r.Y).ToArray();
-            }
+                {
+                    int n = (int)a[0];
+                    PhaseCompositionsResult<double> r = CubicEos.PhaseCompositions(
+                        a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))], a[1 + (2 * n)]);
+                    return r.X.Concat(r.Y).ToArray();
+                }
 
             case 11:
             case 12:
             case 13:
-            {
-                Mixture<double> m = Mix(a, ref i, out double[] x);
-                double t = a[i];
-                double p = a[i + 1];
-                double z = a[i + 2];
-                return new[]
                 {
+                    Mixture<double> m = Mix(a, ref i, out double[] x);
+                    double t = a[i];
+                    double p = a[i + 1];
+                    double z = a[i + 2];
+                    return new[]
+                    {
                     function == 11 ? CubicEos.ResidualEnthalpy(m, x, t, p, z)
                     : function == 12 ? CubicEos.ResidualEntropy(m, x, t, p, z)
                     : CubicEos.ResidualGibbs(m, x, t, p, z),
                 };
-            }
+                }
 
             case 14:
-            {
-                Roots<double> r = CubicEos.ZRoots(family, a[1], a[2]);
-                return new[] { r.Count, r.Z0, r.Z1, r.Z2 }.Select((v, k) => k > r.Count ? 0.0 : v).ToArray();
-            }
+                {
+                    Roots<double> r = CubicEos.ZRoots(family, a[1], a[2]);
+                    return new[] { r.Count, r.Z0, r.Z1, r.Z2 }.Select((v, k) => k > r.Count ? 0.0 : v).ToArray();
+                }
 
             case 15:
                 return new[] { CubicEos.ZPhase(family, a[1], a[2], (Phase)(int)a[3]) };
             case 16:
-            {
-                Mixture<double> m = Mix(a, ref i, out double[] x);
-                return new[] { CubicEos.Pressure(m, x, a[i], a[i + 1]) };
-            }
+                {
+                    Mixture<double> m = Mix(a, ref i, out double[] x);
+                    return new[] { CubicEos.Pressure(m, x, a[i], a[i + 1]) };
+                }
 
             case 17:
-            {
-                int n = (int)a[0];
-                return new[] { CubicEos.TranslatedVolume(a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))], a[1 + (2 * n)]) };
-            }
+                {
+                    int n = (int)a[0];
+                    return new[] { CubicEos.TranslatedVolume(a[1..(1 + n)], a[(1 + n)..(1 + (2 * n))], a[1 + (2 * n)]) };
+                }
 
             case 18:
                 return new[] { CubicEos.LnPhiShift(a[0], a[1], a[2]) };
@@ -181,10 +181,10 @@ internal static class Replay
             case 21:
                 return new[] { CubicEos.WilsonPressure(new Component<double>(a[0], a[1], a[2]), a[3]) };
             case 28:
-            {
-                Mixture<double> m = Mix(a, ref i, out double[] x);
-                return CubicEos.LnPhi(m, x, a[i], a[i + 1], a[i + 2]);
-            }
+                {
+                    Mixture<double> m = Mix(a, ref i, out double[] x);
+                    return CubicEos.LnPhi(m, x, a[i], a[i + 1], a[i + 2]);
+                }
 
             default:
                 return null;
