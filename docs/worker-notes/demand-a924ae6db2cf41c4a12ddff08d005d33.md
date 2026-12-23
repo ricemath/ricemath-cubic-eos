@@ -12,3 +12,4 @@ The gate has passed native Rust tests, C wrapper tests and doctests so far. Adde
 The latest preservation and sentence-count checks pass for all 85 sections, with valid related-function anchors. AArch64 SIMD tests also passed in the gate; no implementation, fixture, task plan or workflow file changed.
 The gate stopped at Go staticcheck because its default cache is outside the writable checkout. I will rerun with XDG_CACHE_HOME under target; all completed checks passed, including no_std tests and C smoke checks.
 The rerun uses a writable cache under target without altering tracked settings. Final reference content has 85 detail paragraphs, 85 related-call paragraphs and 153 glossary definitions. Wikipedia article responses and semantic reading verification remain unavailable offline.
+The gate rerun is still progressing with the writable target cache; external Wikipedia verification remains the outstanding content check.
