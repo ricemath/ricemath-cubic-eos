@@ -131,19 +131,6 @@ func TestEnergyFlashInvalidInputs(t *testing.T) {
 			}
 		}
 		energyCheckNonfinite(check, base, good, lengths)
-		model := base
-		model.Coefficients = nil
-		check([]IdealGasCp[float64]{model}, good, []float64{1}, lengths, "coefficients")
-		for _, hi := range []float64{250, 249} {
-			in := good
-			in.TMax = hi
-			check(cp, in, []float64{1}, lengths, "t_max")
-		}
-		for i, name := range []string{"work", "x", "y"} {
-			short := lengths
-			short[i]--
-			check(cp, good, []float64{1}, short, name)
-		}
 		in := good
 		in.Target = 1e20
 		if _, err := solve(mix, []float64{1}, cp, in, make([]float64, 6), make([]float64, 1), make([]float64, 1)); !errors.Is(err, ErrNoValue) {
@@ -153,6 +140,7 @@ func TestEnergyFlashInvalidInputs(t *testing.T) {
 }
 
 func energyCheckNonfinite(check func([]IdealGasCp[float64], EnergyFlashInput[float64], []float64, [3]int, string), base IdealGasCp[float64], good EnergyFlashInput[float64], lengths [3]int) {
+	cp := []IdealGasCp[float64]{base}
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		for _, field := range []string{"target", "h_ref", "s_ref", "coefficients"} {
 			in, model := good, base
@@ -168,5 +156,19 @@ func energyCheckNonfinite(check func([]IdealGasCp[float64], EnergyFlashInput[flo
 			}
 			check([]IdealGasCp[float64]{model}, in, []float64{1}, lengths, field)
 		}
+	}
+
+	model := base
+	model.Coefficients = nil
+	check([]IdealGasCp[float64]{model}, good, []float64{1}, lengths, "coefficients")
+	for _, hi := range []float64{250, 249} {
+		in := good
+		in.TMax = hi
+		check(cp, in, []float64{1}, lengths, "t_max")
+	}
+	for i, name := range []string{"work", "x", "y"} {
+		short := lengths
+		short[i]--
+		check(cp, good, []float64{1}, short, name)
 	}
 }

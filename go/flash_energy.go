@@ -163,7 +163,8 @@ func (s energySolver[T]) dome(work, x, y []T) (EnergyFlash[T], bool, error) {
 	}
 	fraction := (s.input.Target - liquid) / (vapor - liquid)
 	tolerance := T(T(64)*epsilon[T]()) * (abs(s.input.Target) + abs(liquid) + abs(vapor)) / abs(vapor-liquid)
-	if !(fraction >= -tolerance) || !(fraction <= 1+tolerance) {
+	inside := fraction >= -tolerance && fraction <= 1+tolerance
+	if !inside {
 		return out, false, nil
 	}
 	v := min(T(1), max(T(0), fraction))
