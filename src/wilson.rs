@@ -37,9 +37,11 @@
 //! `wilson_pressure` is the pressure at which the Wilson K is 1 (an estimate of the vapor
 //! pressure).
 
-use crate::eos::{Component, check_component};
+use crate::dual::D;
+use crate::eos::{Component, LIM_OMEGA, check_component};
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smooth};
 
 // Published coefficient formula `5.373 (1 + omega)`: computed in `f64`, rounded once to `T`.
 fn wilson_factor<T: Float>(omega: T) -> T {
@@ -556,6 +558,299 @@ pub fn wilson_flash<T: Float>(
     })?;
     crate::rachford_rice::phase_compositions(z, values, v, x, y)?;
     Ok(v)
+}
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----------------------------------------------
+
+const NAMES_W: [&str; 5] = ["tc", "pc", "omega", "t", "p"];
+
+fn lims_w() -> [Lim; 5] {
+    [
+        Lim::positive("tc"),
+        Lim::positive("pc"),
+        LIM_OMEGA,
+        Lim::positive("t"),
+        Lim::positive("p"),
+    ]
+}
+
+fn comp_w<T: Float>(x: &[T]) -> Component<T> {
+    Component {
+        tc: x.first().copied().unwrap_or(T::ZERO),
+        pc: x.get(1).copied().unwrap_or(T::ZERO),
+        omega: x.get(2).copied().unwrap_or(T::ZERO),
+    }
+}
+
+/// `e = 5.373 (1 + omega) (1 - tc / t)` with its derivatives.
+fn exponent_d<const N: usize>(v: &[D<N>; N]) -> D<N> {
+    let [tc, _, omega, t] = [v[0], v[1], v[2], v[3]];
+    D::c(5.373) * (D::c(1.0) + omega) * (D::c(1.0) - tc / t)
+}
+
+/// `wilson_k` with standard deviations; the inputs and the gradient are
+/// `[tc, pc, omega, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::wilson::wilson_k_propagate;
+/// let p = wilson_k_propagate([190.6_f64, 4.6e6, 0.011, 150.0, 1e5], [1.0, 1e4, 0.0, 1.0, 100.0], None).unwrap();
+/// assert!(p.gradient[3] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_k` and the module [`crate::uncertain`].
+pub fn wilson_k_propagate<T: Float>(
+    x: [T; 5],
+    std_dev: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    smooth(
+        NAMES_W,
+        lims_w(),
+        &x,
+        &std_dev,
+        corr,
+        || wilson_k(&comp_w(&x), x[3], x[4]),
+        |v| (v[1] / v[4]) * exponent_d(&v).exp(),
+    )
+}
+
+/// `wilson_k` for measured inputs `[tc, pc, omega, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{wilson::wilson_k_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let k = wilson_k_u(e(190.6_f64), e(4.6e6), e(0.011), e(150.0), e(1e5)).unwrap();
+/// assert_eq!(k.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_k` and the module [`crate::uncertain`].
+pub fn wilson_k_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    wilson_k_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value(), p.value()],
+        [
+            tc.std_dev(),
+            pc.std_dev(),
+            omega.std_dev(),
+            t.std_dev(),
+            p.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// `wilson_ln_k` with standard deviations; the inputs and the gradient are
+/// `[tc, pc, omega, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::wilson::wilson_ln_k_propagate;
+/// let p = wilson_ln_k_propagate([190.6_f64, 4.6e6, 0.011, 150.0, 1e5], [1.0, 1e4, 0.0, 1.0, 100.0], None).unwrap();
+/// assert!(p.gradient[4] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_ln_k` and the module [`crate::uncertain`].
+pub fn wilson_ln_k_propagate<T: Float>(
+    x: [T; 5],
+    std_dev: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    smooth(
+        NAMES_W,
+        lims_w(),
+        &x,
+        &std_dev,
+        corr,
+        || wilson_ln_k(&comp_w(&x), x[3], x[4]),
+        |v| (v[1] / v[4]).ln() + exponent_d(&v),
+    )
+}
+
+/// `wilson_ln_k` for measured inputs `[tc, pc, omega, t, p]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{wilson::wilson_ln_k_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let k = wilson_ln_k_u(e(190.6_f64), e(4.6e6), e(0.011), e(150.0), e(1e5)).unwrap();
+/// assert_eq!(k.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_ln_k` and the module [`crate::uncertain`].
+pub fn wilson_ln_k_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    wilson_ln_k_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value(), p.value()],
+        [
+            tc.std_dev(),
+            pc.std_dev(),
+            omega.std_dev(),
+            t.std_dev(),
+            p.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// `wilson_pressure` with standard deviations; the inputs and the gradient are
+/// `[tc, pc, omega, t]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::wilson::wilson_pressure_propagate;
+/// let p = wilson_pressure_propagate([190.6_f64, 4.6e6, 0.011, 150.0], [1.0, 1e4, 0.0, 1.0], None).unwrap();
+/// assert!(p.gradient[3] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_pressure` and the module [`crate::uncertain`].
+pub fn wilson_pressure_propagate<T: Float>(
+    x: [T; 4],
+    std_dev: [T; 4],
+    corr: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    smooth(
+        ["tc", "pc", "omega", "t"],
+        [
+            Lim::positive("tc"),
+            Lim::positive("pc"),
+            LIM_OMEGA,
+            Lim::positive("t"),
+        ],
+        &x,
+        &std_dev,
+        corr,
+        || wilson_pressure(&comp_w(&x), x[3]),
+        |v| v[1] * exponent_d(&v).exp(),
+    )
+}
+
+/// `wilson_pressure` for measured inputs `[tc, pc, omega, t]`.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+/// Pass measured numbers in the order of the plain function.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and the plain error as
+/// [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{wilson::wilson_pressure_u, uncertain::Measured};
+/// let e = Measured::exact;
+/// let k = wilson_pressure_u(e(190.6_f64), e(4.6e6), e(0.011), e(150.0)).unwrap();
+/// assert_eq!(k.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_pressure` and the module [`crate::uncertain`].
+pub fn wilson_pressure_u<T: Float>(
+    tc: Measured<T>,
+    pc: Measured<T>,
+    omega: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    wilson_pressure_propagate(
+        [tc.value(), pc.value(), omega.value(), t.value()],
+        [tc.std_dev(), pc.std_dev(), omega.std_dev(), t.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 #[cfg(test)]
