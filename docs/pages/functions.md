@@ -36,29 +36,29 @@ A model result is an estimate whose accuracy depends on your substance data and 
   Choose a pressure model and prepare the data for one substance.
 - [Mixtures and scaled parameters](#mixtures-and-scaled-parameters).
   Combine substance data into the values that the pressure model needs.
-- [Volumes and phase roots](#volumes-and-phase-roots).
+- [Volume states](#volumes-and-phase-roots).
   Find the possible volume states and select a liquid or gas state.
-- [Fugacity and residual properties](#fugacity-and-residual-properties).
+- [Phase comparisons and energy corrections](#fugacity-and-residual-properties).
   Compare the tendency of substances to move between liquid and gas, and calculate corrections to energy properties.
-- [Phase amounts from supplied ratios](#phase-amounts-from-supplied-ratios).
+- [Liquid and gas amounts from supplied ratios](#phase-amounts-from-supplied-ratios).
   Find liquid and gas shares when you already know how each substance divides between them.
 - [Wilson estimates](#wilson-estimates).
   Make quick starting estimates before a more detailed calculation.
-- [Equilibrium flash and stability](#equilibrium-flash-and-stability).
+- [Liquid and gas splits](#equilibrium-flash-and-stability).
   Calculate the split and check whether a single state can separate.
-- [Saturation and first drops or bubbles](#saturation-and-first-drops-or-bubbles).
+- [First drops or bubbles](#saturation-and-first-drops-or-bubbles).
   Find conditions where liquid and gas begin to coexist.
 - [Batch functions](#batch-functions).
   Apply the same calculation to several inputs in one call.
-- [Number operations through Float](#number-operations-through-float).
+- [Number operations](#number-operations-through-float).
   Use the common number operations that support both available precisions.
-- [Caloric flashes](#caloric-flashes-rust).
+- [Temperature from energy targets](#caloric-flashes-rust).
   Find temperature from pressure and an energy target.
-- [Boundary curves and critical points](#phase_envelope).
+- [Separation boundaries](#phase_envelope).
   Follow where separation begins and find where liquid and gas become indistinguishable.
 - [Alternative mixing rules](#excess-gibbs-mixing-rules-and-asymmetric-interaction-matrices).
   Supply extra mixture information when the default rule does not suit your model.
-- [Caller-supplied alpha functions](#caller-supplied-alpha-functions).
+- [Other temperature rules for attraction](#caller-supplied-alpha-functions).
   Choose another rule for how particle attraction changes with temperature.
 
 #### A short worked example
@@ -91,7 +91,7 @@ Use [a flash at set pressure and temperature](#pt_flash_stable) when the model m
 ![A feed enters a separator; gas leaves above and liquid leaves below.](../images/overview-separator.svg)
 
 The separator drawing is an illustration, not to scale.
-The calculation returns amounts and compositions; it does not size a separator.
+The calculation returns amounts and <abbr title="The amounts or mole fractions of all components.">compositions</abbr>; it does not size a separator.
 
 ## Words to know
 
