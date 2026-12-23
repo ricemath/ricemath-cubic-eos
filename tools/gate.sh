@@ -727,4 +727,23 @@ $JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/exam
 diff -u target/java/example.expected target/java/example.log
 awk '/^```java$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md | diff -u java/example/Example.java -
 
+step "C#: dotnet build (no package source), dotnet format, replay tests, the example of csharp/README.md"
+require_tool dotnet
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+mkdir -p target/csharp
+export RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so"
+cargo run --offline --locked $J --release --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/csharp/fixture_results.tsv 2> target/csharp/fixture_results.err
+dotnet restore csharp/tests --configfile csharp/NuGet.config
+dotnet restore csharp/example --configfile csharp/NuGet.config
+dotnet build csharp/tests -c Release --no-restore
+dotnet build csharp/example -c Release --no-restore
+dotnet format csharp/tests --verify-no-changes --no-restore
+dotnet format csharp/example --verify-no-changes --no-restore
+dotnet target/csharp/tests/bin/Release/net10.0/RiceMath.CubicEos.Tests.dll capi/include/ricemath_cubiceos.h csharp/README.md target/csharp/fixture_results.tsv
+awk '/^<!-- expected output of csharp\/example\/Example.cs -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md > target/csharp/example.expected
+test -s target/csharp/example.expected
+dotnet target/csharp/example/bin/Release/net10.0/Example.dll > target/csharp/example.log
+diff -u target/csharp/example.expected target/csharp/example.log
+awk '/^```csharp$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md | diff -u csharp/example/Example.cs -
+
 printf '\nGATE GREEN\n'
