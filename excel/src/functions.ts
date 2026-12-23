@@ -540,8 +540,16 @@ export function pure_a_derivs(family: number, form_: Range, comp: Range, t: numb
  * @param v Molar volume in m^3/mol, finite >0.
  * @returns Pressure in Pa.
  */
-export function pressure_alpha(family: number, form_: Range, comp: Range, t: number, v: number): number {
-  return call(() => engine().f64.pressureAlpha(familyCode(family), form(form_), component(comp), t, v));
+export function pressure_alpha(
+  family: number,
+  form_: Range,
+  comp: Range,
+  t: number,
+  v: number,
+): number {
+  return call(() =>
+    engine().f64.pressureAlpha(familyCode(family), form(form_), component(comp), t, v),
+  );
 }
 
 /** Return the compressibility factor of a pure component with a chosen alpha form.
@@ -554,8 +562,17 @@ export function pressure_alpha(family: number, form_: Range, comp: Range, t: num
  * @param phase Dimensionless enum: 0 liquid, 1 vapor, 2 stable.
  * @returns Dimensionless Z.
  */
-export function z_alpha(family: number, form_: Range, comp: Range, t: number, p: number, phase: number): number {
-  return call(() => engine().f64.zAlpha(familyCode(family), form(form_), component(comp), t, p, phase));
+export function z_alpha(
+  family: number,
+  form_: Range,
+  comp: Range,
+  t: number,
+  p: number,
+  phase: number,
+): number {
+  return call(() =>
+    engine().f64.zAlpha(familyCode(family), form(form_), component(comp), t, p, phase),
+  );
 }
 
 /** Return the log fugacity coefficient of a pure component with a chosen alpha form.
@@ -568,9 +585,23 @@ export function z_alpha(family: number, form_: Range, comp: Range, t: number, p:
  * @param phase Dimensionless enum: 0 liquid, 1 vapor, 2 stable.
  * @returns One row: ln phi, Z; dimensionless.
  */
-export function ln_phi_alpha(family: number, form_: Range, comp: Range, t: number, p: number, phase: number): Range {
+export function ln_phi_alpha(
+  family: number,
+  form_: Range,
+  comp: Range,
+  t: number,
+  p: number,
+  phase: number,
+): Range {
   return call(() => {
-    const r = engine().f64.lnPhiAlpha(familyCode(family), form(form_), component(comp), t, p, phase);
+    const r = engine().f64.lnPhiAlpha(
+      familyCode(family),
+      form(form_),
+      component(comp),
+      t,
+      p,
+      phase,
+    );
     return [[r.ln_phi, r.z]];
   });
 }
@@ -584,8 +615,16 @@ export function ln_phi_alpha(family: number, form_: Range, comp: Range, t: numbe
  * @param v Molar volume in m^3/mol, finite >0.
  * @returns Pressure in Pa.
  */
-export function mixture_pressure_alpha(mix: Range, forms_: Range, x: Range, t: number, v: number): number {
-  return call(() => engine().f64.mixturePressureAlpha(mixture(mix), forms(forms_, mix.length), x.flat(), t, v));
+export function mixture_pressure_alpha(
+  mix: Range,
+  forms_: Range,
+  x: Range,
+  t: number,
+  v: number,
+): number {
+  return call(() =>
+    engine().f64.mixturePressureAlpha(mixture(mix), forms(forms_, mix.length), x.flat(), t, v),
+  );
 }
 
 /** Return the compressibility factor of a mixture with one alpha form for each component.
@@ -598,8 +637,17 @@ export function mixture_pressure_alpha(mix: Range, forms_: Range, x: Range, t: n
  * @param phase Dimensionless enum: 0 liquid, 1 vapor, 2 stable.
  * @returns Dimensionless Z.
  */
-export function mixture_z_alpha(mix: Range, forms_: Range, x: Range, t: number, p: number, phase: number): number {
-  return call(() => engine().f64.mixtureZAlpha(mixture(mix), forms(forms_, mix.length), x.flat(), t, p, phase));
+export function mixture_z_alpha(
+  mix: Range,
+  forms_: Range,
+  x: Range,
+  t: number,
+  p: number,
+  phase: number,
+): number {
+  return call(() =>
+    engine().f64.mixtureZAlpha(mixture(mix), forms(forms_, mix.length), x.flat(), t, p, phase),
+  );
 }
 
 /** Return the log fugacity coefficients of a mixture with one alpha form for each component.
@@ -612,9 +660,23 @@ export function mixture_z_alpha(mix: Range, forms_: Range, x: Range, t: number, 
  * @param phase Dimensionless enum: 0 liquid, 1 vapor, 2 stable.
  * @returns One row: ln phi for each component, then Z; dimensionless.
  */
-export function mixture_ln_phi_alpha(mix: Range, forms_: Range, x: Range, t: number, p: number, phase: number): Range {
+export function mixture_ln_phi_alpha(
+  mix: Range,
+  forms_: Range,
+  x: Range,
+  t: number,
+  p: number,
+  phase: number,
+): Range {
   return call(() => {
-    const r = engine().f64.mixtureLnPhiAlpha(mixture(mix), forms(forms_, mix.length), x.flat(), t, p, phase);
+    const r = engine().f64.mixtureLnPhiAlpha(
+      mixture(mix),
+      forms(forms_, mix.length),
+      x.flat(),
+      t,
+      p,
+      phase,
+    );
     return [[...r.ln_phi, r.z]];
   });
 }
@@ -633,10 +695,32 @@ export function mixture_ln_phi_alpha(mix: Range, forms_: Range, x: Range, t: num
  * @param lg Log activity coefficients, one per component (dimensionless).
  * @returns One row: a (Pa m^6/mol^2), b (m^3/mol).
  */
-export function ge_params(method: number, family: number, comps: Range, ka: Range, kb: Range, kc: Range, x: Range, t: number, ge: number, lg: Range): Range {
+export function ge_params(
+  method: number,
+  family: number,
+  comps: Range,
+  ka: Range,
+  kb: Range,
+  kc: Range,
+  x: Range,
+  t: number,
+  ge: number,
+  lg: Range,
+): Range {
   return call(() => {
     const k = kijModel(ka, kb, kc);
-    const r = engine().f64.geParams(method, familyCode(family), comps.map((row) => component([row])), k.ka, k.kb, k.kc, x.flat(), t, ge, lg.flat());
+    const r = engine().f64.geParams(
+      method,
+      familyCode(family),
+      comps.map((row) => component([row])),
+      k.ka,
+      k.kb,
+      k.kc,
+      x.flat(),
+      t,
+      ge,
+      lg.flat(),
+    );
     return [[r.a, r.b]];
   });
 }
@@ -657,10 +741,36 @@ export function ge_params(method: number, family: number, comps: Range, ka: Rang
  * @param lg Log activity coefficients, one per component (dimensionless).
  * @returns One row: ln phi for each component.
  */
-export function ge_ln_phi(method: number, family: number, comps: Range, ka: Range, kb: Range, kc: Range, x: Range, t: number, p: number, phase: number, ge: number, lg: Range): Range {
+export function ge_ln_phi(
+  method: number,
+  family: number,
+  comps: Range,
+  ka: Range,
+  kb: Range,
+  kc: Range,
+  x: Range,
+  t: number,
+  p: number,
+  phase: number,
+  ge: number,
+  lg: Range,
+): Range {
   return call(() => {
     const k = kijModel(ka, kb, kc);
-    const r = engine().f64.geLnPhi(method, familyCode(family), comps.map((row) => component([row])), k.ka, k.kb, k.kc, x.flat(), t, p, phase, ge, lg.flat());
+    const r = engine().f64.geLnPhi(
+      method,
+      familyCode(family),
+      comps.map((row) => component([row])),
+      k.ka,
+      k.kb,
+      k.kc,
+      x.flat(),
+      t,
+      p,
+      phase,
+      ge,
+      lg.flat(),
+    );
     return [[...r]];
   });
 }
@@ -676,7 +786,15 @@ export function ge_ln_phi(method: number, family: number, comps: Range, ka: Rang
  * @param t Temperature in K, finite >0.
  * @returns Dimensionless kij.
  */
-export function kij_value(n: number, ka: Range, kb: Range, kc: Range, i: number, j: number, t: number): number {
+export function kij_value(
+  n: number,
+  ka: Range,
+  kb: Range,
+  kc: Range,
+  i: number,
+  j: number,
+  t: number,
+): number {
   return call(() => {
     const k = kijModel(ka, kb, kc);
     return engine().f64.kijValue(n, k.ka, k.kb, k.kc, i, j, t);
