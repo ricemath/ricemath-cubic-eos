@@ -18,3 +18,4 @@ Go race tests passed (4.324 s); golangci-lint reports zero issues. Added explici
 Full gate monitored; completed Go PH/PS implementation, reference replay, race tests, lint and tested documentation remain ready. Remaining language APIs are deferred to continuation within the row size limit.
 Full gate monitored; completed Go PH/PS implementation, reference replay, race tests, lint and tested documentation remain ready. Remaining language APIs are deferred to continuation within the row size limit.
 Gate rerun uses writable temporary tool caches after staticcheck hit a read-only home cache. Monitoring the unchanged project gate; Go PH/PS tests, examples and lint have passed.
+Gate rerun uses writable temporary tool caches after staticcheck hit a read-only home cache. Monitoring the unchanged project gate; Go PH/PS tests, examples and lint have passed.
