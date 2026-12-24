@@ -14,7 +14,9 @@ eos = importlib.import_module("pyrmathcubiceos")
 class Reading:
     """A linear measured number: a value and its slope to the one measured input."""
 
-    def __init__(self, value: float, slope: float, std_dev: float | None = None) -> None:
+    def __init__(
+        self, value: float, slope: float, std_dev: float | None = None
+    ) -> None:
         """Store the value, the slope and the optional measured attributes."""
         self.value, self.slope = value, slope
         if std_dev is not None:
@@ -55,7 +57,11 @@ def main() -> None:
         assert measured.value == plain, name
         h = 1e-6 * x0
         diff = (function(*args(x0 + h)) - function(*args(x0 - h))) / (2 * h)
-        assert abs(measured.slope - diff) <= 1e-5 * abs(diff) + 1e-14, (name, measured.slope, diff)
+        assert abs(measured.slope - diff) <= 1e-5 * abs(diff) + 1e-14, (
+            name,
+            measured.slope,
+            diff,
+        )
         print(f"OK {name}")
 
 
