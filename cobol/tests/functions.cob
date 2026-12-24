@@ -355,8 +355,9 @@ REPLAY-MIX-SATURATION.
             PERFORM GETN
             MOVE NUMV TO KFAC
             COMPUTE FAMILY = A(1)
-            COMPUTE CASE-CODE = A(2)
+            MOVE 3 TO CASE-CODE
             PERFORM LOAD-CASE
+            PERFORM SATURATION-SUBSET
             MOVE A(3) TO T
             MOVE NC TO OLEN
             *> The invalid inputs of the Rust test: a negative feed, a zero temperature, a short y, no value at 1000 K.
@@ -392,6 +393,27 @@ REPLAY-MIX-SATURATION.
             END-IF
         END-PERFORM
     END-PERFORM.
+
+*> The saturation rows use case 3 with the components LO to HI of the pair A(2) (as tests/mix_saturation.rs), feed 1.
+SATURATION-SUBSET.
+    EVALUATE A(2)
+        WHEN 0 MOVE 0 TO J
+        WHEN 1 MOVE 1 TO J
+        WHEN 2 MOVE 2 TO J
+        WHEN OTHER MOVE 1 TO J
+    END-EVALUATE
+    IF A(2) = 3
+        MOVE 3 TO NC
+    ELSE
+        MOVE 2 TO NC
+    END-IF
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3 * NC
+        MOVE CT-F(3 * J + I) TO CT-F(I)
+    END-PERFORM
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > NC
+        MOVE 1.0 TO XS(I)
+    END-PERFORM
+    MOVE NC TO RM-MIX-COMPS-LEN.
 
 *> tests/data/stability.tsv: family 1, case 2, t 3, p 4, error 5, o 6, scale 7, k 8, x 9, w 10.
 *> The trial of tangent_plane_distance is the feed in reverse order, as in tests/stability.rs.
@@ -606,7 +628,21 @@ REPLAY-WILSON-FLASH.
                      BY REFERENCE XS(1) BY VALUE NC BY VALUE T BY VALUE P BY REFERENCE KA(1) BY VALUE NC
                      BY REFERENCE GOT BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
             END-IF
-            PERFORM CHECK-OK
+            *> A K list with all values on one side of 1 has no two-phase root: both functions refuse it.
+            MOVE 0 TO I
+            MOVE 0 TO J
+            PERFORM VARYING FCOL FROM 1 BY 1 UNTIL FCOL > NC
+                IF RK(FCOL) < 1.0 ADD 1 TO I END-IF
+                IF RK(FCOL) > 1.0 ADD 1 TO J END-IF
+            END-PERFORM
+            IF I = 0 OR J = 0
+                MOVE 9 TO ERRC
+                PERFORM CHECK-ERROR
+                MOVE 0 TO STAT
+                MOVE 1 TO STAT
+            ELSE
+                PERFORM CHECK-OK
+            END-IF
             IF STAT = 0
                 MOVE A(4) TO WANT
                 COMPUTE BND = 32.0 * EPS * FUNCTION MAX(FUNCTION ABS(WANT), 1.0)

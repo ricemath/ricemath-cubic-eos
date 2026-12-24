@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_ROWS 512
+#define MAX_ROWS 1024
 #define LINE 4096
 #define MAXN 8
 
@@ -181,6 +181,7 @@ int rmfn_case(const int *code, double *v)
             v[106] = count;
         } else if (strncmp(tab, "x\t", 2) == 0) {
             memcpy(v + 89, list, (size_t)count * sizeof *list);
+            n = count;
         } else if (strncmp(tab, "k\t", 2) == 0) {
             memcpy(v + 97, list, (size_t)count * sizeof *list);
             v[105] = count;
