@@ -1,0 +1,11 @@
+with "../ricemath_cubic_eos.gpr";
+project Uncertain_Examples is
+   Build_Root := external ("ADA_BUILD_ROOT", "../../target/ada");
+   for Source_Dirs use (".");
+   for Excluded_Source_Files use
+     ("cubic_example.adb", "cubic_example.ads", "cubic_main.adb");
+   for Object_Dir use Build_Root & "/uncertain_examples";
+   for Exec_Dir use Build_Root & "/bin";
+   for Main use ("uncertain_main.adb");
+   package Compiler renames Ricemath_Cubic_Eos.Compiler;
+end Uncertain_Examples;
