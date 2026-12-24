@@ -1,3 +1,0 @@
-CUBICEOS-UNCERTAIN-08-EXCEL: revert capi/src/propagate/measured.rs to its state before the out-of-scope change
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
