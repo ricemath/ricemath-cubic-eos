@@ -281,6 +281,11 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 
+step "C library: C99 measured test, and the uncertainty header twice in C++11"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
+printf '#include "ricemath_cubic_eos_uncertain.h"\n#include "ricemath_cubic_eos_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_cubic_eos_capi -lm -o target/capi/example-shared

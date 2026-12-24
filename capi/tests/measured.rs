@@ -103,7 +103,7 @@ fn replay_reference_rows_at_both_precisions() {
         assert!((f64::from(o32[0].std_dev) - want_std).abs() <= 1e-3 * want_std, "{line}");
         rows += 1;
     }
-    assert_eq!(rows, 4);
+    assert_eq!(rows, 8);
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn failures_keep_outputs() {
     assert!(unchanged(&out));
     // nominal out of range
     // SAFETY: valid pointers.
-    let code = unsafe { m::rm_cubiceos_alpha_u(PR, mm(-0.2, 0.0), mm(0.9, 0.0), out.as_mut_ptr(), null_mut()) };
+    let code = unsafe { m::rm_cubiceos_alpha_u(PR, mm(0.2, 0.0), mm(-0.9, 0.0), out.as_mut_ptr(), null_mut()) };
     assert_eq!(code & 255, 1);
     assert!(unchanged(&out));
     // null component and null output
