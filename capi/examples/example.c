@@ -6,7 +6,7 @@
 static int usable(const char *label, int32_t code, const rm_measured_out *o)
 {
     if (code != 0) {
-        printf("%s status %" PRId32 " %s\n", label, code, rm_cubiceos_error_kind_name(code));
+        printf("%s status %" PRId32 " %s\n", label, code, ((code & 255) == RM_CUBICEOS_BAD_STD_DEV) ? "bad_std_dev" : rm_cubiceos_error_kind_name(code));
         return 0;
     }
     /* The note can be set on status 0: always inspect it. */
@@ -51,9 +51,13 @@ int main(void)
     int32_t alpha_note;
     rm_measured omega = {0.2, 0.01};
     rm_measured tr = {0.9, 0.02};
-    rm_measured tr_low = {0.3, 0.05};
+    rm_measured tr_wide = {0.9, 0.6};
     rm_measured tr_bad = {0.9, -1.0};
     rm_measured_out alpha_u;
+    rm_measured za = {0.05, 1e-4};
+    rm_measured zb = {0.01, 1e-4};
+    rm_measured_out zr[3];
+    int k;
     if (rm_cubiceos_pure_a(2, &c[0], 250, &a, NULL) != 0) { return 1; }
     printf("pure_a %.15g\n", a);
     if (rm_cubiceos_wilson_k(&c[0], 250, 3e6, &k, NULL) != 0) { return 1; }
@@ -71,10 +75,17 @@ int main(void)
     printf("alpha plain %.9g\n", alpha_plain);
     code = rm_cubiceos_alpha_u(RM_CUBICEOS_FAMILY_PR, omega, tr, &alpha_u, &detail);
     if (!usable("alpha measured", code, &alpha_u)) { return 1; }
-    code = rm_cubiceos_alpha_u(RM_CUBICEOS_FAMILY_PR, omega, tr_low, &alpha_u, &detail);
-    (void)usable("alpha low tr", code, &alpha_u);
+    code = rm_cubiceos_alpha_u(RM_CUBICEOS_FAMILY_PR, omega, tr_wide, &alpha_u, &detail);
+    (void)usable("alpha wide tr", code, &alpha_u);
     code = rm_cubiceos_alpha_u(RM_CUBICEOS_FAMILY_PR, omega, tr_bad, &alpha_u, &detail);
     (void)usable("alpha bad std_dev", code, &alpha_u);
+    code = rm_cubiceos_z_roots_u(RM_CUBICEOS_FAMILY_PR, za, zb, zr, &detail);
+    if (code != 0) { return 1; }
+    for (k = 0; k < 3; k++) {
+        char label[16];
+        (void)sprintf(label, "z root %d", k);
+        (void)usable(label, code, &zr[k]);
+    }
     code = rm_cubiceos_alpha_propagate(RM_CUBICEOS_FAMILY_PR, alpha_value, alpha_sd, NULL, &alpha_out, &alpha_sd_out,
                                        alpha_grad, &alpha_note, &detail);
     if (code != 0) { return 1; }
