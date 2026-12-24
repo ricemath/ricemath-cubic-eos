@@ -272,7 +272,7 @@ def body_text() -> list[str]:
         "",
     ]
     for proc in PROCEDURES:
-        for suffix, real, _ in KINDS:
+        for suffix, real, _kind in KINDS:
             lines += procedure(*proc, suffix, real)
     lines.append(BODY_END)
     return lines
