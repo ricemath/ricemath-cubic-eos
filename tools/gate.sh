@@ -746,6 +746,14 @@ test -s target/java/example.expected
 $JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/example.log
 diff -u target/java/example.expected target/java/example.log
 awk '/^```java$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md | diff -u java/example/Example.java -
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.CompatTest
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.UncertainReplayTest tests/data/uncertain_reference.tsv 2> target/java/uncertain_replay.err
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/example java/example/UncertaintyExample.java
+awk '/^<!-- expected output of java\/example\/UncertaintyExample.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > target/java/uncertainty.expected
+test -s target/java/uncertainty.expected
+$JAVA_RUN -cp target/java/classes:target/java/example UncertaintyExample > target/java/uncertainty.log
+diff -u target/java/uncertainty.expected target/java/uncertainty.log
+awk '/^```java$/ { n++ } n == 2 && /^```java$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md | diff -u java/example/UncertaintyExample.java -
 
 step "C#: dotnet build (no package source), dotnet format, replay tests, the example of csharp/README.md"
 require_tool dotnet

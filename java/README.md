@@ -114,6 +114,42 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
+## Uncertainty
+
+Plain calls do not change. Every call that you wrote before keeps its signature, its `double` and `float` types, its result bits and its error messages, and it does no extra work. You add nothing to use it.
+
+A second form of a scoped method takes `Measured` inputs, each a value with a standard deviation, and returns an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The method name is the same. Here are the two calls side by side. It is the file `java/example/UncertaintyExample.java`.
+
+```java
+import com.ricemath.cubiceos.Cubiceos;
+import com.ricemath.cubiceos.Family;
+import com.ricemath.cubiceos.Measured;
+import com.ricemath.cubiceos.UncertainResult;
+
+public final class UncertaintyExample {
+    private UncertaintyExample() {}
+
+    public static void main(String[] args) {
+        Cubiceos.Component methane = new Cubiceos.Component(190.56, 4.599e6, 0.011);
+        double plain = Cubiceos.pureA(Family.PR, methane, 250.0);
+        UncertainResult measured = Cubiceos.pureA(Family.PR, new Measured(190.56, 0.05), new Measured(4.599e6, 5.0e3),
+                new Measured(0.011, 0.002), new Measured(250.0, 0.1));
+        System.out.printf("plain a: %.5f%n", plain);
+        System.out.printf("measured a: %.5f +- %.5f%n", measured.value(), measured.stdDev());
+        System.out.printf("same value: %b, inputs in gradient: %d%n", plain == measured.value(), measured.gradient().length);
+    }
+}
+```
+
+<!-- expected output of java/example/UncertaintyExample.java -->
+```text
+plain a: 0.22197
+measured a: 0.22197 +- 0.00035
+same value: true, inputs in gradient: 4
+```
+
+Each scoped method also has a `...Propagate` form that takes arrays of values and standard deviations and an optional correlation matrix. A result that has no value throws `CubicEosException` with kind `NO_VALUE` when you read `value()`. A result near a corner or an input limit carries a `near_limit` warning.
+
 ## Functions
 
 The method of each function is shown above its text. Result records and component types are nested in `Cubiceos`.
