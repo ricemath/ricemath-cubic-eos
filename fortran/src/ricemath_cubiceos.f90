@@ -1698,7 +1698,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_m_factor_propagate
     function c_cubiceos_m_factor_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_m_factor_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_m_factor_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1722,7 +1722,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_alpha_propagate
     function c_cubiceos_alpha_f32_propagate(family, value, std_dev, corr, out_value, out_std_dev, &
         out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_alpha_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_alpha_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1746,7 +1746,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_pure_a_propagate
     function c_cubiceos_pure_a_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_pure_a_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_pure_a_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1770,7 +1770,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_pure_da_dt_propagate
     function c_cubiceos_pure_da_dt_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_pure_da_dt_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_pure_da_dt_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1794,7 +1794,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_pure_b_propagate
     function c_cubiceos_pure_b_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_pure_b_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_pure_b_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1817,7 +1817,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_wilson_k_propagate
     function c_cubiceos_wilson_k_f32_propagate(value, std_dev, corr, out_value, out_std_dev, &
         out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_wilson_k_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_wilson_k_propagate_f32") result(stat)
       import
       real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
@@ -1839,7 +1839,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_wilson_ln_k_propagate
     function c_cubiceos_wilson_ln_k_f32_propagate(value, std_dev, corr, out_value, out_std_dev, &
         out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_wilson_ln_k_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_wilson_ln_k_propagate_f32") result(stat)
       import
       real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
@@ -1861,7 +1861,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_wilson_pressure_propagate
     function c_cubiceos_wilson_pressure_f32_propagate(value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_wilson_pressure_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_wilson_pressure_propagate_f32") result(stat)
       import
       real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
@@ -1883,7 +1883,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_ln_phi_shift_propagate
     function c_cubiceos_ln_phi_shift_f32_propagate(value, std_dev, corr, out_value, out_std_dev, &
         out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_ln_phi_shift_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_ln_phi_shift_propagate_f32") result(stat)
       import
       real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
@@ -1906,7 +1906,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_z_roots_propagate
     function c_cubiceos_z_roots_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_z_roots_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_z_roots_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1930,7 +1930,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_z_phase_propagate
     function c_cubiceos_z_phase_f32_propagate(family, phase, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_z_phase_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_z_phase_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family, phase
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -1955,7 +1955,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_alpha_derivs_propagate
     function c_cubiceos_alpha_derivs_f32_propagate(form, f1, f2, f3, value, std_dev, corr, &
         out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_alpha_derivs_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_alpha_derivs_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: form
       real(c_float), value :: f1, f2, f3
@@ -1981,7 +1981,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_pure_a_derivs_propagate
     function c_cubiceos_pure_a_derivs_f32_propagate(family, form, f1, f2, f3, value, std_dev, &
         corr, out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_pure_a_derivs_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_pure_a_derivs_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family, form
       real(c_float), value :: f1, f2, f3
@@ -2007,7 +2007,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_pressure_alpha_propagate
     function c_cubiceos_pressure_alpha_f32_propagate(family, form, f1, f2, f3, value, std_dev, &
         corr, out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_pressure_alpha_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_pressure_alpha_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family, form
       real(c_float), value :: f1, f2, f3
@@ -2033,7 +2033,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_z_alpha_propagate
     function c_cubiceos_z_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, &
         corr, out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_z_alpha_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_z_alpha_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family, form, phase
       real(c_float), value :: f1, f2, f3
@@ -2059,7 +2059,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_ln_phi_alpha_propagate
     function c_cubiceos_ln_phi_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, &
         std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_ln_phi_alpha_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_ln_phi_alpha_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family, form, phase
       real(c_float), value :: f1, f2, f3
@@ -2084,7 +2084,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_saturation_pressure_propagate
     function c_cubiceos_saturation_pressure_f32_propagate(family, value, std_dev, corr, &
         out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_saturation_pressure_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_saturation_pressure_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -2108,7 +2108,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_saturation_z_propagate
     function c_cubiceos_saturation_z_f32_propagate(family, value, std_dev, corr, out_value, &
         out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_saturation_z_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_saturation_z_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)
@@ -2132,7 +2132,7 @@ public :: cubiceos_alpha_derivs
     end function c_cubiceos_saturation_temperature_propagate
     function c_cubiceos_saturation_temperature_f32_propagate(family, value, std_dev, corr, &
         out_value, out_std_dev, out_grad, out_note, detail) &
-        bind(c, name="rm_cubiceos_saturation_temperature_f32_propagate") result(stat)
+        bind(c, name="rm_cubiceos_saturation_temperature_propagate_f32") result(stat)
       import
       integer(c_int32_t), value :: family
       real(c_float), intent(in) :: value(*), std_dev(*)

@@ -123,7 +123,7 @@ def spec_text() -> list[str]:
             allargs = pre + post + args
             lines += [
                 *wrap(f"    function {cname}", allargs, " &", 4),
-                f'        bind(c, name="rm_cubiceos_{name}{suffix}_propagate") result(stat)',
+                f'        bind(c, name="rm_cubiceos_{name}_propagate{suffix}") result(stat)',
                 "      import",
             ]
             ints = [a for a in pre + post if a in ("family", "form", "phase")]
