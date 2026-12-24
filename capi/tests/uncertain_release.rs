@@ -35,7 +35,13 @@ fn packaged_header_is_staged_and_the_example_runs_on_it() {
     assert!(flow.contains("capi/examples/example.c"));
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let build = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-cubic-eos-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-cubic-eos-capi",
+        ])
         .current_dir(root())
         .status()
         .expect("cargo runs");
@@ -52,11 +58,19 @@ fn packaged_header_is_staged_and_the_example_runs_on_it() {
         .arg(&exe)
         .output()
         .expect("cc runs");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe).output().expect("example runs");
     assert!(run.status.success());
     let actual = String::from_utf8_lossy(&run.stdout).into_owned();
-    assert_eq!(expected_output(&read("docs/c-api.md")), actual, "actual:\n{actual}");
+    assert_eq!(
+        expected_output(&read("docs/c-api.md")),
+        actual,
+        "actual:\n{actual}"
+    );
 }
 
 #[test]
@@ -70,11 +84,17 @@ fn plain_section_stays_first_and_the_uncertainty_section_is_later() {
     assert!(plain < later);
     assert_eq!(page.matches("## Numbers with an uncertainty").count(), 1);
     let section = &page[later..];
-    let section = section.split("\n## Technical notes").next().expect("section");
+    let section = section
+        .split("\n## Technical notes")
+        .next()
+        .expect("section");
     let side = section.find("Plain call").expect("plain call");
     let note = section.find("### Notes").expect("notes");
     let low = section.find("### Propagation form").expect("propagation");
-    assert!(side < note && note < low, "order: plain and measured, notes, propagation");
+    assert!(
+        side < note && note < low,
+        "order: plain and measured, notes, propagation"
+    );
     assert!(section.contains("standard deviation"));
     assert!(section.contains("temperature difference"));
     assert!(section.contains("even when the status is 0"));
@@ -106,9 +126,18 @@ fn every_plain_function_with_a_propagation_form_has_both_measured_calls() {
     }
     assert!(names.len() >= 19, "found {}", names.len());
     for base in &names {
-        assert!(header.contains(&format!("rm_cubiceos_{base}_u(")), "{base}_u");
-        assert!(header.contains(&format!("rm_cubiceos_{base}_f32_u(")), "{base}_f32_u");
-        assert!(header.contains(&format!("rm_cubiceos_{base}_propagate_f32(")), "{base}_propagate_f32");
+        assert!(
+            header.contains(&format!("rm_cubiceos_{base}_u(")),
+            "{base}_u"
+        );
+        assert!(
+            header.contains(&format!("rm_cubiceos_{base}_f32_u(")),
+            "{base}_f32_u"
+        );
+        assert!(
+            header.contains(&format!("rm_cubiceos_{base}_propagate_f32(")),
+            "{base}_propagate_f32"
+        );
     }
 }
 
