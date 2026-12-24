@@ -19,7 +19,7 @@ fn target_dir() -> PathBuf {
 
 /// Returns the text block after the example marker of the page.
 fn expected_output(page: &str) -> String {
-    let marker = "<!-- expected output of capi/examples/example.c -->\n```text\n";
+    let marker = "<!-- expected output of capi/examples/example_uncertain.c -->\n```text\n";
     let at = page.find(marker).expect("expected output marker") + marker.len();
     let end = page[at..].find("\n```").expect("block closed");
     format!("{}\n", &page[at..at + end])
@@ -32,7 +32,7 @@ fn packaged_header_is_staged_and_the_example_runs_on_it() {
     assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_cubic_eos_uncertain.h"));
     assert!(flow.contains("cp capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
     assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
-    assert!(flow.contains("capi/examples/example.c"));
+    assert!(flow.contains("capi/examples/example_uncertain.c"));
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let build = Command::new(cargo)
         .args([
@@ -52,7 +52,7 @@ fn packaged_header_is_staged_and_the_example_runs_on_it() {
     let cc = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
-        .arg(root().join("capi/examples/example.c"))
+        .arg(root().join("capi/examples/example_uncertain.c"))
         .arg(target_dir().join("debug/libricemath_cubic_eos_capi.a"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
@@ -104,7 +104,7 @@ fn plain_section_stays_first_and_the_uncertainty_section_is_later() {
 fn example_and_header_tell_callers_to_inspect_note() {
     // Given the header and the example, when read, then both say to inspect note on status 0 and the example names the reasons.
     let header = read("capi/include/ricemath_cubic_eos_uncertain.h");
-    let example = read("capi/examples/example.c");
+    let example = read("capi/examples/example_uncertain.c");
     assert!(header.contains("inspect") && header.contains("note"));
     assert!(example.contains("always inspect it"));
     assert!(example.contains("near_limit") && example.contains("unavailable"));

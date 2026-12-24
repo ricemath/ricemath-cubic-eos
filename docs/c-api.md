@@ -100,14 +100,6 @@ mixture_params 1.08182423974054 5.41847727488763e-05 -0.00195562777348593
 pt_flash 2 0.216015949467019 14 0.241156093641489 0.976490251838746
 pt_flash_f32 0.216029
 pure_a(t=-1) 769 1 invalid_input 2 t
-alpha plain 1.07019019
-alpha measured 1.07019019 +- 0.01474
-alpha wide tr near_limit, input 1: 1.07019019 +- 0.4399
-alpha bad std_dev status 775 bad_std_dev
-z root 0 0.959479118 +- 0.0001617
-z root 1 unavailable
-z root 2 unavailable
-alpha propagate 1.07019019 +- 0.01474 note 0 grad 0.152285 -0.73311
 ```
 
 ## Functions
@@ -2909,9 +2901,23 @@ measured 1.07019019 +- 0.01474 note 0
 
 The `value` of a measured result equals the plain result bit for bit.
 
+The file [capi/examples/example_uncertain.c](https://github.com/ricemath/ricemath-cubic-eos/blob/main/capi/examples/example_uncertain.c) goes further and prints these lines.
+
+<!-- expected output of capi/examples/example_uncertain.c -->
+```text
+alpha plain 1.07019019
+alpha measured 1.07019019 +- 0.01474
+alpha wide tr near_limit, input 1: 1.07019019 +- 0.4399
+alpha bad std_dev status 775 bad_std_dev
+z root 0 0.959479118 +- 0.0001617
+z root 1 unavailable
+z root 2 unavailable
+alpha propagate 1.07019019 +- 0.01474 note 0 grad 0.152285 -0.73311
+```
+
 ### Notes
 
-Check the status and then the `note` of each output, even when the status is 0. Use only valid results. A note of 0 is normal. Otherwise note = kind + 256 * (zero-based input position + 1). Kind 1 is `near_limit`: an input or a corner is within 2 standard deviations of its limit, and the result is valid but less certain. Kind 2 is unavailable: that output is NaN, while the other outputs of the same call stay valid. On an error status the output memory is unchanged. [capi/examples/example.c](https://github.com/ricemath/ricemath-cubic-eos/blob/main/capi/examples/example.c) shows each case: it prints the named warning or the unavailable reason and uses only valid results.
+Check the status and then the `note` of each output, even when the status is 0. Use only valid results. A note of 0 is normal. Otherwise note = kind + 256 * (zero-based input position + 1). Kind 1 is `near_limit`: an input or a corner is within 2 standard deviations of its limit, and the result is valid but less certain. Kind 2 is unavailable: that output is NaN, while the other outputs of the same call stay valid. On an error status the output memory is unchanged. [capi/examples/example_uncertain.c](https://github.com/ricemath/ricemath-cubic-eos/blob/main/capi/examples/example_uncertain.c) shows each case: it prints the named warning or the unavailable reason and uses only valid results.
 
 ### Propagation form
 
