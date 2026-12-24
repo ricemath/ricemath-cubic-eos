@@ -1688,12 +1688,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_m_factor_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1702,12 +1699,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_m_factor_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1716,12 +1710,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_alpha_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1730,12 +1721,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_alpha_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1744,12 +1732,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_a_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1758,12 +1743,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_a_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1772,12 +1754,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_da_dt_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1786,12 +1765,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_da_dt_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1800,12 +1776,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_b_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1814,12 +1787,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_pure_b_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1827,12 +1797,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_k_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_k_propagate") result(stat)
       import
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1840,12 +1807,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_k_f32_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_k_f32_propagate") result(stat)
       import
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1853,12 +1817,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_ln_k_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_ln_k_propagate") result(stat)
       import
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1866,12 +1827,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_ln_k_f32_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_ln_k_f32_propagate") result(stat)
       import
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1879,12 +1837,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_pressure_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_pressure_propagate") result(stat)
       import
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1892,12 +1847,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_wilson_pressure_f32_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_wilson_pressure_f32_propagate") result(stat)
       import
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1905,12 +1857,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_ln_phi_shift_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_ln_phi_shift_propagate") result(stat)
       import
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1918,12 +1867,9 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_ln_phi_shift_f32_propagate(value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_ln_phi_shift_f32_propagate") result(stat)
       import
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1932,12 +1878,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_z_roots_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1946,12 +1889,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_z_roots_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1959,14 +1899,10 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_z_phase_propagate(family, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_z_phase_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: phase
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, phase
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1974,14 +1910,10 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_z_phase_f32_propagate(family, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_z_phase_f32_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: phase
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, phase
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -1990,15 +1922,10 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_alpha_derivs_propagate") result(stat)
       import
       integer(c_int32_t), value :: form
-      real(c_double), value :: f1
-      real(c_double), value :: f2
-      real(c_double), value :: f3
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), value :: f1, f2, f3
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2007,15 +1934,10 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_alpha_derivs_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: form
-      real(c_float), value :: f1
-      real(c_float), value :: f2
-      real(c_float), value :: f3
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), value :: f1, f2, f3
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2023,17 +1945,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_pure_a_derivs_propagate(family, form, f1, f2, f3, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_pure_a_derivs_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_double), value :: f1
-      real(c_double), value :: f2
-      real(c_double), value :: f3
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form
+      real(c_double), value :: f1, f2, f3
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2041,17 +1957,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_pure_a_derivs_f32_propagate(family, form, f1, f2, f3, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_pure_a_derivs_f32_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_float), value :: f1
-      real(c_float), value :: f2
-      real(c_float), value :: f3
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form
+      real(c_float), value :: f1, f2, f3
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2059,17 +1969,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_pressure_alpha_propagate(family, form, f1, f2, f3, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_pressure_alpha_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_double), value :: f1
-      real(c_double), value :: f2
-      real(c_double), value :: f3
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form
+      real(c_double), value :: f1, f2, f3
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2077,17 +1981,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_pressure_alpha_f32_propagate(family, form, f1, f2, f3, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_pressure_alpha_f32_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_float), value :: f1
-      real(c_float), value :: f2
-      real(c_float), value :: f3
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form
+      real(c_float), value :: f1, f2, f3
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2095,18 +1993,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_z_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_z_alpha_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_double), value :: f1
-      real(c_double), value :: f2
-      real(c_double), value :: f3
-      integer(c_int32_t), value :: phase
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form, phase
+      real(c_double), value :: f1, f2, f3
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2114,18 +2005,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_z_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_z_alpha_f32_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_float), value :: f1
-      real(c_float), value :: f2
-      real(c_float), value :: f3
-      integer(c_int32_t), value :: phase
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form, phase
+      real(c_float), value :: f1, f2, f3
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2133,18 +2017,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_ln_phi_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_ln_phi_alpha_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_double), value :: f1
-      real(c_double), value :: f2
-      real(c_double), value :: f3
-      integer(c_int32_t), value :: phase
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form, phase
+      real(c_double), value :: f1, f2, f3
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2152,18 +2029,11 @@ public :: cubiceos_alpha_derivs
     function c_cubiceos_ln_phi_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, corr, out_value, out_std_dev, out_grad, out_note, detail) &
         bind(c, name="rm_cubiceos_ln_phi_alpha_f32_propagate") result(stat)
       import
-      integer(c_int32_t), value :: family
-      integer(c_int32_t), value :: form
-      real(c_float), value :: f1
-      real(c_float), value :: f2
-      real(c_float), value :: f3
-      integer(c_int32_t), value :: phase
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      integer(c_int32_t), value :: family, form, phase
+      real(c_float), value :: f1, f2, f3
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2172,12 +2042,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_pressure_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2186,12 +2053,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_pressure_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2200,12 +2064,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_z_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2214,12 +2075,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_z_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2228,12 +2086,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_temperature_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_double), intent(in) :: value(*)
-      real(c_double), intent(in) :: std_dev(*)
+      real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: out_value(*)
-      real(c_double), intent(inout) :: out_std_dev(*)
-      real(c_double), intent(inout) :: out_grad(*)
+      real(c_double), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -2242,12 +2097,9 @@ public :: cubiceos_alpha_derivs
         bind(c, name="rm_cubiceos_saturation_temperature_f32_propagate") result(stat)
       import
       integer(c_int32_t), value :: family
-      real(c_float), intent(in) :: value(*)
-      real(c_float), intent(in) :: std_dev(*)
+      real(c_float), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: out_value(*)
-      real(c_float), intent(inout) :: out_std_dev(*)
-      real(c_float), intent(inout) :: out_grad(*)
+      real(c_float), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)
       integer(c_int32_t), intent(inout) :: out_note(*)
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
@@ -3632,6 +3484,21 @@ contains
     measured = rm_cubiceos_measured(value, 0.0_c_double)
   end function cubiceos_exact
 
+  subroutine flatten(n, corr, flat, cptr)
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double), intent(inout), target :: flat(*)
+    type(c_ptr), intent(out) :: cptr
+    integer :: i
+    cptr = c_null_ptr
+    if (.not. present(corr)) return
+    if (size(corr, 1) /= n .or. size(corr, 2) /= n) return
+    do i = 1, n
+      flat((i - 1) * n + 1:i * n) = corr(i, :)
+    end do
+    cptr = c_loc(flat(1))
+  end subroutine flatten
+
   subroutine fill_out(k, n, out_value, out_std_dev, out_grad, out_note, o)
     integer, intent(in) :: k, n
     real(c_double), intent(in) :: out_value(*), out_std_dev(*), out_grad(*)
@@ -3640,16 +3507,40 @@ contains
     o%value = out_value(k)
     o%std_dev = out_std_dev(k)
     o%note = out_note(k)
-    if (allocated(o%gradient)) deallocate (o%gradient)
-    allocate (o%gradient(n))
     o%gradient = out_grad((k - 1) * n + 1:k * n)
   end subroutine fill_out
+
+  subroutine fill_outs(m, n, out_value, out_std_dev, out_grad, out_note, o)
+    integer, intent(in) :: m, n
+    real(c_double), intent(in) :: out_value(*), out_std_dev(*), out_grad(*)
+    integer(c_int32_t), intent(in) :: out_note(*)
+    type(rm_cubiceos_measured_out), intent(inout) :: o(:)
+    integer :: k
+    do k = 1, m
+      call fill_out(k, n, out_value, out_std_dev, out_grad, out_note, o(k))
+    end do
+  end subroutine fill_outs
 
   function cubiceos_exact_f32(value) result(measured)
     real(c_float), intent(in) :: value
     type(rm_cubiceos_measured_f32) :: measured
     measured = rm_cubiceos_measured_f32(value, 0.0_c_float)
   end function cubiceos_exact_f32
+
+  subroutine flatten_f32(n, corr, flat, cptr)
+    integer, intent(in) :: n
+    real(c_float), intent(in), optional :: corr(:, :)
+    real(c_float), intent(inout), target :: flat(*)
+    type(c_ptr), intent(out) :: cptr
+    integer :: i
+    cptr = c_null_ptr
+    if (.not. present(corr)) return
+    if (size(corr, 1) /= n .or. size(corr, 2) /= n) return
+    do i = 1, n
+      flat((i - 1) * n + 1:i * n) = corr(i, :)
+    end do
+    cptr = c_loc(flat(1))
+  end subroutine flatten_f32
 
   subroutine fill_out_f32(k, n, out_value, out_std_dev, out_grad, out_note, o)
     integer, intent(in) :: k, n
@@ -3659,10 +3550,19 @@ contains
     o%value = out_value(k)
     o%std_dev = out_std_dev(k)
     o%note = out_note(k)
-    if (allocated(o%gradient)) deallocate (o%gradient)
-    allocate (o%gradient(n))
     o%gradient = out_grad((k - 1) * n + 1:k * n)
   end subroutine fill_out_f32
+
+  subroutine fill_outs_f32(m, n, out_value, out_std_dev, out_grad, out_note, o)
+    integer, intent(in) :: m, n
+    real(c_float), intent(in) :: out_value(*), out_std_dev(*), out_grad(*)
+    integer(c_int32_t), intent(in) :: out_note(*)
+    type(rm_cubiceos_measured_out_f32), intent(inout) :: o(:)
+    integer :: k
+    do k = 1, m
+      call fill_out_f32(k, n, out_value, out_std_dev, out_grad, out_note, o(k))
+    end do
+  end subroutine fill_outs_f32
 
   function cubiceos_note_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
@@ -3693,30 +3593,15 @@ contains
     real(c_double) :: value(1), std_dev(1), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(1), out_grad(1)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [omega%value]
     std_dev = [omega%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        return
-      end if
-      do i = 1, 1
-        do j = 1, 1
-          flat((i - 1) * 1 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_m_factor_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_m_factor_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 1, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(1, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_m_factor_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 1, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_m_factor_u
 
   function cubiceos_m_factor_f32_u(family, omega, out, detail, corr) result(stat)
@@ -3729,36 +3614,20 @@ contains
     real(c_float) :: value(1), std_dev(1), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(1), out_grad(1)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [omega%value]
     std_dev = [omega%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        return
-      end if
-      do i = 1, 1
-        do j = 1, 1
-          flat((i - 1) * 1 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_m_factor_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_m_factor_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 1, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(1, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_m_factor_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 1, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_m_factor_f32_u
 
   function cubiceos_alpha_u(family, omega, tr, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: family
-    type(rm_cubiceos_measured), intent(in) :: omega
-    type(rm_cubiceos_measured), intent(in) :: tr
+    type(rm_cubiceos_measured), intent(in) :: omega, tr
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -3766,36 +3635,20 @@ contains
     real(c_double) :: value(2), std_dev(2), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(4), out_grad(2)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [omega%value, tr%value]
     std_dev = [omega%std_dev, tr%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_alpha_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_alpha_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_alpha_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_alpha_u
 
   function cubiceos_alpha_f32_u(family, omega, tr, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: family
-    type(rm_cubiceos_measured_f32), intent(in) :: omega
-    type(rm_cubiceos_measured_f32), intent(in) :: tr
+    type(rm_cubiceos_measured_f32), intent(in) :: omega, tr
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -3803,30 +3656,15 @@ contains
     real(c_float) :: value(2), std_dev(2), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(4), out_grad(2)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [omega%value, tr%value]
     std_dev = [omega%std_dev, tr%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_alpha_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_alpha_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_alpha_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_alpha_f32_u
 
   function cubiceos_pure_a_u(family, comp, t, out, detail, corr) result(stat)
@@ -3840,30 +3678,15 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_a_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_a_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_a_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_a_u
 
   function cubiceos_pure_a_f32_u(family, comp, t, out, detail, corr) result(stat)
@@ -3877,30 +3700,15 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_a_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_a_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_a_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_a_f32_u
 
   function cubiceos_pure_da_dt_u(family, comp, t, out, detail, corr) result(stat)
@@ -3914,30 +3722,15 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_da_dt_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_da_dt_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_da_dt_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_da_dt_u
 
   function cubiceos_pure_da_dt_f32_u(family, comp, t, out, detail, corr) result(stat)
@@ -3951,30 +3744,15 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_da_dt_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_da_dt_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_da_dt_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_da_dt_f32_u
 
   function cubiceos_pure_b_u(family, comp, out, detail, corr) result(stat)
@@ -3987,30 +3765,15 @@ contains
     real(c_double) :: value(3), std_dev(3), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(9), out_grad(3)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
-        return
-      end if
-      do i = 1, 3
-        do j = 1, 3
-          flat((i - 1) * 3 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_b_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_b_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 3, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(3, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_b_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 3, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_b_u
 
   function cubiceos_pure_b_f32_u(family, comp, out, detail, corr) result(stat)
@@ -4023,36 +3786,20 @@ contains
     real(c_float) :: value(3), std_dev(3), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(9), out_grad(3)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
-        return
-      end if
-      do i = 1, 3
-        do j = 1, 3
-          flat((i - 1) * 3 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_b_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_b_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 3, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(3, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_b_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 3, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_b_f32_u
 
   function cubiceos_wilson_k_u(comp, t, p, out, detail, corr) result(stat)
     type(rm_cubiceos_component_u), intent(in) :: comp
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: p
+    type(rm_cubiceos_measured), intent(in) :: t, p
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4060,36 +3807,20 @@ contains
     real(c_double) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_k_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_k_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_k_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_k_u
 
   function cubiceos_wilson_k_f32_u(comp, t, p, out, detail, corr) result(stat)
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: p
+    type(rm_cubiceos_measured_f32), intent(in) :: t, p
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4097,36 +3828,20 @@ contains
     real(c_float) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_k_f32_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_k_f32_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_k_f32_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_k_f32_u
 
   function cubiceos_wilson_ln_k_u(comp, t, p, out, detail, corr) result(stat)
     type(rm_cubiceos_component_u), intent(in) :: comp
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: p
+    type(rm_cubiceos_measured), intent(in) :: t, p
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4134,36 +3849,20 @@ contains
     real(c_double) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_ln_k_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_ln_k_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_ln_k_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_ln_k_u
 
   function cubiceos_wilson_ln_k_f32_u(comp, t, p, out, detail, corr) result(stat)
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: p
+    type(rm_cubiceos_measured_f32), intent(in) :: t, p
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4171,30 +3870,15 @@ contains
     real(c_float) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_ln_k_f32_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_ln_k_f32_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_ln_k_f32_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_ln_k_f32_u
 
   function cubiceos_wilson_pressure_u(comp, t, out, detail, corr) result(stat)
@@ -4207,30 +3891,15 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_pressure_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_pressure_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_pressure_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_pressure_u
 
   function cubiceos_wilson_pressure_f32_u(comp, t, out, detail, corr) result(stat)
@@ -4243,36 +3912,19 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_wilson_pressure_f32_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_wilson_pressure_f32_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_wilson_pressure_f32_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_wilson_pressure_f32_u
 
   function cubiceos_ln_phi_shift_u(c, t, p, out, detail, corr) result(stat)
-    type(rm_cubiceos_measured), intent(in) :: c
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: p
+    type(rm_cubiceos_measured), intent(in) :: c, t, p
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4280,36 +3932,19 @@ contains
     real(c_double) :: value(3), std_dev(3), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(9), out_grad(3)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [c%value, t%value, p%value]
     std_dev = [c%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
-        return
-      end if
-      do i = 1, 3
-        do j = 1, 3
-          flat((i - 1) * 3 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_ln_phi_shift_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_ln_phi_shift_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 3, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(3, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_ln_phi_shift_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 3, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_ln_phi_shift_u
 
   function cubiceos_ln_phi_shift_f32_u(c, t, p, out, detail, corr) result(stat)
-    type(rm_cubiceos_measured_f32), intent(in) :: c
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: p
+    type(rm_cubiceos_measured_f32), intent(in) :: c, t, p
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4317,36 +3952,20 @@ contains
     real(c_float) :: value(3), std_dev(3), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(9), out_grad(3)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [c%value, t%value, p%value]
     std_dev = [c%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
-        return
-      end if
-      do i = 1, 3
-        do j = 1, 3
-          flat((i - 1) * 3 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_ln_phi_shift_f32_propagate(value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_ln_phi_shift_f32_propagate(value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 3, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(3, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_ln_phi_shift_f32_propagate(value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 3, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_ln_phi_shift_f32_u
 
   function cubiceos_z_roots_u(family, a, b, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: family
-    type(rm_cubiceos_measured), intent(in) :: a
-    type(rm_cubiceos_measured), intent(in) :: b
+    type(rm_cubiceos_measured), intent(in) :: a, b
     type(rm_cubiceos_measured_out), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4354,41 +3973,21 @@ contains
     real(c_double) :: value(2), std_dev(2), out_value(3), out_std_dev(3)
     real(c_double), target :: flat(4), out_grad(6)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [a%value, b%value]
     std_dev = [a%std_dev, b%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_roots_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_roots_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out(2, 2, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out(3, 2, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_roots_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs(3, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_roots_u
 
   function cubiceos_z_roots_f32_u(family, a, b, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: family
-    type(rm_cubiceos_measured_f32), intent(in) :: a
-    type(rm_cubiceos_measured_f32), intent(in) :: b
+    type(rm_cubiceos_measured_f32), intent(in) :: a, b
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4396,42 +3995,21 @@ contains
     real(c_float) :: value(2), std_dev(2), out_value(3), out_std_dev(3)
     real(c_float), target :: flat(4), out_grad(6)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [a%value, b%value]
     std_dev = [a%std_dev, b%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_roots_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_roots_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out_f32(2, 2, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out_f32(3, 2, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten_f32(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_roots_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs_f32(3, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_roots_f32_u
 
   function cubiceos_z_phase_u(family, a, b, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: phase
-    type(rm_cubiceos_measured), intent(in) :: a
-    type(rm_cubiceos_measured), intent(in) :: b
+    integer(c_int32_t), intent(in) :: family, phase
+    type(rm_cubiceos_measured), intent(in) :: a, b
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4439,37 +4017,20 @@ contains
     real(c_double) :: value(2), std_dev(2), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(4), out_grad(2)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [a%value, b%value]
     std_dev = [a%std_dev, b%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_phase_propagate(family, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_phase_propagate(family, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_phase_propagate(family, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_phase_u
 
   function cubiceos_z_phase_f32_u(family, a, b, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: phase
-    type(rm_cubiceos_measured_f32), intent(in) :: a
-    type(rm_cubiceos_measured_f32), intent(in) :: b
+    integer(c_int32_t), intent(in) :: family, phase
+    type(rm_cubiceos_measured_f32), intent(in) :: a, b
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4477,39 +4038,21 @@ contains
     real(c_float) :: value(2), std_dev(2), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(4), out_grad(2)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [a%value, b%value]
     std_dev = [a%std_dev, b%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_phase_f32_propagate(family, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_phase_f32_propagate(family, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_phase_f32_propagate(family, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_phase_f32_u
 
   function cubiceos_alpha_derivs_u(form, f1, f2, f3, tc, t, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: form
-    real(c_double), intent(in) :: f1
-    real(c_double), intent(in) :: f2
-    real(c_double), intent(in) :: f3
-    type(rm_cubiceos_measured), intent(in) :: tc
-    type(rm_cubiceos_measured), intent(in) :: t
+    real(c_double), intent(in) :: f1, f2, f3
+    type(rm_cubiceos_measured), intent(in) :: tc, t
     type(rm_cubiceos_measured_out), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4517,44 +4060,22 @@ contains
     real(c_double) :: value(2), std_dev(2), out_value(3), out_std_dev(3)
     real(c_double), target :: flat(4), out_grad(6)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [tc%value, t%value]
     std_dev = [tc%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 2, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out(2, 2, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out(3, 2, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs(3, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_alpha_derivs_u
 
   function cubiceos_alpha_derivs_f32_u(form, f1, f2, f3, tc, t, out, detail, corr) result(stat)
     integer(c_int32_t), intent(in) :: form
-    real(c_float), intent(in) :: f1
-    real(c_float), intent(in) :: f2
-    real(c_float), intent(in) :: f3
-    type(rm_cubiceos_measured_f32), intent(in) :: tc
-    type(rm_cubiceos_measured_f32), intent(in) :: t
+    real(c_float), intent(in) :: f1, f2, f3
+    type(rm_cubiceos_measured_f32), intent(in) :: tc, t
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4562,43 +4083,21 @@ contains
     real(c_float) :: value(2), std_dev(2), out_value(3), out_std_dev(3)
     real(c_float), target :: flat(4), out_grad(6)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [tc%value, t%value]
     std_dev = [tc%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        return
-      end if
-      do i = 1, 2
-        do j = 1, 2
-          flat((i - 1) * 2 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_alpha_derivs_f32_propagate(form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_alpha_derivs_f32_propagate(form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 2, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out_f32(2, 2, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out_f32(3, 2, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten_f32(2, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_alpha_derivs_f32_propagate(form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs_f32(3, 2, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_alpha_derivs_f32_u
 
   function cubiceos_pure_a_derivs_u(family, form, f1, f2, f3, comp, t, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_double), intent(in) :: f1
-    real(c_double), intent(in) :: f2
-    real(c_double), intent(in) :: f3
+    integer(c_int32_t), intent(in) :: family, form
+    real(c_double), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_u), intent(in) :: comp
     type(rm_cubiceos_measured), intent(in) :: t
     type(rm_cubiceos_measured_out), intent(inout) :: out(:)
@@ -4608,43 +4107,21 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(3), out_std_dev(3)
     real(c_double), target :: flat(16), out_grad(12)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_a_derivs_propagate(family, form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_a_derivs_propagate(family, form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out(2, 4, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out(3, 4, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_a_derivs_propagate(family, form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs(3, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_a_derivs_u
 
   function cubiceos_pure_a_derivs_f32_u(family, form, f1, f2, f3, comp, t, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_float), intent(in) :: f1
-    real(c_float), intent(in) :: f2
-    real(c_float), intent(in) :: f3
+    integer(c_int32_t), intent(in) :: family, form
+    real(c_float), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
     type(rm_cubiceos_measured_f32), intent(in) :: t
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out(:)
@@ -4654,46 +4131,23 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(3), out_std_dev(3)
     real(c_float), target :: flat(16), out_grad(12)
     integer(c_int32_t) :: out_note(3)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 3) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pure_a_derivs_f32_propagate(family, form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pure_a_derivs_f32_propagate(family, form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out_f32(2, 4, out_value, out_std_dev, out_grad, out_note, out(2))
-    call fill_out_f32(3, 4, out_value, out_std_dev, out_grad, out_note, out(3))
+    if (size(out) < 3) return
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pure_a_derivs_f32_propagate(family, form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs_f32(3, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pure_a_derivs_f32_u
 
   function cubiceos_pressure_alpha_u(family, form, f1, f2, f3, comp, t, v, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_double), intent(in) :: f1
-    real(c_double), intent(in) :: f2
-    real(c_double), intent(in) :: f3
+    integer(c_int32_t), intent(in) :: family, form
+    real(c_double), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_u), intent(in) :: comp
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: v
+    type(rm_cubiceos_measured), intent(in) :: t, v
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4701,41 +4155,22 @@ contains
     real(c_double) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, v%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, v%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pressure_alpha_propagate(family, form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pressure_alpha_propagate(family, form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pressure_alpha_propagate(family, form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pressure_alpha_u
 
   function cubiceos_pressure_alpha_f32_u(family, form, f1, f2, f3, comp, t, v, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_float), intent(in) :: f1
-    real(c_float), intent(in) :: f2
-    real(c_float), intent(in) :: f3
+    integer(c_int32_t), intent(in) :: family, form
+    real(c_float), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: v
+    type(rm_cubiceos_measured_f32), intent(in) :: t, v
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4743,42 +4178,22 @@ contains
     real(c_float) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, v%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, v%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_pressure_alpha_f32_propagate(family, form, f1, f2, f3, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_pressure_alpha_f32_propagate(family, form, f1, f2, f3, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_pressure_alpha_f32_propagate(family, form, f1, f2, f3, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_pressure_alpha_f32_u
 
   function cubiceos_z_alpha_u(family, form, f1, f2, f3, comp, t, p, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_double), intent(in) :: f1
-    real(c_double), intent(in) :: f2
-    real(c_double), intent(in) :: f3
-    integer(c_int32_t), intent(in) :: phase
+    integer(c_int32_t), intent(in) :: family, form, phase
+    real(c_double), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_u), intent(in) :: comp
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: p
+    type(rm_cubiceos_measured), intent(in) :: t, p
     type(rm_cubiceos_measured_out), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4786,42 +4201,22 @@ contains
     real(c_double) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_alpha_u
 
   function cubiceos_z_alpha_f32_u(family, form, f1, f2, f3, comp, t, p, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_float), intent(in) :: f1
-    real(c_float), intent(in) :: f2
-    real(c_float), intent(in) :: f3
-    integer(c_int32_t), intent(in) :: phase
+    integer(c_int32_t), intent(in) :: family, form, phase
+    real(c_float), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: p
+    type(rm_cubiceos_measured_f32), intent(in) :: t, p
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4829,42 +4224,22 @@ contains
     real(c_float) :: value(5), std_dev(5), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(25), out_grad(5)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_z_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_z_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_z_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_z_alpha_f32_u
 
   function cubiceos_ln_phi_alpha_u(family, form, f1, f2, f3, comp, t, p, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_double), intent(in) :: f1
-    real(c_double), intent(in) :: f2
-    real(c_double), intent(in) :: f3
-    integer(c_int32_t), intent(in) :: phase
+    integer(c_int32_t), intent(in) :: family, form, phase
+    real(c_double), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_u), intent(in) :: comp
-    type(rm_cubiceos_measured), intent(in) :: t
-    type(rm_cubiceos_measured), intent(in) :: p
+    type(rm_cubiceos_measured), intent(in) :: t, p
     type(rm_cubiceos_measured_out), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
@@ -4872,46 +4247,23 @@ contains
     real(c_double) :: value(5), std_dev(5), out_value(2), out_std_dev(2)
     real(c_double), target :: flat(25), out_grad(10)
     integer(c_int32_t) :: out_note(2)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 2) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_ln_phi_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_ln_phi_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 5, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out(2, 5, out_value, out_std_dev, out_grad, out_note, out(2))
+    if (size(out) < 2) return
+    call flatten(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_ln_phi_alpha_propagate(family, form, f1, f2, f3, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs(2, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_ln_phi_alpha_u
 
   function cubiceos_ln_phi_alpha_f32_u(family, form, f1, f2, f3, comp, t, p, phase, out, detail, corr) result(stat)
-    integer(c_int32_t), intent(in) :: family
-    integer(c_int32_t), intent(in) :: form
-    real(c_float), intent(in) :: f1
-    real(c_float), intent(in) :: f2
-    real(c_float), intent(in) :: f3
-    integer(c_int32_t), intent(in) :: phase
+    integer(c_int32_t), intent(in) :: family, form, phase
+    real(c_float), intent(in) :: f1, f2, f3
     type(rm_cubiceos_component_f32_u), intent(in) :: comp
-    type(rm_cubiceos_measured_f32), intent(in) :: t
-    type(rm_cubiceos_measured_f32), intent(in) :: p
+    type(rm_cubiceos_measured_f32), intent(in) :: t, p
     type(rm_cubiceos_measured_out_f32), intent(inout) :: out(:)
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     real(c_float), intent(in), optional :: corr(:, :)
@@ -4919,34 +4271,16 @@ contains
     real(c_float) :: value(5), std_dev(5), out_value(2), out_std_dev(2)
     real(c_float), target :: flat(25), out_grad(10)
     integer(c_int32_t) :: out_note(2)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 2) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        return
-      end if
-      do i = 1, 5
-        do j = 1, 5
-          flat((i - 1) * 5 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_ln_phi_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_ln_phi_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 5, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out_f32(2, 5, out_value, out_std_dev, out_grad, out_note, out(2))
+    if (size(out) < 2) return
+    call flatten_f32(5, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_ln_phi_alpha_f32_propagate(family, form, f1, f2, f3, phase, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs_f32(2, 5, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_ln_phi_alpha_f32_u
 
   function cubiceos_saturation_pressure_u(family, comp, t, out, detail, corr) result(stat)
@@ -4960,30 +4294,15 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_pressure_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_pressure_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_pressure_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_pressure_u
 
   function cubiceos_saturation_pressure_f32_u(family, comp, t, out, detail, corr) result(stat)
@@ -4997,30 +4316,15 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_pressure_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_pressure_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_pressure_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_pressure_f32_u
 
   function cubiceos_saturation_z_u(family, comp, t, out, detail, corr) result(stat)
@@ -5034,34 +4338,16 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(2), out_std_dev(2)
     real(c_double), target :: flat(16), out_grad(8)
     integer(c_int32_t) :: out_note(2)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 2) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_z_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_z_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out(2, 4, out_value, out_std_dev, out_grad, out_note, out(2))
+    if (size(out) < 2) return
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_z_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs(2, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_z_u
 
   function cubiceos_saturation_z_f32_u(family, comp, t, out, detail, corr) result(stat)
@@ -5075,34 +4361,16 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(2), out_std_dev(2)
     real(c_float), target :: flat(16), out_grad(8)
     integer(c_int32_t) :: out_note(2)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, t%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, t%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (size(out) < 2) then
-      return
-    end if
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_z_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_z_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out(1))
-    call fill_out_f32(2, 4, out_value, out_std_dev, out_grad, out_note, out(2))
+    if (size(out) < 2) return
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_z_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_outs_f32(2, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_z_f32_u
 
   function cubiceos_saturation_temperature_u(family, comp, p, out, detail, corr) result(stat)
@@ -5116,30 +4384,15 @@ contains
     real(c_double) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_double), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_temperature_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_temperature_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_temperature_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_temperature_u
 
   function cubiceos_saturation_temperature_f32_u(family, comp, p, out, detail, corr) result(stat)
@@ -5153,30 +4406,15 @@ contains
     real(c_float) :: value(4), std_dev(4), out_value(1), out_std_dev(1)
     real(c_float), target :: flat(16), out_grad(4)
     integer(c_int32_t) :: out_note(1)
-    integer :: i, j
+    type(c_ptr) :: cptr
 
     value = [comp%tc%value, comp%pc%value, comp%omega%value, p%value]
     std_dev = [comp%tc%std_dev, comp%pc%std_dev, comp%omega%std_dev, p%std_dev]
     stat = CUBICEOS_INVALID_INPUT
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        return
-      end if
-      do i = 1, 4
-        do j = 1, 4
-          flat((i - 1) * 4 + j) = corr(i, j)
-        end do
-      end do
-      stat = c_cubiceos_saturation_temperature_f32_propagate(family, value, std_dev, c_loc(flat), &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    else
-      stat = c_cubiceos_saturation_temperature_f32_propagate(family, value, std_dev, c_null_ptr, &
-          out_value, out_std_dev, out_grad, out_note, detail)
-    end if
-    if (stat /= CUBICEOS_OK) then
-      return
-    end if
-    call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
+    call flatten_f32(4, corr, flat, cptr)
+    if (.not. c_associated(cptr) .and. present(corr)) return
+    stat = c_cubiceos_saturation_temperature_f32_propagate(family, value, std_dev, cptr, out_value, out_std_dev, out_grad, out_note, detail)
+    if (stat == CUBICEOS_OK) call fill_out_f32(1, 4, out_value, out_std_dev, out_grad, out_note, out)
   end function cubiceos_saturation_temperature_f32_u
 
 ! END GENERATED UNCERTAIN PROCEDURES

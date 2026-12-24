@@ -112,18 +112,16 @@ def spec_text() -> list[str]:
                 f'        bind(c, name="rm_cubiceos_{name}{suffix}_propagate") result(stat)',
                 "      import",
             ]
-            for a in pre + post:
-                if a in ("family", "form", "phase"):
-                    lines.append(f"      integer(c_int32_t), value :: {a}")
-                else:
-                    lines.append(f"      real({real}), value :: {a}")
+            ints = [a for a in pre + post if a in ("family", "form", "phase")]
+            dbls = [a for a in pre + post if a not in ("family", "form", "phase")]
+            if ints:
+                lines.append(f"      integer(c_int32_t), value :: {', '.join(ints)}")
+            if dbls:
+                lines.append(f"      real({real}), value :: {', '.join(dbls)}")
             lines += [
-                f"      real({real}), intent(in) :: value(*)",
-                f"      real({real}), intent(in) :: std_dev(*)",
+                f"      real({real}), intent(in) :: value(*), std_dev(*)",
                 "      type(c_ptr), value :: corr",
-                f"      real({real}), intent(inout) :: out_value(*)",
-                f"      real({real}), intent(inout) :: out_std_dev(*)",
-                f"      real({real}), intent(inout) :: out_grad(*)",
+                f"      real({real}), intent(inout) :: out_value(*), out_std_dev(*), out_grad(*)",
                 "      integer(c_int32_t), intent(inout) :: out_note(*)",
                 "      type(rm_cubiceos_error_detail), intent(inout), optional :: detail",
                 "      integer(c_int32_t) :: stat",
@@ -146,19 +144,24 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
     ins = inputs(comp, reals)
     n = len(ins)
     plain_args = pre + (["comp"] if comp else []) + reals + post
-    # Plain order puts the phase after the reals; the C order is exact arguments, then phase.
-    dummies = plain_args + ["out", "detail", "corr"]
-    lines = [f"  function {specific}({', '.join(dummies)}) result(stat)"]
-    for a in pre + post:
-        lines.append("    " + exact_decl(a, real))
+    lines = [f"  function {specific}({', '.join(plain_args + ['out', 'detail', 'corr'])}) result(stat)"]
+    ints = [a for a in pre + post if a in ("family", "form", "phase")]
+    dbls = [a for a in pre + post if a not in ("family", "form", "phase")]
+    if ints:
+        lines.append(f"    integer(c_int32_t), intent(in) :: {', '.join(ints)}")
+    if dbls:
+        lines.append(f"    real({real}), intent(in) :: {', '.join(dbls)}")
     if comp:
         lines.append(f"    type({comp_type(suffix)}), intent(in) :: comp")
-    for r in reals:
-        lines.append(f"    type({mtype(suffix)}), intent(in) :: {r}")
-    if nout == 1:
-        lines.append(f"    type({out_type(suffix)}), intent(inout) :: out")
-    else:
-        lines.append(f"    type({out_type(suffix)}), intent(inout) :: out(:)")
+    if reals:
+        lines.append(f"    type({mtype(suffix)}), intent(in) :: {', '.join(reals)}")
+    lines.append(f"    type({out_type(suffix)}), intent(inout) :: out{'' if nout == 1 else '(:)'}")
+    cargs = pre + post + ["value", "std_dev", "cptr", "out_value", "out_std_dev", "out_grad", "out_note", "detail"]
+    fill = (
+        f"call fill_out{suffix}(1, {n}, out_value, out_std_dev, out_grad, out_note, out)"
+        if nout == 1
+        else f"call fill_outs{suffix}({nout}, {n}, out_value, out_std_dev, out_grad, out_note, out)"
+    )
     lines += [
         "    type(rm_cubiceos_error_detail), intent(inout), optional :: detail",
         f"    real({real}), intent(in), optional :: corr(:, :)",
@@ -166,41 +169,22 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
         f"    real({real}) :: value({n}), std_dev({n}), out_value({nout}), out_std_dev({nout})",
         f"    real({real}), target :: flat({n * n}), out_grad({nout * n})",
         f"    integer(c_int32_t) :: out_note({nout})",
-        "    integer :: i, j",
+        "    type(c_ptr) :: cptr",
         "",
         f"    value = [{', '.join(x + '%value' for x in ins)}]",
         f"    std_dev = [{', '.join(x + '%std_dev' for x in ins)}]",
         "    stat = CUBICEOS_INVALID_INPUT",
     ]
     if nout > 1:
-        lines += [f"    if (size(out) < {nout}) then", "      return", "    end if"]
-    cargs = pre + post + ["value", "std_dev"]
-    cname = f"c_cubiceos_{name}{suffix}_propagate"
-    tail = "out_value, out_std_dev, out_grad, out_note, detail"
+        lines.append(f"    if (size(out) < {nout}) return")
     lines += [
-        "    if (present(corr)) then",
-        f"      if (size(corr, 1) /= {n} .or. size(corr, 2) /= {n}) then",
-        "        return",
-        "      end if",
-        f"      do i = 1, {n}",
-        f"        do j = 1, {n}",
-        f"          flat((i - 1) * {n} + j) = corr(i, j)",
-        "        end do",
-        "      end do",
-        f"      stat = {cname}({', '.join(cargs)}, c_loc(flat), &",
-        f"          {tail})",
-        "    else",
-        f"      stat = {cname}({', '.join(cargs)}, c_null_ptr, &",
-        f"          {tail})",
-        "    end if",
-        "    if (stat /= CUBICEOS_OK) then",
-        "      return",
-        "    end if",
+        f"    call flatten{suffix}({n}, corr, flat, cptr)",
+        "    if (.not. c_associated(cptr) .and. present(corr)) return",
+        f"    stat = c_cubiceos_{name}{suffix}_propagate({', '.join(cargs)})",
+        f"    if (stat == CUBICEOS_OK) {fill}",
+        f"  end function {specific}",
+        "",
     ]
-    for k in range(1, nout + 1):
-        target = "out" if nout == 1 else f"out({k})"
-        lines.append(f"    call fill_out{suffix}({k}, {n}, out_value, out_std_dev, out_grad, out_note, {target})")
-    lines += [f"  end function {specific}", ""]
     return lines
 
 
@@ -214,6 +198,21 @@ def body_text() -> list[str]:
             f"    measured = {mtype(suffix)}(value, 0.0_{real})",
             f"  end function cubiceos_exact{suffix}",
             "",
+            f"  subroutine flatten{suffix}(n, corr, flat, cptr)",
+            "    integer, intent(in) :: n",
+            f"    real({real}), intent(in), optional :: corr(:, :)",
+            f"    real({real}), intent(inout), target :: flat(*)",
+            "    type(c_ptr), intent(out) :: cptr",
+            "    integer :: i",
+            "    cptr = c_null_ptr",
+            "    if (.not. present(corr)) return",
+            "    if (size(corr, 1) /= n .or. size(corr, 2) /= n) return",
+            "    do i = 1, n",
+            "      flat((i - 1) * n + 1:i * n) = corr(i, :)",
+            "    end do",
+            "    cptr = c_loc(flat(1))",
+            f"  end subroutine flatten{suffix}",
+            "",
             f"  subroutine fill_out{suffix}(k, n, out_value, out_std_dev, out_grad, out_note, o)",
             "    integer, intent(in) :: k, n",
             f"    real({real}), intent(in) :: out_value(*), out_std_dev(*), out_grad(*)",
@@ -222,10 +221,19 @@ def body_text() -> list[str]:
             "    o%value = out_value(k)",
             "    o%std_dev = out_std_dev(k)",
             "    o%note = out_note(k)",
-            "    if (allocated(o%gradient)) deallocate (o%gradient)",
-            "    allocate (o%gradient(n))",
             "    o%gradient = out_grad((k - 1) * n + 1:k * n)",
             f"  end subroutine fill_out{suffix}",
+            "",
+            f"  subroutine fill_outs{suffix}(m, n, out_value, out_std_dev, out_grad, out_note, o)",
+            "    integer, intent(in) :: m, n",
+            f"    real({real}), intent(in) :: out_value(*), out_std_dev(*), out_grad(*)",
+            "    integer(c_int32_t), intent(in) :: out_note(*)",
+            f"    type({out_type(suffix)}), intent(inout) :: o(:)",
+            "    integer :: k",
+            "    do k = 1, m",
+            f"      call fill_out{suffix}(k, n, out_value, out_std_dev, out_grad, out_note, o(k))",
+            "    end do",
+            f"  end subroutine fill_outs{suffix}",
             "",
         ]
     lines += [
