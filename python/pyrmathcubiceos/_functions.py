@@ -336,6 +336,16 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         last = next((k for k in kinds if k in ARRAY_OUT), kinds[-1])
         return None if out is None else _result(last, out)
 
+    return _wrap(name, suffix, params, signature, plain)
+
+
+def _wrap(
+    name: str,
+    suffix: str,
+    params: tuple[str, ...],
+    signature: inspect.Signature,
+    plain: collections.abc.Callable[..., object],
+) -> collections.abc.Callable[..., object]:
     def call(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
