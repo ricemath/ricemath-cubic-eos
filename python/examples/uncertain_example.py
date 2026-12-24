@@ -44,7 +44,6 @@ t = Reading(250.0, {"t": 1.0}, std_dev=0.5)  # 250 K, standard deviation 0.5 K
 measured: Any = eos.pure_a(eos.Family.PR, methane, cast(Any, t))
 
 print(f"plain    {plain:.6g}")
-print(f"nominal  {t.nominal:.6g}")
 print(f"measured {measured.value:.6g}")
 print(f"same bits {measured.value == plain}")
 print(f"std_dev {abs(measured.slopes['t']) * t.std_dev:.6g}")
