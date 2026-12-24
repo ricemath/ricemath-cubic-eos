@@ -111,7 +111,7 @@ await test("Given native results, when bound functions replay, then bits and map
     replayed++;
     seen.add(name);
   }
-  // The alpha family has its reference file tests/data/alpha.tsv, replayed by wasm/tests/alpha_functions.mjs.
+  // `component` is a shared helper, not a function. The alpha family has its reference file tests/data/alpha.tsv, replayed by wasm/tests/alpha_functions.mjs.
   const alphaFamily = [
     "alpha_derivs",
     "pure_a_derivs",
@@ -126,10 +126,8 @@ await test("Given native results, when bound functions replay, then bits and map
     "kij_value",
     "pt_flash_stable",
   ];
-  // `component` is an exported helper that the _U functions share; it is not a worksheet function.
-  const helpers = ["component"];
   for (const name of Object.keys(functions))
-    if (!alphaFamily.includes(name) && !helpers.includes(name)) assert.ok(seen.has(name), `no replay for ${name}`);
+    if (!alphaFamily.includes(name) && name !== "component") assert.ok(seen.has(name), `no replay for ${name}`);
   assert.equal(replayed, rows.length);
   t.diagnostic(
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`,
