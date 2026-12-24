@@ -102,7 +102,7 @@ package body Fixture_Tests is
       Assert (Near (Exp (1.0), 2.718_281_828_459_045, 4.0), "exp 1");
       Assert (Near (Cbrt (2.0), 1.259_921_049_894_873_2, 4.0), "cbrt 2");
       Assert (Near (Acos (0.5), 1.047_197_551_196_597_7, 4.0), "acos");
-      Assert (Epsilon = Real'Epsilon / 2.0, "epsilon");
+      Assert (Epsilon = Real'Model_Epsilon, "epsilon");
       Assert
         (Abs_Of (-2.0) = 2.0 and To_F64 (From_F64 (0.5)) = 0.5, "abs, f64");
       Assert
