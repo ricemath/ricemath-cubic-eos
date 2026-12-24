@@ -40,6 +40,8 @@ class NearLimitWarning(UserWarning):
 class UncertainTuple(tuple):
     """A tuple of uncertain results; `unavailable` maps an output name to its reason."""
 
+    __slots__ = ("__dict__",)
+
     unavailable: dict[str, str]
 
 
@@ -70,7 +72,7 @@ def _number(value: object, name: str, what: str) -> float:
 
 
 def _flatten(params: tuple[str, ...], arguments: dict[str, object]) -> list[tuple[str, object]]:
-    """The measured positions in C order: (input name, caller's object)."""
+    """Return the measured positions in C order: (input name, caller's object)."""
     flat: list[tuple[str, object]] = []
     for param in params:
         if param in EXACT:
@@ -84,7 +86,7 @@ def _flatten(params: tuple[str, ...], arguments: dict[str, object]) -> list[tupl
 
 
 def _correlation(flat: list[tuple[str, object]], std: list[float]) -> list[float] | None:
-    """The row-major matrix from the caller's `covariance` method, or None without one."""
+    """Return the row-major matrix from the caller's `covariance` method, or None without one."""
     n = len(flat)
     if not any(callable(getattr(v, "covariance", None)) for _, v in flat):
         return None
@@ -112,15 +114,22 @@ def guard_arrays(arguments: dict[str, object]) -> None:
             raise TypeError(msg)
 
 
-def propagate(
-    name: str,
-    suffix: str,
-    lib: ctypes.CDLL,
-    params: tuple[str, ...],
-    arguments: dict[str, object],
-    plain: typing.Callable[..., object],
-) -> object:
-    """Run `name` with measured arguments."""
+@dataclasses.dataclass(frozen=True)
+class Call:
+    """One call of a scoped function with measured arguments."""
+
+    name: str
+    suffix: str
+    lib: ctypes.CDLL
+    params: tuple[str, ...]
+    arguments: dict[str, object]
+    plain: typing.Callable[..., object]
+
+
+def propagate(call: Call) -> object:
+    """Run the function of `call` with measured arguments."""
+    name, suffix, lib = call.name, call.suffix, call.lib
+    params, arguments = call.params, call.arguments
     real = ctypes.c_float if suffix else ctypes.c_double
     flat = _flatten(params, arguments)
     n = len(flat)
@@ -175,34 +184,18 @@ def propagate(
             error.name = ", ".join(names)
             error.args = (f"{error.kind_name}: {error.name}: {error.reason}",)
         raise error
-    return _build(
-        name,
-        names,
-        flat,
-        nominal,
-        out_value,
-        out_grad,
-        out_note,
-        plain,
-        arguments,
-        params,
-        lib,
-    )
+    return _build(call, names, flat, nominal, (out_value, out_grad, out_note))
 
 
 def _build(
-    name: str,
+    call: Call,
     names: tuple[str, ...],
     flat: list[tuple[str, object]],
     nominal: list[float],
-    value: ctypes.Array,
-    grad: ctypes.Array,
-    note: ctypes.Array,
-    plain: typing.Callable[..., object],
-    arguments: dict[str, object],
-    params: tuple[str, ...],
-    lib: ctypes.CDLL,
+    outputs: tuple[ctypes.Array, ctypes.Array, ctypes.Array],
 ) -> object:
+    name, plain, arguments, params, lib = call.name, call.plain, call.arguments, call.params, call.lib
+    value, grad, note = outputs
     n, m = len(flat), len(names)
     count = m
     if name == "z_roots":

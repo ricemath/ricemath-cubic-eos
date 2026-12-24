@@ -358,7 +358,9 @@ def _wrap(
             _uncertain.guard_arrays(arguments)
             if name not in _uncertain.SCOPE or not _uncertain.has_measured(params, arguments):
                 raise
-            return _uncertain.propagate(name, suffix, LIB, params, arguments, plain)
+            return _uncertain.propagate(
+                _uncertain.Call(name, suffix, LIB, params, arguments, plain)
+            )
 
     # Introspection metadata for inspect and help(); one update keeps names out of the body.
     metadata = {

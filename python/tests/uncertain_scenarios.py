@@ -279,7 +279,8 @@ def scenario_jump() -> None:
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")
         r = eos.alpha_derivs(2, 0.7, 0.2, 0.1, 190.0, inp(0, 190.0, 0.5))
-    assert r[0] is not None and r[2] is None, r
+    assert r[0] is not None, r
+    assert r[2] is None, r
     assert r.unavailable["d2"].startswith("unavailable")
     assert "d2" in str(r.unavailable)
     print("OK Python jump handling")
