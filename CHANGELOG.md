@@ -6,6 +6,7 @@
 ## Unreleased
 
 - The WebAssembly module and the JavaScript package accept `{ value, stdDev }` records mixed with numbers under the existing names of 19 functions, and give `value`, `stdDev` and `gradient`; the plain calls do not change. `docs/wasm.md` and `wasm/js/README.md` have the section "Numbers with an uncertainty".
+- Ada: the tolerance `Epsilon` is now `Real'Model_Epsilon`, the machine epsilon as in Rust (it was `Real'Epsilon / 2.0`, which is 4 times too large for Float and 2 times for Long_Float). Stop rules and checks that use it are tighter, so a root, flash or Rachford-Rice result can differ in the last digits.
 - The C release archive holds `ricemath_cubic_eos_uncertain.h` beside the plain header. `docs/c-api.md` has the section "Numbers with an uncertainty", and `capi/examples/example.c` shows note handling.
 
 - Add Rust `_u` and `_propagate` forms of `z_roots`, `z_phase`, `saturation_pressure`, `saturation_z` and `saturation_temperature`; the plain calls do not change.

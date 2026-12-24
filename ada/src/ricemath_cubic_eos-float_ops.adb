@@ -19,9 +19,11 @@ is
       return Infinity - Infinity;
    end Not_A_Number;
 
+   --  Same value as Rust T::EPSILON: the machine epsilon, no factor.
+   --  The declared-digits value is larger (8x Float, 4x Long_Float).
    function Epsilon return Real is
    begin
-      return Real'Epsilon / 2.0;
+      return Real'Model_Epsilon;
    end Epsilon;
 
    function Is_Finite (X : Real) return Boolean is
