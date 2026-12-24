@@ -282,8 +282,9 @@ def scenario_overloads() -> None:
     text = pathlib.Path(ROOT, "python/pyrmathcubiceos/__init__.pyi").read_text()
     for name in sorted(_uncertain.SCOPE):
         for suffix in ("", "_f32"):
-            plain = text.index(f"@overload\ndef {name}{suffix}(")
-            second = text.index(f"@overload\ndef {name}{suffix}(", plain + 10)
+            marker = f"@typing.overload\ndef {name}{suffix}("
+            plain = text.index(marker)
+            second = text.index(marker, plain + 10)
             assert "Measured" not in text[plain:second]
             assert "Measured" in text[second : second + 400]
     print("OK Python overload order")
