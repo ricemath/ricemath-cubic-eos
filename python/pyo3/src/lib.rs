@@ -72,15 +72,21 @@ const CLASSES: [(i32, &str, Builtin, &str); 6] = [
     ),
 ];
 
-/// The kind names of the status kinds 1 to 6.
-const KIND_NAMES: [(i32, &str); 6] = [
+/// The kind names of the status kinds 1 to 9.
+const KIND_NAMES: [(i32, &str); 9] = [
     (1, "invalid_input"),
     (2, "no_value"),
     (3, "no_convergence"),
     (4, "null_pointer"),
     (5, "panic"),
     (6, "unknown_error"),
+    (7, "bad_std_dev"),
+    (8, "bad_correlation"),
+    (9, "unavailable"),
 ];
+
+/// The kinds that share the class of another kind, as in `_errors.py`.
+const ALIASES: [(i32, i32); 3] = [(7, 1), (8, 1), (9, 2)];
 
 /// The bits of `set` in the error detail and the field that each bit makes valid.
 const MASK: [(u32, &str); 5] = [
@@ -145,6 +151,9 @@ fn add_classes(m: &Bound<'_, PyModule>) -> PyResult<()> {
         )?;
         m.add(name, &class)?;
         classes.set_item(kind, class)?;
+    }
+    for (kind, target) in ALIASES {
+        classes.set_item(kind, classes.get_item(target)?)?;
     }
     m.add("_CLASSES", classes)?;
     let names = PyDict::new(py);

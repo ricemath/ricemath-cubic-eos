@@ -122,6 +122,20 @@ Errors: a C status other than 0 raises a subclass of `CubicEosError`: `InvalidIn
 `found`, `index`, `expected_value` and `found_value` (else `None`). `LibraryNotFoundError` is raised
 at import when the library is missing. A failed call leaves the output buffers as they were.
 
+## Measured scalar inputs
+
+The 19 functions that have a C `_propagate` form (`m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`,
+`wilson_k`, `wilson_ln_k`, `wilson_pressure`, `ln_phi_shift`, `z_roots`, `z_phase`, `alpha_derivs`,
+`pure_a_derivs`, `pressure_alpha`, `z_alpha`, `ln_phi_alpha`, `saturation_pressure`, `saturation_z` and
+`saturation_temperature`, each with an `_f32` form) accept an object with numeric `nominal` and `std_dev`
+attributes in any scalar position, also in the fields of a `Component`. The package imports no uncertainty
+package. The plain path is unchanged: the attributes are read only after the numeric call rejects an
+argument. The covariance of two measured inputs comes from `a.covariance(b)` when the object has it; without
+it the inputs are independent. Each result is `value + sum(g[i] * (x[i] - x[i].nominal))` in the operators of
+the caller. A near limit or corner emits `NearLimitWarning` (a `UserWarning`). An output that has no value is
+`None`, and `unavailable` of `UncertainTuple` and `UncertainRoots` maps its name to the reason. A measured
+element inside an array argument raises `TypeError`.
+
 ## Threads
 
 The C library has no state, and each Python call makes its own error detail struct. `ctypes` releases
@@ -134,6 +148,10 @@ pool of 8 threads.
 Each function returns the same bits as the Rust core, because it calls the same code through the
 C library. `python/tests/test_replay.py` replays every fixture line and compares the result bits,
 the status and the argument name; `test_threads.py` shows that threads give the serial bits.
+
+## Uncertain result types
+
+`NearLimitWarning`, `UncertainTuple` and `UncertainRoots` are the types of the measured path.
 
 ## Example
 
