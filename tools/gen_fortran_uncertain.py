@@ -41,6 +41,20 @@ PROCEDURES = [
 KINDS = [("", "c_double", "double"), ("_f32", "c_float", "f32")]
 
 
+def wrap(head: str, args: list[str], tail: str, indent: int) -> list[str]:
+    """Free-form lines of head(args)tail, none longer than 100 characters."""
+    out, line = [], head + "("
+    pad = " " * (indent + 4)
+    for i, a in enumerate(args):
+        piece = a + (", " if i < len(args) - 1 else ")" + tail)
+        if len(line) + len(piece) > 98:
+            out.append(line.rstrip() + " &")
+            line = pad
+        line += piece
+    out.append(line)
+    return out
+
+
 def exact_decl(arg: str, real: str) -> str:
     if arg in ("family", "form", "phase"):
         return f"integer(c_int32_t), intent(in) :: {arg}"
@@ -108,7 +122,7 @@ def spec_text() -> list[str]:
             # The C order is: family, form, f1..f3, phase, then the arrays.
             allargs = pre + post + args
             lines += [
-                f"    function {cname}({', '.join(allargs)}) &",
+                *wrap(f"    function {cname}", allargs, " &", 4),
                 f'        bind(c, name="rm_cubiceos_{name}{suffix}_propagate") result(stat)',
                 "      import",
             ]
@@ -144,7 +158,7 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
     ins = inputs(comp, reals)
     n = len(ins)
     plain_args = pre + (["comp"] if comp else []) + reals + post
-    lines = [f"  function {specific}({', '.join(plain_args + ['out', 'detail', 'corr'])}) result(stat)"]
+    lines = wrap(f"  function {specific}", plain_args + ["out", "detail", "corr"], " result(stat)", 2)
     ints = [a for a in pre + post if a in ("family", "form", "phase")]
     dbls = [a for a in pre + post if a not in ("family", "form", "phase")]
     if ints:
@@ -180,7 +194,7 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
     lines += [
         f"    call flatten{suffix}({n}, corr, flat, cptr)",
         "    if (.not. c_associated(cptr) .and. present(corr)) return",
-        f"    stat = c_cubiceos_{name}{suffix}_propagate({', '.join(cargs)})",
+        *wrap(f"    stat = c_cubiceos_{name}{suffix}_propagate", cargs, "", 4),
         f"    if (stat == CUBICEOS_OK) {fill}",
         f"  end function {specific}",
         "",
