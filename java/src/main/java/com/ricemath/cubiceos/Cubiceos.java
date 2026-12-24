@@ -2331,4 +2331,639 @@ public record DewPressureF32(float pressure, float[] x) {}
         }
     }
 
+    /**
+     * Calls the C function rm_cubiceos_m_factor_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param omega the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult mFactor(Family family, Measured omega) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_m_factor_propagate", "i", new Object[] {family.code()},
+                new String[] {"m_factor"}, new String[] {"omega"},
+                Propagation.values(omega), Propagation.deviations(omega), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_m_factor_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult mFactorPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_m_factor_propagate", "i", new Object[] {family.code()},
+                new String[] {"m_factor"}, new String[] {"omega"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_alpha_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param omega the input
+     * @param tr the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult alpha(Family family, Measured omega, Measured tr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_alpha_propagate", "i", new Object[] {family.code()},
+                new String[] {"alpha"}, new String[] {"omega", "tr"},
+                Propagation.values(omega, tr), Propagation.deviations(omega, tr), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_alpha_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult alphaPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_alpha_propagate", "i", new Object[] {family.code()},
+                new String[] {"alpha"}, new String[] {"omega", "tr"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_a_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureA(Family family, Measured tc, Measured pc, Measured omega, Measured t) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_a_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_a"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_a_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureAPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_a_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_a"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_da_dt_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureDaDt(Family family, Measured tc, Measured pc, Measured omega, Measured t) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_da_dt_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_da_dt"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_da_dt_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureDaDtPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_da_dt_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_da_dt"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_b_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureB(Family family, Measured tc, Measured pc, Measured omega) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_b_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_b"}, new String[] {"tc", "pc", "omega"},
+                Propagation.values(tc, pc, omega), Propagation.deviations(tc, pc, omega), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_b_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pureBPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_b_propagate", "i", new Object[] {family.code()},
+                new String[] {"pure_b"}, new String[] {"tc", "pc", "omega"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_k_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @param p the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonK(Measured tc, Measured pc, Measured omega, Measured t, Measured p) {
+        return Propagation.run("rm_cubiceos_wilson_k_propagate", "", new Object[] {},
+                new String[] {"wilson_k"}, new String[] {"tc", "pc", "omega", "t", "p"},
+                Propagation.values(tc, pc, omega, t, p), Propagation.deviations(tc, pc, omega, t, p), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_k_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonKPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rm_cubiceos_wilson_k_propagate", "", new Object[] {},
+                new String[] {"wilson_k"}, new String[] {"tc", "pc", "omega", "t", "p"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_ln_k_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @param p the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonLnK(Measured tc, Measured pc, Measured omega, Measured t, Measured p) {
+        return Propagation.run("rm_cubiceos_wilson_ln_k_propagate", "", new Object[] {},
+                new String[] {"wilson_ln_k"}, new String[] {"tc", "pc", "omega", "t", "p"},
+                Propagation.values(tc, pc, omega, t, p), Propagation.deviations(tc, pc, omega, t, p), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_ln_k_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonLnKPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rm_cubiceos_wilson_ln_k_propagate", "", new Object[] {},
+                new String[] {"wilson_ln_k"}, new String[] {"tc", "pc", "omega", "t", "p"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_pressure_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonPressure(Measured tc, Measured pc, Measured omega, Measured t) {
+        return Propagation.run("rm_cubiceos_wilson_pressure_propagate", "", new Object[] {},
+                new String[] {"wilson_pressure"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_wilson_pressure_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult wilsonPressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rm_cubiceos_wilson_pressure_propagate", "", new Object[] {},
+                new String[] {"wilson_pressure"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_ln_phi_shift_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param c the input
+     * @param t the input
+     * @param p the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult lnPhiShift(Measured c, Measured t, Measured p) {
+        return Propagation.run("rm_cubiceos_ln_phi_shift_propagate", "", new Object[] {},
+                new String[] {"ln_phi_shift"}, new String[] {"c", "t", "p"},
+                Propagation.values(c, t, p), Propagation.deviations(c, t, p), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_ln_phi_shift_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult lnPhiShiftPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rm_cubiceos_ln_phi_shift_propagate", "", new Object[] {},
+                new String[] {"ln_phi_shift"}, new String[] {"c", "t", "p"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_roots_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param a the input
+     * @param b the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] zRoots(Family family, Measured a, Measured b) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_z_roots_propagate", "i", new Object[] {family.code()},
+                new String[] {"root0", "root1", "root2"}, new String[] {"a", "b"},
+                Propagation.values(a, b), Propagation.deviations(a, b), null);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_roots_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] zRootsPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_z_roots_propagate", "i", new Object[] {family.code()},
+                new String[] {"root0", "root1", "root2"}, new String[] {"a", "b"}, value, stdDev, corr);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_phase_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param a the input
+     * @param b the input
+     * @param phase the plain argument phase
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult zPhase(Family family, Measured a, Measured b, Phase phase) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_z_phase_propagate", "ii", new Object[] {family.code(), phase.code()},
+                new String[] {"z"}, new String[] {"a", "b"},
+                Propagation.values(a, b), Propagation.deviations(a, b), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_phase_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param phase the plain argument phase
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult zPhasePropagate(Family family, Phase phase, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_z_phase_propagate", "ii", new Object[] {family.code(), phase.code()},
+                new String[] {"z"}, new String[] {"a", "b"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_alpha_derivs_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param tc the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] alphaDerivs(int form, double f1, double f2, double f3, Measured tc, Measured t) {
+        return Propagation.run("rm_cubiceos_alpha_derivs_propagate", "iddd", new Object[] {form, f1, f2, f3},
+                new String[] {"alpha", "d_alpha_dt", "d2_alpha_dt2"}, new String[] {"tc", "t"},
+                Propagation.values(tc, t), Propagation.deviations(tc, t), null);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_alpha_derivs_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] alphaDerivsPropagate(int form, double f1, double f2, double f3, double[] value, double[] stdDev, double[][] corr) {
+        return Propagation.run("rm_cubiceos_alpha_derivs_propagate", "iddd", new Object[] {form, f1, f2, f3},
+                new String[] {"alpha", "d_alpha_dt", "d2_alpha_dt2"}, new String[] {"tc", "t"}, value, stdDev, corr);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_a_derivs_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] pureADerivs(Family family, int form, double f1, double f2, double f3, Measured tc, Measured pc, Measured omega, Measured t) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_a_derivs_propagate", "iiddd", new Object[] {family.code(), form, f1, f2, f3},
+                new String[] {"a", "da_dt", "d2a_dt2"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pure_a_derivs_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] pureADerivsPropagate(Family family, int form, double f1, double f2, double f3, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pure_a_derivs_propagate", "iiddd", new Object[] {family.code(), form, f1, f2, f3},
+                new String[] {"a", "da_dt", "d2a_dt2"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pressure_alpha_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @param v the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pressureAlpha(Family family, int form, double f1, double f2, double f3, Measured tc, Measured pc, Measured omega, Measured t, Measured v) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pressure_alpha_propagate", "iiddd", new Object[] {family.code(), form, f1, f2, f3},
+                new String[] {"pressure"}, new String[] {"tc", "pc", "omega", "t", "v"},
+                Propagation.values(tc, pc, omega, t, v), Propagation.deviations(tc, pc, omega, t, v), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_pressure_alpha_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult pressureAlphaPropagate(Family family, int form, double f1, double f2, double f3, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_pressure_alpha_propagate", "iiddd", new Object[] {family.code(), form, f1, f2, f3},
+                new String[] {"pressure"}, new String[] {"tc", "pc", "omega", "t", "v"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_alpha_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @param p the input
+     * @param phase the plain argument phase
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult zAlpha(Family family, int form, double f1, double f2, double f3, Measured tc, Measured pc, Measured omega, Measured t, Measured p, Phase phase) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_z_alpha_propagate", "iidddi", new Object[] {family.code(), form, f1, f2, f3, phase.code()},
+                new String[] {"z"}, new String[] {"tc", "pc", "omega", "t", "p"},
+                Propagation.values(tc, pc, omega, t, p), Propagation.deviations(tc, pc, omega, t, p), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_z_alpha_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param phase the plain argument phase
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult zAlphaPropagate(Family family, int form, double f1, double f2, double f3, Phase phase, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_z_alpha_propagate", "iidddi", new Object[] {family.code(), form, f1, f2, f3, phase.code()},
+                new String[] {"z"}, new String[] {"tc", "pc", "omega", "t", "p"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_ln_phi_alpha_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @param p the input
+     * @param phase the plain argument phase
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] lnPhiAlpha(Family family, int form, double f1, double f2, double f3, Measured tc, Measured pc, Measured omega, Measured t, Measured p, Phase phase) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_ln_phi_alpha_propagate", "iidddi", new Object[] {family.code(), form, f1, f2, f3, phase.code()},
+                new String[] {"ln_phi", "z"}, new String[] {"tc", "pc", "omega", "t", "p"},
+                Propagation.values(tc, pc, omega, t, p), Propagation.deviations(tc, pc, omega, t, p), null);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_ln_phi_alpha_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param form the plain argument form
+     * @param f1 the plain argument f1
+     * @param f2 the plain argument f2
+     * @param f3 the plain argument f3
+     * @param phase the plain argument phase
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] lnPhiAlphaPropagate(Family family, int form, double f1, double f2, double f3, Phase phase, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); Objects.requireNonNull(phase, "phase"); return Propagation.run("rm_cubiceos_ln_phi_alpha_propagate", "iidddi", new Object[] {family.code(), form, f1, f2, f3, phase.code()},
+                new String[] {"ln_phi", "z"}, new String[] {"tc", "pc", "omega", "t", "p"}, value, stdDev, corr);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_pressure_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult saturationPressure(Family family, Measured tc, Measured pc, Measured omega, Measured t) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_pressure_propagate", "i", new Object[] {family.code()},
+                new String[] {"saturation_pressure"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_pressure_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult saturationPressurePropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_pressure_propagate", "i", new Object[] {family.code()},
+                new String[] {"saturation_pressure"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_temperature_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param p the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult saturationTemperature(Family family, Measured tc, Measured pc, Measured omega, Measured p) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_temperature_propagate", "i", new Object[] {family.code()},
+                new String[] {"saturation_temperature"}, new String[] {"tc", "pc", "omega", "p"},
+                Propagation.values(tc, pc, omega, p), Propagation.deviations(tc, pc, omega, p), null)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_temperature_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult saturationTemperaturePropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_temperature_propagate", "i", new Object[] {family.code()},
+                new String[] {"saturation_temperature"}, new String[] {"tc", "pc", "omega", "p"}, value, stdDev, corr)[0];
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_z_propagate with measured inputs, in the order of the plain call.
+     * One System.Logger WARNING is written when a result is near a limit.
+     * @param family the plain argument family
+     * @param tc the input
+     * @param pc the input
+     * @param omega the input
+     * @param t the input
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] saturationZ(Family family, Measured tc, Measured pc, Measured omega, Measured t) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_z_propagate", "i", new Object[] {family.code()},
+                new String[] {"liquid", "vapor"}, new String[] {"tc", "pc", "omega", "t"},
+                Propagation.values(tc, pc, omega, t), Propagation.deviations(tc, pc, omega, t), null);
+    }
+
+    /**
+     * Calls the C function rm_cubiceos_saturation_z_propagate with arrays of values and standard deviations.
+     * The correlation matrix is square with one row per input; null means no correlation.
+     * @param family the plain argument family
+     * @param value values of the inputs
+     * @param stdDev standard deviations of the inputs
+     * @param corr correlation matrix, or null
+     * @return the result with its uncertainty
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static UncertainResult[] saturationZPropagate(Family family, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_z_propagate", "i", new Object[] {family.code()},
+                new String[] {"liquid", "vapor"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr);
+    }
 }

@@ -2,7 +2,7 @@ Package: cubiceos
 Type: Package
 Title: Cubic Equations of State for Gases and Liquids
 Version: 0.1.2
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "maintainer@example.invalid", role = c("aut", "cre", "cph"))
 Description: Calculates pressure, volume, fugacity, residual properties, saturation
     points and phase splits of gas and liquid mixtures with the van der Waals,
     Soave-Redlich-Kwong, Peng-Robinson and Peng-Robinson 1978 equations. Calls

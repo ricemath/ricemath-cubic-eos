@@ -12,6 +12,12 @@ public enum ErrorKind {
     NULL_POINTER,
     /** The library caught a panic. */
     PANIC,
+    /** A standard deviation is negative or not finite. */
+    BAD_STD_DEV,
+    /** A correlation matrix is not valid. */
+    BAD_CORRELATION,
+    /** No output of the call has a value. */
+    UNAVAILABLE,
     /** An error that this binding does not know. */
     UNKNOWN_ERROR;
 
@@ -27,6 +33,9 @@ public enum ErrorKind {
             case 3 -> NO_CONVERGENCE;
             case 4 -> NULL_POINTER;
             case 5 -> PANIC;
+            case 7 -> BAD_STD_DEV;
+            case 8 -> BAD_CORRELATION;
+            case 9 -> UNAVAILABLE;
             default -> UNKNOWN_ERROR;
         };
     }
