@@ -1,6 +1,9 @@
 package cubiceos
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Uncertain forms of pure_b, the alpha functions, ln_phi_shift and the Wilson functions.
 // Derivatives are exact (forward mode) and computed in float64; the value is the plain result.
@@ -91,8 +94,7 @@ func field[T Float](r Result[T]) (Result[T], error) {
 }
 
 func errorsIsUnavailable(err error) bool {
-	u, ok := err.(*UnavailableError)
-	return ok && u != nil
+	return errors.Is(err, ErrUnavailable)
 }
 
 func threeOutputs[T Float](p prepared, plain AlphaDerivs[T], lims []Limit, seams []*seam, grads [3][]float64) AlphaDerivsResult[T] {
@@ -126,11 +128,6 @@ func AlphaDerivationsPropagate[T Float](form AlphaForm[T], x, stdDev []T, corr [
 		return AlphaDerivsResult[T]{Err: err}
 	}
 	f := dualForm(form)
-	eval := func(x []float64, side int) []dual {
-		a := alphaDual(f, dc(x[0]).add(dvar(0, 0)), dvar(x[1], 1), side)
-		return a[:]
-	}
-	_ = eval
 	return alphaDerivsFrom(p, plain, form.Kind == AlphaMathiasCopeman, []Limit{PositiveLimit("tc"), PositiveLimit("t")},
 		func(x []float64, side int) []dual {
 			v := dvars(x)
@@ -153,11 +150,6 @@ func AlphaDerivationsU[T Float](form AlphaForm[T], tc, t Measured[T]) AlphaDeriv
 	x, u := split2(tc, t)
 	return AlphaDerivationsPropagate(form, x, u, nil)
 }
-
-var (
-	pureNamesA = []string{"tc", "pc", "omega", "t"}
-	nameLast   = [...]string{"v", "p"}
-)
 
 func limitsFive(last string) []Limit {
 	return append(pureLimits(), PositiveLimit(last))
@@ -190,11 +182,9 @@ func PureADerivationsPropagate[T Float](f Family, form AlphaForm[T], x, stdDev [
 	}, 3, 0)
 }
 
-func split4m[T Float](a, b, c, d Measured[T]) (x, u []T) { return split4(a, b, c, d) }
-
 // PureADerivationsU is PureADerivations for a measured tc, pc, omega and t.
 func PureADerivationsU[T Float](f Family, form AlphaForm[T], tc, pc, omega, t Measured[T]) AlphaDerivsResult[T] {
-	x, u := split4m(tc, pc, omega, t)
+	x, u := split4(tc, pc, omega, t)
 	return PureADerivationsPropagate(f, form, x, u, nil)
 }
 
@@ -385,7 +375,8 @@ func smooth[T Float](names []string, lims []Limit, x, stdDev []T, corr [][]T, pl
 	if err != nil {
 		return failed[T](err)
 	}
-	return assemble(value, p, f(dvars(p.x)).d[:len(names)], lims, nil)
+	g := f(dvars(p.x))
+	return assemble(value, p, g.d[:len(names)], lims, nil)
 }
 
 // PureBPropagate propagates the inputs and the gradient [tc, pc, omega].
