@@ -312,3 +312,21 @@ func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestDocsUncertaintyComesAfterPlainCalls checks that the uncertainty section is last and states that plain calls do not change.
+func TestDocsUncertaintyComesAfterPlainCalls(t *testing.T) {
+	doc := readDocFile(t, "../docs/go.md")
+	i := strings.Index(doc, "\n## Uncertainty\n")
+	if i < 0 || i < strings.Index(doc, "\n## API\n") || i < strings.Index(doc, "\n## Alpha functions") {
+		t.Fatal("docs/go.md: uncertainty section missing or not after the plain sections")
+	}
+	section := doc[i:]
+	for _, want := range []string{"Plain calls do not change", "WilsonK(&c", "WilsonKU("} {
+		if !strings.Contains(section, want) {
+			t.Errorf("uncertainty section lacks %q", want)
+		}
+	}
+	if strings.Contains(doc[:i], "WilsonKU") || strings.Contains(doc[:i], "Measured") {
+		t.Error("plain sections discuss uncertainty")
+	}
+}
