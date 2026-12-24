@@ -41,9 +41,15 @@ class NearLimitWarning(UserWarning):
 class UncertainTuple(tuple):
     """A tuple of uncertain results; `unavailable` maps an output name to its reason."""
 
-    __slots__ = ("__dict__",)
+    __slots__ = ()
 
-    unavailable: dict[str, str]
+    unavailable: typing.ClassVar[dict[str, str]]
+
+
+def _uncertain_tuple(items: list[object], unavailable: dict[str, str]) -> UncertainTuple:
+    """Return the items as an `UncertainTuple` whose `unavailable` mapping is `unavailable`."""
+    kind = type("UncertainTuple", (UncertainTuple,), {"__slots__": (), "unavailable": unavailable})
+    return kind(items)
 
 
 class UncertainRoots(typing.NamedTuple):
@@ -235,6 +241,4 @@ def _build(
         return UncertainRoots(count, tuple(results), unavailable)
     if m == 1:
         return results[0]
-    out = UncertainTuple(results)
-    out.unavailable = unavailable
-    return out
+    return _uncertain_tuple(results, unavailable)
