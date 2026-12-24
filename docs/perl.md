@@ -1602,6 +1602,58 @@ phase: 2 v: 0.25024 iterations: 16
 
 **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. A plain call gives the same result bits, the same errors and the same types as before.
+
+Use the same function names to give an input a standard deviation. Write the input as a `{ value => ..., std_dev => ... }` hash reference. You can mix records and plain numbers in one call, in the plain argument order. A plain number is exact (standard deviation 0). The binding looks at a record only when an argument is not a number. The functions with this feature are `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`, `z_roots`, `z_phase`, `ln_phi_shift`, `wilson_k`, `wilson_ln_k`, `wilson_pressure`, `saturation_pressure`, `saturation_z` and `saturation_temperature`, and their `_f32` twins.
+
+### Plain and measured calls side by side
+
+```perl
+use Math::RiceMath::CubicEos qw( pure_a );
+
+my $methane = { tc => 190.564, pc => 4.5992e6, omega => 0.01142 };
+
+# Plain call: a number
+my $plain = pure_a( 2, $methane, 250 );
+
+# Measured call: same name and argument order. tc and t are records; pc and omega stay exact.
+my $r = pure_a(
+    2,
+    { tc => { value => 190.564, std_dev => 0.5 }, pc => 4.5992e6, omega => 0.01142 },
+    { value => 250, std_dev => 2 }
+);
+printf "%.6f +/- %.6f\n", $r->{value}, $r->{std_dev};
+print "gradient: @{ $r->{gradient} }\n";
+```
+
+The nominal `value` has the same bits as the plain result. The result also has `std_dev` and `gradient`, one entry for each measured input in plain argument order (for a component: `tc`, `pc`, `omega`, then the other inputs). `z_roots` and `saturation_z` give a `z` list with one such record for each output. The result also has `warnings` and `unavailable`.
+
+### Independence
+
+The library treats the inputs as independent. The variance is the sum of the squares of the gradient entries times the deviations. An exact input adds zero. A temperature deviation is a difference in the unit of the input. The library does not accept a RiceMath `Uncertain` object, because the conversion would lose the correlations. Use records.
+
+### Correlated inputs
+
+If two inputs are correlated, use the gradient of the result. With correlation `$rho` between `tc` and `t`:
+
+```perl
+my ( $g_tc, undef, undef, $g_t ) = @{ $r->{gradient} };
+my $rho      = 0.5;
+my $variance = ( $g_tc * 0.5 )**2 + ( $g_t * 2 )**2 + 2 * $rho * $g_tc * 0.5 * $g_t * 2;
+printf "%.6f\n", sqrt $variance;
+```
+
+### Limits, corners and jumps
+
+- A negative, infinite or NaN `std_dev` throws `InvalidInput` with the kind name `bad_std_dev` and the field `std_dev`.
+- A `RiceMath::Uncertain` object throws `InvalidInput` that names the loss of correlations.
+- A nominal value out of range throws the same error as a plain call.
+- If the interval of two standard deviations leaves the range of a valid input, the call gives the full result. `warnings` names the input in a `near_limit` entry, and `carp` prints the same text.
+- Near a formula switch with a small step, the call compares the nearby side combinations. The result has a `near_limit` warning and a larger `std_dev`.
+- Near a formula switch with a large step (a jump), the affected output is `undef` and `unavailable` gives the reason. If no output is available, the call throws an error with the kind name `unavailable`.
+
 ## Errors
 
 A non-zero code of the C library throws an object of a subclass of `Math::RiceMath::CubicEos::Error`.

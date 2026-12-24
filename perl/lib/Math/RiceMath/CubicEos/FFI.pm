@@ -151,6 +151,16 @@ sub function {
         ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
 }
 
+# The propagation export: exact integers first, then value, std_dev, corr, out_value,
+# out_std_dev, out_grad and out_note as pointers, and the detail record last.
+sub propagate_function {
+    my ( $name, $n_exact, $is_f32 ) = @_;
+    my @types = ( ('sint32') x $n_exact, ('opaque') x 7, 'record(' . __PACKAGE__ . '::Detail)*' );
+    return ffi()
+        ->function(
+        'rm_cubiceos_' . $name . '_propagate' . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
+}
+
 sub record_class {
     my ( $out, $is_f32 ) = @_;
     return __PACKAGE__ . "::$RECORD{$out}" . ( $is_f32 ? '32' : '64' );
