@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.
+
 - Go: uncertainty forms (`U` and `Propagate`) of `PureB`, `AlphaDerivations`, `PureADerivations`, `PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `LnPhiShift`, `WilsonK`, `WilsonLnK` and `WilsonPressure`, with the types and seams of `go/uncertain.go`; plain calls do not change.
 - MATLAB and Octave: the 19 functions with a C `_propagate` form accept scalar structs with `value` and `std_dev` mixed with plain numbers under the same names; the result has `value`, `std_dev` and `gradient`, and `near_limit` is a warning. The plain path does not change.
 

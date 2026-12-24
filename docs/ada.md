@@ -578,6 +578,37 @@ LnK : constant N.Scalar_Result := W.Wilson_Ln_K ((190.0, 4.6e6, 0.01), 150.0, 1.
 Ps : constant N.Scalar_Result := W.Wilson_Pressure ((190.0, 4.6e6, 0.01), 150.0);
 ```
 
+### wilson_bubble_temperature, Wilson_Bubble_Temperature
+
+**In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Bubble_Temperature (Comps : N.Component_Array; X : N.Real_Array; P : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** `Tc` in K above 0. `Pc` and `P` in Pa above 0. `Omega` in [-1, 3]. `X` holds one amount of at least 0 for each component (normalized, sum above 0). The result is in K.
+**Errors:** `Invalid_Input` for a component field, `x` or `p` (checked in this order); `No_Value` when no finite positive temperature exists; `No_Convergence` after 100 solver steps.
+
+```ada
+T : constant N.Scalar_Result :=
+  W.Wilson_Bubble_Temperature ([(190.564, 4.5992e6, 0.01142)], [1.0], 1.0e6);
+--  T.Value is about 148.787 K (row of tests/data/wilson_saturation.tsv)
+```
+
+### wilson_dew_temperature, Wilson_Dew_Temperature
+
+**In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Dew_Temperature (Comps : N.Component_Array; Y : N.Real_Array; P : Real) return N.Scalar_Result` in `Wilson`.
+**Units and errors:** As `Wilson_Bubble_Temperature`, with `Y` the vapor amounts (an invalid `Y` is named `y`).
+
+```ada
+T : constant N.Scalar_Result :=
+  W.Wilson_Dew_Temperature ([(190.564, 4.5992e6, 0.01142)], [1.0], 1.0e6);
+--  For one component the dew and bubble temperatures are equal.
+```
+
+### Functions Ada does not offer yet
+
+`alpha_derivs`, `pure_a_derivs`, `saturation_temperature`, `saturation_z`, `stability_test`, `tangent_plane_distance`, `pt_flash_stable`, `bubble_pressure`, `dew_pressure`, `saturation_pressure`, `ln_phi_alpha`, `mixture_ln_phi_alpha`, `mixture_pressure_alpha`, `mixture_z_alpha`, `pressure_alpha`, `z_alpha`, `wilson_bubble_pressure`, `wilson_dew_pressure`, `wilson_flash` and `wilson_vapor_fraction` are not in the Ada folder yet (no other Ada name exists for them); the task that adds them is still open.
+
 ## Flash
 
 ### pt_flash, Pt_Flash
