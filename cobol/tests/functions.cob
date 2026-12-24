@@ -31,6 +31,7 @@ COPY RMSTRUCT.
 01 NC              BINARY-C-LONG UNSIGNED.
 01 WLEN            BINARY-C-LONG UNSIGNED.
 01 OLEN            BINARY-C-LONG UNSIGNED.
+01 KLEN            BINARY-C-LONG UNSIGNED.
 01 LABEL-TEXT      PIC X(32).
 01 EPS             COMP-2 VALUE 2.220446049250313E-16.
 01 NUMV            COMP-2.
@@ -258,8 +259,9 @@ VALUES-ROW.
             END-EVALUATE
         WHEN OTHER
             MOVE A(2) TO VV
+            COMPUTE KLEN = CV(106)
             CALL "rm_cubiceos_phase_compositions" USING BY REFERENCE XS(1) BY VALUE NC
-                 BY REFERENCE KS(1) BY VALUE NC BY VALUE VV BY REFERENCE XA(1) BY REFERENCE YA(1)
+                 BY REFERENCE KS(1) BY VALUE KLEN BY VALUE VV BY REFERENCE XA(1) BY REFERENCE YA(1)
                  BY VALUE NC BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
             COMPUTE IDX = A(3)
             IF IDX < NC
@@ -290,6 +292,8 @@ REPLAY-D2A.
             PERFORM GETN
             MOVE NUMV TO A(FCOL)
         END-PERFORM
+        MOVE 4 TO FCOL
+        PERFORM GETERR
         COMPUTE FAMILY = A(1)
         COMPUTE CASE-CODE = A(2)
         PERFORM LOAD-CASE
@@ -299,9 +303,13 @@ REPLAY-D2A.
         CALL "rm_cubiceos_mixture_d2a_dt2" USING BY REFERENCE RM-MIXTURE BY REFERENCE XS(1)
              BY VALUE NC BY VALUE T BY REFERENCE WORKV(1) BY VALUE WLEN BY REFERENCE GOT
              BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
-        PERFORM CHECK-OK
-        IF STAT = 0
-            PERFORM CHECK-VALUE
+        IF ERRC NOT = 0
+            PERFORM CHECK-ERROR
+        ELSE
+            PERFORM CHECK-OK
+            IF STAT = 0
+                PERFORM CHECK-VALUE
+            END-IF
         END-IF
     END-PERFORM
     PERFORM D2A-INVALID.
@@ -638,7 +646,6 @@ REPLAY-WILSON-FLASH.
             IF I = 0 OR J = 0
                 MOVE 9 TO ERRC
                 PERFORM CHECK-ERROR
-                MOVE 0 TO STAT
                 MOVE 1 TO STAT
             ELSE
                 PERFORM CHECK-OK
