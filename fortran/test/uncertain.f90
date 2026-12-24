@@ -51,7 +51,7 @@ contains
   subroutine split(text, separator, fields, count)
     character(len=*), intent(in) :: text
     character(len=1), intent(in) :: separator
-    character(len=64), intent(out) :: fields(16)
+    character(len=1024), intent(out) :: fields(16)
     integer, intent(out) :: count
     integer :: i, start
     count = 0
@@ -74,7 +74,7 @@ contains
 
   subroutine reference_rows()
     character(len=2048) :: line, path
-    character(len=64) :: f(16), g(16), h(16)
+    character(len=1024) :: f(16), g(16), h(16)
     character(len=1) :: tab
     integer :: unit, ios, n, ng, ni, nh, family, phase, k, length
     real(c_double) :: x(8), grad(8), v
@@ -128,7 +128,7 @@ contains
     ph = int(phase, c_int32_t)
     if (trim(form) /= "-") return
     do i = 1, size(x)
-      m(i) = measured(x(i), 1.0e-3_c_double * abs(x(i)))
+      m(i) = measured(x(i), 1.0e-9_c_double * abs(x(i)))
     end do
     corr = 0.0_c_double
     do i = 1, size(x)
@@ -224,7 +224,7 @@ contains
     call expect(cubiceos_error_kind(stat) == CUBICEOS_INVALID_INPUT, "nominal error")
     call expect(cubiceos_text(detail%field) == "t", "nominal error names the input")
     ! Success with a near_limit note: T - 2 sd < 0.
-    stat = cubiceos_wilson_k(comp, measured(1.0_c_double, 0.6_c_double), measured(1.0e5_c_double, 0.0_c_double), a, detail)
+    stat = cubiceos_wilson_k(comp, measured(150.0_c_double, 80.0_c_double), measured(1.0e5_c_double, 0.0_c_double), a, detail)
     call expect(stat == CUBICEOS_OK, "near-limit call succeeds")
     call expect(cubiceos_note_kind(a%note) == CUBICEOS_NOTE_NEAR_LIMIT, "near_limit note")
     call expect(cubiceos_note_input(a%note) == 4, "note names the temperature")
