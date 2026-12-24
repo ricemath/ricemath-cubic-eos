@@ -63,7 +63,9 @@ fn matlab_page_has_the_uncertainty_section_after_plain_usage() {
 fn gateway_inspects_structs_only_after_the_plain_path_fails() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let call = read(root, "matlab/src/ricemath_cubiceos_call.m");
-    let guard = call.find("issparse(args{i})").expect("the plain check exists");
-    let divert = call.find("ricemath_cubiceos_uncertain").expect("the measured hook exists");
+    let guard = call.find("if ~full_real(args{i})").expect("the plain check exists");
+    let divert = call
+        .find("ricemath_cubiceos_uncertain(name")
+        .expect("the measured hook exists");
     assert!(guard < divert, "the struct test sits inside the failed plain check");
 }

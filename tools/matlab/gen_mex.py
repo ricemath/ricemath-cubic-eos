@@ -280,14 +280,14 @@ def uncertain_adapter(name: str, args: list, exact: list, *, single: bool) -> tu
               f"    {real} og[{width * count}];", f"    int32_t on[{width}];",
               f"    double dv[{width}];", f"    double ds[{width}];",
               f"    double dg[{width * count}];",
-              f"    int32_t status = {PREFIX}{name}_propagate{suffix}("
-              f"{', '.join([*call, 'rv', 'rs', 'NULL', 'ov', 'os', 'og', 'on', 'detail'])});",
+              (f"    int32_t status = {PREFIX}{name}_propagate{suffix}("
+               f"{', '.join([*call, 'rv', 'rs', 'NULL', 'ov', 'os', 'og', 'on', 'detail'])});"),
               "    if (status != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }",
               f"    for (size_t j = 0; j < {width}; ++j) {{",
               "        dv[j] = (double)ov[j]; ds[j] = (double)os[j]; }",
               f"    for (size_t j = 0; j < {width * count}; ++j) {{ dg[j] = (double)og[j]; }}",
-              f"    return uresult(mxGetClassID(in[0]), {width}, {count}, names_{name}, "
-              "dv, ds, dg, on);"]
+              (f"    return uresult(mxGetClassID(in[0]), {width}, {count}, names_{name}, "
+               "dv, ds, dg, on);")]
     quoted = ", ".join(f'"{names[j]}"' for j in live)
     header = "" if single else f"static const char *const names_{name}[] = {{{quoted}}};\n"
     return (header +
