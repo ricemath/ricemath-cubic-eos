@@ -19,8 +19,9 @@ is
       return Infinity - Infinity;
    end Not_A_Number;
 
-   --  Same value as Rust T::EPSILON (the machine epsilon, no factor). Real'Epsilon
-   --  comes from the declared digits and is larger (8x for Float, 4x for Long_Float).
+   --  Same value as Rust T::EPSILON (the machine epsilon, no factor). The
+   --  declared-digits value is larger (8x for Float, 4x for Long_Float), so the
+   --  model epsilon is used instead.
    function Epsilon return Real is
    begin
       return Real'Model_Epsilon;
