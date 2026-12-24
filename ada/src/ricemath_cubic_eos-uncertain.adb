@@ -6,9 +6,10 @@ is
    package Ops is new Float_Ops (Real);
    subtype Vector is N.Real_Array (1 .. 5);
    Names : constant array (1 .. 5) of String (1 .. 5) :=
-     ("tc   ", "pc   ", "omega", "t    ", "p    ");
-   Name_Last : constant array (1 .. 5) of Positive := (2, 2, 5, 1, 1);
+     ["tc   ", "pc   ", "omega", "t    ", "p    "];
+   Name_Last : constant array (1 .. 5) of Positive := [2, 2, 5, 1, 1];
 
+   function Failed (Fault : Error) return Result;
    function Failed (Fault : Error) return Result
    is (case Fault.Kind is
          when Success        => raise Program_Error,
@@ -19,11 +20,18 @@ is
          when No_Convergence =>
            (No_Convergence, 0, Fault.Name_Length, Fault.Reason_Length, Fault));
 
+   function Bad_Dev (U : Real) return Boolean;
    function Bad_Dev (U : Real) return Boolean
    is (not Ops.Is_Finite (U) or else U < 0.0);
 
    --  Propagation shared by the three functions. X, U: inputs and
    --  deviations (first Count entries); G: gradient of the formula.
+   function Propagate
+     (Count : Positive;
+      Nom   : Real;
+      X, U  : Vector;
+      G     : Vector;
+      Corr  : N.Real_Array) return Result;
    function Propagate
      (Count : Positive;
       Nom   : Real;
@@ -86,14 +94,19 @@ is
      (Which : Positive;
       Comp  : Measured_Component;
       T, P  : Measured;
+      Corr  : N.Real_Array) return Result;
+   function Compute
+     (Which : Positive;
+      Comp  : Measured_Component;
+      T, P  : Measured;
       Corr  : N.Real_Array) return Result
    is
       Count : constant Positive := (if Which = 3 then 4 else 5);
       X : constant Vector :=
-        (Comp.Tc.Value, Comp.Pc.Value, Comp.Omega.Value, T.Value, P.Value);
+        [Comp.Tc.Value, Comp.Pc.Value, Comp.Omega.Value, T.Value, P.Value];
       U : constant Vector :=
-        (Comp.Tc.Std_Dev, Comp.Pc.Std_Dev, Comp.Omega.Std_Dev, T.Std_Dev,
-         P.Std_Dev);
+        [Comp.Tc.Std_Dev, Comp.Pc.Std_Dev, Comp.Omega.Std_Dev, T.Std_Dev,
+         P.Std_Dev];
       Plain_Comp : constant N.Component := (X (1), X (2), X (3));
    begin
       for I in 1 .. Count loop
@@ -122,8 +135,8 @@ is
             Rise : constant Real := 5.373 * (1.0 - X (1) / X (4));
             --  d(e)/d(input) for Tc, omega, T where e = F (1 - Tc / T).
             De   : constant Vector :=
-              (-F / X (4), 0.0, Rise, F * X (1) / (X (4) * X (4)), 0.0);
-            G    : Vector := (others => 0.0);
+              [-F / X (4), 0.0, Rise, F * X (1) / (X (4) * X (4)), 0.0];
+            G    : Vector := [others => 0.0];
          begin
             case Which is
                when 2 =>

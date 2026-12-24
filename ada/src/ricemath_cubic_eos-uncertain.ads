@@ -51,7 +51,7 @@ package Ricemath_Cubic_Eos.Uncertain with SPARK_Mode => Off is
 
    --  Identity correlation: pass no Corr. Otherwise Corr holds the
    --  row-major n by n matrix of the inputs in plain order.
-   No_Correlation : constant N.Real_Array (1 .. 0) := (others => 0.0);
+   No_Correlation : constant N.Real_Array (1 .. 0) := [];
 
    --  Same names as the plain functions in Wilson; same inputs and order
    --  (Tc, Pc, Omega, T, P). Errors of the plain call are kept.
