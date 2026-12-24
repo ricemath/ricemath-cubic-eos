@@ -1140,7 +1140,7 @@
         },
         {
           "name": "t",
-          "description": "c Critical temperature in K, finite >0.",
+          "description": "Temperature in K, finite >0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1688,6 +1688,851 @@
         {
           "name": "p",
           "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "M_FACTOR_U",
+      "name": "M_FACTOR_U",
+      "description": "One cell of an uncertain result: a number, a note text or an error value. */\nexport type Cell = number | string | Error;\n/** A result block: one row per output with the cells value, std_dev and note. */\nexport type Cells = Cell[][];\n\n/** A standard deviation cell: an empty cell counts as 0; text is bad input. */\nfunction dev(value: unknown, name: string): number {\n  if (value === undefined || value === null || value === \"\") return 0;\n  if (typeof value !== \"number\") invalid(name);\n  return value;\n}\nfunction devs(range: Range, name: string, count: number): number[] {\n  const cells: unknown[] = range.flat();\n  if (cells.length !== count) invalid(name);\n  return cells.map((cell): number => dev(cell, name));\n}\nfunction measure(value: number, sd: number, name: string): Measured {\n  return { value, stdDev: dev(sd, name) };\n}\nfunction measuredComponent(comp: Range, sd: Range): MeasuredComponent {\n  const c = component(comp);\n  const s = devs(sd, \"comp_sd\", 3);\n  return {\n    tc: { value: c.tc, stdDev: s[0] ?? 0 },\n    pc: { value: c.pc, stdDev: s[1] ?? 0 },\n    omega: { value: c.omega, stdDev: s[2] ?? 0 },\n  };\n}\nfunction phaseCode(phase: number): number {\n  return Number.isInteger(phase) && phase >= 0 && phase <= 2 ? phase : invalid(\"phase\");\n}\n\nfunction noteText(notes: MeasuredNotes): string {\n  return notes.warnings.map((w): string => w.message).join(\"; \");\n}\nfunction outputRow(v: UncertainValue | null, label: string, notes: MeasuredNotes): Cell[] {\n  if (v === null) {\n    const reason = notes.unavailable[label] ?? \"output unavailable\";\n    return [errorCell(\"#N/A\", reason), errorCell(\"#N/A\", reason), reason];\n  }\n  return [v.value, v.stdDev, noteText(notes)];\n}\nfunction single(r: UncertainValue & MeasuredNotes): Cells {\n  return [outputRow(r, \"0\", r)];\n}\nfunction labelled(\n  r: MeasuredNotes,\n  outputs: [string, UncertainValue | null][],\n): Cells {\n  return outputs.map(([label, v]): Cell[] => outputRow(v, label, r));\n}\nfunction listed(r: MeasuredNotes & { z: readonly (UncertainValue | null)[] }): Cells {\n  return r.z.map((v, i): Cell[] => outputRow(v, String(i), r));\n}\n\n/** Return the alpha m factor with a standard deviation on omega.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Dimensionless acentric factor, finite in [-1, 3].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega, dimensionless; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALPHA_U",
+      "name": "ALPHA_U",
+      "description": "Return the alpha multiplier with standard deviations on omega and tr.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Dimensionless acentric factor, finite in [-1, 3].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tr",
+          "description": "Dimensionless T/Tc, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_sd",
+          "description": "Standard deviation of omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tr_sd",
+          "description": "Standard deviation of tr; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURE_A_U",
+      "name": "PURE_A_U",
+      "description": "Return the pure attraction parameter with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURE_DA_DT_U",
+      "name": "PURE_DA_DT_U",
+      "description": "Return the pure attraction temperature derivative with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURE_B_U",
+      "name": "PURE_B_U",
+      "description": "Return the pure co-volume with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WILSON_K_U",
+      "name": "WILSON_K_U",
+      "description": "Return the Wilson K estimate with standard deviations.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WILSON_LN_K_U",
+      "name": "WILSON_LN_K_U",
+      "description": "Return the Wilson log K estimate with standard deviations.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WILSON_PRESSURE_U",
+      "name": "WILSON_PRESSURE_U",
+      "description": "Return the Wilson vapor-pressure estimate with standard deviations.",
+      "parameters": [
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_PHI_SHIFT_U",
+      "name": "LN_PHI_SHIFT_U",
+      "description": "Return the component log fugacity correction with standard deviations.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Component shift in m^3/mol, finite; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c in m^3/mol; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_ROOTS_U",
+      "name": "Z_ROOTS_U",
+      "description": "Find physical compressibility roots with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Reduced attraction A, dimensionless finite >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Reduced co-volume B, dimensionless finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_PHASE_U",
+      "name": "Z_PHASE_U",
+      "description": "Return one compressibility root with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Reduced attraction A, dimensionless finite >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Reduced co-volume B, dimensionless finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALPHA_DERIVS_U",
+      "name": "ALPHA_DERIVS_U",
+      "description": "Return the alpha function and its first two derivatives with standard deviations.",
+      "parameters": [
+        {
+          "name": "form_",
+          "description": "Row: code (0 RK1949, 1 Twu, 2 Mathias-Copeman), then three parameters; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tc",
+          "description": "Critical temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tc_sd",
+          "description": "Standard deviation of tc in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PURE_A_DERIVS_U",
+      "name": "PURE_A_DERIVS_U",
+      "description": "Return the pure attraction a(T) and its first two derivatives with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRESSURE_ALPHA_U",
+      "name": "PRESSURE_ALPHA_U",
+      "description": "Return the pure pressure with a chosen alpha form and standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Molar volume in m^3/mol, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_sd",
+          "description": "Standard deviation of v in m^3/mol; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_ALPHA_U",
+      "name": "Z_ALPHA_U",
+      "description": "Return the pure Z with a chosen alpha form and standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_PHI_ALPHA_U",
+      "name": "LN_PHI_ALPHA_U",
+      "description": "Return the pure ln phi and Z with a chosen alpha form and standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "form_",
+          "description": "Row: alpha form code, then three parameters; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Dimensionless enum: 0 liquid, 1 vapor, 2 stable; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_PRESSURE_U",
+      "name": "SATURATION_PRESSURE_U",
+      "description": "Solve the pure saturation pressure with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0 and <tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_Z_U",
+      "name": "SATURATION_Z_U",
+      "description": "Return the liquid and vapor saturation compressibilities with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite >0 and <tc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_TEMPERATURE_U",
+      "name": "SATURATION_TEMPERATURE_U",
+      "description": "Solve the pure saturation temperature with standard deviations.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Dimensionless enum: 0 van der Waals, 1 SRK, 2 PR, 3 PR78; exact, no std dev.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp",
+          "description": "Row-major tc (K), pc (Pa), omega.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0 and <pc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "comp_sd",
+          "description": "Three standard deviations of tc (K), pc (Pa), omega; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p in Pa; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
