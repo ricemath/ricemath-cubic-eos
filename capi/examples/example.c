@@ -15,7 +15,7 @@ static int usable(const char *label, int32_t code, const rm_measured_out *o)
         return 0;
     }
     if ((o->note & 255) == RM_CUBICEOS_NOTE_NEAR_LIMIT) {
-        printf("%s near_limit, input %d: %.9g +- %.4g\n", label, (int)(o->note / 256 - 1), o->value, o->std_dev);
+        printf("%s near_limit, input %d: %.9g +- %.4g\n", label, o->note / 256 - 1, o->value, o->std_dev);
         return 1;
     }
     printf("%s %.9g +- %.4g\n", label, o->value, o->std_dev);
