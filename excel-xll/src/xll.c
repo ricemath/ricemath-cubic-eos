@@ -238,7 +238,7 @@ static int u_exact(unsigned index, const Arg *a, size_t form_at, int32_t *family
 }
 static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t count) {
     Arg a[U_MAX_ARGS] = {{{0}, 0}}; rm_measured_out out[3] = {{0}}; size_t n = 1; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
-    if (!u_args(index, in, count, a)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (!u_args(index, in, count, a)) { fprintf(stderr,"DBG uargs fail idx=%u count=%zu\n", index, count); return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     int32_t family = 0; int32_t form = 0; int32_t phase = 0; const double *f = a[0].v;
     size_t form_at = index == 11U ? 0U : 1U;
     if (!u_exact(index, a, form_at, &family, &form, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
@@ -264,6 +264,7 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
     case 17: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_z_u(family, &comp, measured(&a[2], &a[4]), out, NULL); n = 2; break;
     default: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_temperature_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
     }
+    fprintf(stderr,"DBG idx=%u code=%d fam=%d n0=%zu a1=%g\n", index, code, family, a[0].n, a[1].v[0]);
     return u_output(index, code, out, n);
 }
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
