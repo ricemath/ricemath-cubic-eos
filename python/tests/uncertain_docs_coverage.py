@@ -29,9 +29,9 @@ class Reading:
 
     __radd__ = __add__
 
-    def __sub__(self, other: object) -> "Reading":
+    def __sub__(self, other: float) -> "Reading":
         """Subtract a plain number: the slope stays."""
-        return Reading(self.value - float(other), self.slope)
+        return Reading(self.value - other, self.slope)
 
     def __rmul__(self, g: float) -> "Reading":
         """Scale the value and the slope."""
@@ -52,8 +52,10 @@ def main() -> None:
     for name, (args, x0) in CASES.items():
         function = getattr(eos, name)
         plain = function(*args(x0))
-        measured = function(*args(Reading(x0, 1.0, std_dev=0.01 * x0)))
+        reading = Reading(x0, 1.0, std_dev=0.01 * x0)
+        measured = function(*args(cast(Any, reading)))
         assert measured.value == plain, name
+        assert reading.nominal == x0, name
         h = 1e-6 * x0
         diff = (function(*args(x0 + h)) - function(*args(x0 - h))) / (2 * h)
         assert abs(measured.slope - diff) <= 1e-5 * abs(diff) + 1e-14, (
