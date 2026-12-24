@@ -1,0 +1,3 @@
+CUBICEOS-UNCERTAIN-06-ADA-FORTRAN-COBOL-3: fix ruff and clippy lint in COBOL generator and test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
