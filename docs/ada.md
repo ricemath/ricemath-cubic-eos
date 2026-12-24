@@ -732,6 +732,31 @@ and gives `No_Value` for any other number.
 Text : constant String := Display (Invalid ("t", "must be above 0"));
 ```
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. This section is for callers who have a
+standard deviation for each input. Instantiate `Ricemath_Cubic_Eos.Uncertain`
+over a `Wilson` instance. It adds `Measured` (`Value` and `Std_Dev`, in the units of
+the input; a temperature deviation is a difference in K), `Measured_Component`,
+`Result`, and `Image`. The calls keep the plain names and the plain argument order:
+
+```ada
+Plain : constant Float_64.Scalar_Result := Wilson_K (Comp, 150.0, 2.0e6);
+Meas  : constant Result :=
+  Wilson_K (Measured_Comp, (150.0, 0.5), (2.0e6, 1.0e4));
+```
+
+`Meas.Value` has the same bits as `Plain.Value`. `Meas.Std_Dev` and `Meas.Gradient`
+hold the propagated deviation and the full gradient. Pass `Corr` (row-major, n by n) to
+use correlations; the default is the identity. `Exact (X)` gives an input with no
+deviation. A negative, infinite or NaN deviation gives `Invalid_Input` naming `std_dev`;
+errors of the plain call are kept.
+
+A successful result has a `Note`. `Near_Limit` means the interval of two standard
+deviations around an input leaves its range; `Input` names the input and `Image` prints
+`near_limit: <input>`. It is not an error. The example `ada/examples/uncertain_main.adb`
+also calls the plain functions with unqualified literals. Plain calls do not change.
+
 ## Release notes
 
 Version 0.1.1 is the first Ada release. It gives the model constants, pure and mixture
