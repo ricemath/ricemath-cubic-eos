@@ -347,6 +347,21 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, q1, q2); }
 #define QBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3); \
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, NULL, NULL); }
+/* The _U functions take every argument as XLOPER12, so the shape is a count of Q arguments. */
+#define U_PARAMS3 const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2
+#define U_PARAMS4 U_PARAMS3, const XLOPER12 *a3
+#define U_PARAMS5 U_PARAMS4, const XLOPER12 *a4
+#define U_PARAMS6 U_PARAMS5, const XLOPER12 *a5
+#define U_PARAMS8 U_PARAMS6, const XLOPER12 *a6, const XLOPER12 *a7
+#define U_PARAMS9 U_PARAMS8, const XLOPER12 *a8
+#define U_UDF(name, index, count, ...) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(U_PARAMS##count); \
+    XLOPER12 *WINAPI xll_##name(U_PARAMS##count) { const XLOPER12 *in[] = {__VA_ARGS__}; return uncertain((unsigned)(index) - U_BASE, in, count); }
+#define QQQ(name, index) U_UDF(name, index, 3, a0, a1, a2)
+#define QQQQ(name, index) U_UDF(name, index, 4, a0, a1, a2, a3)
+#define QQQQQ(name, index) U_UDF(name, index, 5, a0, a1, a2, a3, a4)
+#define QQQQQQ(name, index) U_UDF(name, index, 6, a0, a1, a2, a3, a4, a5)
+#define QQQQQQQQ(name, index) U_UDF(name, index, 8, a0, a1, a2, a3, a4, a5, a6, a7)
+#define QQQQQQQQQ(name, index) U_UDF(name, index, 9, a0, a1, a2, a3, a4, a5, a6, a7, a8)
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 enum {
 #undef UDF
@@ -354,9 +369,22 @@ enum {
 #include "udf_list.h"
 #undef UDF
 };
+_Static_assert(INDEX_m_factor_u == (int)U_BASE, "the first _U function follows pt_flash_stable");
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 #include "udf_list.h"
 #undef UDF
+#define QQQ_TYPE "QQQQ$"
+#define QQQ_ARGS "arg1,arg2,arg3"
+#define QQQQ_TYPE "QQQQQ$"
+#define QQQQ_ARGS "arg1,arg2,arg3,arg4"
+#define QQQQQ_TYPE "QQQQQQ$"
+#define QQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5"
+#define QQQQQQ_TYPE "QQQQQQQ$"
+#define QQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6"
+#define QQQQQQQQ_TYPE "QQQQQQQQQ$"
+#define QQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8"
+#define QQQQQQQQQ_TYPE "QQQQQQQQQQ$"
+#define QQQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9"
 #define B_TYPE "QB$"
 #define B_ARGS "arg1"
 #define BB_TYPE "QBB$"
