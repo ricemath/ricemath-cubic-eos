@@ -55,12 +55,6 @@ def wrap(head: str, args: list[str], tail: str, indent: int) -> list[str]:
     return out
 
 
-def exact_decl(arg: str, real: str) -> str:
-    if arg in ("family", "form", "phase"):
-        return f"integer(c_int32_t), intent(in) :: {arg}"
-    return f"real({real}), intent(in) :: {arg}"
-
-
 def mtype(suffix: str) -> str:
     return f"rm_cubiceos_measured{suffix}"
 
@@ -271,9 +265,9 @@ def body_text() -> list[str]:
         "  end function cubiceos_note_input",
         "",
     ]
-    for proc in PROCEDURES:
+    for name, pre, comp, reals, post, nout in PROCEDURES:
         for suffix, real, _kind in KINDS:
-            lines += procedure(*proc, suffix, real)
+            lines += procedure(name, pre, comp, reals, post, nout, suffix, real)
     lines.append(BODY_END)
     return lines
 
