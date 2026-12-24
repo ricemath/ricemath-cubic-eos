@@ -25,8 +25,8 @@ func dualForm[T Float](form AlphaForm[T]) AlphaForm[float64] {
 func alphaDual(form AlphaForm[float64], tc, t dual, side int) [3]dual {
 	u := t.div(tc)
 	var v, d1, d2 dual
-	switch form.Kind {
-	case AlphaTwu:
+	switch {
+	case form.Kind == AlphaTwu:
 		l, m, n := form.P1, form.P2, form.P3
 		e1, e2 := n*(m-1), n*m
 		pe := u.pow(dc(e2))
@@ -34,7 +34,7 @@ func alphaDual(form AlphaForm[float64], tc, t dual, side int) [3]dual {
 		g := dc(e1).sub(dc(l * e2).mul(pe)).div(u)
 		gp := dc(-e1).sub(dc(l * e2 * (e2 - 1)).mul(pe)).div(u.mul(u))
 		v, d1, d2 = al, al.mul(g), al.mul(g.mul(g).add(gp))
-	case AlphaMathiasCopeman:
+	case form.Kind == AlphaMathiasCopeman:
 		v, d1, d2 = mathiasCopemanDual(form, u, side)
 	default:
 		r := dc(1).div(u.sqrt())

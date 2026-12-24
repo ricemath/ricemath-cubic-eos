@@ -20,8 +20,9 @@ type refRow struct {
 
 func floats(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, p := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, p := range parts {
 		v, err := strconv.ParseFloat(p, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -125,6 +126,20 @@ func replayRow(t *testing.T, r refRow) (res Result[float64]) {
 		if u := ZAlphaU(f, form, m[0], m[1], m[2], m[3], m[4], r.phase); u.Value != res.Value {
 			t.Fatal("U form differs")
 		}
+	default:
+		res = replayOther(t, r)
+	}
+	if res.Err != nil {
+		t.Fatalf("%s %v: %v", r.fn, r.x, res.Err)
+	}
+	return res
+}
+
+func replayOther(t *testing.T, r refRow) (res Result[float64]) {
+	t.Helper()
+	x, zero, m := r.x, make([]float64, len(r.x)), measuredAll(r.x)
+	f, form := r.family, r.form
+	switch r.fn {
 	case "ln_phi_alpha":
 		p := LnPhiAlphaPropagate(f, form, x, zero, r.phase, nil)
 		res = p.LnPhi
@@ -156,9 +171,6 @@ func replayRow(t *testing.T, r refRow) (res Result[float64]) {
 		}
 	default:
 		t.Fatalf("unknown function %s", r.fn)
-	}
-	if res.Err != nil {
-		t.Fatalf("%s %v: %v", r.fn, r.x, res.Err)
 	}
 	return res
 }
@@ -242,6 +254,11 @@ func TestUncertainRestMathiasCopemanSeam(t *testing.T) {
 	if rk.D2.Err != nil || rk.Value.Warning != nil {
 		t.Fatalf("%v", rk)
 	}
+	checkSeamWarnings(t, form)
+}
+
+func checkSeamWarnings(t *testing.T, form AlphaForm[float64]) {
+	t.Helper()
 	e := Exact[float64]
 	tt := Measured[float64]{190, 0.5}
 	if pa := PureADerivationsU(FamilyPr, form, e(190), e(4.6e6), e(0.01), tt); pa.Value.Warning == nil {
