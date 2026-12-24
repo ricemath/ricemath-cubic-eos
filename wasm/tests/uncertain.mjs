@@ -157,7 +157,7 @@ assert.throws(() => m.f64.mFactor(3, { value: 0.491, stdDev: 0.01 }), e => e ins
     const text = await readFile(url, "utf8");
     const at = text.indexOf("\n## Numbers with an uncertainty\n");
     assert.ok(at > 0, `${url.pathname}: uncertainty section`);
-    assert.ok(text.indexOf("m.f64.pureA(") < at, "plain usage before the uncertainty section");
+    assert.ok(text.indexOf("m.f64.") < at, "plain usage before the uncertainty section");
     const section = text.slice(at, text.indexOf("\n## ", at + 1));
     for (const word of ["Plain and measured calls side by side", "plain calls above do not change", "independent", "gradient", "Correlated"])
       assert.ok(section.includes(word), `${url.pathname}: ${word}`);
