@@ -136,10 +136,20 @@ public final class ReplayTest {
         }
     }
 
+    /** True for the uncertainty overloads, which the plain replay rows do not cover. */
+    private static boolean usesMeasured(Method m) {
+        for (Class<?> p : m.getParameterTypes()) {
+            if (p == Measured.class) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Method find(String name, boolean f32) {
         for (Method m : Cubiceos.class.getDeclaredMethods()) {
             if (Modifier.isPublic(m.getModifiers()) && (m.getName().equals(name) || m.getName().equals(name + "F32"))
-                    && CoverageTest.isF32(m) == f32) {
+                    && !usesMeasured(m) && CoverageTest.isF32(m) == f32) {
                 return m;
             }
         }
