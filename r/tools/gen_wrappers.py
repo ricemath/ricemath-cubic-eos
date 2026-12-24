@@ -8,6 +8,7 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_cubiceos.h"
@@ -241,7 +242,7 @@ def _result_lines(entries: list[tuple[str, str]], *, plain: bool) -> list[str]:
     return [*body, "  setAttrib(res, R_NamesSymbol, names);", "  UNPROTECT(2);", "  return res;"]
 
 
-def _glue_text() -> object:
+def _glue_text() -> ModuleType:
     """Load r/tools/gen_glue.py by path (the isolated interpreter has no module path)."""
     spec = importlib.util.spec_from_file_location("gen_glue", ROOT / "r/tools/gen_glue.py")
     module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
