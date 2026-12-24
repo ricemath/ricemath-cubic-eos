@@ -11,8 +11,8 @@ import warnings
 
 ROOT, TABLE = sys.argv[1], sys.argv[2]
 sys.path.insert(0, ROOT + "/python")
-import pyrmathcubiceos as eos  # noqa: E402 - the path is set by the arguments
-from pyrmathcubiceos import _functions, _uncertain  # noqa: E402
+import pyrmathcubiceos as eos
+from pyrmathcubiceos import _functions, _uncertain
 
 
 class L:
@@ -170,7 +170,7 @@ def scenario_correlation():
     p = inp(1, 1e6, 1e4)
     eos.wilson_k(comp, t, p)
     assert seen[-1][-6] is None  # no covariance function: identity default
-    cov = lambda other: 0.5 * 1.0 * 1e4  # noqa: E731 - a fixed correlation of 0.5
+    cov = lambda other: 0.5 * 1.0 * 1e4
     tc = inp(0, 150.0, 1.0, cov)
     pc = inp(1, 1e6, 1e4, lambda other: 0.5 * 1.0 * 1e4)
     eos.wilson_k(comp, tc, pc)

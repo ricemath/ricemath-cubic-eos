@@ -55,6 +55,9 @@ fn python_measured_scalar_scenarios_pass() {
         String::from_utf8_lossy(&output.stderr)
     );
     for scenario in SCENARIOS {
-        assert!(text.contains(&format!("OK {scenario}\n")), "missing {scenario}");
+        assert!(
+            text.contains(&format!("OK {scenario}\n")),
+            "missing {scenario}"
+        );
     }
 }
