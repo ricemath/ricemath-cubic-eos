@@ -41,7 +41,7 @@ class Reading:
 methane = eos.Component(190.564, 4.5992e6, 0.01142)
 plain = eos.pure_a(eos.Family.PR, methane, 250)
 t = Reading(250.0, {"t": 1.0}, std_dev=0.5)  # 250 K, standard deviation 0.5 K
-measured = eos.pure_a(eos.Family.PR, methane, cast(Any, t))
+measured: Any = eos.pure_a(eos.Family.PR, methane, cast(Any, t))
 
 print(f"plain    {plain:.6g}")
 print(f"nominal  {t.nominal:.6g}")
