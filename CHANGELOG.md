@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Fortran: same-name measured generics for the 19 functions with a C `_propagate` form, in double and single precision, with `rm_cubiceos_measured`, `rm_cubiceos_measured_out` (value, `std_dev`, gradient, `note`), an optional `corr` matrix, `cubiceos_note_text` and `cubiceos_exact`; the specific procedures and plain calls do not change. The code is written by `tools/gen_fortran_uncertain.py`.
+
 - Ada: add `Ricemath_Cubic_Eos.Uncertain` with `Measured`, `Result` (gradient and `Note`), `Image` and same-name measured overloads of `Wilson_K`, `Wilson_Ln_K` and `Wilson_Pressure`; the plain calls do not change.
 - Python: the 19 functions with a C `_propagate` form accept measured scalar inputs (objects with `nominal` and `std_dev`) under the same name; the plain path does not change. New `NearLimitWarning`, `UncertainTuple` and `UncertainRoots`.
 - The WebAssembly module and the JavaScript package accept `{ value, stdDev }` records mixed with numbers under the existing names of 19 functions, and give `value`, `stdDev` and `gradient`; the plain calls do not change. `docs/wasm.md` and `wasm/js/README.md` have the section "Numbers with an uncertainty".
