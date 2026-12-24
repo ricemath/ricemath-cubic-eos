@@ -23,9 +23,13 @@ procedure Uncertain_Main is
 begin
    Ada.Text_IO.Put_Line ("plain " & Long_Float'Image (Plain.Value));
    Ada.Text_IO.Put_Line ("measured " & Image (Hot));
-   Ada.Text_IO.Put_Line ("same_value " & Boolean'Image (Hot.Value = Plain.Value));
+   Ada.Text_IO.Put_Line
+     ("same_value " & Boolean'Image (Hot.Value = Plain.Value));
    Ada.Text_IO.Put_Line ("edge " & Image (Edge));
    Ada.Text_IO.Put_Line ("bad " & Image (Bad));
-   Ada.Text_IO.Put_Line ("pressure " & Image (Wilson_Pressure (Meas, (150.0, 0.5))));
-   Ada.Text_IO.Put_Line ("ln_k " & Image (Wilson_Ln_K (Meas, (150.0, 0.5), (2.0e6, 1.0e4))));
+   Ada.Text_IO.Put_Line
+     ("pressure " & Image (Wilson_Pressure (Meas, (150.0, 0.5))));
+   Ada.Text_IO.Put_Line
+     ("ln_k "
+      & Image (Wilson_Ln_K (Meas, (150.0, 0.5), (2.0e6, 1.0e4))));
 end Uncertain_Main;
