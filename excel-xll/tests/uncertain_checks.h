@@ -92,9 +92,7 @@ static int u_row(HMODULE dll, char **f) {
     double x[8] = {0}; double form[4] = {0};
     u_parse_list(f[4], x, 0U, 8U); u_form(f[2], form);
     XLOPER12 args[9]; double fam = strtod(f[1], NULL); double ph = strcmp(f[3], "-") == 0 ? 0.0 : strtod(f[3], NULL);
-    size_t n = u_arguments(u_table[t].kinds, fam, ph, form, x, args);
-    fprintf(stderr, "DBG %s n=%zu\n", f[0], n); fflush(stderr);
-    return u_compare(call_u(proc, args, n), u_index(f[0], f[5], f[3]), f, x);
+    size_t n = u_arguments(u_table[t].kinds, fam, ph, form, x, args);    return u_compare(call_u(proc, args, n), u_index(f[0], f[5], f[3]), f, x);
 }
 static int u_reference(HMODULE dll) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
