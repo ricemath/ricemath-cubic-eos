@@ -253,18 +253,12 @@ def _component(comp: Component, types: dict[str, typing.Any]) -> ctypes.Structur
     return types["Component"](comp.tc, comp.pc, comp.omega)
 
 
-def _mixture(
-    mix: Mixture, types: dict[str, typing.Any], keep: list[object]
-) -> ctypes.Structure:
+def _mixture(mix: Mixture, types: dict[str, typing.Any], keep: list[object]) -> ctypes.Structure:
     real = types["real"]
-    comps = (types["Component"] * len(mix.comps))(
-        *(_component(c, types) for c in mix.comps)
-    )
+    comps = (types["Component"] * len(mix.comps))(*(_component(c, types) for c in mix.comps))
     kij = (real * len(mix.kij))(*mix.kij)
     keep += [comps, kij]
-    return types["Mixture"](
-        comps, len(comps), kij if mix.kij else None, len(kij), mix.family
-    )
+    return types["Mixture"](comps, len(comps), kij if mix.kij else None, len(kij), mix.family)
 
 
 def _result(
@@ -281,9 +275,7 @@ def _result(
     return Roots(out.count, tuple(out.z[: out.count]))
 
 
-def _argument(
-    kind: str, value: object, types: dict[str, typing.Any], keep: list[object]
-) -> object:
+def _argument(kind: str, value: object, types: dict[str, typing.Any], keep: list[object]) -> object:
     if kind in {"in_real", "out_real"}:
         values = typing.cast("collections.abc.Sequence[float]", value)
         return (types["real"] * len(values))(*values)
@@ -297,9 +289,7 @@ def _argument(
     return value if kind == "real" else int(typing.cast("typing.SupportsInt", value))
 
 
-def _make(
-    name: str, params: tuple[str, ...], suffix: str
-) -> collections.abc.Callable[..., object]:
+def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Callable[..., object]:
     kinds = ALL_PROTOTYPES[name].split()
     types = TYPES[suffix]
     cfunction = getattr(LIB, f"rm_cubiceos_{name}{suffix}")
@@ -309,9 +299,7 @@ def _make(
 
     def plain(*args: object, **kwargs: object) -> object:
         arguments = signature.bind(*args, **kwargs).arguments
-        values = iter(
-            [arguments[p] for p in params if p != "work" or name not in UNUSED_WORK]
-        )
+        values = iter([arguments[p] for p in params if p != "work" or name not in UNUSED_WORK])
         keep: list[object] = []
         buffers: list[tuple[list[float], ctypes.Array]] = []
         c_args: list[object] = []
@@ -322,11 +310,7 @@ def _make(
             elif kind in ARRAY_OUT:
                 out = (
                     types["real"]
-                    * (
-                        length + ARRAY_OUT[kind][0]
-                        if ARRAY_OUT[kind][1]
-                        else ARRAY_OUT[kind][0]
-                    )
+                    * (length + ARRAY_OUT[kind][0] if ARRAY_OUT[kind][1] else ARRAY_OUT[kind][0])
                 )()
                 length = len(out)
                 c_args.append(out)
@@ -372,9 +356,7 @@ def _wrap(
             except TypeError:
                 raise error from None
             _uncertain.guard_arrays(arguments)
-            if name not in _uncertain.SCOPE or not _uncertain.has_measured(
-                params, arguments
-            ):
+            if name not in _uncertain.SCOPE or not _uncertain.has_measured(params, arguments):
                 raise
             return _uncertain.propagate(name, suffix, LIB, params, arguments, plain)
 
