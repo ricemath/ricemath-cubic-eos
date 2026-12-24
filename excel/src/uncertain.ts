@@ -53,10 +53,7 @@ function outputRow(v: UncertainValue | null, label: string, notes: MeasuredNotes
 function single(r: UncertainValue & MeasuredNotes): Cells {
   return [outputRow(r, "0", r)];
 }
-function labelled(
-  r: MeasuredNotes,
-  outputs: [string, UncertainValue | null][],
-): Cells {
+function labelled(r: MeasuredNotes, outputs: [string, UncertainValue | null][]): Cells {
   return outputs.map(([label, v]): Cell[] => outputRow(v, label, r));
 }
 function listed(r: MeasuredNotes & { z: readonly (UncertainValue | null)[] }): Cells {
@@ -231,12 +228,7 @@ export function wilson_ln_k_u(
  */
 export function wilson_pressure_u(comp: Range, t: number, comp_sd: Range, t_sd: number): Cells {
   return call(() =>
-    single(
-      engine().f64.wilsonPressure(
-        measuredComponent(comp, comp_sd),
-        measure(t, t_sd, "t_sd"),
-      ),
-    ),
+    single(engine().f64.wilsonPressure(measuredComponent(comp, comp_sd), measure(t, t_sd, "t_sd"))),
   );
 }
 /** Return the component log fugacity correction with standard deviations.
@@ -279,11 +271,7 @@ export function ln_phi_shift_u(
 export function z_roots_u(family: number, a: number, b: number, a_sd: number, b_sd: number): Cells {
   return call(() =>
     listed(
-      engine().f64.zRoots(
-        familyCode(family),
-        measure(a, a_sd, "a_sd"),
-        measure(b, b_sd, "b_sd"),
-      ),
+      engine().f64.zRoots(familyCode(family), measure(a, a_sd, "a_sd"), measure(b, b_sd, "b_sd")),
     ),
   );
 }

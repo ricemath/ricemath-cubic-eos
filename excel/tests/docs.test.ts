@@ -75,10 +75,7 @@ await test("Given the guide, when inspected, then sections, owner steps and ever
     (match): string => match[1] ?? "",
   );
   const ids = metadata.functions.map((fn): string => fn.id);
-  assert.deepEqual(
-    documented.sort(),
-    ids.filter((id): boolean => !id.endsWith("_U")).sort(),
-  );
+  assert.deepEqual(documented.sort(), ids.filter((id): boolean => !id.endsWith("_U")).sort());
   // The _U functions are described in the Uncertainty section, not as plain functions.
   const section = doc.split("\n## Uncertainty\n")[1];
   assert.ok(section, "missing Uncertainty section");
