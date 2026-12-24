@@ -109,7 +109,9 @@ await test("Given exact inputs, when a _U function runs, then std_dev is 0 and v
   const zero = [[0, 0, 0]];
   const cells = u.pure_a_u(2, comp, 150, zero, 0);
   assert.deepEqual(cells, [[plain.pure_a(2, comp, 150), 0, ""]]);
-  const empty = u.pure_a_u(2, comp, 150, [["", "", ""]], 0);
+  // Excel passes an empty cell as "": the type of a numeric range does not show this.
+  const emptySd = [["", "", ""]] as unknown as number[][];
+  const empty = u.pure_a_u(2, comp, 150, emptySd, 0);
   assert.deepEqual(empty, cells);
   assert.deepEqual(u.m_factor_u(2, 0.3, 0), [[plain.m_factor(2, 0.3), 0, ""]]);
 });
