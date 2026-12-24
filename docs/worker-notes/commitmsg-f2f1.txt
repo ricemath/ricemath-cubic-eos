@@ -1,6 +1,0 @@
-CUBICEOS-UNCERTAIN-09-JAVA-2: replay test skips Measured overloads
-
-ReplayTest.find matched the new Measured overloads by name and failed with
-an argument type mismatch. It now skips methods that take Measured.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
