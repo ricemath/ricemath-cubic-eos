@@ -18,9 +18,7 @@ class Reading:
         """Add or subtract a reading or a plain number."""
         other = other if isinstance(other, Reading) else Reading(float(other), {})
         keys = {*self.slopes, *other.slopes}
-        slopes = {
-            k: self.slopes.get(k, 0.0) + sign * other.slopes.get(k, 0.0) for k in keys
-        }
+        slopes = {k: self.slopes.get(k, 0.0) + sign * other.slopes.get(k, 0.0) for k in keys}
         return Reading(self.value + sign * other.value, slopes)
 
     def __add__(self, other: object) -> "Reading":
