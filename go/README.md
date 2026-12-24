@@ -14,7 +14,13 @@ For Go, the package is `cubiceos` in the module `ricemath.com/cubic-eos`. It use
 
 ## Install
 
-The Go module has no release tag today, so `go get` does not work yet. Build it from a checkout of the repository:
+Install the module with `go get`. Version v0.1.2 is on proxy.golang.org:
+
+```sh
+go get ricemath.com/cubic-eos@v0.1.2
+```
+
+To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-cubic-eos.git
@@ -1866,7 +1872,7 @@ Go results can differ from Rust results in the last bits. They are not bit-ident
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
 
-- **Go 0.1.2:** the first Go version. The module has no release tag yet, so build it from a checkout. It holds the family constants, pure and mixture parameters, compressibility roots, fugacity coefficients, residual properties, saturation points, stability tests, the Rachford-Rice solver, Wilson estimates and the pressure-temperature flash. Errors use the sentinels `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.
+- **Go 0.1.2:** the first Go version. It is on proxy.golang.org as v0.1.2, so `go get ricemath.com/cubic-eos@v0.1.2` works; it can also be built from a checkout. It holds the family constants, pure and mixture parameters, compressibility roots, fugacity coefficients, residual properties, saturation points, stability tests, the Rachford-Rice solver, Wilson estimates and the pressure-temperature flash. Errors use the sentinels `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.
 - **Calculations, from Rust 0.1.1 (2026-12-08):** the same calculations as the Rust crate of version 0.1.1.
 - **Calculations, from Rust 0.1.0 (2026-12-07):** van der Waals, Soave-Redlich-Kwong, Peng-Robinson and PR78 equations; you supply your own substance properties.
 
