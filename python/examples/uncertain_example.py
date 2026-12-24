@@ -1,29 +1,36 @@
+"""Call `pure_a` with a plain temperature and with a measured one, and compare the results."""
+
 import pyrmathcubiceos as eos
 
 
 class Reading:
     """A measured number: a value and its slope to each measured input."""
 
-    def __init__(self, value, slopes, std_dev=None):
+    def __init__(self, value: float, slopes: dict[str, float], std_dev: float | None = None) -> None:
+        """Store the value and the slopes; give `nominal` and `std_dev` to a measured input."""
         self.value, self.slopes = value, slopes
         if std_dev is not None:
             self.nominal, self.std_dev = value, std_dev
 
-    def _mix(self, other, sign):
+    def _mix(self, other: object, sign: float) -> "Reading":
+        """Add or subtract a reading or a plain number."""
         other = other if isinstance(other, Reading) else Reading(float(other), {})
         keys = {*self.slopes, *other.slopes}
         slopes = {k: self.slopes.get(k, 0.0) + sign * other.slopes.get(k, 0.0) for k in keys}
         return Reading(self.value + sign * other.value, slopes)
 
-    def __add__(self, other):
+    def __add__(self, other: object) -> "Reading":
+        """Add a reading or a plain number."""
         return self._mix(other, 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: object) -> "Reading":
+        """Subtract a reading or a plain number."""
         return self._mix(other, -1.0)
 
-    def __rmul__(self, g):
+    def __rmul__(self, g: float) -> "Reading":
+        """Scale the value and the slopes."""
         return Reading(g * self.value, {k: g * v for k, v in self.slopes.items()})
 
 
