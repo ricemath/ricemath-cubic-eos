@@ -135,8 +135,8 @@ int rmfn_err(const int *row, const int *col)
     return 9;
 }
 
-/* v: 1 n, 2.. components (tc, pc, omega; 3 each, up to 8), 26.. kij (64), 90.. x (8), 98.. k (8),
- * 106 count of k, 107 count of kij. Returns n, or -1. */
+/* v (zero-based): 0 n, 1.. components (tc, pc, omega; 3 each, up to 8), 25.. kij (64), 89.. x (8),
+ * 97.. k (8), 105 count of k, 106 count of kij. Returns n, or -1. */
 int rmfn_case(const int *code, double *v)
 {
     char path[1100];
@@ -168,13 +168,13 @@ int rmfn_case(const int *code, double *v)
             int i;
             n = count;
             for (i = 0; i < count; i++) {
-                v[2 + 3 * i] = list[i];
+                v[1 + 3 * i] = list[i];
             }
         } else if (strncmp(tab, "pc", 2) == 0 || strncmp(tab, "omega", 5) == 0) {
             int i;
-            int off = tab[0] == 'p' ? 3 : 4;
+            int off = tab[0] == 'p' ? 2 : 3;
             for (i = 0; i < count; i++) {
-                v[off + 3 * i - 1 + 1 - 1] = list[i];
+                v[off + 3 * i] = list[i];
             }
         } else if (strncmp(tab, "kij", 3) == 0) {
             memcpy(v + 25, list, (size_t)count * sizeof *list);
