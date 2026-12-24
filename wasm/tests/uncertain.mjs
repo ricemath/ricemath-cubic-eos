@@ -146,6 +146,27 @@ assert.throws(() => m.f64.mFactor(3, { value: 0.491, stdDev: 0.01 }), e => e ins
   const r = m.f64.alphaDerivs([2, 0.7, 0.2, 0.1], 400, { value: 400, stdDev: 4 });
   assert.ok(r.value !== null || r.d1 !== null);
   for (const [k, reason] of Object.entries(r.unavailable)) { assert.equal(r[k], null); assert.ok(reason.length > 0); }
-  assert.ok(r.d2 === null ? "d2" in r.unavailable : true);
+  assert.equal(r.d2, null, "the jump of the second derivative");
+  assert.ok("d2" in r.unavailable && r.value !== null && r.d1 !== null);
+}
+
+// Pages and declarations: plain usage first, then the uncertainty section; plain overload before measured.
+{
+  const pages = ["wasm/js/README.md", "docs/wasm.md"].map(f => new URL(`../../${f}`, import.meta.url));
+  for (const url of pages) {
+    const text = await readFile(url, "utf8");
+    const at = text.indexOf("\n## Numbers with an uncertainty\n");
+    assert.ok(at > 0, `${url.pathname}: uncertainty section`);
+    assert.ok(text.indexOf("m.f64.pureA(") < at, "plain usage before the uncertainty section");
+    const section = text.slice(at, text.indexOf("\n## ", at + 1));
+    for (const word of ["Plain and measured calls side by side", "plain calls above do not change", "independent", "gradient", "Correlated"])
+      assert.ok(section.includes(word), `${url.pathname}: ${word}`);
+  }
+  const types = await readFile(new URL("../js/cubic-eos.d.ts", import.meta.url), "utf8");
+  for (const name of ["pureA", "alphaDerivs", "zRoots"]) {
+    const lines = types.split("\n").filter(l => l.startsWith(`  ${name}(`));
+    assert.equal(lines.length, 2, `${name}: two overloads`);
+    assert.ok(!lines[0].includes("Measured") && lines[1].includes("Measured"), `${name}: plain overload first`);
+  }
 }
 console.log(`uncertain.mjs: ${compared} reference rows`);
