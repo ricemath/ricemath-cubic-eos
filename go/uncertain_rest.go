@@ -25,22 +25,32 @@ func dualForm[T Float](form AlphaForm[T]) AlphaForm[float64] {
 func alphaDual(form AlphaForm[float64], tc, t dual, side int) [3]dual {
 	u := t.div(tc)
 	var v, d1, d2 dual
-	switch {
-	case form.Kind == AlphaTwu:
-		l, m, n := form.P1, form.P2, form.P3
-		e1, e2 := n*(m-1), n*m
-		pe := u.pow(dc(e2))
-		al := u.pow(dc(e1)).mul(dc(l).mul(dc(1).sub(pe)).exp())
-		g := dc(e1).sub(dc(l * e2).mul(pe)).div(u)
-		gp := dc(-e1).sub(dc(l * e2 * (e2 - 1)).mul(pe)).div(u.mul(u))
-		v, d1, d2 = al, al.mul(g), al.mul(g.mul(g).add(gp))
-	case form.Kind == AlphaMathiasCopeman:
+	switch form.Kind {
+	case AlphaTwu:
+		v, d1, d2 = twuDual(form, u)
+	case AlphaMathiasCopeman:
 		v, d1, d2 = mathiasCopemanDual(form, u, side)
+	case AlphaRk1949:
+		v, d1, d2 = rkDual(u)
 	default:
-		r := dc(1).div(u.sqrt())
-		v, d1, d2 = r, dc(-0.5).mul(r).div(u), dc(0.75).mul(r).div(u.mul(u))
+		v, d1, d2 = rkDual(u)
 	}
 	return [3]dual{v, d1.div(tc), d2.div(tc.mul(tc))}
+}
+
+func rkDual(u dual) (v, d1, d2 dual) {
+	r := dc(1).div(u.sqrt())
+	return r, dc(-0.5).mul(r).div(u), dc(0.75).mul(r).div(u.mul(u))
+}
+
+func twuDual(form AlphaForm[float64], u dual) (v, d1, d2 dual) {
+	l, m, n := form.P1, form.P2, form.P3
+	e1, e2 := n*(m-1), n*m
+	pe := u.pow(dc(e2))
+	al := u.pow(dc(e1)).mul(dc(l).mul(dc(1).sub(pe)).exp())
+	g := dc(e1).sub(dc(l * e2).mul(pe)).div(u)
+	gp := dc(-e1).sub(dc(l * e2 * (e2 - 1)).mul(pe)).div(u.mul(u))
+	return al, al.mul(g), al.mul(g.mul(g).add(gp))
 }
 
 func mathiasCopemanDual(form AlphaForm[float64], u dual, side int) (v, d1, d2 dual) {
