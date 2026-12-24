@@ -4,6 +4,7 @@
 #include <libloaderapi.h>
 #include <stdint.h>
 #include "xll_abi.h"
+#include "ricemath_cubiceos.h"
 #include "ricemath_cubic_eos_uncertain.h"
 #include <math.h>
 #include <stdio.h>
@@ -167,12 +168,16 @@ static const char *const u_inputs[] = {
     "tc,pc,omega,t", "c,t,p", "a,b", "a,b", "tc,t", "tc,pc,omega,t", "tc,pc,omega,t,v", "tc,pc,omega,t,p",
     "tc,pc,omega,t,p", "tc,pc,omega,t", "tc,pc,omega,t", "tc,pc,omega,p"
 };
+static size_t u_width(char shape) {
+    if (shape == '3' || shape == 'b') { return 3U; }
+    return shape == '4' ? 4U : 1U;
+}
 static int u_args(unsigned index, const XLOPER12 *const *in, size_t count, Arg *out) {
     const char *shape = u_shapes[index];
     if (strlen(shape) != count) { return 0; }
     for (size_t i = 0; i < count; ++i) {
         int lenient = shape[i] == 'a' || shape[i] == 'b';
-        size_t want = shape[i] == '3' || shape[i] == 'b' ? 3U : shape[i] == '4' ? 4U : 1U;
+        size_t want = u_width(shape[i]);
         if (!fetch(in[i], out[i].v, U_CELLS, &out[i].n, lenient) || out[i].n != want) {
             if (!(lenient && want == 3U && out[i].n == 1U && out[i].v[0] == 0.0 && blank(in[i]))) { return 0; }
             out[i].v[1] = 0.0; out[i].v[2] = 0.0; out[i].n = 3U;
@@ -206,26 +211,30 @@ static XLOPER12 *u_output(unsigned index, int32_t code, const rm_measured_out *o
         char text[256]; u_note(index, out[i].note, text, sizeof text);
         int unavailable = (out[i].note & 255) == RM_CUBICEOS_NOTE_UNAVAILABLE;
         for (size_t j = 0; j < 2U; ++j) {
+            double number = j == 0U ? out[i].value : out[i].std_dev;
             cells[3U * i + j] = unavailable ? (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr}
-                                            : (XLOPER12){.val.num = j == 0U ? out[i].value : out[i].std_dev, .xltype = xltypeNum};
+                                            : (XLOPER12){.val.num = number, .xltype = xltypeNum};
         }
         u_text(&cells[3U * i + 2U], notes[i], text);
     }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)n; result.val.array.columns = 3; return &result;
 }
+/* The exact arguments: family (the first number, or the second after a form), form and phase. */
+static int u_exact(unsigned index, const Arg *a, size_t form_at, int32_t *family, int32_t *form, int32_t *phase) {
+    int has_family = index != 8U && index != 11U && index != 5U && index != 6U && index != 7U;
+    int has_form = index == 11U || (index >= 12U && index <= 15U);
+    if (has_family && !integer(a[0].v[0], 3, family)) { return 0; }
+    if (has_form && !integer(a[form_at].v[0], 2, form)) { return 0; }
+    if (index == 10U && !integer(a[3].v[0], 2, phase)) { return 0; }
+    return !(index == 14U || index == 15U) || integer(a[5].v[0], 2, phase);
+}
 static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t count) {
     Arg a[U_MAX_ARGS] = {{{0}, 0}}; rm_measured_out out[3] = {{0}}; size_t n = 1; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
     if (!u_args(index, in, count, a)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    /* The exact arguments: family (the first number, or the second after a form), form and phase. */
     int32_t family = 0; int32_t form = 0; int32_t phase = 0; const double *f = a[0].v;
-    int has_family = index != 8U && index != 11U && index != 5U && index != 6U && index != 7U;
     size_t form_at = index == 11U ? 0U : 1U;
-    if (index >= 12U && index <= 15U) { form_at = 1U; }
-    if (has_family && !integer(a[0].v[0], 3, &family)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    if ((index == 11U || (index >= 12U && index <= 15U)) && !integer(a[form_at].v[0], 2, &form)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    if (index == 10U && !integer(a[3].v[0], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    if ((index == 14U || index == 15U) && !integer(a[5].v[0], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (!u_exact(index, a, form_at, &family, &form, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     if (index == 11U || (index >= 12U && index <= 15U)) { f = a[form_at].v; }
     rm_cubiceos_component_u comp = {{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}};
     switch (index) {
@@ -242,7 +251,7 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
         rm_cubiceos_roots roots = {0};
         if (index == 9U) {
             code = rm_cubiceos_z_roots_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL);
-            if (code == 0) { code = rm_cubiceos_z_roots(family, a[1].v[0], a[2].v[0], &roots, NULL); n = code == 0 ? (size_t)roots.count : 0U; }
+            if (code == 0) { code = rm_cubiceos_z_roots(family, a[1].v[0], a[2].v[0], &roots, NULL); n = code == 0 ? roots.count : 0U; }
             if (code == 0 && n == 0U) { code = RM_CUBICEOS_NO_VALUE; }
         } else { code = rm_cubiceos_z_phase_u(family, measured(&a[1], &a[4]), measured(&a[2], &a[5]), phase, out, NULL); }
         break;
