@@ -17,3 +17,5 @@ cobc -x -free -I "$root/copy" -o "$out/reference" "$here/reference.cob" "$here/r
 "$out/reference" "${RICEMATH_CUBIC_EOS_DATA:-$root/../tests/data}"
 cobc -x -free -static -I "$root/copy" -o "$out/uncertain" "$root/examples/uncertain.cob" "$lib" -ldl -lpthread -lm
 "$out/uncertain" | grep -q "same_value TRUE"
+cobc -x -free -static -Wall -I "$root/copy" -o "$out/functions" "$here/functions.cob" "$here/rmfn.c" "$lib" -ldl -lpthread -lm
+"$out/functions" "${RICEMATH_CUBIC_EOS_DATA:-$root/../tests/data}"

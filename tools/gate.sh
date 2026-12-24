@@ -25,7 +25,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
   wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc; do
@@ -302,6 +302,14 @@ awk '/^<!-- expected output of capi\/examples\/example_uncertain.c -->$/ { marke
 test -s target/capi/example_uncertain.expected
 target/capi/example_uncertain > target/capi/example_uncertain.actual
 diff -u target/capi/example_uncertain.expected target/capi/example_uncertain.actual
+
+step "COBOL: GnuCOBOL 3 or later builds and runs all tests of cobol/ against the C library"
+cobc_major=$(cobc --version | sed -nE '1s/^[^0-9]*([0-9]+)\..*/\1/p')
+test -n "$cobc_major" && test "$cobc_major" -ge 3 || fail "required GnuCOBOL 3 or later (cobc)"
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/cobol/fixture_results.tsv
+RICEMATH_CUBIC_EOS_DATA="$PWD/tests/data" COBOL_BUILD_DIR="$PWD/target/cobol" \
+  cobol/tests/run.sh target/cobol/fixture_results.tsv target/release/libricemath_cubic_eos_capi.a
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1

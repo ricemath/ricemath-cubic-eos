@@ -110,7 +110,7 @@ int rmfn_list(const int *row, const int *col, double *out, const int *max)
     return parse_list(f, out, *max);
 }
 
-/* 0: the field is "-"; 1 to 6: InvalidInput on z, w, t, p, work, out; 7: x; 8: y; 9: other name; 20: no value. */
+/* 0: the field is "-" or a number; 1 to 6: InvalidInput on z, w, t, p, work, out; 7: x; 8: y; 9: other name; 20: no value. */
 int rmfn_err(const int *row, const int *col)
 {
     static const char *const names[] = {"z", "w", "t", "p", "work", "out", "x", "y"};
@@ -123,7 +123,7 @@ int rmfn_err(const int *row, const int *col)
         return 20;
     }
     if (strncmp(f, "InvalidInput:", 13) != 0) {
-        return 9;
+        return 0;
     }
     f += 13;
     for (i = 0; i < 8; i++) {
