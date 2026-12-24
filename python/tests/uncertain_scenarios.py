@@ -1,4 +1,4 @@
-# pyright: reportCallIssue=false, reportArgumentType=false, reportAttributeAccessIssue=false
+# pyright: reportCallIssue=false, reportArgumentType=false, reportAttributeAccessIssue=false, reportIndexIssue=false
 """Offline checks of the measured scalar path of the Python binding; prints `OK <scenario>` lines.
 
 Arguments: the repository root and the reference table. Each scenario of the task has one function.
@@ -232,34 +232,25 @@ def scenario_correlation() -> None:
     print("OK Python preserves correlations")
 
 
+def expect_error(kind: type[Exception], word: str, call: Callable[[], object]) -> None:
+    """Check that `call` raises `kind` and its message holds `word`."""
+    try:
+        call()
+    except kind as e:
+        if word not in str(e):
+            raise AssertionError(str(e)) from e
+    else:
+        msg = f"no {kind.__name__} for {word}"
+        raise AssertionError(msg)
+
+
 def scenario_invalid() -> None:
     """Run one scenario and print its OK line."""
     comp = eos.Component(190.564, 4599200.0, 0.01142)
     for bad in (-1.0, math.inf, math.nan):
-        try:
-            eos.pure_a(1, comp, inp(0, 150.0, bad))
-        except ValueError as e:
-            if "std_dev" not in str(e):
-                raise AssertionError(str(e)) from e
-        else:
-            msg = "bad std_dev accepted"
-            raise AssertionError(msg)
-    try:
-        eos.pure_a(1, comp, inp(0, -5.0, 1.0))
-    except eos.CubicEosError as e:
-        if "t" not in str(e):
-            raise AssertionError(str(e)) from e
-    else:
-        msg = "bad nominal accepted"
-        raise AssertionError(msg)
-    try:
-        eos.rachford_rice([inp(0, 0.5, 0.1), 0.5], [1.0, 1.0])
-    except TypeError as e:
-        if "array" not in str(e):
-            raise AssertionError(str(e)) from e
-    else:
-        msg = "array element accepted"
-        raise AssertionError(msg)
+        expect_error(ValueError, "std_dev", lambda bad=bad: eos.pure_a(1, comp, inp(0, 150.0, bad)))
+    expect_error(eos.CubicEosError, "t", lambda: eos.pure_a(1, comp, inp(0, -5.0, 1.0)))
+    expect_error(TypeError, "array", lambda: eos.rachford_rice([inp(0, 0.5, 0.1), 0.5], [1.0, 1.0]))
     print("OK Python rejects invalid inputs")
 
 

@@ -5,6 +5,7 @@ module is reached only after the numeric path rejects an argument.
 """
 
 import ctypes
+import dataclasses
 import math
 import typing
 import warnings
@@ -194,7 +195,13 @@ def _build(
     nominal: list[float],
     outputs: tuple[ctypes.Array, ctypes.Array, ctypes.Array],
 ) -> object:
-    name, plain, arguments, params, lib = call.name, call.plain, call.arguments, call.params, call.lib
+    name, plain, arguments, params, lib = (
+        call.name,
+        call.plain,
+        call.arguments,
+        call.params,
+        call.lib,
+    )
     value, grad, note = outputs
     n, m = len(flat), len(names)
     count = m
