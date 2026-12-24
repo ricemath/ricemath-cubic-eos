@@ -53,7 +53,7 @@ def main() -> None:
         function = getattr(eos, name)
         plain = function(*args(x0))
         reading = Reading(x0, 1.0, std_dev=0.01 * x0)
-        measured = function(*args(cast(Any, reading)))
+        measured = function(*args(cast("Any", reading)))
         assert measured.value == plain, name
         assert reading.nominal == x0, name
         h = 1e-6 * x0
