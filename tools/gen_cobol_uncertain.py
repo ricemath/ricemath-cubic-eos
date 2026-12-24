@@ -76,9 +76,7 @@ def paragraph(spec: tuple) -> list[str]:
     """Lines of one RM-<NAME>-U paragraph."""
     name, pre, comp, reals, phase, nout = spec
     para = "RM-" + name.upper().replace("_", "-") + "-U"
-    args = []
-    for a in pre:
-        args.append(f"BY VALUE RMU-{a.upper()}")
+    args = [f"BY VALUE RMU-{a.upper()}" for a in pre]
     if phase:
         args.append("BY VALUE RMU-PHASE")
     args += [
@@ -103,7 +101,7 @@ def paragraph(spec: tuple) -> list[str]:
         f'           CALL "rm_cubiceos_{name}_propagate" USING',
     ]
     lines += [f"               {a}" for a in args]
-    lines += ["               RETURNING RMU-STAT", f"           .", ""]
+    lines += ["               RETURNING RMU-STAT", "           .", ""]
     return lines
 
 
@@ -116,7 +114,7 @@ def proc_text() -> str:
     for spec in PROCEDURES:
         lines += paragraph(spec)
     lines += [
-        "      *> Text, kind and input position (1-based, 0 for none) of a note code in RMU-NOTE-IN.",
+        "      *> Text, kind and input position (1-based, 0: none) of the note code in RMU-NOTE-IN.",
         "       RM-NOTE-TEXT-U.",
         '           CALL "rm_cubiceos_note_text" USING BY VALUE RMU-NOTE-IN',
         "               RETURNING RMU-NOTE-PTR",
