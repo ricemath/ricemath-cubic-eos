@@ -2142,7 +2142,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_saturation_temperature_f32_propagate
-    function c_cubiceos_note_text(note) bind(c, name="rm_cubiceos_note_text") result(text)
+    function c_cubiceos_note_text(note) bind(c, name="rm_cubiceos_note_text") &
+      result(text)
       import
       integer(c_int32_t), value :: note
       type(c_ptr) :: text
