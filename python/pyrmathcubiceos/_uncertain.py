@@ -69,7 +69,9 @@ def _number(value: object, name: str, what: str) -> float:
         raise TypeError(msg) from None
 
 
-def _flatten(params: tuple[str, ...], arguments: dict[str, object]) -> list[tuple[str, object]]:
+def _flatten(
+    params: tuple[str, ...], arguments: dict[str, object]
+) -> list[tuple[str, object]]:
     """The measured positions in C order: (input name, caller's object)."""
     flat: list[tuple[str, object]] = []
     for param in params:
@@ -83,7 +85,9 @@ def _flatten(params: tuple[str, ...], arguments: dict[str, object]) -> list[tupl
     return flat
 
 
-def _correlation(flat: list[tuple[str, object]], std: list[float]) -> list[float] | None:
+def _correlation(
+    flat: list[tuple[str, object]], std: list[float]
+) -> list[float] | None:
     """The row-major matrix from the caller's `covariance` method, or None without one."""
     n = len(flat)
     if not any(callable(getattr(v, "covariance", None)) for _, v in flat):
@@ -96,7 +100,9 @@ def _correlation(flat: list[tuple[str, object]], std: list[float]) -> list[float
             if i == j or not (is_measured(vi) and is_measured(vj)) or not callable(cov):
                 continue
             if std[i] > 0.0 and std[j] > 0.0:
-                corr[i * n + j] = _number(cov(vj), flat[i][0], "covariance") / (std[i] * std[j])
+                corr[i * n + j] = _number(cov(vj), flat[i][0], "covariance") / (
+                    std[i] * std[j]
+                )
     return corr
 
 
@@ -143,7 +149,9 @@ def propagate(
     out_value, out_std = (real * m)(), (real * m)()
     out_grad, out_note = (real * (m * n))(), (ctypes.c_int32 * m)()
     exact_args = [
-        _number(arguments[p], p, "value") if p in {"f1", "f2", "f3"} else int(arguments[p])  # type: ignore[call-overload]
+        _number(arguments[p], p, "value")
+        if p in {"f1", "f2", "f3"}
+        else int(arguments[p])  # type: ignore[call-overload]
         for p in params
         if p in EXACT
     ]
@@ -161,7 +169,11 @@ def propagate(
     cfunction = getattr(lib, f"rm_cubiceos_{name}_propagate{suffix}")
     pointer = ctypes.POINTER(real)
     cfunction.argtypes = [
-        *(real if p in {"f1", "f2", "f3"} else ctypes.c_int32 for p in params if p in EXACT),
+        *(
+            real if p in {"f1", "f2", "f3"} else ctypes.c_int32
+            for p in params
+            if p in EXACT
+        ),
         *(pointer,) * 3,
         *(pointer,) * 3,
         ctypes.POINTER(ctypes.c_int32),
@@ -207,7 +219,9 @@ def _build(
     count = m
     if name == "z_roots":
         exact = {p: arguments[p] for p in params if p in EXACT}
-        count = typing.cast("typing.Any", plain(exact["family"], nominal[0], nominal[1])).count
+        count = typing.cast(
+            "typing.Any", plain(exact["family"], nominal[0], nominal[1])
+        ).count
     results: list[object] = []
     unavailable: dict[str, str] = {}
     text = lib.rm_cubiceos_note_text
@@ -222,7 +236,9 @@ def _build(
         if kind == 1:
             field = flat[position][0] if 0 <= position < n else "input"
             warnings.warn(
-                NearLimitWarning(f"near_limit: {name}: input {field} is near a limit or corner"),
+                NearLimitWarning(
+                    f"near_limit: {name}: input {field} is near a limit or corner"
+                ),
                 stacklevel=4,
             )
         terms = (

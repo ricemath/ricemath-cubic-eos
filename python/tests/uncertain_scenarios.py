@@ -6,6 +6,7 @@ Arguments: the repository root and the reference table. Each scenario of the tas
 
 import ctypes
 import inspect
+import itertools
 import math
 import pathlib
 import sys
@@ -71,7 +72,7 @@ def build(name, row, make):
     """Arguments of one call; `make(i, x)` gives each measured input."""
     _, family, form, phase, ins, _, _, _ = row
     xs = [float(v) for v in ins.split(",")]
-    made = [make(i, x) for i, x in enumerate(xs)]
+    made = list(itertools.starmap(make, enumerate(xs)))
     it = iter(made)
     code, f1, f2, f3 = form_args(form) if form != "-" else (0, 0.0, 0.0, 0.0)
     args = []
@@ -96,7 +97,9 @@ OUTS = {"z_l": 0, "z_v": 1, "value": 0, "d1": 1, "d2": 2, "ln_phi": 0}
 
 def pick(name, output, result, value):
     if name == "z_roots":
-        return min((r for r in result.z if r is not None), key=lambda r: abs(r.val - value))
+        return min(
+            (r for r in result.z if r is not None), key=lambda r: abs(r.val - value)
+        )
     if name in {"saturation_z", "alpha_derivs", "pure_a_derivs", "ln_phi_alpha"}:
         return result[OUTS.get(output, 1)]
     return result
@@ -187,7 +190,7 @@ def scenario_correlation():
     pc = inp(1, 1e6, 1e4, lambda other: 0.5 * 1.0 * 1e4)
     eos.wilson_k(comp, tc, pc)
     matrix = list(seen[-1][-6])
-    assert matrix[3 * 5 + 4] == 0.5 and matrix[4 * 5 + 3] == 0.5 and matrix[0] == 1.0
+    assert matrix[3 * 5 + 4] == matrix[4 * 5 + 3] == 0.5 and matrix[0] == 1.0
     _uncertain._invoke = original
     # one measured input shared by two calls: the difference has the combined derivative.
     shared = inp(2, 150.0, 1.0)
@@ -229,7 +232,9 @@ def scenario_limits():
         warnings.simplefilter("always")
         eos.alpha(2, 0.2, inp(0, 0.8, 0.5))
     assert [w.category for w in seen] == [eos.NearLimitWarning]
-    assert issubclass(eos.NearLimitWarning, UserWarning) and "near_limit" in str(seen[0].message)
+    assert issubclass(eos.NearLimitWarning, UserWarning) and "near_limit" in str(
+        seen[0].message
+    )
     print("OK Python limits and corners")
 
 
@@ -250,7 +255,8 @@ def scenario_overloads():
             plain = text.index(f"@overload\ndef {name}{suffix}(")
             second = text.index(f"@overload\ndef {name}{suffix}(", plain + 10)
             assert (
-                "Measured" not in text[plain:second] and "Measured" in text[second : second + 400]
+                "Measured" not in text[plain:second]
+                and "Measured" in text[second : second + 400]
             )
     print("OK Python overload order")
 
