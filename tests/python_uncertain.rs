@@ -1,6 +1,6 @@
 //! Given the Python binding, prove the measured scalar path with offline test doubles.
 //!
-//! Each scenario of `tests/python_uncertain/check.py` prints one `OK <scenario>` line. The check
+//! Each scenario of `python/tests/uncertain_scenarios.py` prints one `OK <scenario>` line. The check
 //! builds the C library of `capi/`, then runs the script with `python3 -I`.
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -42,7 +42,7 @@ fn python_measured_scalar_scenarios_pass() {
     };
     let output = Command::new("python3")
         .arg("-I")
-        .arg(root.join("tests/python_uncertain/check.py"))
+        .arg(root.join("python/tests/uncertain_scenarios.py"))
         .arg(root)
         .arg(root.join("tests/data/uncertain_reference.tsv"))
         .env("RICEMATH_CUBIC_EOS_LIB", lib)
@@ -51,7 +51,7 @@ fn python_measured_scalar_scenarios_pass() {
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "check.py failed:\n{text}\n{}",
+        "uncertain_scenarios.py failed:\n{text}\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     for scenario in SCENARIOS {
