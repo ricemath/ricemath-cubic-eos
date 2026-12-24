@@ -31,3 +31,4 @@ Fixed capi measured.rs: phase must follow measured inputs (matches header). Reru
 - 2026-12-24T22:06:06Z launcher: no commit for 60 s; 1877 s elapsed. Files changed so far: capi/src/propagate/measured.rs, docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
 - 2026-12-24T22:07:08Z launcher: no commit for 61 s; 1938 s elapsed. Files changed so far: capi/src/propagate/measured.rs, docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
 - 2026-12-24T22:08:08Z launcher: no commit for 60 s; 1999 s elapsed. Files changed so far: capi/src/propagate/measured.rs, docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
+- 2026-12-24T22:09:09Z launcher: no commit for 60 s; 2059 s elapsed. Files changed so far: capi/src/propagate/measured.rs, docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
