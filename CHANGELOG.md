@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Python: the 19 functions with a C `_propagate` form accept measured scalar inputs (objects with `nominal` and `std_dev`) under the same name; the plain path does not change. New `NearLimitWarning`, `UncertainTuple` and `UncertainRoots`.
 - The C release archive holds `ricemath_cubic_eos_uncertain.h` beside the plain header. `docs/c-api.md` has the section "Numbers with an uncertainty", and `capi/examples/example.c` shows note handling.
 
 - Add Rust `_u` and `_propagate` forms of `z_roots`, `z_phase`, `saturation_pressure`, `saturation_z` and `saturation_temperature`; the plain calls do not change.
