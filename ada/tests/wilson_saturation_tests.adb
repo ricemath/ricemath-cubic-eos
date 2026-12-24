@@ -17,9 +17,9 @@ package body Wilson_Saturation_Tests is
       package Ops is new Float_Ops (Real);
       subtype Vec is N.Real_Array;
       use Fixture_Reader;
-      Cases : constant Table := Read ("tests/fixtures/cases.tsv");
-      Rows  : constant Table := Read (Path);
-      Eps   : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
+      Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
+      Rows   : constant Table := Read (Path);
+      Eps    : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
       function Parse (Text : String) return Vec;
       function Parse (Text : String) return Vec is
          use type Vec;
@@ -84,20 +84,20 @@ package body Wilson_Saturation_Tests is
          else
             Assert
               (Got.Kind /= Success
-               and then
-                 (case Got.Kind is
-                    when Invalid_Input => "InvalidInput:" & Got.Fault.Name,
-                    when No_Value => "NoValue",
-                    when others => "other")
-                 = Want,
+               and then (case Got.Kind is
+                           when Invalid_Input =>
+                             "InvalidInput:" & Got.Fault.Name,
+                           when No_Value      => "NoValue",
+                           when others        => "other")
+                        = Want,
                "error row" & Row'Image);
             Errors := Errors + 1;
          end if;
       end Check;
    begin
       for Row in 1 .. Row_Count (Rows) loop
-         if Field (Rows, Row, 1) in
-              "wilson_bubble_temperature" | "wilson_dew_temperature"
+         if Field (Rows, Row, 1)
+            in "wilson_bubble_temperature" | "wilson_dew_temperature"
          then
             Check (Row);
          end if;
@@ -105,19 +105,18 @@ package body Wilson_Saturation_Tests is
       Assert (Values = 60 and Errors = 10, "row counts");
       --  An empty feed and a bad component give Invalid_Input.
       declare
-         C : constant N.Component := (300.0, 4.0E6, 0.1);
+         C   : constant N.Component := (300.0, 4.0E6, 0.1);
          Bad : constant N.Component := (0.0, 4.0E6, 0.1);
-         R1 : constant N.Scalar_Result :=
+         R1  : constant N.Scalar_Result :=
            W.Wilson_Bubble_Temperature ([C], [0.0], 4.0E6);
-         R2 : constant N.Scalar_Result :=
+         R2  : constant N.Scalar_Result :=
            W.Wilson_Dew_Temperature ([Bad], [1.0], 4.0E6);
-         R3 : constant N.Scalar_Result :=
+         R3  : constant N.Scalar_Result :=
            W.Wilson_Dew_Temperature ([C], [1.0], 4.0E6);
       begin
          Assert
            (R1.Kind = Invalid_Input and then R1.Fault.Name = "x", "x sum");
-         Assert
-           (R2.Kind = Invalid_Input and then R2.Fault.Name = "tc", "tc");
+         Assert (R2.Kind = Invalid_Input and then R2.Fault.Name = "tc", "tc");
          Assert
            (R3.Kind = Success
             and then abs (R3.Value - 300.0) <= 1.0E3 * Ops.Epsilon * 300.0,

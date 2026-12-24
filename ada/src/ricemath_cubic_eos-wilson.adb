@@ -76,10 +76,10 @@ is
       Value : out Real;
       Slope : out Real)
    is
-      Sign : constant Real := (if Dew then -1.0 else 1.0);
-      Peak : Real := -Real'Last;
-      Sum  : Real := 0.0;
-      Der  : Real := 0.0;
+      Sign     : constant Real := (if Dew then -1.0 else 1.0);
+      Peak     : Real := -Real'Last;
+      Sum      : Real := 0.0;
+      Der      : Real := 0.0;
       procedure Term (I : Positive; Z, D : out Real);
       procedure Term (I : Positive; Z, D : out Real) is
          C : constant N.Component := Comps (I);
@@ -119,16 +119,16 @@ is
      (Comps : N.Component_Array; F : N.Real_Array; P : Real; Dew : Boolean)
       return Result
    is
-      Name    : constant String := (if Dew then "y" else "x");
-      Missing : constant Result :=
+      Name                 : constant String := (if Dew then "y" else "x");
+      Missing              : constant Result :=
         E.From_Error
           (Failure
              (No_Value, "no finite positive Wilson saturation temperature"));
-      Floor   : Real := 0.0;
-      Hi      : Real := 0.0;
-      Lo      : Real := 0.0;
+      Floor                : Real := 0.0;
+      Hi                   : Real := 0.0;
+      Lo                   : Real := 0.0;
       U, Next, R, D, Total : Real;
-      Bracketed : Boolean := False;
+      Bracketed            : Boolean := False;
       procedure Oriented (V : Real; Val, Slope : out Real);
       procedure Oriented (V : Real; Val, Slope : out Real) is
       begin
