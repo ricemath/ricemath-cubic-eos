@@ -56,6 +56,7 @@ my @TABLE = (
     [ 'dew_pressure',              'm v r i O',     'mix y t work x',       'r' ],
     [ 'pt_flash',                  'm v r r i o O', 'mix z t p work x y',   'flash' ],
 );
+my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
 my %NUMBER = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _ptr {
@@ -171,7 +172,6 @@ my %MEASURED  = map { ( $_ => 1 ) } qw(
     wilson_k wilson_ln_k wilson_pressure saturation_pressure saturation_z saturation_temperature
 );
 my %LABELS    = ( saturation_z => [qw( liquid vapor )], z_roots => [qw( 0 1 2 )] );
-my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
 my $UNAVAILABLE = 'a formula jump lies within the uncertainty of an input';
 my %PLAIN;
 
