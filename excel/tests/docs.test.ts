@@ -74,7 +74,16 @@ await test("Given the guide, when inspected, then sections, owner steps and ever
   const documented = [...doc.matchAll(/^### `CUBICEOS\.(\w+)`$/gm)].map(
     (match): string => match[1] ?? "",
   );
-  assert.deepEqual(documented.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  const ids = metadata.functions.map((fn): string => fn.id);
+  assert.deepEqual(
+    documented.sort(),
+    ids.filter((id): boolean => !id.endsWith("_U")).sort(),
+  );
+  // The _U functions are described in the Uncertainty section, not as plain functions.
+  const section = doc.split("\n## Uncertainty\n")[1];
+  assert.ok(section, "missing Uncertainty section");
+  for (const id of ids.filter((name): boolean => name.endsWith("_U")))
+    assert.ok(section.includes(`CUBICEOS.${id}`), id);
 });
 
 await test("Given each function example, when replayed, then its formula and value are in the example output", async (): Promise<void> => {
