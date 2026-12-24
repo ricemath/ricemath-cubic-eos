@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 const js = join(root, "wasm/js");
 const readme = readFileSync(join(js, "README.md"), "utf8");
 const SECTIONS = ["# @ricemath/cubic-eos, for JavaScript and TypeScript", "## Install", "## Quick start", "## Functions",
-  "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"];
+  "## Numbers with an uncertainty", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"];
 const OLD_NAME = "ricemath-cubic-eos-rust";
 
 // Throws an error that names the line when a line has the old repository name or a link without https://.

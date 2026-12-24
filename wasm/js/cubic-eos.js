@@ -137,6 +137,109 @@ const unpack = (name, r) => {
   }
 };
 
+// ---- Measured inputs: { value, stdDev } records mixed with numbers (see docs/wasm.md) ----
+const EXACT = new Set(["family", "form", "phase"]);
+const STATUS_NAMES = {7: "bad_std_dev", 8: "bad_correlation", 9: "unavailable"};
+/** Output names of the functions with several outputs; the others have one unnamed output. */
+const OUTPUTS = {
+  alpha_derivs: ["value", "d1", "d2"], pure_a_derivs: ["value", "d1", "d2"], ln_phi_alpha: ["ln_phi", "z"],
+};
+const UNAVAILABLE_REASON = "a formula jump lies within the uncertainty of an input";
+
+/**
+ * True when a scalar slot (or a component field) holds a non-number: only then are records inspected.
+ * @param {string[]} names @param {any[]} args
+ */
+const wantsUncertain = (names, args) => {
+  for (let i = 0; i < names.length; i++) {
+    const a = args[i];
+    if (typeof a === "number" || EXACT.has(names[i])) continue;
+    if (names[i] === "comp") {
+      if (a && (typeof a.tc !== "number" || typeof a.pc !== "number" || typeof a.omega !== "number")) return true;
+    } else if (a !== null && typeof a === "object") return true;
+  }
+  return false;
+};
+
+/** @param {any} a */
+const isUncertainObject = a => a.constructor?.name === "Uncertain" || typeof a.stdDev === "function" ||
+  typeof a.std_dev === "function" || typeof a.value === "function";
+
+/** @param {string} name @param {any} a @returns {[number, number]} */
+const measure = (name, a) => {
+  if (typeof a === "number") return [a, 0];
+  if (a === null || typeof a !== "object")
+    throw new CubicEosError(1, "invalid_input", name, "expected a number or a { value, stdDev } record");
+  if (isUncertainObject(a))
+    throw new CubicEosError(1, "invalid_input", name,
+      "a RiceMath Uncertain object would lose its correlations; pass independent { value, stdDev } records");
+  if (typeof a.value !== "number") throw new CubicEosError(1, "invalid_input", name, "value must be a number");
+  const sd = a.stdDev;
+  if (typeof sd !== "number" || !(sd >= 0) || sd === Infinity)
+    throw new CubicEosError(7, "bad_std_dev", "std_dev", "std_dev is negative, infinite or NaN");
+  return [a.value, sd];
+};
+
+/**
+ * Split call arguments into the plain argument list, the standard deviations and the input names.
+ * @param {string[]} names @param {any[]} args
+ */
+const flatten = (names, args) => {
+  if (args.length !== names.length) throw new CubicEosError(100, "bad_call", "", "wrong argument count");
+  /** @type {number[]} */ const plain = [];
+  /** @type {number[]} */ const deviations = [];
+  /** @type {string[]} */ const inputs = [];
+  /** @param {string} n @param {any} a */
+  const one = (n, a) => {
+    const [value, sd] = measure(n, a);
+    plain.push(value); deviations.push(sd); inputs.push(n);
+  };
+  names.forEach((name, i) => {
+    const a = args[i];
+    if (name === "comp") {
+      if (a === null || typeof a !== "object") throw new CubicEosError(1, "invalid_input", name, "expected a component");
+      if (isUncertainObject(a))
+        throw new CubicEosError(1, "invalid_input", name, "a RiceMath Uncertain object would lose its correlations");
+      one("tc", a.tc); one("pc", a.pc); one("omega", a.omega);
+    } else if (name === "form") plain.push(...a);
+    else if (EXACT.has(name)) plain.push(a);
+    else one(name, a);
+  });
+  return {plain, deviations, inputs};
+};
+
+/**
+ * Build the result of a measured call from the flat list of the module.
+ * @param {string} name @param {number[]} r @param {string[]} inputs @param {number[]} plain
+ * @param {(n: string, a: number[]) => number[]} call
+ */
+const measuredResult = (name, r, inputs, plain, call) => {
+  const width = 3 + inputs.length, count = r.length / width;
+  /** @type {{kind: string, input: string, message: string}[]} */ const warnings = [];
+  /** @type {Record<string, string>} */ const unavailable = {};
+  const labels = OUTPUTS[/** @type {keyof typeof OUTPUTS} */ (name)];
+  const outputs = Array.from({length: count}, (_, k) => {
+    const row = r.slice(k * width, (k + 1) * width), note = row[2];
+    const label = labels ? labels[k] : String(k);
+    if ((note & 255) === 2) { unavailable[label] = UNAVAILABLE_REASON; return null; }
+    if ((note & 255) === 1) {
+      const input = inputs[(note >> 8) - 1] ?? "";
+      if (!warnings.some(w => w.input === input))
+        warnings.push({kind: "near_limit", input, message: `near_limit: ${input} is within two standard deviations of a limit or corner`});
+    }
+    return Object.freeze({value: row[0], stdDev: row[1], gradient: Object.freeze(row.slice(3))});
+  });
+  for (const w of warnings) console.warn(w.message);
+  const extra = {warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable)};
+  if (labels) return Object.freeze({...Object.fromEntries(labels.map((l, k) => [l, outputs[k]])), ...extra});
+  if (name === "z_roots") {
+    const n = call(name, plain)[0];
+    return Object.freeze({count: n, z: Object.freeze(outputs.slice(0, n)), ...extra});
+  }
+  if (name === "saturation_z") return Object.freeze({z: Object.freeze(outputs), ...extra});
+  return Object.freeze({.../** @type {NonNullable<(typeof outputs)[0]>} */ (outputs[0]), ...extra});
+};
+
 /** File name of the module packaged next to this file by wasm/build-npm.sh. */
 const PACKAGED = "cubic-eos.wasm";
 
@@ -179,6 +282,9 @@ export async function load(source) {
   };
   const functionNames = Object.freeze(Array.from({length: e.rm_cubiceos_wasm_function_count()},
     (_, i) => string(e.rm_cubiceos_wasm_function_name(i))));
+  const measuredNames = new Set(Array.from({length: e.rm_cubiceos_wasm_u_count()},
+    (_, i) => string(e.rm_cubiceos_wasm_u_name(i))));
+  const measuredIds = Array.from(measuredNames);
   const version = string(e.rm_cubiceos_wasm_version());
   /** @param {boolean} single */
   const precision = single => {
@@ -201,10 +307,34 @@ export async function load(source) {
       const result = e.rm_cubiceos_wasm_result_ptr(), length = e.rm_cubiceos_wasm_result_len();
       return Array.from(new Float64Array(e.memory.buffer, result, length));
     };
+    /** @param {string} name @param {number[]} args @returns {number[]} */
+    const callMeasured = (name, args) => {
+      const id = measuredIds.indexOf(name);
+      const ptr = e.rm_cubiceos_wasm_args(args.length);
+      if (ptr === 0) throw new CubicEosError(100, "bad_call");
+      new Float64Array(e.memory.buffer, ptr, args.length).set(args);
+      const status = single ? e.rm_cubiceos_wasm_call_u_f32(id) : e.rm_cubiceos_wasm_call_u(id);
+      if (status !== 0) {
+        const detail = e.rm_cubiceos_wasm_error_ptr();
+        const input = string(detail + 48, 32), reason = string(detail + 80, 128);
+        const named = /** @type {Record<number, string>} */ (STATUS_NAMES)[status & 255];
+        throw new CubicEosError(status, named ?? string(e.rm_cubiceos_wasm_status_name(status)), input, reason);
+      }
+      const result = e.rm_cubiceos_wasm_result_ptr(), length = e.rm_cubiceos_wasm_result_len();
+      return Array.from(new Float64Array(e.memory.buffer, result, length));
+    };
     /** @type {Record<string, (...args: any[]) => any>} */
     const functions = {call};
-    for (const [member, name, parameters] of members)
-      functions[member] = (...args) => unpack(name, call(name, pack(parameters.split(" "), args)));
+    for (const [member, name, parameters] of members) {
+      const names = parameters.split(" ");
+      /** @param {any[]} args */
+      const plainCall = (...args) => unpack(name, call(name, pack(names, args)));
+      functions[member] = !measuredNames.has(name) ? plainCall : (...args) => {
+        if (!wantsUncertain(names, args)) return plainCall(...args);
+        const {plain, deviations, inputs} = flatten(names, args);
+        return measuredResult(name, callMeasured(name, [...plain, ...deviations]), inputs, plain, call);
+      };
+    }
     return Object.freeze(functions);
   };
   return Object.freeze({version, exports: instance.exports, functionNames, f64: precision(false), f32: precision(true)});

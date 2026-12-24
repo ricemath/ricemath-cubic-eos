@@ -1368,6 +1368,70 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. A plain call gives the same result bits, the same errors and the same types as before.
+
+Use the same function names to give an input a standard deviation. Write the input as a `{ value, stdDev }` record. You can mix records and plain numbers in one call. A plain number is exact (standard deviation 0). A record is checked only when an argument is not a number.
+
+### Plain and measured calls side by side
+
+```js
+import { load } from "@ricemath/cubic-eos";
+
+const m = await load();
+const methane = { tc: 190.564, pc: 4.5992e6, omega: 0.01142 };
+
+// Plain call: a number
+console.log(m.f64.pureA(2, methane, 250));
+
+// Measured call: same name and argument order; tc and t are records, pc and omega stay exact
+const r = m.f64.pureA(2, { tc: { value: 190.564, stdDev: 0.5 }, pc: 4.5992e6, omega: 0.01142 },
+  { value: 250, stdDev: 2 });
+console.log(r.value, r.stdDev);
+console.log(r.gradient);
+```
+
+```text
+0.22192806471008755
+0.22192806471008755 0.0016717491796528804
+[
+  0.0028839825838023266,
+  -4.825362339321785e-8,
+  -0.10511448611868106,
+  -0.0004229085107181258
+]
+```
+
+The nominal `value` has the same bits as the plain result. The result also has `stdDev` and `gradient`. The gradient has one entry for each measured input, in plain argument order (for a component: `tc`, `pc`, `omega`, then the other inputs). A function with several outputs gives one such record for each output (`value`, `d1`, `d2` for `alphaDerivs`; a `z` list for `zRoots` and `saturationZ`). An output that is not available is `null`, and `unavailable` holds its reason. A result also has `warnings`.
+
+### Independence
+
+The library treats the inputs as independent. The variance is the sum of the squares of the gradient entries times the deviations. An exact input adds zero. A temperature deviation is a difference in the unit of the input. The library does not accept a RiceMath `Uncertain` object, because the conversion would lose the correlations. Use records.
+
+### Correlated inputs
+
+If two inputs are correlated, use the gradient of the result. With correlation `rho` between `tc` and `t`:
+
+```js
+const [gTc, , , gT] = r.gradient;
+const rho = 0.5;
+const variance = (gTc * 0.5) ** 2 + (gT * 2) ** 2 + 2 * rho * gTc * 0.5 * gT * 2;
+console.log(Math.sqrt(variance));
+```
+
+```text
+0.001255023720977904
+```
+
+### Limits, corners and jumps
+
+- A negative, infinite or NaN `stdDev` throws `CubicEosError` with the input `std_dev`.
+- A nominal value out of range throws `CubicEosError`, as in a plain call.
+- If the interval of two standard deviations leaves the range of a valid input, the call gives the full result. `warnings` names the input in a `near_limit` entry, and `console.warn` prints the same text.
+- Near a formula switch with a small step, the call compares the nearby side combinations. The result has a `near_limit` warning and a larger `stdDev`.
+- Near a formula switch with a large step (a jump), the affected output is `null` and `unavailable` gives the reason. If no output is available, the call throws `CubicEosError` with the code `unavailable`.
+
 ## Errors
 
 A failed call throws `CubicEosError`. It has these fields:
