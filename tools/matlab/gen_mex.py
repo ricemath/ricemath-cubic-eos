@@ -254,7 +254,7 @@ def exact_names(name: str) -> list:
     return names[:names.index("value")]
 
 
-def uncertain_adapter(name: str, args: list, exact: list, *, single: bool) -> str:
+def uncertain_adapter(name: str, args: list, exact: list, *, single: bool) -> tuple:
     """Write a measured adapter that passes plain-order values to the C propagate call."""
     suffix, real = ("_f32", "float") if single else ("", "double")
     flat = []
@@ -289,7 +289,8 @@ def uncertain_adapter(name: str, args: list, exact: list, *, single: bool) -> st
               f"    return uresult(mxGetClassID(in[0]), {width}, {count}, names_{name}, "
               "dv, ds, dg, on);"]
     quoted = ", ".join(f'"{names[j]}"' for j in live)
-    return (f"static const char *const names_{name}[] = {{{quoted}}};\n"
+    header = "" if single else f"static const char *const names_{name}[] = {{{quoted}}};\n"
+    return (header +
             f"static mxArray *ucall_{name}{suffix}(const mxArray *const *in, "
             "rm_cubiceos_error_detail *detail)\n{\n" + "\n".join(lines) + "\n}\n"), len(flat)
 

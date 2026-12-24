@@ -1,5 +1,5 @@
 #include "mex.h"
-#include "ricemath_cubiceos.h"
+#include "ricemath_cubic_eos_uncertain.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -76,7 +76,51 @@ static size_t components_f32(const mxArray *const *in, rm_cubiceos_component_f32
 }
 typedef mxArray *(*Adapter)(const mxArray *const *, mwIndex, mxClassID, rm_cubiceos_error_detail *);
 typedef struct { const char *name; Adapter wide; Adapter narrow; int count; int sliced; } Entry;
+typedef mxArray *(*UAdapter)(const mxArray *const *, rm_cubiceos_error_detail *);
+typedef struct { const char *name; UAdapter wide; UAdapter narrow; int count; } UEntry;
+/* Pack the measured outputs: value, std_dev, a width x inputs gradient, notes and reasons. */
+static mxArray *uresult(mxClassID cls, size_t width, size_t inputs, const char *const *names,
+                        const double *value, const double *std_dev, const double *grad,
+                        const int32_t *note) {
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable", "note", "inputs"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
+    mxArray *val = mxCreateNumericMatrix(1, (mwSize)width, cls, mxREAL);
+    mxArray *dev = mxCreateNumericMatrix(1, (mwSize)width, cls, mxREAL);
+    mxArray *gra = mxCreateNumericMatrix((mwSize)width, (mwSize)inputs, cls, mxREAL);
+    mxArray *why = mxCreateCellMatrix(1, (mwSize)width);
+    mxArray *kinds = mxCreateDoubleMatrix(1, (mwSize)width, mxREAL);
+    mxArray *list = mxCreateCellMatrix(1, (mwSize)inputs);
+    for (size_t i = 0; i < width; ++i) {
+        put(val, (mwIndex)i, value[i]);
+        put(dev, (mwIndex)i, std_dev[i]);
+        for (size_t j = 0; j < inputs; ++j) { put(gra, (mwIndex)(i + j * width), grad[i * inputs + j]); }
+        mxSetCell(why, (mwIndex)i, mxCreateString((note[i] & 255) == RM_CUBICEOS_NOTE_UNAVAILABLE
+                                                      ? rm_cubiceos_note_text(note[i]) : ""));
+        mxGetPr(kinds)[i] = (double)note[i];
+    }
+    for (size_t j = 0; j < inputs; ++j) { mxSetCell(list, (mwIndex)j, mxCreateString(names[j])); }
+    mxSetField(out, 0, "value", val);
+    mxSetField(out, 0, "std_dev", dev);
+    mxSetField(out, 0, "gradient", gra);
+    mxSetField(out, 0, "unavailable", why);
+    mxSetField(out, 0, "note", kinds);
+    mxSetField(out, 0, "inputs", list);
+    return out;
+}
 #include "ricemath_cubiceos_mex_table.h"
+static mxArray *evaluate_uncertain(const UEntry *entry, int nrhs, const mxArray *const *in,
+                                   rm_cubiceos_error_detail *detail) {
+    if (nrhs != 2) { invalid("expected values and std_dev"); return NULL; }
+    const mxClassID cls = mxGetClassID(in[0]);
+    for (int j = 0; j < 2; ++j) {
+        if ((!mxIsDouble(in[j]) && !mxIsSingle(in[j])) || mxIsComplex(in[j]) ||
+            mxIsSparse(in[j]) || mxGetClassID(in[j]) != cls ||
+            mxGetNumberOfElements(in[j]) != (size_t)entry->count) {
+            invalid("expected one value and one std_dev for each argument"); return NULL;
+        }
+    }
+    return (cls == mxSINGLE_CLASS ? entry->narrow : entry->wide)(in, detail);
+}
 static mxArray *functions(void) {
     const mwSize count = (mwSize)(sizeof(entries) / sizeof(entries[0]));
     mxArray *out = mxCreateCellMatrix(1, count + 2);
@@ -133,6 +177,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     mxArray *out = NULL;
     if (nrhs == 1 && strcmp(name, "version") == 0) { out = mxCreateString(rm_cubiceos_version()); }
     else if (nrhs == 1 && strcmp(name, "functions") == 0) { out = functions(); }
+    else if (strncmp(name, "u:", 2) == 0) {
+        for (size_t j = 0; j < sizeof(uentries) / sizeof(uentries[0]); ++j) {
+            if (strcmp(name + 2, uentries[j].name) == 0) {
+                out = evaluate_uncertain(&uentries[j], nrhs - 1, prhs + 1, &detail); break;
+            }
+        }
+    }
     else {
         for (size_t j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
             if (strcmp(name, entries[j].name) == 0) {
