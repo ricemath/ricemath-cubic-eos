@@ -7,6 +7,7 @@ import inspect
 import typing
 from dataclasses import dataclass
 
+from pyrmathcubiceos import _uncertain
 from pyrmathcubiceos._errors import check
 from pyrmathcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
 
@@ -285,7 +286,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
 
-    def call(*args: object, **kwargs: object) -> object:
+    def plain(*args: object, **kwargs: object) -> object:
         arguments = signature.bind(*args, **kwargs).arguments
         values = iter([arguments[p] for p in params if p != "work" or name not in UNUSED_WORK])
         keep: list[object] = []
@@ -323,6 +324,20 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
             target[:] = array
         last = next((k for k in kinds if k in ARRAY_OUT), kinds[-1])
         return None if out is None else _result(last, out)
+
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return plain(*args, **kwargs)
+        except (TypeError, ctypes.ArgumentError) as error:
+            # Only a rejected numeric argument reaches the measured path.
+            try:
+                arguments = dict(signature.bind(*args, **kwargs).arguments)
+            except TypeError:
+                raise error from None
+            _uncertain.guard_arrays(arguments)
+            if name not in _uncertain.SCOPE or not _uncertain.has_measured(params, arguments):
+                raise
+            return _uncertain.propagate(name, suffix, LIB, params, arguments, plain)
 
     # Introspection metadata for inspect and help(); one update keeps names out of the body.
     metadata = {

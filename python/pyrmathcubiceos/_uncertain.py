@@ -31,8 +31,6 @@ SCOPE = frozenset(
         "saturation_z", "saturation_temperature",
     },
 )  # fmt: skip
-BAD_STD_DEV, BAD_CORRELATION, UNAVAILABLE = 7, 8, 9
-EXTRA_KINDS = {7: "bad_std_dev", 8: "bad_correlation", 9: "unavailable"}
 
 
 class NearLimitWarning(UserWarning):
@@ -58,12 +56,9 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def _fail(kind: int, field: str, reason: str) -> typing.NoReturn:
-    detail = ErrorDetail()
-    detail.field = field.encode()
-    detail.reason = reason.encode()
-    cls = _CLASSES.get(kind, CubicEosError)
-    raise cls(kind, detail)
+def has_measured(params: tuple[str, ...], arguments: dict[str, object]) -> bool:
+    """Tell whether a scalar position (a component field too) holds a measured object."""
+    return any(is_measured(obj) for _, obj in _flatten(params, arguments))
 
 
 def _number(value: object, name: str, what: str) -> float:
@@ -110,7 +105,7 @@ def _invoke(cfunction: typing.Callable[..., int], c_args: list[object]) -> int:
     return cfunction(*c_args)
 
 
-def _guard_arrays(arguments: dict[str, object]) -> None:
+def guard_arrays(arguments: dict[str, object]) -> None:
     for name, value in arguments.items():
         if isinstance(value, (list, tuple)) and any(is_measured(v) for v in value):
             msg = f"{name}: a measured value is not accepted as an array element"
@@ -169,7 +164,6 @@ def propagate(
         if not error.name:
             error.name = ", ".join(names)
             error.args = (f"{error.kind_name}: {error.name}: {error.reason}",)
-        error.kind_name = EXTRA_KINDS.get(error.kind, error.kind_name)
         raise error
     return _build(name, names, flat, nominal, out_value, out_grad, out_note, plain, arguments, params, lib)
 
