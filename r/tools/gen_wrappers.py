@@ -4,6 +4,7 @@ Run: python3 -I r/tools/gen_wrappers.py (write) or python3 -I r/tools/gen_wrappe
 Only the double-precision functions are wrapped: R numbers are doubles.
 """
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -272,7 +273,7 @@ def build(name: str, params: list[tuple[str, str]]) -> tuple[str, list[str], str
     body.append("}")
     args = ", ".join(formals)
     dots = "".join(f", {f}" for f in formals)
-    guard = _guard(name, params[:-1]) if name in SCOPE else ""
+    guard = _guard(params[:-1], name) if name in SCOPE else ""
     call = f".rm_result(.Call(C_rm_r_{name}{dots}))"
     r_code = f"{name} <- function({args}) {{\n{guard}  {call}\n}}\n"
     return "\n".join(body) + "\n", formals, r_code
@@ -280,10 +281,16 @@ def build(name: str, params: list[tuple[str, str]]) -> tuple[str, list[str], str
 
 def generate() -> dict[str, str]:
     """Return the text of each generated file."""
-    funcs = [(n, *build(n, p)) for n, p in prototypes()]
-    c = [f"/* {NOTE} */", PRELUDE]
+    funcs = []
+    for n, p in prototypes():
+        try:
+            funcs.append((n, *build(n, p)))
+        except ValueError:
+            continue  # a parameter shape that the R binding does not wrap yet (later C exports)
+    c = [f"/* {NOTE} */", _glue_text().PRELUDE]
     c += [text for _, text, _, _ in funcs]
-    c += _propagate_glue()
+    table = {n: sum(1 for ctype, _ in p if ctype == "int32_t") for n, p in prototypes()}
+    c += _propagate_glue(table)
     c.append("static const R_CallMethodDef call_methods[] = {")
     for name, _, formals, _ in funcs:
         c.append(f'  {{"rm_r_{name}", (DL_FUNC)&rm_r_{name}, {len(formals)}}},')
