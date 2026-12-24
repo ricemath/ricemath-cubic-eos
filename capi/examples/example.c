@@ -43,8 +43,8 @@ int main(void)
     rm_cubiceos_error_detail detail;
     int32_t code;
     double alpha_plain;
-    double alpha_value[2] = {0.2, 0.9};
-    double alpha_sd[2] = {0.01, 0.02};
+    const double alpha_value[2] = {0.2, 0.9};
+    const double alpha_sd[2] = {0.01, 0.02};
     double alpha_out;
     double alpha_sd_out;
     double alpha_grad[2];
