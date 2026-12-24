@@ -24,7 +24,11 @@ fn every_in_scope_function_has_a_measured_matlab_adapter() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let table = read(root, "matlab/generated/ricemath_cubiceos_mex_table.h");
     let names = in_scope(root);
-    assert_eq!(names.len(), 19, "the scope document lists 19 in-scope functions");
+    assert_eq!(
+        names.len(),
+        19,
+        "the scope document lists 19 in-scope functions"
+    );
     for name in names {
         assert!(
             table.contains(&format!("{{\"{name}\", ucall_{name}, ucall_{name}_f32,")),
@@ -63,9 +67,14 @@ fn matlab_page_has_the_uncertainty_section_after_plain_usage() {
 fn gateway_inspects_structs_only_after_the_plain_path_fails() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let call = read(root, "matlab/src/ricemath_cubiceos_call.m");
-    let guard = call.find("if ~full_real(args{i})").expect("the plain check exists");
+    let guard = call
+        .find("if ~full_real(args{i})")
+        .expect("the plain check exists");
     let divert = call
         .find("ricemath_cubiceos_uncertain(name")
         .expect("the measured hook exists");
-    assert!(guard < divert, "the struct test sits inside the failed plain check");
+    assert!(
+        guard < divert,
+        "the struct test sits inside the failed plain check"
+    );
 }
