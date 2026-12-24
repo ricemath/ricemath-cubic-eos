@@ -77,29 +77,85 @@ impl Propagate for f64 {
         let (fam, form, ph) = (e[0], e[1], e[2]);
         let (f1, f2, f3) = (r[0], r[1], r[2]);
         let nul = core::ptr::null();
-        // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
-        unsafe { match f {
-            0 => p::rm_cubiceos_m_factor_propagate(fam, x, u, nul, ov, os, og, on, d),
-            1 => p::rm_cubiceos_alpha_propagate(fam, x, u, nul, ov, os, og, on, d),
-            2 => p::rm_cubiceos_pure_a_propagate(fam, x, u, nul, ov, os, og, on, d),
-            3 => p::rm_cubiceos_pure_da_dt_propagate(fam, x, u, nul, ov, os, og, on, d),
-            4 => p::rm_cubiceos_pure_b_propagate(fam, x, u, nul, ov, os, og, on, d),
-            5 => p::rm_cubiceos_ln_phi_shift_propagate(x, u, nul, ov, os, og, on, d),
-            6 => p::rm_cubiceos_wilson_k_propagate(x, u, nul, ov, os, og, on, d),
-            7 => p::rm_cubiceos_wilson_ln_k_propagate(x, u, nul, ov, os, og, on, d),
-            8 => p::rm_cubiceos_wilson_pressure_propagate(x, u, nul, ov, os, og, on, d),
-            9 => p::rm_cubiceos_z_roots_propagate(fam, x, u, nul, ov, os, og, on, d),
-            10 => p::rm_cubiceos_z_phase_propagate(fam, ph, x, u, nul, ov, os, og, on, d),
-            11 => p::rm_cubiceos_saturation_pressure_propagate(fam, x, u, nul, ov, os, og, on, d),
-            12 => p::rm_cubiceos_saturation_z_propagate(fam, x, u, nul, ov, os, og, on, d),
-            13 => p::rm_cubiceos_saturation_temperature_propagate(fam, x, u, nul, ov, os, og, on, d),
-            14 => p::rm_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            15 => p::rm_cubiceos_pure_a_derivs_propagate(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            16 => p::rm_cubiceos_pressure_alpha_propagate(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            17 => p::rm_cubiceos_z_alpha_propagate(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d),
-            18 => p::rm_cubiceos_ln_phi_alpha_propagate(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d),
+        match f {
+            0 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_m_factor_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            1 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_alpha_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            2 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_a_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            3 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_da_dt_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            4 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_b_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            5 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_ln_phi_shift_propagate(x, u, nul, ov, os, og, on, d) }
+            }
+            6 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_k_propagate(x, u, nul, ov, os, og, on, d) }
+            }
+            7 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_ln_k_propagate(x, u, nul, ov, os, og, on, d) }
+            }
+            8 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_pressure_propagate(x, u, nul, ov, os, og, on, d) }
+            }
+            9 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_roots_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            10 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_phase_propagate(fam, ph, x, u, nul, ov, os, og, on, d) }
+            }
+            11 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_pressure_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            12 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_z_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            13 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_temperature_propagate(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            14 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            15 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_a_derivs_propagate(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            16 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pressure_alpha_propagate(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            17 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_alpha_propagate(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d) }
+            }
+            18 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_ln_phi_alpha_propagate(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d) }
+            }
             _ => 6,
-        } }
+        }
     }
 }
 
@@ -112,28 +168,84 @@ impl Propagate for f32 {
         let (fam, form, ph) = (e[0], e[1], e[2]);
         let (f1, f2, f3) = (r[0], r[1], r[2]);
         let nul = core::ptr::null();
-        // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
-        unsafe { match f {
-            0 => p::rm_cubiceos_m_factor_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            1 => p::rm_cubiceos_alpha_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            2 => p::rm_cubiceos_pure_a_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            3 => p::rm_cubiceos_pure_da_dt_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            4 => p::rm_cubiceos_pure_b_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            5 => p::rm_cubiceos_ln_phi_shift_propagate_f32(x, u, nul, ov, os, og, on, d),
-            6 => p::rm_cubiceos_wilson_k_propagate_f32(x, u, nul, ov, os, og, on, d),
-            7 => p::rm_cubiceos_wilson_ln_k_propagate_f32(x, u, nul, ov, os, og, on, d),
-            8 => p::rm_cubiceos_wilson_pressure_propagate_f32(x, u, nul, ov, os, og, on, d),
-            9 => p::rm_cubiceos_z_roots_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            10 => p::rm_cubiceos_z_phase_propagate_f32(fam, ph, x, u, nul, ov, os, og, on, d),
-            11 => p::rm_cubiceos_saturation_pressure_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            12 => p::rm_cubiceos_saturation_z_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            13 => p::rm_cubiceos_saturation_temperature_propagate_f32(fam, x, u, nul, ov, os, og, on, d),
-            14 => p::rm_cubiceos_alpha_derivs_propagate_f32(form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            15 => p::rm_cubiceos_pure_a_derivs_propagate_f32(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            16 => p::rm_cubiceos_pressure_alpha_propagate_f32(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d),
-            17 => p::rm_cubiceos_z_alpha_propagate_f32(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d),
-            18 => p::rm_cubiceos_ln_phi_alpha_propagate_f32(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d),
+        match f {
+            0 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_m_factor_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            1 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_alpha_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            2 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_a_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            3 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_da_dt_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            4 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_b_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            5 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_ln_phi_shift_propagate_f32(x, u, nul, ov, os, og, on, d) }
+            }
+            6 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_k_propagate_f32(x, u, nul, ov, os, og, on, d) }
+            }
+            7 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_ln_k_propagate_f32(x, u, nul, ov, os, og, on, d) }
+            }
+            8 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_wilson_pressure_propagate_f32(x, u, nul, ov, os, og, on, d) }
+            }
+            9 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_roots_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            10 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_phase_propagate_f32(fam, ph, x, u, nul, ov, os, og, on, d) }
+            }
+            11 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_pressure_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            12 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_z_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            13 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_saturation_temperature_propagate_f32(fam, x, u, nul, ov, os, og, on, d) }
+            }
+            14 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_alpha_derivs_propagate_f32(form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            15 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pure_a_derivs_propagate_f32(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            16 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_pressure_alpha_propagate_f32(fam, form, f1, f2, f3, x, u, nul, ov, os, og, on, d) }
+            }
+            17 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_z_alpha_propagate_f32(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d) }
+            }
+            18 => {
+                // SAFETY: the caller of `run` guarantees the buffer sizes; `corr` is null (independent inputs).
+                unsafe { p::rm_cubiceos_ln_phi_alpha_propagate_f32(fam, form, f1, f2, f3, ph, x, u, nul, ov, os, og, on, d) }
+            }
             _ => 6,
-        } }
+        }
     }
 }
