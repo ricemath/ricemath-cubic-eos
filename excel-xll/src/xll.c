@@ -259,12 +259,13 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
     case 11: code = rm_cubiceos_alpha_derivs_u(form, f[1], f[2], f[3], measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL); n = 3; break;
     case 12: comp = measured_component(&a[2], &a[4]); code = rm_cubiceos_pure_a_derivs_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[5]), out, NULL); n = 3; break;
     case 13: comp = measured_component(&a[2], &a[5]); code = rm_cubiceos_pressure_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[6]), measured(&a[4], &a[7]), out, NULL); break;
-    case 14: comp = measured_component(&a[2], &a[6]); code = rm_cubiceos_z_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[7]), measured(&a[4], &a[8]), phase, out, NULL); break;
+    case 14: fprintf(stderr,"Z fam=%d form=%d f=%g,%g,%g ph=%d\n",family,form,f[1],f[2],f[3],phase); fflush(stderr); comp = measured_component(&a[2], &a[6]); code = rm_cubiceos_z_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[7]), measured(&a[4], &a[8]), phase, out, NULL); break;
     case 15: comp = measured_component(&a[2], &a[6]); code = rm_cubiceos_ln_phi_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[7]), measured(&a[4], &a[8]), phase, out, NULL); n = 2; break;
     case 16: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_pressure_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
     case 17: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_z_u(family, &comp, measured(&a[2], &a[4]), out, NULL); n = 2; break;
     default: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_temperature_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
     }
+    fprintf(stderr,"R %u code=%d\n",index,code); fflush(stderr);
     return u_output(index, code, out, n);
 }
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
