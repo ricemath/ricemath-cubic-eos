@@ -2,8 +2,9 @@ package Math::RiceMath::CubicEos;
 
 use strict;
 use warnings;
-use Carp                  qw( croak );
+use Carp                  qw( carp croak );
 use Exporter              qw( import );
+use Scalar::Util          qw( blessed looks_like_number );
 use FFI::Platypus::Buffer qw( scalar_to_buffer );
 use Math::RiceMath::CubicEos::Error;
 use Math::RiceMath::CubicEos::FFI;
@@ -121,7 +122,7 @@ sub _check {
     Math::RiceMath::CubicEos::Error->class_for_kind($kind)->throw(
         status    => $code,
         kind      => $kind,
-        kind_name => Math::RiceMath::CubicEos::FFI::kind_name($code),
+        kind_name => $EXTRA_KIND{$kind} // Math::RiceMath::CubicEos::FFI::kind_name($code),
         field     => unpack( 'Z*', $d->field ),
         reason    => unpack( 'Z*', $d->reason ),
         position  => $code >= 256 ? int( $code / 256 ) - 1 : undef,
@@ -161,13 +162,163 @@ sub _new_out {
     return Math::RiceMath::CubicEos::FFI::record_class( $out, $is_f32 )->new;
 }
 
+
+# Measured inputs: { value => ..., std_dev => ... } records beside plain numbers.
+# Only the functions below have a propagation export in the C library.
+my %OUTPUTS   = ( z_roots => 3, saturation_z => 2 );
+my %MEASURED  = map { ( $_ => 1 ) } qw(
+    m_factor alpha pure_a pure_da_dt pure_b z_roots z_phase ln_phi_shift
+    wilson_k wilson_ln_k wilson_pressure saturation_pressure saturation_z saturation_temperature
+);
+my %LABELS    = ( saturation_z => [qw( liquid vapor )], z_roots => [qw( 0 1 2 )] );
+my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
+my $UNAVAILABLE = 'a formula jump lies within the uncertainty of an input';
+my %PLAIN;
+
+sub _is_plain_number {
+    my ($v) = @_;
+    return defined $v && !ref $v && looks_like_number($v);
+}
+
+sub _reject {
+    my ( $kind_name, $field, $reason ) = @_;
+    return Math::RiceMath::CubicEos::Error::InvalidInput->throw(
+        kind_name => $kind_name,
+        field     => $field,
+        reason    => $reason,
+    );
+}
+
+# True only when a real or component argument is not a plain number: records are inspected after that.
+sub _wants_uncertain {
+    my ( $kinds, $args ) = @_;
+    for my $i ( 0 .. $#{$kinds} ) {
+        my $kind = $kinds->[$i];
+        if ( $kind eq 'r' ) {
+            return 1 if !_is_plain_number( $args->[$i] );
+        }
+        elsif ( $kind eq 'c' ) {
+            my $c = $args->[$i];
+            return 1 if blessed $c;
+            next      if ref $c ne 'HASH';
+            return 1 if grep { !_is_plain_number( $c->{$_} ) } qw( tc pc omega );
+        }
+    }
+    return 0;
+}
+
+sub _measure {
+    my ( $name, $a ) = @_;
+    return ( $a + 0, 0 ) if _is_plain_number($a);
+    _reject( 'invalid_input', $name, 'expected a number or a { value, std_dev } record' )
+        if !ref $a;
+    _reject( 'invalid_input', $name,
+        'a RiceMath Uncertain object would lose its correlations; pass independent { value, std_dev } records' )
+        if blessed $a;
+    _reject( 'invalid_input', $name, 'expected a number or a { value, std_dev } record' )
+        if ref $a ne 'HASH';
+    _reject( 'invalid_input', $name, 'value must be a number' ) if !_is_plain_number( $a->{value} );
+    my $sd = $a->{std_dev};
+    _reject( 'bad_std_dev', 'std_dev', 'std_dev is negative, infinite or NaN' )
+        if !_is_plain_number($sd) || !( $sd >= 0 ) || $sd == 9**9**9;
+    return ( $a->{value} + 0, $sd + 0 );
+}
+
+sub _flatten {
+    my ( $kinds, $names, $args ) = @_;
+    my ( @exact, @value, @dev, @inputs );
+    my $one = sub {
+        my ( $n, $a ) = @_;
+        my ( $v, $s ) = _measure( $n, $a );
+        push @value, $v;
+        push @dev,   $s;
+        push @inputs, $n;
+        return;
+    };
+    for my $i ( 0 .. $#{$kinds} ) {
+        my ( $kind, $a ) = ( $kinds->[$i], $args->[$i] );
+        if ( $kind eq 'f' || $kind eq 'p' ) { push @exact, int $a }
+        elsif ( $kind eq 'c' ) {
+            _reject( 'invalid_input', 'comp', 'expected a component' ) if ref $a ne 'HASH' && !blessed $a;
+            _reject( 'invalid_input', 'comp', 'a RiceMath Uncertain object would lose its correlations' )
+                if blessed $a;
+            $one->( $_, $a->{$_} ) for qw( tc pc omega );
+        }
+        else { $one->( $names->[$i], $a ) }
+    }
+    return ( \@exact, \@value, \@dev, \@inputs );
+}
+
+sub _measured_call {
+    my ( $name, $is_f32, $exact, $value, $dev, $inputs, $func ) = @_;
+    my $fmt   = $is_f32 ? 'f' : 'd';
+    my $size  = $is_f32 ? 4   : 8;
+    my $n_in  = scalar @{$value};
+    my $n_out = $OUTPUTS{$name} // 1;
+    my $call  = { keep => [], fmt => $fmt };
+    my $vp    = _ptr( $call, pack "$fmt*", @{$value} );
+    my $sp    = _ptr( $call, pack "$fmt*", @{$dev} );
+    my $ov    = "\0" x ( $size * $n_out );
+    my $os    = "\0" x ( $size * $n_out );
+    my $og    = "\0" x ( $size * $n_out * $n_in );
+    my $on    = "\0" x ( 4 * $n_out );
+    my @ptrs  = map { _ptr( $call, $_ ) } ( $ov, $os, $og, $on );
+    my $d     = Math::RiceMath::CubicEos::FFI::Detail->new;
+    my $code  = $func->call( @{$exact}, $vp, $sp, undef, @ptrs, $d );
+    _check( $code, $d ) if $code;
+    my @k = map { $call->{keep}[$_] } ( -4 .. -1 );
+    return ( [ unpack "$fmt*", $k[0] ], [ unpack "$fmt*", $k[1] ], [ unpack "$fmt*", $k[2] ],
+        [ unpack 'l*', $k[3] ] );
+}
+
+sub _measured_result {
+    my ( $name, $kinds, $names, $args, $is_f32 ) = @_;
+    my ( $exact, $value, $dev, $inputs ) = _flatten( $kinds, $names, $args );
+    my $func = Math::RiceMath::CubicEos::FFI::propagate_function( $name, scalar @{$exact}, $is_f32 );
+    my ( $ov, $os, $og, $on ) = _measured_call( $name, $is_f32, $exact, $value, $dev, $inputs, $func );
+    my $n_in  = scalar @{$value};
+    my $count = scalar @{$ov};
+    if ( $name eq 'z_roots' ) {
+        my $plain = $PLAIN{$name}[$is_f32]->( @{$exact}, @{$value}[ 0, 1 ] );
+        $count = $plain->{count};
+    }
+    my $labels = $LABELS{$name};
+    my ( @outputs, @warnings, %unavailable, %seen );
+    for my $k ( 0 .. $count - 1 ) {
+        my $note  = $on->[$k];
+        my $label = $labels ? $labels->[$k] : 'value';
+        if ( ( $note & 255 ) == 2 ) { $unavailable{$label} = $UNAVAILABLE; push @outputs, undef; next }
+        if ( ( $note & 255 ) == 1 ) {
+            my $input = $inputs->[ ( $note >> 8 ) - 1 ] // q{};
+            if ( !$seen{$input}++ ) {
+                my $text = "near_limit: $input is within two standard deviations of a limit or corner";
+                push @warnings, { kind => 'near_limit', input => $input, message => $text };
+                carp $text;
+            }
+        }
+        push @outputs,
+            {
+            value    => $ov->[$k],
+            std_dev  => $os->[$k],
+            gradient => [ @{$og}[ $k * $n_in .. ( $k + 1 ) * $n_in - 1 ] ],
+            };
+    }
+    my %extra = ( warnings => \@warnings, unavailable => \%unavailable );
+    return { count => $count, z => \@outputs, %extra } if $name eq 'z_roots';
+    return { z => \@outputs, %extra }                   if $name eq 'saturation_z';
+    return { %{ $outputs[0] // {} }, %extra };
+}
+
 sub _make {
-    my ( $name, $kind_text, $out, $is_f32 ) = @_;
+    my ( $name, $kind_text, $arg_text, $out, $is_f32 ) = @_;
     my @kinds = split /\s+/xms, $kind_text;
+    my @names = split /\s+/xms, $arg_text;
     my $func;
     return sub {
         my @args = @_;
         croak "$name needs " . scalar(@kinds) . ' arguments' if @args != @kinds;
+        return _measured_result( $name, \@kinds, \@names, \@args, $is_f32 )
+            if $MEASURED{$name} && _wants_uncertain( \@kinds, \@args );
         $func //= Math::RiceMath::CubicEos::FFI::function( $name, \@kinds, $out, $is_f32 );
         my $call = { fmt => $is_f32 ? 'f' : 'd', size => $is_f32 ? 4 : 8, keep => [], outs => [] };
         my @c       = map { $MARSHAL{ $kinds[$_] }->( $call, $args[$_] ) } 0 .. $#kinds;
@@ -182,11 +333,12 @@ sub _make {
 }
 
 for my $row (@TABLE) {
-    my ( $name, $kinds, undef, $out ) = @{$row};
+    my ( $name, $kinds, $arg_names, $out ) = @{$row};
     for my $is_f32 ( 0, 1 ) {
         my $public = $name . ( $is_f32 ? '_f32' : q{} );
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
-        *{$public} = _make( $name, $kinds, $out, $is_f32 );
+        *{$public} = _make( $name, $kinds, $arg_names, $out, $is_f32 );
+        $PLAIN{$name}[$is_f32] = \&{$public};
         push @EXPORT_OK, $public;
     }
 }
