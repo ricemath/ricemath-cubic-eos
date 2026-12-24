@@ -16,7 +16,7 @@ for (const key of ["dependencies", "devDependencies", "peerDependencies", "optio
 const m = await js.load(await readFile(process.argv[2] ?? "target/wasm/ricemath_cubic_eos_wasm.wasm"));
 const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/)?.[1];
 assert.ok(body, "Functions declaration");
-const members = [...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort();
+const members = [...new Set([...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]))].sort();
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 console.log(`types check: ${names(types).length} value exports, ${members.length} functions per precision`);

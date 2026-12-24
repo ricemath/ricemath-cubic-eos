@@ -1,6 +1,7 @@
 //! `WebAssembly` module of `ricemath-cubic-eos`: a plain C ABI with one numbered call for f64 and
 //! one for f32. The host writes the argument list, calls a function by number and reads the result
 //! list and the error detail of the C library. The module has no import and no formula of its own.
+pub mod uncertain;
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_cubic_eos::alpha::{self as am, AlphaForm, Conditions};
@@ -12,6 +13,7 @@ use ricemath_cubic_eos::{
 use ricemath_cubic_eos_capi::{
     RmCubiceosErrorDetail, family as c_family, fault_of, phase as c_phase,
 };
+use uncertain::{MAX_M, MAX_N, Out, Propagate, UNCERTAIN};
 
 /// Status of a call with a wrong argument count, an unknown number or a value that is no code.
 pub const RM_CUBICEOS_WASM_BAD_CALL: i32 = 100;
@@ -420,6 +422,113 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             E::Core(e) => Fault::Core(fault_of(&e, PARAMS.get(f).copied().unwrap_or(&[]))),
         }
     })
+}
+
+/// Calls a measured-number function by number: the plain argument list, then one standard deviation
+/// per measured input. The result list holds `value`, `std_dev`, `note` and the gradient of each output.
+/// Gives the status (0, a C code or 100) and the error detail.
+pub fn call_u<T: Propagate>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> (i32, RmCubiceosErrorDetail) {
+    out.clear();
+    let bad = || {
+        (
+            RM_CUBICEOS_WASM_BAD_CALL,
+            no_detail(RM_CUBICEOS_WASM_BAD_CALL),
+        )
+    };
+    let f = usize::try_from(function).unwrap_or(usize::MAX);
+    let Some(&(_, layout, n, m)) = UNCERTAIN.get(f) else {
+        return bad();
+    };
+    let mut rd = Rd { a: args, i: 0 };
+    let mut e = [0_i32; 3];
+    let mut form = [T::ZERO; 3];
+    let mut x = [T::ZERO; MAX_N];
+    let mut u = [T::ZERO; MAX_N];
+    let mut k = 0;
+    let parsed: R<()> = (|| {
+        for c in layout.chars() {
+            match c {
+                'F' => e[0] = rd.code()?,
+                'O' => {
+                    e[1] = rd.code()?;
+                    form = [rd.t()?, rd.t()?, rd.t()?];
+                }
+                'P' => e[2] = rd.code()?,
+                _ => {
+                    if let Some(d) = x.get_mut(k) {
+                        *d = rd.t()?;
+                    }
+                    k += 1;
+                }
+            }
+        }
+        for d in u.iter_mut().take(n) {
+            *d = rd.t()?;
+        }
+        rd.end()
+    })();
+    if parsed.is_err() {
+        return bad();
+    }
+    let mut ov = [T::ZERO; MAX_M];
+    let mut os = [T::ZERO; MAX_M];
+    let mut og = [T::ZERO; MAX_M * MAX_N];
+    let mut on = [0_i32; MAX_M];
+    let mut detail = no_detail(0);
+    let o = Out {
+        value: &mut ov,
+        std_dev: &mut os,
+        grad: &mut og,
+        note: &mut on,
+    };
+    // SAFETY: the buffers hold MAX_M outputs and MAX_M * MAX_N gradient entries, which is at least
+    // the M outputs and M * N entries of the function; `x` and `u` hold MAX_N values.
+    let status = unsafe { T::run(f, e, form, &x, &u, o, &mut detail) };
+    if status == 0 {
+        for j in 0..m {
+            put(out, ov.get(j).copied().unwrap_or(T::ZERO));
+            put(out, os.get(j).copied().unwrap_or(T::ZERO));
+            out.push(f64::from(on.get(j).copied().unwrap_or(0)));
+            for i in 0..n {
+                put(out, og.get(j * n + i).copied().unwrap_or(T::ZERO));
+            }
+        }
+    }
+    (status, detail)
+}
+
+fn run_u<T: Propagate>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let st = &mut *s.borrow_mut();
+        let (status, detail) = call_u::<T>(function, &st.args, &mut st.out);
+        st.detail = detail;
+        status
+    })
+}
+/// Calls a measured-number function with the f64 argument list; gives 0, a C code or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_wasm_call_u(function: u32) -> i32 {
+    run_u::<f64>(function)
+}
+/// As `rm_cubiceos_wasm_call_u`, but each argument is first rounded to f32.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_wasm_call_u_f32(function: u32) -> i32 {
+    run_u::<f32>(function)
+}
+/// The number of measured-number functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_wasm_u_count() -> u32 {
+    u32::try_from(UNCERTAIN.len()).unwrap_or(0)
+}
+/// The address of the null-terminated name of a measured-number function, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cubiceos_wasm_u_name(function: u32) -> u32 {
+    let i = usize::try_from(function).unwrap_or(usize::MAX);
+    UNCERTAIN.get(i).map_or(0, |c| addr(c.0.as_ptr()))
 }
 
 struct State {
