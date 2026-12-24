@@ -111,7 +111,7 @@ await test("Given native results, when bound functions replay, then bits and map
     replayed++;
     seen.add(name);
   }
-  // `component` is a shared helper, not a function. The alpha family has its reference file tests/data/alpha.tsv, replayed by wasm/tests/alpha_functions.mjs.
+  // component, familyCode, invalid and form are shared helpers, not functions. The alpha family has its reference file tests/data/alpha.tsv, replayed by wasm/tests/alpha_functions.mjs.
   const alphaFamily = [
     "alpha_derivs",
     "pure_a_derivs",
@@ -122,7 +122,7 @@ await test("Given native results, when bound functions replay, then bits and map
   alphaFamily.push("mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha");
   alphaFamily.push("ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable");
   for (const name of Object.keys(functions))
-    if (!alphaFamily.includes(name) && name !== "component")
+    if (!alphaFamily.includes(name) && !/^(component|familyCode|invalid|form)$/.test(name))
       assert.ok(seen.has(name), `no replay for ${name}`);
   assert.equal(replayed, rows.length);
   t.diagnostic(
