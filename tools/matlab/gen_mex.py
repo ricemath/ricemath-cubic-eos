@@ -244,7 +244,7 @@ def wrapper(name: str, args: list) -> str:
     )
 
 
-def exact_names(name: str) -> list:
+def exact_names(name: str) -> list | None:
     """Return the exact arguments of a measured call, or None when there is no such call."""
     header = (ROOT / "capi/include/ricemath_cubic_eos_uncertain.h").read_text(encoding="utf-8")
     match = re.search(r"int32_t rm_cubiceos_" + name + r"_propagate\(([^;]+)\);", header)
@@ -316,8 +316,8 @@ def generate(bound: dict) -> dict:
         entries.append(f'    {{"{name}", call_{name}, call_{name}_f32, {count}, '
                        f'{int(sliced(name))}}}')
         files[f"+ricemath/+cubiceos/{name}.m"] = wrapper(name, args)
-    table.append("static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n")
-    table.append("static const UEntry uentries[] = {\n" + ",\n".join(uentries) + "\n};\n")
+    table.extend(("static const Entry entries[] = {\n" + ",\n".join(entries) + "\n};\n",
+                  "static const UEntry uentries[] = {\n" + ",\n".join(uentries) + "\n};\n"))
     files["ricemath_cubiceos_mex_table.h"] = "".join(table)
     for name in ("version", "functions"):
         files[f"+ricemath/+cubiceos/{name}.m"] = (
