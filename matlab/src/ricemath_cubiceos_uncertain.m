@@ -46,6 +46,10 @@ function [out, err] = ricemath_cubiceos_uncertain(name, args)
     [out, err] = ricemath_cubiceos_mex(['u:', name], values, devs);
     if ~isempty(err)
         out = [];
+        extra = {'bad_std_dev', 'bad_correlation', 'unavailable'};
+        if strcmp(err.kind_name, 'unknown') && any(mod(err.status, 256) == 7:9)
+            err.kind_name = extra{mod(err.status, 256) - 6};
+        end
         words = strrep(err.kind_name, '_', ' ');
         if strcmp(err.kind_name, 'invalid_input')
             words = [words, ' ', err.field];
@@ -60,7 +64,7 @@ function [out, err] = ricemath_cubiceos_uncertain(name, args)
         if mod(out.note(j), 256) == 1
             position = floor(out.note(j) / 256);
             warning('ricemath:cubiceos:near_limit', ...
-                    'near_limit: input %s is within two standard deviations of its limit or a corner', ...
+                    'near_limit: input %s is within two standard deviations of a limit', ...
                     out.inputs{position});
         end
     end

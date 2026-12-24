@@ -36,11 +36,12 @@ end
 %!     continue
 %!   end
 %!   v = str2double(strsplit(f{5}, ','));
+%!   comp = struct('tc', m(v(1)), 'pc', m(v(2)), 'omega', m(v(3)));
 %!   switch f{1}
 %!     case 'pure_b'
-%!       r = ricemath.cubiceos.pure_b(str2double(f{2}), struct('tc', m(v(1)), 'pc', m(v(2)), 'omega', m(v(3))));
+%!       r = ricemath.cubiceos.pure_b(str2double(f{2}), comp);
 %!     case 'wilson_k'
-%!       r = ricemath.cubiceos.wilson_k(struct('tc', m(v(1)), 'pc', m(v(2)), 'omega', m(v(3))), m(v(4)), m(v(5)));
+%!       r = ricemath.cubiceos.wilson_k(comp, m(v(4)), m(v(5)));
 %!     case 'ln_phi_shift'
 %!       r = ricemath.cubiceos.ln_phi_shift(m(v(1)), m(v(2)), m(v(3)));
 %!     otherwise
@@ -54,7 +55,7 @@ end
 %! end
 %! assert(checked > 0);
 
-%!error <scalar struct> ricemath.cubiceos.m_factor(2, struct('value', {0.1, 0.2}, 'std_dev', {0, 0}))
+%!error <scalar struct> ricemath.cubiceos.m_factor(2, struct('value', {1, 2}, 'std_dev', {0, 0}))
 
 %!error <std_dev> ricemath.cubiceos.m_factor(2, struct('value', 0.2, 'std_dev', -1))
 
