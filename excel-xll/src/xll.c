@@ -4,8 +4,9 @@
 #include <libloaderapi.h>
 #include <stdint.h>
 #include "xll_abi.h"
-#include "ricemath_cubiceos.h"
+#include "ricemath_cubic_eos_uncertain.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 static MdCallBack12Fn callback;
@@ -17,7 +18,11 @@ static XLOPER12 *finish(int32_t code, double value) {
     int32_t kind = rm_cubiceos_error_kind(code);
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
     if (code == 0) { result.val.num = value; }
-    else { result.val.err = kind == RM_CUBICEOS_INVALID_INPUT || kind == RM_CUBICEOS_NO_VALUE ? xlerrNum : xlerrValue; }
+    else if (kind == RM_CUBICEOS_UNAVAILABLE) { result.val.err = xlerrNA; }
+    else {
+        int bad = kind == RM_CUBICEOS_INVALID_INPUT || kind == RM_CUBICEOS_NO_VALUE || kind == RM_CUBICEOS_BAD_STD_DEV || kind == RM_CUBICEOS_BAD_CORRELATION;
+        result.val.err = bad ? xlerrNum : xlerrValue;
+    }
     return &result;
 }
 
@@ -26,22 +31,31 @@ static XLOPER12 *finish(int32_t code, double value) {
  * component triples, interaction count, then interactions. Component-list
  * ranges contain triples only. All ranges are flattened in row order. */
 typedef struct { double v[CAP]; size_t n; } Range;
-static int range(const XLOPER12 *input, Range *out) {
+/* lenient: an empty cell (missing, nil or empty text) reads as 0; used for standard deviations. */
+static int blank(const XLOPER12 *cell) {
+    unsigned type = cell->xltype & 0xfffU;
+    return type == xltypeMissing || type == xltypeNil || (type == xltypeStr && cell->val.str != NULL && cell->val.str[0] == 0);
+}
+static int fetch(const XLOPER12 *input, double *out, size_t cap, size_t *count, int lenient) {
     if (input == NULL) { return 0; }
+    if (lenient && blank(input)) { out[0] = 0.0; *count = 1; return 1; }
+    if (lenient && (input->xltype & 0xfffU) == xltypeNum) { out[0] = input->val.num; *count = 1; return 1; }
     XLOPER12 coerced = {0}; XLOPER12 target = {.val.num = xltypeMulti, .xltype = xltypeNum};
     XLOPER12 copy = *input; XLOPER12 *args[] = {&copy, &target};
     if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
     int ok = coerced.xltype == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0;
     size_t n = ok ? (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns : 0;
-    ok = ok && n <= CAP && coerced.val.array.lparray != NULL;
+    ok = ok && n <= cap && coerced.val.array.lparray != NULL;
     for (size_t i = 0; ok && i < n; ++i) {
-        ok = coerced.val.array.lparray[i].xltype == xltypeNum;
-        if (ok) { out->v[i] = coerced.val.array.lparray[i].val.num; }
+        const XLOPER12 *cell = &coerced.val.array.lparray[i];
+        ok = cell->xltype == xltypeNum || (lenient && blank(cell));
+        if (ok) { out[i] = cell->xltype == xltypeNum ? cell->val.num : 0.0; }
     }
-    out->n = n; XLOPER12 *ptr = &coerced;
+    *count = n; XLOPER12 *ptr = &coerced;
     if (excel12v(xlFree, NULL, 1, &ptr) != xlretSuccess) { ok = 0; }
     return ok;
 }
+static int range(const XLOPER12 *input, Range *out) { return fetch(input, out->v, CAP, &out->n, 0); }
 static int integer(double value, int32_t max, int32_t *out) {
     if (!(value >= 0.0 && value <= (double)max) || floor(value) != value) { return 0; }
     *out = (int32_t)value; return 1;
