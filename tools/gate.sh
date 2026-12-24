@@ -309,7 +309,7 @@ test -n "$cobc_major" && test "$cobc_major" -ge 3 || fail "required GnuCOBOL 3 o
 mkdir -p target/cobol
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/cobol/fixture_results.tsv
 RICEMATH_CUBIC_EOS_DATA="$PWD/tests/data" COBOL_BUILD_DIR="$PWD/target/cobol" \
-  cobol/tests/run.sh target/cobol/fixture_results.tsv target/release/libricemath_cubic_eos_capi.a
+  bash cobol/tests/run.sh target/cobol/fixture_results.tsv target/release/libricemath_cubic_eos_capi.a
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
