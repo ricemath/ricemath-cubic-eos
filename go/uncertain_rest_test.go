@@ -3,7 +3,6 @@ package cubiceos
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -34,10 +33,7 @@ func floats(t *testing.T, s string) []float64 {
 
 func refRows(t *testing.T) []refRow {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := repoFile(t, "tests/data/uncertain_reference.tsv")
 	var rows []refRow
 	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n")[2:] {
 		c := strings.Split(l, "\t")
