@@ -36,12 +36,12 @@ end
 %!     continue
 %!   end
 %!   v = str2double(strsplit(f{5}, ','));
-%!   comp = struct('tc', m(v(1)), 'pc', m(v(2)), 'omega', m(v(3)));
+%!   comp = @(v) struct('tc', m(v(1)), 'pc', m(v(2)), 'omega', m(v(3)));
 %!   switch f{1}
 %!     case 'pure_b'
-%!       r = ricemath.cubiceos.pure_b(str2double(f{2}), comp);
+%!       r = ricemath.cubiceos.pure_b(str2double(f{2}), comp(v));
 %!     case 'wilson_k'
-%!       r = ricemath.cubiceos.wilson_k(comp, m(v(4)), m(v(5)));
+%!       r = ricemath.cubiceos.wilson_k(comp(v), m(v(4)), m(v(5)));
 %!     case 'ln_phi_shift'
 %!       r = ricemath.cubiceos.ln_phi_shift(m(v(1)), m(v(2)), m(v(3)));
 %!     otherwise
