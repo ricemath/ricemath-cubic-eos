@@ -75,6 +75,7 @@ static void u_form(const char *spec, double *form) {
     u_parse_list(colon == NULL ? "" : colon + 1, form, 1U, 4U);
 }
 static int u_compare(const XLOPER12 *out, size_t row, char **f, const double *x) {
+    if (out != NULL) { fprintf(stderr, "DBG err=%d t=%u r=%d c=%d row=%zu\n", (int)out->val.err, (unsigned)out->xltype, (int)out->val.array.rows, (int)out->val.array.columns, row); if (out->xltype==xltypeMulti) fprintf(stderr,"DBG %g want %s\n", out->val.array.lparray[0].val.num, f[6]); }
     if (out == NULL || out->xltype != xltypeMulti || out->val.array.columns != 3 || (size_t)out->val.array.rows <= row) { return 1; }
     const XLOPER12 *line = &out->val.array.lparray[3U * row];
     if (line[0].xltype != xltypeNum || line[1].xltype != xltypeNum) { return 1; }
