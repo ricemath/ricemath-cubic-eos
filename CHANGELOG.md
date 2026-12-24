@@ -72,3 +72,5 @@
 - Use f32 or f64 numbers, including builds without the Rust standard library.
   The core allocates no memory and uses caller-owned work slices.
 - Choose either the MIT licence or Apache Licence 2.0.
+
+- C library: measured `_u` and `_f32_u` forms of the 19 functions with a propagation form, in `ricemath_cubic_eos_uncertain.h`.

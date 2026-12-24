@@ -2891,3 +2891,7 @@ cargo rustc --offline --locked -j 2 --release -p ricemath-cubic-eos-capi --lib -
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured calls (`_u` and `_f32_u`)
+
+`ricemath_cubic_eos_uncertain.h` also declares `rm_cubiceos_<name>_u` and `rm_cubiceos_<name>_f32_u` for the 19 functions that have a propagation form. Each real input is one `rm_measured` (`value`, `std_dev`) in plain order; a component is `rm_cubiceos_component_u` (`tc`, `pc`, `omega`). The exact arguments (`family`, `form`, `f1`, `f2`, `f3`, `phase`) keep their plain place. Each output is one `rm_measured_out` (`value`, `std_dev`, then `int32_t note`); `detail` stays last. The layouts are frozen: `rm_measured` is two reals, `rm_measured_out` adds the `int32_t note` after them (24 bytes for `double`, 12 for `float`). Always inspect `note`: 0 is normal, else kind + 256 * (zero-based input position + 1); kind 2 means the output is unavailable and its `value` and `std_dev` are NaN. Inputs are independent. Outputs are written only when the code is 0. Types are guarded by `RM_MEASURED_TYPES_DEFINED`, so a second header may define them too.
