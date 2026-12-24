@@ -150,7 +150,7 @@ test_that("R preserves correlations", {
   wilson_k(comp0, inp(0, 150, 1, cov), inp(1, 1e6, 1e4, cov))
   expect_identical(length(seen), 25L)
   expect_identical(seen[4L * 5L + 5L], 1)
-  expect_equal(seen[3L * 5L + 4L], 0.5)
+  expect_equal(seen[3L * 5L + 5L], 0.5)
   expect_equal(seen[4L * 5L + 4L], 0.5)
   shared <- inp(2, 150, 1)
   a <- pure_a(1L, comp0, shared)
