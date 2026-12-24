@@ -1,6 +1,0 @@
-CUBICEOS-ADA-MISSING-FUNCTIONS: Ada Wilson bubble and dew temperature
-
-Add Wilson_Bubble_Temperature and Wilson_Dew_Temperature to the Ada Wilson
-package (port of src/wilson.rs, bracketed Newton in 1/T). Tests replay the
-temperature rows of tests/data/wilson_saturation.tsv and
-wilson_saturation_f32.tsv (f64 and f32) and test invalid x and tc.
