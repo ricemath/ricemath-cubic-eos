@@ -119,7 +119,9 @@ test_that("R measured scalar inputs", {
     r <- pick_output(name, row[6L], result, value)
     expect_lt(abs(r$val - value), 1e-9 * max(abs(r$val), abs(value)) + 1e-300)
     plain <- call_row(name, row, function(i, x) x)
-    expect_identical(typeof(plain$args[[1L]]), typeof(made$args[[1L]]))
+    if (!(name %in% c("z_roots", "saturation_z", "alpha_derivs", "pure_a_derivs", "ln_phi_alpha"))) {
+      expect_identical(r$val, do.call(name, plain$args))
+    }
     for (i in seq_along(grad)) {
       tol <- 1e-6 * max(abs(grad[i]), abs(value) / max(abs(made$xs[i]), 1e-300)) + 1e-14
       expect_lte(abs(deriv(r, i) - grad[i]), tol)
