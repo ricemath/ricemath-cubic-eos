@@ -156,7 +156,8 @@ sub function {
 sub propagate_function {
     my ( $name, $n_exact, $is_f32 ) = @_;
     my @types = ( ('sint32') x $n_exact, ('opaque') x 7, 'record(' . __PACKAGE__ . '::Detail)*' );
-    return ffi()->function(
+    return ffi()
+        ->function(
         'rm_cubiceos_' . $name . '_propagate' . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
 }
 
