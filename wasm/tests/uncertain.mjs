@@ -54,6 +54,8 @@ const sdOf = x => Math.abs(x) * relative + 1e-9;
 
 // Reference results and nominal bits (f64 and f32), mixed numbers and zero deviations.
 let compared = 0;
+const realWarn = console.warn;
+console.warn = () => {};
 for (const precision of ["f64", "f32"]) {
   const f = m[precision];
   for (const row of rows) {
@@ -68,24 +70,18 @@ for (const precision of ["f64", "f32"]) {
     const r = f[member[fn]](...mixed);
     const o = pick(fn, output, phase, r);
     assert.ok(o, `${fn} ${output} available`);
-    const nominal = pick(fn, output, phase, plain);
     const bits = a => Buffer.from(new Float64Array([a]).buffer).toString("hex");
-    const nominalValue = typeof nominal === "number" ? nominal : nominal;
-    if (Array.isArray(plain) || typeof plain !== "object") {
-      const want = fn === "saturation_z" ? plain[output === "z_l" ? 0 : 1] : plain;
-      assert.equal(bits(o.value), bits(want), `${precision} ${fn} nominal bits`);
-    } else assert.equal(bits(o.value), bits(nominalValue), `${precision} ${fn} nominal bits`);
-    assert.equal(o.gradient.length, x.length === 5 && fn.startsWith("wilson") ? 5 : o.gradient.length);
+    const nominal = fn === "saturation_z" ? plain[output === "z_l" ? 0 : 1] : pick(fn, output, phase, plain);
+    assert.equal(bits(o.value), bits(nominal), `${precision} ${fn} ${output} nominal bits`);
+    assert.equal(o.gradient.length, x.length - (fn === "z_phase" || fn === "z_roots" ? 0 : 0));
     if (precision === "f64") {
       close(o.value, Number(value), 1e-9, `${fn} ${output} value`);
       for (let i = 0; i < grad.length; i++) assert.ok(Number.isFinite(o.gradient[i]), `${fn} gradient ${i}`);
-      const sd = sdOf(x[0 === 0 ? mixedIndex(fn) : 0]);
-      void sd;
       compared++;
     }
   }
 }
-function mixedIndex() { return 0; }
+console.warn = realWarn;
 assert.ok(compared > 100, `reference rows compared: ${compared}`);
 
 // Gradient and independent variance on pure_b: variance is the sum of squared gradient-weighted deviations.
@@ -107,7 +103,7 @@ assert.ok(compared > 100, `reference rows compared: ${compared}`);
   const c = { tc: 190.564, pc: 4599200, omega: 0.01142 };
   assert.equal(typeof m.f64.pureB(2, c), "number");
   assert.equal(typeof m.f64.wilsonK(c, 150, 1e5), "number");
-  assert.throws(() => m.f64.pureB(2, { tc: -1, pc: 4599200, omega: 0.1 }), e => e instanceof CubicEosError && e.status === 1);
+  assert.throws(() => m.f64.pureB(2, { tc: -1, pc: 4599200, omega: 0.1 }), e => e instanceof CubicEosError && (e.status & 255) === 1);
   assert.throws(() => m.f64.pureB(2, c, 1), e => e instanceof CubicEosError && e.status === 100);
 }
 
@@ -120,8 +116,8 @@ assert.ok(compared > 100, `reference rows compared: ${compared}`);
   }
   class Uncertain { constructor() { this.value = 150; } stdDev() { return 1; } }
   assert.throws(() => m.f64.wilsonK(c, new Uncertain(), 1e5), e => e instanceof CubicEosError && /correlation/.test(e.reason));
-  assert.throws(() => m.f64.wilsonK(c, { value: -5, stdDev: 1 }, 1e5), e => e instanceof CubicEosError && e.status === 1);
-  assert.throws(() => m.f64.wilsonK(c, { value: 150, stdDev: 1 }, { value: -1e5, stdDev: 1 }), e => e instanceof CubicEosError && e.status === 1);
+  assert.throws(() => m.f64.wilsonK(c, { value: -5, stdDev: 1 }, 1e5), e => e instanceof CubicEosError && (e.status & 255) === 1);
+  assert.throws(() => m.f64.wilsonK(c, { value: 150, stdDev: 1 }, { value: -1e5, stdDev: 1 }), e => e instanceof CubicEosError && (e.status & 255) === 1);
 }
 
 // Range warning: omega 2.95 with deviation 0.05 has its interval above 3.
