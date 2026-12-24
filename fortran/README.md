@@ -593,6 +593,36 @@ When the status is not 0, your output variables keep their old values.
 
 Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite
 
+## Numbers with an uncertainty
+
+Every call above has a paired call with the same name. It takes one measured number for each real
+input, in the same order, and gives a value, a standard deviation and a gradient. The plain calls do
+not change.
+
+A measured number is `rm_cubiceos_measured(value, std_dev)`. The standard deviation is in the unit of
+the input. For a temperature it is a difference in K. A component is
+`rm_cubiceos_component_u(tc, pc, omega)` with three measured numbers. `cubiceos_exact(x)` gives a
+number with a standard deviation of 0. Each result is an `rm_cubiceos_measured_out` with `value`,
+`std_dev`, `gradient` (one entry for each input) and `note`. A function with several results takes
+an array of them. The single-precision names end in `_f32`.
+
+```fortran
+type(rm_cubiceos_component_u) :: comp
+type(rm_cubiceos_measured_out) :: k
+stat = cubiceos_wilson_k(comp, rm_cubiceos_measured(150.0_c_double, 0.5_c_double), &
+    cubiceos_exact(1.0e5_c_double), k, detail)
+if (cubiceos_note_kind(k%note) == CUBICEOS_NOTE_NEAR_LIMIT) print *, cubiceos_note_text(k%note)
+```
+
+The optional last argument `corr` is a square matrix of correlations for the inputs. Leave it out
+for independent inputs. A negative, infinite or NaN standard deviation gives the status
+`CUBICEOS_BAD_STD_DEV` and the detail field `std_dev`. An error of the plain call keeps its status.
+
+A call that works can carry a note. Read `note` of each result: `cubiceos_note_kind(note)` is
+`CUBICEOS_NOTE_NEAR_LIMIT` when an interval of two standard deviations leaves the range of an input,
+or `CUBICEOS_NOTE_UNAVAILABLE` when that result has no value. `cubiceos_note_input(note)` is the
+position of the input, and `cubiceos_note_text(note)` is a sentence. The plain calls do not change.
+
 ## Release notes
 
 Version 0.1.1 is the first Fortran release. It calls every function of the C library,

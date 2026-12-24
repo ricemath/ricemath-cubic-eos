@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Fortran: same-name measured generics for the 19 functions with a C `_propagate` form, in double and single precision, with `rm_cubiceos_measured`, `rm_cubiceos_measured_out` (value, `std_dev`, gradient, `note`), an optional `corr` matrix, `cubiceos_note_text` and `cubiceos_exact`; the specific procedures and plain calls do not change. The code is written by `tools/gen_fortran_uncertain.py`.
 - R: the 19 functions with a C `_propagate` form accept S3 objects of class `uncertain` (accessors `$nominal`, `$std_dev`, optional `$covariance(other)`) mixed with numbers under the same names; results are built with the caller's operators as value + gradient * (input - nominal). A `near_limit` warning names the input; an unavailable field is `NA` with an `unavailable` attribute. The plain path does not change. `r/tools/gen_wrappers.py` now also wraps the alpha-form functions and gives the output buffers of `saturation_z` the size that C writes.
 
 - Ada: add `Ricemath_Cubic_Eos.Uncertain` with `Measured`, `Result` (gradient and `Note`), `Image` and same-name measured overloads of `Wilson_K`, `Wilson_Ln_K` and `Wilson_Pressure`; the plain calls do not change.
