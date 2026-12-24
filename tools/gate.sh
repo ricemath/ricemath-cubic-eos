@@ -295,6 +295,11 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example_uncertain.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/example_uncertain
+awk '/^<!-- expected output of capi\/examples\/example_uncertain.c -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/c-api.md > target/capi/example_uncertain.expected
+test -s target/capi/example_uncertain.expected
+target/capi/example_uncertain > target/capi/example_uncertain.actual
+diff -u target/capi/example_uncertain.expected target/capi/example_uncertain.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
