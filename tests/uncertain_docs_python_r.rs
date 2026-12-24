@@ -12,6 +12,9 @@ const SCOPE: [&str; 19] = [
     "saturation_temperature",
 ];
 
+/// The functions that the reference table lacks; `uncertain_docs_coverage.py` covers them.
+const EXTRA: [&str; 4] = ["m_factor", "alpha", "pure_a", "pure_da_dt"];
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
@@ -60,10 +63,8 @@ fn every_in_scope_function_has_plain_and_measured_coverage() {
     let r_page = read("r/README.md");
     let py_page = read("python/README.md");
     for name in SCOPE {
-        assert!(
-            table.lines().any(|l| l.split('\t').next() == Some(name)),
-            "{name}: no row in the reference table"
-        );
+        let in_table = table.lines().any(|l| l.split('\t').next() == Some(name));
+        assert!(in_table || EXTRA.contains(&name), "{name}: no measured coverage");
         assert!(r_page.contains(&format!("`{name}`")), "{name}: not in r/README.md");
         assert!(py_page.contains(&format!("`{name}`")), "{name}: not in python/README.md");
     }
@@ -109,4 +110,28 @@ fn documented_python_example_prints_the_documented_lines() {
     let block = readme[start..].split("```").next().expect("block end");
     assert_eq!(printed.trim_end(), block.trim_end());
     assert!(printed.contains("same bits True"));
+}
+
+#[test]
+fn functions_outside_the_table_have_plain_and_measured_coverage() {
+    if Command::new("python3").arg("-V").output().is_err() {
+        eprintln!("SKIPPED: python3 is not installed");
+        return;
+    }
+    let Some(lib) = library() else {
+        eprintln!("SKIPPED: no shared C library");
+        return;
+    };
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root().join("python/tests/uncertain_docs_coverage.py"))
+        .arg(root())
+        .env("RICEMATH_CUBIC_EOS_LIB", lib)
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let printed = String::from_utf8_lossy(&out.stdout);
+    for name in EXTRA {
+        assert!(printed.contains(&format!("OK {name}")), "{name}: {printed}");
+    }
 }
