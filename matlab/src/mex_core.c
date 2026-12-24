@@ -167,6 +167,25 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *const *in,
     }
     return out;
 }
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *const *in,
+                         rm_cubiceos_error_detail *detail) {
+    if (nrhs == 1 && strcmp(name, "version") == 0) { return mxCreateString(rm_cubiceos_version()); }
+    if (nrhs == 1 && strcmp(name, "functions") == 0) { return functions(); }
+    if (strncmp(name, "u:", 2) == 0) {
+        for (size_t j = 0; j < sizeof(uentries) / sizeof(uentries[0]); ++j) {
+            if (strcmp(name + 2, uentries[j].name) == 0) {
+                return evaluate_uncertain(&uentries[j], nrhs - 1, in + 1, detail);
+            }
+        }
+        return NULL;
+    }
+    for (size_t j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
+        if (strcmp(name, entries[j].name) == 0) {
+            return evaluate(&entries[j], nrhs - 1, in + 1, detail);
+        }
+    }
+    return NULL;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -174,23 +193,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         invalid("expected a function name and at most two outputs"); return;
     }
     rm_cubiceos_error_detail detail = {0};
-    mxArray *out = NULL;
-    if (nrhs == 1 && strcmp(name, "version") == 0) { out = mxCreateString(rm_cubiceos_version()); }
-    else if (nrhs == 1 && strcmp(name, "functions") == 0) { out = functions(); }
-    else if (strncmp(name, "u:", 2) == 0) {
-        for (size_t j = 0; j < sizeof(uentries) / sizeof(uentries[0]); ++j) {
-            if (strcmp(name + 2, uentries[j].name) == 0) {
-                out = evaluate_uncertain(&uentries[j], nrhs - 1, prhs + 1, &detail); break;
-            }
-        }
-    }
-    else {
-        for (size_t j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
-            if (strcmp(name, entries[j].name) == 0) {
-                out = evaluate(&entries[j], nrhs - 1, prhs + 1, &detail); break;
-            }
-        }
-    }
+    mxArray *out = dispatch(name, nrhs, prhs, &detail);
     if (out == NULL) { invalid("unknown function or wrong argument count"); return; }
     if (detail.code != 0) {
         mxDestroyArray(out);
