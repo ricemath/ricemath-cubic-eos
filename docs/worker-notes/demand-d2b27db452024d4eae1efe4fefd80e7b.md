@@ -21,3 +21,4 @@ Start: check state of excel _U work on branch; run gate; fix findings.
 - 2026-12-24T18:28:40Z launcher: no commit for 60 s; 1244 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d2b27db452024d4eae1efe4fefd80e7b.md, go/uncertain_dual.go, go/uncertain_rest.go, go/uncertain_rest_test.go.
 Fixed tsc error in excel/tests/uncertain.test.ts (cast for empty-cell strings); rerunning full gate.
 - 2026-12-24T18:30:11Z launcher: no commit for 60 s; 1334 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d2b27db452024d4eae1efe4fefd80e7b.md, excel/tests/uncertain.test.ts, go/uncertain_dual.go, go/uncertain_rest.go, go/uncertain_rest_test.go.
+- 2026-12-24T18:31:11Z launcher: no commit for 60 s; 1395 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d2b27db452024d4eae1efe4fefd80e7b.md, excel/tests/uncertain.test.ts, go/uncertain_dual.go, go/uncertain_rest.go, go/uncertain_rest_test.go.
