@@ -57,7 +57,7 @@ fn reference(root: &Path) -> (f64, Vec<f64>) {
     (row[6].parse().expect("value"), grad)
 }
 
-/// Numbers of the first block that follows `marker` (or the start): value, std_dev, gradient.
+/// Numbers of the first block that follows `marker` (or the start): value, `std_dev`, gradient.
 fn block(text: &str, marker: Option<&str>) -> (f64, f64, Vec<f64>, String) {
     let mut lines = text.lines();
     if let Some(m) = marker {
