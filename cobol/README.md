@@ -25,6 +25,28 @@ Every call returns a status in `RETURNING`. A status other than 0 is an error: t
 
 The row `ln_phi_ge` of the fixture gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
 
+## Measured inputs (-U calls)
+
+The plain calls above do not change. For inputs that carry a standard deviation, copy `RMUNCERT.cpy` in
+WORKING-STORAGE and `RMUNCERTP.cpy` in the PROCEDURE DIVISION (after your last paragraph). `RMUNCERTP.cpy` has one
+paragraph per function with a C `_propagate` form, named `RM-<NAME>-U` (for example `RM-WILSON-K-U`). Each paragraph
+calls `rm_cubiceos_<name>_propagate` with the arrays passed `BY REFERENCE`.
+
+1. Fill `RMU-VALUE(1..n)` and `RMU-SD(1..n)` in plain input order (a component is Tc, Pc, omega, then the other
+   inputs). Standard deviations are in the units of the input. An exact input has deviation 0.
+2. Fill the exact arguments `RMU-FAMILY`, `RMU-FORM`, `RMU-F1` to `RMU-F3` and `RMU-PHASE` when the plain call has them.
+3. For linked inputs fill `RMU-CORR` (row-major n x n) and set `RMU-CORR-ON` to 1. Without it the correlation is the identity.
+4. `PERFORM RM-<NAME>-U`. `RMU-STAT` is 0 on success. A status other than 0 is `kind + 256 * (input position + 1)`:
+   kind 7 is a negative, infinite or NaN deviation (`RM-ED-FIELD` names `std_dev`), 9 means no output is available,
+   and the other kinds are the plain error kinds with the plain reason.
+5. Read `RMU-OUT-VALUE`, `RMU-OUT-SD` and the gradient `RMU-GRAD` (row-major, outputs x inputs). `RMU-NOTE(k)` is the
+   note of output k: 0 is normal; otherwise kind 1 (`near_limit`) or 2 (`unavailable`) and the 1-based input position
+   that caused it. `MOVE` it to `RMU-NOTE-IN` and `PERFORM RM-NOTE-TEXT-U` to get the text in `RMU-NOTE-LINE`.
+
+A `near_limit` note is a success: the results are complete. The nominal values are the same bits as the plain call.
+Compile with `cobc -x -free -static`. `examples/uncertain.cob` shows paired plain and -U calls, notes, errors and a
+jump. The copybooks are written by `python3 tools/gen_cobol_uncertain.py`.
+
 ## Tests
 
 `tests/reference.cob` replays every row of `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv` (read in place) at the

@@ -15,3 +15,5 @@ done
 "$out/errors"
 cobc -x -free -I "$root/copy" -o "$out/reference" "$here/reference.cob" "$here/rmref.c" "$lib" -ldl -lpthread -lm
 "$out/reference" "${RICEMATH_CUBIC_EOS_DATA:-$root/../tests/data}"
+cobc -x -free -static -I "$root/copy" -o "$out/uncertain" "$root/examples/uncertain.cob" "$lib" -ldl -lpthread -lm
+"$out/uncertain" | grep -q "same_value TRUE"
