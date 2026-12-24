@@ -18,7 +18,7 @@ func TestUncertainReferenceEveryRowIsReplayed(t *testing.T) {
 // Given docs/go.md, when the sections are read in order, then the first plain example has no uncertainty
 // text and a later uncertainty section shows the plain and U calls and says plain calls do not change.
 func TestGoDocPlainCallComesBeforeUncertainty(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	head, section, ok := strings.Cut(doc, "\n## Uncertainty\n")
 	if !ok {
 		t.Fatal("docs/go.md has no Uncertainty section")
