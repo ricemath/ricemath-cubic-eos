@@ -41,22 +41,52 @@ pt_flash_stable <- function(mixture, z, t, p) {
 }
 
 alpha_derivs <- function(form, f1, f2, f3, tc, t) {
+  if (is.object(tc) || is.list(tc) || is.object(t) || is.list(t)) {
+    u <- .rm_uncertain("alpha_derivs", list(form = form, f1 = f1, f2 = f2, f3 = f3), list(tc = tc, t = t), c("value", "d1", "d2"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_alpha_derivs, form, f1, f2, f3, tc, t))
 }
 
 pure_a_derivs <- function(family, form, f1, f2, f3, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pure_a_derivs", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3), list(t = t), c("value", "d1", "d2"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_pure_a_derivs, family, form, f1, f2, f3, comp, t))
 }
 
 pressure_alpha <- function(family, form, f1, f2, f3, comp, t, v) {
+  if (is.object(t) || is.list(t) || is.object(v) || is.list(v) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pressure_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3), list(t = t, v = v), c("pressure_alpha"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_pressure_alpha, family, form, f1, f2, f3, comp, t, v))
 }
 
 z_alpha <- function(family, form, f1, f2, f3, comp, t, p, phase) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("z_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3, phase = phase), list(t = t, p = p), c("z_alpha"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_z_alpha, family, form, f1, f2, f3, comp, t, p, phase))
 }
 
 ln_phi_alpha <- function(family, form, f1, f2, f3, comp, t, p, phase) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("ln_phi_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3, phase = phase), list(t = t, p = p), c("ln_phi", "z"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_ln_phi_alpha, family, form, f1, f2, f3, comp, t, p, phase))
 }
 

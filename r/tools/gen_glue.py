@@ -3,17 +3,13 @@
 PRELUDE = r"""#include "support.h"
 #include "ricemath_cubic_eos_uncertain.h"
 
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, const double *,
+                           double *, double *, double *, int32_t *, rm_cubiceos_error_detail *);
 typedef struct {
   const char *name;
   int exact;
-  DL_FUNC fn;
+  prop_fn fn;
 } prop_entry;
-typedef int32_t (*prop0)(const double *, const double *, const double *, double *, double *,
-                         double *, int32_t *, rm_cubiceos_error_detail *);
-typedef int32_t (*prop1)(int32_t, const double *, const double *, const double *, double *,
-                         double *, double *, int32_t *, rm_cubiceos_error_detail *);
-typedef int32_t (*prop2)(int32_t, int32_t, const double *, const double *, const double *,
-                         double *, double *, double *, int32_t *, rm_cubiceos_error_detail *);
 """
 
 GLUE = r"""static const prop_entry *find_entry(const char *name) {
@@ -36,7 +32,7 @@ SEXP rm_r_propagate(SEXP a_name, SEXP a_exact, SEXP a_value, SEXP a_std, SEXP a_
   const double *std = get_vec(a_std, "std_dev", &ln);
   const double *corr = NULL;
   const double *ex = get_vec(a_exact, "exact", &ne);
-  int32_t i0 = 0, i1 = 0, rc = 0;
+  int32_t rc;
   double *ov, *os, *og;
   int32_t *note;
   rm_cubiceos_error_detail detail;
@@ -57,19 +53,7 @@ SEXP rm_r_propagate(SEXP a_name, SEXP a_exact, SEXP a_value, SEXP a_std, SEXP a_
   og = (double *)R_alloc(m * n + 1, sizeof(double));
   note = (int32_t *)R_alloc(m + 1, sizeof(int32_t));
   memset(&detail, 0, sizeof detail);
-  if (ne > 0) {
-    i0 = get_int(ScalarReal(ex[0]), "family");
-  }
-  if (ne > 1) {
-    i1 = get_int(ScalarReal(ex[1]), "phase");
-  }
-  if (e->exact == 0) {
-    rc = ((prop0)e->fn)(value, std, corr, ov, os, og, note, &detail);
-  } else if (e->exact == 1) {
-    rc = ((prop1)e->fn)(i0, value, std, corr, ov, os, og, note, &detail);
-  } else {
-    rc = ((prop2)e->fn)(i0, i1, value, std, corr, ov, os, og, note, &detail);
-  }
+  rc = e->fn(ex, value, std, corr, ov, os, og, note, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }

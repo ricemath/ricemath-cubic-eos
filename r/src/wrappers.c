@@ -2,17 +2,13 @@
 #include "support.h"
 #include "ricemath_cubic_eos_uncertain.h"
 
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, const double *,
+                           double *, double *, double *, int32_t *, rm_cubiceos_error_detail *);
 typedef struct {
   const char *name;
   int exact;
-  DL_FUNC fn;
+  prop_fn fn;
 } prop_entry;
-typedef int32_t (*prop0)(const double *, const double *, const double *, double *, double *,
-                         double *, int32_t *, rm_cubiceos_error_detail *);
-typedef int32_t (*prop1)(int32_t, const double *, const double *, const double *, double *,
-                         double *, double *, int32_t *, rm_cubiceos_error_detail *);
-typedef int32_t (*prop2)(int32_t, int32_t, const double *, const double *, const double *,
-                         double *, double *, double *, int32_t *, rm_cubiceos_error_detail *);
 
 SEXP rm_r_ln_phi(SEXP a_mixture, SEXP a_x, SEXP a_t, SEXP a_p, SEXP a_z) {
   rm_cubiceos_error_detail detail;
@@ -259,13 +255,13 @@ SEXP rm_r_alpha_derivs(SEXP a_form, SEXP a_f1, SEXP a_f2, SEXP a_f3, SEXP a_tc, 
   double f3 = get_real(a_f3, "f3");
   double tc = get_real(a_tc, "tc");
   double t = get_real(a_t, "t");
-  double out = 0.0;
+  double out[3] = {0.0};
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_alpha_derivs(form, f1, f2, f3, tc, t, &out, &detail);
+  rc = rm_cubiceos_alpha_derivs(form, f1, f2, f3, tc, t, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  return vec_out(out, 3);
 }
 
 SEXP rm_r_pure_a_derivs(SEXP a_family, SEXP a_form, SEXP a_f1, SEXP a_f2, SEXP a_f3, SEXP a_comp, SEXP a_t) {
@@ -279,13 +275,13 @@ SEXP rm_r_pure_a_derivs(SEXP a_family, SEXP a_form, SEXP a_f1, SEXP a_f2, SEXP a
   size_t comp_len;
   const rm_cubiceos_component *comp = get_comps(a_comp, &comp_len);
   double t = get_real(a_t, "t");
-  double out = 0.0;
+  double out[3] = {0.0};
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_pure_a_derivs(family, form, f1, f2, f3, comp, t, &out, &detail);
+  rc = rm_cubiceos_pure_a_derivs(family, form, f1, f2, f3, comp, t, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  return vec_out(out, 3);
 }
 
 SEXP rm_r_pressure_alpha(SEXP a_family, SEXP a_form, SEXP a_f1, SEXP a_f2, SEXP a_f3, SEXP a_comp, SEXP a_t, SEXP a_v) {
@@ -344,13 +340,13 @@ SEXP rm_r_ln_phi_alpha(SEXP a_family, SEXP a_form, SEXP a_f1, SEXP a_f2, SEXP a_
   double t = get_real(a_t, "t");
   double p = get_real(a_p, "p");
   int32_t phase = get_int(a_phase, "phase");
-  double out = 0.0;
+  double out[2] = {0.0};
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase, &out, &detail);
+  rc = rm_cubiceos_ln_phi_alpha(family, form, f1, f2, f3, comp, t, p, phase, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  return vec_out(out, 2);
 }
 
 SEXP rm_r_mixture_pressure_alpha(SEXP a_mixture, SEXP a_forms, SEXP a_x, SEXP a_t, SEXP a_v) {
@@ -933,13 +929,13 @@ SEXP rm_r_saturation_z(SEXP a_family, SEXP a_comp, SEXP a_t) {
   size_t comp_len;
   const rm_cubiceos_component *comp = get_comps(a_comp, &comp_len);
   double t = get_real(a_t, "t");
-  double out = 0.0;
+  double out[2] = {0.0};
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_saturation_z(family, comp, t, &out, &detail);
+  rc = rm_cubiceos_saturation_z(family, comp, t, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  return ScalarReal(out[0]);
 }
 
 SEXP rm_r_saturation_temperature(SEXP a_family, SEXP a_comp, SEXP a_p) {
@@ -1008,21 +1004,140 @@ SEXP rm_r_dew_pressure(SEXP a_mixture, SEXP a_y, SEXP a_t) {
   return res;
 }
 
+static int32_t prop_m_factor(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_m_factor_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_alpha(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_alpha_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_pure_a(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_pure_a_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_pure_da_dt(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_pure_da_dt_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_pure_b(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_pure_b_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_wilson_k(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_wilson_k_propagate(v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_wilson_ln_k(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_wilson_ln_k_propagate(v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_wilson_pressure(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_wilson_pressure_propagate(v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_ln_phi_shift(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_ln_phi_shift_propagate(v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_z_roots(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_z_roots_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_z_phase(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_z_phase_propagate(get_int(ScalarReal(ex[0]), "family"), get_int(ScalarReal(ex[1]), "phase"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_saturation_pressure(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_saturation_pressure_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_saturation_z(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_saturation_z_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_saturation_temperature(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_saturation_temperature_propagate(get_int(ScalarReal(ex[0]), "family"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_alpha_derivs(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_alpha_derivs_propagate(get_int(ScalarReal(ex[0]), "form"), ex[1], ex[2], ex[3], v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_pure_a_derivs(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_pure_a_derivs_propagate(get_int(ScalarReal(ex[0]), "family"), get_int(ScalarReal(ex[1]), "form"), ex[2], ex[3], ex[4], v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_pressure_alpha(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_pressure_alpha_propagate(get_int(ScalarReal(ex[0]), "family"), get_int(ScalarReal(ex[1]), "form"), ex[2], ex[3], ex[4], v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_z_alpha(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_z_alpha_propagate(get_int(ScalarReal(ex[0]), "family"), get_int(ScalarReal(ex[1]), "form"), ex[2], ex[3], ex[4], get_int(ScalarReal(ex[5]), "phase"), v, s, c, ov, os, og, note, d);
+}
+
+static int32_t prop_ln_phi_alpha(const double *ex, const double *v, const double *s,
+                           const double *c, double *ov, double *os, double *og,
+                           int32_t *note, rm_cubiceos_error_detail *d) {
+  return rm_cubiceos_ln_phi_alpha_propagate(get_int(ScalarReal(ex[0]), "family"), get_int(ScalarReal(ex[1]), "form"), ex[2], ex[3], ex[4], get_int(ScalarReal(ex[5]), "phase"), v, s, c, ov, os, og, note, d);
+}
+
 static const prop_entry prop_table[] = {
-  {"m_factor", 1, (DL_FUNC)&rm_cubiceos_m_factor_propagate},
-  {"alpha", 1, (DL_FUNC)&rm_cubiceos_alpha_propagate},
-  {"pure_a", 1, (DL_FUNC)&rm_cubiceos_pure_a_propagate},
-  {"pure_da_dt", 1, (DL_FUNC)&rm_cubiceos_pure_da_dt_propagate},
-  {"pure_b", 1, (DL_FUNC)&rm_cubiceos_pure_b_propagate},
-  {"wilson_k", 0, (DL_FUNC)&rm_cubiceos_wilson_k_propagate},
-  {"wilson_ln_k", 0, (DL_FUNC)&rm_cubiceos_wilson_ln_k_propagate},
-  {"wilson_pressure", 0, (DL_FUNC)&rm_cubiceos_wilson_pressure_propagate},
-  {"ln_phi_shift", 0, (DL_FUNC)&rm_cubiceos_ln_phi_shift_propagate},
-  {"z_roots", 1, (DL_FUNC)&rm_cubiceos_z_roots_propagate},
-  {"z_phase", 2, (DL_FUNC)&rm_cubiceos_z_phase_propagate},
-  {"saturation_pressure", 1, (DL_FUNC)&rm_cubiceos_saturation_pressure_propagate},
-  {"saturation_z", 1, (DL_FUNC)&rm_cubiceos_saturation_z_propagate},
-  {"saturation_temperature", 1, (DL_FUNC)&rm_cubiceos_saturation_temperature_propagate},
+  {"m_factor", 1, &prop_m_factor},
+  {"alpha", 1, &prop_alpha},
+  {"pure_a", 1, &prop_pure_a},
+  {"pure_da_dt", 1, &prop_pure_da_dt},
+  {"pure_b", 1, &prop_pure_b},
+  {"wilson_k", 0, &prop_wilson_k},
+  {"wilson_ln_k", 0, &prop_wilson_ln_k},
+  {"wilson_pressure", 0, &prop_wilson_pressure},
+  {"ln_phi_shift", 0, &prop_ln_phi_shift},
+  {"z_roots", 1, &prop_z_roots},
+  {"z_phase", 2, &prop_z_phase},
+  {"saturation_pressure", 1, &prop_saturation_pressure},
+  {"saturation_z", 1, &prop_saturation_z},
+  {"saturation_temperature", 1, &prop_saturation_temperature},
+  {"alpha_derivs", 4, &prop_alpha_derivs},
+  {"pure_a_derivs", 5, &prop_pure_a_derivs},
+  {"pressure_alpha", 5, &prop_pressure_alpha},
+  {"z_alpha", 6, &prop_z_alpha},
+  {"ln_phi_alpha", 6, &prop_ln_phi_alpha},
   {NULL, 0, NULL}
 };
 
@@ -1046,7 +1161,7 @@ SEXP rm_r_propagate(SEXP a_name, SEXP a_exact, SEXP a_value, SEXP a_std, SEXP a_
   const double *std = get_vec(a_std, "std_dev", &ln);
   const double *corr = NULL;
   const double *ex = get_vec(a_exact, "exact", &ne);
-  int32_t i0 = 0, i1 = 0, rc = 0;
+  int32_t rc;
   double *ov, *os, *og;
   int32_t *note;
   rm_cubiceos_error_detail detail;
@@ -1067,19 +1182,7 @@ SEXP rm_r_propagate(SEXP a_name, SEXP a_exact, SEXP a_value, SEXP a_std, SEXP a_
   og = (double *)R_alloc(m * n + 1, sizeof(double));
   note = (int32_t *)R_alloc(m + 1, sizeof(int32_t));
   memset(&detail, 0, sizeof detail);
-  if (ne > 0) {
-    i0 = get_int(ScalarReal(ex[0]), "family");
-  }
-  if (ne > 1) {
-    i1 = get_int(ScalarReal(ex[1]), "phase");
-  }
-  if (e->exact == 0) {
-    rc = ((prop0)e->fn)(value, std, corr, ov, os, og, note, &detail);
-  } else if (e->exact == 1) {
-    rc = ((prop1)e->fn)(i0, value, std, corr, ov, os, og, note, &detail);
-  } else {
-    rc = ((prop2)e->fn)(i0, i1, value, std, corr, ov, os, og, note, &detail);
-  }
+  rc = e->fn(ex, value, std, corr, ov, os, og, note, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
