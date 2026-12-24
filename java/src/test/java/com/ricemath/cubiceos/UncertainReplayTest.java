@@ -87,7 +87,7 @@ public final class UncertainReplayTest {
             String[] row = line.split("\t");
             String name = row[0];
             Family fam = Family.values()[Integer.parseInt(row[1])];
-            Phase ph = row[3].equals("-") ? null : (row[3].equals("0") ? Phase.LIQUID : Phase.VAPOR);
+            Phase ph = row[3].equals("-") ? null : Phase.values()[Integer.parseInt(row[3])];
             double[] xs = numbers(row[4]);
             double value = Double.parseDouble(row[6]);
             double[] grad = numbers(row[7]);
