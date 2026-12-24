@@ -36,7 +36,8 @@ sub throw {
 
 sub class_for_kind {
     my ( $class, $kind ) = @_;
-    my $suffix = $KIND_CLASS[ ( $kind // 0 ) - 1 ] // 'UnknownError';
+    my %extra  = ( 7 => 'InvalidInput', 8 => 'InvalidInput', 9 => 'NoValue' );
+    my $suffix = $extra{ $kind // 0 } // $KIND_CLASS[ ( $kind // 0 ) - 1 ] // 'UnknownError';
     return "Math::RiceMath::CubicEos::Error::$suffix";
 }
 

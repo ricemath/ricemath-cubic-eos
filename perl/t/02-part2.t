@@ -133,8 +133,8 @@ for my $suffix ( q{}, '_f32' ) {
 my $base = 'Math::RiceMath::CubicEos::Error';
 is [ map { $base->class_for_kind($_) } 1 .. 7 ],
     [ map {"${base}::$_"}
-        qw( InvalidInput NoValue NoConvergence NullPointer Panic UnknownError UnknownError ) ],
-    'one class per C kind';
+        qw( InvalidInput NoValue NoConvergence NullPointer Panic UnknownError InvalidInput ) ],
+    'one class per C kind (kind 7 is an uncertainty input error)';
 like dies { Math::RiceMath::CubicEos::Error::LibraryNotFound->throw( reason => 'gone' ) },
     qr/gone/xms, 'LibraryNotFound stringifies to the message';
 
