@@ -16,6 +16,7 @@ from pyrmathcubiceos._functions import (
     Roots,
 )
 from pyrmathcubiceos._native import LibraryNotFoundError
+from pyrmathcubiceos._uncertain import NearLimitWarning, UncertainRoots, UncertainTuple
 
 _PYO3 = _backend.choose(_backend.load_pyo3(), tuple(PUBLIC))
 _LAYER = _errors if _PYO3 is None else _PYO3
@@ -138,12 +139,15 @@ __all__ = [
     "LibraryNotFoundError",
     "MixParams",
     "Mixture",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
     "PanicError",
     "Phase",
     "Roots",
+    "UncertainRoots",
+    "UncertainTuple",
     "UnknownError",
     "alpha",
     "alpha_derivs",

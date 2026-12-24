@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Ada: add `Ricemath_Cubic_Eos.Uncertain` with `Measured`, `Result` (gradient and `Note`), `Image` and same-name measured overloads of `Wilson_K`, `Wilson_Ln_K` and `Wilson_Pressure`; the plain calls do not change.
+- Python: the 19 functions with a C `_propagate` form accept measured scalar inputs (objects with `nominal` and `std_dev`) under the same name; the plain path does not change. New `NearLimitWarning`, `UncertainTuple` and `UncertainRoots`.
 - The WebAssembly module and the JavaScript package accept `{ value, stdDev }` records mixed with numbers under the existing names of 19 functions, and give `value`, `stdDev` and `gradient`; the plain calls do not change. `docs/wasm.md` and `wasm/js/README.md` have the section "Numbers with an uncertainty".
 - Ada: the tolerance `Epsilon` is now `Real'Model_Epsilon`, the machine epsilon as in Rust (it was `Real'Epsilon / 2.0`, which is 4 times too large for Float and 2 times for Long_Float). Stop rules and checks that use it are tighter, so a root, flash or Rachford-Rice result can differ in the last digits.
 - The C release archive holds `ricemath_cubic_eos_uncertain.h` beside the plain header. `docs/c-api.md` has the section "Numbers with an uncertainty", and `capi/examples/example.c` shows note handling.
