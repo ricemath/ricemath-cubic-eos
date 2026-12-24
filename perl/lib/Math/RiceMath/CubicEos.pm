@@ -57,7 +57,7 @@ my @TABLE = (
     [ 'pt_flash',                  'm v r r i o O', 'mix z t p work x y',   'flash' ],
 );
 my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
-my %NUMBER = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
+my %NUMBER     = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _ptr {
     my ( $call, $bytes ) = @_;
@@ -163,15 +163,14 @@ sub _new_out {
     return Math::RiceMath::CubicEos::FFI::record_class( $out, $is_f32 )->new;
 }
 
-
 # Measured inputs: { value => ..., std_dev => ... } records beside plain numbers.
 # Only the functions below have a propagation export in the C library.
-my %OUTPUTS   = ( z_roots => 3, saturation_z => 2 );
-my %MEASURED  = map { ( $_ => 1 ) } qw(
+my %OUTPUTS  = ( z_roots => 3, saturation_z => 2 );
+my %MEASURED = map { ( $_ => 1 ) } qw(
     m_factor alpha pure_a pure_da_dt pure_b z_roots z_phase ln_phi_shift
     wilson_k wilson_ln_k wilson_pressure saturation_pressure saturation_z saturation_temperature
 );
-my %LABELS    = ( saturation_z => [qw( liquid vapor )], z_roots => [qw( 0 1 2 )] );
+my %LABELS      = ( saturation_z => [qw( liquid vapor )], z_roots => [qw( 0 1 2 )] );
 my $UNAVAILABLE = 'a formula jump lies within the uncertainty of an input';
 my %PLAIN;
 
@@ -200,7 +199,7 @@ sub _wants_uncertain {
         elsif ( $kind eq 'c' ) {
             my $c = $args->[$i];
             return 1 if blessed $c;
-            next      if ref $c ne 'HASH';
+            next     if ref $c ne 'HASH';
             return 1 if grep { !_is_plain_number( $c->{$_} ) } qw( tc pc omega );
         }
     }
@@ -213,8 +212,8 @@ sub _measure {
     _reject( 'invalid_input', $name, 'expected a number or a { value, std_dev } record' )
         if !ref $a;
     _reject( 'invalid_input', $name,
-        'a RiceMath Uncertain object would lose its correlations; pass independent { value, std_dev } records' )
-        if blessed $a;
+        'a RiceMath Uncertain object would lose its correlations; pass independent { value, std_dev } records'
+    ) if blessed $a;
     _reject( 'invalid_input', $name, 'expected a number or a { value, std_dev } record' )
         if ref $a ne 'HASH';
     _reject( 'invalid_input', $name, 'value must be a number' ) if !_is_plain_number( $a->{value} );
@@ -230,17 +229,19 @@ sub _flatten {
     my $one = sub {
         my ( $n, $a ) = @_;
         my ( $v, $s ) = _measure( $n, $a );
-        push @value, $v;
-        push @dev,   $s;
+        push @value,  $v;
+        push @dev,    $s;
         push @inputs, $n;
         return;
     };
     for my $i ( 0 .. $#{$kinds} ) {
         my ( $kind, $a ) = ( $kinds->[$i], $args->[$i] );
-        if ( $kind eq 'f' || $kind eq 'p' ) { push @exact, int $a }
+        if    ( $kind eq 'f' || $kind eq 'p' ) { push @exact, int $a }
         elsif ( $kind eq 'c' ) {
-            _reject( 'invalid_input', 'comp', 'expected a component' ) if ref $a ne 'HASH' && !blessed $a;
-            _reject( 'invalid_input', 'comp', 'a RiceMath Uncertain object would lose its correlations' )
+            _reject( 'invalid_input', 'comp', 'expected a component' )
+                if ref $a ne 'HASH' && !blessed $a;
+            _reject( 'invalid_input', 'comp',
+                'a RiceMath Uncertain object would lose its correlations' )
                 if blessed $a;
             $one->( $_, $a->{$_} ) for qw( tc pc omega );
         }
@@ -250,7 +251,8 @@ sub _flatten {
 }
 
 sub _measured_call {
-    my ( $name, $is_f32, $exact, $value, $dev, $inputs, $func ) = @_;
+    my ( $name,  $is_f32, $m,   $func )   = @_;
+    my ( $exact, $value,  $dev, $inputs ) = @{$m}{qw( exact value dev inputs )};
     my $fmt   = $is_f32 ? 'f' : 'd';
     my $size  = $is_f32 ? 4   : 8;
     my $n_in  = scalar @{$value};
@@ -267,15 +269,22 @@ sub _measured_call {
     my $code  = $func->call( @{$exact}, $vp, $sp, undef, @ptrs, $d );
     _check( $code, $d ) if $code;
     my @k = map { $call->{keep}[$_] } ( -4 .. -1 );
-    return ( [ unpack "$fmt*", $k[0] ], [ unpack "$fmt*", $k[1] ], [ unpack "$fmt*", $k[2] ],
-        [ unpack 'l*', $k[3] ] );
+    return (
+        [ unpack "$fmt*", $k[0] ],
+        [ unpack "$fmt*", $k[1] ],
+        [ unpack "$fmt*", $k[2] ],
+        [ unpack 'l*',    $k[3] ]
+    );
 }
 
 sub _measured_result {
     my ( $name, $kinds, $names, $args, $is_f32 ) = @_;
     my ( $exact, $value, $dev, $inputs ) = _flatten( $kinds, $names, $args );
-    my $func = Math::RiceMath::CubicEos::FFI::propagate_function( $name, scalar @{$exact}, $is_f32 );
-    my ( $ov, $os, $og, $on ) = _measured_call( $name, $is_f32, $exact, $value, $dev, $inputs, $func );
+    my $func
+        = Math::RiceMath::CubicEos::FFI::propagate_function( $name, scalar @{$exact}, $is_f32 );
+    my ( $ov, $os, $og, $on )
+        = _measured_call( $name, $is_f32,
+        { exact => $exact, value => $value, dev => $dev, inputs => $inputs }, $func );
     my $n_in  = scalar @{$value};
     my $count = scalar @{$ov};
     if ( $name eq 'z_roots' ) {
@@ -287,11 +296,16 @@ sub _measured_result {
     for my $k ( 0 .. $count - 1 ) {
         my $note  = $on->[$k];
         my $label = $labels ? $labels->[$k] : 'value';
-        if ( ( $note & 255 ) == 2 ) { $unavailable{$label} = $UNAVAILABLE; push @outputs, undef; next }
+        if ( ( $note & 255 ) == 2 ) {
+            $unavailable{$label} = $UNAVAILABLE;
+            push @outputs, undef;
+            next;
+        }
         if ( ( $note & 255 ) == 1 ) {
             my $input = $inputs->[ ( $note >> 8 ) - 1 ] // q{};
             if ( !$seen{$input}++ ) {
-                my $text = "near_limit: $input is within two standard deviations of a limit or corner";
+                my $text
+                    = "near_limit: $input is within two standard deviations of a limit or corner";
                 push @warnings, { kind => 'near_limit', input => $input, message => $text };
                 carp $text;
             }
@@ -305,7 +319,7 @@ sub _measured_result {
     }
     my %extra = ( warnings => \@warnings, unavailable => \%unavailable );
     return { count => $count, z => \@outputs, %extra } if $name eq 'z_roots';
-    return { z => \@outputs, %extra }                   if $name eq 'saturation_z';
+    return { z     => \@outputs, %extra } if $name eq 'saturation_z';
     return { %{ $outputs[0] // {} }, %extra };
 }
 

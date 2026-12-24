@@ -4,10 +4,11 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use Carp    qw( croak );
 use Cwd     qw( abs_path );
 use FindBin qw( $Bin );
 
-use Math::RiceMath::CubicEos qw( m_factor alpha pure_a pure_b wilson_k );
+use Math::RiceMath::CubicEos      qw( m_factor alpha pure_a pure_b wilson_k );
 use Math::RiceMath::CubicEos::FFI ();
 
 my $root = abs_path "$Bin/../..";
@@ -43,13 +44,16 @@ SKIP: {
     ok !ref $plain, 'a plain call returns a number';
     my $zero = pure_a( 2, measured_comp( 190.0, 4.0e6, 0.1 ), 150 );
     is pack( 'd', $zero->{value} ), pack( 'd', $plain ), 'nominal bits equal the plain result';
-    is $zero->{std_dev}, 0, 'exact inputs give zero deviation';
+    is $zero->{std_dev},            0,                   'exact inputs give zero deviation';
 
     # Given independent inputs, the variance is the sum of squared gradient-weighted deviations.
     my @sd = ( 1.5, 1e4, 0.01, 0.5 );
     my $r  = pure_a(
         2,
-        { tc => measured( 190.0, $sd[0] ), pc => measured( 4.0e6, $sd[1] ), omega => measured( 0.1, $sd[2] ) },
+        {   tc    => measured( 190.0, $sd[0] ),
+            pc    => measured( 4.0e6, $sd[1] ),
+            omega => measured( 0.1,   $sd[2] )
+        },
         measured( 150, $sd[3] )
     );
     my $var = 0;
@@ -57,23 +61,32 @@ SKIP: {
     ok abs( sqrt($var) - $r->{std_dev} ) <= 1e-9 * $r->{std_dev}, 'independent propagation';
 
     # Given the reference file, value and gradient agree.
-    my $checked = 0;
-    open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or die "cannot open reference: $!";
-    while ( my $line = <$fh> ) {
-        chomp $line;
+    my $checked  = 0;
+    my $ref_text = do {
+        open my $fh, '<', "$root/tests/data/uncertain_reference.tsv"
+            or croak "cannot open reference: $!";
+        local $/ = undef;
+        my $text = <$fh>;
+        close $fh or croak "close failed: $!";
+        $text;
+    };
+    for my $line ( split /\n/xms, $ref_text ) {
         my ( $fn, $family, undef, undef, $inputs, undef, $value, $grad ) = split /\t/xms, $line;
         next if !defined $inputs || $fn !~ /\A(?:pure_b|wilson_k)\z/xms;
         my @v = split /,/xms, $inputs;
         my $c = measured_comp( @v[ 0 .. 2 ] );
-        my $out = $fn eq 'pure_b' ? pure_b( $family, $c ) : wilson_k( $c, measured( $v[3], 0 ), measured( $v[4], 0 ) );
+        my $out
+            = $fn eq 'pure_b'
+            ? pure_b( $family, $c )
+            : wilson_k( $c, measured( $v[3], 0 ), measured( $v[4], 0 ) );
         ok abs( $out->{value} - $value ) <= 1e-9 * abs $value, "$fn value";
         my @g = split /,/xms, $grad;
         for my $i ( 0 .. $#g ) {
-            ok abs( $out->{gradient}[$i] - $g[$i] ) <= 1e-6 * ( abs( $g[$i] ) + 1e-30 ), "$fn gradient $i";
+            ok abs( $out->{gradient}[$i] - $g[$i] ) <= 1e-6 * ( abs( $g[$i] ) + 1e-30 ),
+                "$fn gradient $i";
         }
         $checked++;
     }
-    close $fh or die "close failed: $!";
     ok $checked, 'reference rows were checked';
 
     # Given a nominal input within two deviations of its limit, the full result comes with carp.
@@ -89,7 +102,8 @@ SKIP: {
     {
         local $SIG{__WARN__} = sub { };
         my $c = m_factor( 3, measured( 0.491, 0.5 ) );
-        ok abs( abs( $c->{gradient}[0] ) * 0.5 - $c->{std_dev} ) <= 1e-12 * $c->{std_dev}, 'corner scaling';
+        ok abs( abs( $c->{gradient}[0] ) * 0.5 - $c->{std_dev} ) <= 1e-12 * $c->{std_dev},
+            'corner scaling';
     }
 
     # Given a jump, the call has no available output and dies.
@@ -97,3 +111,5 @@ SKIP: {
 }
 
 done_testing;
+
+1;
