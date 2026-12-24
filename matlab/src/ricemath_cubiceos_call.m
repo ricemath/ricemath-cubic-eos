@@ -10,8 +10,13 @@ function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     end
     narrow = any(cellfun(@(x) isa(x, 'single'), args));
     shape = 0;
+    original = args;
     for i = 1:numel(args)
         if ~isnumeric(args{i}) || ~isreal(args{i}) || issparse(args{i})
+            if ~sliced && any(cellfun(@isstruct, original))
+                [out, err] = ricemath_cubiceos_uncertain(name, original);
+                return
+            end
             error('ricemath:cubiceos:invalid_input', 'Expected full real numeric inputs');
         end
         if narrow
