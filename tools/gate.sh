@@ -498,6 +498,7 @@ cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fix
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/raw.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
+node wasm/tests/uncertain.mjs tests/data/uncertain_reference.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/alpha_functions.mjs tests/data/alpha.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node --test wasm/tests/readme.mjs target/wasm/ricemath_cubic_eos_wasm.wasm
 
