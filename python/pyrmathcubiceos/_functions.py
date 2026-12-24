@@ -7,6 +7,7 @@ import inspect
 import typing
 from dataclasses import dataclass
 
+from pyrmathcubiceos import _uncertain
 from pyrmathcubiceos._errors import check
 from pyrmathcubiceos._native import PROTOTYPES, STRUCTS, ErrorDetail, load
 
@@ -123,7 +124,18 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "mixture_pressure_alpha": ("mix", "forms", "x", "t", "v"),
     "mixture_z_alpha": ("mix", "forms", "x", "t", "p", "phase"),
     "mixture_ln_phi_alpha": ("mix", "forms", "x", "t", "p", "phase"),
-    "ge_params": ("method", "family", "comps", "ka", "kb", "kc", "x", "t", "ge", "ln_gamma"),
+    "ge_params": (
+        "method",
+        "family",
+        "comps",
+        "ka",
+        "kb",
+        "kc",
+        "x",
+        "t",
+        "ge",
+        "ln_gamma",
+    ),
     "ge_ln_phi": (
         "method",
         "family",
@@ -199,12 +211,12 @@ EXTRA_PROTOTYPES: dict[str, str] = {
     "kij_value": "usize in_real in_real in_real size usize usize real out_real",
     "pt_flash_stable": "in_mixture in_real size real real out_real out_real size out_flash",
 }
-ALL_PROTOTYPES = {**PROTOTYPES, **EXTRA_PROTOTYPES}
+ALL_PROTOTYPES = PROTOTYPES | EXTRA_PROTOTYPES
 
 # The per-precision types of the loader, plus the kinds of part 2.
 TYPES: dict[str, dict[str, typing.Any]] = {
-    suffix: {
-        **types,
+    suffix: types
+    | {
         "Flash": types["out_flash"]._type_,
         "in_components": ctypes.POINTER(types["Component"]),
         "out_pair": ctypes.POINTER(types["real"]),
@@ -285,7 +297,7 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
 
-    def call(*args: object, **kwargs: object) -> object:
+    def plain(*args: object, **kwargs: object) -> object:
         arguments = signature.bind(*args, **kwargs).arguments
         values = iter([arguments[p] for p in params if p != "work" or name not in UNUSED_WORK])
         keep: list[object] = []
@@ -323,6 +335,32 @@ def _make(name: str, params: tuple[str, ...], suffix: str) -> collections.abc.Ca
             target[:] = array
         last = next((k for k in kinds if k in ARRAY_OUT), kinds[-1])
         return None if out is None else _result(last, out)
+
+    return _wrap(name, suffix, params, signature, plain)
+
+
+def _wrap(
+    name: str,
+    suffix: str,
+    params: tuple[str, ...],
+    signature: inspect.Signature,
+    plain: collections.abc.Callable[..., object],
+) -> collections.abc.Callable[..., object]:
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return plain(*args, **kwargs)
+        except (TypeError, ctypes.ArgumentError) as error:
+            # Only a rejected numeric argument reaches the measured path.
+            try:
+                arguments = signature.bind(*args, **kwargs).arguments.copy()
+            except TypeError:
+                raise error from None
+            _uncertain.guard_arrays(arguments)
+            if name not in _uncertain.SCOPE or not _uncertain.has_measured(params, arguments):
+                raise
+            return _uncertain.propagate(
+                _uncertain.Call(name, suffix, LIB, params, arguments, plain)
+            )
 
     # Introspection metadata for inspect and help(); one update keeps names out of the body.
     metadata = {

@@ -1,3 +1,5 @@
+import typing
+
 from pyrmathcubiceos._errors import CubicEosError as CubicEosError
 from pyrmathcubiceos._errors import InvalidInputError as InvalidInputError
 from pyrmathcubiceos._errors import NoConvergenceError as NoConvergenceError
@@ -13,6 +15,18 @@ from pyrmathcubiceos._functions import Mixture as Mixture
 from pyrmathcubiceos._functions import Phase as Phase
 from pyrmathcubiceos._functions import Roots as Roots
 from pyrmathcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathcubiceos._uncertain import NearLimitWarning as NearLimitWarning
+from pyrmathcubiceos._uncertain import UncertainRoots as UncertainRoots
+from pyrmathcubiceos._uncertain import UncertainTuple as UncertainTuple
+
+class Measured(typing.Protocol):
+    nominal: float
+    std_dev: float
+
+class MeasuredComponent(typing.Protocol):
+    tc: float | Measured
+    pc: float | Measured
+    omega: float | Measured
 
 BACKEND: str
 __version__: str
@@ -25,12 +39,15 @@ __all__ = [
     "LibraryNotFoundError",
     "MixParams",
     "Mixture",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
     "PanicError",
     "Phase",
     "Roots",
+    "UncertainRoots",
+    "UncertainTuple",
     "UnknownError",
     "alpha",
     "alpha_derivs",
@@ -136,16 +153,46 @@ def omega_a(family: int) -> float: ...
 def omega_a_f32(family: int) -> float: ...
 def omega_b(family: int) -> float: ...
 def omega_b_f32(family: int) -> float: ...
+@typing.overload
 def m_factor(family: int, omega: float) -> float: ...
+@typing.overload
+def m_factor(family: int, omega: float | Measured) -> object: ...
+@typing.overload
 def m_factor_f32(family: int, omega: float) -> float: ...
+@typing.overload
+def m_factor_f32(family: int, omega: float | Measured) -> object: ...
+@typing.overload
 def alpha(family: int, omega: float, tr: float) -> float: ...
+@typing.overload
+def alpha(family: int, omega: float | Measured, tr: float | Measured) -> object: ...
+@typing.overload
 def alpha_f32(family: int, omega: float, tr: float) -> float: ...
+@typing.overload
+def alpha_f32(family: int, omega: float | Measured, tr: float | Measured) -> object: ...
+@typing.overload
 def pure_a(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def pure_a(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def pure_a_f32(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def pure_a_f32(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def pure_da_dt(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def pure_da_dt(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def pure_da_dt_f32(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def pure_da_dt_f32(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def pure_b(family: int, comp: Component) -> float: ...
+@typing.overload
+def pure_b(family: int, comp: MeasuredComponent) -> object: ...
+@typing.overload
 def pure_b_f32(family: int, comp: Component) -> float: ...
+@typing.overload
+def pure_b_f32(family: int, comp: MeasuredComponent) -> object: ...
 def mixture_params(mix: Mixture, x: list[float], t: float, work: list[float]) -> MixParams: ...
 def mixture_params_f32(mix: Mixture, x: list[float], t: float, work: list[float]) -> MixParams: ...
 def mixture_d2a_dt2(mix: Mixture, x: list[float], t: float, work: list[float]) -> float: ...
@@ -176,22 +223,60 @@ def residual_gibbs(
 def residual_gibbs_f32(
     mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float]
 ) -> float: ...
+@typing.overload
 def z_roots(family: int, a: float, b: float) -> Roots: ...
+@typing.overload
+def z_roots(family: int, a: float | Measured, b: float | Measured) -> object: ...
+@typing.overload
 def z_roots_f32(family: int, a: float, b: float) -> Roots: ...
+@typing.overload
+def z_roots_f32(family: int, a: float | Measured, b: float | Measured) -> object: ...
+@typing.overload
 def z_phase(family: int, a: float, b: float, phase: int) -> float: ...
+@typing.overload
+def z_phase(family: int, a: float | Measured, b: float | Measured, phase: int) -> object: ...
+@typing.overload
 def z_phase_f32(family: int, a: float, b: float, phase: int) -> float: ...
+@typing.overload
+def z_phase_f32(family: int, a: float | Measured, b: float | Measured, phase: int) -> object: ...
 def pressure(mix: Mixture, x: list[float], t: float, v: float, work: list[float]) -> float: ...
 def pressure_f32(mix: Mixture, x: list[float], t: float, v: float, work: list[float]) -> float: ...
 def translated_volume(x: list[float], c: list[float], v: float) -> float: ...
 def translated_volume_f32(x: list[float], c: list[float], v: float) -> float: ...
+@typing.overload
 def ln_phi_shift(c: float, t: float, p: float) -> float: ...
+@typing.overload
+def ln_phi_shift(c: float | Measured, t: float | Measured, p: float | Measured) -> object: ...
+@typing.overload
 def ln_phi_shift_f32(c: float, t: float, p: float) -> float: ...
+@typing.overload
+def ln_phi_shift_f32(c: float | Measured, t: float | Measured, p: float | Measured) -> object: ...
+@typing.overload
 def wilson_k(comp: Component, t: float, p: float) -> float: ...
+@typing.overload
+def wilson_k(comp: MeasuredComponent, t: float | Measured, p: float | Measured) -> object: ...
+@typing.overload
 def wilson_k_f32(comp: Component, t: float, p: float) -> float: ...
+@typing.overload
+def wilson_k_f32(comp: MeasuredComponent, t: float | Measured, p: float | Measured) -> object: ...
+@typing.overload
 def wilson_ln_k(comp: Component, t: float, p: float) -> float: ...
+@typing.overload
+def wilson_ln_k(comp: MeasuredComponent, t: float | Measured, p: float | Measured) -> object: ...
+@typing.overload
 def wilson_ln_k_f32(comp: Component, t: float, p: float) -> float: ...
+@typing.overload
+def wilson_ln_k_f32(
+    comp: MeasuredComponent, t: float | Measured, p: float | Measured
+) -> object: ...
+@typing.overload
 def wilson_pressure(comp: Component, t: float) -> float: ...
+@typing.overload
+def wilson_pressure(comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def wilson_pressure_f32(comp: Component, t: float) -> float: ...
+@typing.overload
+def wilson_pressure_f32(comp: MeasuredComponent, t: float | Measured) -> object: ...
 def wilson_bubble_pressure(comps: tuple[Component, ...], x: list[float], t: float) -> float: ...
 def wilson_bubble_pressure_f32(comps: tuple[Component, ...], x: list[float], t: float) -> float: ...
 def wilson_dew_pressure(comps: tuple[Component, ...], y: list[float], t: float) -> float: ...
@@ -227,10 +312,22 @@ def wilson_flash_f32(
     y: list[float],
 ) -> float: ...
 def ln_phi(
-    mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]
+    mix: Mixture,
+    x: list[float],
+    t: float,
+    p: float,
+    z: float,
+    work: list[float],
+    out: list[float],
 ) -> None: ...
 def ln_phi_f32(
-    mix: Mixture, x: list[float], t: float, p: float, z: float, work: list[float], out: list[float]
+    mix: Mixture,
+    x: list[float],
+    t: float,
+    p: float,
+    z: float,
+    work: list[float],
+    out: list[float],
 ) -> None: ...
 def tangent_plane_distance(
     mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]
@@ -239,17 +336,49 @@ def tangent_plane_distance_f32(
     mix: Mixture, z: list[float], w: list[float], t: float, p: float, work: list[float]
 ) -> float: ...
 def stability_test(
-    mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]
+    mix: Mixture,
+    z: list[float],
+    t: float,
+    p: float,
+    work: list[float],
+    out: list[float],
 ) -> float: ...
 def stability_test_f32(
-    mix: Mixture, z: list[float], t: float, p: float, work: list[float], out: list[float]
+    mix: Mixture,
+    z: list[float],
+    t: float,
+    p: float,
+    work: list[float],
+    out: list[float],
 ) -> float: ...
+@typing.overload
 def saturation_pressure(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def saturation_pressure(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def saturation_pressure_f32(family: int, comp: Component, t: float) -> float: ...
+@typing.overload
+def saturation_pressure_f32(
+    family: int, comp: MeasuredComponent, t: float | Measured
+) -> object: ...
+@typing.overload
 def saturation_z(family: int, comp: Component, t: float) -> tuple[float, float]: ...
+@typing.overload
+def saturation_z(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def saturation_z_f32(family: int, comp: Component, t: float) -> tuple[float, float]: ...
+@typing.overload
+def saturation_z_f32(family: int, comp: MeasuredComponent, t: float | Measured) -> object: ...
+@typing.overload
 def saturation_temperature(family: int, comp: Component, p: float) -> float: ...
+@typing.overload
+def saturation_temperature(family: int, comp: MeasuredComponent, p: float | Measured) -> object: ...
+@typing.overload
 def saturation_temperature_f32(family: int, comp: Component, p: float) -> float: ...
+@typing.overload
+def saturation_temperature_f32(
+    family: int, comp: MeasuredComponent, p: float | Measured
+) -> object: ...
 def bubble_pressure(
     mix: Mixture, x: list[float], t: float, work: list[float], y: list[float]
 ) -> float: ...
@@ -280,24 +409,105 @@ def pt_flash_f32(
     x: list[float],
     y: list[float],
 ) -> Flash: ...
+@typing.overload
 def alpha_derivs(
     form: int, f1: float, f2: float, f3: float, tc: float, t: float
 ) -> tuple[float, float, float]: ...
+@typing.overload
+def alpha_derivs(
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    tc: float | Measured,
+    t: float | Measured,
+) -> object: ...
+@typing.overload
 def alpha_derivs_f32(
     form: int, f1: float, f2: float, f3: float, tc: float, t: float
 ) -> tuple[float, float, float]: ...
+@typing.overload
+def alpha_derivs_f32(
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    tc: float | Measured,
+    t: float | Measured,
+) -> object: ...
+@typing.overload
 def pure_a_derivs(
     family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float
 ) -> tuple[float, float, float]: ...
+@typing.overload
+def pure_a_derivs(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+) -> object: ...
+@typing.overload
 def pure_a_derivs_f32(
     family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float
 ) -> tuple[float, float, float]: ...
+@typing.overload
+def pure_a_derivs_f32(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+) -> object: ...
+@typing.overload
 def pressure_alpha(
-    family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float, v: float
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: Component,
+    t: float,
+    v: float,
 ) -> float: ...
+@typing.overload
+def pressure_alpha(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    v: float | Measured,
+) -> object: ...
+@typing.overload
 def pressure_alpha_f32(
-    family: int, form: int, f1: float, f2: float, f3: float, comp: Component, t: float, v: float
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: Component,
+    t: float,
+    v: float,
 ) -> float: ...
+@typing.overload
+def pressure_alpha_f32(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    v: float | Measured,
+) -> object: ...
+@typing.overload
 def z_alpha(
     family: int,
     form: int,
@@ -309,6 +519,19 @@ def z_alpha(
     p: float,
     phase: int,
 ) -> float: ...
+@typing.overload
+def z_alpha(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    p: float | Measured,
+    phase: int,
+) -> object: ...
+@typing.overload
 def z_alpha_f32(
     family: int,
     form: int,
@@ -320,6 +543,19 @@ def z_alpha_f32(
     p: float,
     phase: int,
 ) -> float: ...
+@typing.overload
+def z_alpha_f32(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    p: float | Measured,
+    phase: int,
+) -> object: ...
+@typing.overload
 def ln_phi_alpha(
     family: int,
     form: int,
@@ -331,6 +567,19 @@ def ln_phi_alpha(
     p: float,
     phase: int,
 ) -> tuple[float, float]: ...
+@typing.overload
+def ln_phi_alpha(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    p: float | Measured,
+    phase: int,
+) -> object: ...
+@typing.overload
 def ln_phi_alpha_f32(
     family: int,
     form: int,
@@ -342,6 +591,18 @@ def ln_phi_alpha_f32(
     p: float,
     phase: int,
 ) -> tuple[float, float]: ...
+@typing.overload
+def ln_phi_alpha_f32(
+    family: int,
+    form: int,
+    f1: float,
+    f2: float,
+    f3: float,
+    comp: MeasuredComponent,
+    t: float | Measured,
+    p: float | Measured,
+    phase: int,
+) -> object: ...
 def mixture_pressure_alpha(
     mix: Mixture, forms: list[float], x: list[float], t: float, v: float
 ) -> float: ...

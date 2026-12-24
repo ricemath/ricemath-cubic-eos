@@ -9,6 +9,9 @@ KIND_NAMES = {
     4: "null_pointer",
     5: "panic",
     6: "unknown_error",
+    7: "bad_std_dev",
+    8: "bad_correlation",
+    9: "unavailable",
 }
 _MASK = {1: "expected", 2: "found", 4: "index", 8: "expected_value", 16: "found_value"}
 
@@ -62,6 +65,9 @@ _CLASSES = {
     4: NullPointerError,
     5: PanicError,
     6: UnknownError,
+    7: InvalidInputError,
+    8: InvalidInputError,
+    9: NoValueError,
 }
 
 
