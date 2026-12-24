@@ -149,6 +149,16 @@ Each function returns the same bits as the Rust core, because it calls the same 
 C library. `python/tests/test_replay.py` replays every fixture line and compares the result bits,
 the status and the argument name; `test_threads.py` shows that threads give the serial bits.
 
+## Plain and measured calls side by side
+
+Use plain numbers first. A measured call uses the same function name and argument order; each measured input has a `nominal` and a `std_dev`. Plain calls do not change.
+
+| Plain call | Measured call |
+| --- | --- |
+| `eos.pure_a(eos.Family.PR, methane, 250)` | `eos.pure_a(eos.Family.PR, methane, t)` with `t.nominal == 250` and `t.std_dev == 0.5` |
+
+[python/examples/uncertain_example.py](../python/examples/uncertain_example.py) runs both calls. The nominal result of the measured call has the plain result bits.
+
 ## Uncertain result types
 
 `NearLimitWarning`, `UncertainTuple` and `UncertainRoots` are the types of the measured path.
