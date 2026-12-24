@@ -2867,7 +2867,63 @@ split iteration fails. C returns a status and optional detail; Java throws
 Newton steps. The trials do not prove global stability. The split has a 500-step cap.
 
 
-## Measured calls (`_u` and `_f32_u`)
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. Include `ricemath_cubic_eos_uncertain.h` (it includes `ricemath_cubiceos.h`) to give each real input a standard deviation and to get a standard deviation with each result. The release archive holds both headers in `include/`.
+
+### Plain and measured calls side by side
+
+A standard deviation has the unit of its value: K for `t`, Pa for `p`, and no unit for `omega` and `tr`. For a temperature difference, give the standard deviation in K, not in a scale with an offset. Inputs are independent. A standard deviation of 0 means an exact input.
+
+```c
+#include "ricemath_cubic_eos_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double plain;
+    rm_measured omega = {0.2, 0.01};
+    rm_measured tr = {0.9, 0.02};
+    rm_measured_out measured;
+    /* Plain call */
+    if (rm_cubiceos_alpha(RM_CUBICEOS_FAMILY_PR, 0.2, 0.9, &plain, NULL) != 0) { return 1; }
+    /* Measured call: same arguments, each real one as value and std_dev */
+    if (rm_cubiceos_alpha_u(RM_CUBICEOS_FAMILY_PR, omega, tr, &measured, NULL) != 0) { return 1; }
+    printf("plain %.9g\nmeasured %.9g +- %.4g note %d\n", plain, measured.value, measured.std_dev, (int)measured.note);
+    return 0;
+}
+```
+
+```text
+plain 1.07019019
+measured 1.07019019 +- 0.01474 note 0
+```
+
+The `value` of a measured result equals the plain result bit for bit.
+
+The file [capi/examples/example_uncertain.c](https://github.com/ricemath/ricemath-cubic-eos/blob/main/capi/examples/example_uncertain.c) goes further and prints these lines.
+
+<!-- expected output of capi/examples/example_uncertain.c -->
+```text
+alpha plain 1.07019019
+alpha measured 1.07019019 +- 0.01474
+alpha wide tr near_limit, input 1: 1.07019019 +- 0.4399
+alpha bad std_dev status 775 bad_std_dev
+z root 0 0.959479118 +- 0.0001617
+z root 1 unavailable
+z root 2 unavailable
+alpha propagate 1.07019019 +- 0.01474 note 0 grad 0.152285 -0.73311
+```
+
+### Notes
+
+Check the status and then the `note` of each output, even when the status is 0. Use only valid results. A note of 0 is normal. Otherwise note = kind + 256 * (zero-based input position + 1). Kind 1 is `near_limit`: an input or a corner is within 2 standard deviations of its limit, and the result is valid but less certain. Kind 2 is unavailable: that output is NaN, while the other outputs of the same call stay valid. On an error status the output memory is unchanged. [capi/examples/example_uncertain.c](https://github.com/ricemath/ricemath-cubic-eos/blob/main/capi/examples/example_uncertain.c) shows each case: it prints the named warning or the unavailable reason and uses only valid results.
+
+### Propagation form
+
+The lower-level `rm_cubiceos_<name>_propagate` calls take plain arrays: values, standard deviations, an optional row-major correlation matrix (`NULL` for independent inputs), and write values, standard deviations, an optional gradient and one note per output. Use them to link inputs with a correlation or to read the gradient. The `_propagate_f32` form is the same in `float`.
+
+### Reference of the measured calls
 
 `ricemath_cubic_eos_uncertain.h` also declares `rm_cubiceos_<name>_u` and `rm_cubiceos_<name>_f32_u` for the 19 functions that have a propagation form. Each real input is one `rm_measured` (`value`, `std_dev`) in plain order; a component is `rm_cubiceos_component_u` (`tc`, `pc`, `omega`). The exact arguments (`family`, `form`, `f1`, `f2`, `f3`, `phase`) keep their plain place. Each output is one `rm_measured_out` (`value`, `std_dev`, then `int32_t note`); `detail` stays last. The layouts are frozen: `rm_measured` is two reals, `rm_measured_out` adds the `int32_t note` after them (24 bytes for `double`, 12 for `float`). Always inspect `note`: 0 is normal, else kind + 256 * (zero-based input position + 1); kind 2 means the output is unavailable and its `value` and `std_dev` are NaN. Inputs are independent. Outputs are written only when the code is 0. Types are guarded by `RM_MEASURED_TYPES_DEFINED`, so a second header may define them too.
 
