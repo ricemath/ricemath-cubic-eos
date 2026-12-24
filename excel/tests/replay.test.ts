@@ -126,8 +126,10 @@ await test("Given native results, when bound functions replay, then bits and map
     "kij_value",
     "pt_flash_stable",
   ];
+  // `component` is an exported helper that the _U functions share; it is not a worksheet function.
+  const helpers = ["component"];
   for (const name of Object.keys(functions))
-    if (!alphaFamily.includes(name)) assert.ok(seen.has(name), `no replay for ${name}`);
+    if (!alphaFamily.includes(name) && !helpers.includes(name)) assert.ok(seen.has(name), `no replay for ${name}`);
   assert.equal(replayed, rows.length);
   t.diagnostic(
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; zero unbound rows`,
