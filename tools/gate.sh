@@ -339,6 +339,13 @@ rm -rf "$tmp"
 # Ada build, lint, proof, and AUnit checks.
 # ADA GATE BEGIN
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+
+step "Ada: no Epsilon attribute (use Model_Epsilon, the machine epsilon)"
+ada_eps_hits=$(grep -rnE "'Epsilon([^A-Za-z0-9_]|$)" ada/ || true)
+if [ -n "$ada_eps_hits" ]; then
+  printf '%s\n' "$ada_eps_hits" | sed 's/^/gate: ERROR: Real'"'"'Epsilon is not the machine epsilon, use Real'"'"'Model_Epsilon (/; s/$/)/' >&2
+  exit 1
+fi
 step "Ada: build with warnings as errors"
 export ADA_BUILD_ROOT="$PWD/target/ada"
 if command -v gprbuild >/dev/null 2>&1; then

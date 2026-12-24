@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Ada: the tolerance `Epsilon` is now `Real'Model_Epsilon` (the machine epsilon, as in Rust) instead of `Real'Epsilon / 2.0`. Stop rules and checks that use it become a little tighter (up to 4 times for Float and 8 times... see note), so a root, flash or Rachford-Rice result can differ in the last digits.
+
 - Add Rust `_u` and `_propagate` forms of `z_roots`, `z_phase`, `saturation_pressure`, `saturation_z` and `saturation_temperature`; the plain calls do not change.
 - Add the NuGet package `RiceMath.CubicEos` with the C library in `runtimes/<rid>/native/`, and the workflow `.github/workflows/nuget.yml`.
 
