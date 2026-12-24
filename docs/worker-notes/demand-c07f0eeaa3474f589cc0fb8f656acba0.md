@@ -4,3 +4,4 @@ Port the Python _uncertain.py design: a C glue call to rm_cubiceos_*_propagate, 
 Generated files come from r/tools/gen_wrappers.py, so I change the generator and rerun it.
 Tests: R testthat with S3 doubles, plus a Rust/gate check as the repository allows.
 - 2026-12-24T05:07:08Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-c07f0eeaa3474f589cc0fb8f656acba0.md.
+- 2026-12-24T05:08:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c07f0eeaa3474f589cc0fb8f656acba0.md.
