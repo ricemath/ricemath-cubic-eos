@@ -6,6 +6,7 @@ Argument: the repository root. Prints `OK <function>` for `m_factor`, `alpha`, `
 
 import importlib
 import sys
+from typing import Any, cast
 
 sys.path.insert(0, sys.argv[1] + "/python")
 eos = importlib.import_module("pyrmathcubiceos")
@@ -20,11 +21,11 @@ class Reading:
         if std_dev is not None:
             self.nominal, self.std_dev = value, std_dev
 
-    def __add__(self, other: object) -> "Reading":
+    def __add__(self, other: "Reading | float") -> "Reading":
         """Add a reading or a plain number."""
         if isinstance(other, Reading):
             return Reading(self.value + other.value, self.slope + other.slope)
-        return Reading(self.value + float(other), self.slope)
+        return Reading(self.value + other, self.slope)
 
     __radd__ = __add__
 
