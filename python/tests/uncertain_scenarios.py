@@ -21,7 +21,7 @@ from pyrmathcubiceos import _functions, _uncertain
 class L:
     """A linear test double: a value and the derivative to each independent input."""
 
-    def __init__(self, val, d, nominal=None, std_dev=None, cov=None):
+    def __init__(self, val, d, nominal=None, std_dev=None, cov=None) -> None:
         self.val, self.d = val, d
         if nominal is not None:
             self.nominal, self.std_dev = nominal, std_dev
@@ -109,12 +109,12 @@ def close(a, b, rel):
     return abs(a - b) <= rel * max(abs(a), abs(b)) + 1e-300
 
 
-def scenario_plain():
+def scenario_plain() -> None:
     class Probe(float):
         hits = 0
 
         @property
-        def nominal(self):
+        def nominal(self) -> float:
             Probe.hits += 1
             return 0.0
 
@@ -131,11 +131,12 @@ def scenario_plain():
         except ctypes.ArgumentError:
             pass
         else:
-            raise AssertionError("plain error changed")
+            msg = "plain error changed"
+            raise AssertionError(msg)
     print("OK Plain Python compatibility")
 
 
-def scenario_measured():
+def scenario_measured() -> None:
     warnings.simplefilter("ignore", eos.NearLimitWarning)
     count = 0
     for row in rows():
@@ -171,7 +172,7 @@ def scenario_measured():
     print("OK Python measured scalar inputs")
 
 
-def scenario_correlation():
+def scenario_correlation() -> None:
     seen = []
     original = _uncertain._invoke
 
@@ -185,12 +186,14 @@ def scenario_correlation():
     p = inp(1, 1e6, 1e4)
     eos.wilson_k(comp, t, p)
     assert seen[-1][-6] is None  # no covariance function: identity default
-    cov = lambda other: 0.5 * 1.0 * 1e4
+    def cov(other) -> float:
+        return 0.5 * 1.0 * 1e4
     tc = inp(0, 150.0, 1.0, cov)
     pc = inp(1, 1e6, 1e4, lambda other: 0.5 * 1.0 * 1e4)
     eos.wilson_k(comp, tc, pc)
     matrix = list(seen[-1][-6])
-    assert matrix[3 * 5 + 4] == matrix[4 * 5 + 3] == 0.5 and matrix[0] == 1.0
+    assert matrix[3 * 5 + 4] == matrix[4 * 5 + 3] == 0.5
+    assert matrix[0] == 1.0
     _uncertain._invoke = original
     # one measured input shared by two calls: the difference has the combined derivative.
     shared = inp(2, 150.0, 1.0)
@@ -203,7 +206,7 @@ def scenario_correlation():
     print("OK Python preserves correlations")
 
 
-def scenario_invalid():
+def scenario_invalid() -> None:
     comp = eos.Component(190.564, 4599200.0, 0.01142)
     for bad in (-1.0, math.inf, math.nan):
         try:
@@ -211,34 +214,38 @@ def scenario_invalid():
         except ValueError as e:
             assert "std_dev" in str(e)
         else:
-            raise AssertionError("bad std_dev accepted")
+            msg = "bad std_dev accepted"
+            raise AssertionError(msg)
     try:
         eos.pure_a(1, comp, inp(0, -5.0, 1.0))
     except eos.CubicEosError as e:
         assert "t" in e.name or "t" in str(e)
     else:
-        raise AssertionError("bad nominal accepted")
+        msg = "bad nominal accepted"
+        raise AssertionError(msg)
     try:
         eos.rachford_rice([inp(0, 0.5, 0.1), 0.5], [1.0, 1.0])
     except TypeError as e:
         assert "array" in str(e)
     else:
-        raise AssertionError("array element accepted")
+        msg = "array element accepted"
+        raise AssertionError(msg)
     print("OK Python rejects invalid inputs")
 
 
-def scenario_limits():
+def scenario_limits() -> None:
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
         eos.alpha(2, 0.2, inp(0, 0.8, 0.5))
     assert [w.category for w in seen] == [eos.NearLimitWarning]
-    assert issubclass(eos.NearLimitWarning, UserWarning) and "near_limit" in str(
+    assert issubclass(eos.NearLimitWarning, UserWarning)
+    assert "near_limit" in str(
         seen[0].message
     )
     print("OK Python limits and corners")
 
 
-def scenario_jump():
+def scenario_jump() -> None:
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")
         r = eos.alpha_derivs(2, 0.7, 0.2, 0.1, 190.0, inp(0, 190.0, 0.5))
@@ -248,7 +255,7 @@ def scenario_jump():
     print("OK Python jump handling")
 
 
-def scenario_overloads():
+def scenario_overloads() -> None:
     text = pathlib.Path(ROOT, "python/pyrmathcubiceos/__init__.pyi").read_text()
     for name in sorted(_uncertain.SCOPE):
         for suffix in ("", "_f32"):
@@ -256,7 +263,9 @@ def scenario_overloads():
             second = text.index(f"@overload\ndef {name}{suffix}(", plain + 10)
             assert (
                 "Measured" not in text[plain:second]
-                and "Measured" in text[second : second + 400]
+            )
+            assert (
+                "Measured" in text[second : second + 400]
             )
     print("OK Python overload order")
 
