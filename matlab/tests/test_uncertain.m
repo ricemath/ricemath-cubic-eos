@@ -68,7 +68,8 @@ end
 %!test
 %! % Given a valid input whose interval leaves its range, the full result comes with near_limit.
 %! lastwarn('');
-%! r = ricemath.cubiceos.alpha(2, struct('value', 0.2, 'std_dev', 0.01), struct('value', 0.9, 'std_dev', 0.6));
+%! m = @(v, s) struct('value', v, 'std_dev', s);
+%! r = ricemath.cubiceos.alpha(2, m(0.2, 0.01), m(0.9, 0.6));
 %! [msg, id] = lastwarn();
 %! assert(id, 'ricemath:cubiceos:near_limit');
 %! assert(~isempty(strfind(msg, 'tr')));
