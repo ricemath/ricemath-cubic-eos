@@ -1,6 +1,6 @@
 //! Measured-number exports: the `_u` and `_f32_u` forms of the plain C functions.
 //!
-//! Each real input of the plain call becomes one `rm_measured` (value, std_dev) in plain order; a
+//! Each real input of the plain call becomes one `rm_measured` (`value`, `std_dev`) in plain order; a
 //! component becomes `rm_cubiceos_component_u`. The exact arguments (`family`, `form`, `f1`, `f2`,
 //! `f3`, `phase`) keep their plain place and type. Each output is one `rm_measured_out`; the
 //! note of an output is 0 (normal), else kind + 256 * (zero-based input position + 1). The
@@ -231,7 +231,7 @@ export_u!("Measured form of `pressure_alpha`.", rm_cubiceos_pressure_alpha_u,
     [family: i, form: i, f1: r, f2: r, f3: r], [comp: c, t: m, v: m], c_pressure_alpha);
 export_u!("Measured form of `z_alpha`.", rm_cubiceos_z_alpha_u, rm_cubiceos_z_alpha_f32_u,
     [family: i, form: i, f1: r, f2: r, f3: r, phase: i], [comp: c, t: m, p: m], c_z_alpha);
-export_u!("Measured form of `ln_phi_alpha`; `out` holds ln_phi and z.",
+export_u!("Measured form of `ln_phi_alpha`; `out` holds `ln_phi` and `z`.",
     rm_cubiceos_ln_phi_alpha_u, rm_cubiceos_ln_phi_alpha_f32_u,
     [family: i, form: i, f1: r, f2: r, f3: r, phase: i], [comp: c, t: m, p: m], c_ln_phi_alpha);
 export_u!("Measured form of `saturation_pressure`.", rm_cubiceos_saturation_pressure_u,
