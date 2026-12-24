@@ -16,3 +16,4 @@ Start: run tools/gate.sh, fix 'M_FACTOR_U: differs at line 1703' functions.json 
 Gate fails in XLL harness: 'XLL uncertain: 384 differences' then wine crash. Investigating harness.c uncertain part.
 Debugging pure_b _U difference in harness (uncertain_checks.h u_compare); adding temp print
 - 2026-12-24T21:53:29Z launcher: no commit for 60 s; 1120 s elapsed. Files changed so far: docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
+- 2026-12-24T21:54:30Z launcher: no commit for 60 s; 1180 s elapsed. Files changed so far: docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
