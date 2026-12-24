@@ -48,69 +48,77 @@ func rootGrad(f Family, a, b, z float64) ([]float64, bool) {
 // plain call fails and grad is nil when the slope does not exist.
 type rootEval func(a, b float64) (id int, val float64, grad []float64, ok bool)
 
+// seamAlong bisects the path from (a, b) to the point 2 standard deviations away in the
+// directions (da, db) and gives the seam at the first change of identity; nil when none.
+func seamAlong(x, u []float64, da, db float64, nomID int, nomGrad []float64, eval rootEval) *seam {
+	skip := (da == 0 && db == 0) || (da != 0 && u[0] == 0) || (db != 0 && u[1] == 0)
+	end := [2]float64{x[0] + da*u[0], x[1] + db*u[1]}
+	if skip || end[0] < 0 || end[1] <= 0 {
+		return nil
+	}
+	at := func(t float64) (float64, float64) {
+		return x[0] + t*(end[0]-x[0]), x[1] + t*(end[1]-x[1])
+	}
+	same := func(t float64) bool {
+		a, b := at(t)
+		id, _, _, ok := eval(a, b)
+		return ok && id == nomID
+	}
+	if same(1) {
+		return nil
+	}
+	lo, hi := 0.0, 1.0
+	for i := 0; i < 60; i++ {
+		mid := lo + (hi-lo)/2
+		if same(mid) {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	al, bl := at(lo)
+	ah, bh := at(hi)
+	_, vLo, _, okLo := eval(al, bl)
+	if !okLo {
+		vLo = math.NaN()
+	}
+	_, vHi, gOther, okHi := eval(ah, bh)
+	if !okHi {
+		vHi, gOther = math.NaN(), nil
+	}
+	step := math.Abs(vHi - vLo)
+	grads := [][]float64{{0, 0}, {0, 0}}
+	if nomGrad != nil && gOther != nil {
+		grads = [][]float64{nomGrad, gOther}
+	} else {
+		step = math.NaN()
+	}
+	input := "a"
+	if da == 0 {
+		input = "b"
+	}
+	return &seam{input, grads, step}
+}
+
 // findSeam looks for a change of identity within 2 standard deviations of (a, b) and gives the
-// seam with the largest step of the output value.
+// seam with the largest step of the output value; a step that is not a number wins.
 func findSeam(x, u []float64, eval rootEval) *seam {
 	nomID, _, nomGrad, ok := eval(x[0], x[1])
 	if !ok {
 		return nil
 	}
 	var best *seam
-	bestNaN := false
 	for _, da := range []float64{-2, 0, 2} {
 		for _, db := range []float64{-2, 0, 2} {
-			skip := (da == 0 && db == 0) || (da != 0 && u[0] == 0) || (db != 0 && u[1] == 0)
-			end := [2]float64{x[0] + da*u[0], x[1] + db*u[1]}
-			if skip || end[0] < 0 || end[1] <= 0 {
+			s := seamAlong(x, u, da, db, nomID, nomGrad, eval)
+			if s == nil {
 				continue
 			}
-			at := func(t float64) (float64, float64) {
-				return x[0] + t*(end[0]-x[0]), x[1] + t*(end[1]-x[1])
-			}
-			same := func(t float64) bool {
-				a, b := at(t)
-				id, _, _, ok := eval(a, b)
-				return ok && id == nomID
-			}
-			if same(1) {
-				continue
-			}
-			lo, hi := 0.0, 1.0
-			for i := 0; i < 60; i++ {
-				mid := lo + (hi-lo)/2
-				if same(mid) {
-					lo = mid
-				} else {
-					hi = mid
+			if best == nil || math.IsNaN(s.step) || (!math.IsInf(best.step, 1) && s.step > best.step) {
+				if math.IsNaN(s.step) {
+					s.step = math.Inf(1)
 				}
-			}
-			al, bl := at(lo)
-			ah, bh := at(hi)
-			_, vLo, _, okLo := eval(al, bl)
-			if !okLo {
-				vLo = math.NaN()
-			}
-			_, vHi, gOther, okHi := eval(ah, bh)
-			if !okHi {
-				vHi, gOther = math.NaN(), nil
-			}
-			step := math.Abs(vHi - vLo)
-			grads := [][]float64{{0, 0}, {0, 0}}
-			if nomGrad != nil && gOther != nil {
-				grads = [][]float64{nomGrad, gOther}
-			} else {
-				step = math.NaN()
-			}
-			if best == nil || math.IsNaN(step) || (!bestNaN && step > best.step) {
-				input := "a"
-				if da == 0 {
-					input = "b"
-				}
-				bestNaN = math.IsNaN(step)
-				if bestNaN {
-					step = math.Inf(1)
-				}
-				best = &seam{input, grads, step}
+				best = s
 			}
 		}
 	}
@@ -380,6 +388,8 @@ func (s satPoint) pick(k satPick) (float64, []float64) {
 		o = s.zl
 	case pickZv:
 		o = s.zv
+	case pickP:
+		o = s.p
 	}
 	return o.v, o.d
 }

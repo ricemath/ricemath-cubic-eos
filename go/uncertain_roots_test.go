@@ -17,13 +17,17 @@ type rootRow struct {
 	value      float64
 }
 
+func isRootFn(name string) bool {
+	return strings.HasPrefix(name, "z_roots") || strings.HasPrefix(name, "z_phase") || strings.HasPrefix(name, "saturation_")
+}
+
 func rootRows(t *testing.T) []rootRow {
 	t.Helper()
 	raw := repoFile(t, "tests/data/uncertain_reference.tsv")
 	var rows []rootRow
 	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n")[2:] {
 		c := strings.Split(l, "\t")
-		if !(strings.HasPrefix(c[0], "z_roots") || strings.HasPrefix(c[0], "z_phase") || strings.HasPrefix(c[0], "saturation_")) {
+		if !isRootFn(c[0]) {
 			continue
 		}
 		fam, _ := strconv.Atoi(c[1])
@@ -36,64 +40,71 @@ func rootRows(t *testing.T) []rootRow {
 
 func compOfF(x []float64) *Component[float64] { return compOf(x) }
 
+// replayRoot runs the Propagate form and the U form of a row and gives both values and the
+// plain value.
+func replayRoot(t *testing.T, r rootRow) (res Result[float64], plain, uVal float64) {
+	t.Helper()
+	x, zero := r.x, make([]float64, len(r.x))
+	m := measuredAll(x)
+	switch r.fn {
+	case "z_roots":
+		p, u := ZRootsPropagate(r.family, x, zero, nil), ZRootsU(r.family, m[0], m[1])
+		pl, _ := ZRoots(r.family, x[0], x[1])
+		return p.Z[r.which], pl.Z[r.which], u.Z[r.which].Value
+	case "z_phase":
+		plain, _ = ZPhase(r.family, x[0], x[1], Phase(r.which))
+		return ZPhasePropagate(r.family, x, zero, Phase(r.which), nil), plain, ZPhaseU(r.family, m[0], m[1], Phase(r.which)).Value
+	case "saturation_pressure":
+		plain, _ = SaturationPressure(r.family, compOfF(x), x[3])
+		return SaturationPressurePropagate(r.family, x, zero, nil), plain, SaturationPressureU(r.family, m[0], m[1], m[2], m[3]).Value
+	case "saturation_temperature":
+		plain, _ = SaturationTemperature(r.family, compOfF(x), x[3])
+		return SaturationTemperaturePropagate(r.family, x, zero, nil), plain, SaturationTemperatureU(r.family, m[0], m[1], m[2], m[3]).Value
+	case "saturation_z":
+		p, u := SaturationZPropagate(r.family, x, zero, nil), SaturationZU(r.family, m[0], m[1], m[2], m[3])
+		pl, _ := SaturationZ(r.family, compOfF(x), x[3])
+		if r.output == "z_v" {
+			return p.ZV, pl[1], u.ZV.Value
+		}
+		return p.ZL, pl[0], u.ZL.Value
+	}
+	t.Fatalf("unknown function %s", r.fn)
+	return
+}
+
+// checkRoot compares value and gradient with the row.
+func checkRoot(t *testing.T, r rootRow, res Result[float64]) {
+	t.Helper()
+	if !near(res.Value, r.value, 1e-8) || len(res.Gradient) != len(r.grad) {
+		t.Fatalf("%s %v: value %v want %v", r.fn, r.x, res.Value, r.value)
+	}
+	rel, scale := 1e-9, 0.0
+	if strings.HasPrefix(r.fn, "saturation") {
+		rel = 1e-7
+	}
+	for _, w := range r.grad {
+		scale = math.Max(scale, math.Abs(w))
+	}
+	for i, w := range r.grad {
+		if g := res.Gradient[i]; !near(g, w, rel) && math.Abs(g-w) > 1e-9*scale*1e-3 {
+			t.Fatalf("%s %v: gradient %d is %v want %v", r.fn, r.x, i, g, w)
+		}
+	}
+}
+
 // Given the mpmath rows, when each of the five functions runs with exact inputs, then the
 // value has the bits of the plain call and value and gradient match the row.
 func TestRootsSaturationReplayReference(t *testing.T) {
 	seen := map[string]int{}
 	for _, r := range rootRows(t) {
-		x, zero := r.x, make([]float64, len(r.x))
-		m := measuredAll(x)
-		var res Result[float64]
-		var plain float64
-		var uVal float64
-		switch r.fn {
-		case "z_roots":
-			p, u := ZRootsPropagate(r.family, x, zero, nil), ZRootsU(r.family, m[0], m[1])
-			pl, _ := ZRoots(r.family, x[0], x[1])
-			res, plain, uVal = p.Z[r.which], pl.Z[r.which], u.Z[r.which].Value
-		case "z_phase":
-			res = ZPhasePropagate(r.family, x, zero, Phase(r.which), nil)
-			plain, _ = ZPhase(r.family, x[0], x[1], Phase(r.which))
-			uVal = ZPhaseU(r.family, m[0], m[1], Phase(r.which)).Value
-		case "saturation_pressure":
-			res = SaturationPressurePropagate(r.family, x, zero, nil)
-			plain, _ = SaturationPressure(r.family, compOfF(x), x[3])
-			uVal = SaturationPressureU(r.family, m[0], m[1], m[2], m[3]).Value
-		case "saturation_temperature":
-			res = SaturationTemperaturePropagate(r.family, x, zero, nil)
-			plain, _ = SaturationTemperature(r.family, compOfF(x), x[3])
-			uVal = SaturationTemperatureU(r.family, m[0], m[1], m[2], m[3]).Value
-		case "saturation_z":
-			p, u := SaturationZPropagate(r.family, x, zero, nil), SaturationZU(r.family, m[0], m[1], m[2], m[3])
-			pl, _ := SaturationZ(r.family, compOfF(x), x[3])
-			res, plain, uVal = p.ZL, pl[0], u.ZL.Value
-			if r.output == "z_v" {
-				res, plain, uVal = p.ZV, pl[1], u.ZV.Value
-			}
-		default:
-			t.Fatalf("unknown function %s", r.fn)
-		}
+		res, plain, uVal := replayRoot(t, r)
 		if res.Err != nil {
 			t.Fatalf("%s %v: %v", r.fn, r.x, res.Err)
 		}
 		if math.Float64bits(res.Value) != math.Float64bits(plain) || math.Float64bits(uVal) != math.Float64bits(plain) {
 			t.Fatalf("%s %v: value is not the plain value", r.fn, r.x)
 		}
-		if !near(res.Value, r.value, 1e-8) || len(res.Gradient) != len(r.grad) {
-			t.Fatalf("%s %v: value %v want %v", r.fn, r.x, res.Value, r.value)
-		}
-		rel, scale := 1e-9, 0.0
-		if strings.HasPrefix(r.fn, "saturation") {
-			rel = 1e-7
-		}
-		for _, w := range r.grad {
-			scale = math.Max(scale, math.Abs(w))
-		}
-		for i, w := range r.grad {
-			if g := res.Gradient[i]; !near(g, w, rel) && math.Abs(g-w) > 1e-9*scale*1e-3 {
-				t.Fatalf("%s %v: gradient %d is %v want %v", r.fn, r.x, i, g, w)
-			}
-		}
+		checkRoot(t, r, res)
 		seen[r.fn]++
 	}
 	for _, fn := range []string{"z_roots", "z_phase", "saturation_pressure", "saturation_temperature", "saturation_z"} {
