@@ -404,7 +404,7 @@ func LnPhiShiftU[T Float](c, t, p Measured[T]) Result[T] {
 	return LnPhiShiftPropagate([]T{c.Value, t.Value, p.Value}, []T{c.StdDev, t.StdDev, p.StdDev}, nil)
 }
 
-var wilsonNames = []string{"tc", "pc", "omega", "t", "p"}
+var wilsonInputNames = []string{"tc", "pc", "omega", "t", "p"}
 
 func wilsonExponentDual(v []dual) dual {
 	return dc(5.373).mul(dc(1).add(v[2])).mul(dc(1).sub(v[0].div(v[3])))
@@ -412,7 +412,7 @@ func wilsonExponentDual(v []dual) dual {
 
 // WilsonKPropagate propagates the inputs and the gradient [tc, pc, omega, t, p].
 func WilsonKPropagate[T Float](x, stdDev []T, corr [][]T) Result[T] {
-	return smooth(wilsonNames, limitsFive("p"), x, stdDev, corr,
+	return smooth(wilsonInputNames, limitsFive("p"), x, stdDev, corr,
 		func() (T, error) { return WilsonK(compOf(x), x[3], x[4]) },
 		func(v []dual) dual { return v[1].div(v[4]).mul(wilsonExponentDual(v).exp()) })
 }
@@ -425,7 +425,7 @@ func WilsonKU[T Float](tc, pc, omega, t, p Measured[T]) Result[T] {
 
 // WilsonLnKPropagate propagates the inputs and the gradient [tc, pc, omega, t, p].
 func WilsonLnKPropagate[T Float](x, stdDev []T, corr [][]T) Result[T] {
-	return smooth(wilsonNames, limitsFive("p"), x, stdDev, corr,
+	return smooth(wilsonInputNames, limitsFive("p"), x, stdDev, corr,
 		func() (T, error) { return WilsonLnK(compOf(x), x[3], x[4]) },
 		func(v []dual) dual { return v[1].div(v[4]).ln().add(wilsonExponentDual(v)) })
 }
