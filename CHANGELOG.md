@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Go: uncertainty forms (`U` and `Propagate`) of `PureB`, `AlphaDerivations`, `PureADerivations`, `PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `LnPhiShift`, `WilsonK`, `WilsonLnK` and `WilsonPressure`, with the types and seams of `go/uncertain.go`; plain calls do not change.
 - MATLAB and Octave: the 19 functions with a C `_propagate` form accept scalar structs with `value` and `std_dev` mixed with plain numbers under the same names; the result has `value`, `std_dev` and `gradient`, and `near_limit` is a warning. The plain path does not change.
 
 - Java: regression tests for plain `double` and `float` calls (same result bits, same types and errors), a replay of `tests/data/uncertain_reference.tsv` through the measured overloads, and an Uncertainty section in `java/README.md` with both calls side by side; plain calls do not change.
