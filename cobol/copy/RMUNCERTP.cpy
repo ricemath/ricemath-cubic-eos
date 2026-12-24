@@ -398,7 +398,7 @@
                RETURNING RMU-STAT
            .
 
-      *> Text, kind and input position (1-based, 0: none) of the note code in RMU-NOTE-IN.
+      *> Text, kind and input position (1-based, 0: none) of note code RMU-NOTE-IN.
        RM-NOTE-TEXT-U.
            CALL "rm_cubiceos_note_text" USING BY VALUE RMU-NOTE-IN
                RETURNING RMU-NOTE-PTR
