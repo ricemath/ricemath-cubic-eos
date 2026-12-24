@@ -11,7 +11,7 @@ static int usable(const char *label, int32_t code, const rm_measured_out *o)
     }
     /* The note can be set on status 0: always inspect it. */
     if ((o->note & 255) == RM_CUBICEOS_NOTE_UNAVAILABLE) {
-        printf("%s unavailable, input %d\n", label, (int)(o->note / 256 - 1));
+        printf("%s unavailable\n", label);
         return 0;
     }
     if ((o->note & 255) == RM_CUBICEOS_NOTE_NEAR_LIMIT) {
@@ -57,7 +57,7 @@ int main(void)
     rm_measured za = {0.05, 1e-4};
     rm_measured zb = {0.01, 1e-4};
     rm_measured_out zr[3];
-    int k;
+    int r;
     if (rm_cubiceos_pure_a(2, &c[0], 250, &a, NULL) != 0) { return 1; }
     printf("pure_a %.15g\n", a);
     if (rm_cubiceos_wilson_k(&c[0], 250, 3e6, &k, NULL) != 0) { return 1; }
@@ -81,10 +81,10 @@ int main(void)
     (void)usable("alpha bad std_dev", code, &alpha_u);
     code = rm_cubiceos_z_roots_u(RM_CUBICEOS_FAMILY_PR, za, zb, zr, &detail);
     if (code != 0) { return 1; }
-    for (k = 0; k < 3; k++) {
+    for (r = 0; r < 3; r++) {
         char label[16];
-        (void)sprintf(label, "z root %d", k);
-        (void)usable(label, code, &zr[k]);
+        (void)sprintf(label, "z root %d", r);
+        (void)usable(label, code, &zr[r]);
     }
     code = rm_cubiceos_alpha_propagate(RM_CUBICEOS_FAMILY_PR, alpha_value, alpha_sd, NULL, &alpha_out, &alpha_sd_out,
                                        alpha_grad, &alpha_note, &detail);
