@@ -8,8 +8,8 @@ static mxArray *ucall_alpha_derivs(const mxArray *const *in, rm_cubiceos_error_d
     if (s[1] != 0) { invalid("f1 must be a plain number"); }
     if (s[2] != 0) { invalid("f2 must be a plain number"); }
     if (s[3] != 0) { invalid("f3 must be a plain number"); }
-    double rv[2] = {v[4], v[5]};
-    double rs[2] = {s[4], s[5]};
+    const double rv[2] = {v[4], v[5]};
+    const double rs[2] = {s[4], s[5]};
     double ov[3];
     double os[3];
     double og[6];
@@ -32,8 +32,8 @@ static mxArray *ucall_alpha_derivs_f32(const mxArray *const *in, rm_cubiceos_err
     if (s[1] != 0) { invalid("f1 must be a plain number"); }
     if (s[2] != 0) { invalid("f2 must be a plain number"); }
     if (s[3] != 0) { invalid("f3 must be a plain number"); }
-    float rv[2] = {v[4], v[5]};
-    float rs[2] = {s[4], s[5]};
+    const float rv[2] = {v[4], v[5]};
+    const float rs[2] = {s[4], s[5]};
     float ov[3];
     float os[3];
     float og[6];
@@ -58,8 +58,8 @@ static mxArray *ucall_pure_a_derivs(const mxArray *const *in, rm_cubiceos_error_
     if (s[2] != 0) { invalid("f1 must be a plain number"); }
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
-    double rv[4] = {v[5], v[6], v[7], v[8]};
-    double rs[4] = {s[5], s[6], s[7], s[8]};
+    const double rv[4] = {v[5], v[6], v[7], v[8]};
+    const double rs[4] = {s[5], s[6], s[7], s[8]};
     double ov[3];
     double os[3];
     double og[12];
@@ -83,8 +83,8 @@ static mxArray *ucall_pure_a_derivs_f32(const mxArray *const *in, rm_cubiceos_er
     if (s[2] != 0) { invalid("f1 must be a plain number"); }
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
-    float rv[4] = {v[5], v[6], v[7], v[8]};
-    float rs[4] = {s[5], s[6], s[7], s[8]};
+    const float rv[4] = {v[5], v[6], v[7], v[8]};
+    const float rs[4] = {s[5], s[6], s[7], s[8]};
     float ov[3];
     float os[3];
     float og[12];
@@ -109,8 +109,8 @@ static mxArray *ucall_pressure_alpha(const mxArray *const *in, rm_cubiceos_error
     if (s[2] != 0) { invalid("f1 must be a plain number"); }
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
-    double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     double ov[1];
     double os[1];
     double og[5];
@@ -134,8 +134,8 @@ static mxArray *ucall_pressure_alpha_f32(const mxArray *const *in, rm_cubiceos_e
     if (s[2] != 0) { invalid("f1 must be a plain number"); }
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
-    float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     float ov[1];
     float os[1];
     float og[5];
@@ -161,8 +161,8 @@ static mxArray *ucall_z_alpha(const mxArray *const *in, rm_cubiceos_error_detail
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
     if (s[10] != 0) { invalid("phase must be a plain number"); }
-    double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     double ov[1];
     double os[1];
     double og[5];
@@ -187,8 +187,8 @@ static mxArray *ucall_z_alpha_f32(const mxArray *const *in, rm_cubiceos_error_de
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
     if (s[10] != 0) { invalid("phase must be a plain number"); }
-    float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     float ov[1];
     float os[1];
     float og[5];
@@ -214,8 +214,8 @@ static mxArray *ucall_ln_phi_alpha(const mxArray *const *in, rm_cubiceos_error_d
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
     if (s[10] != 0) { invalid("phase must be a plain number"); }
-    double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const double rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const double rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     double ov[2];
     double os[2];
     double og[10];
@@ -240,8 +240,8 @@ static mxArray *ucall_ln_phi_alpha_f32(const mxArray *const *in, rm_cubiceos_err
     if (s[3] != 0) { invalid("f2 must be a plain number"); }
     if (s[4] != 0) { invalid("f3 must be a plain number"); }
     if (s[10] != 0) { invalid("phase must be a plain number"); }
-    float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
-    float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
+    const float rv[5] = {v[5], v[6], v[7], v[8], v[9]};
+    const float rs[5] = {s[5], s[6], s[7], s[8], s[9]};
     float ov[2];
     float os[2];
     float og[10];
@@ -262,8 +262,8 @@ static mxArray *ucall_z_roots(const mxArray *const *in, rm_cubiceos_error_detail
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[2] = {v[1], v[2]};
-    double rs[2] = {s[1], s[2]};
+    const double rv[2] = {v[1], v[2]};
+    const double rs[2] = {s[1], s[2]};
     double ov[3];
     double os[3];
     double og[6];
@@ -283,8 +283,8 @@ static mxArray *ucall_z_roots_f32(const mxArray *const *in, rm_cubiceos_error_de
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[2] = {v[1], v[2]};
-    float rs[2] = {s[1], s[2]};
+    const float rv[2] = {v[1], v[2]};
+    const float rs[2] = {s[1], s[2]};
     float ov[3];
     float os[3];
     float og[6];
@@ -306,8 +306,8 @@ static mxArray *ucall_z_phase(const mxArray *const *in, rm_cubiceos_error_detail
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
     if (s[3] != 0) { invalid("phase must be a plain number"); }
-    double rv[2] = {v[1], v[2]};
-    double rs[2] = {s[1], s[2]};
+    const double rv[2] = {v[1], v[2]};
+    const double rs[2] = {s[1], s[2]};
     double ov[1];
     double os[1];
     double og[2];
@@ -328,8 +328,8 @@ static mxArray *ucall_z_phase_f32(const mxArray *const *in, rm_cubiceos_error_de
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
     if (s[3] != 0) { invalid("phase must be a plain number"); }
-    float rv[2] = {v[1], v[2]};
-    float rs[2] = {s[1], s[2]};
+    const float rv[2] = {v[1], v[2]};
+    const float rs[2] = {s[1], s[2]};
     float ov[1];
     float os[1];
     float og[2];
@@ -350,8 +350,8 @@ static mxArray *ucall_m_factor(const mxArray *const *in, rm_cubiceos_error_detai
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[1] = {v[1]};
-    double rs[1] = {s[1]};
+    const double rv[1] = {v[1]};
+    const double rs[1] = {s[1]};
     double ov[1];
     double os[1];
     double og[1];
@@ -371,8 +371,8 @@ static mxArray *ucall_m_factor_f32(const mxArray *const *in, rm_cubiceos_error_d
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[1] = {v[1]};
-    float rs[1] = {s[1]};
+    const float rv[1] = {v[1]};
+    const float rs[1] = {s[1]};
     float ov[1];
     float os[1];
     float og[1];
@@ -393,8 +393,8 @@ static mxArray *ucall_alpha(const mxArray *const *in, rm_cubiceos_error_detail *
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[2] = {v[1], v[2]};
-    double rs[2] = {s[1], s[2]};
+    const double rv[2] = {v[1], v[2]};
+    const double rs[2] = {s[1], s[2]};
     double ov[1];
     double os[1];
     double og[2];
@@ -414,8 +414,8 @@ static mxArray *ucall_alpha_f32(const mxArray *const *in, rm_cubiceos_error_deta
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[2] = {v[1], v[2]};
-    float rs[2] = {s[1], s[2]};
+    const float rv[2] = {v[1], v[2]};
+    const float rs[2] = {s[1], s[2]};
     float ov[1];
     float os[1];
     float og[2];
@@ -436,8 +436,8 @@ static mxArray *ucall_pure_a(const mxArray *const *in, rm_cubiceos_error_detail 
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[4] = {v[1], v[2], v[3], v[4]};
-    double rs[4] = {s[1], s[2], s[3], s[4]};
+    const double rv[4] = {v[1], v[2], v[3], v[4]};
+    const double rs[4] = {s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[4];
@@ -457,8 +457,8 @@ static mxArray *ucall_pure_a_f32(const mxArray *const *in, rm_cubiceos_error_det
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[4] = {v[1], v[2], v[3], v[4]};
-    float rs[4] = {s[1], s[2], s[3], s[4]};
+    const float rv[4] = {v[1], v[2], v[3], v[4]};
+    const float rs[4] = {s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[4];
@@ -479,8 +479,8 @@ static mxArray *ucall_pure_da_dt(const mxArray *const *in, rm_cubiceos_error_det
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[4] = {v[1], v[2], v[3], v[4]};
-    double rs[4] = {s[1], s[2], s[3], s[4]};
+    const double rv[4] = {v[1], v[2], v[3], v[4]};
+    const double rs[4] = {s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[4];
@@ -500,8 +500,8 @@ static mxArray *ucall_pure_da_dt_f32(const mxArray *const *in, rm_cubiceos_error
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[4] = {v[1], v[2], v[3], v[4]};
-    float rs[4] = {s[1], s[2], s[3], s[4]};
+    const float rv[4] = {v[1], v[2], v[3], v[4]};
+    const float rs[4] = {s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[4];
@@ -522,8 +522,8 @@ static mxArray *ucall_pure_b(const mxArray *const *in, rm_cubiceos_error_detail 
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[3] = {v[1], v[2], v[3]};
-    double rs[3] = {s[1], s[2], s[3]};
+    const double rv[3] = {v[1], v[2], v[3]};
+    const double rs[3] = {s[1], s[2], s[3]};
     double ov[1];
     double os[1];
     double og[3];
@@ -543,8 +543,8 @@ static mxArray *ucall_pure_b_f32(const mxArray *const *in, rm_cubiceos_error_det
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[3] = {v[1], v[2], v[3]};
-    float rs[3] = {s[1], s[2], s[3]};
+    const float rv[3] = {v[1], v[2], v[3]};
+    const float rs[3] = {s[1], s[2], s[3]};
     float ov[1];
     float os[1];
     float og[3];
@@ -564,8 +564,8 @@ static mxArray *ucall_wilson_k(const mxArray *const *in, rm_cubiceos_error_detai
 {
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
-    double rv[5] = {v[0], v[1], v[2], v[3], v[4]};
-    double rs[5] = {s[0], s[1], s[2], s[3], s[4]};
+    const double rv[5] = {v[0], v[1], v[2], v[3], v[4]};
+    const double rs[5] = {s[0], s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[5];
@@ -584,8 +584,8 @@ static mxArray *ucall_wilson_k_f32(const mxArray *const *in, rm_cubiceos_error_d
 {
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
-    float rv[5] = {v[0], v[1], v[2], v[3], v[4]};
-    float rs[5] = {s[0], s[1], s[2], s[3], s[4]};
+    const float rv[5] = {v[0], v[1], v[2], v[3], v[4]};
+    const float rs[5] = {s[0], s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[5];
@@ -605,8 +605,8 @@ static mxArray *ucall_wilson_ln_k(const mxArray *const *in, rm_cubiceos_error_de
 {
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
-    double rv[5] = {v[0], v[1], v[2], v[3], v[4]};
-    double rs[5] = {s[0], s[1], s[2], s[3], s[4]};
+    const double rv[5] = {v[0], v[1], v[2], v[3], v[4]};
+    const double rs[5] = {s[0], s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[5];
@@ -625,8 +625,8 @@ static mxArray *ucall_wilson_ln_k_f32(const mxArray *const *in, rm_cubiceos_erro
 {
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
-    float rv[5] = {v[0], v[1], v[2], v[3], v[4]};
-    float rs[5] = {s[0], s[1], s[2], s[3], s[4]};
+    const float rv[5] = {v[0], v[1], v[2], v[3], v[4]};
+    const float rs[5] = {s[0], s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[5];
@@ -646,8 +646,8 @@ static mxArray *ucall_wilson_pressure(const mxArray *const *in, rm_cubiceos_erro
 {
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
-    double rv[4] = {v[0], v[1], v[2], v[3]};
-    double rs[4] = {s[0], s[1], s[2], s[3]};
+    const double rv[4] = {v[0], v[1], v[2], v[3]};
+    const double rs[4] = {s[0], s[1], s[2], s[3]};
     double ov[1];
     double os[1];
     double og[4];
@@ -666,8 +666,8 @@ static mxArray *ucall_wilson_pressure_f32(const mxArray *const *in, rm_cubiceos_
 {
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
-    float rv[4] = {v[0], v[1], v[2], v[3]};
-    float rs[4] = {s[0], s[1], s[2], s[3]};
+    const float rv[4] = {v[0], v[1], v[2], v[3]};
+    const float rs[4] = {s[0], s[1], s[2], s[3]};
     float ov[1];
     float os[1];
     float og[4];
@@ -687,8 +687,8 @@ static mxArray *ucall_ln_phi_shift(const mxArray *const *in, rm_cubiceos_error_d
 {
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
-    double rv[3] = {v[0], v[1], v[2]};
-    double rs[3] = {s[0], s[1], s[2]};
+    const double rv[3] = {v[0], v[1], v[2]};
+    const double rs[3] = {s[0], s[1], s[2]};
     double ov[1];
     double os[1];
     double og[3];
@@ -707,8 +707,8 @@ static mxArray *ucall_ln_phi_shift_f32(const mxArray *const *in, rm_cubiceos_err
 {
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
-    float rv[3] = {v[0], v[1], v[2]};
-    float rs[3] = {s[0], s[1], s[2]};
+    const float rv[3] = {v[0], v[1], v[2]};
+    const float rs[3] = {s[0], s[1], s[2]};
     float ov[1];
     float os[1];
     float og[3];
@@ -729,8 +729,8 @@ static mxArray *ucall_saturation_pressure(const mxArray *const *in, rm_cubiceos_
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[4] = {v[1], v[2], v[3], v[4]};
-    double rs[4] = {s[1], s[2], s[3], s[4]};
+    const double rv[4] = {v[1], v[2], v[3], v[4]};
+    const double rs[4] = {s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[4];
@@ -750,8 +750,8 @@ static mxArray *ucall_saturation_pressure_f32(const mxArray *const *in, rm_cubic
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[4] = {v[1], v[2], v[3], v[4]};
-    float rs[4] = {s[1], s[2], s[3], s[4]};
+    const float rv[4] = {v[1], v[2], v[3], v[4]};
+    const float rs[4] = {s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[4];
@@ -772,8 +772,8 @@ static mxArray *ucall_saturation_z(const mxArray *const *in, rm_cubiceos_error_d
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[4] = {v[1], v[2], v[3], v[4]};
-    double rs[4] = {s[1], s[2], s[3], s[4]};
+    const double rv[4] = {v[1], v[2], v[3], v[4]};
+    const double rs[4] = {s[1], s[2], s[3], s[4]};
     double ov[2];
     double os[2];
     double og[8];
@@ -793,8 +793,8 @@ static mxArray *ucall_saturation_z_f32(const mxArray *const *in, rm_cubiceos_err
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[4] = {v[1], v[2], v[3], v[4]};
-    float rs[4] = {s[1], s[2], s[3], s[4]};
+    const float rv[4] = {v[1], v[2], v[3], v[4]};
+    const float rs[4] = {s[1], s[2], s[3], s[4]};
     float ov[2];
     float os[2];
     float og[8];
@@ -815,8 +815,8 @@ static mxArray *ucall_saturation_temperature(const mxArray *const *in, rm_cubice
     const double *v = (const double *)mxGetData(in[0]);
     const double *s = (const double *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    double rv[4] = {v[1], v[2], v[3], v[4]};
-    double rs[4] = {s[1], s[2], s[3], s[4]};
+    const double rv[4] = {v[1], v[2], v[3], v[4]};
+    const double rs[4] = {s[1], s[2], s[3], s[4]};
     double ov[1];
     double os[1];
     double og[4];
@@ -836,8 +836,8 @@ static mxArray *ucall_saturation_temperature_f32(const mxArray *const *in, rm_cu
     const float *v = (const float *)mxGetData(in[0]);
     const float *s = (const float *)mxGetData(in[1]);
     if (s[0] != 0) { invalid("family must be a plain number"); }
-    float rv[4] = {v[1], v[2], v[3], v[4]};
-    float rs[4] = {s[1], s[2], s[3], s[4]};
+    const float rv[4] = {v[1], v[2], v[3], v[4]};
+    const float rs[4] = {s[1], s[2], s[3], s[4]};
     float ov[1];
     float os[1];
     float og[4];

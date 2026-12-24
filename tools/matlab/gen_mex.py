@@ -274,8 +274,8 @@ def uncertain_adapter(name: str, args: list, exact: list, *, single: bool) -> tu
         kind = flat[j][0]
         call.append(f"enum_code((double)v[{j}])" if kind == "int32_t" else f"v[{j}]")
     count = len(live)
-    lines += [f"    {real} rv[{count}] = {{{', '.join(f'v[{j}]' for j in live)}}};",
-              f"    {real} rs[{count}] = {{{', '.join(f's[{j}]' for j in live)}}};",
+    lines += [f"    const {real} rv[{count}] = {{{', '.join(f'v[{j}]' for j in live)}}};",
+              f"    const {real} rs[{count}] = {{{', '.join(f's[{j}]' for j in live)}}};",
               f"    {real} ov[{width}];", f"    {real} os[{width}];",
               f"    {real} og[{width * count}];", f"    int32_t on[{width}];",
               f"    double dv[{width}];", f"    double ds[{width}];",
