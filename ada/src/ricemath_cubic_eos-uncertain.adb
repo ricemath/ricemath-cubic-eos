@@ -5,7 +5,7 @@ package body Ricemath_Cubic_Eos.Uncertain
 is
    package Ops is new Float_Ops (Real);
    subtype Vector is N.Real_Array (1 .. 5);
-   Names : constant array (1 .. 5) of String (1 .. 5) :=
+   Names     : constant array (1 .. 5) of String (1 .. 5) :=
      ["tc   ", "pc   ", "omega", "t    ", "p    "];
    Name_Last : constant array (1 .. 5) of Positive := [2, 2, 5, 1, 1];
 
@@ -62,8 +62,8 @@ is
       end loop;
       for I in 1 .. Count loop
          declare
-            Lo : constant Real := X (I) - 2.0 * U (I);
-            Hi : constant Real := X (I) + 2.0 * U (I);
+            Lo           : constant Real := X (I) - 2.0 * U (I);
+            Hi           : constant Real := X (I) + 2.0 * U (I);
             Out_Of_Range : constant Boolean :=
               (if I = 3 then Lo < -1.0 or else Hi > 3.0 else Lo <= 0.0);
          begin
@@ -77,16 +77,21 @@ is
       begin
          if not Ops.Is_Finite (Sd) then
             return
-              Failed
-                (Failure (No_Value, "std_dev or gradient is not finite"));
+              Failed (Failure (No_Value, "std_dev or gradient is not finite"));
          end if;
          if Near = 0 then
-            return
-              (Success, Count, 0, 0, Nom, Sd, G (1 .. Count), Normal, "");
+            return (Success, Count, 0, 0, Nom, Sd, G (1 .. Count), Normal, "");
          end if;
          return
-           (Success, Count, Name_Last (Near), 0, Nom, Sd, G (1 .. Count),
-            Near_Limit, Names (Near) (1 .. Name_Last (Near)));
+           (Success,
+            Count,
+            Name_Last (Near),
+            0,
+            Nom,
+            Sd,
+            G (1 .. Count),
+            Near_Limit,
+            Names (Near) (1 .. Name_Last (Near)));
       end;
    end Propagate;
 
@@ -101,11 +106,14 @@ is
       T, P  : Measured;
       Corr  : N.Real_Array) return Result
    is
-      Count : constant Positive := (if Which = 3 then 4 else 5);
-      X : constant Vector :=
+      Count      : constant Positive := (if Which = 3 then 4 else 5);
+      X          : constant Vector :=
         [Comp.Tc.Value, Comp.Pc.Value, Comp.Omega.Value, T.Value, P.Value];
-      U : constant Vector :=
-        [Comp.Tc.Std_Dev, Comp.Pc.Std_Dev, Comp.Omega.Std_Dev, T.Std_Dev,
+      U          : constant Vector :=
+        [Comp.Tc.Std_Dev,
+         Comp.Pc.Std_Dev,
+         Comp.Omega.Std_Dev,
+         T.Std_Dev,
          P.Std_Dev];
       Plain_Comp : constant N.Component := (X (1), X (2), X (3));
    begin
@@ -115,7 +123,8 @@ is
               Failed
                 (Invalid
                    ("std_dev",
-                    "of input " & Names (I) (1 .. Name_Last (I))
+                    "of input "
+                    & Names (I) (1 .. Name_Last (I))
                     & " must be finite and >= 0"));
          end if;
       end loop;
@@ -139,10 +148,11 @@ is
             G    : Vector := [others => 0.0];
          begin
             case Which is
-               when 2 =>
+               when 2      =>
                   G := De;
                   G (2) := 1.0 / X (2);
                   G (5) := -1.0 / X (5);
+
                when others =>
                   for I in 1 .. 4 loop
                      G (I) := Plain.Value * De (I);
@@ -190,7 +200,8 @@ is
            Real'Image (R.Value) & " +/-" & Real'Image (R.Std_Dev);
       begin
          return
-           (if R.Note = Near_Limit then Base & "; near_limit: " & R.Input
+           (if R.Note = Near_Limit
+            then Base & "; near_limit: " & R.Input
             else Base);
       end;
    end Image;
