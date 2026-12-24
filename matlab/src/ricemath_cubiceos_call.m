@@ -10,8 +10,13 @@ function [out, err] = ricemath_cubiceos_call(name, args, sliced)
     end
     narrow = any(cellfun(@(x) isa(x, 'single'), args));
     shape = 0;
+    original = args;
     for i = 1:numel(args)
-        if ~isnumeric(args{i}) || ~isreal(args{i}) || issparse(args{i})
+        if ~full_real(args{i})
+            if has_measured(original, sliced)
+                [out, err] = ricemath_cubiceos_uncertain(name, original, nargout);
+                return
+            end
             error('ricemath:cubiceos:invalid_input', 'Expected full real numeric inputs');
         end
         if narrow
@@ -49,6 +54,15 @@ function [out, err] = ricemath_cubiceos_call(name, args, sliced)
             error(['ricemath:cubiceos:', err.kind_name], '%s', err.message);
         end
     end
+end
+
+function ok = full_real(x)
+    ok = isnumeric(x) && isreal(x) && ~issparse(x);
+end
+
+function found = has_measured(args, sliced)
+    % Look for a struct only after the plain path found a value that is not a number.
+    found = ~sliced && any(cellfun(@isstruct, args));
 end
 
 function message = error_message(err)

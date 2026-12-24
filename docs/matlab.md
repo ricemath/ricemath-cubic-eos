@@ -977,6 +977,56 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Example:** No printed result is recorded for this function yet. Use the call form above.
 - **Method:** Calls the C function of the same name through the gateway.
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. A plain call gives the same result type, result bits, errors and speed as before, and it needs no new argument or dependency.
+
+Use the same function names to give an input a standard deviation. Write the input as a scalar struct with the fields `value` and `std_dev`. You can mix structs and plain numbers in one call, in the plain argument order. A plain number is exact (standard deviation 0). The binding looks at a struct only after the plain path finds an argument that is not a number. The functions with this feature are `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`, `z_roots`, `z_phase`, `alpha_derivs`, `pure_a_derivs`, `pressure_alpha`, `z_alpha`, `ln_phi_alpha`, `ln_phi_shift`, `wilson_k`, `wilson_ln_k`, `wilson_pressure`, `saturation_pressure`, `saturation_z` and `saturation_temperature`. The measured inputs must be scalars. A struct array gives an `invalid_input` error that names the scalar struct. Family, form, phase and the form coefficients `f1`, `f2`, `f3` are exact and cannot carry a deviation.
+
+### Plain and measured calls side by side
+
+```matlab
+methane = struct('tc', 190.564, 'pc', 4.5992e6, 'omega', 0.01142);
+
+% Plain call: a number
+plain = ricemath.cubiceos.pure_a(2, methane, 250);
+
+% Measured call: same name and argument order. tc and t are structs; pc and omega stay exact.
+measured = struct('tc', struct('value', 190.564, 'std_dev', 0.5), ...
+                  'pc', 4.5992e6, 'omega', 0.01142);
+r = ricemath.cubiceos.pure_a(2, measured, struct('value', 250, 'std_dev', 2));
+printf('%.6f +/- %.6f\n', r.value, r.std_dev);
+disp(r.gradient);
+```
+
+The nominal `value` has the same bits as the plain result. The result struct also has `std_dev` and `gradient`. For a function with more than one output (`z_roots`, `alpha_derivs`, `pure_a_derivs`, `ln_phi_alpha`, `saturation_z`), `value` and `std_dev` are row vectors with one entry for each output, and `gradient` has one row for each output. Each column of `gradient` is one input in the plain argument order (for a component: `tc`, `pc`, `omega`, then the other inputs). The fields `inputs` (the column names), `note` and `unavailable` complete the result.
+
+### Independence
+
+The library treats the inputs as independent. The variance is the sum of the squares of the gradient entries times the deviations. An exact input adds zero. A temperature deviation is a difference in the unit of the input. MATLAB cannot tell a RiceMath `Uncertain` handle that you stored as a plain double from any other number. Such a value is exact here, and the correlations are lost. Use structs.
+
+### Correlated inputs
+
+If the inputs are correlated, use the gradient `g`, the deviations `u` and the full correlation matrix `r`. The variance is the sum over all `i` and `j` of `g(i) * g(j) * u(i) * u(j) * r(i, j)`. With correlation 0.5 between `tc` and `t` (inputs 1 and 4):
+
+```matlab
+g = r.gradient;
+u = [0.5, 0, 0, 2];
+rho = eye(4);
+rho(1, 4) = 0.5;
+rho(4, 1) = 0.5;
+variance = (g .* u) * rho * (g .* u)';
+printf('%.6f\n', sqrt(variance));
+```
+
+### Limits, corners and jumps
+
+- A negative, infinite or NaN `std_dev` throws the error `ricemath:cubiceos:bad_std_dev`, and the message names `std_dev`.
+- A nominal value out of range throws the same error as a plain call.
+- If the interval of two standard deviations leaves the range of a valid input, the call gives the full result and issues a warning with the identifier `ricemath:cubiceos:near_limit`. The message names the input.
+- Near a formula switch with a small step, the call compares the nearby side combinations. It gives the `near_limit` warning and a larger `std_dev`.
+- Near a formula switch with a large step (a jump), the affected output is `NaN` and `unavailable` gives the reason for it. If no output is available, the call throws the error `ricemath:cubiceos:unavailable`.
+
 ## Errors
 Flash `out` contains `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`. Flash phases are
 0 liquid, 1 vapor, 2 two phase, 3 trivial single phase; `v` is NaN for a trivial solution.

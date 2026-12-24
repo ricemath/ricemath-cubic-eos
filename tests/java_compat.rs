@@ -17,7 +17,7 @@ fn lib() -> Option<PathBuf> {
 fn run(class: &str, extra: &[&str]) {
     let Some(lib) = lib() else { return };
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let out = std::env::temp_dir().join("cubiceos_java_compat_classes");
+    let out = std::env::temp_dir().join(format!("cubiceos_java_compat_classes_{class}"));
     let main = root.join("java/src/main/java/com/ricemath/cubiceos");
     let test = root.join("java/src/test/java/com/ricemath/cubiceos");
     let mut sources: Vec<PathBuf> = std::fs::read_dir(&main)
