@@ -227,7 +227,7 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
     if (index == 10U && !integer(a[3].v[0], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     if ((index == 14U || index == 15U) && !integer(a[5].v[0], 2, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     if (index == 11U || (index >= 12U && index <= 15U)) { f = a[form_at].v; }
-    rm_cubiceos_component_u comp = {{0}};
+    rm_cubiceos_component_u comp = {{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}};
     switch (index) {
     case 0: code = rm_cubiceos_m_factor_u(family, measured(&a[1], &a[2]), out, NULL); break;
     case 1: code = rm_cubiceos_alpha_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL); break;

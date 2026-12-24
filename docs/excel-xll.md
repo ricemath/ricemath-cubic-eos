@@ -201,13 +201,62 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
-The harness checks 49 registrations, numeric bits and invalid inputs, replays the f64
+The harness checks 68 registrations, numeric bits and invalid inputs, replays the f64
 fixture results through exported UDFs, and checks this document's table and example.
 It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
 harness translation unit. A missing document, missing/duplicate function row or altered
 example causes failure; the first differing example line is printed. Missing optional
 tools print SKIPPED in the gate; full validation needs the prerequisites above.
 A successful project gate ends with `GATE GREEN`.
+
+## Uncertainty
+
+Existing formulas do not change. A function with a name that ends in `_U` is a separate function
+for a measured input. The same name cannot do both, because a cell holds one number.
+
+Plain formula and `_U` formula, side by side. Here `comp` is the row `{190.564,4599200,0.01142}`
+and `comp_sd` is a row of three standard deviations (tc in K, pc in Pa, omega):
+
+```text
+=CUBICEOS.SATURATION_PRESSURE(2, comp, 150)
+=CUBICEOS.SATURATION_PRESSURE_U(2, comp, 150, comp_sd, 0.5)
+```
+
+The `_U` arguments are the inputs in the plain order, then one standard deviation for each real
+input in the same order. A component has three standard deviations in one range. Choices
+(`family`, `form`, `phase`) are exact and have no standard deviation. An empty standard deviation
+cell counts as 0. The result has one row for each output, and each row has three cells: value,
+std_dev and note. The note cell is empty, or it has the near_limit warning as text. An output that
+is unavailable has `#N/A` in the first two cells and the reason in the note cell. A refused call
+(bad input, a standard deviation that is negative, infinite or NaN) gives `#NUM!`; the XLL cannot
+carry the reason text in an error cell, so see the [C header](../capi/include/ricemath_cubic_eos_uncertain.h)
+for the reason. A single output that is unavailable gives `#N/A`. The value cell has the same bits
+as the plain call. The tests compare the functions with `tests/data/uncertain_reference.tsv`.
+
+| Excel name | Arguments | Result rows |
+|---|---|---|
+| `CUBICEOS.M_FACTOR_U` | family, omega, omega_sd | value, std_dev, note |
+| `CUBICEOS.ALPHA_U` | family, omega, tr, omega_sd, tr_sd | value, std_dev, note |
+| `CUBICEOS.PURE_A_U` | family, comp, t, comp_sd, t_sd | value, std_dev, note |
+| `CUBICEOS.PURE_DA_DT_U` | family, comp, t, comp_sd, t_sd | value, std_dev, note |
+| `CUBICEOS.PURE_B_U` | family, comp, comp_sd | value, std_dev, note |
+| `CUBICEOS.WILSON_K_U` | comp, t, p, comp_sd, t_sd, p_sd | value, std_dev, note |
+| `CUBICEOS.WILSON_LN_K_U` | comp, t, p, comp_sd, t_sd, p_sd | value, std_dev, note |
+| `CUBICEOS.WILSON_PRESSURE_U` | comp, t, comp_sd, t_sd | value, std_dev, note |
+| `CUBICEOS.LN_PHI_SHIFT_U` | c, t, p, c_sd, t_sd, p_sd | value, std_dev, note |
+| `CUBICEOS.Z_ROOTS_U` | family, A, B, A_sd, B_sd | one row for each root |
+| `CUBICEOS.Z_PHASE_U` | family, A, B, phase, A_sd, B_sd | value, std_dev, note |
+| `CUBICEOS.ALPHA_DERIVS_U` | form, tc, t, tc_sd, t_sd | three rows: alpha, d/dT, d2/dT2 |
+| `CUBICEOS.PURE_A_DERIVS_U` | family, form, comp, t, comp_sd, t_sd | three rows: a, da/dT, d2a/dT2 |
+| `CUBICEOS.PRESSURE_ALPHA_U` | family, form, comp, t, v, comp_sd, t_sd, v_sd | value, std_dev, note |
+| `CUBICEOS.Z_ALPHA_U` | family, form, comp, t, p, phase, comp_sd, t_sd, p_sd | value, std_dev, note |
+| `CUBICEOS.LN_PHI_ALPHA_U` | family, form, comp, t, p, phase, comp_sd, t_sd, p_sd | two rows: ln phi, Z |
+| `CUBICEOS.SATURATION_PRESSURE_U` | family, comp, t, comp_sd, t_sd | value, std_dev, note |
+| `CUBICEOS.SATURATION_Z_U` | family, comp, t, comp_sd, t_sd | two rows: liquid, vapor |
+| `CUBICEOS.SATURATION_TEMPERATURE_U` | family, comp, p, comp_sd, p_sd | value, std_dev (K), note |
+
+A function that Excel does not have today has no `_U` function. The functions that take mixtures,
+arrays or callbacks are not in scope; [docs/excel.md](excel.md) lists them.
 
 ## Example
 
