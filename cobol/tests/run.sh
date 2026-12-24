@@ -19,3 +19,5 @@ cobc -x -free -static -I "$root/copy" -o "$out/uncertain" "$root/examples/uncert
 "$out/uncertain" | grep -q "same_value TRUE"
 cobc -x -free -static -Wall -I "$root/copy" -o "$out/functions" "$here/functions.cob" "$here/rmfn.c" "$lib" -ldl -lpthread -lm
 "$out/functions" "${RICEMATH_CUBIC_EOS_DATA:-$root/../tests/data}"
+cobc -x -free -static -I "$root/copy" -o "$out/saturation" "$root/examples/saturation.cob" "$lib" -ldl -lpthread -lm
+"$out/saturation" | grep -q "status +0000001281 for T = 0"
