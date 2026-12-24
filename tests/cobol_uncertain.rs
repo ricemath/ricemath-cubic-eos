@@ -19,8 +19,8 @@ fn build_and_run(root: &Path) -> Option<String> {
         .output()
         .ok()?;
     assert!(build.status.success(), "the C library did not build");
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root.join("target"), PathBuf::from);
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
     let lib = target.join("release/libricemath_cubic_eos_capi.a");
     let dir = target.join("cobol_uncertain_test");
     std::fs::create_dir_all(&dir).expect("create build folder");
@@ -43,13 +43,17 @@ fn build_and_run(root: &Path) -> Option<String> {
 
 /// Value and gradient of the `wilson_k` reference row for the example inputs.
 fn reference(root: &Path) -> (f64, Vec<f64>) {
-    let text = std::fs::read_to_string(root.join("tests/data/uncertain_reference.tsv")).expect("table");
+    let text =
+        std::fs::read_to_string(root.join("tests/data/uncertain_reference.tsv")).expect("table");
     let row = text
         .lines()
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .find(|f| f.len() >= 8 && f[0] == "wilson_k" && f[1] == "0" && f[4] == KEY)
         .expect("reference row");
-    let grad = row[7].split(',').map(|g| g.parse().expect("gradient")).collect();
+    let grad = row[7]
+        .split(',')
+        .map(|g| g.parse().expect("gradient"))
+        .collect();
     (row[6].parse().expect("value"), grad)
 }
 
@@ -85,7 +89,9 @@ fn close(a: f64, b: f64) -> bool {
 #[test]
 fn given_the_reference_row_when_cobol_runs_then_value_deviation_and_gradient_agree() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let Some(text) = run_example(root) else { return };
+    let Some(text) = run_example(root) else {
+        return;
+    };
     let (rv, rg) = reference(root);
     let (v, sd, g, note) = block(&text, None);
     assert!(close(v, rv), "value {v} vs {rv}");
@@ -107,18 +113,22 @@ fn given_the_reference_row_when_cobol_runs_then_value_deviation_and_gradient_agr
 #[test]
 fn given_exact_inputs_when_cobol_runs_then_bits_match_the_plain_call() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let Some(text) = run_example(root) else { return };
+    let Some(text) = run_example(root) else {
+        return;
+    };
     assert!(text.lines().any(|l| l == "same_value TRUE"));
 }
 
 #[test]
 fn given_errors_limits_and_jumps_when_cobol_runs_then_notes_and_statuses_are_named() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let Some(text) = run_example(root) else { return };
+    let Some(text) = run_example(root) else {
+        return;
+    };
     let has = |p: &str| text.lines().any(|l| l.contains(p));
     assert!(!has("status +0000000008"), "the correlation is valid");
     assert!(has("status +0000000007") && has("field std_dev"));
-    assert!(has("status +0000000001") && has("field t "));
+    assert!(has("status +0000000001") && has("field t reason"));
     let (_, _, _, edge) = block(&text, Some("edge"));
     assert!(edge.contains("near_limit") && edge.contains("input +0000000003"));
     assert!(has("status +0000000009"), "jump gives unavailable");
@@ -137,5 +147,9 @@ fn given_the_copybooks_when_regenerated_then_they_are_unchanged() {
     else {
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
