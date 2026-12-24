@@ -1,10 +1,10 @@
 //! Guards the Ada tolerance: no file under ada/ may use the attribute 'Epsilon
-//! (the declared-digits value); the gate uses Real'Model_Epsilon, the machine epsilon.
+//! (the declared-digits value); the gate uses `Real'Model_Epsilon`, the machine epsilon.
 
 use std::fs;
 use std::path::Path;
 
-/// True when `line` uses the attribute 'Epsilon (not 'Model_Epsilon or a longer name).
+/// True when `line` uses the attribute `'Epsilon` (not `'Model_Epsilon` or a longer name).
 fn uses_epsilon_attribute(line: &str) -> bool {
     let mut rest = line;
     while let Some(at) = rest.find("'Epsilon") {
