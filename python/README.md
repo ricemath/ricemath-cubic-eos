@@ -2491,6 +2491,68 @@ The bounds for `pressure` are 1,049,000 and 262,100 units.
 The results are measurements on test data, not a guarantee for all inputs.
 The test data exclude near-double roots and Gibbs energy ties.
 
+## Measured inputs
+
+The calls above use plain numbers. They do not change: a plain call gives the same type and the same result bits as before, and the package imports no uncertainty package.
+
+Some inputs are measured. A measured input is an object with a number `nominal` and a number `std_dev` (the standard deviation). You give it in the same place as the plain number, under the same function name and in the same argument order. The result is built with the operators of your object, so it carries the effect of each measured input.
+
+These functions take measured inputs, in the `_f32` form too: `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`, `wilson_k`, `wilson_ln_k`, `wilson_pressure`, `ln_phi_shift`, `z_roots`, `z_phase`, `alpha_derivs`, `pure_a_derivs`, `pressure_alpha`, `z_alpha`, `ln_phi_alpha`, `saturation_pressure`, `saturation_z` and `saturation_temperature`.
+
+This program calls `pure_a` twice. The plain call gets 250. The measured call gets one value and one standard deviation for the temperature. The `Reading` class is a small stand-in for your own measurement type.
+
+```python
+import pyrmathcubiceos as eos
+
+
+class Reading:
+    """A measured number: a value and its slope to each measured input."""
+
+    def __init__(self, value, slopes, std_dev=None):
+        self.value, self.slopes = value, slopes
+        if std_dev is not None:
+            self.nominal, self.std_dev = value, std_dev
+
+    def _mix(self, other, sign):
+        other = other if isinstance(other, Reading) else Reading(float(other), {})
+        keys = {*self.slopes, *other.slopes}
+        slopes = {k: self.slopes.get(k, 0.0) + sign * other.slopes.get(k, 0.0) for k in keys}
+        return Reading(self.value + sign * other.value, slopes)
+
+    def __add__(self, other):
+        return self._mix(other, 1.0)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return self._mix(other, -1.0)
+
+    def __rmul__(self, g):
+        return Reading(g * self.value, {k: g * v for k, v in self.slopes.items()})
+
+
+methane = eos.Component(190.564, 4.5992e6, 0.01142)
+plain = eos.pure_a(eos.Family.PR, methane, 250)
+t = Reading(250.0, {"t": 1.0}, std_dev=0.5)  # 250 K, standard deviation 0.5 K
+measured = eos.pure_a(eos.Family.PR, methane, t)
+
+print(f"plain    {plain:.6g}")
+print(f"measured {measured.value:.6g}")
+print(f"same bits {measured.value == plain}")
+print(f"std_dev {abs(measured.slopes['t']) * t.std_dev:.6g}")
+```
+
+The program prints:
+
+```text
+plain    0.221928
+measured 0.221928
+same bits True
+std_dev 0.000211454
+```
+
+The nominal result of the measured call has the same bits as the plain result. If one measured input is used in two calls, the results share its error, and the difference of the two results has the standard deviation of the combined slope, not that of two independent values. If you give the covariance of two inputs with `a.covariance(b)`, the call uses it; without it the inputs are independent. A point where the plain call fails raises the same error class, with the name of the input or output. A result near a corner or an input limit comes with a `NearLimitWarning`. An output that has no value is `None`, and `unavailable` names the reason.
+
 ## Release notes
 
 The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
