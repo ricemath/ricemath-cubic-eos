@@ -39,6 +39,8 @@ PROCEDURES = [
 ]
 
 KINDS = [("", "c_double", "double"), ("_f32", "c_float", "f32")]
+INT_ARGS = ("family", "form", "phase")
+Spec = tuple[str, list[str], bool, list[str], list[str], int]
 
 
 def wrap(head: str, args: list[str], tail: str, indent: int) -> list[str]:
@@ -56,22 +58,27 @@ def wrap(head: str, args: list[str], tail: str, indent: int) -> list[str]:
 
 
 def mtype(suffix: str) -> str:
+    """Name of the measured type."""
     return f"rm_cubiceos_measured{suffix}"
 
 
 def comp_type(suffix: str) -> str:
+    """Name of the component type."""
     return f"rm_cubiceos_component{suffix}_u"
 
 
 def out_type(suffix: str) -> str:
+    """Name of the result type."""
     return f"rm_cubiceos_measured_out{suffix}"
 
 
-def inputs(comp: bool, reals: list[str]) -> list[str]:
+def inputs(reals: list[str], *, comp: bool) -> list[str]:
+    """Measured input names in plain argument order."""
     return (["comp%tc", "comp%pc", "comp%omega"] if comp else []) + reals
 
 
 def spec_text() -> list[str]:
+    """Lines of the types, generic interfaces and C bindings."""
     lines = [SPEC_BEGIN]
     for suffix, real, _ in KINDS:
         lines += [
@@ -109,9 +116,18 @@ def spec_text() -> list[str]:
                 f"  end interface {full}",
             ]
     lines += ["  interface"]
-    for name, pre, comp, reals, post, nout in PROCEDURES:
+    for name, pre, _comp, _reals, post, _nout in PROCEDURES:
         for suffix, real, _ in KINDS:
-            args = ["value", "std_dev", "corr", "out_value", "out_std_dev", "out_grad", "out_note", "detail"]
+            args = [
+                "value",
+                "std_dev",
+                "corr",
+                "out_value",
+                "out_std_dev",
+                "out_grad",
+                "out_note",
+                "detail",
+            ]
             cname = f"c_cubiceos_{name}{suffix}_propagate"
             # The C order is: family, form, f1..f3, phase, then the arrays.
             allargs = pre + post + args
@@ -120,8 +136,8 @@ def spec_text() -> list[str]:
                 f'        bind(c, name="rm_cubiceos_{name}_propagate{suffix}") result(stat)',
                 "      import",
             ]
-            ints = [a for a in pre + post if a in ("family", "form", "phase")]
-            dbls = [a for a in pre + post if a not in ("family", "form", "phase")]
+            ints = [a for a in pre + post if a in INT_ARGS]
+            dbls = [a for a in pre + post if a not in INT_ARGS]
             if ints:
                 lines.append(f"      integer(c_int32_t), value :: {', '.join(ints)}")
             if dbls:
@@ -136,7 +152,8 @@ def spec_text() -> list[str]:
                 f"    end function {cname}",
             ]
     lines += [
-        "    function c_cubiceos_note_text(note) bind(c, name=\"rm_cubiceos_note_text\") result(text)",
+        '    function c_cubiceos_note_text(note) bind(c, name="rm_cubiceos_note_text") &',
+        "      result(text)",
         "      import",
         "      integer(c_int32_t), value :: note",
         "      type(c_ptr) :: text",
@@ -147,14 +164,18 @@ def spec_text() -> list[str]:
     return lines
 
 
-def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, real: str) -> list[str]:
+def procedure(spec: Spec, suffix: str, real: str) -> list[str]:
+    """Lines of one measured specific procedure."""
+    name, pre, comp, reals, post, nout = spec
     specific = f"cubiceos_{name}{suffix}_u"
-    ins = inputs(comp, reals)
+    ins = inputs(reals, comp=comp)
     n = len(ins)
     plain_args = pre + (["comp"] if comp else []) + reals + post
-    lines = wrap(f"  function {specific}", plain_args + ["out", "detail", "corr"], " result(stat)", 2)
-    ints = [a for a in pre + post if a in ("family", "form", "phase")]
-    dbls = [a for a in pre + post if a not in ("family", "form", "phase")]
+    lines = wrap(
+        f"  function {specific}", [*plain_args, "out", "detail", "corr"], " result(stat)", 2
+    )
+    ints = [a for a in pre + post if a in INT_ARGS]
+    dbls = [a for a in pre + post if a not in INT_ARGS]
     if ints:
         lines.append(f"    integer(c_int32_t), intent(in) :: {', '.join(ints)}")
     if dbls:
@@ -164,7 +185,11 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
     if reals:
         lines.append(f"    type({mtype(suffix)}), intent(in) :: {', '.join(reals)}")
     lines.append(f"    type({out_type(suffix)}), intent(inout) :: out{'' if nout == 1 else '(:)'}")
-    cargs = pre + post + ["value", "std_dev", "cptr", "out_value", "out_std_dev", "out_grad", "out_note", "detail"]
+    cargs = (
+        pre
+        + post
+        + ["value", "std_dev", "cptr", "out_value", "out_std_dev", "out_grad", "out_note", "detail"]
+    )
     fill = (
         f"call fill_out{suffix}(1, {n}, out_value, out_std_dev, out_grad, out_note, out)"
         if nout == 1
@@ -197,6 +222,7 @@ def procedure(name: str, pre, comp: bool, reals, post, nout: int, suffix: str, r
 
 
 def body_text() -> list[str]:
+    """Lines of the generated procedures."""
     lines = [BODY_BEGIN, ""]
     for suffix, real, _ in KINDS:
         lines += [
@@ -265,14 +291,15 @@ def body_text() -> list[str]:
         "  end function cubiceos_note_input",
         "",
     ]
-    for name, pre, comp, reals, post, nout in PROCEDURES:
+    for spec in PROCEDURES:
         for suffix, real, _kind in KINDS:
-            lines += procedure(name, pre, comp, reals, post, nout, suffix, real)
+            lines += procedure(spec, suffix, real)
     lines.append(BODY_END)
     return lines
 
 
 def splice(text: str, begin: str, end: str, anchor: str, block: list[str]) -> str:
+    """Replace the marked block, or insert it before the anchor."""
     lines = text.split("\n")
     if begin in lines:
         i, j = lines.index(begin), lines.index(end)
@@ -284,11 +311,13 @@ def splice(text: str, begin: str, end: str, anchor: str, block: list[str]) -> st
 
 
 def generate(text: str) -> str:
+    """Return the module text with both blocks in place."""
     text = splice(text, SPEC_BEGIN, SPEC_END, "contains", spec_text())
     return splice(text, BODY_BEGIN, BODY_END, "end module ricemath_cubiceos", body_text())
 
 
 def main() -> int:
+    """Write the module, or with --check compare it."""
     if sys.argv[1:] not in ([], ["--check"]):
         print("usage: python3 -I tools/gen_fortran_uncertain.py [--check]", file=sys.stderr)
         return 2
@@ -296,7 +325,10 @@ def main() -> int:
     wanted = generate(current)
     if sys.argv[1:]:
         if wanted != current:
-            print(f"{TARGET} is out of date: run python3 -I tools/gen_fortran_uncertain.py", file=sys.stderr)
+            print(
+                f"{TARGET} is out of date: run python3 -I tools/gen_fortran_uncertain.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
     TARGET.write_text(wanted)
