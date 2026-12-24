@@ -1,0 +1,1 @@
+- Plan: find the one failing gate test in the head, read its assertion, fix the source or test minimally, run focused test, commit.
