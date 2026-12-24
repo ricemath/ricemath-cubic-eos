@@ -157,6 +157,7 @@ await test("Given a value outside its range, when a _U function runs, then the e
 await test("Given two std devs reach a limit, when a _U function runs, then the full result has a near_limit note", (): void => {
   const cells = u.m_factor_u(2, 2.9, 0.1);
   assert.equal(cells.length, 1);
-  assert.equal(cells[0][0], plain.m_factor(2, 2.9));
-  assert.match(String(cells[0][2]), /near_limit.*omega/);
+  const row = cells[0] ?? [];
+  assert.equal(row[0], plain.m_factor(2, 2.9));
+  assert.match(String(row[2]), /near_limit.*omega/);
 });
