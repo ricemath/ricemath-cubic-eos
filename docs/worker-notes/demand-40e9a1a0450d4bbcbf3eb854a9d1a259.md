@@ -22,3 +22,4 @@ Debugging pure_b _U difference in harness (uncertain_checks.h u_compare); adding
 - 2026-12-24T21:57:31Z launcher: no commit for 60 s; 1362 s elapsed. Files changed so far: docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
 - 2026-12-24T21:58:32Z launcher: no commit for 60 s; 1422 s elapsed. Files changed so far: docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
 - 2026-12-24T21:59:32Z launcher: no commit for 60 s; 1483 s elapsed. Files changed so far: docs/worker-notes/demand-40e9a1a0450d4bbcbf3eb854a9d1a259.md, excel-xll/src/xll.c.
+Crash in rm_cubiceos_z_alpha_u (row z_alpha 0 ..., phase=1) under wine; testing stack-size hypothesis
