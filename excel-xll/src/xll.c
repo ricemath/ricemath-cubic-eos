@@ -220,6 +220,13 @@ static XLOPER12 *u_output(unsigned index, int32_t code, const rm_measured_out *o
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)n; result.val.array.columns = 3; return &result;
 }
+static int32_t u_z(unsigned index, int32_t family, int32_t phase, const Arg *a, rm_measured_out *out, size_t *n) {
+    if (index == 10U) { return rm_cubiceos_z_phase_u(family, measured(&a[1], &a[4]), measured(&a[2], &a[5]), phase, out, NULL); }
+    rm_cubiceos_roots roots = {0};
+    int32_t code = rm_cubiceos_z_roots_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL);
+    if (code == 0) { code = rm_cubiceos_z_roots(family, a[1].v[0], a[2].v[0], &roots, NULL); *n = code == 0 ? roots.count : 0U; }
+    return code == 0 && *n == 0U ? RM_CUBICEOS_NO_VALUE : code;
+}
 /* The exact arguments: family (the first number, or the second after a form), form and phase. */
 static int u_exact(unsigned index, const Arg *a, size_t form_at, int32_t *family, int32_t *form, int32_t *phase) {
     int has_family = index != 8U && index != 11U && index != 5U && index != 6U && index != 7U;
@@ -247,15 +254,7 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
     case 6: comp = measured_component(&a[0], &a[3]); code = rm_cubiceos_wilson_ln_k_u(&comp, measured(&a[1], &a[4]), measured(&a[2], &a[5]), out, NULL); break;
     case 7: comp = measured_component(&a[0], &a[2]); code = rm_cubiceos_wilson_pressure_u(&comp, measured(&a[1], &a[3]), out, NULL); break;
     case 8: code = rm_cubiceos_ln_phi_shift_u(measured(&a[0], &a[3]), measured(&a[1], &a[4]), measured(&a[2], &a[5]), out, NULL); break;
-    case 9: case 10: {
-        rm_cubiceos_roots roots = {0};
-        if (index == 9U) {
-            code = rm_cubiceos_z_roots_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL);
-            if (code == 0) { code = rm_cubiceos_z_roots(family, a[1].v[0], a[2].v[0], &roots, NULL); n = code == 0 ? roots.count : 0U; }
-            if (code == 0 && n == 0U) { code = RM_CUBICEOS_NO_VALUE; }
-        } else { code = rm_cubiceos_z_phase_u(family, measured(&a[1], &a[4]), measured(&a[2], &a[5]), phase, out, NULL); }
-        break;
-    }
+    case 9: case 10: code = u_z(index, family, phase, a, out, &n); break;
     case 11: code = rm_cubiceos_alpha_derivs_u(form, f[1], f[2], f[3], measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL); n = 3; break;
     case 12: comp = measured_component(&a[2], &a[4]); code = rm_cubiceos_pure_a_derivs_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[5]), out, NULL); n = 3; break;
     case 13: comp = measured_component(&a[2], &a[5]); code = rm_cubiceos_pressure_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[6]), measured(&a[4], &a[7]), out, NULL); break;

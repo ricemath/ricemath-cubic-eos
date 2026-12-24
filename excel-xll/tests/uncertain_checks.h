@@ -57,11 +57,31 @@ static int u_close(double got, double want, double tolerance) {
 static size_t u_index(const char *fn, const char *output, const char *phase) {
     if (strcmp(fn, "z_roots") == 0) { return (size_t)strtoul(phase, NULL, 10); }
     if (strcmp(fn, "saturation_z") == 0) { return strcmp(output, "z_l") == 0 ? 0U : 1U; }
-    if (strcmp(fn, "alpha_derivs") == 0 || strcmp(fn, "pure_a_derivs") == 0) { return strcmp(output, "value") == 0 ? 0U : strcmp(output, "d1") == 0 ? 1U : 2U; }
+    if (strcmp(fn, "alpha_derivs") == 0 || strcmp(fn, "pure_a_derivs") == 0) {
+        if (strcmp(output, "value") == 0) { return 0U; }
+        return strcmp(output, "d1") == 0 ? 1U : 2U;
+    }
     if (strcmp(fn, "ln_phi_alpha") == 0) { return strcmp(output, "ln_phi") == 0 ? 0U : 1U; }
     return 0U;
 }
 static int u_note_empty(const XLOPER12 *cell) { return cell->xltype == xltypeStr && cell->val.str != NULL && cell->val.str[0] == 0; }
+static void u_parse_list(const char *cursor, double *out, size_t first, size_t max) {
+    for (size_t i = first; i < max && *cursor != '\0'; ++i) { char *end = NULL; out[i] = strtod(cursor, &end); cursor = *end == ',' ? end + 1 : end; }
+}
+static void u_form(const char *spec, double *form) {
+    if (strcmp(spec, "-") == 0 || strcmp(spec, "rk") == 0) { return; }
+    form[0] = strncmp(spec, "twu", 3) == 0 ? 1.0 : 2.0;
+    const char *colon = strchr(spec, ':');
+    u_parse_list(colon == NULL ? "" : colon + 1, form, 1U, 4U);
+}
+static int u_compare(const XLOPER12 *out, size_t row, char **f, const double *x) {
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.columns != 3 || (size_t)out->val.array.rows <= row) { return 1; }
+    const XLOPER12 *line = &out->val.array.lparray[3U * row];
+    if (line[0].xltype != xltypeNum || line[1].xltype != xltypeNum) { return 1; }
+    if (!u_close(line[0].val.num, strtod(f[6], NULL), 1e-9)) { return 1; }
+    if (!u_note_empty(&line[2])) { return 0; }
+    return u_close(line[1].val.num, fabs(strtod(f[7], NULL)) * u_sd(x[0]), 1e-6) ? 0 : 1;
+}
 static int u_row(HMODULE dll, char **f) {
     size_t t = 0;
     while (t < sizeof u_table / sizeof *u_table && strcmp(u_table[t].name, f[0]) != 0) { ++t; }
@@ -69,26 +89,11 @@ static int u_row(HMODULE dll, char **f) {
     char procname[80]; (void)snprintf(procname, sizeof procname, "xll_%s_u", f[0]);
     FARPROC proc = GetProcAddress(dll, procname);
     if (proc == NULL) { return 1; }
-    double x[8] = {0}; size_t nx = 0; const char *cursor = f[4];
-    while (*cursor != '\0' && nx < 8U) { char *end = NULL; x[nx++] = strtod(cursor, &end); cursor = *end == ',' ? end + 1 : end; }
-    double form[4] = {0};
-    if (strcmp(f[2], "-") != 0 && strcmp(f[2], "rk") != 0) {
-        form[0] = strncmp(f[2], "twu", 3) == 0 ? 1.0 : 2.0; cursor = strchr(f[2], ':'); cursor = cursor == NULL ? "" : cursor + 1;
-        for (size_t i = 1; i < 4U && *cursor != '\0'; ++i) { char *end = NULL; form[i] = strtod(cursor, &end); cursor = *end == ',' ? end + 1 : end; }
-    }
+    double x[8] = {0}; double form[4] = {0};
+    u_parse_list(f[4], x, 0U, 8U); u_form(f[2], form);
     XLOPER12 args[9]; double fam = strtod(f[1], NULL); double ph = strcmp(f[3], "-") == 0 ? 0.0 : strtod(f[3], NULL);
     size_t n = u_arguments(u_table[t].kinds, fam, ph, form, x, args);
-    const XLOPER12 *out = call_u(proc, args, n);
-    size_t row = u_index(f[0], f[5], f[3]);
-    if (out == NULL || out->xltype != xltypeMulti || out->val.array.columns != 3 || (size_t)out->val.array.rows <= row) { return 1; }
-    const XLOPER12 *line = &out->val.array.lparray[3U * row];
-    if (line[0].xltype != xltypeNum || line[1].xltype != xltypeNum) { return 1; }
-    if (!u_close(line[0].val.num, strtod(f[6], NULL), 1e-9)) { return 1; }
-    if (u_note_empty(&line[2])) {
-        double g = strtod(f[7], NULL);
-        if (!u_close(line[1].val.num, fabs(g) * u_sd(x[0]), 1e-6)) { return 1; }
-    }
-    return 0;
+    return u_compare(call_u(proc, args, n), u_index(f[0], f[5], f[3]), f, x);
 }
 static int u_reference(HMODULE dll) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
