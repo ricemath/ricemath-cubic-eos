@@ -273,13 +273,18 @@ test -s target/thumbv7em-none-eabihf/release/libricemath_cubic_eos_capi.a
 
 step "C library: header names equal the exported symbols"
 sed -nE 's/^(int32_t |size_t |const char \*)(rm_cubiceos_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_cubiceos.h capi/include/ricemath_cubic_eos_uncertain.h | LC_ALL=C sort > target/capi/header-names.txt
-test "$(wc -l < target/capi/header-names.txt)" -eq 144
+test "$(wc -l < target/capi/header-names.txt)" -eq 182
 nm -g --defined-only target/release/libricemath_cubic_eos_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_cubiceos_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
 diff -u target/capi/header-names.txt target/capi/symbols.txt
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+
+step "C library: C99 measured test, and the uncertainty header twice in C++11"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
+printf '#include "ricemath_cubic_eos_uncertain.h"\n#include "ricemath_cubic_eos_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_cubic_eos_capi.a -ldl -lpthread -lm -o target/capi/example
