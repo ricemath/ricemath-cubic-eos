@@ -105,6 +105,8 @@ def _mix_params(ctx: _Ctx, i: int) -> int:
 
 def _vector(ctx: _Ctx, i: int) -> int:
     pname = ctx.items[i][1]
+    if i + 1 >= len(ctx.items) or ctx.items[i + 1][0] != "size_t":
+        raise ValueError(pname)  # a vector that shares a length with others: not wrapped
     ctx.formals.append(pname)
     ctx.decl.extend((
         f"  size_t {pname}_len;",

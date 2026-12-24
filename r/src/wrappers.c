@@ -408,60 +408,6 @@ SEXP rm_r_mixture_ln_phi_alpha(SEXP a_mixture, SEXP a_forms, SEXP a_x, SEXP a_t,
   return vec_out(out, m_mixture.m.comps_len);
 }
 
-SEXP rm_r_ge_params(SEXP a_method, SEXP a_family, SEXP a_comps, SEXP a_ka, SEXP a_kc, SEXP a_x, SEXP a_t, SEXP a_ge, SEXP a_ln_gamma) {
-  rm_cubiceos_error_detail detail;
-  int32_t rc;
-  int32_t method = get_int(a_method, "method");
-  int32_t family = get_int(a_family, "family");
-  size_t comps_len;
-  const rm_cubiceos_component *comps = get_comps(a_comps, &comps_len);
-  size_t ka_len;
-  const double *ka = get_vec(a_ka, "ka", &ka_len);
-  size_t kc_len;
-  const double *kc = get_vec(a_kc, "kc", &kc_len);
-  size_t x_len;
-  const double *x = get_vec(a_x, "x", &x_len);
-  double t = get_real(a_t, "t");
-  double ge = get_real(a_ge, "ge");
-  size_t ln_gamma_len;
-  const double *ln_gamma = get_vec(a_ln_gamma, "ln_gamma", &ln_gamma_len);
-  double out = 0.0;
-  memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_ge_params(method, family, comps, comps_len, ka, ka_len, kc, kc_len, x, x_len, t, ge, ln_gamma, ln_gamma_len, &out, &detail);
-  if (rc != 0) {
-    return failure(rc, &detail);
-  }
-  return ScalarReal(out);
-}
-
-SEXP rm_r_ge_ln_phi(SEXP a_method, SEXP a_family, SEXP a_comps, SEXP a_ka, SEXP a_kc, SEXP a_x, SEXP a_t, SEXP a_p, SEXP a_phase, SEXP a_ge, SEXP a_ln_gamma) {
-  rm_cubiceos_error_detail detail;
-  int32_t rc;
-  int32_t method = get_int(a_method, "method");
-  int32_t family = get_int(a_family, "family");
-  size_t comps_len;
-  const rm_cubiceos_component *comps = get_comps(a_comps, &comps_len);
-  size_t ka_len;
-  const double *ka = get_vec(a_ka, "ka", &ka_len);
-  size_t kc_len;
-  const double *kc = get_vec(a_kc, "kc", &kc_len);
-  size_t x_len;
-  const double *x = get_vec(a_x, "x", &x_len);
-  double t = get_real(a_t, "t");
-  double p = get_real(a_p, "p");
-  int32_t phase = get_int(a_phase, "phase");
-  double ge = get_real(a_ge, "ge");
-  size_t ln_gamma_len;
-  const double *ln_gamma = get_vec(a_ln_gamma, "ln_gamma", &ln_gamma_len);
-  double *out = (double *)R_alloc((comps_len) + 1, sizeof(double));
-  memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_ge_ln_phi(method, family, comps, comps_len, ka, ka_len, kc, kc_len, x, x_len, t, p, phase, ge, ln_gamma, ln_gamma_len, out, (comps_len), &detail);
-  if (rc != 0) {
-    return failure(rc, &detail);
-  }
-  return vec_out(out, comps_len);
-}
-
 SEXP rm_r_mixture_check(SEXP a_mixture) {
   rm_cubiceos_error_detail detail;
   int32_t rc;
@@ -1224,8 +1170,6 @@ static const R_CallMethodDef call_methods[] = {
   {"rm_r_mixture_pressure_alpha", (DL_FUNC)&rm_r_mixture_pressure_alpha, 5},
   {"rm_r_mixture_z_alpha", (DL_FUNC)&rm_r_mixture_z_alpha, 6},
   {"rm_r_mixture_ln_phi_alpha", (DL_FUNC)&rm_r_mixture_ln_phi_alpha, 6},
-  {"rm_r_ge_params", (DL_FUNC)&rm_r_ge_params, 9},
-  {"rm_r_ge_ln_phi", (DL_FUNC)&rm_r_ge_ln_phi, 11},
   {"rm_r_mixture_check", (DL_FUNC)&rm_r_mixture_check, 1},
   {"rm_r_mixture_params", (DL_FUNC)&rm_r_mixture_params, 3},
   {"rm_r_reduced", (DL_FUNC)&rm_r_reduced, 3},

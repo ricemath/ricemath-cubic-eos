@@ -34,6 +34,9 @@ Ops.uncertain <- function(e1, e2) {
   )
 }
 
+# The package calls the operators from its own namespace: register the double's method.
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 inp <- function(id, nominal, sd, covariance = NULL) {
   lin(nominal, stats::setNames(1, as.character(id)), nominal, sd, covariance)
 }
