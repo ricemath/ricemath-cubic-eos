@@ -4,6 +4,6 @@ project Examples is
    for Source_Dirs use (".");
    for Object_Dir use Build_Root & "/examples";
    for Exec_Dir use Build_Root & "/bin";
-   for Main use ("cubic_main.adb");
+   for Main use ("cubic_main.adb", "uncertain_main.adb");
    package Compiler renames Ricemath_Cubic_Eos.Compiler;
 end Examples;
