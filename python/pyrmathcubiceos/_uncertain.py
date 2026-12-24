@@ -46,7 +46,7 @@ class UncertainTuple(tuple):
 class UncertainRoots(typing.NamedTuple):
     """The roots of `z_roots` with measured inputs; a missing root is None."""
 
-    count: int
+    count: int  # pyright: ignore[reportIncompatibleMethodOverride]
     z: tuple[object, ...]
     unavailable: dict[str, str]
 
@@ -175,7 +175,19 @@ def propagate(
             error.name = ", ".join(names)
             error.args = (f"{error.kind_name}: {error.name}: {error.reason}",)
         raise error
-    return _build(name, names, flat, nominal, out_value, out_grad, out_note, plain, arguments, params, lib)
+    return _build(
+        name,
+        names,
+        flat,
+        nominal,
+        out_value,
+        out_grad,
+        out_note,
+        plain,
+        arguments,
+        params,
+        lib,
+    )
 
 
 def _build(

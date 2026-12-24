@@ -1,3 +1,4 @@
+# pyright: reportCallIssue=false, reportArgumentType=false
 """Offline checks of the measured scalar path of the Python binding; prints `OK <scenario>` lines.
 
 Arguments: the repository root and the reference table. Each scenario of the task has one function.
@@ -6,6 +7,7 @@ Arguments: the repository root and the reference table. Each scenario of the tas
 import ctypes
 import inspect
 import math
+import pathlib
 import sys
 import warnings
 
@@ -33,7 +35,10 @@ class L:
 
     def __add__(self, o):
         o = o if isinstance(o, L) else L(float(o), {})
-        return L(self.val + o.val, {k: self.d.get(k, 0.0) + o.d.get(k, 0.0) for k in {*self.d, *o.d}})
+        return L(
+            self.val + o.val,
+            {k: self.d.get(k, 0.0) + o.d.get(k, 0.0) for k in {*self.d, *o.d}},
+        )
 
     __radd__ = __add__
 
@@ -47,11 +52,10 @@ def inp(i, nominal, sd, cov=None):
 
 def rows():
     out = []
-    for line in open(TABLE):
+    for line in pathlib.Path(TABLE).read_text().splitlines():
         if line.startswith(("#", "function")):
             continue
-        f = line.rstrip("\n").split("\t")
-        out.append(f)
+        out.append(line.split("\t"))
     return out
 
 
@@ -141,11 +145,19 @@ def scenario_measured():
             assert close(r.val, value, 1e-9), (row[:6], r.val, value)
             plain_args, _ = build(name, row, lambda i, x: x)
             plain = getattr(eos, name)(*plain_args)
-            if name not in {"z_roots", "saturation_z", "alpha_derivs", "pure_a_derivs", "ln_phi_alpha"}:
+            if name not in {
+                "z_roots",
+                "saturation_z",
+                "alpha_derivs",
+                "pure_a_derivs",
+                "ln_phi_alpha",
+            }:
                 assert r.val == plain, (name, r.val, plain)
             for i, g in enumerate(grad):
-                assert abs(r.d.get(i, 0.0) - g) <= 1e-6 * max(abs(g), abs(value) / max(abs(xs[i]), 1e-300)) + 1e-14, (
-                    row[:6], i, r.d.get(i), g)
+                assert (
+                    abs(r.d.get(i, 0.0) - g)
+                    <= 1e-6 * max(abs(g), abs(value) / max(abs(xs[i]), 1e-300)) + 1e-14
+                ), (row[:6], i, r.d.get(i), g)
             count += 1
     assert count > 300
     # exact inputs contribute no derivative; all-exact inputs give a zero standard deviation.
@@ -232,15 +244,24 @@ def scenario_jump():
 
 
 def scenario_overloads():
-    text = open(ROOT + "/python/pyrmathcubiceos/__init__.pyi").read()
+    text = pathlib.Path(ROOT, "python/pyrmathcubiceos/__init__.pyi").read_text()
     for name in sorted(_uncertain.SCOPE):
         for suffix in ("", "_f32"):
             plain = text.index(f"@overload\ndef {name}{suffix}(")
             second = text.index(f"@overload\ndef {name}{suffix}(", plain + 10)
-            assert "Measured" not in text[plain:second] and "Measured" in text[second : second + 400]
+            assert (
+                "Measured" not in text[plain:second] and "Measured" in text[second : second + 400]
+            )
     print("OK Python overload order")
 
 
-for scenario in (scenario_plain, scenario_measured, scenario_correlation, scenario_invalid,
-                 scenario_limits, scenario_jump, scenario_overloads):
+for scenario in (
+    scenario_plain,
+    scenario_measured,
+    scenario_correlation,
+    scenario_invalid,
+    scenario_limits,
+    scenario_jump,
+    scenario_overloads,
+):
     scenario()
