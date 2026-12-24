@@ -158,7 +158,17 @@ def propagate(
         out_note,
     ]
     detail = ErrorDetail()
-    code = _invoke(getattr(lib, f"rm_cubiceos_{name}_propagate{suffix}"), [*c_args, ctypes.byref(detail)])
+    cfunction = getattr(lib, f"rm_cubiceos_{name}_propagate{suffix}")
+    pointer = ctypes.POINTER(real)
+    cfunction.argtypes = [
+        *(real if p in {"f1", "f2", "f3"} else ctypes.c_int32 for p in params if p in EXACT),
+        *(pointer,) * 3,
+        *(pointer,) * 3,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ErrorDetail),
+    ]
+    cfunction.restype = ctypes.c_int32
+    code = _invoke(cfunction, [*c_args, ctypes.byref(detail)])
     if code:
         error = _CLASSES.get(code & 255, CubicEosError)(code, detail)
         if not error.name:
