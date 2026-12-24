@@ -243,6 +243,7 @@ static int replay(HMODULE dll, const char *path) {
 
 #include "docs.h"
 #include "alpha_checks.h"
+#include "uncertain_checks.h"
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -265,6 +266,7 @@ int main(int argc, char **argv) {
     numeric_checks(dll);
     check(docs_check(dll) == 0);
     alpha_checks(dll);
+    uncertain_checks(dll);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
