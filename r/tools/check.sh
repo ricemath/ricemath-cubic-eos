@@ -14,6 +14,7 @@ export RICEMATH_CAPI_INCLUDE="$root/capi/include"
 export RICEMATH_CAPI_LIB="$root/target/release/libricemath_cubic_eos_capi.a"
 cargo run --offline --locked --quiet -p ricemath-cubic-eos-wasm --example fixture_results > "$work/fixture_results.tsv"
 export RICEMATH_CUBIC_EOS_RESULTS="$work/fixture_results.tsv"
+export RICEMATH_UNCERTAIN_REFERENCE="$root/tests/data/uncertain_reference.tsv"
 R CMD INSTALL --no-test-load -l "$tmp/lib" "$tmp/src/r" > "$tmp/install.log" 2>&1 || {
   cat "$tmp/install.log"
   exit 1

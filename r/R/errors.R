@@ -1,9 +1,18 @@
 # Turn the integer that a failed call returns into an R error that a program can catch.
-.rm_result <- function(x) {
+.rm_result <- function(x, output = "") {
   if (is.integer(x)) {
-    kind <- error_kind_name(bitwAnd(x, 255L))
+    code <- bitwAnd(x, 255L)
+    # The measured path adds the kinds 7 to 9 (bad_std_dev, bad_correlation, unavailable).
+    kind <- if (code >= 7L && code <= 9L) {
+      c("bad_std_dev", "bad_correlation", "unavailable")[code - 6L]
+    } else {
+      error_kind_name(code)
+    }
     field <- attr(x, "field")
     reason <- attr(x, "reason")
+    if (!nzchar(field)) {
+      field <- output
+    }
     text <- paste0(
       "cubiceos: ", kind, " (status ", x, ")",
       if (nzchar(field)) paste0(", argument '", field, "'") else "",

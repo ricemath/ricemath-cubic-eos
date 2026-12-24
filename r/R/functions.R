@@ -36,6 +36,72 @@ pt_flash <- function(mixture, z, t, p) {
   .rm_result(.Call(C_rm_r_pt_flash, mixture, z, t, p))
 }
 
+pt_flash_stable <- function(mixture, z, t, p) {
+  .rm_result(.Call(C_rm_r_pt_flash_stable, mixture, z, t, p))
+}
+
+alpha_derivs <- function(form, f1, f2, f3, tc, t) {
+  if (is.object(tc) || is.list(tc) || is.object(t) || is.list(t)) {
+    u <- .rm_uncertain("alpha_derivs", list(form = form, f1 = f1, f2 = f2, f3 = f3), list(tc = tc, t = t), c("value", "d1", "d2"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
+  .rm_result(.Call(C_rm_r_alpha_derivs, form, f1, f2, f3, tc, t))
+}
+
+pure_a_derivs <- function(family, form, f1, f2, f3, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pure_a_derivs", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3), list(t = t), c("value", "d1", "d2"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
+  .rm_result(.Call(C_rm_r_pure_a_derivs, family, form, f1, f2, f3, comp, t))
+}
+
+pressure_alpha <- function(family, form, f1, f2, f3, comp, t, v) {
+  if (is.object(t) || is.list(t) || is.object(v) || is.list(v) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pressure_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3), list(t = t, v = v), c("pressure_alpha"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
+  .rm_result(.Call(C_rm_r_pressure_alpha, family, form, f1, f2, f3, comp, t, v))
+}
+
+z_alpha <- function(family, form, f1, f2, f3, comp, t, p, phase) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("z_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3, phase = phase), list(t = t, p = p), c("z_alpha"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
+  .rm_result(.Call(C_rm_r_z_alpha, family, form, f1, f2, f3, comp, t, p, phase))
+}
+
+ln_phi_alpha <- function(family, form, f1, f2, f3, comp, t, p, phase) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("ln_phi_alpha", list(family = family, form = form, f1 = f1, f2 = f2, f3 = f3, phase = phase), list(t = t, p = p), c("ln_phi", "z"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
+  .rm_result(.Call(C_rm_r_ln_phi_alpha, family, form, f1, f2, f3, comp, t, p, phase))
+}
+
+mixture_pressure_alpha <- function(mixture, forms, x, t, v) {
+  .rm_result(.Call(C_rm_r_mixture_pressure_alpha, mixture, forms, x, t, v))
+}
+
+mixture_z_alpha <- function(mixture, forms, x, t, p, phase) {
+  .rm_result(.Call(C_rm_r_mixture_z_alpha, mixture, forms, x, t, p, phase))
+}
+
+mixture_ln_phi_alpha <- function(mixture, forms, x, t, p, phase) {
+  .rm_result(.Call(C_rm_r_mixture_ln_phi_alpha, mixture, forms, x, t, p, phase))
+}
+
 mixture_check <- function(mixture) {
   .rm_result(.Call(C_rm_r_mixture_check, mixture))
 }
@@ -49,10 +115,22 @@ reduced <- function(params, t, p) {
 }
 
 z_roots <- function(family, a, b) {
+  if (is.object(a) || is.list(a) || is.object(b) || is.list(b)) {
+    u <- .rm_uncertain("z_roots", list(family = family), list(a = a, b = b), c("z[0]", "z[1]", "z[2]"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_z_roots, family, a, b))
 }
 
 z_phase <- function(family, a, b, phase) {
+  if (is.object(a) || is.list(a) || is.object(b) || is.list(b)) {
+    u <- .rm_uncertain("z_phase", list(family = family, phase = phase), list(a = a, b = b), c("z_phase"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_z_phase, family, a, b, phase))
 }
 
@@ -69,34 +147,82 @@ omega_b <- function(family) {
 }
 
 m_factor <- function(family, omega) {
+  if (is.object(omega) || is.list(omega)) {
+    u <- .rm_uncertain("m_factor", list(family = family), list(omega = omega), c("m_factor"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_m_factor, family, omega))
 }
 
 alpha <- function(family, omega, tr) {
+  if (is.object(omega) || is.list(omega) || is.object(tr) || is.list(tr)) {
+    u <- .rm_uncertain("alpha", list(family = family), list(omega = omega, tr = tr), c("alpha"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_alpha, family, omega, tr))
 }
 
 pure_a <- function(family, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pure_a", list(family = family), list(t = t), c("pure_a"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_pure_a, family, comp, t))
 }
 
 pure_da_dt <- function(family, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("pure_da_dt", list(family = family), list(t = t), c("pure_da_dt"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_pure_da_dt, family, comp, t))
 }
 
 pure_b <- function(family, comp) {
+  if (.rm_comp_special(comp)) {
+    u <- .rm_uncertain("pure_b", list(family = family), list(), c("pure_b"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_pure_b, family, comp))
 }
 
 wilson_k <- function(comp, t, p) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("wilson_k", list(), list(t = t, p = p), c("wilson_k"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_wilson_k, comp, t, p))
 }
 
 wilson_ln_k <- function(comp, t, p) {
+  if (is.object(t) || is.list(t) || is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("wilson_ln_k", list(), list(t = t, p = p), c("wilson_ln_k"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_wilson_ln_k, comp, t, p))
 }
 
 wilson_pressure <- function(comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("wilson_pressure", list(), list(t = t), c("wilson_pressure"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_wilson_pressure, comp, t))
 }
 
@@ -105,6 +231,12 @@ translated_volume <- function(x, c, v) {
 }
 
 ln_phi_shift <- function(c, t, p) {
+  if (is.object(c) || is.list(c) || is.object(t) || is.list(t) || is.object(p) || is.list(p)) {
+    u <- .rm_uncertain("ln_phi_shift", list(), list(c = c, t = t, p = p), c("ln_phi_shift"))
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_ln_phi_shift, c, t, p))
 }
 
@@ -137,14 +269,32 @@ wilson_flash <- function(comps, z, t, p) {
 }
 
 saturation_pressure <- function(family, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("saturation_pressure", list(family = family), list(t = t), c("saturation_pressure"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_saturation_pressure, family, comp, t))
 }
 
 saturation_z <- function(family, comp, t) {
+  if (is.object(t) || is.list(t) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("saturation_z", list(family = family), list(t = t), c("liquid", "vapor"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_saturation_z, family, comp, t))
 }
 
 saturation_temperature <- function(family, comp, p) {
+  if (is.object(p) || is.list(p) || .rm_comp_special(comp)) {
+    u <- .rm_uncertain("saturation_temperature", list(family = family), list(p = p), c("saturation_temperature"), comp = comp)
+    if (!is.null(u)) {
+      return(u[[1L]])
+    }
+  }
   .rm_result(.Call(C_rm_r_saturation_temperature, family, comp, p))
 }
 
