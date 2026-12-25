@@ -63,6 +63,18 @@ package Ricemath_Cubic_Eos.Uncertain_Eos with SPARK_Mode => Off is
       T     : Measured;
       Corr  : N.Real_Array := No_Correlation) return Result;
 
+   --  Gradient: [d/d tc, d/d pc, d/d omega, d/d t].
+   function Pure_Da_Dt
+     (Model : Family;
+      Comp  : Measured_Component;
+      T     : Measured;
+      Corr  : N.Real_Array := No_Correlation) return Result;
+   --  Gradient: [d/d tc, d/d pc, d/d omega].
+   function Pure_B
+     (Model : Family;
+      Comp  : Measured_Component;
+      Corr  : N.Real_Array := No_Correlation) return Result;
+
    --  "value +/- std_dev", then "; near_limit: <input>" for a note.
    function Image (R : Result) return String;
 end Ricemath_Cubic_Eos.Uncertain_Eos;

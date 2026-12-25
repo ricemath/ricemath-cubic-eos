@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+# The source package of the pyo3 module and the Python package in python/pyrmathcubiceos.
+# It holds no built C library: the module file holds the C functions (src/keep.rs).
+[project]
+name = "pyrmathcubiceos"
+version = "0.1.2"
+description = "Calculate the pressure, volume and liquid-vapor split of gases and liquids with cubic equations of state."
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.maturin]
+python-source = ".."
+module-name = "pyrmathcubiceos._native_pyo3"
+python-packages = ["pyrmathcubiceos"]
+features = ["pyo3/extension-module"]

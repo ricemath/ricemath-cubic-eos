@@ -134,3 +134,9 @@ import pyrmathcubiceos as eos
 
 print(eos.__version__)
 ```
+
+## Source package and free-threaded Python
+
+The source package is made by `maturin sdist` from `python/pyo3/Cargo.toml`; it holds the Rust sources and no built C library, because the pyo3 module file keeps every C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`) and the ctypes layer loads them from that file as its last place to look.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`, which drops the abi3 limit and declares the module with `gil_used = false`; free-threaded Python needs 3.14t because PyO3 does not support the free-threaded build below 3.14.
+The jobs `sdist` and `freethreaded` of `.github/workflows/wheels.yml` upload artifacts named `extra-*`, so the job `publish` does not take them.

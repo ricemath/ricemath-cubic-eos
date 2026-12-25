@@ -40,7 +40,7 @@ func refRows(t *testing.T) []refRow {
 		if strings.HasPrefix(c[0], "z_roots") || strings.HasPrefix(c[0], "z_phase") || strings.HasPrefix(c[0], "saturation_") {
 			continue
 		}
-		fam, _ := strconv.Atoi(c[1])
+		fam := val(strconv.Atoi(c[1]))
 		r := refRow{fn: c[0], output: c[5], family: Family(fam), phase: PhaseLiquid, x: floats(t, c[4]), grad: floats(t, c[7])}
 		if c[3] == "1" {
 			r.phase = PhaseVapor
@@ -54,7 +54,7 @@ func refRows(t *testing.T) []refRow {
 				r.form.Kind = AlphaMathiasCopeman
 			}
 		}
-		r.value, _ = strconv.ParseFloat(c[6], 64)
+		r.value = val(strconv.ParseFloat(c[6], 64))
 		rows = append(rows, r)
 	}
 	return rows
@@ -64,7 +64,7 @@ func near(a, b, rel float64) bool {
 	return math.Abs(a-b) <= rel*math.Max(math.Abs(a), math.Abs(b))+1e-300
 }
 
-func checkRow(t *testing.T, r refRow, v float64, g []float64) {
+func checkRow(t *testing.T, r *refRow, v float64, g []float64) {
 	t.Helper()
 	if !near(v, r.value, 1e-9) || len(g) != len(r.grad) {
 		t.Fatalf("%s %v %v %s: value %v want %v", r.fn, r.family, r.x, r.output, v, r.value)
@@ -89,7 +89,7 @@ func measuredAll(x []float64) []Measured[float64] {
 }
 
 // replayRow runs the Propagate form and the U form of a row; they must agree bit for bit.
-func replayRow(t *testing.T, r refRow) (res Result[float64]) {
+func replayRow(t *testing.T, r *refRow) (res Result[float64]) {
 	t.Helper()
 	x, zero, m := r.x, make([]float64, len(r.x)), measuredAll(r.x)
 	f, form := r.family, r.form
@@ -99,7 +99,7 @@ func replayRow(t *testing.T, r refRow) (res Result[float64]) {
 		if u := PureBU(f, m[0], m[1], m[2]); u.Value != res.Value {
 			t.Fatal("U form differs")
 		}
-		if plain, _ := PureB(f, compOf(x)); plain != res.Value {
+		if plain := val(PureB(f, compOf(x))); plain != res.Value {
 			t.Fatal("plain differs")
 		}
 	case "alpha_derivs":
@@ -131,7 +131,7 @@ func replayRow(t *testing.T, r refRow) (res Result[float64]) {
 	return res
 }
 
-func replayOther(t *testing.T, r refRow) (res Result[float64]) {
+func replayOther(t *testing.T, r *refRow) (res Result[float64]) {
 	t.Helper()
 	x, zero, m := r.x, make([]float64, len(r.x)), measuredAll(r.x)
 	f, form := r.family, r.form
@@ -174,8 +174,8 @@ func replayOther(t *testing.T, r refRow) (res Result[float64]) {
 func TestUncertainRestReplaysTheReferenceRows(t *testing.T) {
 	seen := map[string]int{}
 	for _, r := range refRows(t) {
-		res := replayRow(t, r)
-		checkRow(t, r, res.Value, res.Gradient)
+		res := replayRow(t, &r)
+		checkRow(t, &r, res.Value, res.Gradient)
 		seen[r.fn]++
 	}
 	for _, name := range []string{"pure_b", "alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "ln_phi_shift", "wilson_k", "wilson_ln_k", "wilson_pressure"} {
@@ -278,8 +278,8 @@ func TestUncertainRestRefusesBadInputsAsThePlainCall(t *testing.T) {
 		t.Fatalf("%v", r.Err)
 	}
 	var ii *InvalidInputError
-	if r := LnPhiShiftPropagate([]float64{1e-5, -300, 1e5}, []float64{0, 0, 0}, nil); !errors.As(r.Err, &ii) {
-		t.Fatalf("%v", r.Err)
+	if lr := LnPhiShiftPropagate([]float64{1e-5, -300, 1e5}, []float64{0, 0, 0}, nil); !errors.As(lr.Err, &ii) {
+		t.Fatalf("%v", lr.Err)
 	}
 	r = PressureAlphaPropagate(FamilyPr, AlphaForm[float64]{}, []float64{190, 4.6e6, 0.01, 250, 1e-9}, make([]float64, 5), nil)
 	if !errors.As(r.Err, &ii) {
@@ -303,7 +303,7 @@ func TestUncertainRestFloat32CalculatesInFloat64(t *testing.T) {
 		x64[i], u64[i] = float64(x[i]), float64(u[i])
 	}
 	q := WilsonKPropagate(x64, u64, nil)
-	plain, _ := WilsonK(compOf(x), x[3], x[4])
+	plain := val(WilsonK(compOf(x), x[3], x[4]))
 	if p.Err != nil || p.Gradient[3] != float32(q.Gradient[3]) || p.Value != plain {
 		t.Fatalf("%v %v", p, q)
 	}
