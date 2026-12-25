@@ -212,6 +212,8 @@ def check(root):
                 errors.append(f"{path.name}: the citation names the work {key!r}, which is not in works.toml")
             elif RANK[state] > RANK[read.get(key, "none")]:
                 errors.append(f"{path.name}: read {state} for {key} is more than the register says ({read.get(key, 'none')})")
+    if errors:
+        return errors
     for target, text in render(root, works, functions, gaps, public).items():
         path = root / target
         if not path.exists() or path.read_text(encoding="utf-8") != text:
@@ -353,6 +355,7 @@ def write(root):
     functions = load_toml(root / "docs/bibliography/functions.toml")
     gaps = load_lines(root / "docs/missing-citations.txt")
     for target, text in render(root, works, functions, gaps, public_functions(root)).items():
+        (root / target).parent.mkdir(parents=True, exist_ok=True)
         (root / target).write_text(text, encoding="utf-8")
 
 

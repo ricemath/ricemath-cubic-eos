@@ -33,12 +33,16 @@ fn tool(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 /// Makes a sample in a folder of its own, writes the generated files, and checks it is clean.
 fn sample(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("bibliography-test-{}-{name}", std::process::id()));
+    let root =
+        std::env::temp_dir().join(format!("bibliography-test-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     put(&root, "src/lib.rs", LIB);
     put(&root, "README.md", "# Sample\n");
@@ -73,7 +77,11 @@ fn a_public_function_with_no_entry_fails_and_is_named() {
         return;
     }
     let root = sample("new_fn");
-    put(&root, "src/lib.rs", &format!("{LIB}\npub fn gamma() {{}}\n"));
+    put(
+        &root,
+        "src/lib.rs",
+        &format!("{LIB}\npub fn gamma() {{}}\n"),
+    );
     let (ok, text) = tool(&root, "--check");
     assert!(!ok);
     assert!(text.contains("gamma: no entry"), "{text}");
@@ -85,7 +93,11 @@ fn a_gap_name_not_in_first_gaps_fails() {
         return;
     }
     let root = sample("late_gap");
-    put(&root, "docs/missing-citations.txt", &format!("{GAPS}beta\tlate\n"));
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        &format!("{GAPS}beta\tlate\n"),
+    );
     let (ok, text) = tool(&root, "--check");
     assert!(!ok);
     assert!(text.contains("beta"), "{text}");
@@ -109,8 +121,16 @@ fn a_complete_function_in_the_gap_list_fails() {
         return;
     }
     let root = sample("complete_gap");
-    put(&root, "docs/missing-citations.txt", &format!("{GAPS}beta\treason\n"));
-    put(&root, "docs/bibliography/first-gaps.txt", &format!("{GAPS}beta\treason\n"));
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        &format!("{GAPS}beta\treason\n"),
+    );
+    put(
+        &root,
+        "docs/bibliography/first-gaps.txt",
+        &format!("{GAPS}beta\treason\n"),
+    );
     let (ok, text) = tool(&root, "--check");
     assert!(!ok);
     assert!(text.contains("beta: the function is complete"), "{text}");
@@ -122,11 +142,22 @@ fn a_gap_name_that_is_not_in_src_fails() {
         return;
     }
     let root = sample("ghost");
-    put(&root, "docs/missing-citations.txt", &format!("{GAPS}ghost\treason\n"));
-    put(&root, "docs/bibliography/first-gaps.txt", &format!("{GAPS}ghost\treason\n"));
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        &format!("{GAPS}ghost\treason\n"),
+    );
+    put(
+        &root,
+        "docs/bibliography/first-gaps.txt",
+        &format!("{GAPS}ghost\treason\n"),
+    );
     let (ok, text) = tool(&root, "--check");
     assert!(!ok);
-    assert!(text.contains("ghost: in docs/missing-citations.txt but no such public function"), "{text}");
+    assert!(
+        text.contains("ghost: in docs/missing-citations.txt but no such public function"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -134,7 +165,12 @@ fn a_ref_that_names_no_work_fails() {
     if python_missing() {
         return;
     }
-    let text = fails_after("nowork", "docs/bibliography/functions.toml", "work = \"soave1972\"", "work = \"nobody1900\"");
+    let text = fails_after(
+        "nowork",
+        "docs/bibliography/functions.toml",
+        "work = \"soave1972\"",
+        "work = \"nobody1900\"",
+    );
     assert!(text.contains("nobody1900"), "{text}");
 }
 
@@ -143,7 +179,12 @@ fn a_via_ref_without_via_and_a_direct_ref_without_locator_fail() {
     if python_missing() {
         return;
     }
-    let text = fails_after("via", "docs/bibliography/functions.toml", "read = \"none\"", "read = \"via\"");
+    let text = fails_after(
+        "via",
+        "docs/bibliography/functions.toml",
+        "read = \"none\"",
+        "read = \"via\"",
+    );
     assert!(text.contains("read is via; write via"), "{text}");
     assert!(text.contains("needs a locator"), "{text}");
 }
@@ -166,7 +207,10 @@ fn a_written_file_that_differs_from_the_generated_text_fails() {
     put(&root, "docs/bibliography/works.bib", "hand edit\n");
     let (ok, text) = tool(&root, "--check");
     assert!(!ok);
-    assert!(text.contains("works.bib: differs from the generated text"), "{text}");
+    assert!(
+        text.contains("works.bib: differs from the generated text"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -178,11 +222,19 @@ fn a_spec_citation_needs_its_work_key_and_may_not_read_more_than_the_register() 
     let spec = "citations:\n  - source: \"Soave, G. (1972), T\"\n    locator: \"missing\"\n    read: none\n";
     put(&root, "spec/x.yaml", spec);
     let (ok, text) = tool(&root, "--check");
-    assert!(!ok && text.contains("add the line 'work: soave1972'"), "{text}");
-    let direct = spec.replace("    locator", "    work: soave1972\n    locator").replace("read: none", "read: direct");
+    assert!(
+        !ok && text.contains("add the line 'work: soave1972'"),
+        "{text}"
+    );
+    let direct = spec
+        .replace("    locator", "    work: soave1972\n    locator")
+        .replace("read: none", "read: direct");
     put(&root, "spec/x.yaml", &direct);
     let (ok, text) = tool(&root, "--check");
-    assert!(!ok && text.contains("more than the register says"), "{text}");
+    assert!(
+        !ok && text.contains("more than the register says"),
+        "{text}"
+    );
 }
 
 #[test]
