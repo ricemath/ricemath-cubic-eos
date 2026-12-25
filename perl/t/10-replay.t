@@ -56,10 +56,13 @@ is $report->{mismatches}, 0, 'every R line has equal status, bits, and detail fi
 # Given END, the row count and coverage must include every public precision.
 is $report->{count}, $report->{end}, 'R count equals END';
 
-# The nine alpha-form and stable-flash functions are checked by perl/t/05-alpha.t.
+# The alpha-form and stable-flash functions are checked by perl/t/05-alpha.t;
+# the energy, critical and envelope functions by perl/t/06-energy.t.
 my %alpha_file = map { ( $_ => 1, "${_}_f32" => 1 ) } qw(
     alpha_derivs pure_a_derivs pressure_alpha z_alpha ln_phi_alpha
     mixture_pressure_alpha mixture_z_alpha mixture_ln_phi_alpha pt_flash_stable
+    ph_flash ps_flash critical_point critical_point_from
+    phase_envelope phase_envelope_with_options full_phase_envelope
 );
 is [ sort keys %{ $report->{seen} } ],
     [ sort grep { !$alpha_file{$_} } @Math::RiceMath::CubicEos::EXPORT_OK ],

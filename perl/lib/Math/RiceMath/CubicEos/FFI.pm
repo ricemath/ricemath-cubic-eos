@@ -151,6 +151,18 @@ sub function {
         ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
 }
 
+# The energy and envelope exports: one letter per C argument before the detail record.
+# M mixture pointer, R pointer, N size_t, F real, I sint32, S size_t array pointer.
+sub energy_function {
+    my ( $name, $shape, $is_f32 ) = @_;
+    my %type = ( M => 'opaque', R => 'opaque', S => 'opaque', N => 'size_t', I => 'sint32' );
+    $type{F} = $is_f32 ? 'float' : 'double';
+    my @types
+        = ( ( map { $type{$_} } split //xms, $shape ), 'record(' . __PACKAGE__ . '::Detail)*' );
+    return ffi()
+        ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
+}
+
 # The propagation export: exact integers first, then value, std_dev, corr, out_value,
 # out_std_dev, out_grad and out_note as pointers, and the detail record last.
 sub propagate_function {

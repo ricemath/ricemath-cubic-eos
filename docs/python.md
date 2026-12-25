@@ -110,6 +110,13 @@ A list for `work` has 12 times the component count items.
 | `ge_ln_phi`, `ge_ln_phi_f32` | `rm_cubiceos_ge_ln_phi` | tuple of floats |
 | `kij_value`, `kij_value_f32` | `rm_cubiceos_kij_value` | float |
 | `pt_flash_stable`, `pt_flash_stable_f32` | `rm_cubiceos_pt_flash_stable` | `Flash` (fills `x`, `y`) |
+| `ph_flash`, `ph_flash_f32` | `rm_cubiceos_ph_flash` | `EnergyFlash` |
+| `ps_flash`, `ps_flash_f32` | `rm_cubiceos_ps_flash` | `EnergyFlash` |
+| `critical_point`, `critical_point_f32` | `rm_cubiceos_critical_point` | `CriticalPoint` |
+| `critical_point_from`, `critical_point_from_f32` | `rm_cubiceos_critical_point_from` | `CriticalPoint` |
+| `phase_envelope`, `phase_envelope_f32` | `rm_cubiceos_phase_envelope` | `PhaseEnvelope` (its points are `EnvelopePoint`) |
+| `phase_envelope_with_options`, `phase_envelope_with_options_f32` | `rm_cubiceos_phase_envelope_with_options` | `PhaseEnvelope` |
+| `full_phase_envelope`, `full_phase_envelope_f32` | `rm_cubiceos_full_phase_envelope` | `FullPhaseEnvelope` |
 
 Input and result types: `Component` (`tc`, `pc`, `omega`), `Mixture` (`family`, `comps`, `kij`),
 `Family` and `Phase` (integer enums), `MixParams` (`a`, `b`, `da_dt`), `Roots` (`count`, `z`) and

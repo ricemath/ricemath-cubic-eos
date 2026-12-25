@@ -791,6 +791,7 @@ JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=$PWD/
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.CoverageTest capi/include/ricemath_cubiceos.h java/README.md
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.ReplayTest target/java/fixture_results.tsv wasm/src/lib.rs
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.ErrorTest
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.cubiceos.EnergyTest "$PWD"
 awk '/^<!-- expected output of java\/example\/Example.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > target/java/example.expected
 test -s target/java/example.expected
 $JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/example.log

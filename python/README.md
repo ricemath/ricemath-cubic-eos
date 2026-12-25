@@ -156,8 +156,15 @@ Index of the functions:
 - [`ge_ln_phi`](#ge_ln_phi)
 - [`kij_value`](#kij_value)
 - [`pt_flash_stable`](#pt_flash_stable)
+- [`ph_flash`](#ph_flash)
+- [`ps_flash`](#ps_flash)
+- [`critical_point`](#critical_point)
+- [`critical_point_from`](#critical_point_from)
+- [`phase_envelope`](#phase_envelope)
+- [`phase_envelope_with_options`](#phase_envelope_with_options)
+- [`full_phase_envelope`](#full_phase_envelope)
 
-Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 These items are helpers of the Rust core. The Python classes `Component` and `Mixture` replace them.
 
 ### `omega_a`
@@ -2423,6 +2430,346 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
   Flash(v=0.21601594946700906, z_liquid=0.1136212370406872, z_vapor=0.8703438593783941, phase=2, iterations=7)
   ```
 - **Method:** Tests stability with Wilson trials, then minimizes the Gibbs energy of the split.
+
+### `ph_flash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+- **Call:**
+
+  ```pyi
+  def ph_flash(
+      mix: Mixture,
+      z: list[float],
+      coefficients: list[float],
+      reference: list[float],
+      p: float,
+      target: float,
+      t_min: float,
+      t_max: float,
+  ) -> EnergyFlash: ...
+  ```
+
+  The form `ph_flash_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `coefficients` | `list[float]` | J/(mol K^(k+1)) | ideal-gas heat capacity Cp(T) = sum c[k] T^k, one row per component | finite; a positive multiple of n entries |
+  | `reference` | `list[float]` | K, Pa, J/mol, J/(mol K) | t_ref, p_ref, h_ref and s_ref of each component | 4 n entries; t_ref and p_ref greater than 0 |
+  | `p` | `float` | Pa | pressure | finite and greater than 0 |
+  | `target` | `float` | J/mol or J/(mol K) | molar enthalpy to reach | finite; between the values at t_min and t_max |
+  | `t_min` | `float` | K | lower end of the temperature search | finite and greater than 0 |
+  | `t_max` | `float` | K | upper end of the temperature search | finite and greater than t_min |
+- **Result:** `EnergyFlash` with `t` (K), `flash` (a `Flash`), `x` and `y` (liquid and vapor mole fractions as tuples).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule or a buffer length does not match. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): the target is not between the values at `t_min` and `t_max`. Widen the interval.
+  - `NoConvergenceError` (also an `ArithmeticError`): the search did not converge. Change the state.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  coefficients = [30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001]
+  reference = [300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0]
+  r = eos.ph_flash(mix, [0.4, 0.6], coefficients, reference, 2e6, -4000.0, 250.0, 400.0)
+  print(f"{r.t:.6f} {r.flash.v:.6f}")
+  ```
+
+  The example prints:
+
+  ```text
+  343.622392 0.745586
+  ```
+- **Method:** Brackets the temperature in the interval and solves the total residual-plus-ideal enthalpy with a flash at each trial temperature.
+
+### `ps_flash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+- **Call:**
+
+  ```pyi
+  def ps_flash(
+      mix: Mixture,
+      z: list[float],
+      coefficients: list[float],
+      reference: list[float],
+      p: float,
+      target: float,
+      t_min: float,
+      t_max: float,
+  ) -> EnergyFlash: ...
+  ```
+
+  The form `ps_flash_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `coefficients` | `list[float]` | J/(mol K^(k+1)) | ideal-gas heat capacity Cp(T) = sum c[k] T^k, one row per component | finite; a positive multiple of n entries |
+  | `reference` | `list[float]` | K, Pa, J/mol, J/(mol K) | t_ref, p_ref, h_ref and s_ref of each component | 4 n entries; t_ref and p_ref greater than 0 |
+  | `p` | `float` | Pa | pressure | finite and greater than 0 |
+  | `target` | `float` | J/mol or J/(mol K) | molar entropy to reach | finite; between the values at t_min and t_max |
+  | `t_min` | `float` | K | lower end of the temperature search | finite and greater than 0 |
+  | `t_max` | `float` | K | upper end of the temperature search | finite and greater than t_min |
+- **Result:** `EnergyFlash` with `t` (K), `flash` (a `Flash`), `x` and `y` (liquid and vapor mole fractions as tuples).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule or a buffer length does not match. Correct the input that breaks a limit in the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): the target is not between the values at `t_min` and `t_max`. Widen the interval.
+  - `NoConvergenceError` (also an `ArithmeticError`): the search did not converge. Change the state.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  coefficients = [30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001]
+  reference = [300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0]
+  r = eos.ps_flash(mix, [0.4, 0.6], coefficients, reference, 2e6, -20.0, 250.0, 400.0)
+  print(f"{r.t:.6f} {r.flash.v:.6f}")
+  ```
+
+  The example prints:
+
+  ```text
+  351.450339 0.910456
+  ```
+- **Method:** The method of `ph_flash`, with the molar entropy as the target.
+
+### `critical_point`
+
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+- **Call:**
+
+  ```pyi
+  def critical_point(mix: Mixture, z: list[float]) -> CriticalPoint: ...
+  ```
+
+  The form `critical_point_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+- **Result:** `CriticalPoint` with `t` (K), `p` (Pa) and `v` (m^3/mol).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule or a buffer length does not match. Correct the input that breaks a limit in the Inputs table.
+  - `NoConvergenceError` (also an `ArithmeticError`): the iteration failed, or a branch did not reach the critical point in the given number of points. Change the state or the number of points.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  c = eos.critical_point(mix, [0.4, 0.6])
+  print(f"{c.t:.4f} {c.p:.6g} {c.v:.6g}")
+  ```
+
+  The example prints:
+
+  ```text
+  389.6036 8.16354e+06 0.000184753
+  ```
+- **Method:** Solves, with a damped Newton method, that the smallest eigenvalue of the composition Hessian and the cubic condition are both zero.
+
+### `critical_point_from`
+
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+- **Call:**
+
+  ```pyi
+  def critical_point_from(
+      mix: Mixture, z: list[float], t_guess: float, v_guess: float
+  ) -> CriticalPoint: ...
+  ```
+
+  The form `critical_point_from_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `t_guess` | `float` | K | start temperature | finite and greater than 0 |
+  | `v_guess` | `float` | m^3/mol | start volume | finite and greater than 0 |
+- **Result:** `CriticalPoint` with `t` (K), `p` (Pa) and `v` (m^3/mol).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule or a buffer length does not match. Correct the input that breaks a limit in the Inputs table.
+  - `NoConvergenceError` (also an `ArithmeticError`): the iteration failed, or a branch did not reach the critical point in the given number of points. Change the state or the number of points.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  c = eos.critical_point_from(mix, [0.4, 0.6], 400.0, 2.5e-4)
+  print(f"{c.t:.3f} {c.p:.6g}")
+  ```
+
+  The example prints:
+
+  ```text
+  389.604 8.16354e+06
+  ```
+- **Method:** The method of `critical_point`, with the start values of the caller.
+
+### `phase_envelope`
+
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+- **Call:**
+
+  ```pyi
+  def phase_envelope(mix: Mixture, z: list[float], t: float, points: int) -> PhaseEnvelope: ...
+  ```
+
+  The form `phase_envelope_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `t` | `float` | K | start temperature of the curve | finite and greater than 0 |
+  | `points` | `int` | count | number of points to trace | at least 1; n times points at most 8192 |
+- **Result:** `PhaseEnvelope` with `points` (a tuple of `EnvelopePoint` with `t`, `p`, `z_liquid`, `z_vapor`), `incipient` (n fractions per point, flat), `max_temperature_index` and `max_pressure_index`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoConvergenceError` (also an `ArithmeticError`): the start cannot converge, or the continuation fails. Change the start temperature.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  e = eos.phase_envelope(mix, [0.4, 0.6], 180.0, 8)
+  print(len(e.points), f"{e.points[0].t:g} {e.points[0].p:.6g}")
+  ```
+
+  The example prints:
+
+  ```text
+  8 180 1.41755e+06
+  ```
+- **Method:** Newton continuation of equal-fugacity states with a step of 1/32 in the fastest-changing log coordinate.
+
+### `phase_envelope_with_options`
+
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+- **Call:**
+
+  ```pyi
+  def phase_envelope_with_options(
+      mix: Mixture, z: list[float], t: float, branch: int, step: float, points: int
+  ) -> PhaseEnvelope: ...
+  ```
+
+  The form `phase_envelope_with_options_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `t` | `float` | K | start temperature of the curve | finite and greater than 0 |
+  | `branch` | `int` | code | 0 for the bubble branch, 1 for the dew branch | 0 or 1 |
+  | `step` | `float` | none | largest step in the log coordinates; negative starts with falling temperature | finite, not zero, absolute value at most 1 |
+  | `points` | `int` | count | number of points to trace | at least 1; n times points at most 8192 |
+- **Result:** `PhaseEnvelope` with `points` (a tuple of `EnvelopePoint` with `t`, `p`, `z_liquid`, `z_vapor`), `incipient` (n fractions per point, flat), `max_temperature_index` and `max_pressure_index`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule. Correct the input that breaks a limit in the Inputs table.
+  - `NoConvergenceError` (also an `ArithmeticError`): the start cannot converge, or the continuation fails. Change the start temperature.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  e = eos.phase_envelope_with_options(mix, [0.4, 0.6], 180.0, 1, 1 / 32, 8)
+  print(len(e.points), f"{e.points[0].t:g} {e.points[0].p:.6g}")
+  ```
+
+  The example prints:
+
+  ```text
+  8 180 607.898
+  ```
+- **Method:** Newton continuation as in `phase_envelope`.
+
+### `full_phase_envelope`
+
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+- **Call:**
+
+  ```pyi
+  def full_phase_envelope(
+      mix: Mixture, z: list[float], t: float, step: float, npoints: int
+  ) -> FullPhaseEnvelope: ...
+  ```
+
+  The form `full_phase_envelope_f32` has the same arguments and calculates in 32-bit floating point.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mix` | `Mixture` | none | the mixture | a Mixture |
+  | `z` | `list[float]` | mol or fraction | feed amounts | finite entries >= 0 and a finite sum > 0; the critical point needs positive amounts |
+  | `t` | `float` | K | start temperature of the curve | finite and greater than 0 |
+  | `step` | `float` | none | largest step in the log coordinates | finite, greater than 0, at most 1 |
+  | `npoints` | `int` | count | largest number of points of each branch | at least 1; 2 npoints + 1 at most 1024 |
+- **Result:** `FullPhaseEnvelope` with `points` (bubble branch, critical point, dew branch), `incipient`, `critical_index`, `critical` (a `CriticalPoint`), `max_temperature` and `max_pressure` (`EnvelopePoint`).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): an input breaks a stated rule or a buffer length does not match. Correct the input that breaks a limit in the Inputs table.
+  - `NoConvergenceError` (also an `ArithmeticError`): the iteration failed, or a branch did not reach the critical point in the given number of points. Change the state or the number of points.
+- **Example:**
+
+  ```python
+  import pyrmathcubiceos as eos
+
+  methane = eos.Component(190.564, 4.5992e6, 0.01142)
+  butane = eos.Component(425.125, 3.796e6, 0.201)
+  mix = eos.Mixture(eos.Family.PR, (methane, butane))
+  e = eos.full_phase_envelope(mix, [0.4, 0.6], 250.0, 1 / 32, 400)
+  print(len(e.points), f"{e.critical.t:.6g} {e.critical.p:.6g}")
+  ```
+
+  The example prints:
+
+  ```text
+  287 389.604 8.16354e+06
+  ```
+- **Method:** Continuation of both branches up to the critical point, which `critical_point` solves; the maxima are refined between the samples.
 
 ## Errors
 

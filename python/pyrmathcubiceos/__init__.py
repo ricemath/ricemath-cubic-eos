@@ -3,7 +3,14 @@
 `BACKEND` names the layer in use: `"pyrmathcubiceos._native_pyo3"` or `"ctypes"`.
 """
 
-from pyrmathcubiceos import _backend, _errors
+from pyrmathcubiceos import _backend, _energy, _errors
+from pyrmathcubiceos._energy import (
+    CriticalPoint,
+    EnergyFlash,
+    EnvelopePoint,
+    FullPhaseEnvelope,
+    PhaseEnvelope,
+)
 from pyrmathcubiceos._functions import (
     LIB,
     PUBLIC,
@@ -18,6 +25,7 @@ from pyrmathcubiceos._functions import (
 from pyrmathcubiceos._native import LibraryNotFoundError
 from pyrmathcubiceos._uncertain import NearLimitWarning, UncertainRoots, UncertainTuple
 
+PUBLIC.update(_energy.build())
 _PYO3 = _backend.choose(_backend.load_pyo3(), tuple(PUBLIC))
 _LAYER = _errors if _PYO3 is None else _PYO3
 BACKEND = "ctypes" if _PYO3 is None else _backend.PYO3_MODULE
@@ -102,6 +110,20 @@ bubble_pressure = _IMPL["bubble_pressure"]
 bubble_pressure_f32 = _IMPL["bubble_pressure_f32"]
 dew_pressure = _IMPL["dew_pressure"]
 dew_pressure_f32 = _IMPL["dew_pressure_f32"]
+ph_flash = _IMPL["ph_flash"]
+ph_flash_f32 = _IMPL["ph_flash_f32"]
+ps_flash = _IMPL["ps_flash"]
+ps_flash_f32 = _IMPL["ps_flash_f32"]
+critical_point = _IMPL["critical_point"]
+critical_point_f32 = _IMPL["critical_point_f32"]
+critical_point_from = _IMPL["critical_point_from"]
+critical_point_from_f32 = _IMPL["critical_point_from_f32"]
+phase_envelope = _IMPL["phase_envelope"]
+phase_envelope_f32 = _IMPL["phase_envelope_f32"]
+phase_envelope_with_options = _IMPL["phase_envelope_with_options"]
+phase_envelope_with_options_f32 = _IMPL["phase_envelope_with_options_f32"]
+full_phase_envelope = _IMPL["full_phase_envelope"]
+full_phase_envelope_f32 = _IMPL["full_phase_envelope_f32"]
 pt_flash = _IMPL["pt_flash"]
 pt_flash_f32 = _IMPL["pt_flash_f32"]
 __version__ = LIB.rm_cubiceos_version().decode("ascii")
@@ -132,9 +154,13 @@ pt_flash_stable_f32 = _IMPL["pt_flash_stable_f32"]
 
 __all__ = [
     "Component",
+    "CriticalPoint",
     "CubicEosError",
+    "EnergyFlash",
+    "EnvelopePoint",
     "Family",
     "Flash",
+    "FullPhaseEnvelope",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MixParams",
@@ -145,6 +171,7 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "Phase",
+    "PhaseEnvelope",
     "Roots",
     "UncertainRoots",
     "UncertainTuple",
@@ -155,8 +182,14 @@ __all__ = [
     "alpha_f32",
     "bubble_pressure",
     "bubble_pressure_f32",
+    "critical_point",
+    "critical_point_f32",
+    "critical_point_from",
+    "critical_point_from_f32",
     "dew_pressure",
     "dew_pressure_f32",
+    "full_phase_envelope",
+    "full_phase_envelope_f32",
     "ge_ln_phi",
     "ge_ln_phi_f32",
     "ge_params",
@@ -185,12 +218,20 @@ __all__ = [
     "omega_a_f32",
     "omega_b",
     "omega_b_f32",
+    "ph_flash",
+    "ph_flash_f32",
     "phase_compositions",
     "phase_compositions_f32",
+    "phase_envelope",
+    "phase_envelope_f32",
+    "phase_envelope_with_options",
+    "phase_envelope_with_options_f32",
     "pressure",
     "pressure_alpha",
     "pressure_alpha_f32",
     "pressure_f32",
+    "ps_flash",
+    "ps_flash_f32",
     "pt_flash",
     "pt_flash_f32",
     "pt_flash_stable",
