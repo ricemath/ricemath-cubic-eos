@@ -124,7 +124,7 @@ internal static class EnergyTests
             groups++;
         }
 
-        Program.Check(groups == 6, "envelope groups: " + groups);
+        Program.Check(groups == 9, "envelope groups: " + groups);
     }
 
     private static void Invalid(string root)
