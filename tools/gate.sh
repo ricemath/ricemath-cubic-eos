@@ -566,7 +566,8 @@ python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path "$PYO3_MANIFEST"
 
 step "Python: source package holds the Rust sources and no built library; install and replay"
-if command -v maturin >/dev/null 2>&1; then
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed"
+{
   rm -rf target/sdist-out
   (cd python && maturin sdist -m pyo3/Cargo.toml --out ../target/sdist-out)
   python3 -I - target/sdist-out <<'PYSDIST'
@@ -592,9 +593,7 @@ for folder in ("src/", "capi/src/", "python/pyo3/src/"):
         sys.exit(f"gate: ERROR: the source package has no Rust source in {folder}")
 PYSDIST
   bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
-else
-  printf 'SKIPPED: maturin is not installed\n'
-fi
+}
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
