@@ -24,7 +24,11 @@ fn blocks(kind: &str) -> Vec<String> {
 
 fn plain_example() -> Result<String, UncertainError> {
     // --- plain
-    let comp = eos::Component { tc: 190.564, pc: 4.5992e6, omega: 0.011_42 };
+    let comp = eos::Component {
+        tc: 190.564,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    };
     let a = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
     let shown = format!("a = {a}");
     // --- end
@@ -59,7 +63,10 @@ fn warning_example() -> Result<String, UncertainError> {
 fn tested(marker: &str) -> String {
     let start = format!("// --- {marker}\n");
     let body = THIS_FILE.split(&start).nth(1).unwrap_or_default();
-    body.split("// --- end").next().unwrap_or_default().to_string()
+    body.split("// --- end")
+        .next()
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// The page block must be the tested code, where the page prints with `println!` instead of `format!`.
@@ -91,7 +98,11 @@ fn rust_output_on_the_page_is_the_real_output() -> Result<(), UncertainError> {
 
 #[test]
 fn plain_value_and_uncertain_value_have_the_same_bits() -> Result<(), UncertainError> {
-    let comp = eos::Component { tc: 190.564, pc: 4.5992e6, omega: 0.011_42 };
+    let comp = eos::Component {
+        tc: 190.564,
+        pc: 4.5992e6,
+        omega: 0.011_42,
+    };
     let plain: f64 = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
     let exact = |x: f64| Measured::exact(x);
     let same = eos::eos::pure_a_u(
@@ -112,7 +123,11 @@ fn bad_std_dev_names_std_dev() {
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         let err = Measured::new(300.0, bad);
         assert!(err.is_err());
-        assert!(err.err().map(|e| e.to_string().contains("std_dev")).unwrap_or(false));
+        assert!(
+            err.err()
+                .map(|e| e.to_string().contains("std_dev"))
+                .unwrap_or(false)
+        );
     }
 }
 
@@ -126,8 +141,14 @@ fn warning_names_the_input() -> Result<(), UncertainError> {
 fn lines_are_in(kind: &str, index: usize, page: &str) {
     let block = &blocks(kind)[index];
     let compact_page = compact(page);
-    for line in block.lines().filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with("//")) {
-        assert!(compact_page.contains(&compact(line)), "not on the language page: {line}");
+    for line in block
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with("//"))
+    {
+        assert!(
+            compact_page.contains(&compact(line)),
+            "not on the language page: {line}"
+        );
     }
 }
 
@@ -140,18 +161,27 @@ fn code_of_other_languages_is_on_their_pages() {
     let text = blocks("text");
     let wasm = compact(include_str!("../docs/wasm.md"));
     for line in text[1].lines() {
-        assert!(wasm.contains(&compact(line)), "output not on the wasm page: {line}");
+        assert!(
+            wasm.contains(&compact(line)),
+            "output not on the wasm page: {line}"
+        );
     }
     let java = compact(include_str!("../java/README.md"));
     for line in text[2].lines() {
-        assert!(java.contains(&compact(line)), "output not on the java page: {line}");
+        assert!(
+            java.contains(&compact(line)),
+            "output not on the java page: {line}"
+        );
     }
 }
 
 #[test]
 fn page_has_the_plain_section_second_and_is_linked() {
     let headings: Vec<&str> = GUIDE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(headings.first().copied(), Some("## Without uncertainty nothing changes"));
+    assert_eq!(
+        headings.first().copied(),
+        Some("## Without uncertainty nothing changes")
+    );
     assert!(include_str!("../docs/guide/index.md").contains("numbers-with-an-uncertainty.md"));
     assert!(include_str!("../docs/pages/functions.md").contains("numbers-with-an-uncertainty.md"));
     assert!(include_str!("../docs/pages/functions.md").contains("takes plain numbers only"));

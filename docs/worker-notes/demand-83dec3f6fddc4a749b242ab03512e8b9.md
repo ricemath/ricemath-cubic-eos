@@ -1,0 +1,1 @@
+- start: check state of guide page, gate, findings. Plan: run gate, fix failures.
