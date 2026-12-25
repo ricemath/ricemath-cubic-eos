@@ -66,6 +66,10 @@ typedef struct rm_cubiceos_roots_f32 { size_t count; float z[3]; } rm_cubiceos_r
 #define RM_CUBICEOS_FLASH_UNKNOWN (-1)
 typedef struct rm_cubiceos_flash { double v; double z_liquid; double z_vapor; int32_t phase; uint32_t iterations; } rm_cubiceos_flash;
 typedef struct rm_cubiceos_flash_f32 { float v; float z_liquid; float z_vapor; int32_t phase; uint32_t iterations; } rm_cubiceos_flash_f32;
+#define RM_CUBICEOS_ENVELOPE_BUBBLE 0
+#define RM_CUBICEOS_ENVELOPE_DEW 1
+#define RM_CUBICEOS_ENVELOPE_MAX_POINTS 1024
+#define RM_CUBICEOS_ENVELOPE_MAX_INCIPIENT 8192
 #define RM_CUBICEOS_DETAIL_EXPECTED 1
 #define RM_CUBICEOS_DETAIL_FOUND 2
 #define RM_CUBICEOS_DETAIL_INDEX 4
@@ -180,9 +184,25 @@ int32_t rm_cubiceos_bubble_pressure(const rm_cubiceos_mixture *mixture, const do
 int32_t rm_cubiceos_bubble_pressure_f32(const rm_cubiceos_mixture_f32 *mixture, const float *x, size_t x_len, float t, float *y, size_t y_len, float *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_dew_pressure(const rm_cubiceos_mixture *mixture, const double *y, size_t y_len, double t, double *x, size_t x_len, double *out, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_dew_pressure_f32(const rm_cubiceos_mixture_f32 *mixture, const float *y, size_t y_len, float t, float *x, size_t x_len, float *out, rm_cubiceos_error_detail *detail);
+/* C group: PH and PS flash, critical point and phase envelope */
+int32_t rm_cubiceos_ph_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ph_flash_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, const float *coefficients, size_t coefficients_len, const float *reference, size_t reference_len, float p, float target, float t_min, float t_max, float *x, float *y, size_t xy_len, float *t_out, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ps_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ps_flash_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, const float *coefficients, size_t coefficients_len, const float *reference, size_t reference_len, float p, float target, float t_min, float t_max, float *x, float *y, size_t xy_len, float *t_out, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point_from(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t_guess, double v_guess, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point_from_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t_guess, float v_guess, float *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope_with_options(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, int32_t branch, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope_with_options_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, int32_t branch, float step, size_t npoints, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_full_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, double *values, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_full_phase_envelope_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float step, size_t npoints, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, float *values, rm_cubiceos_error_detail *detail);
 int32_t rm_cubiceos_error_kind(int32_t code);
 const char *rm_cubiceos_error_kind_name(int32_t code);
 const char *rm_cubiceos_version(void);
+int32_t rm_cubiceos_phase_envelope_size(size_t n, size_t points, size_t *out, rm_cubiceos_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

@@ -77,7 +77,6 @@ unsafe fn with_ideal<T: Float, R>(
 
 type Real<T> = (*const T, usize);
 
-#[allow(clippy::too_many_arguments, reason = "mirrors the C parameter list")]
 unsafe fn energy<T: Float>(
     ph: bool,
     mixture: *const RmCubiceosMixture<T>,
@@ -246,7 +245,6 @@ struct Request<T> {
     step: T,
 }
 
-#[allow(clippy::too_many_arguments, reason = "mirrors the C parameter list")]
 unsafe fn trace<T: Float>(
     mixture: *const RmCubiceosMixture<T>,
     (z, z_len): Real<T>,
@@ -356,7 +354,7 @@ pub(super) unsafe fn a_full_phase_envelope<T: Float>(
 }
 
 /// Buffer lengths (reals) of an envelope of `count` points: points, then incipient.
-pub(super) fn envelope_lengths(n: usize, count: usize) -> Result<[usize; 2], Fail> {
+pub(crate) fn envelope_lengths(n: usize, count: usize) -> Result<[usize; 2], Fail> {
     if n == 0 || n > MAX_N {
         return Err(Fail::Core(Error::InvalidInput {
             name: "n",
