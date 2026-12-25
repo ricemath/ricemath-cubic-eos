@@ -275,10 +275,12 @@ contains
   subroutine smoke_f32()
     type(rm_cubiceos_component_f32), target :: comps(2)
     type(rm_cubiceos_mixture_f32) :: mixture
-    real(c_float) :: z(2), out(3)
-    real(c_double) :: d(3)
+    type(rm_cubiceos_error_detail) :: detail
+    real(c_float) :: z(2), out(3), pts(32), inc(16)
+    real(c_double) :: pd(32), id(16)
     type(rm_cubiceos_component), target :: dc(2)
     type(rm_cubiceos_mixture) :: dmix
+    integer(c_size_t) :: sizes(3)
     integer(c_int32_t) :: stat
 
     comps(1) = rm_cubiceos_component_f32(190.564_c_float, 4.5992e6_c_float, 0.01142_c_float)
@@ -288,12 +290,14 @@ contains
     dmix = cubiceos_mixture_of(dc, CUBICEOS_FAMILY_PR)
     mixture = cubiceos_mixture_of_f32(comps, CUBICEOS_FAMILY_PR)
     z = [0.4_c_float, 0.6_c_float]
-    stat = cubiceos_critical_point_f32(mixture, z, out)
-    call expect(stat == CUBICEOS_OK, "critical_point_f32 status")
-    stat = cubiceos_critical_point(dmix, real(z, c_double), d)
-    call expect(stat == CUBICEOS_OK, "critical_point status")
-    call expect(close_to(real(out, c_double), d, 3.0e-3_c_double, 0.0_c_double), "critical_point_f32 value")
-    rows = rows + 1
+    stat = cubiceos_phase_envelope_f32(mixture, z, 180.0_c_float, pts, inc, sizes, detail)
+    call expect(stat == CUBICEOS_OK, "phase_envelope_f32 status")
+    stat = cubiceos_phase_envelope(dmix, real(z, c_double), 180.0_c_double, pd, id, sizes, detail)
+    call expect(stat == CUBICEOS_OK, "phase_envelope status")
+    call expect(close_to(real(pts(1:2), c_double), pd(1:2), 3.0e-3_c_double, 0.0_c_double), "phase_envelope_f32 value")
+    stat = cubiceos_critical_point_f32(mixture, [0.0_c_float, 0.0_c_float], out, detail)
+    call expect(cubiceos_error_kind(stat) == CUBICEOS_INVALID_INPUT, "critical_point_f32 z")
+    rows = rows + 2
   end subroutine smoke_f32
 
   subroutine invalid_inputs()
