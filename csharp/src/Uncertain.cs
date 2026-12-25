@@ -136,6 +136,7 @@ public static unsafe partial class CubicEos
             code = call(pv, ps, corr.Length == 0 ? null : pc, pov, pos, pog, &note, &detail);
         }
 
+        Console.Error.WriteLine($"CODE {code} {detail.Code} {detail.Set}");
         if (code != 0)
         {
             throw CubicEosException.FromStatus(code, &detail);
