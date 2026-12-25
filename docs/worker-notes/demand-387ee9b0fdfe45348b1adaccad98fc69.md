@@ -4,3 +4,4 @@ Pure alpha trio builds; AUnit alpha OK (fugacity f32 'amount scaling' fails, not
 Added mixture alpha trio in Ada (not yet built); adding replay in alpha_tests.adb
 Mixture alpha trio done+tested; OPEN=10. Next: saturation_pressure etc. (fugacity.rs)
 Wrote Fugacity.Tangent_Plane_Distance/Stability_Test (building next)
+Wrote ada/tests/stability_tests.adb (+run_tests registration); building
