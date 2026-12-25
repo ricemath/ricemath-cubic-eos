@@ -8,12 +8,13 @@ with Ricemath_Cubic_Eos.Uncertain_Roots;
 --  Prints the measured forms of Z_Roots, Z_Phase and Ln_Phi_Shift for fixed
 --  cases, with the plain value beside each.
 procedure Uncertain_Roots_Main is
-   use Ricemath_Cubic_Eos;
-   package E is new Ricemath_Cubic_Eos.Eos (Long_Float, Float_64);
-   package R is new Ricemath_Cubic_Eos.Roots (Long_Float, Float_64);
-   package V is new Ricemath_Cubic_Eos.Volume (Long_Float, Float_64);
-   package UR is new Uncertain_Roots (Long_Float, Float_64, E, R, V);
+   package N renames Ricemath_Cubic_Eos.Float_64;
+   package E is new Ricemath_Cubic_Eos.Eos (Long_Float, N);
+   package Z is new Ricemath_Cubic_Eos.Roots (Long_Float, N);
+   package V is new Ricemath_Cubic_Eos.Volume (Long_Float, N);
+   package UR is new Uncertain_Roots (Long_Float, N, E, Z, V);
    use UR;
+   use Ricemath_Cubic_Eos;
 
    procedure Show (Label : String; Item : Result);
    procedure Show (Label : String; Item : Result) is
@@ -35,7 +36,7 @@ procedure Uncertain_Roots_Main is
       Ada.Text_IO.New_Line;
    end Show;
 
-   Corr2 : constant Float_64.Real_Array := [1.0, 0.5, 0.5, 1.0];
+   Corr2 : constant N.Real_Array := [1.0, 0.5, 0.5, 1.0];
 begin
    Show ("z_roots", Z_Roots (Pr, (0.3, 0.001), (0.03, 0.0005), 1));
    Show ("z_roots_corr", Z_Roots (Pr, (0.3, 0.001), (0.03, 0.0005), 1, Corr2));
