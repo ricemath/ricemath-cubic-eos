@@ -73,7 +73,6 @@ fn tested(marker: &str) -> String {
 fn page_code_matches(page: &str, marker: &str) {
     let code = tested(marker);
     let code = code.replace("let shown = format!(", "println!(");
-    let code = code.replace("println!(\"a = {a}\");", "println!(\"a = {a}\");");
     assert_eq!(compact(page), compact(&code), "page code differs: {marker}");
 }
 
@@ -92,7 +91,7 @@ fn rust_output_on_the_page_is_the_real_output() -> Result<(), UncertainError> {
     let shown = format!("{}\n{}", plain_example()?, uncertain_example()?);
     assert_eq!(text.first().map(String::as_str), Some(shown.as_str()));
     let warning = warning_example()?;
-    assert!(text.iter().any(|block| *block == warning));
+    assert!(text.contains(&warning));
     Ok(())
 }
 
@@ -123,11 +122,7 @@ fn bad_std_dev_names_std_dev() {
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         let err = Measured::new(300.0, bad);
         assert!(err.is_err());
-        assert!(
-            err.err()
-                .map(|e| e.to_string().contains("std_dev"))
-                .unwrap_or(false)
-        );
+        assert!(err.err().is_some_and(|e| e.to_string().contains("std_dev")));
     }
 }
 
