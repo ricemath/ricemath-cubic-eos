@@ -36,4 +36,21 @@ package Ricemath_Cubic_Eos.Fugacity with SPARK_Mode => Off is
       T, P   : Real;
       Work   : in out N.Real_Array;
       Output : in out N.Real_Array) return N.Scalar_Result;
+   --  Saturation pressure in Pa of a pure fluid at T in K, from equal
+   --  fugacity of liquid and vapor. Invalid_Input checks tc, pc, omega, t.
+   --  No_Value: t >= tc, no finite parameters, or no two roots.
+   --  No_Convergence: 100 steps used.
+   function Saturation_Pressure
+     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result;
+   --  Liquid and vapor Z at saturation at T in K; errors as
+   --  Saturation_Pressure. Liquid and Vapor are 0.0 on an error.
+   function Saturation_Z
+     (Model         : Family;
+      Comp          : N.Component;
+      T             : Real;
+      Liquid, Vapor : out Real) return Error;
+   --  Saturation temperature in K at P in Pa. Invalid_Input checks tc, pc,
+   --  omega, p. No_Value: p >= pc. No_Convergence: 100 steps used.
+   function Saturation_Temperature
+     (Model : Family; Comp : N.Component; P : Real) return N.Scalar_Result;
 end Ricemath_Cubic_Eos.Fugacity;

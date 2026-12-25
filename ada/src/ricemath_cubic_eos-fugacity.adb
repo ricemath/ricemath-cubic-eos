@@ -434,4 +434,277 @@ is
          end;
       end;
    end Stability_Test;
+   --  Smallest and largest root at A, B; Zl = Zv for a single root.
+   function Liquid_Vapor
+     (Model         : Family;
+      A, B          : Real;
+      Liquid, Vapor : out Real) return Error;
+   function Liquid_Vapor
+     (Model         : Family;
+      A, B          : Real;
+      Liquid, Vapor : out Real) return Error
+   is
+      Rs    : N.Roots;
+      Fault : constant Error := R.Z_Roots (Model, A, B, Rs);
+   begin
+      Liquid := 0.0;
+      Vapor := 0.0;
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Rs.Count = 0 then
+         return Failure (No_Value, "missing liquid root");
+      end if;
+      Liquid := Rs.Z (1);
+      Vapor := Rs.Z (Rs.Count);
+      return (Success, 0, 0, "");
+   end Liquid_Vapor;
+   function Saturation_Pressure
+     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
+   is
+      Check : constant Error := E.Check_Component (Comp);
+      Ct    : constant Error := E.Check_Positive ("t", T);
+   begin
+      if Check.Kind /= Success then
+         return E.From_Error (Check);
+      elsif Ct.Kind /= Success then
+         return E.From_Error (Ct);
+      elsif T >= Comp.Tc then
+         return
+           E.From_Error (Failure (No_Value, "saturation requires t < tc"));
+      end if;
+      declare
+         Av : constant N.Scalar_Result := E.Pure_A (Model, Comp, T);
+         Bv : constant N.Scalar_Result := E.Pure_B (Model, Comp);
+         Wp : constant N.Scalar_Result := W.Wilson_Pressure (Comp, T);
+      begin
+         if Av.Kind /= Success then
+            return Av;
+         elsif Bv.Kind /= Success then
+            return Bv;
+         elsif Wp.Kind /= Success then
+            return Wp;
+         end if;
+         declare
+            A_Pure : constant Real := Av.Value;
+            B_Pure : constant Real := Bv.Value;
+            Rt     : constant Real := N.Gas_Constant * T;
+            Ob     : constant Real := E.Omega_B (Model);
+            D      : constant E.Delta_Pair := E.Deltas (Model);
+            Xc     : constant Real :=
+              (1.0 - (D.D1 + D.D2 - 1.0) * Ob) / (3.0 * Ob);
+            Hi     : Real := Ops.Ln (Comp.Pc);
+            Lo     : Real := Hi - Ops.Ln (Real'Last) * 0.5;
+            Lp     : Real := Ops.Ln (Wp.Value);
+         begin
+            if not Ops.Is_Finite (Lp) or else Lp <= Lo or else Lp >= Hi then
+               Lp := (Lo + Hi) * 0.5;
+            end if;
+            for Step in 1 .. 100 loop
+               declare
+                  Pr    : constant Real := Ops.Exp (Lp);
+                  State : constant N.Reduced :=
+                    (A => A_Pure * Pr / (Rt * Rt), B => B_Pure * Pr / Rt);
+                  Zl, Zv : Real;
+                  Rs    : N.Roots;
+               begin
+                  if not Ops.Is_Finite (State.A)
+                    or else not Ops.Is_Finite (State.B)
+                    or else State.B <= 0.0
+                  then
+                     return
+                       E.From_Error
+                         (Failure
+                            (No_Value,
+                             "saturation parameters not representable"));
+                  end if;
+                  declare
+                     Fault : constant Error :=
+                       R.Z_Roots (Model, State.A, State.B, Rs);
+                  begin
+                     if Fault.Kind /= Success then
+                        return E.From_Error (Fault);
+                     elsif Rs.Count = 0 then
+                        return
+                          E.From_Error
+                            (Failure (No_Value, "missing liquid root"));
+                     end if;
+                  end;
+                  Zl := Rs.Z (1);
+                  Zv := Rs.Z (Rs.Count);
+                  if Rs.Count > 1 and then Zv > Zl then
+                     declare
+                        function Phi (Zz : Real) return Real
+                        is ((Zz - 1.0)
+                            - E.Ln_Z_Minus_B (State, Zz)
+                            - (State.A / State.B)
+                              * E.Log_Term (State, Model, Zz));
+                        G    : constant Real := Phi (Zl) - Phi (Zv);
+                        Stp  : constant Real := G / (Zl - Zv);
+                        Next : constant Real := Lp - Stp;
+                     begin
+                        if not Ops.Is_Finite (G) then
+                           return E.From_Error (E.Nonfinite);
+                        elsif abs Stp <= 4.0 * Ops.Epsilon or else Next = Lp
+                        then
+                           return E.Value (Pr);
+                        end if;
+                        if G > 0.0 then
+                           Lo := Lp;
+                        else
+                           Hi := Lp;
+                        end if;
+                        declare
+                           Guarded : constant Real :=
+                             (if Next > Lo and then Next < Hi
+                              then Next
+                              else (Lo + Hi) * 0.5);
+                        begin
+                           if Guarded = Lp then
+                              return E.Value (Pr);
+                           end if;
+                           Lp := Guarded;
+                        end;
+                     end;
+                  else
+                     if Zl / State.B > Xc then
+                        Lo := Lp;
+                     else
+                        Hi := Lp;
+                     end if;
+                     Lp := (Lo + Hi) * 0.5;
+                  end if;
+               end;
+               pragma Unreferenced (Step);
+            end loop;
+         end;
+      end;
+      return
+        E.From_Error
+          (Failure (No_Convergence, "saturation pressure exceeded 100 steps"));
+   end Saturation_Pressure;
+   function Saturation_Z
+     (Model         : Family;
+      Comp          : N.Component;
+      T             : Real;
+      Liquid, Vapor : out Real) return Error
+   is
+      Ps : constant N.Scalar_Result := Saturation_Pressure (Model, Comp, T);
+   begin
+      Liquid := 0.0;
+      Vapor := 0.0;
+      if Ps.Kind /= Success then
+         return Ps.Fault;
+      end if;
+      declare
+         Av : constant N.Scalar_Result := E.Pure_A (Model, Comp, T);
+         Bv : constant N.Scalar_Result := E.Pure_B (Model, Comp);
+         Rt : constant Real := N.Gas_Constant * T;
+      begin
+         if Av.Kind /= Success then
+            return Av.Fault;
+         elsif Bv.Kind /= Success then
+            return Bv.Fault;
+         end if;
+         return
+           Liquid_Vapor
+             (Model,
+              Av.Value * Ps.Value / (Rt * Rt),
+              Bv.Value * Ps.Value / Rt,
+              Liquid,
+              Vapor);
+      end;
+   end Saturation_Z;
+   function Saturation_Temperature
+     (Model : Family; Comp : N.Component; P : Real) return N.Scalar_Result
+   is
+      Check : constant Error := E.Check_Component (Comp);
+      Cp    : constant Error := E.Check_Positive ("p", P);
+   begin
+      if Check.Kind /= Success then
+         return E.From_Error (Check);
+      elsif Cp.Kind /= Success then
+         return E.From_Error (Cp);
+      elsif P >= Comp.Pc then
+         return
+           E.From_Error (Failure (No_Value, "saturation requires p < pc"));
+      end if;
+      declare
+         Target : constant Real := Ops.Ln (P);
+         Lo     : Real := 0.0;
+         Hi     : Real := Comp.Tc;
+         T      : Real :=
+           Comp.Tc
+           / (1.0
+              - (Target - Ops.Ln (Comp.Pc)) / (5.373 * (1.0 + Comp.Omega)));
+         Bv     : constant N.Scalar_Result := E.Pure_B (Model, Comp);
+      begin
+         if Bv.Kind /= Success then
+            return Bv;
+         end if;
+         if not (T > Lo and then T < Hi) then
+            T := Hi * 0.5;
+         end if;
+         for Step in 1 .. 100 loop
+            declare
+               Ps : constant N.Scalar_Result :=
+                 Saturation_Pressure (Model, Comp, T);
+               Av : constant N.Scalar_Result := E.Pure_A (Model, Comp, T);
+               Dv : constant N.Scalar_Result := E.Pure_Da_Dt (Model, Comp, T);
+            begin
+               if Ps.Kind /= Success then
+                  return Ps;
+               elsif Av.Kind /= Success then
+                  return Av;
+               elsif Dv.Kind /= Success then
+                  return Dv;
+               end if;
+               declare
+                  B     : constant Real := Bv.Value;
+                  Rt    : constant Real := N.Gas_Constant * T;
+                  State : constant N.Reduced :=
+                    (A => Av.Value * Ps.Value / (Rt * Rt),
+                     B => B * Ps.Value / Rt);
+                  Zl, Zv : Real;
+                  Fault : constant Error :=
+                    Liquid_Vapor (Model, State.A, State.B, Zl, Zv);
+               begin
+                  if Fault.Kind /= Success then
+                     return E.From_Error (Fault);
+                  end if;
+                  declare
+                     Attraction : constant Real :=
+                       (T * Dv.Value - Av.Value) / B;
+                     Dh         : constant Real :=
+                       Rt * (Zv - Zl)
+                       + Attraction
+                         * (E.Log_Term (State, Model, Zv)
+                            - E.Log_Term (State, Model, Zl));
+                     Residual   : constant Real := Ops.Ln (Ps.Value) - Target;
+                     Stp        : constant Real :=
+                       Residual * Rt * T * (Zv - Zl) / Dh;
+                     Next       : constant Real := T - Stp;
+                  begin
+                     if abs Stp <= 4.0 * Ops.Epsilon * T or else Next = T then
+                        return E.Value (T);
+                     end if;
+                     if Residual > 0.0 then
+                        Hi := T;
+                     else
+                        Lo := T;
+                     end if;
+                     T :=
+                       (if Next > Lo and then Next < Hi
+                        then Next
+                        else (Lo + Hi) * 0.5);
+                  end;
+               end;
+            end;
+            pragma Unreferenced (Step);
+         end loop;
+      end;
+      return
+        E.From_Error
+          (Failure
+             (No_Convergence, "saturation temperature exceeded 100 steps"));
+   end Saturation_Temperature;
 end Ricemath_Cubic_Eos.Fugacity;
