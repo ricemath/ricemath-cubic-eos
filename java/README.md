@@ -118,7 +118,7 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
-Not in Java: `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope, and the Java wrappers for them belong to a later task.
+Not in Java: `rm_cubiceos_ph_flash`, `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32`, `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope or a flash result, and the Java wrappers for them belong to a later task.
 
 ## Uncertainty
 
