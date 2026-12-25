@@ -1386,7 +1386,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.alphaDerivs(form: Values, tc: number, t: number): AlphaDerivs`. The member `m.f32.alphaDerivs` has the same form and rounds each input to f32 first.
 
-- **Inputs:** `form` (no unit): 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman; `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
+- **Inputs:** `form` is an array of 4 numbers `[code, f1, f2, f3]`: `code` is 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman, and `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
 
 - **Result:** Three values: alpha without unit, its first derivative in 1/K and its second derivative in 1/K².
 
@@ -1398,7 +1398,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.pureADerivs(family: number, form: Values, comp: Component, t: number): AlphaDerivs`. The member `m.f32.pureADerivs` has the same form and rounds each input to f32 first.
 
-- **Inputs:** `family` (no unit), `form`, `f1`, `f2` and `f3` as for `alpha_derivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
+- **Inputs:** `family` (no unit) and `form` as for `alphaDerivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
 
 - **Result:** Three values: the attraction a in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K) and its second derivative in Pa m⁶/(mol² K²).
 
@@ -1410,7 +1410,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.pressureAlpha(family: number, form: Values, comp: Component, t: number, v: number): number`. The member `m.f32.pressureAlpha` has the same form and rounds each input to f32 first.
 
-- **Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
+- **Inputs:** `family`, `form`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
 
 - **Result:** The pressure in Pa. A finite negative model pressure can be returned.
 
@@ -1422,7 +1422,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.zAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): number`. The member `m.f32.zAlpha` has the same form and rounds each input to f32 first.
 
-- **Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
+- **Inputs:** `family`, `form`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
 
 - **Result:** The compressibility factor Z of the chosen phase, without unit.
 
@@ -1434,7 +1434,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.lnPhiAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): {readonly ln_phi: number`. The member `m.f32.lnPhiAlpha` has the same form and rounds each input to f32 first.
 
-- **Inputs:** The same `family`, `form`, `f1`, `f2`, `f3`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
+- **Inputs:** The same `family`, `form`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
 
 - **Result:** The natural logarithm of the fugacity coefficient and the compressibility factor Z, both without unit.
 
@@ -1458,7 +1458,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.mixtureZAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): number`. The member `m.f32.mixtureZAlpha` has the same form and rounds each input to f32 first.
 
-- **Inputs:** A valid mixture; `forms` and `x` as for `mixture_pressure_alpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
+- **Inputs:** A valid mixture; `forms` and `x` as for `mixturePressureAlpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
 
 - **Result:** The compressibility factor Z of the mixture for the chosen phase, without unit.
 
@@ -1470,7 +1470,7 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Call:** `m.f64.mixtureLnPhiAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): {readonly ln_phi: Values`. The member `m.f32.mixtureLnPhiAlpha` has the same form and rounds each input to f32 first.
 
-- **Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixture_z_alpha`.
+- **Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixtureZAlpha`.
 
 - **Result:** The natural logarithm of the fugacity coefficient of each component, without unit, and the compressibility factor Z of the mixture.
 
