@@ -3,6 +3,7 @@
 import collections.abc
 import ctypes
 import inspect
+import typing
 from dataclasses import dataclass
 
 from pyrmathcubiceos import _functions
@@ -67,7 +68,7 @@ class FullPhaseEnvelope:
     max_pressure: EnvelopePoint
 
 
-def _array(types: dict[str, Function], values: collections.abc.Sequence[float]) -> ctypes.Array:
+def _array(types: dict[str, typing.Any], values: collections.abc.Sequence[float]) -> ctypes.Array:
     return (types["real"] * len(values))(*values)
 
 
@@ -143,7 +144,7 @@ def _make_critical(name: str, suffix: str) -> collections.abc.Callable[..., Crit
 
 def _run_envelope(
     function: Function,
-    types: dict[str, Function],
+    types: dict[str, typing.Any],
     arguments: tuple[MixtureLike, Reals, list[object], int, int],
 ) -> tuple[ctypes.Array, ctypes.Array, ctypes.Array, ctypes.Array]:
     """Call an envelope export with room for `total` points; `middle` goes after z."""

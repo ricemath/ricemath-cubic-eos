@@ -71,7 +71,11 @@ def test_given_critical_rows_when_solved_then_t_p_v_agree() -> None:
         elif f[0] == "critical_point_from":
             c = ce.critical_point_from(mix, z, want[0] * 1.01, want[2] * 1.01)
         else:
-            c = ce.full_phase_envelope(mix, z, 250.0, 1.0 / 32.0, 400).critical
+            full_envelope = ce.full_phase_envelope(mix, z, 250.0, 1.0 / 32.0, 400)
+            assert 0 <= full_envelope.critical_index < len(full_envelope.points)
+            assert full_envelope.max_temperature.t > 0.0
+            assert full_envelope.max_pressure.p > 0.0
+            c = full_envelope.critical
         for got, expected in zip((c.t, c.p, c.v), want, strict=True):
             _close(got, expected, 1e-5)
         count += 1
@@ -91,6 +95,8 @@ def test_given_envelope_rows_when_traced_then_points_agree() -> None:
         else:
             r = ce.phase_envelope_with_options(mix, z, 180.0, int(branch), 1.0 / 32.0, 8)
         assert len(r.points) == 8
+        assert 0 <= r.max_temperature_index < 8
+        assert 0 <= r.max_pressure_index < 8
         n = len(z)
         for f in rows:
             i = int(f[5])
