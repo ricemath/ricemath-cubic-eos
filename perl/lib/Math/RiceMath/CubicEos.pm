@@ -1220,6 +1220,62 @@ C<pt_flash_stable($mix, $z, $t, $p, $x, $y)>. Finds how a feed divides into liqu
 
 C<pt_flash_stable_f32> uses binary32. See L</pt_flash_stable> for inputs, limits, results, and errors.
 
+=head2 ph_flash
+
+C<ph_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)>. Finds the temperature and the liquid and vapor amounts from a pressure (Pa) and a molar enthalpy (J/mol). Returns a hash reference with t, v, z_liquid, z_vapor, phase, iterations, x and y. Invalid input throws C<InvalidInput>.
+
+=head2 ph_flash_f32
+
+C<ph_flash_f32> uses binary32. See L</ph_flash>.
+
+=head2 ps_flash
+
+C<ps_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)>. Same as L</ph_flash>, with a molar entropy (J/mol/K) as target.
+
+=head2 ps_flash_f32
+
+C<ps_flash_f32> uses binary32. See L</ps_flash>.
+
+=head2 critical_point
+
+C<critical_point($mix, $z)>. Returns a hash reference with t (K), p (Pa) and v (m^3/mol). Invalid input throws C<InvalidInput>.
+
+=head2 critical_point_f32
+
+C<critical_point_f32> uses binary32. See L</critical_point>.
+
+=head2 critical_point_from
+
+C<critical_point_from($mix, $z, $t_guess, $v_guess)>. Same as L</critical_point>, from a start temperature and volume.
+
+=head2 critical_point_from_f32
+
+C<critical_point_from_f32> uses binary32. See L</critical_point_from>.
+
+=head2 phase_envelope
+
+C<phase_envelope($mix, $z, $t, $points)>. Returns a hash reference with points (hash references with t, p, z_liquid and z_vapor), incipient (flat array), max_temperature_index and max_pressure_index.
+
+=head2 phase_envelope_f32
+
+C<phase_envelope_f32> uses binary32. See L</phase_envelope>.
+
+=head2 phase_envelope_with_options
+
+C<phase_envelope_with_options($mix, $z, $t, $branch, $step, $points)>. Same result as L</phase_envelope>, with a chosen branch and step.
+
+=head2 phase_envelope_with_options_f32
+
+C<phase_envelope_with_options_f32> uses binary32. See L</phase_envelope_with_options>.
+
+=head2 full_phase_envelope
+
+C<full_phase_envelope($mix, $z, $t, $step, $npoints)>. Returns points, incipient, critical_index, critical (t, p, v), max_temperature and max_pressure.
+
+=head2 full_phase_envelope_f32
+
+C<full_phase_envelope_f32> uses binary32. See L</full_phase_envelope>.
+
 =head1 ERRORS
 
 Catch errors with C<eval>. Test object classes with C<< $error->isa(...) >>.
