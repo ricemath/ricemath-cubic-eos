@@ -30,6 +30,11 @@ name = "reference"
 source-dir = "test"
 main = "reference.f90"
 
+[[test]]
+name = "energy"
+source-dir = "test"
+main = "energy.f90"
+
 [[example]]
 name = "example"
 source-dir = "example"
