@@ -1777,7 +1777,7 @@ printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
 ```
 
 ```text
-TBD
+0 2 343.622392 0.745586033
 ```
 
 - **Method:** Brackets the temperature in the interval and solves the total residual-plus-ideal enthalpy with a flash at each trial temperature.
@@ -1841,7 +1841,7 @@ printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
 ```
 
 ```text
-TBD
+0 2 341.771823 0.715735865
 ```
 
 - **Method:** Same method as `ph_flash`, with the molar entropy, which includes the mixing term, as the target.
@@ -1887,7 +1887,7 @@ printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
 ```
 
 ```text
-TBD
+0 389.604 8.16354e+06 0.000184753
 ```
 
 - **Method:** Solves, with a damped Newton method, that the smallest eigenvalue of the composition Hessian and the cubic condition are both zero; the start is the weighted critical temperature.
@@ -1935,7 +1935,7 @@ printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
 ```
 
 ```text
-TBD
+0 389.604 8.16354e+06 0.000184753
 ```
 
 - **Method:** The method of `critical_point`, with the start values of the caller.
@@ -1988,7 +1988,7 @@ printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
 ```
 
 ```text
-TBD
+0 8 180 1.41755e+06
 ```
 
 - **Method:** Newton continuation of equal-fugacity states with a step of 1/32 in the fastest-changing log coordinate.
@@ -2044,7 +2044,7 @@ printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
 ```
 
 ```text
-TBD
+0 8 180 1.41755e+06
 ```
 
 - **Method:** Newton continuation as in `phase_envelope`.
@@ -2102,7 +2102,7 @@ printf("%d %.6g %.6g\n", (int)code, v[0], v[1]);
 ```
 
 ```text
-TBD
+0 389.604 8.16354e+06
 ```
 
 - **Method:** Continuation of both branches up to the critical point, which `critical_point` solves; the maxima are refined between the samples.
@@ -2139,7 +2139,7 @@ int32_t rm_cubiceos_phase_envelope_size(size_t n, size_t points, size_t *out, rm
 - **Example:**
 
 ```c
-size_t need[2] = (0, 0);
+size_t need[2] = {0, 0};
 int32_t code = rm_cubiceos_phase_envelope_size(2, 8, need, NULL);
 printf("%d %zu %zu\n", (int)code, need[0], need[1]);
 ```
