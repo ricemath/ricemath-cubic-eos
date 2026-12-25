@@ -285,17 +285,16 @@ def energy_adapter(name: str, *, single: bool) -> str:
     """Write the adapter of an energy function: all work stays in the C library."""
     suffix, real = ("_f32", "float") if single else ("", "double")
     lines, call = energy_inputs(name, suffix, real)
-    names = energy_names(name)
     fn = f"{PREFIX}{name}{suffix}"
     if name in {"ph_flash", "ps_flash"}:
         lines += [f"    {real} x[RM_CUBICEOS_MAX_COMPONENTS] = {{0}};",
                   f"    {real} y[RM_CUBICEOS_MAX_COMPONENTS] = {{0}};",
                   f"    {real} t_out = 0;", f"    {PREFIX}flash{suffix} out = {{0}};",
-                  f"    if (z_len != n) {{ invalid(\"z must have one value for each component\"); }}",
+                  '    if (z_len != n) { invalid("z must have one value for each component"); }',
                   f"    int32_t status = {fn}({', '.join(call)}, x, y, n, &t_out, &out, detail);"]
         fields = ["t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"]
         build = ["    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);",
-                 "    mxSetField(result, 0, \"t\", scalar_result(cls, (double)t_out));"]
+                     '    mxSetField(result, 0, "t", scalar_result(cls, (double)t_out));']
         build += [f'    mxSetField(result, 0, "{f}", scalar_result(cls, (double)out.{f}));'
                   for f in fields[1:6]]
         build += [f'    mxSetField(result, 0, "{v}", column_result(cls, n, {v}));' for v in "xy"]
@@ -315,7 +314,7 @@ def energy_adapter(name: str, *, single: bool) -> str:
                   "    size_t sizes[3] = {0, 0, 0};"]
         if full:
             lines.append(f"    {real} values[11] = {{0}};")
-        head = [c for c in call if c not in {"npoints"}]
+        head = [c for c in call if c != "npoints"]
         extra = ", values" if full else ""
         lines.append(f"    int32_t status = {fn}({', '.join(head)}, "
                      f"{'npoints, ' if name == 'phase_envelope_with_options' else ''}"
@@ -327,23 +326,23 @@ def energy_adapter(name: str, *, single: bool) -> str:
                       "max_temperature", "max_pressure"]
         build = [f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);",
                  '    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));',
-                 '    mxSetField(result, 0, "incipient", '
-                 "matrix_result(cls, sizes[0], n, incipient, n));",
+                 ('    mxSetField(result, 0, "incipient", '
+                 "matrix_result(cls, sizes[0], n, incipient, n));"),
                  '    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));']
         if full:
-            build += ['    mxSetField(result, 0, "critical_index", '
-                      "scalar_result(cls, as_double(sizes[1]) + 1));",
-                      '    mxSetField(result, 0, "critical", '
-                      "matrix_result(cls, 1, 3, values, 3));",
-                      '    mxSetField(result, 0, "max_temperature", '
-                      "matrix_result(cls, 1, 4, values + 3, 4));",
-                      '    mxSetField(result, 0, "max_pressure", '
-                      "matrix_result(cls, 1, 4, values + 7, 4));"]
+            build += [('    mxSetField(result, 0, "critical_index", '
+                      "scalar_result(cls, as_double(sizes[1]) + 1));"),
+                      ('    mxSetField(result, 0, "critical", '
+                      "matrix_result(cls, 1, 3, values, 3));"),
+                      ('    mxSetField(result, 0, "max_temperature", '
+                      "matrix_result(cls, 1, 4, values + 3, 4));"),
+                      ('    mxSetField(result, 0, "max_pressure", '
+                      "matrix_result(cls, 1, 4, values + 7, 4));")]
         else:
-            build += ['    mxSetField(result, 0, "max_temperature_index", '
-                      "scalar_result(cls, as_double(sizes[1]) + 1));",
-                      '    mxSetField(result, 0, "max_pressure_index", '
-                      "scalar_result(cls, as_double(sizes[2]) + 1));"]
+            build += [('    mxSetField(result, 0, "max_temperature_index", '
+                      "scalar_result(cls, as_double(sizes[1]) + 1));"),
+                      ('    mxSetField(result, 0, "max_pressure_index", '
+                      "scalar_result(cls, as_double(sizes[2]) + 1));")]
         build = [*build]
     quoted = ", ".join(f'"{f}"' for f in fields)
     lines.append(f"    const char *fields[] = {{{quoted}}};")
