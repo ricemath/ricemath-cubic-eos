@@ -30,9 +30,9 @@ func rootRows(t *testing.T) []rootRow {
 		if !isRootFn(c[0]) {
 			continue
 		}
-		fam, _ := strconv.Atoi(c[1])
-		which, _ := strconv.Atoi(c[3])
-		v, _ := strconv.ParseFloat(c[6], 64)
+		fam := val(strconv.Atoi(c[1]))
+		which := val(strconv.Atoi(c[3]))
+		v := val(strconv.ParseFloat(c[6], 64))
 		rows = append(rows, rootRow{c[0], c[5], Family(fam), which, floats(t, c[4]), floats(t, c[7]), v})
 	}
 	return rows
@@ -42,27 +42,27 @@ func compOfF(x []float64) *Component[float64] { return compOf(x) }
 
 // replayRoot runs the Propagate form and the U form of a row and gives both values and the
 // plain value.
-func replayRoot(t *testing.T, r rootRow) (res Result[float64], plain, uVal float64) {
+func replayRoot(t *testing.T, r *rootRow) (res Result[float64], plain, uVal float64) {
 	t.Helper()
 	x, zero := r.x, make([]float64, len(r.x))
 	m := measuredAll(x)
 	switch r.fn {
 	case "z_roots":
 		p, u := ZRootsPropagate(r.family, x, zero, nil), ZRootsU(r.family, m[0], m[1])
-		pl, _ := ZRoots(r.family, x[0], x[1])
+		pl := val(ZRoots(r.family, x[0], x[1]))
 		return p.Z[r.which], pl.Z[r.which], u.Z[r.which].Value
 	case "z_phase":
-		plain, _ = ZPhase(r.family, x[0], x[1], Phase(r.which))
+		plain = val(ZPhase(r.family, x[0], x[1], Phase(r.which)))
 		return ZPhasePropagate(r.family, x, zero, Phase(r.which), nil), plain, ZPhaseU(r.family, m[0], m[1], Phase(r.which)).Value
 	case "saturation_pressure":
-		plain, _ = SaturationPressure(r.family, compOfF(x), x[3])
+		plain = val(SaturationPressure(r.family, compOfF(x), x[3]))
 		return SaturationPressurePropagate(r.family, x, zero, nil), plain, SaturationPressureU(r.family, m[0], m[1], m[2], m[3]).Value
 	case "saturation_temperature":
-		plain, _ = SaturationTemperature(r.family, compOfF(x), x[3])
+		plain = val(SaturationTemperature(r.family, compOfF(x), x[3]))
 		return SaturationTemperaturePropagate(r.family, x, zero, nil), plain, SaturationTemperatureU(r.family, m[0], m[1], m[2], m[3]).Value
 	case "saturation_z":
 		p, u := SaturationZPropagate(r.family, x, zero, nil), SaturationZU(r.family, m[0], m[1], m[2], m[3])
-		pl, _ := SaturationZ(r.family, compOfF(x), x[3])
+		pl := val(SaturationZ(r.family, compOfF(x), x[3]))
 		if r.output == "z_v" {
 			return p.ZV, pl[1], u.ZV.Value
 		}
@@ -73,7 +73,7 @@ func replayRoot(t *testing.T, r rootRow) (res Result[float64], plain, uVal float
 }
 
 // checkRoot compares value and gradient with the row.
-func checkRoot(t *testing.T, r rootRow, res Result[float64]) {
+func checkRoot(t *testing.T, r *rootRow, res Result[float64]) {
 	t.Helper()
 	if !near(res.Value, r.value, 1e-8) || len(res.Gradient) != len(r.grad) {
 		t.Fatalf("%s %v: value %v want %v", r.fn, r.x, res.Value, r.value)
@@ -97,14 +97,14 @@ func checkRoot(t *testing.T, r rootRow, res Result[float64]) {
 func TestRootsSaturationReplayReference(t *testing.T) {
 	seen := map[string]int{}
 	for _, r := range rootRows(t) {
-		res, plain, uVal := replayRoot(t, r)
+		res, plain, uVal := replayRoot(t, &r)
 		if res.Err != nil {
 			t.Fatalf("%s %v: %v", r.fn, r.x, res.Err)
 		}
 		if math.Float64bits(res.Value) != math.Float64bits(plain) || math.Float64bits(uVal) != math.Float64bits(plain) {
 			t.Fatalf("%s %v: value is not the plain value", r.fn, r.x)
 		}
-		checkRoot(t, r, res)
+		checkRoot(t, &r, res)
 		seen[r.fn]++
 	}
 	for _, fn := range []string{"z_roots", "z_phase", "saturation_pressure", "saturation_temperature", "saturation_z"} {
@@ -200,8 +200,8 @@ func TestRootsSaturationSlopesMatchPlainCalls(t *testing.T) {
 		hi, lo := append([]float64(nil), x...), append([]float64(nil), x...)
 		hi[i] += h
 		lo[i] -= h
-		a, _ := SaturationPressure(f, compOfF(hi), hi[3])
-		b, _ := SaturationPressure(f, compOfF(lo), lo[3])
+		a := val(SaturationPressure(f, compOfF(hi), hi[3]))
+		b := val(SaturationPressure(f, compOfF(lo), lo[3]))
 		if !near(sp.Gradient[i], (a-b)/(2*h), 1e-5) {
 			t.Fatalf("pressure slope %d: %v vs %v", i, sp.Gradient[i], (a-b)/(2*h))
 		}
@@ -213,8 +213,8 @@ func TestRootsSaturationSlopesMatchPlainCalls(t *testing.T) {
 		hi, lo := append([]float64(nil), ab...), append([]float64(nil), ab...)
 		hi[i] += h
 		lo[i] -= h
-		a, _ := ZPhase(f, hi[0], hi[1], PhaseVapor)
-		b, _ := ZPhase(f, lo[0], lo[1], PhaseVapor)
+		a := val(ZPhase(f, hi[0], hi[1], PhaseVapor))
+		b := val(ZPhase(f, lo[0], lo[1], PhaseVapor))
 		if !near(zp.Gradient[i], (a-b)/(2*h), 1e-6) {
 			t.Fatalf("phase slope %d", i)
 		}
@@ -226,9 +226,9 @@ func TestRootsSaturationSlopesMatchPlainCalls(t *testing.T) {
 func TestRootsSaturationSeams(t *testing.T) {
 	f := FamilyPr
 	c := &Component[float64]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}
-	pSat, _ := SaturationPressure(f, c, 140)
-	al, _ := PureA(f, c, 140.0)
-	b, _ := PureB(f, c)
+	pSat := val(SaturationPressure(f, c, 140))
+	al := val(PureA(f, c, 140.0))
+	b := val(PureB(f, c))
 	rt := GasConstant * 140
 	a, bb := al*pSat/(rt*rt), b*pSat/rt
 	st := ZPhasePropagate(f, []float64{a, bb}, []float64{0, 1e-3 * bb}, PhaseStable, nil)
@@ -239,7 +239,7 @@ func TestRootsSaturationSeams(t *testing.T) {
 	lo, hi := 0.0, 0.3
 	for i := 0; i < 80; i++ {
 		mid := lo + (hi-lo)/2
-		if r, _ := ZRoots(f, mid, 0.03); r.Count == 1 {
+		if r := val(ZRoots(f, mid, 0.03)); r.Count == 1 {
 			lo = mid
 		} else {
 			hi = mid
@@ -305,7 +305,7 @@ func TestRootsSaturationErrors(t *testing.T) {
 func TestRootsSaturationFloat32(t *testing.T) {
 	m := func(v float32) Measured[float32] { return Measured[float32]{v, v * 1e-4} }
 	r := SaturationPressureU(FamilyPr, m(190.6), m(4.6e6), m(0.011), m(140))
-	plain, _ := SaturationPressure(FamilyPr, &Component[float32]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}, 140)
+	plain := val(SaturationPressure(FamilyPr, &Component[float32]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}, 140))
 	if r.Err != nil || r.Value != plain || r.StdDev <= 0 {
 		t.Fatalf("%+v", r)
 	}

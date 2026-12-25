@@ -319,7 +319,7 @@ func satG(f Family, x [5]float64, hi bool) (g, zl, zv dual, ok bool) {
 }
 
 // satNewton takes Newton steps on x[variable] until G = 0.
-func satNewton(f Family, x [5]float64, hi bool, variable int) ([5]float64, dual, dual, dual, bool) {
+func satNewton(f Family, x [5]float64, hi bool, variable int) (out [5]float64, gv, zlv, zvv dual, done bool) {
 	for i := 0; i < 40; i++ {
 		g, _, _, ok := satG(f, x, hi)
 		if !ok {
@@ -381,7 +381,7 @@ const (
 	pickZv
 )
 
-func (s satPoint) pick(k satPick) (float64, []float64) {
+func (s *satPoint) pick(k satPick) (float64, []float64) {
 	o := s.p
 	switch k {
 	case pickZl:
@@ -506,7 +506,7 @@ func SaturationZU[T Float](f Family, tc, pc, omega, t Measured[T]) SaturationZRe
 }
 
 // satTempPoint gives the saturation temperature and its slopes in [tc, pc, omega, p].
-func satTempPoint(f Family, x []float64, t0 float64, hi bool) (float64, []float64) {
+func satTempPoint(f Family, x []float64, t0 float64, hi bool) (tsat float64, grad []float64) {
 	x5, g, _, _, ok := satNewton(f, [5]float64{x[0], x[1], x[2], t0, math.Log(x[3])}, hi, 3)
 	if !ok {
 		return math.NaN(), nanGrad(4)
