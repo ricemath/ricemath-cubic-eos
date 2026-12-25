@@ -44,10 +44,15 @@ public sealed class CubicEosException : Exception
     public double? ExpectedValue { get; }
     /// <summary>The value that was found, when the library sets it.</summary>
     public double? FoundValue { get; }
+    internal static CubicEosException Make(ErrorKind kind, string field, string reason)
+    {
+        string message = kind.ToString() + (field.Length > 0 ? " (" + field + ")" : "") + (reason.Length > 0 ? ": " + reason : "");
+        return new CubicEosException(message, kind, null, field, reason, null, null, null, null, null);
+    }
     internal static unsafe CubicEosException FromStatus(int code, NativeErrorDetail* detail)
     {
         int rawKind = Native.rm_cubiceos_error_kind(code);
-        ErrorKind kind = rawKind is >= 1 and <= 6 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
+        ErrorKind kind = rawKind is >= 1 and <= 9 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
         string kindName = Marshal.PtrToStringUTF8((IntPtr)Native.rm_cubiceos_error_kind_name(code)) ?? kind.ToString();
         int? position = code >= 256 ? (code / 256) - 1 : null;
         string field = Native.Text(detail->Field, 32);

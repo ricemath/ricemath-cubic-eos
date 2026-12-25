@@ -13,8 +13,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult MFactor(Family family, Measured omega)
     {
-        Split(out double[] v, out double[] s, omega);
-        return Only(MFactorPropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, omega);
+        return Only(MFactorPropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>alpha_propagate</c>.</summary>
     public static UncertainResult[] AlphaPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -27,8 +27,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult Alpha(Family family, Measured omega, Measured tr)
     {
-        Split(out double[] v, out double[] s, omega, tr);
-        return Only(AlphaPropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, omega, tr);
+        return Only(AlphaPropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>pure_a_propagate</c>.</summary>
     public static UncertainResult[] PureAPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -41,8 +41,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult PureA(Family family, Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return Only(PureAPropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return Only(PureAPropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>pure_da_dt_propagate</c>.</summary>
     public static UncertainResult[] PureDaDtPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -55,8 +55,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult PureDaDt(Family family, Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return Only(PureDaDtPropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return Only(PureDaDtPropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>pure_b_propagate</c>.</summary>
     public static UncertainResult[] PureBPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -69,8 +69,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult PureB(Family family, Component<Measured> comp)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega);
-        return Only(PureBPropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega);
+        return Only(PureBPropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>wilson_k_propagate</c>.</summary>
     public static UncertainResult[] WilsonKPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -83,8 +83,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult WilsonK(Component<Measured> comp, Measured t, Measured p)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t, p);
-        return Only(WilsonKPropagate(v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
+        return Only(WilsonKPropagate(pv, ps));
     }
     /// <summary>The propagate form of <c>wilson_ln_k_propagate</c>.</summary>
     public static UncertainResult[] WilsonLnKPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -97,8 +97,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult WilsonLnK(Component<Measured> comp, Measured t, Measured p)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t, p);
-        return Only(WilsonLnKPropagate(v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
+        return Only(WilsonLnKPropagate(pv, ps));
     }
     /// <summary>The propagate form of <c>wilson_pressure_propagate</c>.</summary>
     public static UncertainResult[] WilsonPressurePropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -111,8 +111,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult WilsonPressure(Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return Only(WilsonPressurePropagate(v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return Only(WilsonPressurePropagate(pv, ps));
     }
     /// <summary>The propagate form of <c>ln_phi_shift_propagate</c>.</summary>
     public static UncertainResult[] LnPhiShiftPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -125,8 +125,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult LnPhiShift(Measured c, Measured t, Measured p)
     {
-        Split(out double[] v, out double[] s, c, t, p);
-        return Only(LnPhiShiftPropagate(v, s));
+        Split(out double[] pv, out double[] ps, c, t, p);
+        return Only(LnPhiShiftPropagate(pv, ps));
     }
     /// <summary>The propagate form of <c>z_roots_propagate</c>.</summary>
     public static UncertainResult[] ZRootsPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -139,8 +139,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult[] ZRoots(Family family, Measured a, Measured b)
     {
-        Split(out double[] v, out double[] s, a, b);
-        return ZRootsPropagate(family, v, s);
+        Split(out double[] pv, out double[] ps, a, b);
+        return ZRootsPropagate(family, pv, ps);
     }
     /// <summary>The propagate form of <c>z_phase_propagate</c>.</summary>
     public static UncertainResult[] ZPhasePropagate(Family family, Phase phase, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -153,8 +153,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult ZPhase(Family family, Phase phase, Measured a, Measured b)
     {
-        Split(out double[] v, out double[] s, a, b);
-        return Only(ZPhasePropagate(family, phase, v, s));
+        Split(out double[] pv, out double[] ps, a, b);
+        return Only(ZPhasePropagate(family, phase, pv, ps));
     }
     /// <summary>The propagate form of <c>alpha_derivs_propagate</c>.</summary>
     public static UncertainResult[] AlphaDerivsPropagate(int form, double f1, double f2, double f3, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -167,8 +167,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult[] AlphaDerivs(int form, double f1, double f2, double f3, Measured tc, Measured t)
     {
-        Split(out double[] v, out double[] s, tc, t);
-        return AlphaDerivsPropagate(form, f1, f2, f3, v, s);
+        Split(out double[] pv, out double[] ps, tc, t);
+        return AlphaDerivsPropagate(form, f1, f2, f3, pv, ps);
     }
     /// <summary>The propagate form of <c>pure_a_derivs_propagate</c>.</summary>
     public static UncertainResult[] PureADerivsPropagate(Family family, int form, double f1, double f2, double f3, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -181,8 +181,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult[] PureADerivs(Family family, int form, double f1, double f2, double f3, Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return PureADerivsPropagate(family, form, f1, f2, f3, v, s);
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return PureADerivsPropagate(family, form, f1, f2, f3, pv, ps);
     }
     /// <summary>The propagate form of <c>pressure_alpha_propagate</c>.</summary>
     public static UncertainResult[] PressureAlphaPropagate(Family family, int form, double f1, double f2, double f3, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -195,8 +195,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult PressureAlpha(Family family, int form, double f1, double f2, double f3, Component<Measured> comp, Measured t, Measured v)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t, v);
-        return Only(PressureAlphaPropagate(family, form, f1, f2, f3, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, v);
+        return Only(PressureAlphaPropagate(family, form, f1, f2, f3, pv, ps));
     }
     /// <summary>The propagate form of <c>z_alpha_propagate</c>.</summary>
     public static UncertainResult[] ZAlphaPropagate(Family family, int form, double f1, double f2, double f3, Phase phase, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -209,8 +209,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult ZAlpha(Family family, int form, double f1, double f2, double f3, Phase phase, Component<Measured> comp, Measured t, Measured p)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t, p);
-        return Only(ZAlphaPropagate(family, form, f1, f2, f3, phase, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
+        return Only(ZAlphaPropagate(family, form, f1, f2, f3, phase, pv, ps));
     }
     /// <summary>The propagate form of <c>ln_phi_alpha_propagate</c>.</summary>
     public static UncertainResult[] LnPhiAlphaPropagate(Family family, int form, double f1, double f2, double f3, Phase phase, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -223,8 +223,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult[] LnPhiAlpha(Family family, int form, double f1, double f2, double f3, Phase phase, Component<Measured> comp, Measured t, Measured p)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t, p);
-        return LnPhiAlphaPropagate(family, form, f1, f2, f3, phase, v, s);
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
+        return LnPhiAlphaPropagate(family, form, f1, f2, f3, phase, pv, ps);
     }
     /// <summary>The propagate form of <c>saturation_pressure_propagate</c>.</summary>
     public static UncertainResult[] SaturationPressurePropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -237,8 +237,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult SaturationPressure(Family family, Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return Only(SaturationPressurePropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return Only(SaturationPressurePropagate(family, pv, ps));
     }
     /// <summary>The propagate form of <c>saturation_z_propagate</c>.</summary>
     public static UncertainResult[] SaturationZPropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -251,8 +251,8 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult[] SaturationZ(Family family, Component<Measured> comp, Measured t)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, t);
-        return SaturationZPropagate(family, v, s);
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t);
+        return SaturationZPropagate(family, pv, ps);
     }
     /// <summary>The propagate form of <c>saturation_temperature_propagate</c>.</summary>
     public static UncertainResult[] SaturationTemperaturePropagate(Family family, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
@@ -265,7 +265,7 @@ public static unsafe partial class CubicEos
     }
     public static UncertainResult SaturationTemperature(Family family, Component<Measured> comp, Measured p)
     {
-        Split(out double[] v, out double[] s, comp.Tc, comp.Pc, comp.Omega, p);
-        return Only(SaturationTemperaturePropagate(family, v, s));
+        Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, p);
+        return Only(SaturationTemperaturePropagate(family, pv, ps));
     }
 }
