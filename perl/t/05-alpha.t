@@ -126,11 +126,13 @@ for my $f32 ( 0, 1 ) {
             kij    => @{ $case->{kij} } ? $case->{kij} : undef
         };
         my $size = @comps;
-        my ( @x, @y ) = ( (0) x $size, (0) x $size );
+        my @x    = (0) x ( $size + 1 );
+        my @y    = (0) x ( $size + 1 );
         my $call = $f32 ? \&pt_flash_stable_f32 : \&pt_flash_stable;
         my $r    = $call->( $mix, $case->{x}, $c->[3], $c->[4], \@x, \@y );
-        is $r->{phase}, 1, "flash case $c->[1]/$c->[2]/$c->[5] is two-phase" or next;
-        my @got  = ( $r->{v}, $r->{z_liquid}, $r->{z_vapor}, @x, @y );
+        is $r->{phase}, 2, "flash case $c->[1]/$c->[2]/$c->[5] is two-phase" or next;
+        my @got = ( $r->{v}, $r->{z_liquid}, $r->{z_vapor}, @x[ 0 .. $size - 1 ],
+            @y[ 0 .. $size - 1 ] );
         my @want = split /,/xms, $c->[7];
         my $ok   = @got == @want;
 
@@ -156,7 +158,7 @@ for my $f32 ( 0, 1 ) {
     my $mix = { family => 2, comps => [ $comp, $comp ], kij => undef };
     ok dies { mixture_pressure_alpha( $mix, [ (0) x 4 ], [ 0.5, 0.5 ], 300, 1e-3 ) },
         'a short forms vector dies';
-    ok dies { pt_flash_stable( $mix, [ 0.5, 0.5 ], -1, 1e5, [ 0, 0 ], [ 0, 0 ] ) },
+    ok dies { pt_flash_stable( $mix, [ 0.5, 0.5 ], -1, 1e5, [ 0, 0, 0 ], [ 0, 0, 0 ] ) },
         'a negative temperature dies';
 }
 
