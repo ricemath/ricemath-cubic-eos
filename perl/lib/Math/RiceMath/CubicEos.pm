@@ -967,6 +967,105 @@ This call does not run the stability test. Convergence can be slow near critical
 C<pt_flash_f32( $mix, $x, 250.0, 1.0e6, $work, $out, $y )>. Uses binary32. See L</pt_flash> for
 inputs, limits, results, and errors.
 
+=head2 alpha_derivs
+
+C<alpha_derivs($form, $f1, $f2, $f3, $tc, $t, $out)>. Finds the alpha factor and its first two temperature derivatives for a chosen alpha form. The out array ref, filled with the three values (alpha, d alpha/dT, d2 alpha/dT2) in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # alpha: 1.16517 d1: -0.00428003 d2: 1.15378e-05
+
+=head2 alpha_derivs_f32
+
+C<alpha_derivs_f32> uses binary32. See L</alpha_derivs> for inputs, limits, results, and errors.
+
+=head2 pure_a_derivs
+
+C<pure_a_derivs($family, $form, $f1, $f2, $f3, $comp, $t, $out)>. Finds the attraction parameter a(T) of a pure substance and its first two temperature derivatives with a chosen alpha form. The out array ref, filled with a, da/dT and d2a/dT2 in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # a: 0.281306 da/dT: -0.000937686 d2a/dT2: 9.37686e-06
+
+=head2 pure_a_derivs_f32
+
+C<pure_a_derivs_f32> uses binary32. See L</pure_a_derivs> for inputs, limits, results, and errors.
+
+=head2 pressure_alpha
+
+C<pressure_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $v)>. Finds the pressure of a pure substance at a molar volume with a chosen alpha form. A number: the pressure in Pa. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # pressure: 1.57496e+06 Pa
+
+=head2 pressure_alpha_f32
+
+C<pressure_alpha_f32> uses binary32. See L</pressure_alpha> for inputs, limits, results, and errors.
+
+=head2 z_alpha
+
+C<z_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase)>. Finds the compressibility factor of a pure substance at a pressure with a chosen alpha form. A number: the compressibility factor Z, dimensionless. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # z: 0.983887
+
+=head2 z_alpha_f32
+
+C<z_alpha_f32> uses binary32. See L</z_alpha> for inputs, limits, results, and errors.
+
+=head2 ln_phi_alpha
+
+C<ln_phi_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase, $out)>. Finds the log fugacity coefficient and the compressibility factor of a pure substance with a chosen alpha form. The out array ref, filled with ln phi and Z in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # ln_phi: -0.0160238 z: 0.983887
+
+=head2 ln_phi_alpha_f32
+
+C<ln_phi_alpha_f32> uses binary32. See L</ln_phi_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_pressure_alpha
+
+C<mixture_pressure_alpha($mix, $forms, $x, $t, $v)>. Finds the pressure of a mixture at a molar volume with one alpha form for each component. A number: the pressure in Pa. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # pressure: 1.76426e+06 Pa
+
+=head2 mixture_pressure_alpha_f32
+
+C<mixture_pressure_alpha_f32> uses binary32. See L</mixture_pressure_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_z_alpha
+
+C<mixture_z_alpha($mix, $forms, $x, $t, $p, $phase)>. Finds the compressibility factor of a mixture with one alpha form for each component. A number: the compressibility factor Z, dimensionless. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # z: 0.992046
+
+=head2 mixture_z_alpha_f32
+
+C<mixture_z_alpha_f32> uses binary32. See L</mixture_z_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_ln_phi_alpha
+
+C<mixture_ln_phi_alpha($mix, $forms, $x, $t, $p, $phase, $out)>. Finds the log fugacity coefficients of the components of a mixture, and its compressibility factor, with one alpha form for each component. The out array ref, filled with n values of ln phi and then Z. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # ln_phi: -0.00302985 -0.0128489 z: 0.992046
+
+=head2 mixture_ln_phi_alpha_f32
+
+C<mixture_ln_phi_alpha_f32> uses binary32. See L</mixture_ln_phi_alpha> for inputs, limits, results, and errors.
+
+=head2 pt_flash_stable
+
+C<pt_flash_stable($mix, $z, $t, $p, $x, $y)>. Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test that rejects a false split. A hash ref with the keys v, z_liquid, z_vapor, phase and iterations; it also fills x and y. Phase is 0 (liquid), 1 (vapor), 2 (two-phase) or 3 (single). Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # phase: 2 v: 0.25024 iterations: 7
+
+=head2 pt_flash_stable_f32
+
+C<pt_flash_stable_f32> uses binary32. See L</pt_flash_stable> for inputs, limits, results, and errors.
+
 =head1 ERRORS
 
 Catch errors with C<eval>. Test object classes with C<< $error->isa(...) >>.

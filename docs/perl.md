@@ -171,6 +171,15 @@ Each example prints numbers with six significant digits.
 | [`bubble_pressure`](#bubble_pressure) | Finds the pressure where the first vapor forms from a liquid mixture. |
 | [`dew_pressure`](#dew_pressure) | Finds the pressure where the first liquid forms from a vapor mixture. |
 | [`pt_flash`](#pt_flash) | Finds how a feed divides into liquid and vapor at a set pressure and temperature. |
+| [`alpha_derivs`](#alpha_derivs) | Finds the alpha factor and its first two temperature derivatives for a chosen alpha form. |
+| [`pure_a_derivs`](#pure_a_derivs) | Finds the attraction parameter a(T) of a pure substance and its first two temperature derivatives with a chosen alpha form. |
+| [`pressure_alpha`](#pressure_alpha) | Finds the pressure of a pure substance at a molar volume with a chosen alpha form. |
+| [`z_alpha`](#z_alpha) | Finds the compressibility factor of a pure substance at a pressure with a chosen alpha form. |
+| [`ln_phi_alpha`](#ln_phi_alpha) | Finds the log fugacity coefficient and the compressibility factor of a pure substance with a chosen alpha form. |
+| [`mixture_pressure_alpha`](#mixture_pressure_alpha) | Finds the pressure of a mixture at a molar volume with one alpha form for each component. |
+| [`mixture_z_alpha`](#mixture_z_alpha) | Finds the compressibility factor of a mixture with one alpha form for each component. |
+| [`mixture_ln_phi_alpha`](#mixture_ln_phi_alpha) | Finds the log fugacity coefficients of the components of a mixture, and its compressibility factor, with one alpha form for each component. |
+| [`pt_flash_stable`](#pt_flash_stable) | Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test that rejects a false split. |
 
 Not in this language: abs acos alpha_batch cbrt components cos count deltas exp family force_scalar_kernel from_f64 is_finite kij ln ln_1p ln_phi_shift_batch ln_z_minus_b log_term m_factor_batch mul_add new reduced sqrt to_f64
 
@@ -1601,6 +1610,388 @@ phase: 2 v: 0.25024 iterations: 16
 ```
 
 **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### `alpha_derivs`
+
+**In plain words:** Finds the alpha factor and its first two temperature derivatives for a chosen alpha form.
+
+**Call:** `alpha_derivs($form, $f1, $f2, $f3, $tc, $t, $out)`. Use `alpha_derivs_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `form` | integer | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1, f2, f3` | number | no unit | Form parameters: L, M, N for Twu; c1, c2, c3 for Mathias-Copeman; ignored for form 0. | finite. |
+| `tc` | number | K | Critical temperature. | finite and > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `out` | array ref | 1, 1/K, 1/K^2 | Output array for alpha, d alpha/dT and d2 alpha/dT2. | at least 3 entries. |
+
+**Result:** The `out` array ref, filled with the three values (alpha, d alpha/dT, d2 alpha/dT2) in this order.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( alpha_derivs );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $d = alpha_derivs( 1, 0.3, 0.9, 2.0, 190.56, 150.0, [ 0, 0, 0 ] );
+printf "alpha: %.6g d1: %.6g d2: %.6g\n", @{$d};
+```
+
+```text
+alpha: 1.16517 d1: -0.00428003 d2: 1.15378e-05
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `pure_a_derivs`
+
+**In plain words:** Finds the attraction parameter a(T) of a pure substance and its first two temperature derivatives with a chosen alpha form.
+
+**Call:** `pure_a_derivs($family, $form, $f1, $f2, $f3, $comp, $t, $out)`. Use `pure_a_derivs_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | integer | code | Family: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. | 0 to 3. |
+| `form` | integer | code | Alpha form: 0 Redlich-Kwong 1949, 1 Twu, 2 Mathias-Copeman. | 0, 1 or 2. |
+| `f1, f2, f3` | number | no unit | Form parameters (see alpha_derivs). | finite. |
+| `comp` | hash ref | no unit | Component with `tc`, `pc` and `omega`. | tc, pc finite and > 0; omega in [-1, 3]. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `out` | array ref | Pa m^6/mol^2 and its derivatives | Output array for a, da/dT and d2a/dT2. | at least 3 entries. |
+
+**Result:** The `out` array ref, filled with a, da/dT and d2a/dT2 in this order.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( pure_a_derivs );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $d = pure_a_derivs( 2, 0, 0, 0, 0, $methane, 150.0, [ 0, 0, 0 ] );
+printf "a: %.6g da/dT: %.6g d2a/dT2: %.6g\n", @{$d};
+```
+
+```text
+a: 0.281306 da/dT: -0.000937686 d2a/dT2: 9.37686e-06
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `pressure_alpha`
+
+**In plain words:** Finds the pressure of a pure substance at a molar volume with a chosen alpha form.
+
+**Call:** `pressure_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $v)`. Use `pressure_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | integer | code | Family: 0 to 3. | 0 to 3. |
+| `form` | integer | code | Alpha form code. | 0, 1 or 2. |
+| `f1, f2, f3` | number | no unit | Form parameters. | finite. |
+| `comp` | hash ref | no unit | Component with `tc`, `pc` and `omega`. | tc, pc finite and > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `v` | number | m^3/mol | Molar volume. | finite and > 0. |
+
+**Result:** A number: the pressure in Pa.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( pressure_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $p = pressure_alpha( 2, 0, 0, 0, 0, $methane, 150.0, 2.0e-4 );
+printf "pressure: %.6g Pa\n", $p;
+```
+
+```text
+pressure: 1.57496e+06 Pa
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `z_alpha`
+
+**In plain words:** Finds the compressibility factor of a pure substance at a pressure with a chosen alpha form.
+
+**Call:** `z_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase)`. Use `z_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | integer | code | Family: 0 to 3. | 0 to 3. |
+| `form` | integer | code | Alpha form code. | 0, 1 or 2. |
+| `f1, f2, f3` | number | no unit | Form parameters. | finite. |
+| `comp` | hash ref | no unit | Component with `tc`, `pc` and `omega`. | tc, pc finite and > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `p` | number | Pa | Pressure. | finite and > 0. |
+| `phase` | integer | code | 0 liquid, 1 vapor. | 0 or 1. |
+
+**Result:** A number: the compressibility factor Z, dimensionless.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( z_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $z = z_alpha( 2, 0, 0, 0, 0, $methane, 150.0, 1.0e5, 1 );
+printf "z: %.6g\n", $z;
+```
+
+```text
+z: 0.983887
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `ln_phi_alpha`
+
+**In plain words:** Finds the log fugacity coefficient and the compressibility factor of a pure substance with a chosen alpha form.
+
+**Call:** `ln_phi_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase, $out)`. Use `ln_phi_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | integer | code | Family: 0 to 3. | 0 to 3. |
+| `form` | integer | code | Alpha form code. | 0, 1 or 2. |
+| `f1, f2, f3` | number | no unit | Form parameters. | finite. |
+| `comp` | hash ref | no unit | Component with `tc`, `pc` and `omega`. | tc, pc finite and > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `p` | number | Pa | Pressure. | finite and > 0. |
+| `phase` | integer | code | 0 liquid, 1 vapor. | 0 or 1. |
+| `out` | array ref | 1 | Output array for ln phi and Z. | at least 2 entries. |
+
+**Result:** The `out` array ref, filled with ln phi and Z in this order.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( ln_phi_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $r = ln_phi_alpha( 2, 0, 0, 0, 0, $methane, 150.0, 1.0e5, 1, [ 0, 0 ] );
+printf "ln_phi: %.6g z: %.6g\n", @{$r};
+```
+
+```text
+ln_phi: -0.0160238 z: 0.983887
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `mixture_pressure_alpha`
+
+**In plain words:** Finds the pressure of a mixture at a molar volume with one alpha form for each component.
+
+**Call:** `mixture_pressure_alpha($mix, $forms, $x, $t, $v)`. Use `mixture_pressure_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture with family, comps and kij. | a checked mixture. |
+| `forms` | array ref | no unit | Four numbers for each component: form code, f1, f2, f3. | 4 * n entries. |
+| `x` | array ref | 1 | Composition. | n entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `v` | number | m^3/mol | Molar volume. | finite and > 0. |
+
+**Result:** A number: the pressure in Pa.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( mixture_pressure_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $forms = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+my $p = mixture_pressure_alpha( $mix, $forms, [ 0.5, 0.5 ], 250.0, 1.0e-3 );
+printf "pressure: %.6g Pa\n", $p;
+```
+
+```text
+pressure: 1.76426e+06 Pa
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `mixture_z_alpha`
+
+**In plain words:** Finds the compressibility factor of a mixture with one alpha form for each component.
+
+**Call:** `mixture_z_alpha($mix, $forms, $x, $t, $p, $phase)`. Use `mixture_z_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture with family, comps and kij. | a checked mixture. |
+| `forms` | array ref | no unit | Four numbers for each component: form code, f1, f2, f3. | 4 * n entries. |
+| `x` | array ref | 1 | Composition. | n entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `p` | number | Pa | Pressure. | finite and > 0. |
+| `phase` | integer | code | 0 liquid, 1 vapor. | 0 or 1. |
+
+**Result:** A number: the compressibility factor Z, dimensionless.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( mixture_z_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $forms = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+my $z = mixture_z_alpha( $mix, $forms, [ 0.5, 0.5 ], 250.0, 1.0e5, 1 );
+printf "z: %.6g\n", $z;
+```
+
+```text
+z: 0.992046
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `mixture_ln_phi_alpha`
+
+**In plain words:** Finds the log fugacity coefficients of the components of a mixture, and its compressibility factor, with one alpha form for each component.
+
+**Call:** `mixture_ln_phi_alpha($mix, $forms, $x, $t, $p, $phase, $out)`. Use `mixture_ln_phi_alpha_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture with family, comps and kij. | a checked mixture. |
+| `forms` | array ref | no unit | Four numbers for each component: form code, f1, f2, f3. | 4 * n entries. |
+| `x` | array ref | 1 | Composition. | n entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `p` | number | Pa | Pressure. | finite and > 0. |
+| `phase` | integer | code | 0 liquid, 1 vapor. | 0 or 1. |
+| `out` | array ref | 1 | Output array: n log fugacity coefficients, then Z. | at least n + 1 entries. |
+
+**Result:** The `out` array ref, filled with n values of ln phi and then Z.
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( mixture_ln_phi_alpha );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $forms = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+my $r = mixture_ln_phi_alpha( $mix, $forms, [ 0.5, 0.5 ], 250.0, 1.0e5, 1, [ 0, 0, 0 ] );
+printf "ln_phi: %.6g %.6g z: %.6g\n", @{$r};
+```
+
+```text
+ln_phi: -0.00302985 -0.0128489 z: 0.992046
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `pt_flash_stable`
+
+**In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test that rejects a false split.
+
+**Call:** `pt_flash_stable($mix, $z, $t, $p, $x, $y)`. Use `pt_flash_stable_f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture with family, comps and kij. | a checked mixture. |
+| `z` | array ref | 1 | Feed composition. | n entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite and > 0. |
+| `p` | number | Pa | Pressure. | finite and > 0. |
+| `x` | array ref | 1 | Output liquid composition. | at least n + 1 entries. |
+| `y` | array ref | 1 | Output vapor composition. | at least n + 1 entries. |
+
+**Result:** A hash ref with the keys `v`, `z_liquid`, `z_vapor`, `phase` and `iterations`; it also fills `x` and `y`. Phase is 0 (liquid), 1 (vapor), 2 (two-phase) or 3 (single).
+
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( pt_flash_stable );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+
+my $x = [ 0, 0, 0 ];
+my $y = [ 0, 0, 0 ];
+my $r = pt_flash_stable( $mix, [ 0.5, 0.5 ], 200.0, 2000000.0, $x, $y );
+printf "phase: %d v: %.6g iterations: %d\n", @{$r}{qw( phase v iterations )};
+```
+
+```text
+phase: 2 v: 0.25024 iterations: 7
+```
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
 ## Numbers with an uncertainty
 
