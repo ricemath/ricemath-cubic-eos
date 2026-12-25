@@ -107,6 +107,41 @@ static mxArray *uresult(mxClassID cls, size_t width, size_t inputs, const char *
     mxSetField(out, 0, "inputs", list);
     return out;
 }
+static size_t count_input(double value) {
+    if (!isfinite(value) || value < 1 || value > 100000 || floor(value) != value) {
+        invalid("npoints must be a whole number from 1 through 100000"); }
+    return (size_t)value;
+}
+static int32_t branch_code(double value) {
+    if (value != 0 && value != 1) { invalid("branch must be 0 (bubble) or 1 (dew)"); }
+    return (int32_t)value;
+}
+static double as_double(size_t value) { return (double)value; }
+static double value_at(mxClassID cls, const void *data, size_t j) {
+    if (cls == mxSINGLE_CLASS) { return (double)((const float *)data)[j]; }
+    return ((const double *)data)[j];
+}
+static mxArray *scalar_result(mxClassID cls, double value) {
+    mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    put(out, 0, value);
+    return out;
+}
+static mxArray *column_result(mxClassID cls, size_t rows, const void *data) {
+    mxArray *out = mxCreateNumericMatrix((mwSize)rows, 1, cls, mxREAL);
+    for (size_t j = 0; j < rows; ++j) { put(out, (mwIndex)j, value_at(cls, data, j)); }
+    return out;
+}
+/* Copy row-major data with the given row stride into a rows x cols MATLAB matrix. */
+static mxArray *matrix_result(mxClassID cls, size_t rows, size_t cols, const void *data,
+                              size_t stride) {
+    mxArray *out = mxCreateNumericMatrix((mwSize)rows, (mwSize)cols, cls, mxREAL);
+    for (size_t r = 0; r < rows; ++r) {
+        for (size_t c = 0; c < cols; ++c) {
+            put(out, (mwIndex)(r + c * rows), value_at(cls, data, r * stride + c));
+        }
+    }
+    return out;
+}
 #include "ricemath_cubiceos_mex_table.h"
 static mxArray *evaluate_uncertain(const UEntry *entry, int nrhs, const mxArray *const *in,
                                    rm_cubiceos_error_detail *detail) {

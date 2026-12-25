@@ -256,9 +256,6 @@ def energy_inputs(name: str, suffix: str, real: str) -> tuple:
              f"    size_t n = components{suffix}(in, comps);",
              f"    {PREFIX}mixture{suffix} mixture = {{comps, n, vector(in[3], &empty),",
              "        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};"]
-    lines[-1] = lines[-1].replace("))};", "))};")
-    lines[-2:] = [f"    {PREFIX}mixture{suffix} mixture = {{comps, n, vector(in[3], &empty),",
-                  "        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};"]
     call = ["&mixture"]
     kinds = ENERGY[name]
     index = 5
@@ -313,8 +310,8 @@ def energy_adapter(name: str, *, single: bool) -> str:
         full = name == "full_phase_envelope"
         total = "2 * npoints + 1" if full else "npoints"
         lines += [f"    const size_t total = {total};",
-                  f"    {real} *points = ({real} *)mxCalloc(4 * total, sizeof({real}));",
-                  f"    {real} *incipient = ({real} *)mxCalloc(n * total, sizeof({real}));",
+                  f"    {real} *points = ({real} *)mxCalloc(4 * total, sizeof *points);",
+                  f"    {real} *incipient = ({real} *)mxCalloc(n * total, sizeof *incipient);",
                   f"    {real} values[11] = {{0}};",
                   "    size_t sizes[3] = {0, 0, 0};"]
         head = [c for c in call if c not in {"npoints"}]
@@ -331,10 +328,10 @@ def energy_adapter(name: str, *, single: bool) -> str:
                  '    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));',
                  '    mxSetField(result, 0, "incipient", '
                  "matrix_result(cls, sizes[0], n, incipient, n));",
-                 '    mxSetField(result, 0, "count", scalar_result(cls, (double)sizes[0]));']
+                 '    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));']
         if full:
             build += ['    mxSetField(result, 0, "critical_index", '
-                      "scalar_result(cls, (double)sizes[1] + 1));",
+                      "scalar_result(cls, as_double(sizes[1]) + 1));",
                       '    mxSetField(result, 0, "critical", '
                       "matrix_result(cls, 1, 3, values, 3));",
                       '    mxSetField(result, 0, "max_temperature", '
@@ -343,9 +340,9 @@ def energy_adapter(name: str, *, single: bool) -> str:
                       "matrix_result(cls, 1, 4, values + 7, 4));"]
         else:
             build += ['    mxSetField(result, 0, "max_temperature_index", '
-                      "scalar_result(cls, (double)sizes[1] + 1));",
+                      "scalar_result(cls, as_double(sizes[1]) + 1));",
                       '    mxSetField(result, 0, "max_pressure_index", '
-                      "scalar_result(cls, (double)sizes[2] + 1));"]
+                      "scalar_result(cls, as_double(sizes[2]) + 1));"]
         build = [*build]
     quoted = ", ".join(f'"{f}"' for f in fields)
     lines.append(f"    const char *fields[] = {{{quoted}}};")
