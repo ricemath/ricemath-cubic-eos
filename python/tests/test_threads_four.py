@@ -3,7 +3,7 @@
 Both tests run on the ordinary build and on the free-threaded build.
 """
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -29,14 +29,8 @@ def test_import_keeps_gil_off() -> None:
     """Given the GIL is off before the import, then it is still off after it."""
     if not hasattr(sys, "_is_gil_enabled"):
         pytest.skip("this Python has no sys._is_gil_enabled")
-    code = (
-        "import sys\n"
-        "if sys._is_gil_enabled():\n"
-        "    raise SystemExit(3)\n"
-        "import pyrmathcubiceos\n"
-        "raise SystemExit(4 if sys._is_gil_enabled() else 0)\n"
-    )
-    result = subprocess.run([sys.executable, "-X", "gil=0", "-c", code], check=False)
-    if result.returncode == 3:
-        pytest.skip("this Python build cannot turn the GIL off")
-    assert result.returncode == 0, "the import turned the GIL on"
+    if sys._is_gil_enabled():
+        pytest.skip("the GIL is on before the import")
+    sys.modules.pop("pyrmathcubiceos._native_pyo3", None)
+    importlib.import_module("pyrmathcubiceos._native_pyo3")
+    assert not sys._is_gil_enabled(), "the import turned the GIL on"
