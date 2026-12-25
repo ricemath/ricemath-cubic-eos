@@ -134,9 +134,14 @@ with Fixture_Tests;
 with Mixing_Rr_Tests;
 with Wilson_Tests;
 with Wilson_Saturation_Tests;
+with Wilson_Flash_Tests;
 with Fugacity_Tests;
 with Flash_Tests;
 with Alpha_Tests;
+with Stability_Tests;
+with Pure_Saturation_Tests;
+with Mix_Saturation_Tests;
+with Flash_Stable_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -146,9 +151,16 @@ procedure Run_Tests is
    package Wilson_Caller is new AUnit.Test_Caller (Wilson_Tests.Test);
    package Wilson_Sat_Caller is new
      AUnit.Test_Caller (Wilson_Saturation_Tests.Test);
+   package Wilson_Flash_Caller is new
+     AUnit.Test_Caller (Wilson_Flash_Tests.Test);
    package Fugacity_Caller is new AUnit.Test_Caller (Fugacity_Tests.Test);
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
    package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
+   package Stability_Caller is new AUnit.Test_Caller (Stability_Tests.Test);
+   package Fl_Stable_Caller is new AUnit.Test_Caller (Flash_Stable_Tests.Test);
+   package Mix_Sat_Caller is new AUnit.Test_Caller (Mix_Saturation_Tests.Test);
+   package Pure_Sat_Caller is new
+     AUnit.Test_Caller (Pure_Saturation_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -208,6 +220,14 @@ procedure Run_Tests is
            ("Given f32 Wilson T rows, when replayed, then bounds hold",
             Wilson_Saturation_Tests.Replay_F32'Access));
       Result.Add_Test
+        (Wilson_Flash_Caller.Create
+           ("Given f64 Wilson flash rows, when replayed, then bounds hold",
+            Wilson_Flash_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Wilson_Flash_Caller.Create
+           ("Given f32 Wilson flash rows, when replayed, then bounds hold",
+            Wilson_Flash_Tests.Replay_F32'Access));
+      Result.Add_Test
         (Fugacity_Caller.Create
            ("Given f64 fugacity rows, when replayed, then bounds hold",
             Fugacity_Tests.Replay_F64'Access));
@@ -231,6 +251,38 @@ procedure Run_Tests is
         (Alpha_Caller.Create
            ("Given f32 alpha rows, when replayed, then bounds hold",
             Alpha_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Stability_Caller.Create
+           ("Given f64 stability rows, when replayed, then bounds hold",
+            Stability_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Stability_Caller.Create
+           ("Given f32 stability rows, when replayed, then bounds hold",
+            Stability_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Pure_Sat_Caller.Create
+           ("Given f64 pure saturation rows, when replayed, then bounds hold",
+            Pure_Saturation_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Pure_Sat_Caller.Create
+           ("Given f32 pure saturation rows, when replayed, then bounds hold",
+            Pure_Saturation_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Mix_Sat_Caller.Create
+           ("Given f64 mixture saturation rows, when replayed, bounds hold",
+            Mix_Saturation_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Mix_Sat_Caller.Create
+           ("Given f32 mixture saturation rows, when replayed, bounds hold",
+            Mix_Saturation_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Fl_Stable_Caller.Create
+           ("Given f64 stable flash rows, when replayed, bounds hold",
+            Flash_Stable_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Fl_Stable_Caller.Create
+           ("Given f32 stable flash rows, when replayed, bounds hold",
+            Flash_Stable_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

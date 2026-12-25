@@ -6,6 +6,9 @@
 ## Unreleased
 
 - C library: export `ph_flash`, `ps_flash`, `critical_point`, `critical_point_from`, `phase_envelope`, `phase_envelope_with_options` and `full_phase_envelope` for `double` and `float`, with status code, error detail, caller buffers and a length function (`rm_cubiceos_phase_envelope_size`). None of these Rust functions has an uncertainty, so there is no `_u` or `_propagate` form. Language wrappers follow in later tasks.
+- Ada: add `Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Mixture_Pressure_Alpha`, `Mixture_Z_Alpha`, `Mixture_Ln_Phi_Alpha`, `Tangent_Plane_Distance`, `Stability_Test`, `Saturation_Pressure`, `Saturation_Z` and `Saturation_Temperature`, each replayed against its reference data.
+- Ada: add `Bubble_Pressure`, `Dew_Pressure` and `Pt_Flash_Stable` with f64 and f32 replay tests; the Ada coverage test now lists only `ge_params` and `ge_ln_phi` as open.
+- Ada: add `Wilson_Bubble_Pressure`, `Wilson_Dew_Pressure`, `Wilson_Vapor_Fraction` and `Wilson_Flash` with replay tests from `tests/data/wilson_saturation*.tsv` and `tests/data/wilson_flash*.tsv`.
 - C#: methods accept `Measured` numbers under the same name and give an `UncertainResult` with the gradient and warnings; the `Propagate` methods take spans and a correlation matrix. Plain calls do not change.
 - Ada: add `Uncertain_Alpha` with measured overloads of `Alpha_Derivs` and `Pure_A_Derivs` (output `Which`: value, `D1`, `D2`; Mathias-Copeman seam); tested against the Rust core in `tests/ada_uncertain_alpha.rs`, which the gate runs. The coverage test lists the six functions without a plain Ada form, each with its reason. Plain calls do not change.
 - Ada: add `Uncertain_Roots` with measured overloads of `Z_Roots` (root `Index`), `Z_Phase` and `Ln_Phi_Shift`; the plain calls do not change.
@@ -57,9 +60,18 @@
 
 - Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
 - The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
-- Read the new [function reference](docs/pages/functions.md) for plain explanations,
-  input limits, units, results and errors.
+
+## 0.1.2 — Rust and Python — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. Read the [function reference](docs/pages/functions.md).
+- Rust: new module `batch` with `m_factor_batch`, `alpha_batch` and `ln_phi_shift_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and does not write the output. `batch_kernel` gives the name of the code that the batch functions use.
+- No change to the other functions or their results. The Python package has no batch functions.
 - Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## 0.1.1 — Python — 2026-12-13
 

@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     for label, path in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
@@ -24,6 +24,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("COBOL", "cobol/README.md"),
     )
 )
 FOOTER = (

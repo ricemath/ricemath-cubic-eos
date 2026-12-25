@@ -1,13 +1,16 @@
 with Ricemath_Cubic_Eos.Float_Ops;
 with Ricemath_Cubic_Eos.Eos;
+with Ricemath_Cubic_Eos.Rachford_Rice;
 
 package body Ricemath_Cubic_Eos.Wilson
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: the unit uses float arithmetic and library math.
    subtype Result is N.Scalar_Result;
+   Ok : constant Error := (Success, 0, 0, "");
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
+   package RR is new Rachford_Rice (Real, N);
 
    --  5.373 (1 + omega) in Long_Float, rounded once to Real.
    function Factor (Omega : Real) return Real
@@ -231,4 +234,150 @@ is
    function Wilson_Dew_Temperature
      (Comps : N.Component_Array; Y : N.Real_Array; P : Real) return Result
    is (Saturation_Temperature (Comps, Y, P, True));
+
+   function Saturation_Pressure
+     (Comps : N.Component_Array; F : N.Real_Array; T : Real; Dew : Boolean)
+      return Result;
+   function Saturation_Pressure
+     (Comps : N.Component_Array; F : N.Real_Array; T : Real; Dew : Boolean)
+      return Result
+   is
+      Total : Real;
+      Sum   : Real := 0.0;
+   begin
+      for C of Comps loop
+         declare
+            Fault : constant Error := E.Check_Component (C);
+         begin
+            if Fault.Kind /= Success then
+               return E.From_Error (Fault);
+            end if;
+         end;
+      end loop;
+      declare
+         Fr : constant Result :=
+           E.Check_Fractions ((if Dew then "y" else "x"), F, Comps'Length);
+         Ft : constant Error := E.Check_Positive ("t", T);
+      begin
+         if Fr.Kind /= Success then
+            return Fr;
+         elsif Ft.Kind /= Success then
+            return E.From_Error (Ft);
+         end if;
+         Total := Fr.Value;
+      end;
+      for I in Comps'Range loop
+         if F (F'First + I - 1) > 0.0 then
+            declare
+               P : constant Result := Wilson_Pressure (Comps (I), T);
+               A : constant Real := F (F'First + I - 1) / Total;
+            begin
+               if P.Kind /= Success then
+                  return P;
+               end if;
+               Sum := Sum + (if Dew then A / P.Value else A * P.Value);
+            end;
+         end if;
+      end loop;
+      return E.Value (if Dew then 1.0 / Sum else Sum);
+   end Saturation_Pressure;
+
+   function Wilson_Bubble_Pressure
+     (Comps : N.Component_Array; X : N.Real_Array; T : Real) return Result
+   is (Saturation_Pressure (Comps, X, T, False));
+
+   function Wilson_Dew_Pressure
+     (Comps : N.Component_Array; Y : N.Real_Array; T : Real) return Result
+   is (Saturation_Pressure (Comps, Y, T, True));
+
+   --  Shared checks of the flash pair: comps, z, t, p, then k length.
+   function Flash_Inputs
+     (Comps : N.Component_Array;
+      Z     : N.Real_Array;
+      T, P  : Real;
+      K_Len : Natural) return Error;
+   function Flash_Inputs
+     (Comps : N.Component_Array;
+      Z     : N.Real_Array;
+      T, P  : Real;
+      K_Len : Natural) return Error is
+   begin
+      if Comps'Length = 0 then
+         return Invalid ("comps", "must not be empty");
+      end if;
+      declare
+         Fr : constant Result := E.Check_Fractions ("z", Z, Comps'Length);
+      begin
+         if Fr.Kind /= Success then
+            return Fr.Fault;
+         end if;
+      end;
+      declare
+         Ft : constant Error := E.Check_Positive ("t", T);
+         Fp : constant Error := E.Check_Positive ("p", P);
+      begin
+         if Ft.Kind /= Success then
+            return Ft;
+         elsif Fp.Kind /= Success then
+            return Fp;
+         end if;
+      end;
+      if K_Len < Comps'Length then
+         return Invalid ("k", "needs one entry per component");
+      end if;
+      return Ok;
+   end Flash_Inputs;
+
+   function Wilson_Vapor_Fraction
+     (Comps : N.Component_Array;
+      Z     : N.Real_Array;
+      T, P  : Real;
+      K     : in out N.Real_Array) return Result
+   is
+      Fault : constant Error := Flash_Inputs (Comps, Z, T, P, K'Length);
+   begin
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      end if;
+      for I in Comps'Range loop
+         declare
+            Item : constant Result := Wilson_K (Comps (I), T, P);
+         begin
+            if Item.Kind /= Success then
+               return Item;
+            end if;
+            K (K'First + I - 1) := Item.Value;
+         end;
+      end loop;
+      return RR.Rachford_Rice (Z, K (K'First .. K'First + Comps'Length - 1));
+   end Wilson_Vapor_Fraction;
+
+   function Wilson_Flash
+     (Comps   : N.Component_Array;
+      Z       : N.Real_Array;
+      T, P    : Real;
+      K, X, Y : in out N.Real_Array) return Result
+   is
+      Fault : constant Error := Flash_Inputs (Comps, Z, T, P, K'Length);
+   begin
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      elsif X'Length < Comps'Length then
+         return E.From_Error (Invalid ("x", "needs one entry per component"));
+      elsif Y'Length < Comps'Length then
+         return E.From_Error (Invalid ("y", "needs one entry per component"));
+      end if;
+      declare
+         V : constant Result := Wilson_Vapor_Fraction (Comps, Z, T, P, K);
+         F : Error := Ok;
+      begin
+         if V.Kind /= Success then
+            return V;
+         end if;
+         F :=
+           RR.Phase_Compositions
+             (Z, K (K'First .. K'First + Comps'Length - 1), V.Value, X, Y);
+         return (if F.Kind /= Success then E.From_Error (F) else V);
+      end;
+   end Wilson_Flash;
 end Ricemath_Cubic_Eos.Wilson;

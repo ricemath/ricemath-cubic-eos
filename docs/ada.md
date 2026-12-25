@@ -1,6 +1,6 @@
 # Ada user guide for ricemath_cubic_eos
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cubic-eos/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-cubic-eos/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cubic-eos/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-cubic-eos/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -14,18 +14,21 @@ It is written in Ada 2022 and has no library dependency.
 
 ## Install
 
-With Alire, add the crate to your project:
+Make a copy of this repository. Then use one of these two ways.
+
+With Alire, add the crate `ricemath_cubic_eos` (the name in `ada/alire.toml`) and point to the `ada` folder of the copy:
 
 ```sh
-alr with ricemath_cubic_eos
+alr with ricemath_cubic_eos --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or add the project file to your own project file:
 
 ```ada
 with "path/to/ricemath-cubic-eos/ada/ricemath_cubic_eos.gpr";
 ```
 
+The crate is not in the Alire index yet, so `alr with ricemath_cubic_eos` without `--use` does not work.
 Build with `gprbuild -P your_project.gpr`. The library uses `Ada 2022` (`-gnat2022`).
 The tests need AUnit; the library does not.
 
@@ -169,7 +172,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature, wilson_vapor_fraction, wilson_flash, tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: ge_params, ge_ln_phi, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.
@@ -578,6 +581,58 @@ LnK : constant N.Scalar_Result := W.Wilson_Ln_K ((190.0, 4.6e6, 0.01), 150.0, 1.
 Ps : constant N.Scalar_Result := W.Wilson_Pressure ((190.0, 4.6e6, 0.01), 150.0);
 ```
 
+### wilson_bubble_pressure, Wilson_Bubble_Pressure
+
+**In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Bubble_Pressure (Comps : N.Component_Array; X : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** `T` in K above 0. `X` holds one amount per component; the amounts are normalized. The result is in Pa.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega`, `x` or `t`, in this order; `No_Value` for a result that is not finite.
+
+```ada
+P : constant N.Scalar_Result :=
+  W.Wilson_Bubble_Pressure ([(300.0, 4.0e6, 0.1)], [2.0], 300.0);
+```
+
+### wilson_dew_pressure, Wilson_Dew_Pressure
+
+**In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Dew_Pressure (Comps : N.Component_Array; Y : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** As `Wilson_Bubble_Pressure`, with vapor amounts `Y`.
+**Errors:** As `Wilson_Bubble_Pressure`; the bad input is named `y`.
+
+```ada
+P : constant N.Scalar_Result :=
+  W.Wilson_Dew_Pressure ([(300.0, 4.0e6, 0.1)], [1.0], 300.0);
+```
+
+### wilson_vapor_fraction, Wilson_Vapor_Fraction
+
+**In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
+
+**Ada call:** `function Wilson_Vapor_Fraction (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
+**Units:** `T` in K, `P` in Pa. `K` receives one dimensionless K value per component. The result is dimensionless and can be outside 0 to 1.
+**Errors:** `Invalid_Input` for `comps`, `z`, `t`, `p` or `k` (too short), in this order; the errors of `Wilson_K` and `Rachford_Rice` pass through.
+
+```ada
+V : constant N.Scalar_Result :=
+  W.Wilson_Vapor_Fraction (Cs, [0.4, 0.6], 250.0, 5.0e5, K);
+```
+
+### wilson_flash, Wilson_Flash
+
+**In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
+
+**Ada call:** `function Wilson_Flash (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K, X, Y : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
+**Units:** As `Wilson_Vapor_Fraction`. `X` and `Y` receive the dimensionless compositions.
+**Errors:** As `Wilson_Vapor_Fraction`, then `x` or `y` (too short).
+
+```ada
+V : constant N.Scalar_Result :=
+  W.Wilson_Flash (Cs, [0.4, 0.6], 250.0, 5.0e5, K, X, Y);
+```
+
 ### wilson_bubble_temperature, Wilson_Bubble_Temperature
 
 **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
@@ -634,9 +689,9 @@ R : constant A.Derivs_Result :=
 --  R.Item.Value = 0.30129834339970 (row of tests/data/alpha.tsv)
 ```
 
-### Functions Ada does not offer yet
+### Functions with another form in Ada
 
-`saturation_temperature`, `saturation_z`, `stability_test`, `tangent_plane_distance`, `pt_flash_stable`, `bubble_pressure`, `dew_pressure`, `saturation_pressure`, `ln_phi_alpha`, `mixture_ln_phi_alpha`, `mixture_pressure_alpha`, `mixture_z_alpha`, `pressure_alpha`, `z_alpha`, `wilson_bubble_pressure`, `wilson_dew_pressure`, `wilson_flash` and `wilson_vapor_fraction` are not in the Ada folder yet (no other Ada name exists for them); the task that adds them is still open.
+The Ada folder has `Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Mixture_Pressure_Alpha`, `Mixture_Z_Alpha`, `Mixture_Ln_Phi_Alpha` (package `Alpha`), `Tangent_Plane_Distance`, `Stability_Test`, `Saturation_Pressure`, `Saturation_Z`, `Saturation_Temperature`, `Bubble_Pressure` and `Dew_Pressure` (package `Fugacity`), `Wilson_Bubble_Pressure`, `Wilson_Dew_Pressure`, `Wilson_Vapor_Fraction` and `Wilson_Flash` (package `Wilson`) and `Pt_Flash_Stable` (package `Flash`). The comment above each declaration in the spec gives the units and errors. Each is replayed against its file in `tests/data/`.
 
 ## Flash
 
@@ -650,6 +705,102 @@ R : constant A.Derivs_Result :=
 
 ```ada
 Fault : constant Error := Fl.Pt_Flash (Mix, Z, 250.0, 2.0e6, Work6, X, Y, Outcome);
+```
+
+### pt_flash_stable, Pt_Flash_Stable
+
+**In plain words:** Divides a feed into liquid and vapor after a stability test. A stable feed gives one phase. Use it when you do not know if the feed splits.
+
+**Ada call:** `function Pt_Flash_Stable (Mix : N.Mixture; Z : N.Real_Array; T, P : Real; Work : in out N.Real_Array; X, Y : in out N.Real_Array; Result : out N.Flash) return Error` in `Flash`.
+**Units:** As `Pt_Flash`, but `Work` has at least `n * n + 12 * n` entries.
+**Errors:** `Invalid_Input` for `z`, `t`, `p`, `work`, `x` or `y`, in this order; errors of `Stability_Test`, `Z_Phase` and `Ln_Phi` pass through; `No_Value` for a result that is not finite; `No_Convergence` for a failed line search or after 500 steps. A stable feed gives `Single` with a NaN vapor fraction.
+
+```ada
+Fault : constant Error := Fl.Pt_Flash_Stable (Mix, Z, 300.0, 1.0e6, Work, X, Y, Outcome);
+```
+
+### bubble_pressure, Bubble_Pressure
+
+**In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Ada call:** `function Bubble_Pressure (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Y : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** The result is in Pa. `X` holds liquid amounts (normalized). `T` in K above 0. `Work` has at least `Saturation_Work * n` entries. `Y` has at least n entries and receives the normalized incipient vapor.
+**Errors:** `Invalid_Input` for `x`, `t`, `work` or `y`, in this order; errors of the mixture pass through; `No_Value` for a trivial solution, a result that is not finite, or `T` at or above `Tc` for one component; `No_Convergence` after 500 steps.
+
+```ada
+P : constant N.Scalar_Result := F.Bubble_Pressure (Mix, X, 300.0, Work, Y);
+```
+
+### dew_pressure, Dew_Pressure
+
+**In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Ada call:** `function Dew_Pressure (Mix : N.Mixture; Y : N.Real_Array; T : Real; Work : in out N.Real_Array; X : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** As `Bubble_Pressure`, with vapor amounts `Y`; `X` receives the normalized incipient liquid.
+**Errors:** As `Bubble_Pressure`; the checks name `y`, `t`, `work` and `x` in this order.
+
+```ada
+P : constant N.Scalar_Result := F.Dew_Pressure (Mix, Y, 300.0, Work, X);
+```
+
+### tangent_plane_distance, Tangent_Plane_Distance
+
+**In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
+**Ada call:** `function Tangent_Plane_Distance (Mix : N.Mixture; Z, W : N.Real_Array; T, P : Real; Work : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K, `P` in Pa, both above 0. `Z` is the feed and `W` the trial amounts. `Work` has at least `5 * n` entries. The result has no unit.
+**Errors:** `Invalid_Input` for `z`, `w`, `t`, `p` or `work`, in this order; `No_Value` for a trial amount above 0 where the feed is 0, or a result that is not finite.
+
+```ada
+D : constant N.Scalar_Result := F.Tangent_Plane_Distance (Mix, Z, W, 300.0, 1.0e6, Work);
+```
+
+### stability_test, Stability_Test
+
+**In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+**Ada call:** `function Stability_Test (Mix : N.Mixture; Z : N.Real_Array; T, P : Real; Work : in out N.Real_Array; Output : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K, `P` in Pa, both above 0. `Work` has at least `6 * n` entries. `Output` has at least n entries and receives the trial composition. The result is the lowest trial value; 0 is the trivial solution.
+**Errors:** `Invalid_Input` for `z`, `t`, `p`, `work` or `out`, in this order; `No_Convergence` after 500 steps; `No_Value` for a result that is not finite.
+
+```ada
+V : constant N.Scalar_Result := F.Stability_Test (Mix, Z, 300.0, 1.0e6, Work, Trial);
+```
+
+### saturation_pressure, Saturation_Pressure
+
+**In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
+**Ada call:** `function Saturation_Pressure (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K above 0 and below `Comp.Tc`. The result is in Pa.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega` or `t`, in this order; `No_Value` for `T` at or above `Tc`, or no two roots; `No_Convergence` after 100 steps.
+
+```ada
+P : constant N.Scalar_Result := F.Saturation_Pressure (Pr, Comp, 140.0);
+```
+
+### saturation_z, Saturation_Z
+
+**In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+**Ada call:** `function Saturation_Z (Model : Family; Comp : N.Component; T : Real; Liquid, Vapor : out Real) return Error` in `Fugacity`.
+**Units:** `T` in K. `Liquid` and `Vapor` are compressibility factors; both are 0.0 on an error.
+**Errors:** As `Saturation_Pressure`.
+
+```ada
+Fault : constant Error := F.Saturation_Z (Pr, Comp, 140.0, Zl, Zv);
+```
+
+### saturation_temperature, Saturation_Temperature
+
+**In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
+**Ada call:** `function Saturation_Temperature (Model : Family; Comp : N.Component; P : Real) return N.Scalar_Result` in `Fugacity`.
+**Units:** `P` in Pa above 0 and below `Comp.Pc`. The result is in K.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega` or `p`, in this order; `No_Value` for `P` at or above `Pc`; `No_Convergence` after 100 steps.
+
+```ada
+T : constant N.Scalar_Result := F.Saturation_Temperature (Pr, Comp, 1.0e5);
 ```
 
 ## Number operations
