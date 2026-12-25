@@ -361,7 +361,7 @@ function setupCalls(source) {
 const aptTools = {
   'c++': 'build-essential', cc: 'build-essential', gcc: 'build-essential',
   'g++': 'build-essential', nm: 'binutils', 'clang-tidy': 'clang-tidy',
-  cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  cppcheck: 'cppcheck', cobc: 'gnucobol', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
