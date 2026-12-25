@@ -90,23 +90,25 @@ is
 
          when A.Mathias_Copeman =>
             declare
-               C1 : constant Long_Float := Ops.To_F64 (Form.P1);
-               C2 : constant Long_Float :=
+               C1   : constant Long_Float := Ops.To_F64 (Form.P1);
+               C2   : constant Long_Float :=
                  (if Hi then 0.0 else Ops.To_F64 (Form.P2));
-               C3 : constant Long_Float :=
+               C3   : constant Long_Float :=
                  (if Hi then 0.0 else Ops.To_F64 (Form.P3));
-               S  : constant Long_Float := LF.Sqrt (U);
-               W  : constant Long_Float := 1.0 - S;
-               F  : constant Long_Float := 1.0 + W * (C1 + W * (C2 + W * C3));
-               Fw : constant Long_Float := C1 + W * (2.0 * C2 + W * 3.0 * C3);
-               Fww : constant Long_Float := 2.0 * C2 + 6.0 * C3 * W;
+               S    : constant Long_Float := LF.Sqrt (U);
+               W    : constant Long_Float := 1.0 - S;
+               F    : constant Long_Float :=
+                 1.0 + W * (C1 + W * (C2 + W * C3));
+               Fw   : constant Long_Float :=
+                 C1 + W * (2.0 * C2 + W * 3.0 * C3);
+               Fww  : constant Long_Float := 2.0 * C2 + 6.0 * C3 * W;
                Fwww : constant Long_Float := 6.0 * C3;
-               W1 : constant Long_Float := -0.5 / S;
-               W2 : constant Long_Float := 0.25 / (S * U);
-               W3 : constant Long_Float := -0.375 / (S * U * U);
-               F1 : constant Long_Float := Fw * W1;
-               F2 : constant Long_Float := Fww * W1 * W1 + Fw * W2;
-               F3 : constant Long_Float :=
+               W1   : constant Long_Float := -0.5 / S;
+               W2   : constant Long_Float := 0.25 / (S * U);
+               W3   : constant Long_Float := -0.375 / (S * U * U);
+               F1   : constant Long_Float := Fw * W1;
+               F2   : constant Long_Float := Fww * W1 * W1 + Fw * W2;
+               F3   : constant Long_Float :=
                  Fwww * W1 * W1 * W1 + 3.0 * Fww * W1 * W2 + Fw * W3;
             begin
                return
@@ -252,16 +254,16 @@ is
          return Failed (Plain.Fault);
       end if;
       declare
-         Plain_Value : constant Real :=
+         Plain_Value  : constant Real :=
            (case Which is
               when Value_Output => Plain.Item.Value,
               when D1_Output    => Plain.Item.D1,
               when D2_Output    => Plain.Item.D2);
          Nominal_Eval : constant Eval :=
            Evaluate (Form, Model, Pure, Which, X, Nominal);
-         G    : Vec := Nominal_Eval.G;
-         Sd   : Long_Float := Std_Of (Count, G, U1, Corr);
-         Near : Natural := 0;
+         G            : Vec := Nominal_Eval.G;
+         Sd           : Long_Float := Std_Of (Count, G, U1, Corr);
+         Near         : Natural := 0;
       begin
          for I in 1 .. Count loop
             declare
@@ -285,16 +287,18 @@ is
                   then 0.0
                   else Ops.To_F64 (Corr (Corr'First + (Ti - 1) * Count)));
                Var : constant Long_Float :=
-                 U1 (Ti) * U1 (Ti) + U1 (1) * U1 (1)
+                 U1 (Ti)
+                 * U1 (Ti)
+                 + U1 (1) * U1 (1)
                  - 2.0 * Rho * U1 (Ti) * U1 (1);
             begin
                if Var > 0.0
                  and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
                then
                   declare
-                     Xs   : Vec := X;
-                     G0   : Eval;
-                     G1   : Eval;
+                     Xs      : Vec := X;
+                     G0      : Eval;
+                     G1      : Eval;
                      Seam_Hi : Eval;
                      Seam_Lo : Eval;
                   begin
@@ -304,13 +308,14 @@ is
                      Seam_Hi := Evaluate (Form, Model, Pure, Which, Xs, High);
                      Seam_Lo := Evaluate (Form, Model, Pure, Which, Xs, Low);
                      declare
-                        S0   : constant Long_Float :=
+                        S0     : constant Long_Float :=
                           Std_Of (Count, G0.G, U1, Corr);
-                        S1   : constant Long_Float :=
+                        S1     : constant Long_Float :=
                           Std_Of (Count, G1.G, U1, Corr);
-                        Step : constant Long_Float :=
+                        Step   : constant Long_Float :=
                           abs (Seam_Hi.Val - Seam_Lo.Val);
-                        Big  : constant Long_Float := Long_Float'Max (S0, S1);
+                        Big    : constant Long_Float :=
+                          Long_Float'Max (S0, S1);
                         Chosen : constant Vec :=
                           (if S0 >= S1 then G0.G else G1.G);
                         Scale  : constant Long_Float :=
@@ -365,8 +370,16 @@ is
             end loop;
             if Near = 0 then
                return
-                 (Success, Count, 0, 0, False, Plain_Value, Sd_R, Grad,
-                  Normal, "");
+                 (Success,
+                  Count,
+                  0,
+                  0,
+                  False,
+                  Plain_Value,
+                  Sd_R,
+                  Grad,
+                  Normal,
+                  "");
             end if;
             return
               (Success,
