@@ -931,6 +931,8 @@ either sign. Input checks do not establish a model's physical validity range.
 
 ## Uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 Existing formulas do not change. A function with a name that ends in `_U` is a separate function
 for a measured input. The same name cannot do both, because a cell holds one number.
 

@@ -595,6 +595,8 @@ Not in this language: deltas, family, components, count, kij, log_term, ln_z_min
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 Every call above has a paired call with the same name. It takes one measured number for each real
 input, in the same order, and gives a value, a standard deviation and a gradient. The plain calls do
 not change.

@@ -1932,6 +1932,8 @@ assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 
 ## Numbers with an uncertainty (Rust)
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 Each plain function above keeps its form. These functions are for a caller who also knows the standard deviation of an input. Each `_u` function takes one measured number (value and standard deviation) for each real input, in the order of the plain function. Each `_propagate` function takes arrays of values and standard deviations, an optional correlation matrix, and also returns the full gradient. The value of the result has the same bits as the plain result. A warning `near_limit` means that the value plus or minus 2 standard deviations leaves the range of an input, or comes close to a place where the formula changes (corner). At a jump of the formula the output is unavailable: a function with one output gives an error. Functions of the groups roots, alpha, volume, wilson and fugacity follow in later rows.
 
 ### exact

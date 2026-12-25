@@ -1604,6 +1604,8 @@ phase: 2 v: 0.25024 iterations: 16
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 This section is optional. The plain calls above do not change. A plain call gives the same result bits, the same errors and the same types as before.
 
 Use the same function names to give an input a standard deviation. Write the input as a `{ value => ..., std_dev => ... }` hash reference. You can mix records and plain numbers in one call, in the plain argument order. A plain number is exact (standard deviation 0). The binding looks at a record only when an argument is not a number. The functions with this feature are `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`, `z_roots`, `z_phase`, `ln_phi_shift`, `wilson_k`, `wilson_ln_k`, `wilson_pressure`, `saturation_pressure`, `saturation_z` and `saturation_temperature`, and their `_f32` twins.

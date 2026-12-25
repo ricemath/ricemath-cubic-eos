@@ -734,6 +734,8 @@ Text : constant String := Display (Invalid ("t", "must be above 0"));
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 The plain calls above do not change. This section is for callers who have a
 standard deviation for each input. Instantiate `Ricemath_Cubic_Eos.Uncertain`
 over a `Wilson` instance. It adds `Measured` (`Value` and `Std_Dev`, in the units of

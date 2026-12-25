@@ -92,7 +92,7 @@ fn rust_output_on_the_page_is_the_real_output() -> Result<(), UncertainError> {
 #[test]
 fn plain_value_and_uncertain_value_have_the_same_bits() -> Result<(), UncertainError> {
     let comp = eos::Component { tc: 190.564, pc: 4.5992e6, omega: 0.011_42 };
-    let plain = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
+    let plain: f64 = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
     let exact = |x: f64| Measured::exact(x);
     let same = eos::eos::pure_a_u(
         eos::Family::Pr,
@@ -139,11 +139,11 @@ fn code_of_other_languages_is_on_their_pages() {
     lines_are_in("java", 0, include_str!("../java/README.md"));
     let text = blocks("text");
     let wasm = compact(include_str!("../docs/wasm.md"));
-    for line in text[2].lines() {
+    for line in text[1].lines() {
         assert!(wasm.contains(&compact(line)), "output not on the wasm page: {line}");
     }
     let java = compact(include_str!("../java/README.md"));
-    for line in text[3].lines() {
+    for line in text[2].lines() {
         assert!(java.contains(&compact(line)), "output not on the java page: {line}");
     }
 }

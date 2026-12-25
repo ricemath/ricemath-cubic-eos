@@ -2869,6 +2869,8 @@ Newton steps. The trials do not prove global stability. The split has a 500-step
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 This section is optional. The plain calls above do not change. Include `ricemath_cubic_eos_uncertain.h` (it includes `ricemath_cubiceos.h`) to give each real input a standard deviation and to get a standard deviation with each result. The release archive holds both headers in `include/`.
 
 ### Plain and measured calls side by side
