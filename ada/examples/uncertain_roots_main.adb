@@ -12,7 +12,7 @@ procedure Uncertain_Roots_Main is
    package E is new Ricemath_Cubic_Eos.Eos (Long_Float, N);
    package Z is new Ricemath_Cubic_Eos.Roots (Long_Float, N);
    package V is new Ricemath_Cubic_Eos.Volume (Long_Float, N);
-   package UR is new Uncertain_Roots (Long_Float, N, E, Z, V);
+   package UR is new Ricemath_Cubic_Eos.Uncertain_Roots (Long_Float, N, E, Z, V);
    use UR;
    use Ricemath_Cubic_Eos;
 
