@@ -379,3 +379,9 @@ PUBLIC: dict[str, collections.abc.Callable[..., object]] = {
     for name, params in FUNCTIONS.items()
     for suffix in ("", "_f32")
 }
+
+# The energy flash, critical point and envelope functions have their own module; it needs the
+# names above, so it is imported last.
+from pyrmathcubiceos import _energy  # noqa: E402
+
+PUBLIC.update(_energy.build())

@@ -15,6 +15,13 @@ from pyrmathcubiceos._functions import (
     Phase,
     Roots,
 )
+from pyrmathcubiceos._energy import (
+    CriticalPoint,
+    EnergyFlash,
+    EnvelopePoint,
+    FullPhaseEnvelope,
+    PhaseEnvelope,
+)
 from pyrmathcubiceos._native import LibraryNotFoundError
 from pyrmathcubiceos._uncertain import NearLimitWarning, UncertainRoots, UncertainTuple
 
@@ -102,6 +109,20 @@ bubble_pressure = _IMPL["bubble_pressure"]
 bubble_pressure_f32 = _IMPL["bubble_pressure_f32"]
 dew_pressure = _IMPL["dew_pressure"]
 dew_pressure_f32 = _IMPL["dew_pressure_f32"]
+ph_flash = _IMPL["ph_flash"]
+ph_flash_f32 = _IMPL["ph_flash_f32"]
+ps_flash = _IMPL["ps_flash"]
+ps_flash_f32 = _IMPL["ps_flash_f32"]
+critical_point = _IMPL["critical_point"]
+critical_point_f32 = _IMPL["critical_point_f32"]
+critical_point_from = _IMPL["critical_point_from"]
+critical_point_from_f32 = _IMPL["critical_point_from_f32"]
+phase_envelope = _IMPL["phase_envelope"]
+phase_envelope_f32 = _IMPL["phase_envelope_f32"]
+phase_envelope_with_options = _IMPL["phase_envelope_with_options"]
+phase_envelope_with_options_f32 = _IMPL["phase_envelope_with_options_f32"]
+full_phase_envelope = _IMPL["full_phase_envelope"]
+full_phase_envelope_f32 = _IMPL["full_phase_envelope_f32"]
 pt_flash = _IMPL["pt_flash"]
 pt_flash_f32 = _IMPL["pt_flash_f32"]
 __version__ = LIB.rm_cubiceos_version().decode("ascii")
@@ -149,6 +170,25 @@ __all__ = [
     "UncertainRoots",
     "UncertainTuple",
     "UnknownError",
+    "CriticalPoint",
+    "EnergyFlash",
+    "EnvelopePoint",
+    "FullPhaseEnvelope",
+    "PhaseEnvelope",
+    "ph_flash",
+    "ph_flash_f32",
+    "ps_flash",
+    "ps_flash_f32",
+    "critical_point",
+    "critical_point_f32",
+    "critical_point_from",
+    "critical_point_from_f32",
+    "phase_envelope",
+    "phase_envelope_f32",
+    "phase_envelope_with_options",
+    "phase_envelope_with_options_f32",
+    "full_phase_envelope",
+    "full_phase_envelope_f32",
     "alpha",
     "alpha_derivs",
     "alpha_derivs_f32",

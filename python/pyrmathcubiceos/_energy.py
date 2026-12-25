@@ -11,6 +11,8 @@ from pyrmathcubiceos._native import ErrorDetail
 
 _DETAIL = ctypes.POINTER(ErrorDetail)
 _SIZE_P = ctypes.POINTER(ctypes.c_size_t)
+MixtureLike = _functions.Mixture
+Reals = collections.abc.Sequence[float]
 
 
 @dataclass(frozen=True)
@@ -72,20 +74,20 @@ def _points(raw: ctypes.Array, count: int) -> tuple[EnvelopePoint, ...]:
     return tuple(EnvelopePoint(*raw[4 * i : 4 * i + 4]) for i in range(count))
 
 
-def _prototype(name: str, suffix: str, kinds: str) -> typing.Any:  # noqa: ANN401
-    types = _functions.TYPES[suffix]
-    table = {
-        "m": types["in_mixture"],
-        "r": types["in_real"],
-        "o": types["out_real"],
-        "n": types["size"],
-        "f": types["real"],
-        "i": ctypes.c_int32,
-        "s": _SIZE_P,
-        "F": types["out_flash"],
+def _prototype(name: str, suffix: str, shape: str) -> typing.Any:  # noqa: ANN401
+    """Set the argument types of one export; `shape` has one letter per argument before detail."""
+    t = _functions.TYPES[suffix]
+    letters = {
+        "M": t["in_mixture"],
+        "R": t["in_real"],
+        "F": t["real"],
+        "N": ctypes.c_size_t,
+        "I": ctypes.c_int32,
+        "S": _SIZE_P,
+        "L": t["out_flash"],
     }
     function = getattr(_functions.LIB, f"rm_cubiceos_{name}{suffix}")
-    function.argtypes = [table[k] for k in kinds] + [_DETAIL]
+    function.argtypes = [letters[k] for k in shape] + [_DETAIL]
     function.restype = ctypes.c_int32
     return function
 
@@ -95,111 +97,118 @@ def _call(function: typing.Any, args: list[object]) -> None:  # noqa: ANN401
     check(function(*args, ctypes.byref(detail)), detail)
 
 
+def _mixture(mix: MixtureLike, types: dict[str, typing.Any], keep: list[object]) -> object:
+    return ctypes.byref(_functions._mixture(mix, types, keep))  # noqa: SLF001
+
+
 def _make_flash(name: str, suffix: str) -> collections.abc.Callable[..., EnergyFlash]:
-    function = _prototype(name, suffix, "mrnrnrnffffoonoFo"[:0] + "mrnrnrnffffoonooF")
+    function = _prototype(name, suffix, "MRNRNRNFFFFRRNRL")
     types = _functions.TYPES[suffix]
 
     def flash(
-        mix: _functions.Mixture,
-        z: collections.abc.Sequence[float],
-        coefficients: collections.abc.Sequence[float],
-        reference: collections.abc.Sequence[float],
+        mix: MixtureLike,
+        z: Reals,
+        coefficients: Reals,
+        reference: Reals,
         p: float,
         target: float,
         t_min: float,
         t_max: float,
     ) -> EnergyFlash:
         keep: list[object] = []
-        x, y, t = _array(types, [0.0] * len(z)), _array(types, [0.0] * len(z)), types["real"]()
+        x, y, t = _array(types, [0.0] * len(z)), _array(types, [0.0] * len(z)), _array(types, [0.0])
         out = types["Flash"]()
-        _call(
-            function,
-            [
-                ctypes.byref(_functions._mixture(mix, types, keep)),  # noqa: SLF001
-                _array(types, z),
-                len(z),
-                _array(types, coefficients),
-                len(coefficients),
-                _array(types, reference),
-                len(reference),
-                p,
-                target,
-                t_min,
-                t_max,
-                x,
-                y,
-                len(z),
-                ctypes.byref(t),
-                ctypes.byref(out),
-            ],
-        )
+        args = [_mixture(mix, types, keep), _array(types, z), len(z)]
+        args += [_array(types, coefficients), len(coefficients), _array(types, reference)]
+        args += [len(reference), p, target, t_min, t_max, x, y, len(z), t, ctypes.byref(out)]
+        _call(function, args)
         result = _functions.Flash(out.v, out.z_liquid, out.z_vapor, out.phase, out.iterations)
-        return EnergyFlash(t.value, result, tuple(x), tuple(y))
+        return EnergyFlash(t[0], result, tuple(x), tuple(y))
 
     return flash
 
 
-def _make_critical(name: str, suffix: str, guess: bool) -> collections.abc.Callable[..., CriticalPoint]:
-    function = _prototype(name, suffix, "mrnffo" if guess else "mrno")
+def _make_critical(name: str, suffix: str) -> collections.abc.Callable[..., CriticalPoint]:
+    guess = name == "critical_point_from"
+    function = _prototype(name, suffix, "MRNFFR" if guess else "MRNR")
     types = _functions.TYPES[suffix]
 
-    def critical(mix: _functions.Mixture, z: collections.abc.Sequence[float], *guesses: float) -> CriticalPoint:
+    def critical(mix: MixtureLike, z: Reals, *guesses: float) -> CriticalPoint:
         keep: list[object] = []
         out = _array(types, [0.0] * 3)
-        mixture = ctypes.byref(_functions._mixture(mix, types, keep))  # noqa: SLF001
-        _call(function, [mixture, _array(types, z), len(z), *guesses, out])
+        _call(function, [_mixture(mix, types, keep), _array(types, z), len(z), *guesses, out])
         return CriticalPoint(*out)
 
     return critical
 
 
-def _envelope(
+def _run_envelope(
     function: typing.Any,  # noqa: ANN401
     types: dict[str, typing.Any],
-    mix: _functions.Mixture,
-    z: collections.abc.Sequence[float],
-    before: list[object],
-    total: int,
-    extra: int,
-) -> tuple[ctypes.Array, ctypes.Array, ctypes.Array, ctypes.Array | None]:
-    """Run an envelope export; `before` is the list of arguments between z and the buffers."""
+    arguments: tuple[MixtureLike, Reals, list[object], int, int],
+) -> tuple[ctypes.Array, ctypes.Array, ctypes.Array, ctypes.Array]:
+    """Call an envelope export with room for `total` points; `middle` goes after z."""
+    mix, z, middle, total, extra = arguments
     keep: list[object] = []
     raw = _array(types, [0.0] * (4 * total))
     inc = _array(types, [0.0] * (len(z) * total))
-    sizes = (ctypes.c_size_t * (2 + extra))()
-    values = _array(types, [0.0] * 11) if extra == 0 else None
-    args = [ctypes.byref(_functions._mixture(mix, types, keep)), _array(types, z), len(z), *before]  # noqa: SLF001
+    sizes = (ctypes.c_size_t * (3 - extra))()
+    values = _array(types, [0.0] * 11)
+    args = [_mixture(mix, types, keep), _array(types, z), len(z), *middle]
     args += [raw, len(raw), inc, len(inc), sizes]
-    if extra == 0:
+    if extra:
         args.append(values)
     _call(function, args)
     return raw, inc, sizes, values
 
 
-def _make_envelope(name: str, suffix: str) -> collections.abc.Callable[..., object]:
+def _make_phase_envelope(name: str, suffix: str) -> collections.abc.Callable[..., PhaseEnvelope]:
     types = _functions.TYPES[suffix]
-    with_options = name == "phase_envelope_with_options"
-    full = name == "full_phase_envelope"
-    kinds = {
-        "phase_envelope": "mrnforonos",
-        "phase_envelope_with_options": "mrnfifnoronos",
-        "full_phase_envelope": "mrnffnoronosfo"[:-2] + "ors",
-    }
-    kind = {"phase_envelope": "mrnforonos", "phase_envelope_with_options": "mrnfiffnorons"}
-    del kinds, kind
-    shape = {
-        "phase_envelope": "mrnfnrnrns"[:0] + "mrnfororns",
-        "phase_envelope_with_options": "mrnfiffnnorons"[:0] + "mrnfiffnorons"[:0] + "mrnfiffnoronos"[:0],
-    }
-    del shape
-    return _make_envelope_impl(name, suffix, types, with_options, full)
+    options = name == "phase_envelope_with_options"
+    function = _prototype(name, suffix, "MRNFIFNRNRNS" if options else "MRNFRNRNS")
+
+    def envelope(mix: MixtureLike, z: Reals, t: float, *rest: float) -> PhaseEnvelope:
+        points = int(rest[-1])
+        middle: list[object] = [t, int(rest[0]), rest[1], points] if options else [t]
+        raw, inc, sizes, _ = _run_envelope(function, types, (mix, z, middle, points, 0))
+        written = sizes[0]
+        return PhaseEnvelope(_points(raw, written), tuple(inc[: len(z) * written]), sizes[1], sizes[2])
+
+    return envelope
 
 
-def _make_envelope_impl(
-    name: str,
-    suffix: str,
-    types: dict[str, typing.Any],
-    with_options: bool,
-    full: bool,
-) -> collections.abc.Callable[..., object]:
-    raise NotImplementedError
+def _make_full(name: str, suffix: str) -> collections.abc.Callable[..., FullPhaseEnvelope]:
+    types = _functions.TYPES[suffix]
+    function = _prototype(name, suffix, "MRNFFNRNRNSR")
+
+    def envelope(mix: MixtureLike, z: Reals, t: float, step: float, npoints: int) -> FullPhaseEnvelope:
+        total = 2 * npoints + 1
+        middle: list[object] = [t, step, npoints]
+        raw, inc, sizes, v = _run_envelope(function, types, (mix, z, middle, total, 1))
+        written = sizes[0]
+        return FullPhaseEnvelope(
+            _points(raw, written),
+            tuple(inc[: len(z) * written]),
+            sizes[1],
+            CriticalPoint(v[0], v[1], v[2]),
+            EnvelopePoint(*v[3:7]),
+            EnvelopePoint(*v[7:11]),
+        )
+
+    return envelope
+
+
+def build() -> dict[str, collections.abc.Callable[..., object]]:
+    """Make the public functions of both precisions, by name."""
+    made: dict[str, collections.abc.Callable[..., object]] = {}
+    for suffix in ("", "_f32"):
+        made["ph_flash" + suffix] = _make_flash("ph_flash", suffix)
+        made["ps_flash" + suffix] = _make_flash("ps_flash", suffix)
+        made["critical_point" + suffix] = _make_critical("critical_point", suffix)
+        made["critical_point_from" + suffix] = _make_critical("critical_point_from", suffix)
+        made["phase_envelope" + suffix] = _make_phase_envelope("phase_envelope", suffix)
+        made["phase_envelope_with_options" + suffix] = _make_phase_envelope(
+            "phase_envelope_with_options", suffix
+        )
+        made["full_phase_envelope" + suffix] = _make_full("full_phase_envelope", suffix)
+    return made
