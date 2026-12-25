@@ -78,31 +78,50 @@ static void e_flash_replay(HMODULE dll, unsigned *rows) {
     }
     (void)fclose(file); failures += bad != 0;
 }
+/* 0 critical_point, 1 critical_point_from, 2 full_phase_envelope, -1 another function. */
+static int e_critical_kind(const char *name) {
+    if (strcmp(name, "critical_point") == 0) { return 0; }
+    if (strcmp(name, "critical_point_from") == 0) { return 1; }
+    return strcmp(name, "full_phase_envelope") == 0 ? 2 : -1;
+}
+/* Call the function of the kind; the index of the row that holds the critical point goes to first. */
+static const XLOPER12 *e_critical_call(int kind, const FARPROC *fn, const XLOPER12 *qm, const XLOPER12 *qz, const double *want, size_t *first) {
+    *first = 0;
+    if (kind == 0) { return ((Fn_QQ)(void (*)(void))fn[0])(qm, qz); }
+    if (kind == 1) { return ((Fn_QQBB)(void (*)(void))fn[1])(qm, qz, 1.01 * want[0], 1.01 * want[2]); }
+    const XLOPER12 *out = ((Fn_QQBBB)(void (*)(void))fn[2])(qm, qz, 250.0, 1.0 / 32.0, 400.0);
+    if (out->xltype == xltypeMulti) { *first = (size_t)(out->val.array.rows - 1) * (size_t)out->val.array.columns; }
+    return out;
+}
 static void e_critical_replay(HMODULE dll, unsigned *rows) {
     FILE *file = fopen("tests/data/critical_replay.tsv", "r"); if (file == NULL) { puts("cannot open critical_replay.tsv"); ++failures; return; }
     static char line[8192]; char *f[8]; unsigned bad = 0;
-    FARPROC cp = need(dll, "critical_point"); FARPROC cf = need(dll, "critical_point_from"); FARPROC fe = need(dll, "full_phase_envelope");
-    if (cp == NULL || cf == NULL || fe == NULL) { (void)fclose(file); return; }
+    const FARPROC fns[3] = {need(dll, "critical_point"), need(dll, "critical_point_from"), need(dll, "full_phase_envelope")};
+    if (fns[0] == NULL || fns[1] == NULL || fns[2] == NULL) { (void)fclose(file); return; }
     while (fgets(line, sizeof line, file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '#' || e_split(line, '\t', f, 8) != 6) { continue; }
-        int kind = strcmp(f[0], "critical_point") == 0 ? 0 : (strcmp(f[0], "critical_point_from") == 0 ? 1 : (strcmp(f[0], "full_phase_envelope") == 0 ? 2 : -1));
+        int kind = e_critical_kind(f[0]);
         EnergyCase c; int code = (int)strtol(f[2], NULL, 10);
         if (kind < 0 || (kind == 2 && code != 2)) { continue; }
         if (!e_load_case(code, &c)) { ++bad; continue; }
         double mix[64]; XLOPER12 cm[64]; XLOPER12 cz[4]; double want[3] = {strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL)};
         size_t mn = e_mix(&c, strtod(f[1], NULL), mix); XLOPER12 qm = operand(mix, mn, cm); XLOPER12 qz = operand(c.z, c.n, cz);
-        const XLOPER12 *out; size_t first = 0;
-        if (kind == 0) { out = ((Fn_QQ)(void (*)(void))cp)(&qm, &qz); }
-        else if (kind == 1) { out = ((Fn_QQBB)(void (*)(void))cf)(&qm, &qz, 1.01 * want[0], 1.01 * want[2]); }
-        else {
-            out = ((Fn_QQBBB)(void (*)(void))fe)(&qm, &qz, 250.0, 1.0 / 32.0, 400.0);
-            first = out->xltype == xltypeMulti ? (size_t)(out->val.array.rows - 1) * (size_t)out->val.array.columns : 0;
-        }
+        size_t first = 0; const XLOPER12 *out = e_critical_call(kind, fns, &qm, &qz, want, &first);
         if (!e_row_close(out, first, want, 3, 1e-5, 0.0) && bad++ < 10U) { printf("energy critical row differs: %s family %s case %s\n", f[0], f[1], f[2]); }
         ++*rows;
     }
     (void)fclose(file); failures += bad != 0;
+}
+/* Compare the point of an envelope table with the numbers of the reference row. */
+static int e_envelope_row_ok(const XLOPER12 *out, const EnergyCase *c, size_t k, const double *want, size_t nw) {
+    if (out->xltype != xltypeMulti || nw != 2 + c->n || k >= (size_t)out->val.array.rows || out->val.array.columns != (int32_t)(4 + c->n)) { return 0; }
+    const size_t cols = (size_t)out->val.array.columns; double got[6];
+    got[0] = out->val.array.lparray[k * cols].val.num; got[1] = out->val.array.lparray[k * cols + 1].val.num;
+    for (size_t j = 0; j < c->n; ++j) { got[2 + j] = out->val.array.lparray[k * cols + 4 + j].val.num; }
+    int ok = 1;
+    for (size_t j = 0; j < nw; ++j) { ok = ok && e_close(got[j], want[j], 32768.0 * DBL_EPSILON, 0.0); }
+    return ok;
 }
 static void e_envelope_replay(HMODULE dll, unsigned *rows) {
     FILE *file = fopen("tests/data/envelope.tsv", "r"); if (file == NULL) { puts("cannot open envelope.tsv"); ++failures; return; }
@@ -118,13 +137,7 @@ static void e_envelope_replay(HMODULE dll, unsigned *rows) {
             ? ((Fn_QQB)(void (*)(void))pe)(&qm, &qz, 180.0)
             : ((Fn_QQBBBB)(void (*)(void))po)(&qm, &qz, 180.0, strtod(f[3], NULL), 1.0 / 32.0, 8.0);
         size_t k = (size_t)strtoul(f[5], NULL, 10); size_t nw = e_numbers(f[7], ',', want, 8);
-        int ok = out->xltype == xltypeMulti && nw == 2 + c.n && k < (size_t)out->val.array.rows && out->val.array.columns == (int32_t)(4 + c.n);
-        double got[6]; size_t cols = (size_t)out->val.array.columns;
-        if (ok) {
-            got[0] = out->val.array.lparray[k * cols].val.num; got[1] = out->val.array.lparray[k * cols + 1].val.num;
-            for (size_t j = 0; j < c.n; ++j) { got[2 + j] = out->val.array.lparray[k * cols + 4 + j].val.num; }
-            for (size_t j = 0; j < nw; ++j) { ok = ok && e_close(got[j], want[j], 32768.0 * DBL_EPSILON, 0.0); }
-        }
+        int ok = e_envelope_row_ok(out, &c, k, want, nw);
         if (!ok && bad++ < 10U) { printf("energy envelope row differs: %s index %s\n", f[0], f[5]); }
         ++*rows;
     }

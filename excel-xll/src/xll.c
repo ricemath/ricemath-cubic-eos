@@ -299,32 +299,39 @@ static XLOPER12 *e_flash(unsigned which, const XLOPER12 *const *in, const double
     v[0] = t; v[1] = (double)fl.phase; v[2] = fl.v; v[3] = fl.z_liquid; v[4] = fl.z_vapor; v[5] = (double)fl.iterations;
     return output(code, v, 6 + 2 * n);
 }
+/* Read the integer inputs of an envelope call: branch (with options only) and the point count. */
+static int e_envelope_ints(unsigned which, const double *b, int32_t *branch, int32_t *np) {
+    if (which == 1U) { return integer(b[1], 1, branch) && integer(b[3], RM_CUBICEOS_ENVELOPE_MAX_POINTS, np); }
+    if (which == 2U) { return integer(b[2], RM_CUBICEOS_ENVELOPE_MAX_POINTS, np); }
+    return 1;
+}
+/* Copy the points and the compositions into a grid with one row for each point. */
+static void e_envelope_grid(double *grid, const double *pts, const double *inc, size_t n, size_t rows, size_t cols) {
+    for (size_t i = 0; i < (rows + 1U) * cols; ++i) { grid[i] = NAN; }
+    for (size_t r = 0; r < rows; ++r) {
+        for (size_t j = 0; j < 4U; ++j) { grid[r * cols + j] = pts[4U * r + j]; }
+        for (size_t j = 0; j < n; ++j) { grid[r * cols + 4U + j] = inc[n * r + j]; }
+    }
+}
 /* which: 0 phase_envelope (b: t), 1 with options (b: t, branch, step, npoints), 2 full (b: t, step, npoints). */
 static XLOPER12 *e_envelope(unsigned which, const XLOPER12 *qm, const XLOPER12 *qz, const double *b) {
     static _Thread_local Range m; static _Thread_local Range z;
     static _Thread_local double pts[4096]; static _Thread_local double inc[8192]; static _Thread_local double grid[E_POINTS];
     rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
     size_t sizes[3] = {0}; size_t lens[2] = {0}; double values[11] = {0}; int32_t branch = 0; int32_t np = 8;
-    if (!e_mixture(qm, qz, &m, &z, &mix, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    if (which == 1U && !(integer(b[1], 1, &branch) && integer(b[3], RM_CUBICEOS_ENVELOPE_MAX_POINTS, &np))) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
-    if (which == 2U && !integer(b[2], RM_CUBICEOS_ENVELOPE_MAX_POINTS, &np)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (!e_mixture(qm, qz, &m, &z, &mix, comps) || !e_envelope_ints(which, b, &branch, &np)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
     size_t n = mix.comps_len; size_t want = which == 2U ? 2U * (size_t)np + 1U : (size_t)np;
     int32_t code = rm_cubiceos_phase_envelope_size(n, want, lens, NULL);
+    if (code == 0 && which == 0U) { code = rm_cubiceos_phase_envelope(&mix, z.v, z.n, b[0], pts, lens[0], inc, lens[1], sizes, NULL); }
+    if (code == 0 && which == 1U) { code = rm_cubiceos_phase_envelope_with_options(&mix, z.v, z.n, b[0], branch, b[2], (size_t)np, pts, lens[0], inc, lens[1], sizes, NULL); }
+    if (code == 0 && which == 2U) { code = rm_cubiceos_full_phase_envelope(&mix, z.v, z.n, b[0], b[1], (size_t)np, pts, lens[0], inc, lens[1], sizes, values, NULL); }
     if (code != 0) { return finish(code, 0.0); }
-    if (which == 0U) { code = rm_cubiceos_phase_envelope(&mix, z.v, z.n, b[0], pts, lens[0], inc, lens[1], sizes, NULL); }
-    if (which == 1U) { code = rm_cubiceos_phase_envelope_with_options(&mix, z.v, z.n, b[0], branch, b[2], (size_t)np, pts, lens[0], inc, lens[1], sizes, NULL); }
-    if (which == 2U) { code = rm_cubiceos_full_phase_envelope(&mix, z.v, z.n, b[0], b[1], (size_t)np, pts, lens[0], inc, lens[1], sizes, values, NULL); }
-    if (code != 0) { return finish(code, 0.0); }
-    size_t cols = 4U + n; size_t rows = sizes[0];
-    if (which == 2U && cols < 11U) { cols = 11U; }
+    const int full = which == 2U; size_t cols = full ? 11U : 4U + n; size_t rows = sizes[0];
+    if (full && cols < 4U + n) { cols = 4U + n; }
     if (rows == 0U || rows > want || (rows + 1U) * cols > E_POINTS) { return finish(RM_CUBICEOS_UNKNOWN_ERROR, 0.0); }
-    for (size_t i = 0; i < (rows + 1U) * cols; ++i) { grid[i] = NAN; }
-    for (size_t r = 0; r < rows; ++r) {
-        for (size_t j = 0; j < 4U; ++j) { grid[r * cols + j] = pts[4U * r + j]; }
-        for (size_t j = 0; j < n; ++j) { grid[r * cols + 4U + j] = inc[n * r + j]; }
-    }
-    if (which == 2U) { for (size_t j = 0; j < 11U; ++j) { grid[rows * cols + j] = values[j]; } }
-    return e_matrix(grid, which == 2U ? rows + 1U : rows, cols);
+    e_envelope_grid(grid, pts, inc, n, rows, cols);
+    if (full) { for (size_t j = 0; j < 11U; ++j) { grid[rows * cols + j] = values[j]; } }
+    return e_matrix(grid, full ? rows + 1U : rows, cols);
 }
 static XLOPER12 *energy(unsigned which, const double *b, const XLOPER12 *q0, const XLOPER12 *q1) {
     static _Thread_local Range m; static _Thread_local Range z;
