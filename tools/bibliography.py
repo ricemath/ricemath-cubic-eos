@@ -515,7 +515,7 @@ def main(argv: list[str]) -> int:
             else f"BIBLIOGRAPHY FAILED: {len(errors)} problem(s)\n"
         )
         return 1 if errors else 0
-    sys.stdout.write((__doc__ or "") + "\n")
+    sys.stdout.write(f"{__doc__}\n")
     return 2
 
 
