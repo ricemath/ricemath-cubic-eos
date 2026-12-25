@@ -202,7 +202,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
-The harness checks 69 registrations, numeric bits and invalid inputs, replays the f64
+The harness checks 76 registrations, numeric bits and invalid inputs, replays the f64
 fixture results through exported UDFs, and checks this document's table and example.
 It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
 harness translation unit. A missing document, missing/duplicate function row or altered
