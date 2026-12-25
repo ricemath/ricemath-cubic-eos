@@ -213,5 +213,7 @@ The separate generated numerical fixtures continue to validate accuracy. Each sc
 `python3 tools/check_ada_uncertain.py [header] [ada]` reads the C header at run time, lists each function with a
 `_u` or `_propagate` form (the `_f32` form counts with its f64 form) and prints the names that `ada/` lacks, in
 name order. It exits 1 when a name is missing. Ada forms so far: the Wilson functions (`Uncertain`) and
-`M_Factor`, `Alpha`, `Pure_A` (`Uncertain_Eos`). The package `Uncertain_Eos` reports a PR78 seam that steps as
+`M_Factor`, `Alpha`, `Pure_A`, `Pure_Da_Dt`, `Pure_B` (`Uncertain_Eos`). Still missing: `alpha_derivs`, `ln_phi_alpha`,
+`ln_phi_shift`, `pressure_alpha`, `pure_a_derivs`, `saturation_pressure`, `saturation_temperature`, `saturation_z`,
+`z_alpha`, `z_phase`, `z_roots`. The test `tests/ada_uncertain_gate.rs` fails until each has an Ada form; the gate runs it. The package `Uncertain_Eos` reports a PR78 seam that steps as
 `Unavailable = True`, as the Rust core does.

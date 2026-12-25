@@ -808,6 +808,10 @@ Meas  : constant Result :=
   Wilson_K (Measured_Comp, (150.0, 0.5), (2.0e6, 1.0e4));
 ```
 
+These Ada functions have an uncertainty form: `Wilson_K`, `Wilson_Ln_K`, `Wilson_Pressure`
+(package `Uncertain`) and `M_Factor`, `Alpha`, `Pure_A`, `Pure_Da_Dt`, `Pure_B` (package `Uncertain_Eos`).
+The other functions that have a C uncertainty form are not in Ada yet.
+
 `Meas.Value` has the same bits as `Plain.Value`. `Meas.Std_Dev` and `Meas.Gradient`
 hold the propagated deviation and the full gradient. Pass `Corr` (row-major, n by n) to
 use correlations; the default is the identity. `Exact (X)` gives an input with no
