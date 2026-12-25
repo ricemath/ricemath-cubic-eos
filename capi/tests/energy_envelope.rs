@@ -1,5 +1,6 @@
 //! Given the reference data of the core crate, the C exports of the PH and PS flash, the
 //! critical point and the phase envelope agree with it, refuse bad input and short buffers.
+#![cfg(test)]
 use ricemath_cubic_eos::Float;
 use ricemath_cubic_eos_capi::{
     RM_CUBICEOS_INVALID_INPUT, RM_CUBICEOS_NULL_POINTER, RmCubiceosComponent,
@@ -136,7 +137,7 @@ fn models<T: Float>(n: usize) -> Models<T> {
     let mut coefficients = Vec::new();
     let mut reference = Vec::new();
     for i in 0..n {
-        let i = i as f64;
+        let i = f64::from(u32::try_from(i).unwrap());
         coefficients.extend([30.0 + 5.0 * i, 0.01, 0.00001].map(T::from_f64));
         reference.extend([300.0, 1e5, 100.0 * i, i].map(T::from_f64));
     }
