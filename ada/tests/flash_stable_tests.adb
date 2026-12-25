@@ -29,7 +29,6 @@ package body Flash_Stable_Tests is
       Seen  : Natural := 0;
       function Parse (Text : String) return Vec;
       function Parse (Text : String) return Vec is
-         use type Vec;
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
          if Text = "-" then
