@@ -7,6 +7,8 @@
 
 use core::fmt::Write as _;
 
+mod extra;
+
 use common::{Report, case, family, index, phase, replay};
 use ricemath_cubic_eos::{
     Component, Error, FLASH_WORK, Family, FlashPhase, Float, MIX_WORK, Mixture, alpha, ln_phi,
@@ -210,6 +212,15 @@ fn all<T: Float>() -> Result<Vec<Entry>, Error> {
     Ok(entries)
 }
 
+/// The functions that are added after the first release, in the order of the report.
+fn extras<T: Float>() -> Result<Vec<extra::Extra>, Error> {
+    let mut all = extra::alpha::<T>()?;
+    all.extend(extra::d2a::<T>()?);
+    all.extend(extra::wilson_saturation::<T>()?);
+    all.extend(extra::wilson_flash_rows::<T>()?);
+    Ok(all)
+}
+
 /// The largest `k` of the value rows of `function`.
 fn max_k<T: Float>(function: &str) -> Result<f64, Error> {
     Ok(common::rows::<T>()?
@@ -245,11 +256,16 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 fn render_report() -> Result<String, Box<dyn core::error::Error>> {
     let (a, b) = (all::<f64>()?, all::<f32>()?);
+    let (e64, e32) = (extras::<f64>()?, extras::<f32>()?);
     let mut out = String::from("[\n");
-    for (i, ((name, r64), (_, r32))) in a.iter().zip(b.iter()).enumerate() {
-        let last = i + 1 == a.len();
+    for ((name, r64), (_, r32)) in a.iter().zip(b.iter()) {
         line(&mut out, name, "f64", r64, max_k::<f64>(name)?, false)?;
-        line(&mut out, name, "f32", r32, max_k::<f32>(name)?, last)?;
+        line(&mut out, name, "f32", r32, max_k::<f32>(name)?, false)?;
+    }
+    for (i, ((name, r64, k64), (_, r32, k32))) in e64.iter().zip(e32.iter()).enumerate() {
+        let last = i + 1 == e64.len();
+        line(&mut out, name, "f64", r64, *k64, false)?;
+        line(&mut out, name, "f32", r32, *k32, last)?;
     }
     out.push_str("]\n");
     Ok(out)
