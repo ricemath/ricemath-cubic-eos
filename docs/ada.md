@@ -169,7 +169,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+Not in this language: ge_params, ge_ln_phi, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.
@@ -686,9 +686,9 @@ R : constant A.Derivs_Result :=
 --  R.Item.Value = 0.30129834339970 (row of tests/data/alpha.tsv)
 ```
 
-### Functions Ada does not offer yet
+### Functions with another form in Ada
 
-`saturation_temperature`, `saturation_z`, `stability_test`, `tangent_plane_distance`, `pt_flash_stable`, `bubble_pressure`, `dew_pressure`, `saturation_pressure`, `ln_phi_alpha`, `mixture_ln_phi_alpha`, `mixture_pressure_alpha`, `mixture_z_alpha`, `pressure_alpha`, `z_alpha`, `wilson_bubble_pressure`, `wilson_dew_pressure`, `wilson_flash` and `wilson_vapor_fraction` are not in the Ada folder yet (no other Ada name exists for them); the task that adds them is still open.
+The Ada folder has `Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Mixture_Pressure_Alpha`, `Mixture_Z_Alpha`, `Mixture_Ln_Phi_Alpha` (package `Alpha`), `Tangent_Plane_Distance`, `Stability_Test`, `Saturation_Pressure`, `Saturation_Z`, `Saturation_Temperature`, `Bubble_Pressure` and `Dew_Pressure` (package `Fugacity`), `Wilson_Bubble_Pressure`, `Wilson_Dew_Pressure`, `Wilson_Vapor_Fraction` and `Wilson_Flash` (package `Wilson`) and `Pt_Flash_Stable` (package `Flash`). The comment above each declaration in the spec gives the units and errors. Each is replayed against its file in `tests/data/`.
 
 ## Flash
 
@@ -702,6 +702,30 @@ R : constant A.Derivs_Result :=
 
 ```ada
 Fault : constant Error := Fl.Pt_Flash (Mix, Z, 250.0, 2.0e6, Work6, X, Y, Outcome);
+```
+
+### pt_flash_stable, Pt_Flash_Stable
+
+**In plain words:** Divides a feed into liquid and vapor after a stability test. A stable feed gives one phase. Use it when you do not know if the feed splits.
+
+**Ada call:** `function Pt_Flash_Stable (Mix : N.Mixture; Z : N.Real_Array; T, P : Real; Work : in out N.Real_Array; X, Y : in out N.Real_Array; Result : out N.Flash) return Error` in `Flash`.
+**Units:** As `Pt_Flash`, but `Work` has at least `n * n + 12 * n` entries.
+**Errors:** `Invalid_Input` for `z`, `t`, `p`, `work`, `x` or `y`, in this order; errors of `Stability_Test`, `Z_Phase` and `Ln_Phi` pass through; `No_Value` for a result that is not finite; `No_Convergence` for a failed line search or after 500 steps. A stable feed gives `Single` with a NaN vapor fraction.
+
+```ada
+Fault : constant Error := Fl.Pt_Flash_Stable (Mix, Z, 300.0, 1.0e6, Work, X, Y, Outcome);
+```
+
+### bubble_pressure, Bubble_Pressure and dew_pressure, Dew_Pressure
+
+**In plain words:** Find the pressure where a mixture starts to boil (bubble) or to condense (dew) at a set temperature.
+
+**Ada call:** `function Bubble_Pressure (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Y : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`. `Dew_Pressure` takes the vapor amounts `Y` and writes the liquid to `X`.
+**Units:** The result is in Pa. `T` in K above 0. `Work` has at least `Saturation_Work * n` entries. The output has at least n entries and receives the normalized incipient phase.
+**Errors:** `Invalid_Input` for the feed, `t`, `work` or the output, in this order; `No_Value` for a trivial solution, a result that is not finite, or `T` at or above `Tc` for one component; `No_Convergence` after 500 steps.
+
+```ada
+P : constant N.Scalar_Result := F.Bubble_Pressure (Mix, X, 300.0, Work, Y);
 ```
 
 ## Number operations
