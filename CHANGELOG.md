@@ -56,9 +56,18 @@
 
 - Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
 - The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
-- Read the new [function reference](docs/pages/functions.md) for plain explanations,
-  input limits, units, results and errors.
+
+## 0.1.2 — Rust and Python — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. Read the [function reference](docs/pages/functions.md).
+- Rust: new module `batch` with `m_factor_batch`, `alpha_batch` and `ln_phi_shift_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and does not write the output. `batch_kernel` gives the name of the code that the batch functions use.
+- No change to the other functions or their results. The Python package has no batch functions.
 - Find the planned language interfaces on the [language status page](docs/pages/under-construction.md).
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## 0.1.1 — Python — 2026-12-13
 
