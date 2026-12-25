@@ -149,6 +149,7 @@ public static unsafe partial class CubicEos
             warnings = [Native.NoteText(note) + (at >= 0 && at < n ? " (input " + inputs[at] + ")" : "")];
         }
 
+        Console.Error.WriteLine($"DBG n={n} m={m} og={og.Length} note={note}");
         var results = new UncertainResult[m];
         for (int j = 0; j < m; j++)
         {
