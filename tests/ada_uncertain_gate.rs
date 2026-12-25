@@ -149,19 +149,22 @@ fn removed_form_in_a_copy_fails_and_names_it() {
 
 #[test]
 fn invalid_exception_entries_fail_and_are_named() {
-    let h: BTreeSet<String> = ["foo", "bar"].iter().map(|s| s.to_string()).collect();
-    let a: BTreeSet<String> = ["bar"].iter().map(|s| s.to_string()).collect();
+    let h: BTreeSet<String> = ["foo", "bar"].iter().map(ToString::to_string).collect();
+    let a: BTreeSet<String> = ["bar"].iter().map(ToString::to_string).collect();
     assert_eq!(invalid(&[("foo", "")], &h, &a), ["foo"]);
     assert_eq!(invalid(&[("foo", "Not written yet")], &h, &a), ["foo"]);
     assert_eq!(invalid(&[("zzz", "has a reason")], &h, &a), ["zzz"]);
     assert_eq!(invalid(&[("bar", "has a reason")], &h, &a), ["bar"]);
-    assert!(invalid(&[("foo", "takes no Measured input")], &h, &a).is_empty());
+    assert_eq!(
+        invalid(&[("foo", "takes no Measured input")], &h, &a),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
 fn real_exception_list_is_valid() {
     let (h, a) = names(&root().join("capi/include"), &root().join("ada"));
-    assert!(invalid(EXCEPTIONS, &h, &a).is_empty());
+    assert_eq!(invalid(EXCEPTIONS, &h, &a), Vec::<String>::new());
 }
 
 #[test]
