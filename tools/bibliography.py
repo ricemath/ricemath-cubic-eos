@@ -385,8 +385,10 @@ def readme_text(ctx: Table) -> str:
     line = (
         f"Sources: {len(public)} public functions; {done} have a complete source and method; "
         f"{len(public) - done} are in the gap list. "
-        f"See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) "
-        f"and [the register](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/bibliography/README.md)."
+        "See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/"
+        "blob/main/docs/pages/bibliography.md) "
+        "and [the register](https://github.com/ricemath/ricemath-cubic-eos/"
+        "blob/main/docs/bibliography/README.md)."
     )
     block = f"{BEGIN}\n{line}\n{END}"
     readme = (ctx["root"] / "README.md").read_text(encoding="utf-8")
