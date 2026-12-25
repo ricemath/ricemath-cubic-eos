@@ -804,6 +804,102 @@ split iteration fails. C returns a status and optional detail; Java throws
 Newton steps. The trials do not prove global stability. The split has a 500-step cap.
 
 
+### alpha_derivs
+
+**Java:** `Cubiceos.alphaDerivs(int form, double f1, double f2, double f3, double tc, double t)` returns `double[]`
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Inputs:** `form` (no unit): 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman; `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
+
+**Result:** Three values: alpha without unit, its first derivative in 1/K and its second derivative in 1/K².
+
+**It fails when:** The temperature or a parameter is not valid, the Mathias-Copeman root factor is not positive, or a result is not finite. Java throws `CubicEosException`.
+
+### pure_a_derivs
+
+**Java:** `Cubiceos.pureADerivs(Family family, int form, double f1, double f2, double f3, Component comp, double t)` returns `double[]`
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Inputs:** `family` (no unit), `form`, `f1`, `f2` and `f3` as for `alpha_derivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
+
+**Result:** Three values: the attraction a in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K) and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** The component, the temperature or a form parameter is not valid, the root factor is not positive, or a result is not finite. Java throws `CubicEosException`.
+
+### pressure_alpha
+
+**Java:** `Cubiceos.pressureAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double v)` returns `double`
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
+
+**Result:** The pressure in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** The component, the temperature, a form parameter or the volume is not valid, or a result is not finite. Java throws `CubicEosException`.
+
+### z_alpha
+
+**Java:** `Cubiceos.zAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase)` returns `double`
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the chosen phase, without unit.
+
+**It fails when:** An input or the root factor is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### ln_phi_alpha
+
+**Java:** `Cubiceos.lnPhiAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase)` returns `double[]`
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Inputs:** The same `family`, `form`, `f1`, `f2`, `f3`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient and the compressibility factor Z, both without unit.
+
+**It fails when:** An input is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### mixture_pressure_alpha
+
+**Java:** `Cubiceos.mixturePressureAlpha(Mixture mixture, double[] forms, double[] x, double t, double v)` returns `double`
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms`, which holds 4 numbers for each component (form, f1, f2, f3); the amounts `x` (one for each component, finite, not negative, with a sum above 0); `t` (K, finite and above 0); and the molar volume `v` (m³/mol, finite and larger than the b of the mixture).
+
+**Result:** The pressure of the mixture in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** An amount, the temperature, a form parameter or the volume is not valid, a table is too short, or a result is not finite. Java throws `CubicEosException`.
+
+### mixture_z_alpha
+
+**Java:** `Cubiceos.mixtureZAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase)` returns `double`
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms` and `x` as for `mixture_pressure_alpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the mixture for the chosen phase, without unit.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### mixture_ln_phi_alpha
+
+**Java:** `Cubiceos.mixtureLnPhiAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase)` returns `double[]`
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixture_z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient of each component, without unit, and the compressibility factor Z of the mixture.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
 ## Technical notes
 
 - Source: https://github.com/ricemath/ricemath-cubic-eos/tree/main/java

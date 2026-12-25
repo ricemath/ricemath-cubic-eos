@@ -1368,6 +1368,114 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 - **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
+### `ptFlashStable`
+
+- **In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+- **Call:** `m.f64.ptFlashStable(mix: Mixture, z: Values, t: number, p: number): Flash`. The member `m.f32.ptFlashStable` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; the feed amounts `z` (finite, not negative, with a sum above 0); `t` (K) and `p` (Pa), both finite and above 0.
+
+- **Result:** The vapor fraction, the roots and the iteration count, the phase code, and the liquid and vapor compositions. A feed that the stability check finds stable gives a single phase, a vapor fraction that is not a number, and the feed as both compositions.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, a property is not available, or the stability check or the split does not converge within 500 steps.
+
+### `alphaDerivs`
+
+- **In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+- **Call:** `m.f64.alphaDerivs(form: Values, tc: number, t: number): AlphaDerivs`. The member `m.f32.alphaDerivs` has the same form and rounds each input to f32 first.
+
+- **Inputs:** `form` (no unit): 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman; `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
+
+- **Result:** Three values: alpha without unit, its first derivative in 1/K and its second derivative in 1/K².
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: The temperature or a parameter is not valid, the Mathias-Copeman root factor is not positive, or a result is not finite.
+
+### `pureADerivs`
+
+- **In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+- **Call:** `m.f64.pureADerivs(family: number, form: Values, comp: Component, t: number): AlphaDerivs`. The member `m.f32.pureADerivs` has the same form and rounds each input to f32 first.
+
+- **Inputs:** `family` (no unit), `form`, `f1`, `f2` and `f3` as for `alpha_derivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
+
+- **Result:** Three values: the attraction a in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K) and its second derivative in Pa m⁶/(mol² K²).
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: The component, the temperature or a form parameter is not valid, the root factor is not positive, or a result is not finite.
+
+### `pressureAlpha`
+
+- **In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+- **Call:** `m.f64.pressureAlpha(family: number, form: Values, comp: Component, t: number, v: number): number`. The member `m.f32.pressureAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
+
+- **Result:** The pressure in Pa. A finite negative model pressure can be returned.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: The component, the temperature, a form parameter or the volume is not valid, or a result is not finite.
+
+### `zAlpha`
+
+- **In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+- **Call:** `m.f64.zAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): number`. The member `m.f32.zAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
+
+- **Result:** The compressibility factor Z of the chosen phase, without unit.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input or the root factor is not valid, a result is not finite, or no physical root exists.
+
+### `lnPhiAlpha`
+
+- **In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+- **Call:** `m.f64.lnPhiAlpha(family: number, form: Values, comp: Component, t: number, p: number, phase: number): {readonly ln_phi: number`. The member `m.f32.lnPhiAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** The same `family`, `form`, `f1`, `f2`, `f3`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
+
+- **Result:** The natural logarithm of the fugacity coefficient and the compressibility factor Z, both without unit.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, a result is not finite, or no physical root exists.
+
+### `mixturePressureAlpha`
+
+- **In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+- **Call:** `m.f64.mixturePressureAlpha(mix: Mixture, forms: Values, x: Values, t: number, v: number): number`. The member `m.f32.mixturePressureAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; `forms`, which holds 4 numbers for each component (form, f1, f2, f3); the amounts `x` (one for each component, finite, not negative, with a sum above 0); `t` (K, finite and above 0); and the molar volume `v` (m³/mol, finite and larger than the b of the mixture).
+
+- **Result:** The pressure of the mixture in Pa. A finite negative model pressure can be returned.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An amount, the temperature, a form parameter or the volume is not valid, a table is too short, or a result is not finite.
+
+### `mixtureZAlpha`
+
+- **In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+- **Call:** `m.f64.mixtureZAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): number`. The member `m.f32.mixtureZAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; `forms` and `x` as for `mixture_pressure_alpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
+
+- **Result:** The compressibility factor Z of the mixture for the chosen phase, without unit.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input or a table length is not valid, a result is not finite, or no physical root exists.
+
+### `mixtureLnPhiAlpha`
+
+- **In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+- **Call:** `m.f64.mixtureLnPhiAlpha(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): {readonly ln_phi: Values`. The member `m.f32.mixtureLnPhiAlpha` has the same form and rounds each input to f32 first.
+
+- **Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixture_z_alpha`.
+
+- **Result:** The natural logarithm of the fugacity coefficient of each component, without unit, and the compressibility factor Z of the mixture.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input or a table length is not valid, a result is not finite, or no physical root exists.
+
 ## Numbers with an uncertainty
 
 See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
