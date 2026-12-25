@@ -2970,13 +2970,13 @@ It may return `NoConvergence` near critical points. PH flash is outside this rel
 
 ## Accuracy
 
-We compared the 23 core functions with reference values. The [validation report](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/validation-report.json) lists 23 functions in each number type: 3,153 test rows per type, and 291 of them check that an error is returned.
+We compared each function that has reference values with those values. The [validation report](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/validation-report.json) lists each of them in each number type that its tests cover. For the 23 core functions of the first release the report has 3,153 test rows per type, and 291 of them check that an error is returned.
 
 - The reference values come from 60-digit calculations that a second 80-digit calculation checked.
 - A separate program uses numpy and scipy in float64 to check the same mathematics. Other checks test properties and material balances.
 - The report gives the error in units of machine epsilon times the size of the reference value. The report states a bound for each function.
 
-The largest error is in `pressure`. For `f64` it is 152,700 units, about 3.4e-11 of the value (bound: 1,049,000 units). For `f32` it is 61,890 units, about 7.4e-03 of the value (bound: 262,100 units).
+Of the 23 core functions, the largest error is in `pressure`. For `f64` it is 152,700 units, about 3.4e-11 of the value (bound: 1,049,000 units). For `f32` it is 61,890 units, about 7.4e-03 of the value (bound: 262,100 units).
 
 These are measurements on test cases. They are not global accuracy guarantees. Near-double roots and Gibbs energy ties are not in the test set.
 
