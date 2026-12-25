@@ -119,9 +119,9 @@ public static unsafe partial class CubicEos
             throw CubicEosException.Make(ErrorKind.BadCorrelation, "corr", "needs " + (n * n) + " entries, row by row");
         }
 
-        double[] ov = new double[m];
-        double[] os = new double[m];
-        double[] og = new double[m * n];
+        double[] ov = new double[m + 16];
+        double[] os = new double[m + 16];
+        double[] og = new double[m * n + 16];
         int note = 0;
         NativeErrorDetail detail = default;
         int code;
