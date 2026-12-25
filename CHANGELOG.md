@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- C#: methods accept `Measured` numbers under the same name and give an `UncertainResult` with the gradient and warnings; the `Propagate` methods take spans and a correlation matrix. Plain calls do not change.
 - Python: `wheels.yml` builds a source package (no built C library; `tools/gen_keep.py` keeps the C exports in the pyo3 module) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-*` and are not published.
 - Ada: `Alpha_Derivs` and `Pure_A_Derivs` in the new `Alpha` package, tested against the rows of `tests/data/alpha.tsv` (f64 and f32).
 - Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.

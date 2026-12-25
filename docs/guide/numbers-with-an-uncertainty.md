@@ -50,6 +50,22 @@ a = 0.20220463615294132
 a = 0.20220463615294132 +/- 0.00047342161137126364
 ```
 
+### C#
+
+Plain call, then uncertain call with the same method name (`Component<Measured>` holds the three component numbers):
+
+```csharp
+double plain = CubicEos.PureA(Family.Pr, methane, 150.0);
+UncertainResult measured = CubicEos.PureA(Family.Pr,
+    new Component<Measured>(new Measured(190.56, 0.05), new Measured(4.599e6, 5.0e3), new Measured(0.0115, 0.002)),
+    new Measured(150.0, 0.5));
+```
+
+```text
+plain a: 0.272155
+measured a: 0.272155 +/- 0.00049
+```
+
 ### JavaScript and TypeScript
 
 The inputs count as independent. The call has no correlation matrix.
