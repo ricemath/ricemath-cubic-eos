@@ -27,10 +27,19 @@ const EXCEPTIONS: [(&str, &str); 9] = [
 
 /// Functions that the C library has and Ada does not have yet. Each is a row of the task
 /// CUBICEOS-FUNCTIONS-IN-ADA; the list shrinks as the Ada packages grow.
-const OPEN: [&str; 2] = [
+const OPEN: [&str; 10] = [
     // Not in the task list of 18; found by this test (excess Gibbs energy mixing).
     "ge_params",
     "ge_ln_phi",
+    // C exports of the task CUBICEOS-ENERGY-FLASH-AND-PHASE-ENVELOPE-C-BINDINGS; Ada is a later row.
+    "ph_flash",
+    "ps_flash",
+    "critical_point",
+    "critical_point_from",
+    "phase_envelope",
+    "phase_envelope_with_options",
+    "full_phase_envelope",
+    "phase_envelope_size",
 ];
 
 fn camel(name: &str) -> String {
