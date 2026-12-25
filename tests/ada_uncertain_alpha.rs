@@ -70,7 +70,7 @@ fn expect<const N: usize>(
                 match p.output.warning {
                     None => assert_eq!(f[4 + N], "normal", "{key} note"),
                     Some(w) => {
-                        assert_eq!(f[4 + N], format!("near_limit:{}", w.input), "{key} note")
+                        assert_eq!(f[4 + N], format!("near_limit:{}", w.input), "{key} note");
                     }
                 }
             }
