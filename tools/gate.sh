@@ -25,7 +25,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc \
   wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc; do
@@ -303,6 +303,14 @@ test -s target/capi/example_uncertain.expected
 target/capi/example_uncertain > target/capi/example_uncertain.actual
 diff -u target/capi/example_uncertain.expected target/capi/example_uncertain.actual
 
+step "COBOL: GnuCOBOL 3 or later builds and runs all tests of cobol/ against the C library"
+cobc_major=$(cobc --version | sed -nE '1s/^[^0-9]*([0-9]+)\..*/\1/p')
+test -n "$cobc_major" && test "$cobc_major" -ge 3 || fail "required GnuCOBOL 3 or later (cobc)"
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/cobol/fixture_results.tsv
+RICEMATH_CUBIC_EOS_DATA="$PWD/tests/data" COBOL_BUILD_DIR="$PWD/target/cobol" \
+  bash cobol/tests/run.sh target/cobol/fixture_results.tsv target/release/libricemath_cubic_eos_capi.a
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
@@ -525,7 +533,8 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
+  wheel_list=$(python3 -I -m zipfile -l "${WHEELS[0]}")
+  grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' <<<"$wheel_list" \
     || fail "the wheel ${WHEELS[0]} has no pyrmathcubiceos/_lib/ C library"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
@@ -620,7 +629,8 @@ if bad:
     sys.exit("Lint exception needs a reason: " + ", ".join(bad))
 PYMATLAB
 for tool in mh_style mh_lint mh_metric; do
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+    tool_help=$("$tool" --help 2>&1 || true)
+    if grep -q -- --ci <<<"$tool_help"; then "$tool" --ci matlab/; else "$tool" matlab/; fi
 done
 step "MATLAB: MEX gateway C lint"
 MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")

@@ -25,6 +25,42 @@ Every call returns a status in `RETURNING`. A status other than 0 is an error: t
 
 The row `ln_phi_ge` of the fixture gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
 
+## Mixture, saturation, stability and Wilson functions
+
+These 16 functions have no wrapper: call the C export by name, as for the functions above. Pass `RM-MIXTURE` (built
+as in `examples/example.cob`) or a table of `RM-COMPONENT` entries `BY REFERENCE`, lengths `BY VALUE` as
+`BINARY-C-LONG UNSIGNED`, and the other numbers `BY VALUE` as `COMP-2`. Units: T in K, P in Pa, V in m3/mol,
+Z and compositions without a unit, enthalpy in J/mol, entropy in J/(mol K), Gibbs energy in J/mol. Every call returns
+a status; a status other than 0 is an error and no result is written (kind 1 is invalid input and its status is
+`kind + 256 * (position + 1)`, kind 2 is no value).
+
+| C name (after `rm_cubiceos_`) | Inputs | Result | Errors |
+|---|---|---|---|
+| `mixture_params` | mixture, x, n, T, work (6n), work length, `RM-MIX-PARAMS` | a (Pa m6/mol2), b (m3/mol), da/dT | T not above 0, bad x, short work |
+| `mixture_d2a_dt2` | mixture, x, n, T, work (6n), work length, result | d2a/dT2 | as `mixture_params` |
+| `residual_enthalpy`, `residual_entropy`, `residual_gibbs` | mixture, x, n, T, P, Z, result | the residual property | T, P or Z not above 0, bad x |
+| `phase_compositions` | z, n, K, n, vapor fraction, x, y, n | liquid x and vapor y | K or z of another length, bad fraction |
+| `tangent_plane_distance` | mixture, z, n, trial w, n, T, P, result | the distance (no unit) | bad z or w, T or P not above 0 |
+| `stability_test` | mixture, z, n, T, P, trial table, n, tm | tm and the trial composition | as above, short table |
+| `bubble_pressure`, `dew_pressure` | mixture, feed, n, T, other phase, n, result | P (Pa) and the other phase | bad feed or T, no value |
+| `wilson_bubble_pressure`, `wilson_dew_pressure` | components, n, feed, n, T, result | P (Pa) | bad feed or T |
+| `wilson_bubble_temperature`, `wilson_dew_temperature` | components, n, feed, n, P, result | T (K) | bad feed or P, no value |
+| `wilson_flash` | components, n, z, n, T, P, K, x, y, n, result | vapor fraction, K, x and y | no two-phase root, bad T or P |
+| `wilson_vapor_fraction` | components, n, z, n, T, P, K, n, result | vapor fraction and K | as `wilson_flash` |
+
+`examples/saturation.cob` calls `wilson_bubble_pressure` and `wilson_vapor_fraction` for methane and n-butane and
+sends T = 0; its output is:
+
+```text
+status +0000000000 bubble pressure (Pa) 06721246.6365
+status +0000000000 vapor fraction 00000000.2745
+status +0000001281 for T = 0 (invalid input)
+```
+
+`tests/functions.cob` (with `tests/rmfn.c`) replays all rows of these functions in `tests/data/` and
+`tests/fixtures/values.tsv` at the bounds of the Rust tests, with the rows of invalid input; its output is
+`FUNCTIONS OK`. `tools/gate.sh` runs `tests/run.sh`, and it fails when `cobc` (GnuCOBOL 3 or later) is missing.
+
 ## Measured inputs (-U calls)
 
 The plain calls above do not change. For inputs that carry a standard deviation, copy `RMUNCERT.cpy` in
