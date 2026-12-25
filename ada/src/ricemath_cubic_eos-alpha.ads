@@ -64,4 +64,37 @@ package Ricemath_Cubic_Eos.Alpha with SPARK_Mode => Off is
       Which : Phase;
       Form  : Alpha_Form;
       Z     : out Real) return N.Scalar_Result;
+   --  Mixture forms. One alpha form for each component; Work needs
+   --  Alpha_Work*n entries. Port of mixture_*_alpha of src/alpha.rs.
+   Alpha_Work : constant Positive := 2;
+   type Form_Array is array (Positive range <>) of Alpha_Form;
+   --  Pressure in Pa of a mixture at T in K and V in m^3/mol. Invalid_Input
+   --  checks x, t, forms, work, the component errors, v finite and > 0, then
+   --  v > b. No_Value: a result is not finite.
+   function Mixture_Pressure_Alpha
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, V  : Real;
+      Work  : in out N.Real_Array) return N.Scalar_Result;
+   --  Compressibility factor of a mixture; dimensionless. Errors as
+   --  Mixture_Pressure_Alpha, p finite and > 0, then Roots.Z_Phase.
+   function Mixture_Z_Alpha
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, P  : Real;
+      Which : Phase;
+      Work  : in out N.Real_Array) return N.Scalar_Result;
+   --  ln phi of each component into Output (n entries); Z receives the
+   --  compressibility factor. Errors as Mixture_Z_Alpha, then out too short.
+   function Mixture_Ln_Phi_Alpha
+     (Mix    : N.Mixture;
+      Forms  : Form_Array;
+      X      : N.Real_Array;
+      T, P   : Real;
+      Which  : Phase;
+      Work   : in out N.Real_Array;
+      Output : in out N.Real_Array;
+      Z      : out Real) return Error;
 end Ricemath_Cubic_Eos.Alpha;

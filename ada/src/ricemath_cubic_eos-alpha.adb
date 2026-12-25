@@ -1,5 +1,6 @@
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Float_Ops;
+with Ricemath_Cubic_Eos.Mixing;
 with Ricemath_Cubic_Eos.Roots;
 
 package body Ricemath_Cubic_Eos.Alpha
@@ -8,6 +9,7 @@ is
    package Ops is new Float_Ops (Real);
    package E is new Eos (Real, N);
    package R is new Roots (Real, N);
+   package M is new Mixing (Real, N);
    function Fail (Fault : Error) return Derivs_Result;
    function Fail (Fault : Error) return Derivs_Result is
    begin
@@ -294,4 +296,228 @@ is
          end;
       end;
    end Ln_Phi_Alpha;
+   --  Mixture a and b; Work (1 .. n) gets a_i, Work (n+1 .. 2n) gets
+   --  sum_j xn_j (1 - kij) sqrt(a_i a_j).
+   function Mixture_Terms
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T     : Real;
+      Work  : in out N.Real_Array;
+      A, B  : out Real) return Error;
+   function Mixture_Terms
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T     : Real;
+      Work  : in out N.Real_Array;
+      A, B  : out Real) return Error
+   is
+      Count : constant Natural := M.Count (Mix);
+      Sum   : constant N.Scalar_Result := E.Check_Fractions ("x", X, Count);
+      Ct    : constant Error := E.Check_Positive ("t", T);
+   begin
+      A := 0.0;
+      B := 0.0;
+      if Sum.Kind /= Success then
+         return Sum.Fault;
+      elsif Ct.Kind /= Success then
+         return Ct;
+      elsif Forms'Length < Count then
+         return Invalid ("forms", "the slice is too short");
+      elsif Work'Length / Alpha_Work < Count then
+         return Invalid ("work", "the slice is too short");
+      end if;
+      for I in 0 .. Count - 1 loop
+         declare
+            Al : constant Derivs_Result :=
+              Pure_A_Derivs
+                (M.Model (Mix),
+                 Mix.Components (Mix.Components'First + I),
+                 T,
+                 Forms (Forms'First + I));
+         begin
+            if Al.Kind /= Success then
+               return Al.Fault;
+            end if;
+            Work (Work'First + I) := Al.Item.Value;
+         end;
+      end loop;
+      for I in 0 .. Count - 1 loop
+         declare
+            Acc : Real := 0.0;
+            Ai  : constant Real := Work (Work'First + I);
+         begin
+            for J in 0 .. Count - 1 loop
+               Acc :=
+                 Acc
+                 + (X (X'First + J) / Sum.Value)
+                   * (1.0 - M.Kij (Mix, I, J))
+                   * Ops.Sqrt (Ai * Work (Work'First + J));
+            end loop;
+            Work (Work'First + Count + I) := Acc;
+            A := A + (X (X'First + I) / Sum.Value) * Acc;
+            B :=
+              B
+              + (X (X'First + I) / Sum.Value)
+                * Pure_B_Of
+                    (M.Model (Mix), Mix.Components (Mix.Components'First + I));
+         end;
+      end loop;
+      if not Ops.Is_Finite (A) then
+         return E.Nonfinite;
+      end if;
+      return (Success, 0, 0, "");
+   end Mixture_Terms;
+   function Mixture_Pressure_Alpha
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, V  : Real;
+      Work  : in out N.Real_Array) return N.Scalar_Result
+   is
+      Am, Bm : Real;
+      Fault  : constant Error := Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
+   begin
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      end if;
+      declare
+         Cv : constant Error := E.Check_Positive ("v", V);
+         D  : constant E.Delta_Pair := E.Deltas (M.Model (Mix));
+      begin
+         if Cv.Kind /= Success then
+            return E.From_Error (Cv);
+         elsif V <= Bm then
+            return E.From_Error (Invalid ("v", "must be greater than b"));
+         end if;
+         return
+           E.Value
+             ((N.Gas_Constant * T)
+              / (V - Bm)
+              - Am / ((V + D.D1 * Bm) * (V + D.D2 * Bm)));
+      end;
+   end Mixture_Pressure_Alpha;
+   function Mixture_Reduced
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, P  : Real;
+      Work  : in out N.Real_Array;
+      State : out N.Reduced;
+      Am    : out Real) return Error;
+   function Mixture_Reduced
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, P  : Real;
+      Work  : in out N.Real_Array;
+      State : out N.Reduced;
+      Am    : out Real) return Error
+   is
+      Cp : constant Error := E.Check_Positive ("p", P);
+      Bm : Real;
+   begin
+      State := (0.0, 0.0);
+      Am := 0.0;
+      if Cp.Kind /= Success then
+         return Cp;
+      end if;
+      declare
+         Fault : constant Error := Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
+         Rt    : constant Real := N.Gas_Constant * T;
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+         State := (A => Am * P / (Rt * Rt), B => Bm * P / Rt);
+      end;
+      return (Success, 0, 0, "");
+   end Mixture_Reduced;
+   function Mixture_Z_Alpha
+     (Mix   : N.Mixture;
+      Forms : Form_Array;
+      X     : N.Real_Array;
+      T, P  : Real;
+      Which : Phase;
+      Work  : in out N.Real_Array) return N.Scalar_Result
+   is
+      State : N.Reduced;
+      Am    : Real;
+      Fault : constant Error :=
+        Mixture_Reduced (Mix, Forms, X, T, P, Work, State, Am);
+   begin
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      end if;
+      return R.Z_Phase (M.Model (Mix), State.A, State.B, Which);
+   end Mixture_Z_Alpha;
+   function Mixture_Ln_Phi_Alpha
+     (Mix    : N.Mixture;
+      Forms  : Form_Array;
+      X      : N.Real_Array;
+      T, P   : Real;
+      Which  : Phase;
+      Work   : in out N.Real_Array;
+      Output : in out N.Real_Array;
+      Z      : out Real) return Error
+   is
+      Count : constant Natural := M.Count (Mix);
+      State : N.Reduced;
+      Am    : Real;
+   begin
+      Z := 0.0;
+      if Output'Length < Count then
+         return Invalid ("out", "the slice is too short");
+      end if;
+      declare
+         Fault : constant Error :=
+           Mixture_Reduced (Mix, Forms, X, T, P, Work, State, Am);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
+      declare
+         Model : constant Family := M.Model (Mix);
+         Zr    : constant N.Scalar_Result :=
+           R.Z_Phase (Model, State.A, State.B, Which);
+      begin
+         if Zr.Kind /= Success then
+            return Zr.Fault;
+         end if;
+         declare
+            Zv  : constant Real := Zr.Value;
+            D   : constant E.Delta_Pair := E.Deltas (Model);
+            Bm  : constant Real := State.B * N.Gas_Constant * T / P;
+            L   : constant Real := E.Log_Term (State, Model, Zv);
+            Lzb : constant Real := E.Ln_Z_Minus_B (State, Zv);
+            Q   : constant Real :=
+              State.B
+              / (Zv - State.B)
+              - (State.A * Zv)
+                / ((Zv + D.D1 * State.B) * (Zv + D.D2 * State.B));
+            Ab  : constant Real := State.A / State.B;
+         begin
+            for I in 0 .. Count - 1 loop
+               declare
+                  Bi : constant Real :=
+                    Pure_B_Of (Model, Mix.Components (Mix.Components'First + I))
+                    / Bm;
+                  S  : constant Real := Work (Work'First + Count + I);
+                  V  : constant N.Scalar_Result :=
+                    E.Value
+                      ((Bi * Q - Lzb) - Ab * ((2.0 * S) / Am - Bi) * L);
+               begin
+                  if V.Kind /= Success then
+                     return V.Fault;
+                  end if;
+                  Output (Output'First + I) := V.Value;
+               end;
+            end loop;
+            Z := Zv;
+         end;
+      end;
+      return (Success, 0, 0, "");
+   end Mixture_Ln_Phi_Alpha;
 end Ricemath_Cubic_Eos.Alpha;
