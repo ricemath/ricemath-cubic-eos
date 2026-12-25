@@ -1,0 +1,7 @@
+MATLAB generator: skip the new flash and envelope C exports
+
+The MATLAB mex table did not compile for the new buffer-style C exports.
+MATLAB wrappers belong to a later task, so gen_mex.py lists them as skipped
+and the generated files are rebuilt.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
