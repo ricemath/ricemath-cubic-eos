@@ -6,6 +6,6 @@ project Uncertain_Examples is
      ("cubic_example.adb", "cubic_example.ads", "cubic_main.adb");
    for Object_Dir use Build_Root & "/uncertain_examples";
    for Exec_Dir use Build_Root & "/bin";
-   for Main use ("uncertain_main.adb");
+   for Main use ("uncertain_main.adb", "uncertain_eos_main.adb");
    package Compiler renames Ricemath_Cubic_Eos.Compiler;
 end Uncertain_Examples;

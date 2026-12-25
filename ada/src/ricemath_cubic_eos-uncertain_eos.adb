@@ -90,7 +90,7 @@ is
          when others =>
             M_Poly (Model, X (3), Hi, M, Dm);
             declare
-               R  : constant Long_Float := Gas_Constant_64;
+               R  : constant Long_Float := N.Gas_Constant_64;
                Oa : constant Long_Float := Ops.To_F64 (E.Omega_A (Model));
                Ac : constant Long_Float := Oa * (R * X (1)) * (R * X (1)) / X (2);
                St : constant Long_Float := LF.Sqrt (X (4) / X (1));
@@ -274,11 +274,11 @@ is
                if Near = 0 then
                   return
                     (Success, Count, 0, 0, False, Plain.Value, Sd_R, Grad,
-                     Note_Kind'(U.Normal), "");
+                     Normal, "");
                end if;
                return
                  (Success, Count, Lasts (Near), 0, False, Plain.Value, Sd_R,
-                  Grad, Note_Kind'(U.Near_Limit),
+                  Grad, Near_Limit,
                   Names (Near) (1 .. Lasts (Near)));
             end;
          end;
@@ -341,7 +341,7 @@ is
            Real'Image (R.Value) & " +/-" & Real'Image (R.Std_Dev);
       begin
          return
-           (if R.Note = U.Near_Limit
+           (if R.Note = Near_Limit
             then Base & "; near_limit: " & R.Input
             else Base);
       end;

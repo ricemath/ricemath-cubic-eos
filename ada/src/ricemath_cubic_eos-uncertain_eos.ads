@@ -1,5 +1,4 @@
 with Ricemath_Cubic_Eos.Eos;
-with Ricemath_Cubic_Eos.Uncertain;
 
 --  Measured inputs and uncertain results for the pure-component Eos
 --  functions M_Factor, Alpha and Pure_A.
@@ -8,12 +7,19 @@ generic
    type Real is digits <>;
    with package N is new Numerics (Real);
    with package E is new Ricemath_Cubic_Eos.Eos (Real, N);
-   with package U is new Ricemath_Cubic_Eos.Uncertain (<>);
 package Ricemath_Cubic_Eos.Uncertain_Eos with SPARK_Mode => Off is
    --  SPARK_Mode is Off: propagation uses float arithmetic.
-   subtype Measured is U.Measured;
-   subtype Measured_Component is U.Measured_Component;
-   subtype Note_Kind is U.Note_Kind;
+   --  A number with its standard deviation, in the units of the number.
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+   type Measured_Component is record
+      Tc    : Measured;
+      Pc    : Measured;
+      Omega : Measured;
+   end record;
+   type Note_Kind is (Normal, Near_Limit);
 
    --  As U.Result. Unavailable is True with Kind No_Value when the PR78
    --  formula switches within 2 standard deviations and the output steps;
