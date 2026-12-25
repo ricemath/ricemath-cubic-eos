@@ -125,6 +125,7 @@ public static unsafe partial class CubicEos
         int note = 0;
         NativeErrorDetail detail = default;
         int code;
+        Console.Error.WriteLine($"PRE n={n} m={m} v={value.Length} s={stdDev.Length} c={corr.Length}");
         fixed (double* pv = value)
         fixed (double* ps = stdDev)
         fixed (double* pc = corr)
