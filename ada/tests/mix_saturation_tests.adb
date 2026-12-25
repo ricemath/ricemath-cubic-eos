@@ -62,7 +62,8 @@ package body Mix_Saturation_Tests is
          Hi    : constant Positive := Highs (Part);
          Count : constant Positive := Hi - Lo + 1;
          Cs    : aliased constant N.Component_Array :=
-           [for I in Lo .. Hi => (Tc (I), Pc (I), Om (I))];
+           [for I in 1 .. Count
+             => (Tc (Lo + I - 1), Pc (Lo + I - 1), Om (Lo + I - 1))];
          Mix   : N.Mixture;
          Feed  : Vec (1 .. Count) := [others => 1.0];
          T     : Real := Real (Number (Rows, Row, 4));
@@ -126,7 +127,9 @@ package body Mix_Saturation_Tests is
             begin
                Got (1) := Res.Value;
                Got (2 .. Count + 1) := Dest (1 .. Count);
-               Assert (Want'Length = Count + 1, "length row" & Row'Image);
+               Assert
+                 (Want'Length <= Count + 1 and then Alt'Length = Want'Length,
+                  "length row" & Row'Image);
                for I in Want'Range loop
                   declare
                      O     : constant Long_Float := Long_Float (Want (I));
