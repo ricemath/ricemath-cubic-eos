@@ -96,9 +96,9 @@ test_that("full_phase_envelope finds the critical point", {
 
 test_that("an invalid input gives an R error and the session goes on", {
   m <- case_mixture(2, 2)
-  expect_error(phase_envelope(m$mixture, m$z, -1, 8), "invalid input")
-  expect_error(phase_envelope(m$mixture, m$z, 180, 0), "npoints|invalid")
-  expect_error(critical_point(m$mixture, c(0, 0)), "invalid input")
-  expect_error(ph_flash(m$mixture, m$z, c(30, 0.01, 1e-5), c(300, 1e5, 0, 0), 1e5, 1, 250, 400), "invalid input")
-  expect_error(critical_point_from(m$mixture, m$z, NaN, 1e-4), "invalid input")
+  expect_error(phase_envelope(m$mixture, m$z, -1, 8), "invalid_input")
+  expect_error(phase_envelope(m$mixture, m$z, 180, 0), "invalid_input|npoints")
+  expect_error(critical_point(m$mixture, c(0, 0)), "invalid_input")
+  expect_error(ph_flash(m$mixture, m$z, c(30, 0.01, 1e-5), c(300, 1e5, 0, 0), 1e5, 1, 250, 400), "invalid_input")
+  expect_error(critical_point_from(m$mixture, m$z, NaN, 1e-4), "invalid_input")
 })
