@@ -222,10 +222,7 @@ fn a_spec_citation_needs_its_work_key_and_may_not_read_more_than_the_register() 
     let spec = "citations:\n  - source: \"Soave, G. (1972), T\"\n    locator: \"missing\"\n    read: none\n";
     put(&root, "spec/x.yaml", spec);
     let (ok, text) = tool(&root, "--check");
-    assert!(
-        !ok && text.contains("add 'work: soave1972'"),
-        "{text}"
-    );
+    assert!(!ok && text.contains("add 'work: soave1972'"), "{text}");
     let direct = spec
         .replace("    locator", "    work: soave1972\n    locator")
         .replace("read: none", "read: direct");
