@@ -9,7 +9,8 @@ const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md")
 const THIS_FILE: &str = include_str!("uncertainty_guide.rs");
 
 fn compact(text: &str) -> String {
-    text.chars().filter(|c| !c.is_whitespace()).collect()
+    let flat: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    flat.replace(",}", "}").replace(",)", ")")
 }
 
 /// The code blocks of one kind, in page order.
