@@ -26,4 +26,31 @@ package Ricemath_Cubic_Eos.Wilson with SPARK_Mode => Off is
    function Wilson_Dew_Temperature
      (Comps : N.Component_Array; Y : N.Real_Array; P : Real)
       return N.Scalar_Result;
+   --  Wilson bubble pressure in Pa: the mean of the pure Wilson pressures
+   --  weighted by the normalized liquid amounts X. Invalid_Input checks each
+   --  component, x, then t in order. No_Value: p not finite.
+   function Wilson_Bubble_Pressure
+     (Comps : N.Component_Array; X : N.Real_Array; T : Real)
+      return N.Scalar_Result;
+   --  Wilson dew pressure in Pa: the harmonic mean weighted by the vapor
+   --  amounts Y. Checks and errors as Wilson_Bubble_Pressure (name y).
+   function Wilson_Dew_Pressure
+     (Comps : N.Component_Array; Y : N.Real_Array; T : Real)
+      return N.Scalar_Result;
+   --  Vapor fraction v from Wilson K values and Rachford-Rice; K receives
+   --  one K value per component (K needs at least that many entries).
+   --  Invalid_Input checks comps, z, t, p, k in order; errors of Wilson_K
+   --  and Rachford_Rice pass through. v may be outside 0 .. 1.
+   function Wilson_Vapor_Fraction
+     (Comps : N.Component_Array;
+      Z     : N.Real_Array;
+      T, P  : Real;
+      K     : in out N.Real_Array) return N.Scalar_Result;
+   --  As Wilson_Vapor_Fraction, and X and Y receive the liquid and vapor
+   --  compositions. Invalid_Input checks comps, z, t, p, k, x, y in order.
+   function Wilson_Flash
+     (Comps   : N.Component_Array;
+      Z       : N.Real_Array;
+      T, P    : Real;
+      K, X, Y : in out N.Real_Array) return N.Scalar_Result;
 end Ricemath_Cubic_Eos.Wilson;
