@@ -699,7 +699,105 @@ When the status is not 0, your output variables keep their old values.
 
 **It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. The call returns a status other than 0, and the optional `detail` names the input.
 
-Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash
+### ph_flash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Call:** `cubiceos_ph_flash(mixture, z, coefficients, reference, p, target, t_min, t_max, x, y, t_out, out, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar enthalpy (J/mol); `t_min` and `t_max` (K), the search limits.
+
+**Result:** `t_out` (K) and `out` (`v`, `z_liquid`, `z_vapor`, `phase`, `iterations`); `x` and `y` get the liquid and vapor amounts, at least n entries each. The `_f32` form takes single precision.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### ps_flash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Call:** `cubiceos_ps_flash(mixture, z, coefficients, reference, p, target, t_min, t_max, x, y, t_out, out, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar entropy (J/(mol K)); `t_min` and `t_max` (K), the search limits.
+
+**Result:** `t_out` (K) and `out` (`v`, `z_liquid`, `z_vapor`, `phase`, `iterations`); `x` and `y` get the liquid and vapor amounts, at least n entries each. The `_f32` form takes single precision.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### critical_point
+
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+**Call:** `cubiceos_critical_point(mixture, z, out, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of` and the feed amounts `z` (finite, not negative, with a sum above 0).
+
+**Result:** `out(1:3)` gets the critical temperature (K), pressure (Pa) and volume (m^3/mol of feed).
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+
+### critical_point_from
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**Call:** `cubiceos_critical_point_from(mixture, z, t_guess, v_guess, out, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; `t_guess` (K) and `v_guess` (m^3/mol), both finite and above 0.
+
+**Result:** `out(1:3)` gets the critical temperature (K), pressure (Pa) and volume (m^3/mol of feed).
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+
+### phase_envelope
+
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**Call:** `cubiceos_phase_envelope(mixture, z, t, points, incipient, sizes, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; the start temperature `t` (K); `npoints`, a whole number from 1 through 100000.
+
+**Result:** `points` gets 4 values for each point (t in K, p in Pa, z_liquid, z_vapor); `incipient` gets n amounts for each point; `sizes(1:3)` gets the number of points, the index of the highest temperature and the index of the highest pressure (indices start at 0).
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+### phase_envelope_with_options
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Call:** `cubiceos_phase_envelope_with_options(mixture, z, t, branch, step, npoints, points, incipient, sizes, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; the start temperature `t` (K); `branch` (0 bubble, 1 dew); `step`, above 0; `npoints`, a whole number from 1 through 100000.
+
+**Result:** `points` gets 4 values for each point (t in K, p in Pa, z_liquid, z_vapor); `incipient` gets n amounts for each point; `sizes(1:3)` gets the number of points, the index of the highest temperature and the index of the highest pressure (indices start at 0).
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
+### full_phase_envelope
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Call:** `cubiceos_full_phase_envelope(mixture, z, t, step, npoints, points, incipient, sizes, values, detail)`
+
+**Inputs:** A mixture made with `cubiceos_mixture_of`; the feed amounts `z`; the start temperature `t` (K); `step`, above 0; `npoints`, the number of points on each branch (1 through 100000).
+
+**Result:** `points` and `incipient` as for `phase_envelope`; `sizes(1:2)` gets the number of points and the index of the critical point (starts at 0); `values(1:11)` gets the critical t, p and v, then t, p, z_liquid and z_vapor of the highest temperature and of the highest pressure.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written. The call returns a status other than 0, and the optional `detail` names the input.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite
 
 ## Numbers with an uncertainty
 
