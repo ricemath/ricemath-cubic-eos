@@ -2,7 +2,7 @@
 
 import collections.abc
 import ctypes
-import typing
+import inspect
 from dataclasses import dataclass
 
 from pyrmathcubiceos import _functions
@@ -11,6 +11,7 @@ from pyrmathcubiceos._native import ErrorDetail
 
 _DETAIL = ctypes.POINTER(ErrorDetail)
 _SIZE_P = ctypes.POINTER(ctypes.c_size_t)
+Function = collections.abc.Callable[..., int]
 MixtureLike = _functions.Mixture
 Reals = collections.abc.Sequence[float]
 
@@ -66,7 +67,7 @@ class FullPhaseEnvelope:
     max_pressure: EnvelopePoint
 
 
-def _array(types: dict[str, typing.Any], values: collections.abc.Sequence[float]) -> ctypes.Array:
+def _array(types: dict[str, Function], values: collections.abc.Sequence[float]) -> ctypes.Array:
     return (types["real"] * len(values))(*values)
 
 
@@ -74,7 +75,7 @@ def _points(raw: ctypes.Array, count: int) -> tuple[EnvelopePoint, ...]:
     return tuple(EnvelopePoint(*raw[4 * i : 4 * i + 4]) for i in range(count))
 
 
-def _prototype(name: str, suffix: str, shape: str) -> typing.Any:  # noqa: ANN401
+def _prototype(name: str, suffix: str, shape: str) -> Function:
     """Set the argument types of one export; `shape` has one letter per argument before detail."""
     t = _functions.TYPES[suffix]
     letters = {
@@ -92,13 +93,13 @@ def _prototype(name: str, suffix: str, shape: str) -> typing.Any:  # noqa: ANN40
     return function
 
 
-def _call(function: typing.Any, args: list[object]) -> None:  # noqa: ANN401
+def _call(function: Function, args: list[object]) -> None:
     detail = ErrorDetail()
     check(function(*args, ctypes.byref(detail)), detail)
 
 
-def _mixture(mix: MixtureLike, types: dict[str, typing.Any], keep: list[object]) -> object:
-    return ctypes.byref(_functions._mixture(mix, types, keep))  # noqa: SLF001
+def _mixture(mix: MixtureLike, types: dict[str, Function], keep: list[object]) -> object:
+    return ctypes.byref(_functions.to_c_mixture(mix, types, keep))
 
 
 def _make_flash(name: str, suffix: str) -> collections.abc.Callable[..., EnergyFlash]:
@@ -110,11 +111,9 @@ def _make_flash(name: str, suffix: str) -> collections.abc.Callable[..., EnergyF
         z: Reals,
         coefficients: Reals,
         reference: Reals,
-        p: float,
-        target: float,
-        t_min: float,
-        t_max: float,
+        *scalars: float,
     ) -> EnergyFlash:
+        p, target, t_min, t_max = scalars
         keep: list[object] = []
         x, y, t = _array(types, [0.0] * len(z)), _array(types, [0.0] * len(z)), _array(types, [0.0])
         out = types["Flash"]()
@@ -125,6 +124,10 @@ def _make_flash(name: str, suffix: str) -> collections.abc.Callable[..., EnergyF
         result = _functions.Flash(out.v, out.z_liquid, out.z_vapor, out.phase, out.iterations)
         return EnergyFlash(t[0], result, tuple(x), tuple(y))
 
+    names = ("mix", "z", "coefficients", "reference", "p", "target", "t_min", "t_max")
+    flash.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_ONLY) for n in names]
+    )
     return flash
 
 
@@ -143,8 +146,8 @@ def _make_critical(name: str, suffix: str) -> collections.abc.Callable[..., Crit
 
 
 def _run_envelope(
-    function: typing.Any,  # noqa: ANN401
-    types: dict[str, typing.Any],
+    function: Function,
+    types: dict[str, Function],
     arguments: tuple[MixtureLike, Reals, list[object], int, int],
 ) -> tuple[ctypes.Array, ctypes.Array, ctypes.Array, ctypes.Array]:
     """Call an envelope export with room for `total` points; `middle` goes after z."""

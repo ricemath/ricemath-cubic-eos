@@ -1,17 +1,17 @@
-"""Given the reference data of the repository, the PH and PS flash, critical point and envelope agree."""
+"""Given the reference data, the PH and PS flash, critical point and envelope agree."""
 
 import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmathcubiceos as ce
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 EPS64 = sys.float_info.epsilon
 
 
 def _rows(name: str) -> list[list[str]]:
+    """Read the data rows of one reference file, in place, without the header."""
     lines = (ROOT / "tests" / "data" / name).read_text(encoding="utf-8").splitlines()
     return [line.split("\t") for line in lines if not line.startswith("#")][1:]
 
@@ -36,6 +36,7 @@ def _close(got: float, want: float, relative: float, absolute: float = 0.0) -> N
 
 
 def test_given_flash_rows_when_ph_and_ps_flash_run_then_they_agree() -> None:
+    """Given the flash rows, when PH and PS flash run, then T, V, Z, x and y agree."""
     count = 0
     for f in _rows("flash_energy.tsv"):
         mix, z = _case(f[2], f[1])
@@ -57,6 +58,7 @@ def test_given_flash_rows_when_ph_and_ps_flash_run_then_they_agree() -> None:
 
 
 def test_given_critical_rows_when_solved_then_t_p_v_agree() -> None:
+    """Given the critical rows, when solved, then T, P and V agree."""
     count = 0
     for f in _rows("critical_replay.tsv"):
         full = f[0] == "full_phase_envelope" and f[1] == "2" and f[2] == "2"
@@ -77,6 +79,7 @@ def test_given_critical_rows_when_solved_then_t_p_v_agree() -> None:
 
 
 def test_given_envelope_rows_when_traced_then_points_agree() -> None:
+    """Given the envelope rows, when traced, then T, P and the incipient fractions agree."""
     groups: dict[tuple[str, str, str], list[list[str]]] = {}
     for f in _rows("envelope.tsv"):
         if f[0].startswith("phase_envelope") and f[4] == "64":
@@ -99,6 +102,7 @@ def test_given_envelope_rows_when_traced_then_points_agree() -> None:
 
 
 def test_given_invalid_input_when_called_then_the_usual_error_is_raised() -> None:
+    """Given an invalid input, when a function is called, then CubicEosError is raised."""
     mix, z = _case("2", "2")
     coef = [30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001]
     ref = [300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0]
