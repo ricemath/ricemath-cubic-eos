@@ -268,11 +268,11 @@ procedure Run_Tests is
             Pure_Saturation_Tests.Replay_F32'Access));
       Result.Add_Test
         (Mix_Sat_Caller.Create
-           ("Given f64 mixture saturation rows, when replayed, then bounds hold",
+           ("Given f64 mixture saturation rows, when replayed, bounds hold",
             Mix_Saturation_Tests.Replay_F64'Access));
       Result.Add_Test
         (Mix_Sat_Caller.Create
-           ("Given f32 mixture saturation rows, when replayed, then bounds hold",
+           ("Given f32 mixture saturation rows, when replayed, bounds hold",
             Mix_Saturation_Tests.Replay_F32'Access));
       return Result;
    end Suite;

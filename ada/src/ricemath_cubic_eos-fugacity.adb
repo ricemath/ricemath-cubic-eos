@@ -815,7 +815,7 @@ is
          for Step in 1 .. 500 loop
             declare
                Raw     : Real := 0.0;
-               Fault   : Error;
+               Fault   : Error := (Success, 0, 0, "");
                Norm    : Real;
                Resid   : Real := 0.0;
                Sum     : Real := 0.0;
