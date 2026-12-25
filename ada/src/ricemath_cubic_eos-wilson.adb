@@ -376,11 +376,7 @@ is
          end if;
          F :=
            RR.Phase_Compositions
-             (Z,
-              K (K'First .. K'First + Comps'Length - 1),
-              V.Value,
-              X,
-              Y);
+             (Z, K (K'First .. K'First + Comps'Length - 1), V.Value, X, Y);
          return (if F.Kind /= Success then E.From_Error (F) else V);
       end;
    end Wilson_Flash;

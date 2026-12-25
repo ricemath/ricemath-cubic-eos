@@ -17,9 +17,9 @@ package body Wilson_Flash_Tests is
       package Ops is new Float_Ops (Real);
       subtype Vec is N.Real_Array;
       use Fixture_Reader;
-      Cases : constant Table := Read ("tests/fixtures/cases.tsv");
-      Rows  : constant Table := Read (Path);
-      Eps   : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
+      Cases   : constant Table := Read ("tests/fixtures/cases.tsv");
+      Rows    : constant Table := Read (Path);
+      Eps     : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
       function Parse (Text : String) return Vec;
       function Parse (Text : String) return Vec is
          use type Vec;
@@ -91,9 +91,15 @@ package body Wilson_Flash_Tests is
             Assert (Near (Got.Value, Want, 32.0), "v row" & Row'Image);
             Assert (Near (Vf.Value, Want, 32.0), "v only row" & Row'Image);
             for I in Z'Range loop
-               Assert (Near (K (I), Ops.To_F64 (Ek (I)), 64.0), "k row" & Row'Image);
-               Assert (Near (X (I), Ops.To_F64 (Ex (I)), 64.0), "x row" & Row'Image);
-               Assert (Near (Y (I), Ops.To_F64 (Ey (I)), 64.0), "y row" & Row'Image);
+               Assert
+                 (Near (K (I), Ops.To_F64 (Ek (I)), 64.0),
+                  "k row" & Row'Image);
+               Assert
+                 (Near (X (I), Ops.To_F64 (Ex (I)), 64.0),
+                  "x row" & Row'Image);
+               Assert
+                 (Near (Y (I), Ops.To_F64 (Ey (I)), 64.0),
+                  "y row" & Row'Image);
             end loop;
          end;
          Checked := Checked + 1;
@@ -118,8 +124,7 @@ package body Wilson_Flash_Tests is
            W.Wilson_Flash ([C, D], [0.0, 0.0], 300.0, 1.0E5, K, X, Y);
       begin
          Assert
-           (E1.Kind = Invalid_Input and then E1.Fault.Name = "comps",
-            "comps");
+           (E1.Kind = Invalid_Input and then E1.Fault.Name = "comps", "comps");
          Assert (E2.Kind = Invalid_Input and then E2.Fault.Name = "t", "t");
          Assert (E3.Kind = Invalid_Input and then E3.Fault.Name = "p", "p");
          Assert (E4.Kind = Invalid_Input and then E4.Fault.Name = "k", "k");
