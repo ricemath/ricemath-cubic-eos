@@ -8,10 +8,6 @@ use ricemath_cubic_eos::alpha::{
     mixture_ln_phi_alpha, mixture_pressure_alpha, mixture_z_alpha, pressure_alpha, pure_a_derivs,
     z_alpha,
 };
-use ricemath_cubic_eos::fugacity::{
-    SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
-    saturation_z, stability_test, tangent_plane_distance,
-};
 use ricemath_cubic_eos::envelope::{
     EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions, critical_point,
     critical_point_from, critical_work_size, full_envelope_work_size, full_phase_envelope,
@@ -19,6 +15,10 @@ use ricemath_cubic_eos::envelope::{
 };
 use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
 use ricemath_cubic_eos::flash_stable::pt_flash_stable;
+use ricemath_cubic_eos::fugacity::{
+    SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
+    saturation_z, stability_test, tangent_plane_distance,
+};
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
 use ricemath_cubic_eos::mixing_ge::{
     GE_WORK, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
@@ -28,9 +28,7 @@ use ricemath_cubic_eos::wilson::{
     wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature,
     wilson_flash, wilson_vapor_fraction,
 };
-use ricemath_cubic_eos::{
-    Component, Error, Family, Float, MIX_WORK, Mixture, Phase, z_phase,
-};
+use ricemath_cubic_eos::{Component, Error, Family, Float, MIX_WORK, Mixture, Phase, z_phase};
 
 use super::common::{Report, case};
 
@@ -101,6 +99,11 @@ impl Tally {
     }
 }
 
+/// A small index as `f64`.
+fn as_f64(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap_or(u32::MAX))
+}
+
 pub(crate) fn num(s: &str) -> Result<f64, Error> {
     s.parse().map_err(|_| BAD)
 }
@@ -126,7 +129,11 @@ pub(crate) fn conv<T: Float>(v: &[f64]) -> Vec<T> {
 }
 
 pub(crate) fn pick<T: Float>(text64: &'static str, text32: &'static str) -> &'static str {
-    if T::MANTISSA_DIGITS == 53 { text64 } else { text32 }
+    if T::MANTISSA_DIGITS == 53 {
+        text64
+    } else {
+        text32
+    }
 }
 
 fn alpha_form<T: Float>(name: &str, p: &[f64]) -> AlphaForm<T> {
@@ -164,19 +171,36 @@ pub(crate) fn alpha<T: Float>() -> Result<Vec<Extra>, Error> {
     let mut tallies: Vec<Tally> = ALPHA_NAMES.iter().map(|_| Tally::default()).collect();
     for c in lines(include_str!("../../tests/data/alpha.tsv")) {
         let par = nums(&c.get(3..6).ok_or(BAD)?.join(","))?;
-        let fam = if field(&c, 1)? == "Srk" { Family::Srk } else { Family::Pr };
+        let fam = if field(&c, 1)? == "Srk" {
+            Family::Srk
+        } else {
+            Family::Pr
+        };
         let fm = alpha_form::<T>(field(&c, 2)?, &par);
         let mut comps: Vec<Component<T>> = Vec::new();
         for s in field(&c, 6)?.split(';') {
             let v = nums(&s.replace(':', ","))?;
             let g = |i: usize| T::from_f64(v.get(i).copied().unwrap_or(f64::NAN));
-            comps.push(Component { tc: g(0), pc: g(1), omega: g(2) });
+            comps.push(Component {
+                tc: g(0),
+                pc: g(1),
+                omega: g(2),
+            });
         }
-        let x: Vec<T> = conv(&field(&c, 7)?.split(';').map(num).collect::<Result<Vec<_>, _>>()?);
+        let x: Vec<T> = conv(
+            &field(&c, 7)?
+                .split(';')
+                .map(num)
+                .collect::<Result<Vec<_>, _>>()?,
+        );
         let kij = num(field(&c, 8)?)?;
         let t = T::from_f64(num(field(&c, 9)?)?);
         let arg = T::from_f64(num(field(&c, 10)?)?);
-        let phase = if field(&c, 11)? == "Liquid" { Phase::Liquid } else { Phase::Vapor };
+        let phase = if field(&c, 11)? == "Liquid" {
+            Phase::Liquid
+        } else {
+            Phase::Vapor
+        };
         let idx: usize = field(&c, 12)?.parse().map_err(|_| BAD)?;
         let want = num(field(&c, 13)?)?;
         let n = comps.len();
@@ -195,7 +219,12 @@ pub(crate) fn alpha<T: Float>() -> Result<Vec<Extra>, Error> {
         let forms = vec![fm; n];
         let cond = Conditions { t, p: arg, phase };
         let c0 = comps.first().ok_or(BAD)?;
-        let sel = |d: AlphaDerivs<T>| [d.value, d.d1, d.d2].get(idx).copied().unwrap_or(T::from_f64(f64::NAN));
+        let sel = |d: AlphaDerivs<T>| {
+            [d.value, d.d1, d.d2]
+                .get(idx)
+                .copied()
+                .unwrap_or(T::from_f64(f64::NAN))
+        };
         let name = field(&c, 0)?;
         let which = ALPHA_NAMES.iter().position(|&m| m == name).ok_or(BAD)?;
         let got = match name {
@@ -204,7 +233,9 @@ pub(crate) fn alpha<T: Float>() -> Result<Vec<Extra>, Error> {
             "pressure_alpha" => pressure_alpha(fam, fm, c0, t, arg)?,
             "z_alpha" => z_alpha(fam, fm, c0, t, arg, phase)?,
             "ln_phi_alpha" => ln_phi_alpha(fam, fm, c0, t, arg, phase)?.0,
-            "mixture_pressure_alpha" => mixture_pressure_alpha(&mix, &forms, &x, t, arg, &mut work)?,
+            "mixture_pressure_alpha" => {
+                mixture_pressure_alpha(&mix, &forms, &x, t, arg, &mut work)?
+            }
             "mixture_z_alpha" => mixture_z_alpha(&mix, &forms, &x, &cond, &mut work)?,
             _ => {
                 let mut out = vec![T::ZERO; n];
@@ -237,12 +268,18 @@ pub(crate) fn d2a<T: Float>() -> Result<Vec<Extra>, Error> {
         let t = T::from_f64(num(field(&f, 3)?)?);
         let x = c.x::<T>();
         let mut work = vec![T::ZERO; MIX_WORK * comps.len()];
-        let got = Mixture::new(fam, &comps, &kij).and_then(|m| mixture_d2a_dt2(&m, &x, t, &mut work));
+        let got =
+            Mixture::new(fam, &comps, &kij).and_then(|m| mixture_d2a_dt2(&m, &x, t, &mut work));
         let e = field(&f, 4)?;
         if e.starts_with("InvalidInput:") {
             tally.error_row(e, got.map(|_| ()))?;
         } else {
-            tally.value::<T>(got?.to_f64(), num(e)?, num(field(&f, 5)?)?, num(field(&f, 6)?)?)?;
+            tally.value::<T>(
+                got?.to_f64(),
+                num(e)?,
+                num(field(&f, 5)?)?,
+                num(field(&f, 6)?)?,
+            )?;
         }
     }
     Ok(vec![tally.finish("mixture_d2a_dt2")])
@@ -290,7 +327,11 @@ pub(crate) fn wilson_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
             tally.error_row(e, got.map(|_| ()))?;
         }
     }
-    Ok(WILSON_NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
+    Ok(WILSON_NAMES
+        .iter()
+        .zip(tallies)
+        .map(|(&n, t)| t.finish(n))
+        .collect())
 }
 
 /// `wilson_flash` and `wilson_vapor_fraction` (`tests/wilson_flash.rs`).
@@ -306,7 +347,10 @@ pub(crate) fn wilson_flash_rows<T: Float>() -> Result<Vec<Extra>, Error> {
         }
         let c = case(num(field(&f, 1)?)?)?;
         let (comps, z) = (c.comps::<T>(), c.x::<T>());
-        let (t, p) = (T::from_f64(num(field(&f, 2)?)?), T::from_f64(num(field(&f, 3)?)?));
+        let (t, p) = (
+            T::from_f64(num(field(&f, 2)?)?),
+            T::from_f64(num(field(&f, 3)?)?),
+        );
         let want = num(field(&f, 4)?)?;
         let ek = nums(field(&f, 5)?)?;
         if !ek.iter().any(|v| *v < 1.0) || !ek.iter().any(|v| *v > 1.0) {
@@ -327,12 +371,19 @@ pub(crate) fn wilson_flash_rows<T: Float>() -> Result<Vec<Extra>, Error> {
         let fr = wilson_vapor_fraction(&comps, &z, t, p, &mut kout)?.to_f64();
         fraction.value::<T>(fr, want, scale, 33.0)?;
     }
-    Ok(vec![flash.finish("wilson_flash"), fraction.finish("wilson_vapor_fraction")])
+    Ok(vec![
+        flash.finish("wilson_flash"),
+        fraction.finish("wilson_vapor_fraction"),
+    ])
 }
 
 /// `saturation_pressure`, `saturation_temperature`, `saturation_z` (`tests/pure_saturation.rs`).
 pub(crate) fn pure_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
-    const NAMES: [&str; 3] = ["saturation_pressure", "saturation_temperature", "saturation_z"];
+    const NAMES: [&str; 3] = [
+        "saturation_pressure",
+        "saturation_temperature",
+        "saturation_z",
+    ];
     let mut tallies: Vec<Tally> = NAMES.iter().map(|_| Tally::default()).collect();
     let text = pick::<T>(
         include_str!("../../tests/data/pure_saturation.tsv"),
@@ -376,7 +427,11 @@ pub(crate) fn pure_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
             tally.error_row(e, result.map(|_| ()))?;
         }
     }
-    Ok(NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
+    Ok(NAMES
+        .iter()
+        .zip(tallies)
+        .map(|(&n, t)| t.finish(n))
+        .collect())
 }
 
 /// `bubble_pressure` and `dew_pressure` (`tests/mix_saturation.rs`).
@@ -401,7 +456,11 @@ pub(crate) fn mix_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
         let mut t = T::from_f64(num(field(&v, 3)?)?);
         let e = field(&v, 4)?;
         match e {
-            "InvalidInput:x" => feed[0] = -T::ONE,
+            "InvalidInput:x" => {
+                if let Some(first) = feed.first_mut() {
+                    *first = -T::ONE;
+                }
+            }
             "InvalidInput:t" => t = T::ZERO,
             "InvalidInput:work" => work.truncate(work.len() - 1),
             "InvalidInput:y" => out.truncate(n - 1),
@@ -435,7 +494,10 @@ pub(crate) fn mix_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
             }
         }
     }
-    Ok(vec![bubble.finish("bubble_pressure"), dew.finish("dew_pressure")])
+    Ok(vec![
+        bubble.finish("bubble_pressure"),
+        dew.finish("dew_pressure"),
+    ])
 }
 
 /// `tangent_plane_distance` and `stability_test` (`tests/stability.rs`).
@@ -494,7 +556,10 @@ pub(crate) fn stability<T: Float>() -> Result<Vec<Extra>, Error> {
             return Err(BAD);
         }
     }
-    Ok(vec![tpd.finish("tangent_plane_distance"), stab.finish("stability_test")])
+    Ok(vec![
+        tpd.finish("tangent_plane_distance"),
+        stab.finish("stability_test"),
+    ])
 }
 
 const PAIRS: [[(f64, f64, f64); 2]; 2] = [
@@ -516,7 +581,11 @@ pub(crate) fn mixing_ge<T: Float>() -> Result<Vec<Extra>, Error> {
         "wong_sandler_params",
         "ln_phi_ge",
     ];
-    let (rel, abs) = if T::MANTISSA_DIGITS == 53 { (1e-9, 1e-12) } else { (1e-3, 1e-5) };
+    let (rel, abs) = if T::MANTISSA_DIGITS == 53 {
+        (1e-9, 1e-12)
+    } else {
+        (1e-3, 1e-5)
+    };
     let k = rel / T::EPSILON.to_f64();
     let mut tallies: Vec<Tally> = NAMES.iter().map(|_| Tally::default()).collect();
     for f in lines(include_str!("../../tests/data/mixing_ge.tsv")) {
@@ -548,7 +617,7 @@ pub(crate) fn mixing_ge<T: Float>() -> Result<Vec<Extra>, Error> {
         let rt = 8.314_462_618_153_24 * t.to_f64();
         let ge = T::from_f64(rt * MARGULES * x1 * (1.0 - x1));
         let lng = conv::<T>(&[MARGULES * (1.0 - x1) * (1.0 - x1), MARGULES * x1 * x1]);
-        let par = match field(&f, 6)? {
+        let params = match field(&f, 6)? {
             "vdw" => vdw_asym_params(&mix, &x, t, &mut work)?,
             "hv" => huron_vidal_params(&mix, &x, t, ge, &lng, &mut work)?,
             _ => wong_sandler_params(&mix, &x, t, ge, &lng, &mut work)?,
@@ -564,24 +633,32 @@ pub(crate) fn mixing_ge<T: Float>() -> Result<Vec<Extra>, Error> {
         let tally = tallies.get_mut(which).ok_or(BAD)?;
         if which == 3 {
             let mut out = [T::ZERO; 2];
-            ln_phi_ge(&mix, &par, t, p, T::from_f64(o(2)?), &work, &mut out)?;
+            ln_phi_ge(&mix, &params, t, p, T::from_f64(o(2)?), &work, &mut out)?;
             tally.value::<T>(out[0].to_f64(), o(0)?, sc(o(0)?), k)?;
             tally.check::<T>(out[1].to_f64(), o(1)?, sc(o(1)?), k)?;
         } else {
-            tally.value::<T>(par.a.to_f64(), o(0)?, sc(o(0)?), k)?;
-            tally.check::<T>(par.b.to_f64(), o(1)?, sc(o(1)?), k)?;
-            let r = par.reduced(t, p);
+            tally.value::<T>(params.a.to_f64(), o(0)?, sc(o(0)?), k)?;
+            tally.check::<T>(params.b.to_f64(), o(1)?, sc(o(1)?), k)?;
+            let r = params.reduced(t, p);
             let z = z_phase(mix.family(), r.a, r.b, Phase::Vapor)?;
             tally.check::<T>(z.to_f64(), o(2)?, sc(o(2)?), k)?;
         }
     }
-    Ok(NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
+    Ok(NAMES
+        .iter()
+        .zip(tallies)
+        .map(|(&n, t)| t.finish(n))
+        .collect())
 }
 
 /// `ph_flash` and `ps_flash` (`tests/flash_energy.rs`): the temperature, the vapor fraction, the
 /// two roots and both phase compositions. The bound is `abs + rel |o|`, written as `k eps scale`.
 pub(crate) fn flash_energy<T: Float>() -> Result<Vec<Extra>, Error> {
-    let (rel, abs) = if T::MANTISSA_DIGITS == 53 { (2e-8, 1e-8) } else { (3e-3, 3e-4) };
+    let (rel, abs) = if T::MANTISSA_DIGITS == 53 {
+        (2e-8, 1e-8)
+    } else {
+        (3e-3, 3e-4)
+    };
     let k = rel / T::EPSILON.to_f64();
     let sc = |v: f64| v.abs() + abs / rel;
     let (mut ph, mut ps) = (Tally::default(), Tally::default());
@@ -597,7 +674,7 @@ pub(crate) fn flash_energy<T: Float>() -> Result<Vec<Extra>, Error> {
         let n = comps.len();
         let coeffs: Vec<[T; 3]> = (0..n)
             .map(|i| {
-                let c0 = 30.0 + 5.0 * (i as f64);
+                let c0 = 30.0 + 5.0 * as_f64(i);
                 [T::from_f64(c0), T::from_f64(0.01), T::from_f64(0.00001)]
             })
             .collect();
@@ -608,8 +685,8 @@ pub(crate) fn flash_energy<T: Float>() -> Result<Vec<Extra>, Error> {
                 coefficients,
                 t_ref: T::from_f64(300.0),
                 p_ref: T::from_f64(1e5),
-                h_ref: T::from_f64(100.0 * (i as f64)),
-                s_ref: T::from_f64(i as f64),
+                h_ref: T::from_f64(100.0 * as_f64(i)),
+                s_ref: T::from_f64(as_f64(i)),
             })
             .collect();
         let t = num(field(&f, 4)?)?;
@@ -663,7 +740,11 @@ pub(crate) fn flash_stable<T: Float>() -> Result<Vec<Extra>, Error> {
         let kij = c.kij::<T>();
         let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
         let n = comps.len();
-        let (mut work, mut x, mut y) = (vec![T::ZERO; n * n + 12 * n], vec![T::ZERO; n], vec![T::ZERO; n]);
+        let (mut work, mut x, mut y) = (
+            vec![T::ZERO; n * n + 12 * n],
+            vec![T::ZERO; n],
+            vec![T::ZERO; n],
+        );
         let r = pt_flash_stable(
             &mix,
             &c.x::<T>(),
@@ -698,7 +779,9 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
     let precision = if T::MANTISSA_DIGITS == 53 { "64" } else { "32" };
     let mut rows: Vec<Vec<&str>> = include_str!("../../tests/data/envelope.tsv")
         .lines()
-        .filter(|l| l.starts_with("phase_envelope\t") || l.starts_with("phase_envelope_with_options\t"))
+        .filter(|l| {
+            l.starts_with("phase_envelope\t") || l.starts_with("phase_envelope_with_options\t")
+        })
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .filter(|f| f.get(4).copied() == Some(precision))
         .collect();
@@ -722,12 +805,23 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
         let mut incipient = vec![T::ZERO; 8 * n];
         let is_plain = field(first, 0)? == "phase_envelope";
         if is_plain {
-            phase_envelope(&mix, &c.x::<T>(), T::from_f64(180.0), &mut work, &mut points, &mut incipient)
-                .map_err(|e| e.error)?;
+            phase_envelope(
+                &mix,
+                &c.x::<T>(),
+                T::from_f64(180.0),
+                &mut work,
+                &mut points,
+                &mut incipient,
+            )
+            .map_err(|e| e.error)?;
         } else {
             let options = EnvelopeOptions {
                 points: 8,
-                branch: if field(first, 3)? == "0" { EnvelopeBranch::Bubble } else { EnvelopeBranch::Dew },
+                branch: if field(first, 3)? == "0" {
+                    EnvelopeBranch::Bubble
+                } else {
+                    EnvelopeBranch::Dew
+                },
                 ..EnvelopeOptions::default()
             };
             phase_envelope_with_options(
@@ -745,7 +839,10 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
         for (index, fields) in group.iter().enumerate() {
             let pt = points.get(index).ok_or(BAD)?;
             let chunk = incipient.get(index * n..(index + 1) * n).ok_or(BAD)?;
-            let actual: Vec<T> = [pt.t, pt.p].into_iter().chain(chunk.iter().copied()).collect();
+            let actual: Vec<T> = [pt.t, pt.p]
+                .into_iter()
+                .chain(chunk.iter().copied())
+                .collect();
             let k = num(field(fields, 6)?)?;
             tally.report.rows += 1;
             tally.report.x_rows += 1;
@@ -756,7 +853,10 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
             }
         }
     }
-    Ok(vec![plain.finish("phase_envelope"), with.finish("phase_envelope_with_options")])
+    Ok(vec![
+        plain.finish("phase_envelope"),
+        with.finish("phase_envelope_with_options"),
+    ])
 }
 
 /// The critical point functions and the workspace sizes (`tests/critical_scratch.rs`,
@@ -784,7 +884,11 @@ pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
         if which >= 3 {
             let n: usize = field(&f, 2)?.parse().map_err(|_| BAD)?;
             let want: usize = field(&f, 3)?.parse().map_err(|_| BAD)?;
-            let got = if which == 3 { critical_work_size(n) } else { full_envelope_work_size(n) };
+            let got = if which == 3 {
+                critical_work_size(n)
+            } else {
+                full_envelope_work_size(n)
+            };
             if got != want {
                 return Err(BAD);
             }
@@ -801,7 +905,11 @@ pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
         let kij = c.kij::<T>();
         let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
         let n = comps.len();
-        let want = [num(field(&f, 3)?)?, num(field(&f, 4)?)?, num(field(&f, 5)?)?];
+        let want = [
+            num(field(&f, 3)?)?,
+            num(field(&f, 4)?)?,
+            num(field(&f, 5)?)?,
+        ];
         let z = c.x::<T>();
         let mut work = vec![T::ZERO; critical_work_size(n)];
         let point = match which {
@@ -816,10 +924,21 @@ pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
                 let mut points = vec![EnvelopePoint::default(); 4001];
                 let mut inc = vec![T::ZERO; 4001 * n];
                 let mut work = vec![T::ZERO; full_envelope_work_size(n)];
-                let options = FullEnvelopeOptions { step: T::ONE / T::from_f64(32.0), points: 2000 };
-                full_phase_envelope(&mix, &z, T::from_f64(want[0] * 0.46), options, &mut work, &mut points, &mut inc)
-                    .map_err(|e| e.error)?
-                    .critical
+                let options = FullEnvelopeOptions {
+                    step: T::ONE / T::from_f64(32.0),
+                    points: 2000,
+                };
+                full_phase_envelope(
+                    &mix,
+                    &z,
+                    T::from_f64(want[0] * 0.46),
+                    options,
+                    &mut work,
+                    &mut points,
+                    &mut inc,
+                )
+                .map_err(|e| e.error)?
+                .critical
             }
         };
         tally.report.rows += 1;
