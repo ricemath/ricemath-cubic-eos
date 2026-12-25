@@ -30,8 +30,7 @@ Table = dict[str, Any]
 
 def slug(heading: str) -> str:
     """Return the GitHub anchor of a heading text."""
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
@@ -440,7 +439,7 @@ def apply_rustdoc(text: str, targets: list[tuple[str, int]], ctx: Table) -> str:
         refs = reference_lines(name, ctx["functions"], ctx["works"])
         if refs is None:
             continue
-        indent = re.match(r"\s*", lines[number - 1]).group(0)
+        indent = lines[number - 1][: len(lines[number - 1]) - len(lines[number - 1].lstrip())]
         top = number - 1
         while top > 0 and lines[top - 1].lstrip().startswith(("#[", "///")):
             top -= 1
@@ -516,7 +515,7 @@ def main(argv: list[str]) -> int:
             else f"BIBLIOGRAPHY FAILED: {len(errors)} problem(s)\n"
         )
         return 1 if errors else 0
-    sys.stdout.write(__doc__ + "\n")
+    sys.stdout.write((__doc__ or "") + "\n")
     return 2
 
 
