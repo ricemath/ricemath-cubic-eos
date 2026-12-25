@@ -8,12 +8,30 @@ use std::process::Command;
 
 /// Functions that cannot have an Ada uncertainty form: (name, reason). "Not written yet" is no reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("ln_phi_alpha", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
-    ("pressure_alpha", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
-    ("saturation_pressure", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
-    ("saturation_temperature", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
-    ("saturation_z", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
-    ("z_alpha", "the plain function is not in Ada, so a same-name overload has nothing to overload"),
+    (
+        "ln_phi_alpha",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
+    (
+        "pressure_alpha",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
+    (
+        "saturation_pressure",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
+    (
+        "saturation_temperature",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
+    (
+        "saturation_z",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
+    (
+        "z_alpha",
+        "the plain function is not in Ada, so a same-name overload has nothing to overload",
+    ),
 ];
 
 fn root() -> &'static Path {
