@@ -136,4 +136,32 @@ internal static class UncertainTests
 
         Program.Check(rows > 100, "rows replayed: " + rows);
     }
+
+    /// <summary>The lines that the uncertain example of csharp/README.md prints.</summary>
+    internal static string[] ExampleLines()
+    {
+        Component<double> methane = new(190.56, 4.599e6, 0.0115);
+        Component<Measured> measured = new(new Measured(190.56, 0.05), new Measured(4.599e6, 5.0e3), new Measured(0.0115, 0.002));
+        double plain = CubicEos.PureA(Family.Pr, methane, 150.0);
+        UncertainResult result = CubicEos.PureA(Family.Pr, measured, new Measured(150.0, 0.5));
+        UncertainResult near = CubicEos.PureA(Family.Pr, measured, new Measured(1.0, 0.6));
+        return new[]
+        {
+            "plain a: " + plain.ToString("G6", CultureInfo.InvariantCulture),
+            "measured a: " + result.Value.ToString("G6", CultureInfo.InvariantCulture) + " +/- " + result.StdDev.ToString("G2", CultureInfo.InvariantCulture),
+            "near limit: " + near.Warnings[0],
+        };
+    }
+
+    /// <summary>The page shows the output of the uncertain example.</summary>
+    internal static void Readme(string path)
+    {
+        string page = File.ReadAllText(path);
+        foreach (string line in ExampleLines())
+        {
+            Program.Check(page.Contains(line + "\n"), "csharp/README.md lacks the output line: " + line);
+        }
+
+        Program.Check(page.Contains("Plain calls do not change."), "the page says that plain calls do not change");
+    }
 }
