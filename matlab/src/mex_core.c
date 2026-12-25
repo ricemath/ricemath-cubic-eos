@@ -118,8 +118,15 @@ static int32_t branch_code(double value) {
 }
 static double as_double(size_t value) { return (double)value; }
 static double value_at(mxClassID cls, const void *data, size_t j) {
-    if (cls == mxSINGLE_CLASS) { return (double)((const float *)data)[j]; }
-    return ((const double *)data)[j];
+    const unsigned char *bytes = (const unsigned char *)data;
+    if (cls == mxSINGLE_CLASS) {
+        float f = 0;
+        memcpy(&f, bytes + j * sizeof f, sizeof f);
+        return (double)f;
+    }
+    double d = 0;
+    memcpy(&d, bytes + j * sizeof d, sizeof d);
+    return d;
 }
 static mxArray *scalar_result(mxClassID cls, double value) {
     mxArray *out = mxCreateNumericMatrix(1, 1, cls, mxREAL);
