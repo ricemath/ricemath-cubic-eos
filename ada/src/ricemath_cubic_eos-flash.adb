@@ -489,8 +489,7 @@ is
                      Xs (Xs'First + I) := Z (Z'First + I) / Sum.Value;
                      Ys (Ys'First + I) := Xs (Xs'First + I);
                   end loop;
-                  Result :=
-                    (Single, Not_A_Number, Root.Value, Root.Value, 0);
+                  Result := (Single, Not_A_Number, Root.Value, Root.Value, 0);
                   return Done;
                end;
             end;
@@ -527,13 +526,11 @@ is
             end Norm;
 
             function Evaluate
-              (Uv : N.Real_Array;
-               Rv : in out N.Real_Array;
-               St : out N.Flash) return Error;
+              (Uv : N.Real_Array; Rv : in out N.Real_Array; St : out N.Flash)
+               return Error;
             function Evaluate
-              (Uv : N.Real_Array;
-               Rv : in out N.Real_Array;
-               St : out N.Flash) return Error
+              (Uv : N.Real_Array; Rv : in out N.Real_Array; St : out N.Flash)
+               return Error
             is
                E0    : constant Natural := Eval'First;
                Mw    : N.Real_Array renames Eval (E0 .. E0 + 3 * Count - 1);
@@ -658,8 +655,7 @@ is
                      V    : Real;
                   begin
                      for J in I + 1 .. Count - 1 loop
-                        Tail :=
-                          Tail + A (N0 + I * Count + J) * Step (B0 + J);
+                        Tail := Tail + A (N0 + I * Count + J) * Step (B0 + J);
                      end loop;
                      V := (Step (B0 + I) - Tail) / A (N0 + I * Count + I);
                      if not Ops.Is_Finite (V) then
@@ -684,8 +680,7 @@ is
                   end loop;
                   declare
                      H : constant Real :=
-                       Ops.Sqrt (Ops.Epsilon)
-                       * (1.0 + abs U (U'First + J));
+                       Ops.Sqrt (Ops.Epsilon) * (1.0 + abs U (U'First + J));
                   begin
                      Cand (Cand'First + J) := Cand (Cand'First + J) + H;
                      if Evaluate (Cand, Trial, St).Kind /= Success then
@@ -778,8 +773,7 @@ is
                declare
                   Tp : constant N.Reduced := M.Reduced (Params, T, P);
                begin
-                  Trial_Root :=
-                    Rt.Z_Phase (M.Model (Mix), Tp.A, Tp.B, Stable);
+                  Trial_Root := Rt.Z_Phase (M.Model (Mix), Tp.A, Tp.B, Stable);
                end;
                if Trial_Root.Kind /= Success then
                   return Trial_Root.Fault;
@@ -847,8 +841,7 @@ is
                      Denominator :=
                        Denominator
                        + Prev (Prev'First + I) * Prev (Prev'First + I);
-                     Cross :=
-                       Cross + R (R'First + I) * Prev (Prev'First + I);
+                     Cross := Cross + R (R'First + I) * Prev (Prev'First + I);
                   end loop;
                   if Denominator > 0.0 then
                      Lambda := Cross / Denominator;

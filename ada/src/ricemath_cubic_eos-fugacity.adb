@@ -157,15 +157,11 @@ is
       end loop;
    end Feed_Potential;
    function Check_Basic
-     (Mix  : N.Mixture;
-      T, P : Real;
-      Need : Natural;
-      Work : N.Real_Array) return Error;
+     (Mix : N.Mixture; T, P : Real; Need : Natural; Work : N.Real_Array)
+      return Error;
    function Check_Basic
-     (Mix  : N.Mixture;
-      T, P : Real;
-      Need : Natural;
-      Work : N.Real_Array) return Error
+     (Mix : N.Mixture; T, P : Real; Need : Natural; Work : N.Real_Array)
+      return Error
    is
       Ct : constant Error := E.Check_Positive ("t", T);
       Cp : constant Error := E.Check_Positive ("p", P);
@@ -226,8 +222,7 @@ is
                      if Z (Z'First + I) <= 0.0 then
                         return
                           E.From_Error
-                            (Failure
-                               (No_Value, "trial outside feed support"));
+                            (Failure (No_Value, "trial outside feed support"));
                      end if;
                      declare
                         Xi : constant Real := W (W'First + I) / Sw.Value;
@@ -296,8 +291,7 @@ is
                      if not Ops.Is_Finite (Wi) then
                         return E.Nonfinite;
                      elsif Wi <= 0.0 then
-                        return
-                          Failure (No_Value, "trial amount underflow");
+                        return Failure (No_Value, "trial amount underflow");
                      end if;
                   end;
                end if;
@@ -436,13 +430,9 @@ is
    end Stability_Test;
    --  Smallest and largest root at A, B; Zl = Zv for a single root.
    function Liquid_Vapor
-     (Model         : Family;
-      A, B          : Real;
-      Liquid, Vapor : out Real) return Error;
+     (Model : Family; A, B : Real; Liquid, Vapor : out Real) return Error;
    function Liquid_Vapor
-     (Model         : Family;
-      A, B          : Real;
-      Liquid, Vapor : out Real) return Error
+     (Model : Family; A, B : Real; Liquid, Vapor : out Real) return Error
    is
       Rs    : N.Roots;
       Fault : constant Error := R.Z_Roots (Model, A, B, Rs);
@@ -501,11 +491,11 @@ is
             end if;
             for Step in 1 .. 100 loop
                declare
-                  Pr    : constant Real := Ops.Exp (Lp);
-                  State : constant N.Reduced :=
+                  Pr     : constant Real := Ops.Exp (Lp);
+                  State  : constant N.Reduced :=
                     (A => A_Pure * Pr / (Rt * Rt), B => B_Pure * Pr / Rt);
                   Zl, Zv : Real;
-                  Rs    : N.Roots;
+                  Rs     : N.Roots;
                begin
                   if not Ops.Is_Finite (State.A)
                     or else not Ops.Is_Finite (State.B)
@@ -583,10 +573,8 @@ is
           (Failure (No_Convergence, "saturation pressure exceeded 100 steps"));
    end Saturation_Pressure;
    function Saturation_Z
-     (Model         : Family;
-      Comp          : N.Component;
-      T             : Real;
-      Liquid, Vapor : out Real) return Error
+     (Model : Family; Comp : N.Component; T : Real; Liquid, Vapor : out Real)
+      return Error
    is
       Ps : constant N.Scalar_Result := Saturation_Pressure (Model, Comp, T);
    begin
@@ -659,13 +647,13 @@ is
                   return Dv;
                end if;
                declare
-                  B     : constant Real := Bv.Value;
-                  Rt    : constant Real := N.Gas_Constant * T;
-                  State : constant N.Reduced :=
+                  B      : constant Real := Bv.Value;
+                  Rt     : constant Real := N.Gas_Constant * T;
+                  State  : constant N.Reduced :=
                     (A => Av.Value * Ps.Value / (Rt * Rt),
                      B => B * Ps.Value / Rt);
                   Zl, Zv : Real;
-                  Fault : constant Error :=
+                  Fault  : constant Error :=
                     Liquid_Vapor (Model, State.A, State.B, Zl, Zv);
                begin
                   if Fault.Kind /= Success then
@@ -675,7 +663,8 @@ is
                      Attraction : constant Real :=
                        (T * Dv.Value - Av.Value) / B;
                      Dh         : constant Real :=
-                       Rt * (Zv - Zl)
+                       Rt
+                       * (Zv - Zl)
                        + Attraction
                          * (E.Log_Term (State, Model, Zv)
                             - E.Log_Term (State, Model, Zl));
@@ -774,8 +763,7 @@ is
            and then T >= Mix.Components (Mix.Components'First).Tc
          then
             return
-              E.From_Error
-                (Failure (No_Value, "saturation requires t < tc"));
+              E.From_Error (Failure (No_Value, "saturation requires t < tc"));
          end if;
       end;
       declare
@@ -824,8 +812,7 @@ is
             begin
                for I in 0 .. Count - 1 loop
                   declare
-                     Wt : constant Real :=
-                       Feed (Feed'First + I) / Total.Value;
+                     Wt : constant Real := Feed (Feed'First + I) / Total.Value;
                      K  : constant Real := Ks (Ks'First + I);
                   begin
                      Part (Part'First + I) := (if Dew then Wt / K else Wt * K);

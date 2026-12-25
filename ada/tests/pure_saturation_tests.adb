@@ -20,15 +20,15 @@ package body Pure_Saturation_Tests is
       Fails : Natural := 0;
       procedure Check (Row : Positive);
       procedure Check (Row : Positive) is
-         Name  : constant String := Field (Rows, Row, 1);
-         Model : constant Family :=
+         Name   : constant String := Field (Rows, Row, 1);
+         Model  : constant Family :=
            Family'Val (Natural (Number (Rows, Row, 2)));
-         Comp  : constant N.Component :=
+         Comp   : constant N.Component :=
            (Real (Number (Rows, Row, 3)),
             Real (Number (Rows, Row, 4)),
             Real (Number (Rows, Row, 5)));
-         Arg   : constant Real := Real (Number (Rows, Row, 6));
-         Kind  : constant String := Field (Rows, Row, 8);
+         Arg    : constant Real := Real (Number (Rows, Row, 6));
+         Kind   : constant String := Field (Rows, Row, 8);
          Zl, Zv : Real;
          Kd     : Status_Kind := Success;
          Text   : String (1 .. 80) := [others => ' '];

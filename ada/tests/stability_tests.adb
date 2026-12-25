@@ -76,7 +76,8 @@ package body Stability_Tests is
               (Family'Val (Natural (Number (Rows, Row, 2))),
                Cs'Unchecked_Access,
                (if Ks'Length = 0 then null else Ks'Unchecked_Access),
-               Mix).Kind
+               Mix)
+              .Kind
             = Success,
             "mixture row" & Row'Image);
          if Kind = "InvalidInput:z" then
@@ -100,8 +101,7 @@ package body Stability_Tests is
                  F.Stability_Test
                    (Mix, Zc, T, P, Work (1 .. Wl), Dest (1 .. Ol))
                else
-                 F.Tangent_Plane_Distance
-                   (Mix, Zc, W, T, P, Work (1 .. Wl)));
+                 F.Tangent_Plane_Distance (Mix, Zc, W, T, P, Work (1 .. Wl)));
          begin
             if Kind /= "-" then
                Counts (2) := Counts (2) + 1;

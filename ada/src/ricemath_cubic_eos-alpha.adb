@@ -176,10 +176,8 @@ is
    function Pure_B_Of (Model : Family; Comp : N.Component) return Real
    is (E.Omega_B (Model) * N.Gas_Constant * Comp.Tc / Comp.Pc);
    function Pressure_Alpha
-     (Model : Family;
-      Comp  : N.Component;
-      T, V  : Real;
-      Form  : Alpha_Form) return N.Scalar_Result
+     (Model : Family; Comp : N.Component; T, V : Real; Form : Alpha_Form)
+      return N.Scalar_Result
    is
       Al : constant Derivs_Result := Pure_A_Derivs (Model, Comp, T, Form);
    begin
@@ -509,8 +507,7 @@ is
                     / Bm;
                   S  : constant Real := Work (Work'First + Count + I);
                   V  : constant N.Scalar_Result :=
-                    E.Value
-                      ((Bi * Q - Lzb) - Ab * ((2.0 * S) / Am - Bi) * L);
+                    E.Value ((Bi * Q - Lzb) - Ab * ((2.0 * S) / Am - Bi) * L);
                begin
                   if V.Kind /= Success then
                      return V.Fault;

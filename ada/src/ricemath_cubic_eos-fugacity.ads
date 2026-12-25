@@ -45,10 +45,8 @@ package Ricemath_Cubic_Eos.Fugacity with SPARK_Mode => Off is
    --  Liquid and vapor Z at saturation at T in K; errors as
    --  Saturation_Pressure. Liquid and Vapor are 0.0 on an error.
    function Saturation_Z
-     (Model         : Family;
-      Comp          : N.Component;
-      T             : Real;
-      Liquid, Vapor : out Real) return Error;
+     (Model : Family; Comp : N.Component; T : Real; Liquid, Vapor : out Real)
+      return Error;
    --  Saturation temperature in K at P in Pa. Invalid_Input checks tc, pc,
    --  omega, p. No_Value: p >= pc. No_Convergence: 100 steps used.
    function Saturation_Temperature

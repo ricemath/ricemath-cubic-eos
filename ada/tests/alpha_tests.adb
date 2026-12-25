@@ -16,8 +16,8 @@ package body Alpha_Tests is
       package A is new Alpha (Real, N);
       package M is new Mixing (Real, N);
       use Fixture_Reader;
-      Rows : constant Table := Read (Path);
-      Seen : Natural := 0;
+      Rows  : constant Table := Read (Path);
+      Seen  : Natural := 0;
       function Form_Of (Row : Positive) return A.Alpha_Form;
       function Form_Of (Row : Positive) return A.Alpha_Form is
          Name : constant String := Field (Rows, Row, 3);
@@ -138,7 +138,8 @@ package body Alpha_Tests is
               (Family_Of (Field (Rows, Row, 2)),
                Comps'Unchecked_Access,
                Kv'Unchecked_Access,
-               Mix).Kind
+               Mix)
+              .Kind
             = Success,
             "mixture row" & Row'Image);
          if Name = "mixture_pressure_alpha" then
@@ -160,7 +161,8 @@ package body Alpha_Tests is
          else
             Assert
               (A.Mixture_Ln_Phi_Alpha
-                 (Mix, Forms, Xv, T, Arg, Which, Work, Dest, Z).Kind
+                 (Mix, Forms, Xv, T, Arg, Which, Work, Dest, Z)
+                 .Kind
                = Success,
                "mixture lnphi row" & Row'Image);
             Got := Dest (Idx + 1);
@@ -186,12 +188,21 @@ package body Alpha_Tests is
             elsif Name = "z_alpha"
             then
               A.Z_Alpha
-                (Fam, Comp, T, Arg, Phase_Of (Field (Rows, Row, 12)),
+                (Fam,
+                 Comp,
+                 T,
+                 Arg,
+                 Phase_Of (Field (Rows, Row, 12)),
                  Form_Of (Row))
             else
               A.Ln_Phi_Alpha
-                (Fam, Comp, T, Arg, Phase_Of (Field (Rows, Row, 12)),
-                 Form_Of (Row), Z));
+                (Fam,
+                 Comp,
+                 T,
+                 Arg,
+                 Phase_Of (Field (Rows, Row, 12)),
+                 Form_Of (Row),
+                 Z));
       begin
          Assert (Got.Kind = Success, "plain value row" & Row'Image);
          Assert
@@ -205,12 +216,13 @@ package body Alpha_Tests is
          if Field (Rows, Row, 1) in "alpha_derivs" | "pure_a_derivs" then
             Check (Row);
          elsif Field (Rows, Row, 1)
-           in "pressure_alpha" | "z_alpha" | "ln_phi_alpha"
+               in "pressure_alpha" | "z_alpha" | "ln_phi_alpha"
          then
             Check_Plain (Row);
          elsif Field (Rows, Row, 1)
-           in "mixture_pressure_alpha" | "mixture_z_alpha"
-            | "mixture_ln_phi_alpha"
+               in "mixture_pressure_alpha"
+                | "mixture_z_alpha"
+                | "mixture_ln_phi_alpha"
          then
             Check_Mixture (Row);
          end if;
@@ -233,11 +245,9 @@ package body Alpha_Tests is
          Assert (Init.Kind = Success, "mixture");
          declare
             R1 : constant N.Scalar_Result :=
-              A.Mixture_Pressure_Alpha
-                (Mx, Fs, [0.4, 0.6], 300.0, -1.0, Work);
+              A.Mixture_Pressure_Alpha (Mx, Fs, [0.4, 0.6], 300.0, -1.0, Work);
             R2 : constant N.Scalar_Result :=
-              A.Mixture_Z_Alpha
-                (Mx, Fs, [0.4, 0.6], 300.0, 0.0, Vapor, Work);
+              A.Mixture_Z_Alpha (Mx, Fs, [0.4, 0.6], 300.0, 0.0, Vapor, Work);
             R3 : constant Error :=
               A.Mixture_Ln_Phi_Alpha
                 (Mx, Fs, [0.4, 0.6], 300.0, 1.0E5, Vapor, Work, Short, Z);

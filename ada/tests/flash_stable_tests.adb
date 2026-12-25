@@ -74,7 +74,8 @@ package body Flash_Stable_Tests is
               (Family'Val (Natural (Number (Rows, Row, 2))),
                Cs'Unchecked_Access,
                (if Ks'Length = 0 then null else Ks'Unchecked_Access),
-               Mix).Kind
+               Mix)
+              .Kind
             = Success,
             "mixture row" & Row'Image);
          declare
@@ -184,7 +185,8 @@ package body Flash_Stable_Tests is
             "pure mixture");
          Assert
            (F.Pt_Flash_Stable
-              (Mix, [2.0, 0.0], 300.0, 1.0E5, Work, Dx, Dy, Res).Kind
+              (Mix, [2.0, 0.0], 300.0, 1.0E5, Work, Dx, Dy, Res)
+              .Kind
             = Success,
             "pure flash");
          Assert (Res.Phase = Single, "single phase");

@@ -42,10 +42,8 @@ package Ricemath_Cubic_Eos.Alpha with SPARK_Mode => Off is
    --  Invalid_Input checks as Pure_A_Derivs, then v finite and > 0, then
    --  v > b. No_Value: a result is not finite.
    function Pressure_Alpha
-     (Model : Family;
-      Comp  : N.Component;
-      T, V  : Real;
-      Form  : Alpha_Form) return N.Scalar_Result;
+     (Model : Family; Comp : N.Component; T, V : Real; Form : Alpha_Form)
+      return N.Scalar_Result;
    --  Compressibility factor of a pure fluid at T in K and P in Pa for the
    --  chosen phase; dimensionless. Errors as Pure_A_Derivs, p finite and
    --  > 0, then those of Roots.Z_Phase.

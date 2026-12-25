@@ -50,20 +50,19 @@ package body Mix_Saturation_Tests is
          end loop;
          return [];
       end Vector;
-      Tc : constant Vec := Vector ("tc");
-      Pc : constant Vec := Vector ("pc");
-      Om : constant Vec := Vector ("omega");
+      Tc     : constant Vec := Vector ("tc");
+      Pc     : constant Vec := Vector ("pc");
+      Om     : constant Vec := Vector ("omega");
       procedure Check (Row : Positive);
       procedure Check (Row : Positive) is
-         Dew   : constant Boolean :=
-           Field (Rows, Row, 1) = "dew_pressure";
+         Dew   : constant Boolean := Field (Rows, Row, 1) = "dew_pressure";
          Part  : constant Natural := Natural (Number (Rows, Row, 3));
          Lo    : constant Positive := Lows (Part);
          Hi    : constant Positive := Highs (Part);
          Count : constant Positive := Hi - Lo + 1;
          Cs    : aliased constant N.Component_Array :=
-           [for I in 1 .. Count
-             => (Tc (Lo + I - 1), Pc (Lo + I - 1), Om (Lo + I - 1))];
+           [for I in 1 .. Count =>
+              (Tc (Lo + I - 1), Pc (Lo + I - 1), Om (Lo + I - 1))];
          Mix   : N.Mixture;
          Feed  : Vec (1 .. Count) := [others => 1.0];
          T     : Real := Real (Number (Rows, Row, 4));
@@ -78,7 +77,8 @@ package body Mix_Saturation_Tests is
               (Family'Val (Natural (Number (Rows, Row, 2))),
                Cs'Unchecked_Access,
                null,
-               Mix).Kind
+               Mix)
+              .Kind
             = Success,
             "mixture row" & Row'Image);
          if Kind = "InvalidInput:x" then
@@ -96,9 +96,7 @@ package body Mix_Saturation_Tests is
             Fc  : constant Vec := Feed;
             Res : constant N.Scalar_Result :=
               (if Dew
-               then
-                 F.Dew_Pressure
-                   (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol))
+               then F.Dew_Pressure (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol))
                else
                  F.Bubble_Pressure
                    (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol)));
@@ -115,8 +113,7 @@ package body Mix_Saturation_Tests is
                end if;
                return;
             end if;
-            Counts (if Dew then 1 else 0) :=
-              Counts (if Dew then 1 else 0) + 1;
+            Counts (if Dew then 1 else 0) := Counts (if Dew then 1 else 0) + 1;
             Assert (Res.Kind = Success, "value row" & Row'Image);
             declare
                Want : constant Vec := Parse (Field (Rows, Row, 6));
@@ -160,7 +157,8 @@ package body Mix_Saturation_Tests is
                begin
                   Assert (Back.Kind = Success, "opposite row" & Row'Image);
                   Assert
-                    ((if Dew then Res.Value <= Back.Value
+                    ((if Dew
+                      then Res.Value <= Back.Value
                       else Back.Value <= Res.Value),
                      "order row" & Row'Image);
                end;

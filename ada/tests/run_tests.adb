@@ -157,10 +157,8 @@ procedure Run_Tests is
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
    package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
    package Stability_Caller is new AUnit.Test_Caller (Stability_Tests.Test);
-   package Fl_Stable_Caller is new
-     AUnit.Test_Caller (Flash_Stable_Tests.Test);
-   package Mix_Sat_Caller is new
-     AUnit.Test_Caller (Mix_Saturation_Tests.Test);
+   package Fl_Stable_Caller is new AUnit.Test_Caller (Flash_Stable_Tests.Test);
+   package Mix_Sat_Caller is new AUnit.Test_Caller (Mix_Saturation_Tests.Test);
    package Pure_Sat_Caller is new
      AUnit.Test_Caller (Pure_Saturation_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
