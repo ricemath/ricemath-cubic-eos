@@ -27,7 +27,8 @@ end
 %!        if strcmp(f{2}, 'tc'), mix.comps.tc = str2double(strsplit(f{3}, ','));
 %!        elseif strcmp(f{2}, 'pc'), mix.comps.pc = str2double(strsplit(f{3}, ','));
 %!        elseif strcmp(f{2}, 'omega'), mix.comps.omega = str2double(strsplit(f{3}, ','));
-%!        elseif strcmp(f{2}, 'kij') && ~strcmp(f{3}, '-'), mix.kij = str2double(strsplit(f{3}, ','));
+%!        elseif strcmp(f{2}, 'kij') && ~strcmp(f{3}, '-')
+%!            mix.kij = str2double(strsplit(f{3}, ','));
 %!        elseif strcmp(f{2}, 'x'), z = str2double(strsplit(f{3}, ','));
 %!        end
 %!    end
@@ -56,7 +57,8 @@ end
 %!        ref = reshape([300 * ones(1, n); 1e5 * ones(1, n); 100 * (0:n - 1); 0:n - 1], 1, []);
 %!        args = {num(6), num(7), num(5) * 0.95, num(5) * 1.05};
 %!        if narrow
-%!            coeff = single(coeff); ref = single(ref); args = cellfun(@single, args, 'UniformOutput', false);
+%!            coeff = single(coeff); ref = single(ref);
+%!            args = cellfun(@single, args, 'UniformOutput', false);
 %!        end
 %!        if strcmp(f{1}, 'ph_flash')
 %!            r = ricemath.cubiceos.ph_flash(mix, z, coeff, ref, args{:});
@@ -79,11 +81,13 @@ end
 %! check_flash('flash_energy.tsv', 2e-8, 1e-8, false);
 
 %!test
-%! % Given the f32 reference data, when ph_flash and ps_flash run in single, then they agree at 3e-3.
+%! % Given the f32 reference data, when ph_flash and ps_flash run in single,
+%! % then they agree at 3e-3.
 %! check_flash('flash_energy_f32.tsv', 3e-3, 3e-4, true);
 
 %!test
-%! % Given the critical reference data, when critical_point and critical_point_from run, then they agree at 1e-5.
+%! % Given the critical reference data, when critical_point and
+%! % critical_point_from run, then they agree at 1e-5.
 %! rows = data_rows('critical_replay.tsv');
 %! count = 0;
 %! for k = 1:numel(rows)
@@ -104,12 +108,14 @@ end
 %! assert(count, 12);
 
 %!test
-%! % Given the envelope reference data, when phase_envelope and phase_envelope_with_options run, then they agree.
+%! % Given the envelope reference data, when phase_envelope and
+%! % phase_envelope_with_options run, then they agree.
 %! rows = data_rows('envelope.tsv');
 %! checked = 0;
 %! for k = 1:numel(rows)
 %!     f = rows{k};
-%!     if ~any(strcmp(f{1}, {'phase_envelope', 'phase_envelope_with_options'})) || ~strcmp(f{5}, '64')
+%!     if ~any(strcmp(f{1}, {'phase_envelope', 'phase_envelope_with_options'})) ...
+%!             || ~strcmp(f{5}, '64')
 %!         continue
 %!     end
 %!     branch = str2double(f{4});
@@ -127,7 +133,8 @@ end
 %! assert(checked, 72);
 
 %!test
-%! % Given a joined envelope, when full_phase_envelope runs, then its critical point is the critical_point result.
+%! % Given a joined envelope, when full_phase_envelope runs,
+%! % then its critical point is the critical_point result.
 %! [mix, z] = case_mixture(2, 2, false);
 %! f = ricemath.cubiceos.full_phase_envelope(mix, z, 250, 1 / 32, 400);
 %! c = ricemath.cubiceos.critical_point(mix, z);
@@ -136,7 +143,8 @@ end
 %! assert(f.max_temperature(1) >= max(f.points(:, 1)) - eps(f.max_temperature(1)));
 
 %!test
-%! % Given an invalid input, when a function is called, then the usual error is raised and Octave goes on.
+%! % Given an invalid input, when a function is called,
+%! % then the usual error is raised and Octave goes on.
 %! [mix, z] = case_mixture(2, 2, false);
 %! try
 %!     ricemath.cubiceos.phase_envelope(mix, z, -1, 8);
