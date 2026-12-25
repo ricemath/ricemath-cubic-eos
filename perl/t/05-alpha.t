@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 
@@ -212,6 +214,7 @@ sub check_flash {
         $count++;
     }
     ok $count > 0, "$count flash rows replayed";
+    return;
 }
 
 # Given invalid input, when called, then the error names the argument and no output changes.
@@ -229,9 +232,12 @@ sub check_invalid {
         'a short forms vector dies';
     ok dies { pt_flash_stable( $mix, [ 0.5, 0.5 ], -1, 1e5, [ 0, 0, 0 ], [ 0, 0, 0 ] ) },
         'a negative temperature dies';
+    return;
 }
 
 check_flash();
 check_invalid();
 
 done_testing;
+
+1;
