@@ -223,7 +223,7 @@ fn a_spec_citation_needs_its_work_key_and_may_not_read_more_than_the_register() 
     put(&root, "spec/x.yaml", spec);
     let (ok, text) = tool(&root, "--check");
     assert!(
-        !ok && text.contains("add the line 'work: soave1972'"),
+        !ok && text.contains("add 'work: soave1972'"),
         "{text}"
     );
     let direct = spec

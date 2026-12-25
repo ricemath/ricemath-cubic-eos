@@ -221,11 +221,10 @@ def check_gaps(ctx: Table) -> list[str]:
                 f"docs/missing-citations.txt; add an entry with a method section, "
                 f"or the gap line '{name}<TAB>reason'"
             )
-        elif covered(name, functions) is not None:
-            if not complete(name, functions, ctx["root"]) and name not in gaps:
-                errors.append(
-                    f"{name}: not complete; add '{name}<TAB>reason' to docs/missing-citations.txt"
-                )
+        elif name not in gaps and not complete(name, functions, ctx["root"]):
+            errors.append(
+                f"{name}: not complete; add '{name}<TAB>reason' to docs/missing-citations.txt"
+            )
     for name in sorted(gaps):
         if complete(name, functions, ctx["root"]):
             errors.append(
@@ -233,7 +232,8 @@ def check_gaps(ctx: Table) -> list[str]:
             )
         if name not in first:
             errors.append(
-                f"{name}: a gap name that is not in docs/bibliography/first-gaps.txt; the gap list only gets shorter"
+                f"{name}: a gap name that is not in docs/bibliography/first-gaps.txt; "
+                "the gap list only gets shorter"
             )
         if name not in public and name not in functions:
             errors.append(
@@ -248,13 +248,13 @@ def check_gaps(ctx: Table) -> list[str]:
 
 
 def check_specs(ctx: Table) -> list[str]:
-    """Check that spec citations of registered works name them and read no more than the register."""
+    """Check that spec citations name their registered works and read no more."""
     works, read = ctx["works"], work_read(ctx["functions"])
     errors = []
     for name, source, work, state in spec_citations(ctx["root"]):
         keys = [k.strip() for k in work.split(",") if k.strip()]
         errors.extend(
-            f"{name}: the citation {source[:50]!r} cites the work {key}; add the line 'work: {key}' to it"
+            f"{name}: the citation {source[:30]!r} cites the work {key}; add 'work: {key}' to it"
             for key in expected_works(source, works)
             if key not in keys
         )
@@ -265,7 +265,8 @@ def check_specs(ctx: Table) -> list[str]:
                 )
             elif RANK[state] > RANK[read.get(key, "none")]:
                 errors.append(
-                    f"{name}: read {state} for {key} is more than the register says ({read.get(key, 'none')})"
+                    f"{name}: read {state} for {key} is more than the register says "
+                    f"({read.get(key, 'none')})"
                 )
     return errors
 
@@ -384,7 +385,8 @@ def readme_text(ctx: Table) -> str:
     done = sum(1 for n in public if complete(n, functions, ctx["root"]))
     line = (
         f"Sources: {len(public)} public functions; {done} have a complete source and method; "
-        f"{len(public) - done} are in the gap list. See [the bibliography](docs/pages/bibliography.md) "
+        f"{len(public) - done} are in the gap list. "
+        f"See [the bibliography](docs/pages/bibliography.md) "
         f"and [the register](docs/bibliography/README.md)."
     )
     block = f"{BEGIN}\n{line}\n{END}"
