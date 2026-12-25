@@ -2,7 +2,9 @@
 //! each printed case with the Rust core (value, standard deviation, gradient, note, unavailable).
 
 use ricemath_cubic_eos::Family;
-use ricemath_cubic_eos::eos::{alpha_propagate, m_factor_propagate, pure_a_propagate};
+use ricemath_cubic_eos::eos::{
+    alpha_propagate, m_factor_propagate, pure_a_propagate, pure_b_propagate, pure_da_dt_propagate,
+};
 use ricemath_cubic_eos::uncertain::{Propagated, UncertainError};
 use std::path::Path;
 use std::process::Command;
@@ -111,6 +113,48 @@ fn given_measured_inputs_when_ada_runs_then_each_case_matches_the_rust_core() {
         &text,
         "pure_a_corr",
         pure_a_propagate(srk, px, pu, Some(&c4)),
+    );
+    expect(
+        &text,
+        "pure_da_dt_srk",
+        pure_da_dt_propagate(srk, px, pu, None),
+    );
+    expect(
+        &text,
+        "pure_da_dt_corr",
+        pure_da_dt_propagate(srk, px, pu, Some(&c4)),
+    );
+    let sx = [190.564, 4.5992e6, 0.491, 133.0];
+    let su = [0.5, 1.0e4, 0.01, 1.0];
+    expect(
+        &text,
+        "pure_da_dt_seam",
+        pure_da_dt_propagate(pr78, sx, su, None),
+    );
+    let ex = [190.564, 4.5992e6, 2.9, 133.0];
+    let eu = [0.5, 1.0e4, 0.1, 1.0];
+    expect(
+        &text,
+        "pure_da_dt_edge",
+        pure_da_dt_propagate(srk, ex, eu, None),
+    );
+    let (bx, bu) = ([190.564, 4.5992e6, 0.01142], [0.5, 1.0e4, 0.002]);
+    expect(&text, "pure_b_srk", pure_b_propagate(srk, bx, bu, None));
+    let mut c3 = [[0.0; 3]; 3];
+    for (i, row) in c3.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    c3[0][1] = 0.3;
+    c3[1][0] = 0.3;
+    expect(
+        &text,
+        "pure_b_corr",
+        pure_b_propagate(srk, bx, bu, Some(&c3)),
+    );
+    expect(
+        &text,
+        "pure_b_edge",
+        pure_b_propagate(srk, [190.564, 4.5992e6, 2.9], [0.5, 1.0e4, 0.1], None),
     );
     assert!(
         text.contains("same_value TRUE"),
