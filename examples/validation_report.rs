@@ -219,6 +219,9 @@ fn extras<T: Float>() -> Result<Vec<extra::Extra>, Error> {
     all.extend(extra::d2a::<T>()?);
     all.extend(extra::wilson_saturation::<T>()?);
     all.extend(extra::wilson_flash_rows::<T>()?);
+    all.extend(extra::pure_saturation::<T>()?);
+    all.extend(extra::mix_saturation::<T>()?);
+    all.extend(extra::stability::<T>()?);
     Ok(all)
 }
 

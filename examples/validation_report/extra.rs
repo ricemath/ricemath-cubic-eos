@@ -8,6 +8,10 @@ use ricemath_cubic_eos::alpha::{
     mixture_ln_phi_alpha, mixture_pressure_alpha, mixture_z_alpha, pressure_alpha, pure_a_derivs,
     z_alpha,
 };
+use ricemath_cubic_eos::fugacity::{
+    SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
+    saturation_z, stability_test, tangent_plane_distance,
+};
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
 use ricemath_cubic_eos::wilson::{
     wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature,
@@ -43,9 +47,19 @@ impl Tally {
         scale: f64,
         k: f64,
     ) -> Result<(), Error> {
+        self.report.rows += 1;
+        self.check::<T>(got, want, scale, k)
+    }
+    /// A further value of a row that is already counted.
+    pub(crate) fn check<T: Float>(
+        &mut self,
+        got: f64,
+        want: f64,
+        scale: f64,
+        k: f64,
+    ) -> Result<(), Error> {
         let unit = T::EPSILON.to_f64() * scale;
         let err = (got - want).abs();
-        self.report.rows += 1;
         if unit > 0.0 {
             self.report.worst = self.report.worst.max(err / unit);
         }
@@ -295,9 +309,7 @@ pub(crate) fn wilson_flash_rows<T: Float>() -> Result<Vec<Extra>, Error> {
         for (got, col) in [(&k, 5), (&x, 6), (&y, 7)] {
             let ev = nums(field(&f, col)?)?;
             for (g, e) in got.iter().zip(&ev) {
-                flash.value::<T>(g.to_f64(), *e, e.abs().max(1.0), 64.0)?;
-                // The component values are checks of the same row, not rows of their own.
-                flash.report.rows -= 1;
+                flash.check::<T>(g.to_f64(), *e, e.abs().max(1.0), 64.0)?;
             }
         }
         let mut kout = vec![T::ZERO; n];
@@ -305,4 +317,171 @@ pub(crate) fn wilson_flash_rows<T: Float>() -> Result<Vec<Extra>, Error> {
         fraction.value::<T>(fr, want, scale, 33.0)?;
     }
     Ok(vec![flash.finish("wilson_flash"), fraction.finish("wilson_vapor_fraction")])
+}
+
+/// `saturation_pressure`, `saturation_temperature`, `saturation_z` (`tests/pure_saturation.rs`).
+pub(crate) fn pure_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
+    const NAMES: [&str; 3] = ["saturation_pressure", "saturation_temperature", "saturation_z"];
+    let mut tallies: Vec<Tally> = NAMES.iter().map(|_| Tally::default()).collect();
+    let text = pick::<T>(
+        include_str!("../../tests/data/pure_saturation.tsv"),
+        include_str!("../../tests/data/pure_saturation_f32.tsv"),
+    );
+    for v in lines(text) {
+        let name = field(&v, 0)?;
+        let i = NAMES.iter().position(|&n| n == name).ok_or(BAD)?;
+        let c = Component {
+            tc: T::from_f64(num(field(&v, 2)?)?),
+            pc: T::from_f64(num(field(&v, 3)?)?),
+            omega: T::from_f64(num(field(&v, 4)?)?),
+        };
+        let family = super::common::family(num(field(&v, 1)?)?)?;
+        let arg = T::from_f64(num(field(&v, 5)?)?);
+        let result = match i {
+            0 => saturation_pressure(family, &c, arg),
+            1 => saturation_temperature(family, &c, arg),
+            _ => {
+                let which: usize = field(&v, 6)?.parse().map_err(|_| BAD)?;
+                saturation_z(family, &c, arg).and_then(|z| z.get(which).copied().ok_or(BAD))
+            }
+        };
+        let tally = tallies.get_mut(i).ok_or(BAD)?;
+        let e = field(&v, 7)?;
+        if e == "-" {
+            let (o, scale, k, x) = (
+                num(field(&v, 8)?)?,
+                num(field(&v, 9)?)?,
+                num(field(&v, 10)?)?,
+                num(field(&v, 11)?)?,
+            );
+            let got = result?.to_f64();
+            tally.value::<T>(got, o, scale, k)?;
+            if (x - o).abs() <= 1e-9 * o.abs() {
+                tally.x_row();
+            } else {
+                return Err(BAD);
+            }
+        } else {
+            tally.error_row(e, result.map(|_| ()))?;
+        }
+    }
+    Ok(NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
+}
+
+/// `bubble_pressure` and `dew_pressure` (`tests/mix_saturation.rs`).
+pub(crate) fn mix_saturation<T: Float>() -> Result<Vec<Extra>, Error> {
+    let (mut bubble, mut dew) = (Tally::default(), Tally::default());
+    let text = pick::<T>(
+        include_str!("../../tests/data/mix_saturation.tsv"),
+        include_str!("../../tests/data/mix_saturation_f32.tsv"),
+    );
+    for v in lines(text) {
+        let j: usize = field(&v, 2)?.parse().map_err(|_| BAD)?;
+        let c = case(3.0)?;
+        let (lo, hi) = *[(0, 2), (1, 3), (2, 4), (1, 4)].get(j).ok_or(BAD)?;
+        let all = c.comps::<T>();
+        let comps = all.get(lo..hi).ok_or(BAD)?.to_vec();
+        let mut feed = vec![T::ONE; hi - lo];
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(super::common::family(num(field(&v, 1)?)?)?, &comps, &kij)?;
+        let n = comps.len();
+        let mut work = vec![T::ZERO; SATURATION_WORK * n];
+        let mut out = vec![T::ZERO; n];
+        let mut t = T::from_f64(num(field(&v, 3)?)?);
+        let e = field(&v, 4)?;
+        match e {
+            "InvalidInput:x" => feed[0] = -T::ONE,
+            "InvalidInput:t" => t = T::ZERO,
+            "InvalidInput:work" => work.truncate(work.len() - 1),
+            "InvalidInput:y" => out.truncate(n - 1),
+            "NoValue" => t = T::from_f64(1000.0),
+            _ => (),
+        }
+        let is_dew = field(&v, 0)? == "dew_pressure";
+        let result = if is_dew {
+            dew_pressure(&mix, &feed, t, &mut work, &mut out)
+        } else {
+            bubble_pressure(&mix, &feed, t, &mut work, &mut out)
+        };
+        let tally = if is_dew { &mut dew } else { &mut bubble };
+        if e != "-" {
+            tally.error_row(e, result.map(|_| ()))?;
+            continue;
+        }
+        let p = result?;
+        let k = num(field(&v, 6)?)?;
+        tally.report.rows += 1;
+        tally.report.x_rows += 1;
+        for ((got, o), x) in core::iter::once(&p)
+            .chain(&out)
+            .zip(field(&v, 5)?.split(','))
+            .zip(field(&v, 7)?.split(','))
+        {
+            let (o, x) = (num(o)?, num(x)?);
+            tally.check::<T>(got.to_f64(), o, o.abs(), k)?;
+            if (x - o).abs() > 1e-8 * o.abs() {
+                return Err(BAD);
+            }
+        }
+    }
+    Ok(vec![bubble.finish("bubble_pressure"), dew.finish("dew_pressure")])
+}
+
+/// `tangent_plane_distance` and `stability_test` (`tests/stability.rs`).
+pub(crate) fn stability<T: Float>() -> Result<Vec<Extra>, Error> {
+    let (mut tpd, mut stab) = (Tally::default(), Tally::default());
+    let text = pick::<T>(
+        include_str!("../../tests/data/stability.tsv"),
+        include_str!("../../tests/data/stability_f32.tsv"),
+    );
+    for f in lines(text) {
+        let c = case(num(field(&f, 2)?)?)?;
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
+        let n = comps.len();
+        let mut z = c.x::<T>();
+        let mut w: Vec<T> = z.iter().rev().copied().collect();
+        let mut t = T::from_f64(num(field(&f, 3)?)?);
+        let mut p = T::from_f64(num(field(&f, 4)?)?);
+        let mut work = vec![T::ZERO; 6 * n + 1];
+        let mut out = vec![T::from_f64(-99.0); n + 1];
+        let (mut wl, mut ol) = (6 * n, n);
+        let e = field(&f, 5)?;
+        match e {
+            "InvalidInput:z" => z.fill(T::ZERO),
+            "InvalidInput:w" => w.fill(T::ZERO),
+            "InvalidInput:t" => t = T::ZERO,
+            "InvalidInput:p" => p = T::ZERO,
+            "InvalidInput:work" => wl = 0,
+            "InvalidInput:out" => ol = 0,
+            _ => {}
+        }
+        let is_stab = field(&f, 0)? == "stability_test";
+        let wk = work.get_mut(..wl).ok_or(BAD)?;
+        let result = if is_stab {
+            stability_test(&mix, &z, t, p, wk, out.get_mut(..ol).ok_or(BAD)?)
+        } else {
+            tangent_plane_distance(&mix, &z, &w, t, p, wk)
+        };
+        let tally = if is_stab { &mut stab } else { &mut tpd };
+        if e != "-" {
+            tally.error_row(e, result.map(|_| ()))?;
+            continue;
+        }
+        let (o, scale, k, x) = (
+            num(field(&f, 6)?)?,
+            num(field(&f, 7)?)?,
+            num(field(&f, 8)?)?,
+            num(field(&f, 9)?)?,
+        );
+        let value = result?.to_f64();
+        tally.value::<T>(value, o, scale, k)?;
+        if (value - x).abs() <= k * T::EPSILON.to_f64() * scale + 1e-7 * scale.max(1.0) {
+            tally.x_row();
+        } else {
+            return Err(BAD);
+        }
+    }
+    Ok(vec![tpd.finish("tangent_plane_distance"), stab.finish("stability_test")])
 }
