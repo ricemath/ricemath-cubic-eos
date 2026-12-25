@@ -24,7 +24,7 @@ static size_t e_numbers(const char *text, char sep, double *out, size_t cap) {
 }
 static int e_load_case(int code, EnergyCase *c) {
     FILE *file = fopen("tests/fixtures/cases.tsv", "r"); if (file == NULL) { puts("cannot open tests/fixtures/cases.tsv"); return 0; }
-    static char line[4096]; char *f[3]; double dummy[16]; memset(c, 0, sizeof *c);
+    static char line[4096]; char *f[3]; memset(c, 0, sizeof *c);
     while (fgets(line, sizeof line, file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '#' || e_split(line, '\t', f, 3) != 3 || (int)strtol(f[0], NULL, 10) != code) { continue; }
@@ -34,7 +34,7 @@ static int e_load_case(int code, EnergyCase *c) {
         if (strcmp(f[1], "kij") == 0 && strcmp(f[2], "-") != 0) { c->nkij = e_numbers(f[2], ',', c->kij, 16); }
         if (strcmp(f[1], "x") == 0) { (void)e_numbers(f[2], ',', c->z, 4); }
     }
-    (void)dummy; (void)fclose(file); return c->n > 0 && c->n <= 4;
+    (void)fclose(file); return c->n > 0 && c->n <= 4;
 }
 /* The mixture range: family, count, components, interaction count, interactions. */
 static size_t e_mix(const EnergyCase *c, double family, double *out) {
@@ -69,7 +69,7 @@ static void e_flash_replay(HMODULE dll, unsigned *rows) {
         size_t mn = e_mix(&c, strtod(f[1], NULL), mix); double t = strtod(f[4], NULL);
         XLOPER12 qm = operand(mix, mn, cm); XLOPER12 qz = operand(c.z, c.n, cz); XLOPER12 qc = operand(coef, 3 * c.n, cc); XLOPER12 qr = operand(ref, 4 * c.n, cr);
         const XLOPER12 *out = ((Fn_QQQQBBBB)(void (*)(void))(strcmp(f[0], "ph_flash") == 0 ? ph : ps))(&qm, &qz, &qc, &qr, strtod(f[5], NULL), strtod(f[6], NULL), 0.95 * t, 1.05 * t);
-        double want_x[4]; double want_y[4]; double head[4] = {t, strtod(f[8], NULL), strtod(f[9], NULL), strtod(f[10], NULL)};
+        double want_x[4]; double want_y[4]; const double head[4] = {t, strtod(f[8], NULL), strtod(f[9], NULL), strtod(f[10], NULL)};
         int ok = e_numbers(f[11], '~', want_x, 4) == c.n && e_numbers(f[12], '~', want_y, 4) == c.n && out->xltype == xltypeMulti;
         ok = ok && e_row_close(out, 0, head, 1, 2e-8, 1e-8) && e_row_close(out, 2, head + 1, 3, 2e-8, 1e-8);
         ok = ok && e_row_close(out, 6, want_x, c.n, 2e-8, 1e-8) && e_row_close(out, 6 + c.n, want_y, c.n, 2e-8, 1e-8);
@@ -105,7 +105,7 @@ static void e_critical_replay(HMODULE dll, unsigned *rows) {
         EnergyCase c; int code = (int)strtol(f[2], NULL, 10);
         if (kind < 0 || (kind == 2 && code != 2)) { continue; }
         if (!e_load_case(code, &c)) { ++bad; continue; }
-        double mix[64]; XLOPER12 cm[64]; XLOPER12 cz[4]; double want[3] = {strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL)};
+        double mix[64]; XLOPER12 cm[64]; XLOPER12 cz[4]; const double want[3] = {strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL)};
         size_t mn = e_mix(&c, strtod(f[1], NULL), mix); XLOPER12 qm = operand(mix, mn, cm); XLOPER12 qz = operand(c.z, c.n, cz);
         size_t first = 0; const XLOPER12 *out = e_critical_call(kind, fns, &qm, &qz, want, &first);
         if (!e_row_close(out, first, want, 3, 1e-5, 0.0) && bad++ < 10U) { printf("energy critical row differs: %s family %s case %s\n", f[0], f[1], f[2]); }
