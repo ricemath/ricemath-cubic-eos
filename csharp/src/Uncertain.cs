@@ -119,13 +119,12 @@ public static unsafe partial class CubicEos
             throw CubicEosException.Make(ErrorKind.BadCorrelation, "corr", "needs " + (n * n) + " entries, row by row");
         }
 
-        double[] ov = new double[m + 16];
-        double[] os = new double[m + 16];
-        double[] og = new double[m * n + 16];
+        double[] ov = new double[m];
+        double[] os = new double[m];
+        double[] og = new double[m * n];
         int note = 0;
         NativeErrorDetail detail = default;
         int code;
-        Console.Error.WriteLine($"PRE n={n} m={m} v={value.Length} s={stdDev.Length} c={corr.Length}");
         fixed (double* pv = value)
         fixed (double* ps = stdDev)
         fixed (double* pc = corr)
@@ -136,13 +135,12 @@ public static unsafe partial class CubicEos
             code = call(pv, ps, corr.Length == 0 ? null : pc, pov, pos, pog, &note, &detail);
         }
 
-        Console.Error.WriteLine($"CODE {code} note={note} ov={ov[0]}");
         if (code != 0)
         {
             throw CubicEosException.FromStatus(code, &detail);
         }
 
-        string[] warnings = [];
+        string[] warnings = Array.Empty<string>();
         string reason = "";
         int kind = note & 255;
         if (kind == 1)
@@ -151,7 +149,6 @@ public static unsafe partial class CubicEos
             warnings = [Native.NoteText(note) + (at >= 0 && at < n ? " (input " + inputs[at] + ")" : "")];
         }
 
-        Console.Error.WriteLine($"DBG n={n} m={m} og={og.Length} note={note}");
         var results = new UncertainResult[m];
         for (int j = 0; j < m; j++)
         {
@@ -165,7 +162,7 @@ public static unsafe partial class CubicEos
                 }
             }
 
-            results[j] = new UncertainResult(ov[j], os[j], og.AsSpan(j * n, n).ToArray(), missing ? [] : warnings, missing ? reason : "");
+            results[j] = new UncertainResult(ov[j], os[j], og.AsSpan(j * n, n).ToArray(), missing ? Array.Empty<string>() : warnings, missing ? reason : "");
         }
 
         return results;
