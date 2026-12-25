@@ -169,7 +169,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature, wilson_vapor_fraction, wilson_flash, tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+Not in this language: tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.
@@ -576,6 +576,58 @@ LnK : constant N.Scalar_Result := W.Wilson_Ln_K ((190.0, 4.6e6, 0.01), 150.0, 1.
 
 ```ada
 Ps : constant N.Scalar_Result := W.Wilson_Pressure ((190.0, 4.6e6, 0.01), 150.0);
+```
+
+### wilson_bubble_pressure, Wilson_Bubble_Pressure
+
+**In plain words:** Estimates the pressure at which a liquid mixture starts to boil, from the Wilson pure pressures.
+
+**Ada call:** `function Wilson_Bubble_Pressure (Comps : N.Component_Array; X : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** `T` in K above 0. `X` holds one amount per component; the amounts are normalized. The result is in Pa.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega`, `x` or `t`, in this order; `No_Value` for a result that is not finite.
+
+```ada
+P : constant N.Scalar_Result :=
+  W.Wilson_Bubble_Pressure ([(300.0, 4.0e6, 0.1)], [2.0], 300.0);
+```
+
+### wilson_dew_pressure, Wilson_Dew_Pressure
+
+**In plain words:** Estimates the pressure at which a vapor mixture starts to condense.
+
+**Ada call:** `function Wilson_Dew_Pressure (Comps : N.Component_Array; Y : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** As `Wilson_Bubble_Pressure`, with vapor amounts `Y`.
+**Errors:** As `Wilson_Bubble_Pressure`; the bad input is named `y`.
+
+```ada
+P : constant N.Scalar_Result :=
+  W.Wilson_Dew_Pressure ([(300.0, 4.0e6, 0.1)], [1.0], 300.0);
+```
+
+### wilson_vapor_fraction, Wilson_Vapor_Fraction
+
+**In plain words:** Estimates the vapor fraction of a feed at T and P, from Wilson K values and the Rachford-Rice equation.
+
+**Ada call:** `function Wilson_Vapor_Fraction (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
+**Units:** `T` in K, `P` in Pa. `K` receives one dimensionless K value per component. The result is dimensionless and can be outside 0 to 1.
+**Errors:** `Invalid_Input` for `comps`, `z`, `t`, `p` or `k` (too short), in this order; the errors of `Wilson_K` and `Rachford_Rice` pass through.
+
+```ada
+V : constant N.Scalar_Result :=
+  W.Wilson_Vapor_Fraction (Cs, [0.4, 0.6], 250.0, 5.0e5, K);
+```
+
+### wilson_flash, Wilson_Flash
+
+**In plain words:** As `Wilson_Vapor_Fraction`, and it also gives the liquid and vapor compositions.
+
+**Ada call:** `function Wilson_Flash (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K, X, Y : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
+**Units:** As `Wilson_Vapor_Fraction`. `X` and `Y` receive the dimensionless compositions.
+**Errors:** As `Wilson_Vapor_Fraction`, then `x` or `y` (too short).
+
+```ada
+V : constant N.Scalar_Result :=
+  W.Wilson_Flash (Cs, [0.4, 0.6], 250.0, 5.0e5, K, X, Y);
 ```
 
 ### wilson_bubble_temperature, Wilson_Bubble_Temperature
