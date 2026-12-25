@@ -142,7 +142,7 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
-Not in C#: `rm_cubiceos_ph_flash`, `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32`, `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope or a flash result, and the C# wrappers for them belong to a later task.
+Not in C#: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. The C# methods `PhFlash`, `PsFlash`, `CriticalPoint`, `CriticalPointFrom`, `PhaseEnvelope`, `PhaseEnvelopeWithOptions` and `FullPhaseEnvelope` take `double` only, so the `_f32` form has no method. The methods size their own buffers, so `rm_cubiceos_phase_envelope_size` has no method.
 
 ## Functions
 
@@ -488,7 +488,9 @@ Not in C#: `rm_cubiceos_ph_flash`, `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_f
 **C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)  
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
 
-Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+
+**C#:** `CubicEos.PhFlash(mixture, z, coefficients, reference, p, target, tMin, tMax)` and `CubicEos.PsFlash(...)` return `EnergyFlashResult` (T, X, Y, Flash). `CubicEos.CriticalPoint(mixture, z)` and `CubicEos.CriticalPointFrom(mixture, z, tGuess, vGuess)` return `CriticalValues` (T, P, V). `CubicEos.PhaseEnvelope(mixture, z, t, points)` and `CubicEos.PhaseEnvelopeWithOptions(mixture, z, t, branch, step, points)` return `PhaseEnvelopeResult`. `CubicEos.FullPhaseEnvelope(mixture, z, t, step, npoints)` returns `FullPhaseEnvelopeResult`. Each method takes `double` and throws `CubicEosException` on an invalid input.
 
 ## Release notes
 
