@@ -412,8 +412,18 @@ sub _energy_input {
 
 sub _energy_points {
     my ( $flat, $count ) = @_;
-    return [ map { my $i = 4 * $_; +{ t => $flat->[$i], p => $flat->[ $i + 1 ],
-        z_liquid => $flat->[ $i + 2 ], z_vapor => $flat->[ $i + 3 ] } } 0 .. $count - 1 ];
+    my @points;
+    for my $k ( 0 .. $count - 1 ) {
+        my $i = 4 * $k;
+        push @points,
+            {
+            t        => $flat->[$i],
+            p        => $flat->[ $i + 1 ],
+            z_liquid => $flat->[ $i + 2 ],
+            z_vapor  => $flat->[ $i + 3 ],
+            };
+    }
+    return \@points;
 }
 
 sub _make_flash {
@@ -484,13 +494,13 @@ sub _make_envelope {
         my ( $vp, $vi );
         ( $vp, $vi ) = _energy_buffer( $call, 11 ) if $full;
         _energy_run( $name, $is_f32, $call, $mp, $zp, $n, @middle, @tail, ( $full ? $vp : () ) );
-        my ( $written, $first, $second ) = unpack 'Q3', $call->{keep}[$si];
+        my ( $written, $first, $other ) = unpack 'Q3', $call->{keep}[$si];
         my $result = {
             points    => _energy_points( _energy_reals( $call, $ri ), $written ),
             incipient => [ @{ _energy_reals( $call, $ii ) }[ 0 .. $n * $written - 1 ] ],
         };
         if ( !$full ) {
-            @{$result}{qw( max_temperature_index max_pressure_index )} = ( $first, $second );
+            @{$result}{qw( max_temperature_index max_pressure_index )} = ( $first, $other );
             return $result;
         }
         my $v = _energy_reals( $call, $vi );
