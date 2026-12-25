@@ -381,7 +381,7 @@ const (
 	pickZv
 )
 
-func (s *satPoint) pick(k satPick) (float64, []float64) {
+func (s *satPoint) pick(k satPick) (value float64, deriv []float64) {
 	o := s.p
 	switch k {
 	case pickZl:
