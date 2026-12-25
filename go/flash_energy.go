@@ -70,18 +70,19 @@ func (s energySolver[T]) phaseProperty(q []T, t, root T, work []T) (T, error) {
 		sum += v
 	}
 	for i, amount := range q {
-		if amount > 0 {
-			fraction := amount / sum
-			cp := s.ideal[i]
-			term, err := cp.caloric(t, s.entropy)
-			if err != nil {
-				return 0, err
-			}
-			if s.entropy {
-				term -= T(T(GasConstant) * (ln(fraction) + ln(s.input.P) - ln(cp.PRef)))
-			}
-			total += T(fraction * term)
+		if amount <= 0 {
+			continue
 		}
+		fraction := amount / sum
+		cp := s.ideal[i]
+		term, err := cp.caloric(t, s.entropy)
+		if err != nil {
+			return 0, err
+		}
+		if s.entropy {
+			term -= T(T(GasConstant) * (ln(fraction) + ln(s.input.P) - ln(cp.PRef)))
+		}
+		total += T(fraction * term)
 	}
 	return value(total)
 }
@@ -97,9 +98,9 @@ func (s energySolver[T]) state(t T, work, x, y []T) (T, Flash[T], error) {
 	}
 	total := liquid
 	if flash.Phase == FlashPhaseTwoPhase {
-		vapor, err := s.phaseProperty(y, t, flash.ZVapor, work)
-		if err != nil {
-			return 0, flash, err
+		vapor, vaporErr := s.phaseProperty(y, t, flash.ZVapor, work)
+		if vaporErr != nil {
+			return 0, flash, vaporErr
 		}
 		total = T((1-flash.V)*liquid) + T(flash.V*vapor)
 	}
