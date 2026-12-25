@@ -6,6 +6,7 @@
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
 #include "ricemath_cubic_eos_uncertain.h"
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -272,6 +273,8 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     Range q = {0}; Range r = {0}; Range s = {0};
     if (!optional_range(q0,&q) || !optional_range(r0,&r) || !optional_range(s0,&s)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
     if (id == 49) {
+        /* The C export does no validation, so the XLL checks that each input is finite and positive. */
+        if (!(a > 0.0 && a <= DBL_MAX && b > 0.0 && b <= DBL_MAX && c > 0.0 && c <= DBL_MAX && d > 0.0 && d <= DBL_MAX)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
         const rm_cubiceos_mix_params mp = {a, b, 0.0}; rm_cubiceos_reduced_values rv = {0}; double w[2] = {0};
         const int32_t rc = rm_cubiceos_reduced(&mp, c, d, &rv, NULL); w[0] = rv.a; w[1] = rv.b;
         return output(rc, w, 2);
