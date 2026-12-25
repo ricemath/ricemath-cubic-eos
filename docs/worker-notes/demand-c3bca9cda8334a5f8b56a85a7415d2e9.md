@@ -5,3 +5,4 @@ excel plan: new E shapes in xll.c, energy(); harness energy_checks.h; update nam
 xll.c energy code written (E_BASE 69); next: compile, harness checks, docs 69->76
 energy_checks.h written, harness counts 76; next compile+run, docs/excel-xll.md rows, docs/excel.md, pages, CHANGELOG
 excel xll built+harness passes (0 failures); committing; next: pages for excel, changelog, check pages
+pages: excel.md sections added, fixing In plain words to match functions.md

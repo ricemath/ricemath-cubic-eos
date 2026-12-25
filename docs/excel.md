@@ -74,8 +74,9 @@ same family code, then tc, pc, omega. It has four columns for zero binary intera
 must be exactly symmetric, with zero diagonal and finite entries less than one.
 Fraction ranges flatten row-major, have one nonnegative finite entry per component and a finite
 positive sum, and are normalized by the core. Shift and K ranges must have matching lengths.
-Index: [CUBICEOS.OMEGA_A](#cubiceosomega_a), [CUBICEOS.OMEGA_B](#cubiceosomega_b), [CUBICEOS.M_FACTOR](#cubiceosm_factor), [CUBICEOS.ALPHA](#cubiceosalpha), [CUBICEOS.PURE_A](#cubiceospure_a), [CUBICEOS.PURE_DA_DT](#cubiceospure_da_dt), [CUBICEOS.PURE_B](#cubiceospure_b), [CUBICEOS.MIXTURE_PARAMS](#cubiceosmixture_params), [CUBICEOS.MIXTURE_D2A_DT2](#cubiceosmixture_d2a_dt2), [CUBICEOS.RACHFORD_RICE](#cubiceosrachford_rice), [CUBICEOS.PHASE_COMPOSITIONS](#cubiceosphase_compositions), [CUBICEOS.RESIDUAL_ENTHALPY](#cubiceosresidual_enthalpy), [CUBICEOS.RESIDUAL_ENTROPY](#cubiceosresidual_entropy), [CUBICEOS.RESIDUAL_GIBBS](#cubiceosresidual_gibbs), [CUBICEOS.Z_ROOTS](#cubiceosz_roots), [CUBICEOS.Z_PHASE](#cubiceosz_phase), [CUBICEOS.PRESSURE](#cubiceospressure), [CUBICEOS.TRANSLATED_VOLUME](#cubiceostranslated_volume), [CUBICEOS.LN_PHI_SHIFT](#cubiceosln_phi_shift), [CUBICEOS.WILSON_K](#cubiceoswilson_k), [CUBICEOS.WILSON_LN_K](#cubiceoswilson_ln_k), [CUBICEOS.WILSON_PRESSURE](#cubiceoswilson_pressure), [CUBICEOS.WILSON_BUBBLE_PRESSURE](#cubiceoswilson_bubble_pressure), [CUBICEOS.WILSON_DEW_PRESSURE](#cubiceoswilson_dew_pressure), [CUBICEOS.WILSON_BUBBLE_TEMPERATURE](#cubiceoswilson_bubble_temperature), [CUBICEOS.WILSON_DEW_TEMPERATURE](#cubiceoswilson_dew_temperature), [CUBICEOS.WILSON_VAPOR_FRACTION](#cubiceoswilson_vapor_fraction), [CUBICEOS.WILSON_FLASH](#cubiceoswilson_flash), [CUBICEOS.LN_PHI](#cubiceosln_phi), [CUBICEOS.TANGENT_PLANE_DISTANCE](#cubiceostangent_plane_distance), [CUBICEOS.STABILITY_TEST](#cubiceosstability_test), [CUBICEOS.SATURATION_PRESSURE](#cubiceossaturation_pressure), [CUBICEOS.SATURATION_Z](#cubiceossaturation_z), [CUBICEOS.SATURATION_TEMPERATURE](#cubiceossaturation_temperature), [CUBICEOS.BUBBLE_PRESSURE](#cubiceosbubble_pressure), [CUBICEOS.DEW_PRESSURE](#cubiceosdew_pressure), [CUBICEOS.PT_FLASH](#cubiceospt_flash)
-Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, reduced, sqrt, to_f64, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Index: [CUBICEOS.OMEGA_A](#cubiceosomega_a), [CUBICEOS.OMEGA_B](#cubiceosomega_b), [CUBICEOS.M_FACTOR](#cubiceosm_factor), [CUBICEOS.ALPHA](#cubiceosalpha), [CUBICEOS.PURE_A](#cubiceospure_a), [CUBICEOS.PURE_DA_DT](#cubiceospure_da_dt), [CUBICEOS.PURE_B](#cubiceospure_b), [CUBICEOS.MIXTURE_PARAMS](#cubiceosmixture_params), [CUBICEOS.MIXTURE_D2A_DT2](#cubiceosmixture_d2a_dt2), [CUBICEOS.RACHFORD_RICE](#cubiceosrachford_rice), [CUBICEOS.PHASE_COMPOSITIONS](#cubiceosphase_compositions), [CUBICEOS.RESIDUAL_ENTHALPY](#cubiceosresidual_enthalpy), [CUBICEOS.RESIDUAL_ENTROPY](#cubiceosresidual_entropy), [CUBICEOS.RESIDUAL_GIBBS](#cubiceosresidual_gibbs), [CUBICEOS.Z_ROOTS](#cubiceosz_roots), [CUBICEOS.Z_PHASE](#cubiceosz_phase), [CUBICEOS.PRESSURE](#cubiceospressure), [CUBICEOS.TRANSLATED_VOLUME](#cubiceostranslated_volume), [CUBICEOS.LN_PHI_SHIFT](#cubiceosln_phi_shift), [CUBICEOS.WILSON_K](#cubiceoswilson_k), [CUBICEOS.WILSON_LN_K](#cubiceoswilson_ln_k), [CUBICEOS.WILSON_PRESSURE](#cubiceoswilson_pressure), [CUBICEOS.WILSON_BUBBLE_PRESSURE](#cubiceoswilson_bubble_pressure), [CUBICEOS.WILSON_DEW_PRESSURE](#cubiceoswilson_dew_pressure), [CUBICEOS.WILSON_BUBBLE_TEMPERATURE](#cubiceoswilson_bubble_temperature), [CUBICEOS.WILSON_DEW_TEMPERATURE](#cubiceoswilson_dew_temperature), [CUBICEOS.WILSON_VAPOR_FRACTION](#cubiceoswilson_vapor_fraction), [CUBICEOS.WILSON_FLASH](#cubiceoswilson_flash), [CUBICEOS.LN_PHI](#cubiceosln_phi), [CUBICEOS.TANGENT_PLANE_DISTANCE](#cubiceostangent_plane_distance), [CUBICEOS.STABILITY_TEST](#cubiceosstability_test), [CUBICEOS.SATURATION_PRESSURE](#cubiceossaturation_pressure), [CUBICEOS.SATURATION_Z](#cubiceossaturation_z), [CUBICEOS.SATURATION_TEMPERATURE](#cubiceossaturation_temperature), [CUBICEOS.BUBBLE_PRESSURE](#cubiceosbubble_pressure), [CUBICEOS.DEW_PRESSURE](#cubiceosdew_pressure), [CUBICEOS.PT_FLASH](#cubiceospt_flash), [CUBICEOS.PH_FLASH](#cubiceosph_flash), [CUBICEOS.PS_FLASH](#cubiceosps_flash), [CUBICEOS.CRITICAL_POINT](#cubiceoscritical_point), [CUBICEOS.CRITICAL_POINT_FROM](#cubiceoscritical_point_from), [CUBICEOS.PHASE_ENVELOPE](#cubiceosphase_envelope), [CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS](#cubiceosphase_envelope_with_options), [CUBICEOS.FULL_PHASE_ENVELOPE](#cubiceosfull_phase_envelope)
+Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, reduced, sqrt, to_f64, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+The Office add-in does not offer ph_flash, ps_flash, critical_point, critical_point_from, phase_envelope, phase_envelope_with_options and full_phase_envelope: its WebAssembly module has no export for them. The XLL offers all seven; each result is a block of cells that spills.
 
 ### `CUBICEOS.OMEGA_A`
 - **In plain words:** Gives the fixed scale for attraction in your chosen model. Use it when you build a parameter calculation.
@@ -885,6 +886,133 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 - **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
 - **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against tests/data/alpha.tsv by wasm/tests/alpha_functions.mjs.
 - **Method:** Calls the same core function as the C interface through the WebAssembly module.
+
+### `CUBICEOS.PH_FLASH`
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+- **Call:** type `=CUBICEOS.PH_FLASH(mix, z, cp, ref, p, h, t_min, t_max)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `cp` | range | J/mol/K | Three ideal-gas Cp coefficients for each component. | Three ideal-gas Cp coefficients for each component. |
+| `ref` | range | see meaning | Four reference values for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. | Four reference values for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. |
+| `p` | cell, number | Pa | Pressure, finite and greater than 0. | Pressure, finite and greater than 0. |
+| `h` | cell, number | J/mol | Target molar enthalpy. | Target molar enthalpy. |
+| `t_min` | cell, number | K | Lowest temperature to search. | Lowest temperature to search. |
+| `t_max` | cell, number | K | Highest temperature to search. | Highest temperature to search. |
+- **Result:** Spills over cells as one row: T in K, phase, V, Z liquid, Z vapor, iterations, then x and y.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.PS_FLASH`
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+- **Call:** type `=CUBICEOS.PS_FLASH(mix, z, cp, ref, p, s, t_min, t_max)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `cp` | range | J/mol/K | Three ideal-gas Cp coefficients for each component. | Three ideal-gas Cp coefficients for each component. |
+| `ref` | range | see meaning | Four reference values for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. | Four reference values for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. |
+| `p` | cell, number | Pa | Pressure, finite and greater than 0. | Pressure, finite and greater than 0. |
+| `s` | cell, number | J/mol/K | Target molar entropy. | Target molar entropy. |
+| `t_min` | cell, number | K | Lowest temperature to search. | Lowest temperature to search. |
+| `t_max` | cell, number | K | Highest temperature to search. | Highest temperature to search. |
+- **Result:** Spills over cells as one row: T in K, phase, V, Z liquid, Z vapor, iterations, then x and y.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.CRITICAL_POINT`
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+- **Call:** type `=CUBICEOS.CRITICAL_POINT(mix, z)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+- **Result:** Spills over cells as one row: T in K, P in Pa, V in m^3/mol.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.CRITICAL_POINT_FROM`
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+- **Call:** type `=CUBICEOS.CRITICAL_POINT_FROM(mix, z, t_guess, v_guess)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `t_guess` | cell, number | K | Start temperature, finite and greater than 0. | Start temperature, finite and greater than 0. |
+| `v_guess` | cell, number | m^3/mol | Start volume, finite and greater than 0. | Start volume, finite and greater than 0. |
+- **Result:** Spills over cells as one row: T in K, P in Pa, V in m^3/mol.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.PHASE_ENVELOPE`
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+- **Call:** type `=CUBICEOS.PHASE_ENVELOPE(mix, z, t)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `t` | cell, number | K | Start temperature, finite and greater than 0. | Start temperature, finite and greater than 0. |
+- **Result:** Spills over cells as 8 rows: T in K, P in Pa, Z liquid, Z vapor, then one incipient fraction for each component.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS`
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+- **Call:** type `=CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS(mix, z, t, branch, step, points)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `t` | cell, number | K | Start temperature, finite and greater than 0. | Start temperature, finite and greater than 0. |
+| `branch` | cell, number | no unit | 0 for the bubble curve, 1 for the dew curve. | 0 for the bubble curve, 1 for the dew curve. |
+| `step` | cell, number | no unit | Largest step in the log coordinates, greater than 0 and at most 1. | Largest step in the log coordinates, greater than 0 and at most 1. |
+| `points` | cell, number | count | Number of points, 1 to 1024. | Number of points, 1 to 1024. |
+- **Result:** Spills over cells as one row for each point, in the layout of PHASE_ENVELOPE.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
+
+### `CUBICEOS.FULL_PHASE_ENVELOPE`
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+- **Call:** type `=CUBICEOS.FULL_PHASE_ENVELOPE(mix, z, t, step, points)` in a cell. XLL only.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Components and kij in the same layout as PT_FLASH. | Components and kij in the same layout as PT_FLASH. |
+| `z` | range | no unit | Amounts of the feed, one per component. | Amounts of the feed, one per component. |
+| `t` | cell, number | K | Start temperature, finite and greater than 0. | Start temperature, finite and greater than 0. |
+| `step` | cell, number | no unit | Largest step in the log coordinates, greater than 0 and at most 1. | Largest step in the log coordinates, greater than 0 and at most 1. |
+| `points` | cell, number | count | Largest number of points of each branch, 1 to 511. | Largest number of points of each branch, 1 to 511. |
+- **Result:** Spills over cells as one row for each point, in the layout of PHASE_ENVELOPE, then one last row with eleven values: the critical T, P and V, then T, P, Z liquid and Z vapor at the highest temperature and at the highest pressure. The other cells of the last row are #N/A.
+- **Errors:** `#NUM!` when an input breaks a stated rule or no result exists. `#VALUE!` when the solver does not converge. Correct the input that breaks a limit in the table.
+- **Example:** No printed result is recorded for this function yet. Use the formula form above. The values are checked against the reference data by excel-xll/tests/energy_checks.h.
+- **Method:** Calls the same core function as the C interface.
 
 ## Errors
 The adapter maps the low-byte wasm error kind (the full status can also encode argument position):
