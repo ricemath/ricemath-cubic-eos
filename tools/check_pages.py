@@ -222,7 +222,7 @@ def self_test() -> None:
     assert any("last section" in fault for fault in page_errors("test.md", early_notes, canonical))
     extension = with_language_functions({}, {"z_alpha": "x", "other": "y"}, "r/README.md")
     assert extension == {"z_alpha": "x"}
-    assert with_language_functions({}, {"z_alpha": "x"}, "docs/other.md") == {}
+    assert not with_language_functions({}, {"z_alpha": "x"}, "docs/other.md")
     absent = {"z_alpha": "Finds Z."}
     bare = page.replace("RafterLength", "Other").replace("Tells you how long to cut a rafter.", "x")
     assert any("missing function: z_alpha" in fault for fault in page_errors("a.md", bare, absent))
