@@ -7,6 +7,7 @@ package body Ricemath_Cubic_Eos.Wilson
 is
    --  SPARK_Mode is Off: the unit uses float arithmetic and library math.
    subtype Result is N.Scalar_Result;
+   Ok : constant Error := (Success, 0, 0, "");
    package E is new Eos (Real, N);
    package Ops is new Float_Ops (Real);
    package RR is new Rachford_Rice (Real, N);
@@ -324,7 +325,7 @@ is
       if K_Len < Comps'Length then
          return Invalid ("k", "needs one entry per component");
       end if;
-      return Failure_Free;
+      return Ok;
    end Flash_Inputs;
 
    function Wilson_Vapor_Fraction
@@ -368,7 +369,7 @@ is
       end if;
       declare
          V : constant Result := Wilson_Vapor_Fraction (Comps, Z, T, P, K);
-         F : Error := Failure_Free;
+         F : Error := Ok;
       begin
          if V.Kind /= Success then
             return V;
