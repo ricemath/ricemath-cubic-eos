@@ -377,7 +377,8 @@ is
       Work  : in out N.Real_Array) return N.Scalar_Result
    is
       Am, Bm : Real;
-      Fault  : constant Error := Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
+      Fault  : constant Error :=
+        Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
    begin
       if Fault.Kind /= Success then
          return E.From_Error (Fault);
@@ -424,7 +425,8 @@ is
          return Cp;
       end if;
       declare
-         Fault : constant Error := Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
+         Fault : constant Error :=
+           Mixture_Terms (Mix, Forms, X, T, Work, Am, Bm);
          Rt    : constant Real := N.Gas_Constant * T;
       begin
          if Fault.Kind /= Success then
@@ -502,7 +504,8 @@ is
             for I in 0 .. Count - 1 loop
                declare
                   Bi : constant Real :=
-                    Pure_B_Of (Model, Mix.Components (Mix.Components'First + I))
+                    Pure_B_Of
+                      (Model, Mix.Components (Mix.Components'First + I))
                     / Bm;
                   S  : constant Real := Work (Work'First + Count + I);
                   V  : constant N.Scalar_Result :=
