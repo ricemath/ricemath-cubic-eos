@@ -133,63 +133,51 @@ is
       end;
    end Finish;
 
-   --  Plain selected root and the count/index identity at (A, B).
+   --  Plain selected root at (A, B). On success the result holds the root in
+   --  Value and its identity (root number and count) in Gradient (1).
    --  Idx = 0 selects by Choice; otherwise root number Idx.
-   procedure Select_Root
+   function Select_Root
      (Model  : Family;
       A, B   : Long_Float;
       Idx    : Natural;
-      Choice : Phase;
-      Z      : out Real;
-      Ident  : out Integer;
-      Fault  : out Error);
-   procedure Select_Root
+      Choice : Phase) return Result;
+   function Select_Root
      (Model  : Family;
       A, B   : Long_Float;
       Idx    : Natural;
-      Choice : Phase;
-      Z      : out Real;
-      Ident  : out Integer;
-      Fault  : out Error)
+      Choice : Phase) return Result
    is
       Rts : N.Roots;
       Err : constant Error :=
         R.Z_Roots (Model, Ops.From_F64 (A), Ops.From_F64 (B), Rts);
+      Pick : constant Natural := Idx;
    begin
-      Z := 0.0;
-      Ident := 0;
-      Fault := Err;
       if Err.Kind /= Success then
-         return;
+         return Failed (Err);
       end if;
-      if Idx /= 0 then
-         if Idx > Rts.Count then
-            Fault := Failure (No_Value, "no such root");
-            return;
+      if Pick /= 0 then
+         if Pick > Rts.Count then
+            return Failed (Failure (No_Value, "no such root"));
          end if;
-         Z := Rts.Z (Idx);
-         Ident := Idx * 4 + Rts.Count;
-         return;
+         return
+           (Success, 1, 0, 0, False, Rts.Z (Pick), 0.0,
+            [Real (Pick * 4 + Rts.Count)], Normal, "");
       end if;
       declare
          P : constant N.Scalar_Result :=
            R.Z_Phase (Model, Ops.From_F64 (A), Ops.From_F64 (B), Choice);
+         Id : Natural := 0;
       begin
          if P.Kind /= Success then
-            Fault :=
-              (case P.Kind is
-                 when Success        => Err,
-                 when Invalid_Input  => P.Fault,
-                 when No_Value       => P.Fault,
-                 when No_Convergence => P.Fault);
-            return;
+            return Failed (P.Fault);
          end if;
-         Z := P.Value;
          for I in 1 .. Rts.Count loop
             if Rts.Z (I) = P.Value then
-               Ident := I * 4 + Rts.Count;
+               Id := I * 4 + Rts.Count;
             end if;
          end loop;
+         return
+           (Success, 1, 0, 0, False, P.Value, 0.0, [Real (Id)], Normal, "");
       end;
    end Select_Root;
 
@@ -212,18 +200,17 @@ is
       Sd    : constant Vec :=
         [Ops.To_F64 (A.Std_Dev), Ops.To_F64 (B.Std_Dev), 0.0];
       Bad   : constant Error := Check (2, Sd, Names, Corr);
-      Z     : Real;
-      Ident : Integer;
-      Fault : Error;
+      Sel   : constant Result := Select_Root (Model, X (1), X (2), Idx, Choice);
    begin
       if Bad.Kind /= Success then
          return Failed (Bad);
       end if;
-      Select_Root (Model, X (1), X (2), Idx, Choice, Z, Ident, Fault);
-      if Fault.Kind /= Success then
-         return Failed (Fault);
+      if Sel.Kind /= Success then
+         return Sel;
       end if;
       declare
+         Z       : constant Real := Sel.Value;
+         Ident   : constant Real := Sel.Gradient (1);
          D       : constant E.Delta_Pair := E.Deltas (Model);
          D1      : constant Long_Float := Ops.To_F64 (D.D1);
          D2      : constant Long_Float := Ops.To_F64 (D.D2);
@@ -267,18 +254,19 @@ is
                        X (1) + 2.0 * Long_Float (Da) * Sd (1);
                      Eb : constant Long_Float :=
                        X (2) + 2.0 * Long_Float (Db) * Sd (2);
-                     Z2 : Real;
-                     I2 : Integer;
-                     F2 : Error;
                   begin
                      if Ea >= 0.0 and then Eb > 0.0 then
-                        Select_Root (Model, Ea, Eb, Idx, Choice, Z2, I2, F2);
-                        if F2.Kind = Success and then I2 /= Ident then
+                        declare
+                           S2 : constant Result :=
+                             Select_Root (Model, Ea, Eb, Idx, Choice);
+                        begin
+                        if S2.Kind = Success and then S2.Gradient (1) /= Ident then
                            return
                              Unavailable
                                ("the root changes within 2 standard "
                                 & "deviations");
                         end if;
+                        end;
                      end if;
                   end;
                end if;

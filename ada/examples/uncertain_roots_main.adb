@@ -9,9 +9,9 @@ with Ricemath_Cubic_Eos.Uncertain_Roots;
 --  cases, with the plain value beside each.
 procedure Uncertain_Roots_Main is
    use Ricemath_Cubic_Eos;
-   package E is new Eos (Long_Float, Float_64);
-   package R is new Roots (Long_Float, Float_64);
-   package V is new Volume (Long_Float, Float_64);
+   package E is new Ricemath_Cubic_Eos.Eos (Long_Float, Float_64);
+   package R is new Ricemath_Cubic_Eos.Roots (Long_Float, Float_64);
+   package V is new Ricemath_Cubic_Eos.Volume (Long_Float, Float_64);
    package UR is new Uncertain_Roots (Long_Float, Float_64, E, R, V);
    use UR;
 
@@ -42,5 +42,7 @@ begin
    Show ("z_roots_exact", Z_Roots (Pr, (0.0, 0.0), (0.125, 0.0), 1));
    Show ("z_phase", Z_Phase (Pr, (0.3, 0.001), (0.03, 0.0005), Stable));
    Show ("z_phase_near", Z_Phase (Pr, (0.3, 0.2), (0.03, 0.0005), Stable));
-   Show ("ln_phi_shift", Ln_Phi_Shift ((1.0e-5, 1.0e-6), (300.0, 1.0), (1.0e5, 1.0e3)));
+   Show
+     ("ln_phi_shift",
+      Ln_Phi_Shift ((1.0e-5, 1.0e-6), (300.0, 1.0), (1.0e5, 1.0e3)));
 end Uncertain_Roots_Main;
