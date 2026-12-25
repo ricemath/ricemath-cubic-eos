@@ -85,7 +85,7 @@ def page_errors(name: str, text: str, canonical: dict[str, str]) -> list[str]:
     if separator and re.search(r"(?m)^## ", technical):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in main.lower())
-    if name == "under-construction.md":
+    if name in {"under-construction.md", "numbers-with-an-uncertainty.md"}:
         return errors
     return errors + function_errors(main, canonical)
 
@@ -146,6 +146,7 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md", "csharp/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    paths += sorted((root / "docs/guide").glob("*.md"))
     rust_only = {heading for heading, body in blocks
                  if "**Availability:** Rust only." in body
                  or "**Availability:** Rust and Go." in body}

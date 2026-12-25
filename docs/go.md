@@ -382,6 +382,8 @@ z, _ := cubiceos.ZAlpha(cubiceos.FamilySrk, cubiceos.AlphaForm[float64]{}, &c, 1
 
 ## Uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 Plain calls do not change. Every function above keeps its signature, its errors and its result bits. The `U` forms are extra functions. They take `Measured` inputs (a value and a standard deviation) and return a `Result` with the value, `StdDev` and the gradient. A `Propagate` form takes slices and an optional correlation matrix.
 
 Side by side, for the Wilson K value of methane at 150 K and 1 MPa:

@@ -2493,7 +2493,7 @@ The test data exclude near-double roots and Gibbs energy ties.
 
 ## Measured inputs
 
-The calls above use plain numbers. They do not change: a plain call gives the same type and the same result bits as before, and the package imports no uncertainty package.
+The calls above use plain numbers. They do not change: a plain call gives the same type and the same result bits as before, and the package imports no uncertainty package. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 Some inputs are measured. A measured input is an object with a number `nominal` and a number `std_dev` (the standard deviation). You give it in the same place as the plain number, under the same function name and in the same argument order. The result is built with the operators of your object, so it carries the effect of each measured input.
 

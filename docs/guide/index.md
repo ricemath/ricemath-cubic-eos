@@ -10,6 +10,7 @@ How-to pages for `ricemath-cubic-eos`, grouped like the [README](../../README.md
 - [Compute pressure and translated molar volume](compute-pressure-and-translated-volume.md): pressure from molar volume and the Peneloux volume shift.
 - [Estimate Wilson K values and solve Rachford-Rice](estimate-k-values-and-solve-rachford-rice.md): K estimates, vapor fraction and phase compositions.
 - [Compute a PT flash](compute-pt-flash.md): isothermal two-phase flash by successive substitution.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): give each input a standard deviation and get the spread of the result. Plain calls do not change.
 
 ## Which function do I need?
 
