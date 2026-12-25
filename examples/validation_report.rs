@@ -225,6 +225,8 @@ fn extras<T: Float>() -> Result<Vec<extra::Extra>, Error> {
     all.extend(extra::mixing_ge::<T>()?);
     all.extend(extra::flash_energy::<T>()?);
     all.extend(extra::flash_stable::<T>()?);
+    all.extend(extra::envelope::<T>()?);
+    all.extend(extra::critical::<T>()?);
     Ok(all)
 }
 
