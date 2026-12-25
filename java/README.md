@@ -116,6 +116,8 @@ Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They tu
 
 ## Uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 Plain calls do not change. Every call that you wrote before keeps its signature, its `double` and `float` types, its result bits and its error messages, and it does no extra work. You add nothing to use it.
 
 A second form of a scoped method takes `Measured` inputs, each a value with a standard deviation, and returns an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The method name is the same. Here are the two calls side by side. It is the file `java/example/UncertaintyExample.java`.

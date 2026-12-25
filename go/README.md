@@ -1868,6 +1868,10 @@ Test a kind with `errors.Is(err, cubiceos.ErrInvalidInput)`. Read the fields wit
 
 Go results can differ from Rust results in the last bits. They are not bit-identical. The Go tests replay the results of the Rust tests. They hold every replayed result within the tolerance of its test row. The same bounds are used as in the Rust tests. These checks cover the test inputs, not all possible valid inputs.
 
+## Numbers with an uncertainty
+
+The Go functions above take plain numbers and do not change. A function with the suffix `U` takes a measured number (a value and a standard deviation) for each input, in the same order. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) and the Go section of [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
+
 ## Release notes
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).

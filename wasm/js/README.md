@@ -1370,6 +1370,8 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 This section is optional. The plain calls above do not change. A plain call gives the same result bits, the same errors and the same types as before.
 
 Use the same function names to give an input a standard deviation. Write the input as a `{ value, stdDev }` record. You can mix records and plain numbers in one call. A plain number is exact (standard deviation 0). A record is checked only when an argument is not a number.

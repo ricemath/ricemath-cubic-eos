@@ -979,6 +979,8 @@ Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, fami
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
+
 This section is optional. The plain calls above do not change. A plain call gives the same result type, result bits, errors and speed as before, and it needs no new argument or dependency.
 
 Use the same function names to give an input a standard deviation. Write the input as a scalar struct with the fields `value` and `std_dev`. You can mix structs and plain numbers in one call, in the plain argument order. A plain number is exact (standard deviation 0). The binding looks at a struct only after the plain path finds an argument that is not a number. The functions with this feature are `m_factor`, `alpha`, `pure_a`, `pure_da_dt`, `pure_b`, `z_roots`, `z_phase`, `alpha_derivs`, `pure_a_derivs`, `pressure_alpha`, `z_alpha`, `ln_phi_alpha`, `ln_phi_shift`, `wilson_k`, `wilson_ln_k`, `wilson_pressure`, `saturation_pressure`, `saturation_z` and `saturation_temperature`. The measured inputs must be scalars. A struct array gives an `invalid_input` error that names the scalar struct. Family, form, phase and the form coefficients `f1`, `f2`, `f3` are exact and cannot carry a deviation.
