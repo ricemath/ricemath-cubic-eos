@@ -115,40 +115,48 @@ package body Mix_Saturation_Tests is
               Counts (if Dew then 1 else 0) + 1;
             Assert (Res.Kind = Success, "value row" & Row'Image);
             declare
-               Want  : constant Vec := Parse (Field (Rows, Row, 6));
-               Alt   : constant Vec := Parse (Field (Rows, Row, 8));
-               K     : constant Long_Float := Number (Rows, Row, 7);
-               Eps   : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
-               Back  : constant N.Scalar_Result :=
-                 (if Dew
-                  then F.Bubble_Pressure (Mix, Fc, T, Work, Dest (1 .. Count))
-                  else F.Dew_Pressure (Mix, Fc, T, Work, Dest (1 .. Count)));
-               Got   : Long_Float;
+               Want : constant Vec := Parse (Field (Rows, Row, 6));
+               Alt  : constant Vec := Parse (Field (Rows, Row, 8));
+               K    : constant Long_Float := Number (Rows, Row, 7);
+               Eps  : constant Long_Float := Ops.To_F64 (Ops.Epsilon);
+               Got  : Vec (1 .. Count + 1);
             begin
+               Got (1) := Res.Value;
+               Got (2 .. Count + 1) := Dest (1 .. Count);
+               Assert (Want'Length = Count + 1, "length row" & Row'Image);
                for I in Want'Range loop
-                  Got :=
-                    (if I = 1
-                     then Long_Float (Res.Value)
-                     else Long_Float (Dest (I - 1)));
-                  --  Compositions were overwritten by Back; compare them first.
-                  exit when I > 1;
-                  Assert
-                    (abs (Got - Long_Float (Want (I)))
-                     <= K * Eps * abs (Long_Float (Want (I))),
-                     "p bound row" & Row'Image);
-                  Assert
-                    (abs (Long_Float (Alt (I)) - Long_Float (Want (I)))
-                     <= 1.0E-8 * abs (Long_Float (Want (I))),
-                     "x bound row" & Row'Image);
+                  declare
+                     O     : constant Long_Float := Long_Float (Want (I));
+                     Bound : constant Long_Float := K * Eps * abs O;
+                     X     : constant Long_Float := Long_Float (Alt (I));
+                     G     : constant Long_Float := Long_Float (Got (I));
+                  begin
+                     Assert (abs (G - O) <= Bound, "bound row" & Row'Image);
+                     Assert
+                       (abs (X - O) <= 1.0E-8 * abs O, "x bound row" & Row'Image);
+                     Assert
+                       (abs (G - X) <= Bound + abs (X - O),
+                        "x compare row" & Row'Image);
+                  end;
                end loop;
-               Assert (Back.Kind = Success, "opposite row" & Row'Image);
-               Assert
-                 ((if Dew then Res.Value <= Back.Value
-                   else Back.Value <= Res.Value),
-                  "order row" & Row'Image);
                Assert (Dest (Count + 1) = -99.0, "guard row");
-               Assert (Work (Wl + 1 .. Work'Last) = Work (Wl + 1 .. Work'Last)
-                       and then Work (Work'Last) = 0.0, "work guard row");
+               Assert (Work (Work'Last) = 0.0, "work guard row");
+               declare
+                  Back : constant N.Scalar_Result :=
+                    (if Dew
+                     then
+                       F.Bubble_Pressure
+                         (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Count))
+                     else
+                       F.Dew_Pressure
+                         (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Count)));
+               begin
+                  Assert (Back.Kind = Success, "opposite row" & Row'Image);
+                  Assert
+                    ((if Dew then Res.Value <= Back.Value
+                      else Back.Value <= Res.Value),
+                     "order row" & Row'Image);
+               end;
             end;
          end;
       end Check;

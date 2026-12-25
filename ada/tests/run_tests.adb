@@ -140,6 +140,7 @@ with Flash_Tests;
 with Alpha_Tests;
 with Stability_Tests;
 with Pure_Saturation_Tests;
+with Mix_Saturation_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -155,6 +156,8 @@ procedure Run_Tests is
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
    package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
    package Stability_Caller is new AUnit.Test_Caller (Stability_Tests.Test);
+   package Mix_Sat_Caller is new
+     AUnit.Test_Caller (Mix_Saturation_Tests.Test);
    package Pure_Sat_Caller is new
      AUnit.Test_Caller (Pure_Saturation_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -263,6 +266,14 @@ procedure Run_Tests is
         (Pure_Sat_Caller.Create
            ("Given f32 pure saturation rows, when replayed, then bounds hold",
             Pure_Saturation_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Mix_Sat_Caller.Create
+           ("Given f64 mixture saturation rows, when replayed, then bounds hold",
+            Mix_Saturation_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Mix_Sat_Caller.Create
+           ("Given f32 mixture saturation rows, when replayed, then bounds hold",
+            Mix_Saturation_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
