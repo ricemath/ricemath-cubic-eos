@@ -207,3 +207,11 @@ The compatibility pins preserve the current finite-precision iteration results a
 That path is the checkout's spelling of the C interface. New functions may be added; existing signatures and sampled result bits must remain.
 The observations are produced from the existing Rust implementation, not from an independent accuracy oracle.
 The separate generated numerical fixtures continue to validate accuracy. Each scalar pin uses both f32 and f64 at three normal points.
+
+## Ada coverage
+
+`python3 tools/check_ada_uncertain.py [header] [ada]` reads the C header at run time, lists each function with a
+`_u` or `_propagate` form (the `_f32` form counts with its f64 form) and prints the names that `ada/` lacks, in
+name order. It exits 1 when a name is missing. Ada forms so far: the Wilson functions (`Uncertain`) and
+`M_Factor`, `Alpha`, `Pure_A` (`Uncertain_Eos`). The package `Uncertain_Eos` reports a PR78 seam that steps as
+`Unavailable = True`, as the Rust core does.
