@@ -163,7 +163,7 @@ public static unsafe partial class CubicEos
         string[] inputs = { "tc", "t" };
         string[] outputs = { "value", "d1", "d2" };
         return Propagate(inputs, outputs, value, stdDev, corr,
-            (v, s, k, ov, os, og, note, d) => ((delegate* unmanaged[Cdecl]<int, double, double, double, double*, double*, double*, double*, double*, double*, int*, NativeErrorDetail*, int>)fn)(form, f1, f2, f3, v, s, k, ov, os, og, note, d));
+            (v, s, k, ov, os, og, note, d) => Native.Exp(form, f1, f2, f3, v, s, k, ov, os, og, note, d));
     }
     public static UncertainResult[] AlphaDerivs(int form, double f1, double f2, double f3, Measured tc, Measured t)
     {
