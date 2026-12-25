@@ -1,6 +1,8 @@
 //! Given docs/c-api.md, when each C example block is compiled and run, then its output is the text block after it.
 #![cfg(test)]
 
+mod tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -93,6 +95,9 @@ fn every_example_prints_the_block_after_it() {
         "the page has an example for each function: {}",
         found.len()
     );
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     for (index, (code, expected)) in found.iter().enumerate() {
         let source = work.join(format!("example{index}.c"));
         let exe = work.join(format!("example{index}"));

@@ -1,6 +1,8 @@
 //! Given the optional C uncertainty header, example, page and release workflow, when each is checked offline, then they agree.
 #![cfg(test)]
 
+mod tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -33,6 +35,9 @@ fn packaged_header_is_staged_and_the_example_runs_on_it() {
     assert!(flow.contains("cp capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
     assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
     assert!(flow.contains("capi/examples/example_uncertain.c"));
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let build = Command::new(cargo)
         .args([
