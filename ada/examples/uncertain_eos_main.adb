@@ -82,5 +82,6 @@ begin
      ("same_value "
       & Boolean'Image
           (RM.Value = PM.Value and then RA.Value = PA.Value
-           and then RP.Value = PP.Value));
+           and then RP.Value = PP.Value and then RD.Value = PD.Value
+           and then RB.Value = PB.Value));
 end Uncertain_Eos_Main;
