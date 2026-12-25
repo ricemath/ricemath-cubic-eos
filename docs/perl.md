@@ -2006,11 +2006,43 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `ph_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)`. Use `ph_flash_f32` for single precision.
 
-**Inputs:** `mix` is a mixture; `z` is the feed (n entries); `coefficients` has 3 ideal-gas heat capacity values for each component (J/mol/K, J/mol/K^2, J/mol/K^3); `reference` has 4 values for each component (K, Pa, J/mol, J/mol/K); `p` is the pressure in Pa; `target` is the enthalpy (J/mol) or entropy (J/mol/K); `t_min` and `t_max` are the search limits in K.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `coefficients` | array ref | J/mol/K, J/mol/K^2, J/mol/K^3 | Ideal-gas heat capacity values, 3 for each component. | 3 * n finite entries. |
+| `reference` | array ref | K, Pa, J/mol, J/mol/K | Reference state, 4 values for each component. | 4 * n finite entries. |
+| `p` | number | Pa | Pressure. | finite pressure > 0. |
+| `target` | number | J/mol | Molar enthalpy to match. | finite. |
+| `t_min` | number | K | Lower search limit. | finite and > 0. |
+| `t_max` | number | K | Upper search limit. | finite and > t_min. |
 
 **Result:** A hash ref with the keys `t`, `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`, `x` and `y` (array refs of n entries).
 
 **Errors:** An input breaks a stated rule: the function throws `Math::RiceMath::CubicEos::Error::InvalidInput`. A target outside the search limits throws `NoValue` or `NoConvergence`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( ph_flash );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $coef = [ 30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001 ];
+my $ref  = [ 300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0 ];
+my $r = ph_flash( $mix, $z, $coef, $ref, 1e6, 5000.0, 150.0, 450.0 );
+printf "t: %.6g\n", $r->{t};
+```
+
+```text
+t: 436.869
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2020,9 +2052,43 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `ps_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)`. Use `ps_flash_f32` for single precision. The arguments are those of `ph_flash`; `target` is the entropy in J/mol/K.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `coefficients` | array ref | J/mol/K, J/mol/K^2, J/mol/K^3 | Ideal-gas heat capacity values, 3 for each component. | 3 * n finite entries. |
+| `reference` | array ref | K, Pa, J/mol, J/mol/K | Reference state, 4 values for each component. | 4 * n finite entries. |
+| `p` | number | Pa | Pressure. | finite pressure > 0. |
+| `target` | number | J/mol/K | Molar entropy to match. | finite. |
+| `t_min` | number | K | Lower search limit. | finite and > 0. |
+| `t_max` | number | K | Upper search limit. | finite and > t_min. |
+
 **Result:** A hash ref with the keys `t`, `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`, `x` and `y` (array refs of n entries).
 
 **Errors:** An input breaks a stated rule: the function throws `Math::RiceMath::CubicEos::Error::InvalidInput`. A target outside the search limits throws `NoValue` or `NoConvergence`.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( ps_flash );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $coef = [ 30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001 ];
+my $ref  = [ 300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0 ];
+my $r = ps_flash( $mix, $z, $coef, $ref, 1e6, 0.0, 150.0, 450.0 );
+printf "t: %.6g\n", $r->{t};
+```
+
+```text
+t: 427.224
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2032,9 +2098,35 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `critical_point($mix, $z)`. Use `critical_point_f32` for single precision.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+
 **Result:** A hash ref with `t` (K), `p` (Pa) and `v` (m^3/mol, for one mole of feed).
 
 **Errors:** The function throws `InvalidInput` for a bad feed or guess, and `NoConvergence` when no critical point is found.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( critical_point );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $c = critical_point( $mix, $z );
+printf "t: %.6g\n", $c->{t};
+```
+
+```text
+t: 265.725
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2044,9 +2136,37 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `critical_point_from($mix, $z, $t_guess, $v_guess)`. Use `critical_point_from_f32` for single precision.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t_guess` | number | K | Temperature estimate. | finite temperature > 0. |
+| `v_guess` | number | m^3/mol | Volume estimate. | finite volume > 0. |
+
 **Result:** A hash ref with `t` (K), `p` (Pa) and `v` (m^3/mol, for one mole of feed).
 
 **Errors:** The function throws `InvalidInput` for a bad feed or guess, and `NoConvergence` when no critical point is found.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( critical_point_from );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $c = critical_point_from( $mix, $z, 268.0, 0.000117 );
+printf "t: %.6g\n", $c->{t};
+```
+
+```text
+t: 265.725
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2056,9 +2176,37 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `phase_envelope($mix, $z, $t, $points)`. Use `phase_envelope_f32` for single precision.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite temperature > 0. |
+| `points` | integer | 1 | Number of points. | at least 1. |
+
 **Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `max_temperature_index` and `max_pressure_index`.
 
 **Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( phase_envelope );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $e = phase_envelope( $mix, $z, 180.0, 8 );
+printf "points: %d\n", scalar @{ $e->{points} };
+```
+
+```text
+points: 8
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2068,9 +2216,39 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `phase_envelope_with_options($mix, $z, $t, $branch, $step, $points)`. Use `phase_envelope_with_options_f32` for single precision.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite temperature > 0. |
+| `branch` | integer | 1 | Bubble or dew branch. | 0 or 1 as in the C header. |
+| `step` | number | 1 | Step size of the continuation. | finite and > 0. |
+| `points` | integer | 1 | Number of points. | at least 1. |
+
 **Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `max_temperature_index` and `max_pressure_index`.
 
 **Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( phase_envelope_with_options );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $e = phase_envelope_with_options( $mix, $z, 180.0, 0, 1.0 / 32.0, 8 );
+printf "points: %d\n", scalar @{ $e->{points} };
+```
+
+```text
+points: 8
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
@@ -2080,9 +2258,38 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Call:** `full_phase_envelope($mix, $z, $t, $step, $npoints)`. Use `full_phase_envelope_f32` for single precision.
 
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mix` | hash ref | no unit | Mixture: hash ref with family, comps and kij. | a checked Mixture. |
+| `z` | array ref | 1 or mol | Feed composition, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | number | K | Temperature. | finite temperature > 0. |
+| `step` | number | 1 | Step size of the continuation. | finite and > 0. |
+| `npoints` | integer | 1 | Largest number of points. | at least 1. |
+
 **Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `critical_index`, `critical` (`t`, `p`, `v`), `max_temperature` and `max_pressure`.
 
 **Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+
+**Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::CubicEos qw( full_phase_envelope );
+
+my $methane = { tc => 190.56, pc => 4.599e6, omega => 0.011 };
+my $ethane  = { tc => 305.32, pc => 4.872e6, omega => 0.099 };
+my $mix     = { family => 2, comps => [ $methane, $ethane ], kij => undef };
+my $z       = [ 0.5, 0.5 ];
+my $e = full_phase_envelope( $mix, $z, 150.0, 1.0 / 32.0, 400 );
+printf "critical t: %.6g\n", $e->{critical}{t};
+```
+
+```text
+critical t: 265.725
+```
 
 **Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
