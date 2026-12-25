@@ -92,7 +92,8 @@ is
             declare
                R  : constant Long_Float := N.Gas_Constant_64;
                Oa : constant Long_Float := Ops.To_F64 (E.Omega_A (Model));
-               Ac : constant Long_Float := Oa * (R * X (1)) * (R * X (1)) / X (2);
+               Ac : constant Long_Float :=
+                 Oa * (R * X (1)) * (R * X (1)) / X (2);
                St : constant Long_Float := LF.Sqrt (X (4) / X (1));
                S  : constant Long_Float := 1.0 + M * (1.0 - St);
                A  : constant Long_Float := Ac * (S * S);
@@ -228,12 +229,17 @@ is
                      Big  : constant Long_Float := Long_Float'Max (S0, S1);
                   begin
                      if Step > 0.01 * Big then
-                        return
-                          (No_Value, 0, 0, 0, True,
-                           Failure
-                             (No_Value,
-                              "the formula changes within 2 standard "
-                              & "deviations and the output steps"));
+                        declare
+                           F : constant Error :=
+                             Failure
+                               (No_Value,
+                                "the formula changes within 2 standard "
+                                & "deviations and the output steps");
+                        begin
+                           return
+                             (No_Value, 0, F.Name_Length, F.Reason_Length,
+                              True, F);
+                        end;
                      end if;
                      declare
                         Chosen : constant Vec :=

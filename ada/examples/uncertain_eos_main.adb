@@ -10,7 +10,6 @@ procedure Uncertain_Eos_Main is
    package E is new Eos (Long_Float, Float_64);
    package UE is new Uncertain_Eos (Long_Float, Float_64, E);
    use UE;
-   use type UE.Note_Kind;
 
    procedure Show (Label : String; R : Result);
    procedure Show (Label : String; R : Result) is
