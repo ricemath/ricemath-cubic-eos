@@ -28,7 +28,7 @@ func dvars(x []float64) []dual {
 	return r
 }
 
-func lin(a dual, ca float64, b dual, cb float64, v float64) dual {
+func lin(a dual, ca float64, b dual, cb, v float64) dual {
 	r := dual{v: v}
 	for i := range r.d {
 		r.d[i] = ca*a.d[i] + cb*b.d[i]
