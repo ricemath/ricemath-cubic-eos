@@ -2771,7 +2771,6 @@ static mxArray *call_phase_envelope(const mxArray *const *in, mwIndex i, mxClass
     const size_t total = npoints;
     double *points = (double *)mxCalloc(4 * total, sizeof *points);
     double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
-    double values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
     int32_t status = rm_cubiceos_phase_envelope(&mixture, z, z_len, t, points, 4 * total, incipient, n * total, sizes, detail);
     const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
@@ -2805,7 +2804,6 @@ static mxArray *call_phase_envelope_f32(const mxArray *const *in, mwIndex i, mxC
     const size_t total = npoints;
     float *points = (float *)mxCalloc(4 * total, sizeof *points);
     float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
-    float values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
     int32_t status = rm_cubiceos_phase_envelope_f32(&mixture, z, z_len, t, points, 4 * total, incipient, n * total, sizes, detail);
     const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
@@ -2841,7 +2839,6 @@ static mxArray *call_phase_envelope_with_options(const mxArray *const *in, mwInd
     const size_t total = npoints;
     double *points = (double *)mxCalloc(4 * total, sizeof *points);
     double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
-    double values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
     int32_t status = rm_cubiceos_phase_envelope_with_options(&mixture, z, z_len, t, branch, step, npoints, points, 4 * total, incipient, n * total, sizes, detail);
     const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
@@ -2877,7 +2874,6 @@ static mxArray *call_phase_envelope_with_options_f32(const mxArray *const *in, m
     const size_t total = npoints;
     float *points = (float *)mxCalloc(4 * total, sizeof *points);
     float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
-    float values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
     int32_t status = rm_cubiceos_phase_envelope_with_options_f32(&mixture, z, z_len, t, branch, step, npoints, points, 4 * total, incipient, n * total, sizes, detail);
     const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
@@ -2912,8 +2908,8 @@ static mxArray *call_full_phase_envelope(const mxArray *const *in, mwIndex i, mx
     const size_t total = 2 * npoints + 1;
     double *points = (double *)mxCalloc(4 * total, sizeof *points);
     double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
-    double values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
+    double values[11] = {0};
     int32_t status = rm_cubiceos_full_phase_envelope(&mixture, z, z_len, t, step, npoints, points, 4 * total, incipient, n * total, sizes, values, detail);
     const char *fields[] = {"points", "incipient", "count", "critical_index", "critical", "max_temperature", "max_pressure"};
     if (status != 0) {
@@ -2949,8 +2945,8 @@ static mxArray *call_full_phase_envelope_f32(const mxArray *const *in, mwIndex i
     const size_t total = 2 * npoints + 1;
     float *points = (float *)mxCalloc(4 * total, sizeof *points);
     float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
-    float values[11] = {0};
     size_t sizes[3] = {0, 0, 0};
+    float values[11] = {0};
     int32_t status = rm_cubiceos_full_phase_envelope_f32(&mixture, z, z_len, t, step, npoints, points, 4 * total, incipient, n * total, sizes, values, detail);
     const char *fields[] = {"points", "incipient", "count", "critical_index", "critical", "max_temperature", "max_pressure"};
     if (status != 0) {

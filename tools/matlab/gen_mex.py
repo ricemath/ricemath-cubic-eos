@@ -312,8 +312,9 @@ def energy_adapter(name: str, *, single: bool) -> str:
         lines += [f"    const size_t total = {total};",
                   f"    {real} *points = ({real} *)mxCalloc(4 * total, sizeof *points);",
                   f"    {real} *incipient = ({real} *)mxCalloc(n * total, sizeof *incipient);",
-                  f"    {real} values[11] = {{0}};",
                   "    size_t sizes[3] = {0, 0, 0};"]
+        if full:
+            lines.append(f"    {real} values[11] = {{0}};")
         head = [c for c in call if c not in {"npoints"}]
         extra = ", values" if full else ""
         lines.append(f"    int32_t status = {fn}({', '.join(head)}, "
