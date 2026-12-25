@@ -61,7 +61,7 @@ def test_given_critical_rows_when_solved_then_t_p_v_agree() -> None:
     """Given the critical rows, when solved, then T, P and V agree."""
     count = 0
     for f in _rows("critical_replay.tsv"):
-        full = f[0] == "full_phase_envelope" and f[1] == "2" and f[2] == "2"
+        full = f[0] == "full_phase_envelope" and f[1] == f[2] == "2"
         if f[0] not in {"critical_point", "critical_point_from"} and not full:
             continue
         mix, z = _case(f[2], f[1])
