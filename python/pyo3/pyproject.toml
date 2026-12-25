@@ -9,7 +9,6 @@ name = "pyrmathcubiceos"
 version = "0.1.2"
 description = "Calculate the pressure, volume and liquid-vapor split of gases and liquids with cubic equations of state."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
 dependencies = []
 
