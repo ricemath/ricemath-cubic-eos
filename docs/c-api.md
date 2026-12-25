@@ -2809,6 +2809,7 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive holds `include/ricemath_cubiceos.h`, the shared and static libraries in `lib/`, and the license files.
 
@@ -2817,6 +2818,18 @@ Each release has a `SHA256SUMS.txt` file. Download it with the archives. Then ru
 ```sh
 sha256sum -c SHA256SUMS.txt
 ```
+
+### Archives for a fixed processor level
+
+Use the normal archive unless you know your processor level. The other archives are built for a fixed x86-64 level, without fused multiply-add, so the results stay bit-equal to the normal archive. A program stops on a processor below the level of its archive.
+
+| Archive | Targets | Use |
+| --- | --- | --- |
+| Baseline (recommended) | all 6 targets above | Runs on every processor of its target. |
+| x86-64-v3 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Needs avx, avx2, bmi1, bmi2, f16c, fma, lzcnt and movbe. Name ends in `-x86-64-v3`. |
+| x86-64-v4 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Also needs avx512f, avx512bw, avx512cd, avx512dq and avx512vl. Name ends in `-x86-64-v4`. |
+
+On Linux, see the level of your processor with `/lib64/ld-linux-x86-64.so.2 --help`; it lists the levels that it supports.
 
 ## Release notes
 
