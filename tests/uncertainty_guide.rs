@@ -154,5 +154,6 @@ fn page_has_the_plain_section_second_and_is_linked() {
     assert_eq!(headings.first().copied(), Some("## Without uncertainty nothing changes"));
     assert!(include_str!("../docs/guide/index.md").contains("numbers-with-an-uncertainty.md"));
     assert!(include_str!("../docs/pages/functions.md").contains("numbers-with-an-uncertainty.md"));
+    assert!(include_str!("../docs/pages/functions.md").contains("takes plain numbers only"));
     assert!(include_str!("../README.md").contains("numbers-with-an-uncertainty.md"));
 }
