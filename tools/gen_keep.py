@@ -24,7 +24,9 @@ def functions() -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     for header, path in HEADERS:
         text = (ROOT / header).read_text(encoding="utf-8")
-        found.extend((path, name) for name in DECLARATION.findall(text))
+        for name in DECLARATION.findall(text):
+            measured = name.endswith("_u")  # the measured calls are in the module `measured`
+            found.append((f"{path}::measured" if measured else path, name))
     return found
 
 

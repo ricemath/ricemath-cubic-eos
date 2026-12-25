@@ -1,6 +1,7 @@
 """Load the C library and mirror its structs and prototypes with ctypes."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -49,8 +50,12 @@ FIXED = {
 }
 
 
+# The files that `load` opened (the C library or the pyo3 module file), the last one at the end.
+LOADED_FROM: list[Path] = []
+
+
 class LibraryNotFoundError(OSError):
-    """The C library is at none of the three places that `load` looks."""
+    """The C library is at none of the four places that `load` looks."""
 
 
 class ErrorDetail(ctypes.Structure):
@@ -128,6 +133,17 @@ def _structs(real: type) -> dict[str, type]:
 STRUCTS = {"": _structs(ctypes.c_double), "_f32": _structs(ctypes.c_float)}
 
 
+def _module_file() -> Path | None:
+    """Give the file of the pyo3 module (it holds the C functions); no import of it."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or spec.origin is None:
+        return None
+    return Path(spec.origin)
+
+
 def load() -> ctypes.CDLL:
     """Find, open and prototype the library."""
     suffix = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
@@ -137,10 +153,17 @@ def load() -> ctypes.CDLL:
     default = ROOT / "target" / "release" / name
     given = os.environ.get(ENV)
     path = Path(given) if given else bundled if bundled.is_file() else default
+    module_file = _module_file()
+    if not path.is_file() and module_file is not None:
+        path = module_file
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}, wheel {bundled}, default {default}"
+        msg = (
+            f"C library not found: {ENV}={given!r}, wheel {bundled}, default {default}, "
+            f"pyo3 module file {module_file}"
+        )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path.resolve()))
+    LOADED_FROM.append(path.resolve())
     detail = ctypes.POINTER(ErrorDetail)
     for name, kinds in PROTOTYPES.items():
         for suffix_, types in STRUCTS.items():
