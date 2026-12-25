@@ -7,6 +7,7 @@
 
 - Ada: `Alpha_Derivs` and `Pure_A_Derivs` in the new `Alpha` package, tested against the rows of `tests/data/alpha.tsv` (f64 and f32).
 - Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.
+- C release: add an archive for Windows on ARM64 and x86-64-v3 and x86-64-v4 archives for Linux and Windows, replayed against the baseline results.
 
 - COBOL: tests of the 16 mixture, saturation, stability and Wilson functions (`cobol/tests/functions.cob`) against the reference data, `cobol/examples/saturation.cob`, and a gate step that runs all COBOL tests and fails when `cobc` is missing; `run.sh` links the C library statically.
 - Go: uncertainty forms (`U` and `Propagate`) of `PureB`, `AlphaDerivations`, `PureADerivations`, `PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `LnPhiShift`, `WilsonK`, `WilsonLnK` and `WilsonPressure`, with the types and seams of `go/uncertain.go`; plain calls do not change.
@@ -28,6 +29,8 @@
 
 - Add COBOL calls for the alpha, mixing-rule, `kij` and stable-flash functions (12 functions, with a test against `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv`).
 - Add twelve Excel XLL functions: `ALPHA_DERIVS`, `PURE_A_DERIVS`, `PRESSURE_ALPHA`, `Z_ALPHA`, `LN_PHI_ALPHA`, `MIXTURE_PRESSURE_ALPHA`, `MIXTURE_Z_ALPHA`, `MIXTURE_LN_PHI_ALPHA`, `GE_PARAMS`, `GE_LN_PHI`, `KIJ_VALUE` and `PT_FLASH_STABLE`.
+
+- Add the Excel XLL function `REDUCED` (`rm_cubiceos_reduced`): inputs mixture `a`, `b`, `T`, `P`; result `A` and `B`, dimensionless. Perl has its 9 missing functions with tests against `tests/data/alpha.tsv` and `tests/data/flash_stable.tsv`; the R testthat tests run in `tools/gate.sh`.
 
 - Add native Go `PhFlash` and `PsFlash` with caller polynomial heat capacities and pure saturation splits.
 

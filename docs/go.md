@@ -379,3 +379,23 @@ c := cubiceos.Component[float64]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}
 z, _ := cubiceos.ZAlpha(cubiceos.FamilySrk, cubiceos.AlphaForm[float64]{}, &c, 114.36, 1e5, cubiceos.PhaseVapor)
 // z = 0.96896822987...
 ```
+
+## Uncertainty
+
+Plain calls do not change. Every function above keeps its signature, its errors and its result bits. The `U` forms are extra functions. They take `Measured` inputs (a value and a standard deviation) and return a `Result` with the value, `StdDev` and the gradient. A `Propagate` form takes slices and an optional correlation matrix.
+
+Side by side, for the Wilson K value of methane at 150 K and 1 MPa:
+
+```go
+c := cubiceos.Component[float64]{Tc: 190.6, Pc: 4.6e6, Omega: 0.011}
+k, err := cubiceos.WilsonK(&c, 150, 1e6)
+```
+
+```go
+r := cubiceos.WilsonKU(
+	cubiceos.Exact(190.6), cubiceos.Exact(4.6e6), cubiceos.Exact(0.011),
+	cubiceos.Measured[float64]{Value: 150, StdDev: 0.5}, cubiceos.Exact(1e6))
+// r.Value has the bits of k; r.StdDev is the spread caused by the 0.5 K in t.
+```
+
+With exact inputs, `StdDev` is 0 and `Value` has the bits of the plain call. The Go tests replay `tests/data/uncertain_reference.tsv` for value, standard deviation and gradient.

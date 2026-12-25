@@ -8,6 +8,7 @@ typedef XLOPER12 *(WINAPI *Fn_QQBBB)(const XLOPER12 *, const XLOPER12 *, double,
 typedef XLOPER12 *(WINAPI *Fn_QQQBB)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, double);
 typedef XLOPER12 *(WINAPI *Fn_QQQBBB)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, double, double);
 typedef XLOPER12 *(WINAPI *Fn_QQQBBBB)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Fn_BBBB)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Fn_QBBBB)(const XLOPER12 *, double, double, double, double);
 #define ALPHA_CAP 64
 typedef struct {
@@ -167,6 +168,16 @@ static void other_checks(HMODULE dll) {
         const XLOPER12 *out = ((Fn_QQBB)(void (*)(void))proc)(&qm, &qz, 300.0, 5e5);
         check(code == 0 && same_cells(out, w, 9));
         check(is_num_error(((Fn_QQBB)(void (*)(void))proc)(&qm, &qz, 300.0, -1.0)));
+    }
+    /* reduced: the XLL takes mixture a and b as numbers; compare with the C export. */
+    const rm_cubiceos_mix_params mp = {1.08182423974054, 5.41847727488763e-05, 0.0}; rm_cubiceos_reduced_values rv = {0};
+    code = rm_cubiceos_reduced(&mp, 250.0, 3e6, &rv, NULL);
+    proc = need(dll, "reduced");
+    if (proc != NULL) {
+        const double w[2] = {rv.a, rv.b};
+        const XLOPER12 *out = ((Fn_BBBB)(void (*)(void))proc)(mp.a, mp.b, 250.0, 3e6);
+        check(code == 0 && same_cells(out, w, 2));
+        check(is_num_error(((Fn_BBBB)(void (*)(void))proc)(mp.a, mp.b, -250.0, 3e6)));
     }
 }
 static void invalid_checks(HMODULE dll) {

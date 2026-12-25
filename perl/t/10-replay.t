@@ -55,7 +55,14 @@ is $report->{mismatches}, 0, 'every R line has equal status, bits, and detail fi
 
 # Given END, the row count and coverage must include every public precision.
 is $report->{count}, $report->{end}, 'R count equals END';
-is [ sort keys %{ $report->{seen} } ], [ sort @Math::RiceMath::CubicEos::EXPORT_OK ],
+
+# The nine alpha-form and stable-flash functions are checked by perl/t/05-alpha.t.
+my %alpha_file = map { ( $_ => 1, "${_}_f32" => 1 ) } qw(
+    alpha_derivs pure_a_derivs pressure_alpha z_alpha ln_phi_alpha
+    mixture_pressure_alpha mixture_z_alpha mixture_ln_phi_alpha pt_flash_stable
+);
+is [ sort keys %{ $report->{seen} } ],
+    [ sort grep { !$alpha_file{$_} } @Math::RiceMath::CubicEos::EXPORT_OK ],
     'every public function has a row';
 
 # Given malformed framing, the reader must reject missing or repeated END rows.

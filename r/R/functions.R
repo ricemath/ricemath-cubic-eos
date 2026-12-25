@@ -102,6 +102,18 @@ mixture_ln_phi_alpha <- function(mixture, forms, x, t, p, phase) {
   .rm_result(.Call(C_rm_r_mixture_ln_phi_alpha, mixture, forms, x, t, p, phase))
 }
 
+ge_params <- function(method, family, comps, ka, kb, kc, x, t, ge, ln_gamma) {
+  .rm_result(.Call(C_rm_r_ge_params, method, family, comps, ka, kb, kc, x, t, ge, ln_gamma))
+}
+
+ge_ln_phi <- function(method, family, comps, ka, kb, kc, x, t, p, phase, ge, ln_gamma) {
+  .rm_result(.Call(C_rm_r_ge_ln_phi, method, family, comps, ka, kb, kc, x, t, p, phase, ge, ln_gamma))
+}
+
+kij_value <- function(n, ka, kb, kc, i, j, t) {
+  .rm_result(.Call(C_rm_r_kij_value, n, ka, kb, kc, i, j, t))
+}
+
 mixture_check <- function(mixture) {
   .rm_result(.Call(C_rm_r_mixture_check, mixture))
 }
