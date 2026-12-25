@@ -77,6 +77,27 @@ Module Program
 End Module
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a caller who knows the spread of each input. Use the same method name, and give one `Measured(value, stdDev)` for each real input, in the order of the plain method. `Measured.Exact(x)` is an exact input. A component is a `Component<Measured>`.
+
+```csharp
+double plain = CubicEos.PureA(Family.Pr, methane, 150.0);
+var measured = new Component<Measured>(
+    new Measured(190.56, 0.05), new Measured(4.599e6, 5.0e3), new Measured(0.0115, 0.002));
+UncertainResult result = CubicEos.PureA(Family.Pr, measured, new Measured(150.0, 0.5));
+```
+
+The result has `Value` (the same bits as the plain result), `StdDev`, `Gradient` and `Warnings`. A method with more than one output gives an array of results. An output that jumps across a seam has `IsAvailable` false, and reading its `Value` throws `CubicEosException` with the reason. A `StdDev` that is negative, infinite or NaN throws an exception of kind `BadStdDev`. The method with the ending `Propagate` takes spans and an optional correlation matrix.
+
+When an input is within 2 standard deviations of its range limit, the call returns the full result and a warning that names the input:
+
+```text
+plain a: 0.272155
+measured a: 0.272155 +/- 0.00049
+near limit: near_limit: an input is near a limit or a corner of the formula (input t)
+```
+
 ## Errors
 
 A call that the library rejects throws `CubicEosException`. Read these properties of it:

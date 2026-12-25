@@ -104,6 +104,22 @@ measured a: 0.22197 +- 0.00035
 
 Python, R, Perl, MATLAB, Ada, Fortran, COBOL, C and Excel have the same idea. Read the page of your language: [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md), [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md), [MATLAB](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md), [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md), [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md), [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) and [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md). In Perl and MATLAB the inputs count as independent.
 
+### C#
+
+Plain call, then uncertain call with the same method name (`Component<Measured>` holds the three component numbers):
+
+```csharp
+double plain = CubicEos.PureA(Family.Pr, methane, 150.0);
+UncertainResult measured = CubicEos.PureA(Family.Pr,
+    new Component<Measured>(new Measured(190.56, 0.05), new Measured(4.599e6, 5.0e3), new Measured(0.0115, 0.002)),
+    new Measured(150.0, 0.5));
+```
+
+```text
+plain a: 0.272155
+measured a: 0.272155 +/- 0.00049
+```
+
 ## A warning
 
 The warning is `near_limit`. It means that the nominal value plus or minus 2 standard deviations of an input leaves the range of that input. You get the full result and a warning that names the input. It is not a failure. A nominal value outside the range is an error, as in the plain call.

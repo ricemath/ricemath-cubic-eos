@@ -10,14 +10,24 @@ internal static class Program
 
     internal static int Main(string[] args)
     {
-        if (args.Length != 3)
+        if (args.Length != 3 && args.Length != 4)
         {
             Console.Error.WriteLine("usage: Tests <header> <readme> <fixture_results.tsv>");
             return 2;
         }
 
+        if (args.Length == 4)
+        {
+            Console.WriteLine(string.Join("\n", UncertainTests.ExampleLines()));
+            return 0;
+        }
+
         Run("coverage", () => Coverage(args[0], args[1]));
         Run("replay", () => Replay.Run(args[2]));
+        Run("plain calls", UncertainTests.PlainCalls);
+        Run("uncertain behavior", UncertainTests.Behavior);
+        Run("uncertain replay", () => UncertainTests.Replay(Path.Combine(Path.GetDirectoryName(args[1])!, "..", "tests", "data", "uncertain_reference.tsv")));
+        Run("uncertain readme", () => UncertainTests.Readme(args[1]));
         Run("errors", Errors);
         Run("threads", Threads);
         Console.WriteLine(failures == 0 ? "csharp tests: all passed" : $"csharp tests: {failures} failed");
@@ -92,7 +102,7 @@ internal static class Program
         Check(CubicEos.OmegaA(Family.Pr) > 0.0, "the process must go on after an error");
     }
 
-    private static T Assert<T>(Action action)
+    internal static T Assert<T>(Action action)
         where T : Exception
     {
         try

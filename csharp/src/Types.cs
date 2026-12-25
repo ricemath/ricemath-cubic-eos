@@ -32,6 +32,9 @@ public enum ErrorKind
     NullPointer = 4,
     Panic = 5,
     UnknownError = 6,
+    BadStdDev = 7,
+    BadCorrelation = 8,
+    Unavailable = 9,
 }
 /// <summary>Critical temperature (K), critical pressure (Pa) and acentric factor of a component.</summary>
 public readonly record struct Component<T>(T Tc, T Pc, T Omega)
