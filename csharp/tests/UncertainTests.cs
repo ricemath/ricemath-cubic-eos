@@ -113,11 +113,6 @@ internal static class UncertainTests
             }
 
             int index = c[5] switch { "d1" => 1, "d2" => 2, "z_v" => 1, "z" when c[0] == "ln_phi_alpha" => 1, "z" when c[0] == "z_roots" => (int)phase, _ => 0 };
-            if (c[0] == "z_roots")
-            {
-                phase = Phase.Liquid;
-            }
-
             UncertainResult got = u[index];
             double want = double.Parse(c[6], CultureInfo.InvariantCulture);
             double[] grad = Parse(c[7]);
