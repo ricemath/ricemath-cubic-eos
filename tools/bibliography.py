@@ -285,6 +285,9 @@ def render(root, works, functions, gaps, public):
     block = f"{BEGIN}\n{line}\n{END}"
     if BEGIN in readme:
         readme = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, readme, flags=re.S)
+    elif "\n---\n**[" in readme:
+        head, tail = readme.split("\n---\n**[", 1)
+        readme = head.rstrip("\n") + "\n\n" + block + "\n\n---\n**[" + tail
     else:
         readme = readme.rstrip("\n") + "\n\n" + block + "\n"
     out["README.md"] = readme
