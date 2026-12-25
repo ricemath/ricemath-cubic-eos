@@ -30,13 +30,20 @@ is
    is (case Fault.Kind is
          when Success        => raise Program_Error,
          when Invalid_Input  =>
-           (Invalid_Input, 0, Fault.Name_Length, Fault.Reason_Length, False,
+           (Invalid_Input,
+            0,
+            Fault.Name_Length,
+            Fault.Reason_Length,
+            False,
             Fault),
          when No_Value       =>
-           (No_Value, 0, Fault.Name_Length, Fault.Reason_Length, False,
-            Fault),
+           (No_Value, 0, Fault.Name_Length, Fault.Reason_Length, False, Fault),
          when No_Convergence =>
-           (No_Convergence, 0, Fault.Name_Length, Fault.Reason_Length, False,
+           (No_Convergence,
+            0,
+            Fault.Name_Length,
+            Fault.Reason_Length,
+            False,
             Fault));
 
    --  The m polynomial and its derivative in Long_Float, as in the Rust core.
@@ -119,7 +126,10 @@ is
          for J in 1 .. Count loop
             Sum :=
               Sum
-              + G (I) * G (J) * Sd (I) * Sd (J)
+              + G (I)
+                * G (J)
+                * Sd (I)
+                * Sd (J)
                 * (if Corr'Length = 0
                    then (if I = J then 1.0 else 0.0)
                    else
@@ -193,8 +203,8 @@ is
          begin
             for I in 1 .. Count loop
                declare
-                  Lo : constant Long_Float := X (I) - 2.0 * U1 (I);
-                  Hi : constant Long_Float := X (I) + 2.0 * U1 (I);
+                  Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
+                  Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
                   Bad : constant Boolean :=
                     (if I = Om_Index
                      then Lo < -1.0 or else Hi > 3.0
@@ -237,8 +247,12 @@ is
                                 & "deviations and the output steps");
                         begin
                            return
-                             (No_Value, 0, F.Name_Length, F.Reason_Length,
-                              True, F);
+                             (No_Value,
+                              0,
+                              F.Name_Length,
+                              F.Reason_Length,
+                              True,
+                              F);
                         end;
                      end if;
                      declare
@@ -279,12 +293,27 @@ is
                end loop;
                if Near = 0 then
                   return
-                    (Success, Count, 0, 0, False, Plain.Value, Sd_R, Grad,
-                     Normal, "");
+                    (Success,
+                     Count,
+                     0,
+                     0,
+                     False,
+                     Plain.Value,
+                     Sd_R,
+                     Grad,
+                     Normal,
+                     "");
                end if;
                return
-                 (Success, Count, Lasts (Near), 0, False, Plain.Value, Sd_R,
-                  Grad, Near_Limit,
+                 (Success,
+                  Count,
+                  Lasts (Near),
+                  0,
+                  False,
+                  Plain.Value,
+                  Sd_R,
+                  Grad,
+                  Near_Limit,
                   Names (Near) (1 .. Lasts (Near)));
             end;
          end;
@@ -292,14 +321,17 @@ is
    end Compute;
 
    function M_Factor
-     (Model : Family;
-      Omega : Measured;
-      Corr  : N.Real_Array := No_Correlation) return Result
+     (Model : Family; Omega : Measured; Corr : N.Real_Array := No_Correlation)
+      return Result
    is (Compute
-         (1, Model, 1,
+         (1,
+          Model,
+          1,
           [Ops.To_F64 (Omega.Value), 0.0, 0.0, 0.0],
           [Ops.To_F64 (Omega.Std_Dev), 0.0, 0.0, 0.0],
-          Names_M, Last_M, Corr));
+          Names_M,
+          Last_M,
+          Corr));
 
    function Alpha
      (Model : Family;
@@ -307,10 +339,14 @@ is
       Tr    : Measured;
       Corr  : N.Real_Array := No_Correlation) return Result
    is (Compute
-         (2, Model, 2,
+         (2,
+          Model,
+          2,
           [Ops.To_F64 (Omega.Value), Ops.To_F64 (Tr.Value), 0.0, 0.0],
           [Ops.To_F64 (Omega.Std_Dev), Ops.To_F64 (Tr.Std_Dev), 0.0, 0.0],
-          Names_A, Last_A, Corr));
+          Names_A,
+          Last_A,
+          Corr));
 
    function Pure_A
      (Model : Family;
@@ -318,7 +354,9 @@ is
       T     : Measured;
       Corr  : N.Real_Array := No_Correlation) return Result
    is (Compute
-         (3, Model, 4,
+         (3,
+          Model,
+          4,
           [Ops.To_F64 (Comp.Tc.Value),
            Ops.To_F64 (Comp.Pc.Value),
            Ops.To_F64 (Comp.Omega.Value),
@@ -327,7 +365,9 @@ is
            Ops.To_F64 (Comp.Pc.Std_Dev),
            Ops.To_F64 (Comp.Omega.Std_Dev),
            Ops.To_F64 (T.Std_Dev)],
-          Names_P, Last_P, Corr));
+          Names_P,
+          Last_P,
+          Corr));
 
    function Image (R : Result) return String is
    begin

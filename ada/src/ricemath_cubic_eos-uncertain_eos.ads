@@ -48,9 +48,8 @@ package Ricemath_Cubic_Eos.Uncertain_Eos with SPARK_Mode => Off is
 
    --  Gradient: [d/d omega].
    function M_Factor
-     (Model : Family;
-      Omega : Measured;
-      Corr  : N.Real_Array := No_Correlation) return Result;
+     (Model : Family; Omega : Measured; Corr : N.Real_Array := No_Correlation)
+      return Result;
    --  Gradient: [d/d omega, d/d tr].
    function Alpha
      (Model : Family;
