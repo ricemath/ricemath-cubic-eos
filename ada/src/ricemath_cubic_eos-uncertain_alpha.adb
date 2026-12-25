@@ -6,6 +6,7 @@ package body Ricemath_Cubic_Eos.Uncertain_Alpha
 is
    package Ops is new Float_Ops (Real);
    package LF renames Ada.Numerics.Long_Elementary_Functions;
+   use type A.Form_Kind;
 
    subtype Count_Range is Positive range 1 .. 4;
    type Vec is array (Count_Range) of Long_Float;
@@ -70,9 +71,9 @@ is
                Nn : constant Long_Float := Ops.To_F64 (Form.P3);
                E1 : constant Long_Float := Nn * (M - 1.0);
                E2 : constant Long_Float := Nn * M;
-               Pe : constant Long_Float := U ** E2;
+               Pe : constant Long_Float := LF."**" (U, E2);
                Al : constant Long_Float :=
-                 (U ** E1) * LF.Exp (L * (1.0 - Pe));
+                 LF."**" (U, E1) * LF.Exp (L * (1.0 - Pe));
                G  : constant Long_Float := (E1 - L * E2 * Pe) / U;
                Gp : constant Long_Float :=
                  (-E1 - L * E2 * (E2 - 1.0) * Pe) / (U * U);
@@ -287,25 +288,28 @@ is
                  U1 (Ti) * U1 (Ti) + U1 (1) * U1 (1)
                  - 2.0 * Rho * U1 (Ti) * U1 (1);
             begin
-               if Var > 0.0 and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
+               if Var > 0.0
+                 and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
                then
                   declare
                      Xs   : Vec := X;
                      G0   : Eval;
                      G1   : Eval;
+                     Seam_Hi : Eval;
+                     Seam_Lo : Eval;
                   begin
                      Xs (Ti) := X (1);
                      G0 := Evaluate (Form, Model, Pure, Which, X, Low);
                      G1 := Evaluate (Form, Model, Pure, Which, X, High);
+                     Seam_Hi := Evaluate (Form, Model, Pure, Which, Xs, High);
+                     Seam_Lo := Evaluate (Form, Model, Pure, Which, Xs, Low);
                      declare
                         S0   : constant Long_Float :=
                           Std_Of (Count, G0.G, U1, Corr);
                         S1   : constant Long_Float :=
                           Std_Of (Count, G1.G, U1, Corr);
                         Step : constant Long_Float :=
-                          abs
-                            (Evaluate (Form, Model, Pure, Which, Xs, High).Val
-                             - Evaluate (Form, Model, Pure, Which, Xs, Low).Val);
+                          abs (Seam_Hi.Val - Seam_Lo.Val);
                         Big  : constant Long_Float := Long_Float'Max (S0, S1);
                         Chosen : constant Vec :=
                           (if S0 >= S1 then G0.G else G1.G);
