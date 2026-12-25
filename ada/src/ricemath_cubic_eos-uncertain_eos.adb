@@ -97,28 +97,29 @@ is
          when 5      =>
             Out_Eval.Val :=
               Ops.To_F64 (E.Omega_B (Model))
-              * N.Gas_Constant_64 * X (1) / X (2);
+              * N.Gas_Constant_64
+              * X (1)
+              / X (2);
             Out_Eval.G (1) := Out_Eval.Val / X (1);
             Out_Eval.G (2) := -Out_Eval.Val / X (2);
 
          when 4      =>
             M_Poly (Model, X (3), Hi, M, Dm);
             declare
-               Rtc : constant Long_Float := N.Gas_Constant_64 * X (1);
-               Ac  : constant Long_Float :=
+               Rtc  : constant Long_Float := N.Gas_Constant_64 * X (1);
+               Ac   : constant Long_Float :=
                  Ops.To_F64 (E.Omega_A (Model)) * Rtc * Rtc / X (2);
-               St  : constant Long_Float := LF.Sqrt (X (4) / X (1));
-               Rt  : constant Long_Float := LF.Sqrt (X (1) * X (4));
-               S   : constant Long_Float := 1.0 + M * (1.0 - St);
-               D   : constant Long_Float := -Ac * M * S / Rt;
+               St   : constant Long_Float := LF.Sqrt (X (4) / X (1));
+               Rt   : constant Long_Float := LF.Sqrt (X (1) * X (4));
+               S    : constant Long_Float := 1.0 + M * (1.0 - St);
+               D    : constant Long_Float := -Ac * M * S / Rt;
                S_Tc : constant Long_Float :=
                  M * X (4) / (2.0 * St * X (1) * X (1));
             begin
                Out_Eval.Val := D;
                Out_Eval.G (1) := 1.5 * D / X (1) + (-Ac * M / Rt) * S_Tc;
                Out_Eval.G (2) := -D / X (2);
-               Out_Eval.G (3) :=
-                 -Ac / Rt * (Dm * S + M * Dm * (1.0 - St));
+               Out_Eval.G (3) := -Ac / Rt * (Dm * S + M * Dm * (1.0 - St));
                Out_Eval.G (4) :=
                  -D / (2.0 * X (4)) + Ac * M * M / (2.0 * X (1) * X (4));
             end;
