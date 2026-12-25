@@ -1543,7 +1543,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_pt_flash_stable_f32
-    function c_cubiceos_ph_flash(mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
+    function c_cubiceos_ph_flash(mixture, z, z_len, coefficients, coefficients_len, reference, &
+        reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
         bind(c, name="rm_cubiceos_ph_flash") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
@@ -1565,7 +1566,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ph_flash
-    function c_cubiceos_ps_flash(mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
+    function c_cubiceos_ps_flash(mixture, z, z_len, coefficients, coefficients_len, reference, &
+        reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
         bind(c, name="rm_cubiceos_ps_flash") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
@@ -1609,7 +1611,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_critical_point_from
-    function c_cubiceos_phase_envelope(mixture, z, z_len, t, points, points_len, incipient, incipient_len, sizes, detail) &
+    function c_cubiceos_phase_envelope(mixture, z, z_len, t, points, points_len, incipient, &
+        incipient_len, sizes, detail) &
         bind(c, name="rm_cubiceos_phase_envelope") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
@@ -1624,7 +1627,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_phase_envelope
-    function c_cubiceos_phase_envelope_with_options(mixture, z, z_len, t, branch, step, npoints, points, points_len, incipient, incipient_len, sizes, detail) &
+    function c_cubiceos_phase_envelope_with_options(mixture, z, z_len, t, branch, step, npoints, &
+        points, points_len, incipient, incipient_len, sizes, detail) &
         bind(c, name="rm_cubiceos_phase_envelope_with_options") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
@@ -1642,7 +1646,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_phase_envelope_with_options
-    function c_cubiceos_full_phase_envelope(mixture, z, z_len, t, step, npoints, points, points_len, incipient, incipient_len, sizes, values, detail) &
+    function c_cubiceos_full_phase_envelope(mixture, z, z_len, t, step, npoints, points, &
+        points_len, incipient, incipient_len, sizes, values, detail) &
         bind(c, name="rm_cubiceos_full_phase_envelope") result(stat)
       import
       type(rm_cubiceos_mixture), intent(in) :: mixture
@@ -1660,7 +1665,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_full_phase_envelope
-    function c_cubiceos_ph_flash_f32(mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
+    function c_cubiceos_ph_flash_f32(mixture, z, z_len, coefficients, coefficients_len, reference, &
+        reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
         bind(c, name="rm_cubiceos_ph_flash_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
@@ -1682,7 +1688,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_ph_flash_f32
-    function c_cubiceos_ps_flash_f32(mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
+    function c_cubiceos_ps_flash_f32(mixture, z, z_len, coefficients, coefficients_len, reference, &
+        reference_len, p, target, t_min, t_max, x, y, xy_len, t_out, out, detail) &
         bind(c, name="rm_cubiceos_ps_flash_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
@@ -1726,7 +1733,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_critical_point_from_f32
-    function c_cubiceos_phase_envelope_f32(mixture, z, z_len, t, points, points_len, incipient, incipient_len, sizes, detail) &
+    function c_cubiceos_phase_envelope_f32(mixture, z, z_len, t, points, points_len, incipient, &
+        incipient_len, sizes, detail) &
         bind(c, name="rm_cubiceos_phase_envelope_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
@@ -1741,7 +1749,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_phase_envelope_f32
-    function c_cubiceos_phase_envelope_with_options_f32(mixture, z, z_len, t, branch, step, npoints, points, points_len, incipient, incipient_len, sizes, detail) &
+    function c_cubiceos_phase_envelope_with_options_f32(mixture, z, z_len, t, branch, step, &
+        npoints, points, points_len, incipient, incipient_len, sizes, detail) &
         bind(c, name="rm_cubiceos_phase_envelope_with_options_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
@@ -1759,7 +1768,8 @@ public :: cubiceos_alpha_derivs
       type(rm_cubiceos_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: stat
     end function c_cubiceos_phase_envelope_with_options_f32
-    function c_cubiceos_full_phase_envelope_f32(mixture, z, z_len, t, step, npoints, points, points_len, incipient, incipient_len, sizes, values, detail) &
+    function c_cubiceos_full_phase_envelope_f32(mixture, z, z_len, t, step, npoints, points, &
+        points_len, incipient, incipient_len, sizes, values, detail) &
         bind(c, name="rm_cubiceos_full_phase_envelope_f32") result(stat)
       import
       type(rm_cubiceos_mixture_f32), intent(in) :: mixture
@@ -4822,7 +4832,8 @@ contains
     end if
   end function cubiceos_phase_envelope
 
-  function cubiceos_phase_envelope_with_options(mixture, z, t, branch, step, npoints, points, incipient, sizes, detail) result(stat)
+  function cubiceos_phase_envelope_with_options(mixture, z, t, branch, step, npoints, points, &
+      incipient, sizes, detail) result(stat)
     type(rm_cubiceos_mixture), intent(in) :: mixture
     real(c_double), intent(in), contiguous :: z(:)
     real(c_double), intent(in) :: t
@@ -4834,9 +4845,11 @@ contains
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: stat
     if (size(sizes) < 3) then
-      stat = c_cubiceos_phase_envelope_with_options(mixture, z, 0_c_size_t, t, branch, step, npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, detail)
+      stat = c_cubiceos_phase_envelope_with_options(mixture, z, 0_c_size_t, t, branch, step, &
+          npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, detail)
     else
-      stat = c_cubiceos_phase_envelope_with_options(mixture, z, int(size(z), c_size_t), t, branch, step, npoints, points, int(size(points), c_size_t), &
+      stat = c_cubiceos_phase_envelope_with_options(mixture, z, int(size(z), c_size_t), t, branch, &
+          step, npoints, points, int(size(points), c_size_t),  &
           incipient, int(size(incipient), c_size_t), sizes, detail)
     end if
   end function cubiceos_phase_envelope_with_options
@@ -4852,9 +4865,11 @@ contains
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: stat
     if (size(sizes) < 2 .or. size(values) < 11) then
-      stat = c_cubiceos_full_phase_envelope(mixture, z, 0_c_size_t, t, step, npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, values, detail)
+      stat = c_cubiceos_full_phase_envelope(mixture, z, 0_c_size_t, t, step, npoints, points, &
+          0_c_size_t, incipient, 0_c_size_t, sizes, values, detail)
     else
-      stat = c_cubiceos_full_phase_envelope(mixture, z, int(size(z), c_size_t), t, step, npoints, points, int(size(points), c_size_t), &
+      stat = c_cubiceos_full_phase_envelope(mixture, z, int(size(z), c_size_t), t, step, npoints, &
+          points, int(size(points), c_size_t),  &
           incipient, int(size(incipient), c_size_t), sizes, values, detail)
     end if
   end function cubiceos_full_phase_envelope
@@ -4922,14 +4937,16 @@ contains
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: stat
     if (size(sizes) < 3) then
-      stat = c_cubiceos_phase_envelope_f32(mixture, z, 0_c_size_t, t, points, 0_c_size_t, incipient, 0_c_size_t, sizes, detail)
+      stat = c_cubiceos_phase_envelope_f32(mixture, z, 0_c_size_t, t, points, 0_c_size_t, &
+          incipient, 0_c_size_t, sizes, detail)
     else
       stat = c_cubiceos_phase_envelope_f32(mixture, z, int(size(z), c_size_t), t, points, int(size(points), c_size_t), &
           incipient, int(size(incipient), c_size_t), sizes, detail)
     end if
   end function cubiceos_phase_envelope_f32
 
-  function cubiceos_phase_envelope_with_options_f32(mixture, z, t, branch, step, npoints, points, incipient, sizes, detail) result(stat)
+  function cubiceos_phase_envelope_with_options_f32(mixture, z, t, branch, step, npoints, points, &
+      incipient, sizes, detail) result(stat)
     type(rm_cubiceos_mixture_f32), intent(in) :: mixture
     real(c_float), intent(in), contiguous :: z(:)
     real(c_float), intent(in) :: t
@@ -4941,14 +4958,17 @@ contains
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: stat
     if (size(sizes) < 3) then
-      stat = c_cubiceos_phase_envelope_with_options_f32(mixture, z, 0_c_size_t, t, branch, step, npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, detail)
+      stat = c_cubiceos_phase_envelope_with_options_f32(mixture, z, 0_c_size_t, t, branch, step, &
+          npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, detail)
     else
-      stat = c_cubiceos_phase_envelope_with_options_f32(mixture, z, int(size(z), c_size_t), t, branch, step, npoints, points, int(size(points), c_size_t), &
+      stat = c_cubiceos_phase_envelope_with_options_f32(mixture, z, int(size(z), c_size_t), t, &
+          branch, step, npoints, points, int(size(points), c_size_t),  &
           incipient, int(size(incipient), c_size_t), sizes, detail)
     end if
   end function cubiceos_phase_envelope_with_options_f32
 
-  function cubiceos_full_phase_envelope_f32(mixture, z, t, step, npoints, points, incipient, sizes, values, detail) result(stat)
+  function cubiceos_full_phase_envelope_f32(mixture, z, t, step, npoints, points, incipient, sizes, &
+      values, detail) result(stat)
     type(rm_cubiceos_mixture_f32), intent(in) :: mixture
     real(c_float), intent(in), contiguous :: z(:)
     real(c_float), intent(in) :: t
@@ -4959,9 +4979,11 @@ contains
     type(rm_cubiceos_error_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: stat
     if (size(sizes) < 2 .or. size(values) < 11) then
-      stat = c_cubiceos_full_phase_envelope_f32(mixture, z, 0_c_size_t, t, step, npoints, points, 0_c_size_t, incipient, 0_c_size_t, sizes, values, detail)
+      stat = c_cubiceos_full_phase_envelope_f32(mixture, z, 0_c_size_t, t, step, npoints, points, &
+          0_c_size_t, incipient, 0_c_size_t, sizes, values, detail)
     else
-      stat = c_cubiceos_full_phase_envelope_f32(mixture, z, int(size(z), c_size_t), t, step, npoints, points, int(size(points), c_size_t), &
+      stat = c_cubiceos_full_phase_envelope_f32(mixture, z, int(size(z), c_size_t), t, step, &
+          npoints, points, int(size(points), c_size_t),  &
           incipient, int(size(incipient), c_size_t), sizes, values, detail)
     end if
   end function cubiceos_full_phase_envelope_f32
