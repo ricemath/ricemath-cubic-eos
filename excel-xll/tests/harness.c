@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
