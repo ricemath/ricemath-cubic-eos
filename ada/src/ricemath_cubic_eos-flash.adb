@@ -424,4 +424,449 @@ is
       end;
       return Failure (No_Convergence, "PT flash exceeded 500 steps");
    end Pt_Flash;
+
+   function Pt_Flash_Stable
+     (Mix    : N.Mixture;
+      Z      : N.Real_Array;
+      T, P   : Real;
+      Work   : in out N.Real_Array;
+      X, Y   : in out N.Real_Array;
+      Result : out N.Flash) return Error
+   is
+      Count : constant Natural := M.Count (Mix);
+      Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+   begin
+      Result := (Single, Not_A_Number, 0.0, 0.0, 0);
+      if Sum.Kind /= Success then
+         return Sum.Fault;
+      end if;
+      declare
+         Ct       : constant Error := E.Check_Positive ("t", T);
+         Cp       : constant Error := E.Check_Positive ("p", P);
+         Required : constant Natural := Count * (Count + 12);
+      begin
+         if Ct.Kind /= Success then
+            return Ct;
+         elsif Cp.Kind /= Success then
+            return Cp;
+         elsif Work'Length < Required then
+            return Invalid ("work", "the slice is too short");
+         elsif X'Length < Count then
+            return Invalid ("x", "the slice is too short");
+         elsif Y'Length < Count then
+            return Invalid ("y", "the slice is too short");
+         end if;
+      end;
+      declare
+         Wf     : constant Natural := Work'First;
+         Xs     : N.Real_Array renames X (X'First .. X'First + Count - 1);
+         Ys     : N.Real_Array renames Y (Y'First .. Y'First + Count - 1);
+         Screen : N.Real_Array renames Work (Wf .. Wf + 6 * Count - 1);
+         Dist   : constant N.Scalar_Result :=
+           F.Stability_Test (Mix, Z, T, P, Screen, Xs);
+      begin
+         if Dist.Kind /= Success then
+            return Dist.Fault;
+         end if;
+         if Dist.Value >= 0.0 then
+            declare
+               Params : N.Mix_Params;
+               Fault  : constant Error :=
+                 M.Mixture_Params (Mix, Z, T, Screen, Params);
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               declare
+                  Feed : constant N.Reduced := M.Reduced (Params, T, P);
+                  Root : constant N.Scalar_Result :=
+                    Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
+               begin
+                  if Root.Kind /= Success then
+                     return Root.Fault;
+                  end if;
+                  for I in 0 .. Count - 1 loop
+                     Xs (Xs'First + I) := Z (Z'First + I) / Sum.Value;
+                     Ys (Ys'First + I) := Xs (Xs'First + I);
+                  end loop;
+                  Result := (Single, Not_A_Number, Root.Value, Root.Value, 0);
+                  return Done;
+               end;
+            end;
+         end if;
+         declare
+            Base   : constant Natural := Wf + Count * Count;
+            A      : N.Real_Array renames Work (Wf .. Base - 1);
+            U      : N.Real_Array renames Work (Base .. Base + Count - 1);
+            R      : N.Real_Array renames
+              Work (Base + Count .. Base + 2 * Count - 1);
+            Prev   : N.Real_Array renames
+              Work (Base + 2 * Count .. Base + 3 * Count - 1);
+            Cand   : N.Real_Array renames
+              Work (Base + 3 * Count .. Base + 4 * Count - 1);
+            Trial  : N.Real_Array renames
+              Work (Base + 4 * Count .. Base + 5 * Count - 1);
+            Step   : N.Real_Array renames
+              Work (Base + 5 * Count .. Base + 6 * Count - 1);
+            Eval   : N.Real_Array renames
+              Work (Base + 6 * Count .. Base + 12 * Count - 1);
+            Tol    : constant Real := Stop;
+            Status : N.Flash;
+
+            function Norm (V : N.Real_Array) return Real;
+            function Norm (V : N.Real_Array) return Real is
+               Big : Real := 0.0;
+            begin
+               for Item of V loop
+                  if abs Item > Big then
+                     Big := abs Item;
+                  end if;
+               end loop;
+               return Big;
+            end Norm;
+
+            function Evaluate
+              (Uv : N.Real_Array; Rv : in out N.Real_Array; St : out N.Flash)
+               return Error;
+            function Evaluate
+              (Uv : N.Real_Array; Rv : in out N.Real_Array; St : out N.Flash)
+               return Error
+            is
+               E0    : constant Natural := Eval'First;
+               Mw    : N.Real_Array renames Eval (E0 .. E0 + 3 * Count - 1);
+               Kv    : N.Real_Array renames
+                 Eval (E0 + 3 * Count .. E0 + 4 * Count - 1);
+               Pl    : N.Real_Array renames
+                 Eval (E0 + 4 * Count .. E0 + 5 * Count - 1);
+               Pv    : N.Real_Array renames
+                 Eval (E0 + 5 * Count .. E0 + 6 * Count - 1);
+               Zl    : Real;
+               Zv    : Real;
+               Fault : Error := Done;
+            begin
+               St := (Two_Phase, 0.0, 0.0, 0.0, 0);
+               for I in 0 .. Count - 1 loop
+                  Kv (Kv'First + I) := Ops.Exp (Uv (Uv'First + I));
+                  if not Ops.Is_Finite (Kv (Kv'First + I)) then
+                     return E.Nonfinite;
+                  end if;
+               end loop;
+               declare
+                  Vr : constant N.Scalar_Result := RR.Rachford_Rice (Z, Kv);
+               begin
+                  if Vr.Kind /= Success then
+                     return Vr.Fault;
+                  end if;
+                  Fault := RR.Phase_Compositions (Z, Kv, Vr.Value, Xs, Ys);
+                  if Fault.Kind /= Success then
+                     return Fault;
+                  end if;
+                  St.V := Vr.Value;
+               end;
+               Fault := Side_Root (Mix, Xs, T, P, Mw, Liquid, Zl);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               Fault := Side_Root (Mix, Ys, T, P, Mw, Vapor, Zv);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               Fault := F.Ln_Phi (Mix, Xs, T, P, Zl, Mw, Pl);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               Fault := F.Ln_Phi (Mix, Ys, T, P, Zv, Mw, Pv);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               for I in 0 .. Count - 1 loop
+                  Rv (Rv'First + I) :=
+                    Pl (Pl'First + I) - Pv (Pv'First + I) - Uv (Uv'First + I);
+                  if not Ops.Is_Finite (Rv (Rv'First + I)) then
+                     return E.Nonfinite;
+                  end if;
+               end loop;
+               St.Z_Liquid := Zl;
+               St.Z_Vapor := Zv;
+               return Done;
+            end Evaluate;
+
+            --  Partial-pivot elimination of A (row-major n by n) and B.
+            function Solve return Boolean;
+            function Solve return Boolean is
+               N0 : constant Natural := A'First;
+               B0 : constant Natural := Step'First;
+               P0 : constant Natural := Prev'First;
+            begin
+               for I in 0 .. Count - 1 loop
+                  declare
+                     Row  : Natural := I;
+                     Best : Real := abs A (N0 + I * Count + I);
+                  begin
+                     for Q in I + 1 .. Count - 1 loop
+                        if abs A (N0 + Q * Count + I) >= Best then
+                           Best := abs A (N0 + Q * Count + I);
+                           Row := Q;
+                        end if;
+                     end loop;
+                     for J in 0 .. Count - 1 loop
+                        declare
+                           Hold : constant Real := A (N0 + I * Count + J);
+                        begin
+                           A (N0 + I * Count + J) := A (N0 + Row * Count + J);
+                           A (N0 + Row * Count + J) := Hold;
+                        end;
+                     end loop;
+                     declare
+                        Hold : constant Real := Step (B0 + I);
+                     begin
+                        Step (B0 + I) := Step (B0 + Row);
+                        Step (B0 + Row) := Hold;
+                     end;
+                  end;
+                  for J in 0 .. Count - 1 loop
+                     Prev (P0 + J) := A (N0 + I * Count + J);
+                  end loop;
+                  declare
+                     Diagonal : constant Real := Prev (P0 + I);
+                     Rhs      : constant Real := Step (B0 + I);
+                  begin
+                     if Diagonal = 0.0 or else not Ops.Is_Finite (Diagonal)
+                     then
+                        return False;
+                     end if;
+                     for Q in I + 1 .. Count - 1 loop
+                        declare
+                           Ratio : constant Real :=
+                             A (N0 + Q * Count + I) / Diagonal;
+                        begin
+                           for J in I .. Count - 1 loop
+                              A (N0 + Q * Count + J) :=
+                                A (N0 + Q * Count + J) - Ratio * Prev (P0 + J);
+                           end loop;
+                           Step (B0 + Q) := Step (B0 + Q) - Ratio * Rhs;
+                        end;
+                     end loop;
+                  end;
+               end loop;
+               for I in reverse 0 .. Count - 1 loop
+                  declare
+                     Tail : Real := 0.0;
+                     V    : Real;
+                  begin
+                     for J in I + 1 .. Count - 1 loop
+                        Tail := Tail + A (N0 + I * Count + J) * Step (B0 + J);
+                     end loop;
+                     V := (Step (B0 + I) - Tail) / A (N0 + I * Count + I);
+                     if not Ops.Is_Finite (V) then
+                        return False;
+                     end if;
+                     Step (B0 + I) := V;
+                  end;
+               end loop;
+               return True;
+            end Solve;
+
+            --  Newton step from forward-difference Jacobian; keeps Step when
+            --  an evaluation fails.
+            procedure Newton;
+            procedure Newton is
+               Valid : Boolean := True;
+               St    : N.Flash;
+            begin
+               for J in 0 .. Count - 1 loop
+                  for I in 0 .. Count - 1 loop
+                     Cand (Cand'First + I) := U (U'First + I);
+                  end loop;
+                  declare
+                     H : constant Real :=
+                       Ops.Sqrt (Ops.Epsilon) * (1.0 + abs U (U'First + J));
+                  begin
+                     Cand (Cand'First + J) := Cand (Cand'First + J) + H;
+                     if Evaluate (Cand, Trial, St).Kind /= Success then
+                        Valid := False;
+                        exit;
+                     end if;
+                     for I in 0 .. Count - 1 loop
+                        A (A'First + I * Count + J) :=
+                          (Trial (Trial'First + I) - R (R'First + I)) / H;
+                     end loop;
+                  end;
+               end loop;
+               if Valid then
+                  for I in 0 .. Count - 1 loop
+                     Step (Step'First + I) := -R (R'First + I);
+                  end loop;
+                  if not Solve then
+                     for I in 0 .. Count - 1 loop
+                        Step (Step'First + I) := R (R'First + I);
+                     end loop;
+                  end if;
+               end if;
+            end Newton;
+
+            --  Damped line search along Step, then along R.
+            function Search return Error;
+            function Search return Error is
+               Size     : constant Real := Norm (R);
+               Accepted : Boolean := False;
+               St       : N.Flash;
+            begin
+               for Accelerated in reverse Boolean loop
+                  declare
+                     Damping : Real := 1.0;
+                  begin
+                     while Damping >= Ops.Epsilon loop
+                        for I in 0 .. Count - 1 loop
+                           Cand (Cand'First + I) :=
+                             U (U'First + I)
+                             + Damping
+                               * (if Accelerated
+                                  then Step (Step'First + I)
+                                  else R (R'First + I));
+                        end loop;
+                        if Evaluate (Cand, Trial, St).Kind = Success
+                          and then Norm (Trial) < Size
+                          and then St.V > 0.0
+                          and then St.V < 1.0
+                        then
+                           for I in 0 .. Count - 1 loop
+                              U (U'First + I) := Cand (Cand'First + I);
+                           end loop;
+                           Accepted := True;
+                           exit;
+                        end if;
+                        Damping := Damping / 2.0;
+                     end loop;
+                  end;
+                  exit when Accepted;
+               end loop;
+               if not Accepted then
+                  return
+                    Failure
+                      (No_Convergence, "stable flash line search failed");
+               end if;
+               return Done;
+            end Search;
+
+            Params : N.Mix_Params;
+            Fault  : Error := M.Mixture_Params (Mix, Z, T, Eval, Params);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+            declare
+               Feed       : constant N.Reduced := M.Reduced (Params, T, P);
+               Feed_Root  : constant N.Scalar_Result :=
+                 Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
+               Trial_Root : N.Scalar_Result := Feed_Root;
+               Sign       : Real := 1.0;
+               Total      : Real := 0.0;
+            begin
+               if Feed_Root.Kind /= Success then
+                  return Feed_Root.Fault;
+               end if;
+               Fault := M.Mixture_Params (Mix, Xs, T, Eval, Params);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               declare
+                  Tp : constant N.Reduced := M.Reduced (Params, T, P);
+               begin
+                  Trial_Root := Rt.Z_Phase (M.Model (Mix), Tp.A, Tp.B, Stable);
+               end;
+               if Trial_Root.Kind /= Success then
+                  return Trial_Root.Fault;
+               end if;
+               if Trial_Root.Value < Feed_Root.Value then
+                  Sign := -1.0;
+               end if;
+               for V of Z loop
+                  Total := Total + V;
+               end loop;
+               for I in 0 .. Count - 1 loop
+                  declare
+                     Lk : constant N.Scalar_Result :=
+                       W.Wilson_Ln_K
+                         (Mix.Components (Mix.Components'First + I), T, P);
+                  begin
+                     if Lk.Kind /= Success then
+                        return Lk.Fault;
+                     end if;
+                     U (U'First + I) := Lk.Value;
+                  end;
+                  Step (Step'First + I) :=
+                    (if Z (Z'First + I) > 0.0
+                     then
+                       Sign
+                       * Ops.Ln
+                           (Xs (Xs'First + I)
+                            * (1.0 - Dist.Value)
+                            / (Z (Z'First + I) / Total))
+                     else 0.0);
+               end loop;
+            end;
+            if not (Evaluate (U, R, Status).Kind = Success
+                    and then Status.V > 0.0
+                    and then Status.V < 1.0)
+            then
+               for I in 0 .. Count - 1 loop
+                  U (U'First + I) := Step (Step'First + I);
+               end loop;
+            end if;
+            for I in 0 .. Count - 1 loop
+               Prev (Prev'First + I) := 0.0;
+            end loop;
+            for Iteration in 1 .. 500 loop
+               Fault := Evaluate (U, R, Status);
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               declare
+                  Size        : constant Real := Norm (R);
+                  Denominator : Real := 0.0;
+                  Cross       : Real := 0.0;
+                  Lambda      : Real := 0.0;
+                  Scale       : Real := 1.0;
+               begin
+                  if Size <= Tol
+                    and then Status.V > 0.0
+                    and then Status.V < 1.0
+                  then
+                     Status.Iterations := N.Iteration_Count (Iteration);
+                     Result := Status;
+                     return Done;
+                  end if;
+                  for I in 0 .. Count - 1 loop
+                     Denominator :=
+                       Denominator
+                       + Prev (Prev'First + I) * Prev (Prev'First + I);
+                     Cross := Cross + R (R'First + I) * Prev (Prev'First + I);
+                  end loop;
+                  if Denominator > 0.0 then
+                     Lambda := Cross / Denominator;
+                  end if;
+                  if Lambda > 0.0 and then Lambda < 1.0 then
+                     Scale := 1.0 / (1.0 - Lambda);
+                  end if;
+                  for I in 0 .. Count - 1 loop
+                     Step (Step'First + I) := R (R'First + I) * Scale;
+                  end loop;
+                  if Size < Ops.Sqrt (Ops.Sqrt (Ops.Epsilon)) then
+                     Newton;
+                  end if;
+                  for I in 0 .. Count - 1 loop
+                     Prev (Prev'First + I) := R (R'First + I);
+                  end loop;
+                  Fault := Search;
+                  if Fault.Kind /= Success then
+                     return Fault;
+                  end if;
+               end;
+            end loop;
+            return
+              Failure (No_Convergence, "stable PT flash exceeded 500 steps");
+         end;
+      end;
+   end Pt_Flash_Stable;
 end Ricemath_Cubic_Eos.Flash;

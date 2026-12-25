@@ -18,4 +18,20 @@ package Ricemath_Cubic_Eos.Flash with SPARK_Mode => Off is
       Work   : in out N.Real_Array;
       X, Y   : in out N.Real_Array;
       Result : out N.Flash) return Error;
+   --  Stability-screened flash. The stability test of Z at T in K and P in Pa
+   --  runs first: a trial value of 0 or more gives Single with V = NaN, the
+   --  stable feed root and x = y = z / sum(z). Else accelerated substitution
+   --  and Newton steps solve ln K = ln phi(L) - ln phi(V); stop at 4096 eps.
+   --  Work needs n*n + 12*n entries; X and Y (n entries) receive the
+   --  compositions. Invalid_Input checks z, t, p, work, x, y in order; errors
+   --  of the stability test, roots and Ln_Phi pass through. No_Value: a
+   --  nonfinite result. No_Convergence: stability failure, a failed line
+   --  search, or 500 steps used.
+   function Pt_Flash_Stable
+     (Mix    : N.Mixture;
+      Z      : N.Real_Array;
+      T, P   : Real;
+      Work   : in out N.Real_Array;
+      X, Y   : in out N.Real_Array;
+      Result : out N.Flash) return Error;
 end Ricemath_Cubic_Eos.Flash;

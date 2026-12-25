@@ -11,7 +11,7 @@ fixture: values.tsv pt_flash
 formula: "ln K_i = ln phi_i(L) - ln phi_i(V) to a fixed point; Rachford-Rice for V at each step (module doc of src/flash.rs)"
 range_note: "z, t, p valid; no stability test (later release); fixtures: 25 two-phase states of the cases 2, 3, 4, 5, 8 in four families and two single-phase states"
 citations:
-  - source: "Successive substitution for the PT flash (textbook thermodynamics); Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models (named by the plan row); book not read"
+  - source: "Successive substitution for the PT flash (textbook thermodynamics); Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models; book not read"
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"

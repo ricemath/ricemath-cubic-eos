@@ -1,12 +1,23 @@
 # cubiceos, for Java
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cubic-eos/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cubic-eos/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cubic-eos/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cubic-eos/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-cubic-eos/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cubic-eos/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cubic-eos/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cubic-eos/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-cubic-eos/blob/main/cobol/README.md)
 ## In plain words
 
 This package lets a Java program calculate how gases and liquids behave. You give it the critical temperature, the critical pressure and the acentric factor of each substance. It gives back volumes, fugacities, saturation points and phase splits. The package calls the C library of this project, so the numbers are the same as in the other languages.
 
 ## Install
 
-You need Java 22 or newer. Add the dependency with Maven:
+You need Java 22 or newer. Until the package is on Maven Central, build it from the source. In a copy of this repository, run these steps:
+
+```text
+cargo build --release -p ricemath-cubic-eos-capi
+javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
+jar --create --file ricemath-cubic-eos.jar -C out .
+java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp ricemath-cubic-eos.jar:. Example
+```
+
+The system property `ricemath.cubic-eos.lib` names the C library that `cargo build` made. On macOS the file is `libricemath_cubic_eos_capi.dylib`. On Windows it is `ricemath_cubic_eos_capi.dll`, and the classpath uses `;`.
+
+When the package is on Maven Central, this command installs it. Add the dependency with Maven:
 
 ```xml
 <dependency>
@@ -36,14 +47,7 @@ java --enable-native-access=ALL-UNNAMED -cp ricemath-cubic-eos-0.1.2.jar:. Examp
 On Windows, use `;` instead of `:` in the classpath. No separate C installation is needed.
 To use a different C library, set the system property `ricemath.cubic-eos.lib` to its full path,
 or set `RICEMATH_CUBIC_EOS_LIB`. The property takes precedence over the environment variable;
-both take precedence over the jar. To build from source:
-
-```text
-cargo build --release -p ricemath-cubic-eos-capi
-javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp out:. Example
-```
-
+both take precedence over the jar.
 The Maven workflow builds and replays one jar on all five native platforms. A manual run only
 builds and tests. Publishing requires a matching `v*` tag and the `maven-central` environment,
 with `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored private key),
