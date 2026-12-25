@@ -2,12 +2,13 @@
 //! critical point and the phase envelope agree with it, refuse bad input and short buffers.
 use ricemath_cubic_eos::Float;
 use ricemath_cubic_eos_capi::{
-    RM_CUBICEOS_INVALID_INPUT, RM_CUBICEOS_NULL_POINTER, RmCubiceosComponent, RmCubiceosErrorDetail,
-    RmCubiceosFlash, RmCubiceosMixture, rm_cubiceos_critical_point, rm_cubiceos_critical_point_f32,
-    rm_cubiceos_critical_point_from, rm_cubiceos_error_kind, rm_cubiceos_full_phase_envelope,
-    rm_cubiceos_ph_flash, rm_cubiceos_ph_flash_f32, rm_cubiceos_phase_envelope,
-    rm_cubiceos_phase_envelope_size, rm_cubiceos_phase_envelope_with_options,
-    rm_cubiceos_phase_envelope_with_options_f32, rm_cubiceos_ps_flash, rm_cubiceos_ps_flash_f32,
+    RM_CUBICEOS_INVALID_INPUT, RM_CUBICEOS_NULL_POINTER, RmCubiceosComponent,
+    RmCubiceosErrorDetail, RmCubiceosFlash, RmCubiceosMixture, rm_cubiceos_critical_point,
+    rm_cubiceos_critical_point_f32, rm_cubiceos_critical_point_from, rm_cubiceos_error_kind,
+    rm_cubiceos_full_phase_envelope, rm_cubiceos_ph_flash, rm_cubiceos_ph_flash_f32,
+    rm_cubiceos_phase_envelope, rm_cubiceos_phase_envelope_size,
+    rm_cubiceos_phase_envelope_with_options, rm_cubiceos_phase_envelope_with_options_f32,
+    rm_cubiceos_ps_flash, rm_cubiceos_ps_flash_f32,
 };
 
 const CASES: &str = include_str!("../../tests/fixtures/cases.tsv");
@@ -240,23 +241,61 @@ fn flash_invalid_input_gives_status() {
     for solve in [rm_cubiceos_ph_flash, rm_cubiceos_ps_flash] {
         let (mut x, mut y) = ([7.0], [7.0]);
         let good = [1e5, 0.0, 250.0, 400.0];
-        let (code, t, _, d) = call_flash(solve, &m, &c.feed, &md, [0.0, 0.0, 250.0, 400.0], (&mut x, &mut y));
+        let (code, t, _, d) = call_flash(
+            solve,
+            &m,
+            &c.feed,
+            &md,
+            [0.0, 0.0, 250.0, 400.0],
+            (&mut x, &mut y),
+        );
         assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
         assert_eq!((d.code, field(&d).as_str(), t), (code, "p", -1.0));
         assert_eq!((x, y), ([7.0], [7.0]));
-        let (code, ..) = call_flash(solve, &m, &c.feed, &md, [1e5, 0.0, 400.0, 250.0], (&mut x, &mut y));
+        let (code, ..) = call_flash(
+            solve,
+            &m,
+            &c.feed,
+            &md,
+            [1e5, 0.0, 400.0, 250.0],
+            (&mut x, &mut y),
+        );
         assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
         let (code, ..) = call_flash(solve, &m, &c.feed, &md, good, (&mut [], &mut []));
         assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
-        let bad = Models { coefficients: Vec::new(), reference: md.reference.clone() };
+        let bad = Models {
+            coefficients: Vec::new(),
+            reference: md.reference.clone(),
+        };
         let (code, ..) = call_flash(solve, &m, &c.feed, &bad, good, (&mut x, &mut y));
         assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
         let mut d = detail();
         // SAFETY: the null pointer is detected before any read; `d` is valid for one write.
         let code = unsafe {
             solve(
-                core::ptr::null(), c.feed.as_ptr(), 1, md.coefficients.as_ptr(), 3, md.reference.as_ptr(), 4,
-                1e5, 0.0, 250.0, 400.0, x.as_mut_ptr(), y.as_mut_ptr(), 1, &mut 0.0, &mut RmCubiceosFlash { v: 0.0, z_liquid: 0.0, z_vapor: 0.0, phase: 0, iterations: 0 }, &mut d,
+                core::ptr::null(),
+                c.feed.as_ptr(),
+                1,
+                md.coefficients.as_ptr(),
+                3,
+                md.reference.as_ptr(),
+                4,
+                1e5,
+                0.0,
+                250.0,
+                400.0,
+                x.as_mut_ptr(),
+                y.as_mut_ptr(),
+                1,
+                &mut 0.0,
+                &mut RmCubiceosFlash {
+                    v: 0.0,
+                    z_liquid: 0.0,
+                    z_vapor: 0.0,
+                    phase: 0,
+                    iterations: 0,
+                },
+                &mut d,
             )
         };
         assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_NULL_POINTER);
@@ -284,9 +323,23 @@ fn critical_rows_agree_with_reference_data() {
         // SAFETY: all pointers are valid for the stated lengths.
         let code = unsafe {
             if f[0] == "critical_point" {
-                rm_cubiceos_critical_point(&m, c.feed.as_ptr(), c.feed.len(), out.as_mut_ptr(), &mut d)
+                rm_cubiceos_critical_point(
+                    &m,
+                    c.feed.as_ptr(),
+                    c.feed.len(),
+                    out.as_mut_ptr(),
+                    &mut d,
+                )
             } else {
-                rm_cubiceos_critical_point_from(&m, c.feed.as_ptr(), c.feed.len(), num(3) * 1.01, num(5) * 1.01, out.as_mut_ptr(), &mut d)
+                rm_cubiceos_critical_point_from(
+                    &m,
+                    c.feed.as_ptr(),
+                    c.feed.len(),
+                    num(3) * 1.01,
+                    num(5) * 1.01,
+                    out.as_mut_ptr(),
+                    &mut d,
+                )
             }
         };
         assert_eq!(code, 0, "{line}");
@@ -306,14 +359,34 @@ fn critical_invalid_input_gives_status() {
     let mut out = [5.0; 3];
     let mut d = detail();
     // SAFETY: all pointers are valid for the stated lengths.
-    let code = unsafe { rm_cubiceos_critical_point_from(&m, c.feed.as_ptr(), 1, -1.0, 1.2e-4, out.as_mut_ptr(), &mut d) };
+    let code = unsafe {
+        rm_cubiceos_critical_point_from(
+            &m,
+            c.feed.as_ptr(),
+            1,
+            -1.0,
+            1.2e-4,
+            out.as_mut_ptr(),
+            &mut d,
+        )
+    };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
     assert_eq!((field(&d).as_str(), out), ("guess", [5.0; 3]));
     // SAFETY: as above, with a null output.
-    let code = unsafe { rm_cubiceos_critical_point(&m, c.feed.as_ptr(), 1, core::ptr::null_mut(), &mut d) };
+    let code = unsafe {
+        rm_cubiceos_critical_point(&m, c.feed.as_ptr(), 1, core::ptr::null_mut(), &mut d)
+    };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_NULL_POINTER);
     // SAFETY: the f32 mixture is not used; the null mixture is detected first.
-    let code = unsafe { rm_cubiceos_critical_point_f32(core::ptr::null(), [1.0_f32].as_ptr(), 1, out.as_mut_ptr().cast(), &mut d) };
+    let code = unsafe {
+        rm_cubiceos_critical_point_f32(
+            core::ptr::null(),
+            [1.0_f32].as_ptr(),
+            1,
+            out.as_mut_ptr().cast(),
+            &mut d,
+        )
+    };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_NULL_POINTER);
 }
 
@@ -353,8 +426,21 @@ fn envelope_rows<T: Float>(precision: &str, with_options: OptionsFn<T>) {
         let branch = if first[3] == "0" { 0 } else { 1 };
         // SAFETY: all pointers are valid for the stated lengths.
         let code = unsafe {
-            with_options(&m, c.feed.as_ptr(), n, T::from_f64(180.0), branch, T::from_f64(1.0 / 32.0), 8,
-                points.as_mut_ptr(), points.len(), incipient.as_mut_ptr(), incipient.len(), sizes.as_mut_ptr(), &mut d)
+            with_options(
+                &m,
+                c.feed.as_ptr(),
+                n,
+                T::from_f64(180.0),
+                branch,
+                T::from_f64(1.0 / 32.0),
+                8,
+                points.as_mut_ptr(),
+                points.len(),
+                incipient.as_mut_ptr(),
+                incipient.len(),
+                sizes.as_mut_ptr(),
+                &mut d,
+            )
         };
         assert_eq!(code, 0, "{first:?}");
         assert_eq!(sizes[0], 8);
@@ -364,8 +450,14 @@ fn envelope_rows<T: Float>(precision: &str, with_options: OptionsFn<T>) {
                 .chain(incipient[index * n..(index + 1) * n].iter().copied())
                 .collect();
             for column in [7, 8] {
-                for (a, b) in actual.iter().zip(fields[column].split(',').map(|v| v.parse::<f64>().unwrap())) {
-                    assert!((a.to_f64() - b).abs() <= 32768.0 * T::EPSILON.to_f64() * b.abs(), "{fields:?}: {a} != {b}");
+                for (a, b) in actual
+                    .iter()
+                    .zip(fields[column].split(',').map(|v| v.parse::<f64>().unwrap()))
+                {
+                    assert!(
+                        (a.to_f64() - b).abs() <= 32768.0 * T::EPSILON.to_f64() * b.abs(),
+                        "{fields:?}: {a} != {b}"
+                    );
                 }
             }
         }
@@ -384,13 +476,38 @@ fn envelope_rows_agree_with_reference_data() {
     let mut d = detail();
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
-        rm_cubiceos_phase_envelope(&m, c.feed.as_ptr(), 2, 180.0, points.as_mut_ptr(), 32, incipient.as_mut_ptr(), 16, sizes.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            points.as_mut_ptr(),
+            32,
+            incipient.as_mut_ptr(),
+            16,
+            sizes.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!((code, sizes[0]), (0, 8));
     let mut options = ([0.0; 32], [0.0; 16], [0_usize; 3]);
     // SAFETY: as above.
     let code = unsafe {
-        rm_cubiceos_phase_envelope_with_options(&m, c.feed.as_ptr(), 2, 180.0, 0, 1.0 / 32.0, 8, options.0.as_mut_ptr(), 32, options.1.as_mut_ptr(), 16, options.2.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope_with_options(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            0,
+            1.0 / 32.0,
+            8,
+            options.0.as_mut_ptr(),
+            32,
+            options.1.as_mut_ptr(),
+            16,
+            options.2.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!(code, 0);
     assert_eq!((points, incipient, sizes), options);
@@ -409,13 +526,38 @@ fn envelope_short_buffer_is_refused() {
     let mut incipient = [9.0; 40];
     // SAFETY: the stated lengths are inside the arrays.
     let code = unsafe {
-        rm_cubiceos_phase_envelope_with_options(&m, c.feed.as_ptr(), 2, 180.0, 0, 1.0 / 32.0, 8, points.as_mut_ptr(), 12, incipient.as_mut_ptr(), 16, sizes.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope_with_options(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            0,
+            1.0 / 32.0,
+            8,
+            points.as_mut_ptr(),
+            12,
+            incipient.as_mut_ptr(),
+            16,
+            sizes.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
     assert!(points.iter().chain(incipient.iter()).all(|&v| v == 9.0) && sizes == [0; 3]);
     // SAFETY: as above.
     let code = unsafe {
-        rm_cubiceos_phase_envelope(&m, c.feed.as_ptr(), 2, 180.0, points.as_mut_ptr(), 32, incipient.as_mut_ptr(), 10, sizes.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            points.as_mut_ptr(),
+            32,
+            incipient.as_mut_ptr(),
+            10,
+            sizes.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
     assert!(points.iter().chain(incipient.iter()).all(|&v| v == 9.0));
@@ -428,16 +570,52 @@ fn envelope_short_buffer_is_refused() {
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
     // SAFETY: the lengths are those of the length function and inside the arrays.
     let code = unsafe {
-        rm_cubiceos_phase_envelope_with_options(&m, c.feed.as_ptr(), 2, 180.0, 0, 1.0 / 32.0, 8, points.as_mut_ptr(), lengths[0], incipient.as_mut_ptr(), lengths[1], sizes.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope_with_options(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            0,
+            1.0 / 32.0,
+            8,
+            points.as_mut_ptr(),
+            lengths[0],
+            incipient.as_mut_ptr(),
+            lengths[1],
+            sizes.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!((code, sizes[0]), (0, 8));
-    assert!(points[32..].iter().chain(incipient[16..].iter()).all(|&v| v == 9.0));
+    assert!(
+        points[32..]
+            .iter()
+            .chain(incipient[16..].iter())
+            .all(|&v| v == 9.0)
+    );
     // A bad branch code and a zero step are named.
     // SAFETY: as above.
     let code = unsafe {
-        rm_cubiceos_phase_envelope_with_options(&m, c.feed.as_ptr(), 2, 180.0, 7, 1.0 / 32.0, 8, points.as_mut_ptr(), 32, incipient.as_mut_ptr(), 16, sizes.as_mut_ptr(), &mut d)
+        rm_cubiceos_phase_envelope_with_options(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            180.0,
+            7,
+            1.0 / 32.0,
+            8,
+            points.as_mut_ptr(),
+            32,
+            incipient.as_mut_ptr(),
+            16,
+            sizes.as_mut_ptr(),
+            &mut d,
+        )
     };
-    assert_eq!((rm_cubiceos_error_kind(code), field(&d).as_str()), (RM_CUBICEOS_INVALID_INPUT, "branch"));
+    assert_eq!(
+        (rm_cubiceos_error_kind(code), field(&d).as_str()),
+        (RM_CUBICEOS_INVALID_INPUT, "branch")
+    );
 }
 
 /// Given the full envelope of a binary, when the export runs, then its critical point agrees
@@ -446,8 +624,16 @@ fn envelope_short_buffer_is_refused() {
 fn full_envelope_agrees_with_critical_point() {
     let c = Case {
         comps: vec![
-            RmCubiceosComponent { tc: 190.56_f64, pc: 4.5992e6, omega: 0.0114 },
-            RmCubiceosComponent { tc: 425.125, pc: 3.796e6, omega: 0.201 },
+            RmCubiceosComponent {
+                tc: 190.56_f64,
+                pc: 4.5992e6,
+                omega: 0.0114,
+            },
+            RmCubiceosComponent {
+                tc: 425.125,
+                pc: 3.796e6,
+                omega: 0.201,
+            },
         ],
         kij: Vec::new(),
         feed: vec![0.4, 0.6],
@@ -456,17 +642,36 @@ fn full_envelope_agrees_with_critical_point() {
     let mut lengths = [0_usize; 2];
     let mut d = detail();
     // SAFETY: `lengths` is valid for two writes.
-    assert_eq!(unsafe { rm_cubiceos_phase_envelope_size(2, 801, lengths.as_mut_ptr(), &mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_cubiceos_phase_envelope_size(2, 801, lengths.as_mut_ptr(), &mut d) },
+        0
+    );
     let (mut points, mut incipient) = (vec![0.0; lengths[0]], vec![0.0; lengths[1]]);
     let (mut sizes, mut values) = ([0_usize; 2], [0.0; 11]);
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
-        rm_cubiceos_full_phase_envelope(&m, c.feed.as_ptr(), 2, 250.0, 1.0 / 32.0, 400, points.as_mut_ptr(), points.len(), incipient.as_mut_ptr(), incipient.len(), sizes.as_mut_ptr(), values.as_mut_ptr(), &mut d)
+        rm_cubiceos_full_phase_envelope(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            250.0,
+            1.0 / 32.0,
+            400,
+            points.as_mut_ptr(),
+            points.len(),
+            incipient.as_mut_ptr(),
+            incipient.len(),
+            sizes.as_mut_ptr(),
+            values.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!(code, 0, "{}", d.code);
     let mut critical = [0.0; 3];
     // SAFETY: all pointers are valid for the stated lengths.
-    let code = unsafe { rm_cubiceos_critical_point(&m, c.feed.as_ptr(), 2, critical.as_mut_ptr(), &mut d) };
+    let code = unsafe {
+        rm_cubiceos_critical_point(&m, c.feed.as_ptr(), 2, critical.as_mut_ptr(), &mut d)
+    };
     assert_eq!(code, 0);
     for (got, want) in values.iter().zip(critical) {
         close_rel(*got, want);
@@ -477,7 +682,21 @@ fn full_envelope_agrees_with_critical_point() {
     let mut short = [9.0; 8];
     // SAFETY: the stated lengths are inside the arrays.
     let code = unsafe {
-        rm_cubiceos_full_phase_envelope(&m, c.feed.as_ptr(), 2, 250.0, 1.0 / 32.0, 400, short.as_mut_ptr(), 8, incipient.as_mut_ptr(), incipient.len(), sizes.as_mut_ptr(), values.as_mut_ptr(), &mut d)
+        rm_cubiceos_full_phase_envelope(
+            &m,
+            c.feed.as_ptr(),
+            2,
+            250.0,
+            1.0 / 32.0,
+            400,
+            short.as_mut_ptr(),
+            8,
+            incipient.as_mut_ptr(),
+            incipient.len(),
+            sizes.as_mut_ptr(),
+            values.as_mut_ptr(),
+            &mut d,
+        )
     };
     assert_eq!(rm_cubiceos_error_kind(code), RM_CUBICEOS_INVALID_INPUT);
     assert_eq!(short, [9.0; 8]);

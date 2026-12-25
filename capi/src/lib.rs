@@ -10,9 +10,9 @@ use ricemath_cubic_eos::{
     eos, mixing, roots, volume, wilson,
 };
 
+mod energy_envelope;
 /// Uncertainty propagation exports.
 pub mod propagate;
-mod energy_envelope;
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -882,10 +882,6 @@ mod adapters {
         sf!(out.write(k.value(i, j, t))); Ok(())
     }
 }
-use energy_envelope::{
-    a_critical_point, a_critical_point_from, a_full_phase_envelope, a_ph_flash, a_phase_envelope,
-    a_phase_envelope_with_options, a_ps_flash,
-};
 use adapters::{
     a_alpha, a_alpha_derivs, a_bubble_pressure, a_dew_pressure, a_ge_ln_phi, a_ge_params,
     a_kij_value, a_ln_phi, a_ln_phi_alpha, a_ln_phi_shift, a_m_factor, a_mixture_check,
@@ -898,6 +894,10 @@ use adapters::{
     a_wilson_bubble_temperature, a_wilson_dew_pressure, a_wilson_dew_temperature, a_wilson_flash,
     a_wilson_k, a_wilson_ln_k, a_wilson_pressure, a_wilson_vapor_fraction, a_z_alpha, a_z_phase,
     a_z_roots,
+};
+use energy_envelope::{
+    a_critical_point, a_critical_point_from, a_full_phase_envelope, a_ph_flash, a_phase_envelope,
+    a_phase_envelope_with_options, a_ps_flash,
 };
 
 /// The kind of a code.

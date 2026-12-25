@@ -37,7 +37,10 @@ unsafe fn with_ideal<T: Float, R>(
     f: impl FnOnce(&[IdealGasCp<'_, T>]) -> Result<R, Fail>,
 ) -> Result<R, Fail> {
     if n == 0 || coef_len < n || coef_len % n != 0 {
-        return Err(bad("coefficients", "the length is not a positive multiple of n"));
+        return Err(bad(
+            "coefficients",
+            "the length is not a positive multiple of n",
+        ));
     }
     if reference_len != 4 * n {
         return Err(bad("reference", "the length is not 4 n"));
@@ -67,7 +70,13 @@ unsafe fn with_ideal<T: Float, R>(
         else {
             return Err(bad("reference", "the length is not 4 n"));
         };
-        *model = IdealGasCp { coefficients: row, t_ref, p_ref, h_ref, s_ref };
+        *model = IdealGasCp {
+            coefficients: row,
+            t_ref,
+            p_ref,
+            h_ref,
+            s_ref,
+        };
     }
     models
         .get(..n)
@@ -100,12 +109,21 @@ unsafe fn energy<T: Float>(
                 let (Some(xb), Some(yb)) = (xb, yb) else {
                     return Err(bad("x", "the buffer is not valid"));
                 };
-                let input = EnergyFlashInput { p, target, t_min, t_max };
+                let input = EnergyFlashInput {
+                    p,
+                    target,
+                    t_min,
+                    t_max,
+                };
                 let mut work = [T::ZERO; FLASH_WORK * MAX_N];
                 let r = if ph {
-                    ricemath_cubic_eos::flash_energy::ph_flash(m, feed, ideal, input, &mut work, xb, yb)
+                    ricemath_cubic_eos::flash_energy::ph_flash(
+                        m, feed, ideal, input, &mut work, xb, yb,
+                    )
                 } else {
-                    ricemath_cubic_eos::flash_energy::ps_flash(m, feed, ideal, input, &mut work, xb, yb)
+                    ricemath_cubic_eos::flash_energy::ps_flash(
+                        m, feed, ideal, input, &mut work, xb, yb,
+                    )
                 }?;
                 // SAFETY: `x`, `y`, `t_out` and `out` are valid for writes of n, n, 1 and 1 items.
                 core::ptr::copy_nonoverlapping(xs.as_ptr(), x, n);
@@ -256,7 +274,11 @@ unsafe fn trace<T: Float>(
     unsafe {
         with_mixture(mixture, |m| {
             let n = m.count();
-            let need = if full { r.n_points.saturating_mul(2).saturating_add(1) } else { r.n_points };
+            let need = if full {
+                r.n_points.saturating_mul(2).saturating_add(1)
+            } else {
+                r.n_points
+            };
             let (cap_points, cap_inc) = capacity(n, need, r.points_len, r.incipient_len)?;
             let mut s = stage::<T>();
             let mut work = [T::ZERO; WORK];
@@ -268,11 +290,17 @@ unsafe fn trace<T: Float>(
                 return Err(bad("points", "the buffer is not valid"));
             };
             if full {
-                let o = FullEnvelopeOptions { step: r.step, points: r.n_points };
-                let f = envelope::full_phase_envelope(m, feed, t, o, &mut work, pb, ib).map_err(envelope_fail)?;
+                let o = FullEnvelopeOptions {
+                    step: r.step,
+                    points: r.n_points,
+                };
+                let f = envelope::full_phase_envelope(m, feed, t, o, &mut work, pb, ib)
+                    .map_err(envelope_fail)?;
                 let c = f.critical;
                 let (a, b) = (f.max_temperature, f.max_pressure);
-                let reals_out = [c.t, c.p, c.v, a.t, a.p, a.z_liquid, a.z_vapor, b.t, b.p, b.z_liquid, b.z_vapor];
+                let reals_out = [
+                    c.t, c.p, c.v, a.t, a.p, a.z_liquid, a.z_vapor, b.t, b.p, b.z_liquid, b.z_vapor,
+                ];
                 // SAFETY: `sizes` and `reals` are valid for 2 and 11 writes.
                 deliver(&s, f.written, n, bufs);
                 sizes.write(f.written);
@@ -284,8 +312,13 @@ unsafe fn trace<T: Float>(
                     1 => EnvelopeBranch::Dew,
                     _ => return Err(bad("branch", "the code is not 0 or 1")),
                 };
-                let o = EnvelopeOptions { branch, step: r.step, points: r.n_points };
-                let f = envelope::phase_envelope_with_options(m, feed, t, o, &mut work, pb, ib).map_err(envelope_fail)?;
+                let o = EnvelopeOptions {
+                    branch,
+                    step: r.step,
+                    points: r.n_points,
+                };
+                let f = envelope::phase_envelope_with_options(m, feed, t, o, &mut work, pb, ib)
+                    .map_err(envelope_fail)?;
                 // SAFETY: `sizes` is valid for 3 writes.
                 deliver(&s, f.written, n, bufs);
                 sizes.write(f.written);
@@ -316,7 +349,17 @@ pub(super) unsafe fn a_phase_envelope<T: Float>(
         return Err(bad("points_len", "more than 1024 points"));
     }
     // SAFETY: the export contract.
-    unsafe { trace(mixture, z, t, r, false, (points, incipient), (sizes, core::ptr::null_mut())) }
+    unsafe {
+        trace(
+            mixture,
+            z,
+            t,
+            r,
+            false,
+            (points, incipient),
+            (sizes, core::ptr::null_mut()),
+        )
+    }
 }
 
 pub(super) unsafe fn a_phase_envelope_with_options<T: Float>(
@@ -328,9 +371,25 @@ pub(super) unsafe fn a_phase_envelope_with_options<T: Float>(
     (incipient, incipient_len): (*mut T, usize),
     sizes: *mut usize,
 ) -> Result<(), Fail> {
-    let r = Request { n_points, points_len, incipient_len, branch, step };
+    let r = Request {
+        n_points,
+        points_len,
+        incipient_len,
+        branch,
+        step,
+    };
     // SAFETY: the export contract.
-    unsafe { trace(mixture, z, t, r, false, (points, incipient), (sizes, core::ptr::null_mut())) }
+    unsafe {
+        trace(
+            mixture,
+            z,
+            t,
+            r,
+            false,
+            (points, incipient),
+            (sizes, core::ptr::null_mut()),
+        )
+    }
 }
 
 pub(super) unsafe fn a_full_phase_envelope<T: Float>(
@@ -342,7 +401,13 @@ pub(super) unsafe fn a_full_phase_envelope<T: Float>(
     (incipient, incipient_len): (*mut T, usize),
     (sizes, reals): (*mut usize, *mut T),
 ) -> Result<(), Fail> {
-    let r = Request { n_points, points_len, incipient_len, branch: 0, step };
+    let r = Request {
+        n_points,
+        points_len,
+        incipient_len,
+        branch: 0,
+        step,
+    };
     // SAFETY: the export contract.
     unsafe { trace(mixture, z, t, r, true, (points, incipient), (sizes, reals)) }
 }
