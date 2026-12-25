@@ -124,10 +124,6 @@ def _make_flash(name: str, suffix: str) -> collections.abc.Callable[..., EnergyF
         result = _functions.Flash(out.v, out.z_liquid, out.z_vapor, out.phase, out.iterations)
         return EnergyFlash(t[0], result, tuple(x), tuple(y))
 
-    names = ("mix", "z", "coefficients", "reference", "p", "target", "t_min", "t_max")
-    flash.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
-        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_ONLY) for n in names]
-    )
     return flash
 
 
@@ -205,17 +201,52 @@ def _make_full(name: str, suffix: str) -> collections.abc.Callable[..., FullPhas
     return envelope
 
 
+NAMES: dict[str, tuple[str, ...]] = {
+    "ph_flash": ("mix", "z", "coefficients", "reference", "p", "target", "t_min", "t_max"),
+    "ps_flash": ("mix", "z", "coefficients", "reference", "p", "target", "t_min", "t_max"),
+    "critical_point": ("mix", "z"),
+    "critical_point_from": ("mix", "z", "t_guess", "v_guess"),
+    "phase_envelope": ("mix", "z", "t", "points"),
+    "phase_envelope_with_options": ("mix", "z", "t", "branch", "step", "points"),
+    "full_phase_envelope": ("mix", "z", "t", "step", "npoints"),
+}
+
+
+def _named(
+    name: str, suffix: str, implementation: collections.abc.Callable[..., object]
+) -> collections.abc.Callable[..., object]:
+    """Give the function its parameter names, so that keyword calls and `inspect` work."""
+    signature = inspect.Signature(
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in NAMES[name]]
+    )
+
+    def call(*args: object, **kwargs: object) -> object:
+        return implementation(*signature.bind(*args, **kwargs).arguments.values())
+
+    metadata = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__doc__": f"Call `rm_cubiceos_{name}{suffix}`; raise `CubicEosError` on a C error.",
+        "__signature__": signature,
+    }
+    for attribute, value in metadata.items():
+        setattr(call, attribute, value)
+    return call
+
+
 def build() -> dict[str, collections.abc.Callable[..., object]]:
     """Make the public functions of both precisions, by name."""
-    made: dict[str, collections.abc.Callable[..., object]] = {}
-    for suffix in ("", "_f32"):
-        made["ph_flash" + suffix] = _make_flash("ph_flash", suffix)
-        made["ps_flash" + suffix] = _make_flash("ps_flash", suffix)
-        made["critical_point" + suffix] = _make_critical("critical_point", suffix)
-        made["critical_point_from" + suffix] = _make_critical("critical_point_from", suffix)
-        made["phase_envelope" + suffix] = _make_phase_envelope("phase_envelope", suffix)
-        made["phase_envelope_with_options" + suffix] = _make_phase_envelope(
-            "phase_envelope_with_options", suffix
-        )
-        made["full_phase_envelope" + suffix] = _make_full("full_phase_envelope", suffix)
-    return made
+    makers = {
+        "ph_flash": _make_flash,
+        "ps_flash": _make_flash,
+        "critical_point": _make_critical,
+        "critical_point_from": _make_critical,
+        "phase_envelope": _make_phase_envelope,
+        "phase_envelope_with_options": _make_phase_envelope,
+        "full_phase_envelope": _make_full,
+    }
+    return {
+        name + suffix: _named(name, suffix, make(name, suffix))
+        for suffix in ("", "_f32")
+        for name, make in makers.items()
+    }

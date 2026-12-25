@@ -7,6 +7,11 @@ from pyrmathcubiceos._errors import NoValueError as NoValueError
 from pyrmathcubiceos._errors import NullPointerError as NullPointerError
 from pyrmathcubiceos._errors import PanicError as PanicError
 from pyrmathcubiceos._errors import UnknownError as UnknownError
+from pyrmathcubiceos._energy import CriticalPoint as CriticalPoint
+from pyrmathcubiceos._energy import EnergyFlash as EnergyFlash
+from pyrmathcubiceos._energy import EnvelopePoint as EnvelopePoint
+from pyrmathcubiceos._energy import FullPhaseEnvelope as FullPhaseEnvelope
+from pyrmathcubiceos._energy import PhaseEnvelope as PhaseEnvelope
 from pyrmathcubiceos._functions import Component as Component
 from pyrmathcubiceos._functions import Family as Family
 from pyrmathcubiceos._functions import Flash as Flash
@@ -409,6 +414,68 @@ def pt_flash_f32(
     x: list[float],
     y: list[float],
 ) -> Flash: ...
+def ph_flash(
+    mix: Mixture,
+    z: list[float],
+    coefficients: list[float],
+    reference: list[float],
+    p: float,
+    target: float,
+    t_min: float,
+    t_max: float,
+) -> EnergyFlash: ...
+def ph_flash_f32(
+    mix: Mixture,
+    z: list[float],
+    coefficients: list[float],
+    reference: list[float],
+    p: float,
+    target: float,
+    t_min: float,
+    t_max: float,
+) -> EnergyFlash: ...
+def ps_flash(
+    mix: Mixture,
+    z: list[float],
+    coefficients: list[float],
+    reference: list[float],
+    p: float,
+    target: float,
+    t_min: float,
+    t_max: float,
+) -> EnergyFlash: ...
+def ps_flash_f32(
+    mix: Mixture,
+    z: list[float],
+    coefficients: list[float],
+    reference: list[float],
+    p: float,
+    target: float,
+    t_min: float,
+    t_max: float,
+) -> EnergyFlash: ...
+def critical_point(mix: Mixture, z: list[float]) -> CriticalPoint: ...
+def critical_point_f32(mix: Mixture, z: list[float]) -> CriticalPoint: ...
+def critical_point_from(
+    mix: Mixture, z: list[float], t_guess: float, v_guess: float
+) -> CriticalPoint: ...
+def critical_point_from_f32(
+    mix: Mixture, z: list[float], t_guess: float, v_guess: float
+) -> CriticalPoint: ...
+def phase_envelope(mix: Mixture, z: list[float], t: float, points: int) -> PhaseEnvelope: ...
+def phase_envelope_f32(mix: Mixture, z: list[float], t: float, points: int) -> PhaseEnvelope: ...
+def phase_envelope_with_options(
+    mix: Mixture, z: list[float], t: float, branch: int, step: float, points: int
+) -> PhaseEnvelope: ...
+def phase_envelope_with_options_f32(
+    mix: Mixture, z: list[float], t: float, branch: int, step: float, points: int
+) -> PhaseEnvelope: ...
+def full_phase_envelope(
+    mix: Mixture, z: list[float], t: float, step: float, npoints: int
+) -> FullPhaseEnvelope: ...
+def full_phase_envelope_f32(
+    mix: Mixture, z: list[float], t: float, step: float, npoints: int
+) -> FullPhaseEnvelope: ...
 @typing.overload
 def alpha_derivs(
     form: int, f1: float, f2: float, f3: float, tc: float, t: float
