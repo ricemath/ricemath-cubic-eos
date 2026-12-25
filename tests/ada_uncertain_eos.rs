@@ -39,8 +39,9 @@ fn expect<const N: usize>(text: &str, key: &str, rust: Result<Propagated<f64, N>
     let f: Vec<&str> = line.split_whitespace().collect();
     match rust {
         Err(UncertainError::Unavailable(_)) => assert_eq!(f[1], "unavailable", "{key}"),
-        Err(UncertainError::BadStdDev { .. }) => assert_eq!(f[1], "invalid_input:", "{key}"),
-        Err(UncertainError::Plain(_)) => assert_eq!(f[1], "invalid_input:", "{key}"),
+        Err(UncertainError::BadStdDev { .. } | UncertainError::Plain(_)) => {
+            assert_eq!(f[1], "invalid_input:", "{key}");
+        }
         Err(e) => panic!("{key}: unexpected {e:?}"),
         Ok(p) => {
             assert_eq!(f[1], "ok", "{key}");
