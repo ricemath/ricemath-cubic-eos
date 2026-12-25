@@ -2966,4 +2966,238 @@ public record DewPressureF32(float pressure, float[] x) {}
         Objects.requireNonNull(family, "family"); return Propagation.run("rm_cubiceos_saturation_z_propagate", "i", new Object[] {family.code()},
                 new String[] {"liquid", "vapor"}, new String[] {"tc", "pc", "omega", "t"}, value, stdDev, corr);
     }
+
+    /** The result of a PH or PS flash.
+     * @param t temperature found, K
+     * @param flash phase, vapor fraction, both Z values and the two compositions
+     */
+    public record EnergyFlash(double t, Flash flash) {}
+    /** The critical point of a mixture.
+     * @param t critical temperature, K
+     * @param p critical pressure, Pa
+     * @param v critical volume of one mole of feed, m^3/mol
+     */
+    public record CriticalPoint(double t, double p, double v) {}
+    /** One point of a phase envelope.
+     * @param t temperature, K
+     * @param p pressure, Pa
+     * @param zLiquid compressibility factor of the liquid
+     * @param zVapor compressibility factor of the vapor
+     */
+    public record EnvelopePoint(double t, double p, double zLiquid, double zVapor) {}
+    /** The branch of a phase envelope. */
+    public enum EnvelopeBranch {
+        /** The bubble branch. */
+        BUBBLE,
+        /** The dew branch. */
+        DEW
+    }
+    /** A traced phase envelope.
+     * @param points the points
+     * @param incipient n incipient mole fractions per point
+     * @param maxTemperatureIndex index of the point of highest temperature
+     * @param maxPressureIndex index of the point of highest pressure
+     */
+    public record PhaseEnvelope(EnvelopePoint[] points, double[] incipient, int maxTemperatureIndex, int maxPressureIndex) {}
+    /** A joined phase envelope.
+     * @param points the points: bubble branch, critical point, dew branch
+     * @param incipient n incipient mole fractions per point
+     * @param criticalIndex index of the critical point
+     * @param critical the critical point
+     * @param maxTemperature the point of highest temperature
+     * @param maxPressure the point of highest pressure
+     */
+    public record FullPhaseEnvelope(EnvelopePoint[] points, double[] incipient, int criticalIndex, CriticalPoint critical, EnvelopePoint maxTemperature, EnvelopePoint maxPressure) {}
+
+    private static EnergyFlash energyFlash(String name, Mixture mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            MemorySegment cS = seg(arena, Objects.requireNonNull(coefficients, "coefficients"));
+            MemorySegment rS = seg(arena, Objects.requireNonNull(reference, "reference"));
+            long n = mixture.comps().length;
+            MemorySegment xS = arena.allocate(Math.max(8L, n * 8), 8);
+            MemorySegment yS = arena.allocate(Math.max(8L, n * 8), 8);
+            MemorySegment tS = arena.allocate(8, 8);
+            MemorySegment outS = arena.allocate(32, 8);
+            int rc = Native.call(name, "ppjpjpjddddppjppp", mixtureS, zS, (long) z.length, cS, (long) coefficients.length, rS, (long) reference.length, p, target, tMin, tMax, xS, yS, n, tS, outS, detail);
+            Native.check(rc, detail);
+            Flash flash = new Flash(outS.get(ValueLayout.JAVA_DOUBLE, 0), outS.get(ValueLayout.JAVA_DOUBLE, 8), outS.get(ValueLayout.JAVA_DOUBLE, 16), phaseOf(outS.get(ValueLayout.JAVA_INT, 24)), outS.get(ValueLayout.JAVA_INT, 28), read(xS, 0, (int) n), read(yS, 0, (int) n));
+            return new EnergyFlash(tS.get(ValueLayout.JAVA_DOUBLE, 0), flash);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_ph_flash: finds the temperature and split at a pressure and a molar enthalpy.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param coefficients ideal-gas Cp coefficients, n equal rows
+     * @param reference t_ref, p_ref, h_ref and s_ref of each component
+     * @param p pressure, Pa
+     * @param target molar enthalpy, J/mol
+     * @param tMin lower end of the search interval, K
+     * @param tMax upper end of the search interval, K
+     * @return the temperature and the flash
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static EnergyFlash phFlash(Mixture mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax) {
+        return energyFlash("rm_cubiceos_ph_flash", mixture, z, coefficients, reference, p, target, tMin, tMax);
+    }
+
+    /**
+     * Calls rm_cubiceos_ps_flash: finds the temperature and split at a pressure and a molar entropy.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param coefficients ideal-gas Cp coefficients, n equal rows
+     * @param reference t_ref, p_ref, h_ref and s_ref of each component
+     * @param p pressure, Pa
+     * @param target molar entropy, J/(mol K)
+     * @param tMin lower end of the search interval, K
+     * @param tMax upper end of the search interval, K
+     * @return the temperature and the flash
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static EnergyFlash psFlash(Mixture mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax) {
+        return energyFlash("rm_cubiceos_ps_flash", mixture, z, coefficients, reference, p, target, tMin, tMax);
+    }
+
+    private static CriticalPoint critical(String name, String sig, Mixture mixture, double[] z, Object... guess) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment outS = arena.allocate(24, 8);
+            Object[] args = new Object[3 + guess.length + 2];
+            args[0] = seg(arena, mixture);
+            args[1] = seg(arena, Objects.requireNonNull(z, "z"));
+            args[2] = (long) z.length;
+            System.arraycopy(guess, 0, args, 3, guess.length);
+            args[3 + guess.length] = outS;
+            args[4 + guess.length] = detail;
+            Native.check(Native.call(name, sig, args), detail);
+            double[] o = read(outS, 0, 3);
+            return new CriticalPoint(o[0], o[1], o[2]);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_critical_point.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @return the critical temperature, pressure and volume
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static CriticalPoint criticalPoint(Mixture mixture, double[] z) {
+        return critical("rm_cubiceos_critical_point", "ppjpp", mixture, z);
+    }
+
+    /**
+     * Calls rm_cubiceos_critical_point_from.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param tGuess start temperature, K
+     * @param vGuess start volume, m^3/mol
+     * @return the critical temperature, pressure and volume
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static CriticalPoint criticalPointFrom(Mixture mixture, double[] z, double tGuess, double vGuess) {
+        return critical("rm_cubiceos_critical_point_from", "ppjddpp", mixture, z, tGuess, vGuess);
+    }
+
+    private static EnvelopePoint[] envelopePoints(double[] raw, int count) {
+        EnvelopePoint[] points = new EnvelopePoint[count];
+        for (int i = 0; i < count; i++) {
+            points[i] = new EnvelopePoint(raw[4 * i], raw[4 * i + 1], raw[4 * i + 2], raw[4 * i + 3]);
+        }
+        return points;
+    }
+
+    private static long[] readSizes(MemorySegment s, int n) {
+        long[] r = new long[n];
+        MemorySegment.copy(s, ValueLayout.JAVA_LONG, 0, r, 0, n);
+        return r;
+    }
+
+    /**
+     * Calls rm_cubiceos_phase_envelope: follows points of the bubble curve from a start temperature.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param t start temperature, K
+     * @param points number of points to trace
+     * @return the envelope
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static PhaseEnvelope phaseEnvelope(Mixture mixture, double[] z, double t, int points) {
+        return envelope(mixture, z, t, points, null, 0.0);
+    }
+
+    /**
+     * Calls rm_cubiceos_phase_envelope_with_options: follows a chosen branch with a chosen step and number of points.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param t start temperature, K
+     * @param branch the branch
+     * @param step largest step in the log coordinates; negative starts with falling temperature
+     * @param points number of points to trace
+     * @return the envelope
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static PhaseEnvelope phaseEnvelopeWithOptions(Mixture mixture, double[] z, double t, EnvelopeBranch branch, double step, int points) {
+        return envelope(mixture, z, t, points, Objects.requireNonNull(branch, "branch"), step);
+    }
+
+    private static PhaseEnvelope envelope(Mixture mixture, double[] z, double t, int points, EnvelopeBranch branch, double step) {
+        if (points < 0) {
+            throw new IllegalArgumentException("points");
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            long incLen = (long) z.length * points;
+            MemorySegment pS = arena.allocate(Math.max(8L, 32L * points), 8);
+            MemorySegment iS = arena.allocate(Math.max(8L, incLen * 8), 8);
+            MemorySegment sS = arena.allocate(24, 8);
+            int rc = branch == null
+                    ? Native.call("rm_cubiceos_phase_envelope", "ppjdpjpjpp", mixtureS, zS, (long) z.length, t, pS, 4L * points, iS, incLen, sS, detail)
+                    : Native.call("rm_cubiceos_phase_envelope_with_options", "ppjdidjpjpjpp", mixtureS, zS, (long) z.length, t, branch.ordinal(), step, (long) points, pS, 4L * points, iS, incLen, sS, detail);
+            Native.check(rc, detail);
+            long[] sizes = readSizes(sS, 3);
+            int written = (int) sizes[0];
+            return new PhaseEnvelope(envelopePoints(read(pS, 0, 4 * written), written), read(iS, 0, z.length * written), (int) sizes[1], (int) sizes[2]);
+        }
+    }
+
+    /**
+     * Calls rm_cubiceos_full_phase_envelope: follows both branches to the critical point.
+     * @param mixture the mixture
+     * @param z feed amounts
+     * @param t start temperature, K
+     * @param step largest step in the log coordinates
+     * @param npoints largest number of points of each branch
+     * @return the joined envelope
+     * @throws CubicEosException when the library rejects the input
+     */
+    public static FullPhaseEnvelope fullPhaseEnvelope(Mixture mixture, double[] z, double t, double step, int npoints) {
+        if (npoints < 0) {
+            throw new IllegalArgumentException("npoints");
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = Native.detail(arena);
+            MemorySegment mixtureS = seg(arena, mixture);
+            MemorySegment zS = seg(arena, Objects.requireNonNull(z, "z"));
+            long total = 2L * npoints + 1;
+            long incLen = (long) z.length * total;
+            MemorySegment pS = arena.allocate(32L * total, 8);
+            MemorySegment iS = arena.allocate(Math.max(8L, incLen * 8), 8);
+            MemorySegment sS = arena.allocate(16, 8);
+            MemorySegment vS = arena.allocate(88, 8);
+            int rc = Native.call("rm_cubiceos_full_phase_envelope", "ppjddjpjpjppp", mixtureS, zS, (long) z.length, t, step, (long) npoints, pS, 4 * total, iS, incLen, sS, vS, detail);
+            Native.check(rc, detail);
+            long[] sizes = readSizes(sS, 2);
+            int written = (int) sizes[0];
+            double[] v = read(vS, 0, 11);
+            return new FullPhaseEnvelope(envelopePoints(read(pS, 0, 4 * written), written), read(iS, 0, z.length * written), (int) sizes[1],
+                    new CriticalPoint(v[0], v[1], v[2]), new EnvelopePoint(v[3], v[4], v[5], v[6]), new EnvelopePoint(v[7], v[8], v[9], v[10]));
+        }
+    }
 }

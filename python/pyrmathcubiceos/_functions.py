@@ -253,7 +253,9 @@ def _component(comp: Component, types: dict[str, typing.Any]) -> ctypes.Structur
     return types["Component"](comp.tc, comp.pc, comp.omega)
 
 
-def _mixture(mix: Mixture, types: dict[str, typing.Any], keep: list[object]) -> ctypes.Structure:
+def to_c_mixture(
+    mix: Mixture, types: dict[str, typing.Any], keep: list[object]
+) -> ctypes.Structure:
     real = types["real"]
     comps = (types["Component"] * len(mix.comps))(*(_component(c, types) for c in mix.comps))
     kij = (real * len(mix.kij))(*mix.kij)
@@ -285,7 +287,7 @@ def _argument(kind: str, value: object, types: dict[str, typing.Any], keep: list
     if kind == "in_component":
         return ctypes.byref(_component(typing.cast("Component", value), types))
     if kind == "in_mixture":
-        return ctypes.byref(_mixture(typing.cast("Mixture", value), types, keep))
+        return ctypes.byref(to_c_mixture(typing.cast("Mixture", value), types, keep))
     return value if kind == "real" else int(typing.cast("typing.SupportsInt", value))
 
 

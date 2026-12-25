@@ -118,7 +118,7 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
-Not in Java: `rm_cubiceos_ph_flash`, `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32`, `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope or a flash result, and the Java wrappers for them belong to a later task.
+Not in Java: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. The Java methods `phFlash`, `psFlash`, `criticalPoint`, `criticalPointFrom`, `phaseEnvelope`, `phaseEnvelopeWithOptions` and `fullPhaseEnvelope` take `double` only, so the `_f32` form has no method. The methods size their own buffers, so `rm_cubiceos_phase_envelope_size` has no method.
 
 ## Uncertainty
 
@@ -769,8 +769,142 @@ The method of each function is shown above its text. Result records and componen
 **Java:** `Cubiceos.mixtureCheck(Mixture mixture)` returns nothing
 
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
+### ph_flash
+**Java:** `Cubiceos.phFlash(Mixture mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax)` returns `EnergyFlash` (t and a `Flash` with x and y); only the `double` form is offered  
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
-Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+### ps_flash
+**Java:** `Cubiceos.psFlash(Mixture mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax)` returns `EnergyFlash`; only the `double` form is offered  
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+
+## Pressure–enthalpy and pressure–entropy flashes (Rust)
+
+Call `flash_energy::ph_flash` with pressure in Pa and molar enthalpy in J/mol, or
+`flash_energy::ps_flash` with molar entropy in J/(mol K). Both return temperature in
+K and the phase split, and write liquid/vapor compositions into caller slices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_energy::{ph_flash, ps_flash, EnergyFlashInput, IdealGasCp};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let cp = [IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5,
+    h_ref: 0.0, s_ref: 0.0 }];
+let input = EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 };
+let h = ph_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+let s = ps_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+assert!(h.t > 300.0 && s.t > 300.0);
+```
+
+Supply one `IdealGasCp` per component. Its nonempty finite polynomial coefficients
+are in ascending powers of T; coefficient k has units J/(mol K^(k+1)). References
+use K, Pa, J/mol and J/(mol K). The caller ensures the polynomial is valid over the
+entire interval. `0 < t_min < t_max` and pressure must be finite and positive;
+the target and caloric references must be finite. Feed amounts must be finite,
+nonnegative and have positive sum. Scratch space needs `FLASH_WORK * n` entries;
+composition outputs need n each.
+
+Invalid arguments return `InvalidInput`. Targets without an endpoint sign bracket
+return `NoValue` (pure coexistence has a separate saturation/lever-rule path).
+Overflow and inner EOS errors pass through; unresolved caloric residuals return
+`NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
+searched globally. The embedded Flash iteration count is zero for pure saturation.
+See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+### critical_point
+**Java:** `Cubiceos.criticalPoint(Mixture mixture, double[] z)` returns `CriticalPoint` (t, p, v); only the `double` form is offered  
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+
+**Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
+
+**Result:** A `CriticalPoint` with temperature in K, pressure in Pa and molar volume in m³/mol.
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+### critical_point_from
+**Java:** `Cubiceos.criticalPointFrom(Mixture mixture, double[] z, double tGuess, double vGuess)` returns `CriticalPoint`; only the `double` form is offered  
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries.
+
+**Result:** Critical temperature in K, pressure in Pa and molar volume in m³/mol. Numerical differences limit relative accuracy to about the square root of machine epsilon.
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+### phase_envelope
+**Java:** `Cubiceos.phaseEnvelope(Mixture mixture, double[] z, double t, int points)` returns `PhaseEnvelope`; only the `double` form is offered  
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+
+**Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
+
+**Result:** Bubble points with temperature in K, pressure in Pa, dimensionless phase roots, and normalized vapor compositions. The summary marks the highest temperature and pressure among returned samples only. It does not locate a critical point or the global extrema of an envelope.
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::envelope::{phase_envelope, EnvelopePoint};
+let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+let mut points = [EnvelopePoint::default(); 4];
+let summary = phase_envelope(&mix, &[1.0], 140.0, &mut [0.0; 40],
+    &mut points, &mut [0.0; 4]).unwrap();
+assert_eq!(summary.written, 4);
+```
+### phase_envelope_with_options
+**Java:** `Cubiceos.phaseEnvelopeWithOptions(Mixture mixture, double[] z, double t, EnvelopeBranch branch, double step, int points)` returns `PhaseEnvelope`; only the `double` form is offered  
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+
+**Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
+
+**Result:** A regular segment of the chosen branch, incipient compositions and indices of sampled maxima. Positive step initially raises temperature; negative step initially lowers it. No critical point or global extrema are certified.
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+### full_phase_envelope
+**Java:** `Cubiceos.fullPhaseEnvelope(Mixture mixture, double[] z, double t, double step, int npoints)` returns `FullPhaseEnvelope`; only the `double` form is offered  
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
+
+**Result:** Bubble samples, one critical point with identical phase roots and feed composition, then dew samples in reverse order toward the seed. The summary gives the written count, critical index and point, and refined temperature and pressure maxima in K and Pa.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
+## Excess-Gibbs mixing rules and asymmetric interaction matrices
+
+Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.
+
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
 
 ## Release notes
 
@@ -805,6 +939,102 @@ split iteration fails. C returns a status and optional detail; Java throws
 **Method:** Two stability trials precede accelerated substitution and safeguarded
 Newton steps. The trials do not prove global stability. The split has a 500-step cap.
 
+
+### alpha_derivs
+
+**Java:** `Cubiceos.alphaDerivs(int form, double f1, double f2, double f3, double tc, double t)` returns `double[]`
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Inputs:** `form` (no unit): 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman; `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
+
+**Result:** Three values: alpha without unit, its first derivative in 1/K and its second derivative in 1/K².
+
+**It fails when:** The temperature or a parameter is not valid, the Mathias-Copeman root factor is not positive, or a result is not finite. Java throws `CubicEosException`.
+
+### pure_a_derivs
+
+**Java:** `Cubiceos.pureADerivs(Family family, int form, double f1, double f2, double f3, Component comp, double t)` returns `double[]`
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Inputs:** `family` (no unit), `form`, `f1`, `f2` and `f3` as for `alpha_derivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
+
+**Result:** Three values: the attraction a in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K) and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** The component, the temperature or a form parameter is not valid, the root factor is not positive, or a result is not finite. Java throws `CubicEosException`.
+
+### pressure_alpha
+
+**Java:** `Cubiceos.pressureAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double v)` returns `double`
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
+
+**Result:** The pressure in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** The component, the temperature, a form parameter or the volume is not valid, or a result is not finite. Java throws `CubicEosException`.
+
+### z_alpha
+
+**Java:** `Cubiceos.zAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase)` returns `double`
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the chosen phase, without unit.
+
+**It fails when:** An input or the root factor is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### ln_phi_alpha
+
+**Java:** `Cubiceos.lnPhiAlpha(Family family, int form, double f1, double f2, double f3, Component comp, double t, double p, Phase phase)` returns `double[]`
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Inputs:** The same `family`, `form`, `f1`, `f2`, `f3`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient and the compressibility factor Z, both without unit.
+
+**It fails when:** An input is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### mixture_pressure_alpha
+
+**Java:** `Cubiceos.mixturePressureAlpha(Mixture mixture, double[] forms, double[] x, double t, double v)` returns `double`
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms`, which holds 4 numbers for each component (form, f1, f2, f3); the amounts `x` (one for each component, finite, not negative, with a sum above 0); `t` (K, finite and above 0); and the molar volume `v` (m³/mol, finite and larger than the b of the mixture).
+
+**Result:** The pressure of the mixture in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** An amount, the temperature, a form parameter or the volume is not valid, a table is too short, or a result is not finite. Java throws `CubicEosException`.
+
+### mixture_z_alpha
+
+**Java:** `Cubiceos.mixtureZAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase)` returns `double`
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms` and `x` as for `mixture_pressure_alpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the mixture for the chosen phase, without unit.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
+
+### mixture_ln_phi_alpha
+
+**Java:** `Cubiceos.mixtureLnPhiAlpha(Mixture mixture, double[] forms, double[] x, double t, double p, Phase phase)` returns `double[]`
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixture_z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient of each component, without unit, and the compressibility factor Z of the mixture.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. Java throws `CubicEosException`.
 
 ## Technical notes
 

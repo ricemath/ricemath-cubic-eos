@@ -24,6 +24,7 @@ internal static class Program
 
         Run("coverage", () => Coverage(args[0], args[1]));
         Run("replay", () => Replay.Run(args[2]));
+        Run("energy flash, critical point and envelope", () => EnergyTests.Run(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(args[0])!, "..", ".."))));
         Run("plain calls", UncertainTests.PlainCalls);
         Run("uncertain behavior", UncertainTests.Behavior);
         Run("uncertain replay", () => UncertainTests.Replay(Path.Combine(Path.GetDirectoryName(args[1])!, "..", "tests", "data", "uncertain_reference.tsv")));

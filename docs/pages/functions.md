@@ -1425,7 +1425,7 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
 
-**Availability:** Rust, Go and C (C: `rm_cubiceos_ph_flash`).
+**Availability:** Rust, Go, C, C#, Java, Python and Perl (C: `rm_cubiceos_ph_flash`).
 
 **Sources:** this crate, kind algorithm. Method: [docs/methods/flash_energy.md#ph_flash](docs/methods/flash_energy.md#ph_flash).
 
@@ -1444,7 +1444,7 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
 
-**Availability:** Rust, Go and C (C: `rm_cubiceos_ps_flash`).
+**Availability:** Rust, Go, C, C#, Java, Python and Perl (C: `rm_cubiceos_ps_flash`).
 
 ## Pressure–enthalpy and pressure–entropy flashes (Rust)
 
@@ -1522,7 +1522,7 @@ assert!(result.v.is_nan());
 
 **How it fits:** Use [`phase_envelope_with_options`](#phase_envelope_with_options) to choose the branch and step, or [`full_phase_envelope`](#full_phase_envelope) to join branches at a solved critical point.
 
-**Availability:** Rust and C (C: `rm_cubiceos_phase_envelope`).
+**Availability:** Rust, C, C#, Java, Python and Perl (C: `rm_cubiceos_phase_envelope`).
 
 **Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
 
@@ -1553,7 +1553,7 @@ assert_eq!(summary.written, 4);
 
 **How it fits:** Use [`phase_envelope`](#phase_envelope) for default bubble tracing or [`full_phase_envelope`](#full_phase_envelope) to seek joined branches and refined maxima.
 
-**Availability:** Rust and C (C: `rm_cubiceos_phase_envelope_with_options`).
+**Availability:** Rust, C, C#, Java, Python and Perl (C: `rm_cubiceos_phase_envelope_with_options`).
 
 **Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
 
@@ -1593,7 +1593,7 @@ assert_eq!(summary.written, 4);
 
 **How it fits:** Use [`critical_work_size`](#critical_work_size) for storage, or [`critical_point_from`](#critical_point_from) when you have a better estimate.
 
-**Availability:** Rust and C (C: `rm_cubiceos_critical_point`).
+**Availability:** Rust, C, C#, Java, Python and Perl (C: `rm_cubiceos_critical_point`).
 
 **Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
 
@@ -1613,7 +1613,7 @@ assert_eq!(summary.written, 4);
 
 **How it fits:** Use [`critical_work_size`](#critical_work_size) for storage or [`critical_point`](#critical_point) to choose a default estimate.
 
-**Availability:** Rust and C (C: `rm_cubiceos_critical_point_from`).
+**Availability:** Rust, C, C#, Java, Python and Perl (C: `rm_cubiceos_critical_point_from`).
 
 **Inputs:** A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries.
 
@@ -1653,7 +1653,7 @@ assert_eq!(summary.written, 4);
 
 **How it fits:** Use [`full_envelope_work_size`](#full_envelope_work_size) for storage or [`phase_envelope_with_options`](#phase_envelope_with_options) for a single regular segment.
 
-**Availability:** Rust and C (C: `rm_cubiceos_full_phase_envelope`).
+**Availability:** Rust, C, C#, Java, Python and Perl (C: `rm_cubiceos_full_phase_envelope`).
 
 **Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
 

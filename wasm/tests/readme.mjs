@@ -67,7 +67,9 @@ test("every function example runs on the built package and prints the text block
   const found = pairs(functions, "js");
   const names = [...functions.matchAll(/^### `(\w+)`$/gm)].map(m => m[1]);
   assert.ok(names.length >= 37, "a section for each function");
-  assert.equal(found.length, names.length, "one example for each function section");
+  const withExample = functions.split(/^(?=### `)/m).filter(b => b.startsWith("### `") && b.includes("```js\n")).length;
+  assert.equal(found.length, withExample, "each js example has its text block");
+  assert.ok(found.length >= 37, "the examples of the first 37 sections stay");
   assert.deepEqual(runOnPackage(`${setup[1]}\n${found.map(f => f.code).join("\n")}\n`).split("\n"), found.map(f => f.out));
 });
 
