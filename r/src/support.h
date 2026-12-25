@@ -75,6 +75,14 @@ static int32_t get_int(SEXP x, const char *name) {
   return (int32_t)v;
 }
 
+static size_t get_size(SEXP x, const char *name) {
+  double v = get_real(x, name);
+  if (!(v >= 0.0 && v <= 2147483647.0) || v != floor(v)) {
+    Rf_error("'%s' must be a whole number from 0", name);
+  }
+  return (size_t)v;
+}
+
 /* comps: a list with the vectors tc, pc and omega of one length. */
 static const rm_cubiceos_component *get_comps(SEXP x, size_t *len) {
   size_t n, np, no, i;

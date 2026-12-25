@@ -48,6 +48,7 @@ UDF(ge_params, GE_PARAMS, QQQBB, "Excess-Gibbs mixing parameters; T in K, gE/RT 
 UDF(ge_ln_phi, GE_LN_PHI, QQQBBBB, "Excess-Gibbs mixing ln phi; T in K, P in Pa, phase, gE/RT. Result ln phi per component.")
 UDF(kij_value, KIJ_VALUE, QBBBB, "kij = A + B T + C/T; args ka/kb/kc, n, i, j, T in K. Result kij, dimensionless.")
 UDF(pt_flash_stable, PT_FLASH_STABLE, QQBB, "PT flash with a stability test; T in K, P in Pa. Result phase, V, Z liquid, Z vapor, iterations, x, y.")
+UDF(reduced, REDUCED, BBBB, "Reduced values from mixture a and b; a in Pa m^6/mol^2, b in m^3/mol, T in K, P in Pa. Result A and B, dimensionless.")
 UDF(m_factor_u, M_FACTOR_U, QQQ, "m factor with a std_dev for omega; args family, omega, omega_sd. Result rows: value, std_dev, note.")
 UDF(alpha_u, ALPHA_U, QQQQQ, "alpha with std_devs; args family, omega, tr, omega_sd, tr_sd. Result rows: value, std_dev, note.")
 UDF(pure_a_u, PURE_A_U, QQQQQ, "Pure a with std_devs; args family, comp, T in K, comp_sd (3 cells), T_sd. Result rows: value, std_dev, note.")
