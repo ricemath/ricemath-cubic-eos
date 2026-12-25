@@ -833,4 +833,8 @@ step "R: install r/ into a temporary library and run all testthat tests"
 cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
 bash r/tools/check.sh
 
+step "user text: no task names, plan rows or Row/task before a task name on the user pages (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 printf '\nGATE GREEN\n'
