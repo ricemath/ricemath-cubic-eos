@@ -580,7 +580,7 @@ Ps : constant N.Scalar_Result := W.Wilson_Pressure ((190.0, 4.6e6, 0.01), 150.0)
 
 ### wilson_bubble_pressure, Wilson_Bubble_Pressure
 
-**In plain words:** Estimates the pressure at which a liquid mixture starts to boil, from the Wilson pure pressures.
+**In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
 
 **Ada call:** `function Wilson_Bubble_Pressure (Comps : N.Component_Array; X : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
 **Units:** `T` in K above 0. `X` holds one amount per component; the amounts are normalized. The result is in Pa.
@@ -593,7 +593,7 @@ P : constant N.Scalar_Result :=
 
 ### wilson_dew_pressure, Wilson_Dew_Pressure
 
-**In plain words:** Estimates the pressure at which a vapor mixture starts to condense.
+**In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
 
 **Ada call:** `function Wilson_Dew_Pressure (Comps : N.Component_Array; Y : N.Real_Array; T : Real) return N.Scalar_Result` in `Wilson`.
 **Units:** As `Wilson_Bubble_Pressure`, with vapor amounts `Y`.
@@ -606,7 +606,7 @@ P : constant N.Scalar_Result :=
 
 ### wilson_vapor_fraction, Wilson_Vapor_Fraction
 
-**In plain words:** Estimates the vapor fraction of a feed at T and P, from Wilson K values and the Rachford-Rice equation.
+**In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
 
 **Ada call:** `function Wilson_Vapor_Fraction (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
 **Units:** `T` in K, `P` in Pa. `K` receives one dimensionless K value per component. The result is dimensionless and can be outside 0 to 1.
@@ -619,7 +619,7 @@ V : constant N.Scalar_Result :=
 
 ### wilson_flash, Wilson_Flash
 
-**In plain words:** As `Wilson_Vapor_Fraction`, and it also gives the liquid and vapor compositions.
+**In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
 
 **Ada call:** `function Wilson_Flash (Comps : N.Component_Array; Z : N.Real_Array; T, P : Real; K, X, Y : in out N.Real_Array) return N.Scalar_Result` in `Wilson`.
 **Units:** As `Wilson_Vapor_Fraction`. `X` and `Y` receive the dimensionless compositions.
@@ -716,16 +716,88 @@ Fault : constant Error := Fl.Pt_Flash (Mix, Z, 250.0, 2.0e6, Work6, X, Y, Outcom
 Fault : constant Error := Fl.Pt_Flash_Stable (Mix, Z, 300.0, 1.0e6, Work, X, Y, Outcome);
 ```
 
-### bubble_pressure, Bubble_Pressure and dew_pressure, Dew_Pressure
+### bubble_pressure, Bubble_Pressure
 
-**In plain words:** Find the pressure where a mixture starts to boil (bubble) or to condense (dew) at a set temperature.
+**In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
 
-**Ada call:** `function Bubble_Pressure (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Y : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`. `Dew_Pressure` takes the vapor amounts `Y` and writes the liquid to `X`.
-**Units:** The result is in Pa. `T` in K above 0. `Work` has at least `Saturation_Work * n` entries. The output has at least n entries and receives the normalized incipient phase.
-**Errors:** `Invalid_Input` for the feed, `t`, `work` or the output, in this order; `No_Value` for a trivial solution, a result that is not finite, or `T` at or above `Tc` for one component; `No_Convergence` after 500 steps.
+**Ada call:** `function Bubble_Pressure (Mix : N.Mixture; X : N.Real_Array; T : Real; Work : in out N.Real_Array; Y : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** The result is in Pa. `X` holds liquid amounts (normalized). `T` in K above 0. `Work` has at least `Saturation_Work * n` entries. `Y` has at least n entries and receives the normalized incipient vapor.
+**Errors:** `Invalid_Input` for `x`, `t`, `work` or `y`, in this order; errors of the mixture pass through; `No_Value` for a trivial solution, a result that is not finite, or `T` at or above `Tc` for one component; `No_Convergence` after 500 steps.
 
 ```ada
 P : constant N.Scalar_Result := F.Bubble_Pressure (Mix, X, 300.0, Work, Y);
+```
+
+### dew_pressure, Dew_Pressure
+
+**In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
+
+**Ada call:** `function Dew_Pressure (Mix : N.Mixture; Y : N.Real_Array; T : Real; Work : in out N.Real_Array; X : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** As `Bubble_Pressure`, with vapor amounts `Y`; `X` receives the normalized incipient liquid.
+**Errors:** As `Bubble_Pressure`; the checks name `y`, `t`, `work` and `x` in this order.
+
+```ada
+P : constant N.Scalar_Result := F.Dew_Pressure (Mix, Y, 300.0, Work, X);
+```
+
+### tangent_plane_distance, Tangent_Plane_Distance
+
+**In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
+
+**Ada call:** `function Tangent_Plane_Distance (Mix : N.Mixture; Z, W : N.Real_Array; T, P : Real; Work : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K, `P` in Pa, both above 0. `Z` is the feed and `W` the trial amounts. `Work` has at least `5 * n` entries. The result has no unit.
+**Errors:** `Invalid_Input` for `z`, `w`, `t`, `p` or `work`, in this order; `No_Value` for a trial amount above 0 where the feed is 0, or a result that is not finite.
+
+```ada
+D : constant N.Scalar_Result := F.Tangent_Plane_Distance (Mix, Z, W, 300.0, 1.0e6, Work);
+```
+
+### stability_test, Stability_Test
+
+**In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
+
+**Ada call:** `function Stability_Test (Mix : N.Mixture; Z : N.Real_Array; T, P : Real; Work : in out N.Real_Array; Output : in out N.Real_Array) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K, `P` in Pa, both above 0. `Work` has at least `6 * n` entries. `Output` has at least n entries and receives the trial composition. The result is the lowest trial value; 0 is the trivial solution.
+**Errors:** `Invalid_Input` for `z`, `t`, `p`, `work` or `out`, in this order; `No_Convergence` after 500 steps; `No_Value` for a result that is not finite.
+
+```ada
+V : constant N.Scalar_Result := F.Stability_Test (Mix, Z, 300.0, 1.0e6, Work, Trial);
+```
+
+### saturation_pressure, Saturation_Pressure
+
+**In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
+
+**Ada call:** `function Saturation_Pressure (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result` in `Fugacity`.
+**Units:** `T` in K above 0 and below `Comp.Tc`. The result is in Pa.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega` or `t`, in this order; `No_Value` for `T` at or above `Tc`, or no two roots; `No_Convergence` after 100 steps.
+
+```ada
+P : constant N.Scalar_Result := F.Saturation_Pressure (Pr, Comp, 140.0);
+```
+
+### saturation_z, Saturation_Z
+
+**In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
+
+**Ada call:** `function Saturation_Z (Model : Family; Comp : N.Component; T : Real; Liquid, Vapor : out Real) return Error` in `Fugacity`.
+**Units:** `T` in K. `Liquid` and `Vapor` are compressibility factors; both are 0.0 on an error.
+**Errors:** As `Saturation_Pressure`.
+
+```ada
+Fault : constant Error := F.Saturation_Z (Pr, Comp, 140.0, Zl, Zv);
+```
+
+### saturation_temperature, Saturation_Temperature
+
+**In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
+
+**Ada call:** `function Saturation_Temperature (Model : Family; Comp : N.Component; P : Real) return N.Scalar_Result` in `Fugacity`.
+**Units:** `P` in Pa above 0 and below `Comp.Pc`. The result is in K.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega` or `p`, in this order; `No_Value` for `P` at or above `Pc`; `No_Convergence` after 100 steps.
+
+```ada
+T : constant N.Scalar_Result := F.Saturation_Temperature (Pr, Comp, 1.0e5);
 ```
 
 ## Number operations
