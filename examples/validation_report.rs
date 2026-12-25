@@ -7,6 +7,7 @@
 
 use core::fmt::Write as _;
 
+#[path = "validation_report/extra.rs"]
 mod extra;
 
 use common::{Report, case, family, index, phase, replay};
