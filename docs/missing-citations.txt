@@ -1,0 +1,64 @@
+Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+alpha	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+alpha_batch	next part
+alpha_derivs	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+bubble_pressure	textbook; no source read
+critical_point	derived in the module doc, but the full derivation is not written here
+critical_point_from	derived in the module doc, but the full derivation is not written here
+dew_pressure	textbook; no source read
+force_scalar_kernel	next part
+full_phase_envelope	derived in the module doc, but the full derivation is not written here
+ln_phi	textbook closed form of the fugacity coefficient; no source read
+ln_phi_alpha	textbook closed form, no source read; full derivation not written
+ln_phi_shift	next part
+ln_phi_shift_batch	next part
+ln_phi_shift_propagate	next part
+ln_phi_shift_u	next part
+m_factor	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+m_factor_batch	next part
+mixture_d2a_dt2	second derivative of the mixing rule; the derivation is not written in full
+mixture_ln_phi_alpha	textbook closed form, no source read; full derivation not written
+mixture_params	van der Waals one-fluid mixing rules; textbook, no source read
+mixture_pressure_alpha	van der Waals one-fluid mixing rule, textbook, no source read
+mixture_z_alpha	textbook step, no source read; full derivation not written
+omega_a	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+omega_b	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+ph_flash	derived in the module doc, but the full derivation is not written here
+phase_envelope	derived in the module doc, but the full derivation is not written here
+phase_envelope_with_options	derived in the module doc, but the full derivation is not written here
+pressure	next part
+ps_flash	derived in the module doc, but the full derivation is not written here
+pt_flash	successive substitution; textbook, no source read (the book is not in the register)
+pt_flash_stable	derived in the module doc, but the derivation of the acceleration and Newton steps is not written in full
+residual_enthalpy	departure function of a cubic EOS; textbook, no source read; derivation not written in full
+residual_entropy	departure function of a cubic EOS; textbook, no source read; derivation not written in full
+residual_gibbs	departure function of a cubic EOS; textbook, no source read; derivation not written in full
+saturation_pressure	equal-fugacity condition is textbook; no source read; derivation of the iteration not written
+saturation_temperature	equal-fugacity condition is textbook; no source read
+saturation_z	textbook; no source read
+stability_test	textbook two-trial test; no source read
+tangent_plane_distance	textbook concept; no source read; derivation not written
+translated_volume	next part
+wilson_bubble_pressure	next part
+wilson_bubble_temperature	next part
+wilson_dew_pressure	next part
+wilson_dew_temperature	next part
+wilson_flash	next part
+wilson_k	next part
+wilson_k_propagate	next part
+wilson_k_u	next part
+wilson_ln_k	next part
+wilson_ln_k_propagate	next part
+wilson_ln_k_u	next part
+wilson_pressure	next part
+wilson_pressure_propagate	next part
+wilson_pressure_u	next part
+wilson_vapor_fraction	next part
+wong_sandler_params	derived in the module doc, but the derivation of bbar_i and abar_i is not written in full
+z_alpha	textbook step, no source read: roots of the cubic and root choice are in roots.rs; derivation of A and B not written here
+z_phase	root choice by least Gibbs energy; no source read
+z_roots	trigonometric and Cardano forms, textbook; no source read

@@ -1,0 +1,58 @@
+[mathias1983]
+kind = "paper"
+title = "Extension of the Peng-Robinson equation of state to complex mixtures: Evaluation of the various forms of the local composition concept"
+container = "Fluid Phase Equilibria"
+volume = "13"
+pages = "91-108"
+doi = "10.1016/0378-3812(83)80084-3"
+authors = ["Mathias, P. M.", "Copeman, T. W."]
+year = 1983
+checked = "Crossref register, 2026-12-25"
+
+[peng1976]
+kind = "paper"
+title = "A New Two-Constant Equation of State"
+container = "Industrial & Engineering Chemistry Fundamentals"
+volume = "15"
+issue = "1"
+pages = "59-64"
+doi = "10.1021/i160057a011"
+authors = ["Peng, D. Y.", "Robinson, D. B."]
+year = 1976
+checked = "Crossref register, 2026-12-25"
+
+[rachford1952]
+kind = "paper"
+title = "Procedure for Use of Electronic Digital Computers in Calculating Flash Vaporization Hydrocarbon Equilibrium"
+container = "Journal of Petroleum Technology"
+volume = "4"
+issue = "10"
+pages = "19-3"
+doi = "10.2118/952327-g"
+authors = ["Rachford, H. H.", "Rice, J. D."]
+year = 1952
+checked = "Crossref register, 2026-12-25"
+
+[redlich1949]
+kind = "paper"
+title = "On the Thermodynamics of Solutions. V. An Equation of State. Fugacities of Gaseous Solutions."
+container = "Chemical Reviews"
+volume = "44"
+issue = "1"
+pages = "233-244"
+doi = "10.1021/cr60137a013"
+authors = ["Redlich, O.", "Kwong, J. N. S."]
+year = 1949
+checked = "Crossref register, 2026-12-25"
+
+[soave1972]
+kind = "paper"
+title = "Equilibrium constants from a modified Redlich-Kwong equation of state"
+container = "Chemical Engineering Science"
+volume = "27"
+issue = "6"
+pages = "1197-1203"
+doi = "10.1016/0009-2509(72)80096-4"
+authors = ["Soave, G."]
+year = 1972
+checked = "Crossref register, 2026-12-25"

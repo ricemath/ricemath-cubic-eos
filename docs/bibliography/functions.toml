@@ -1,0 +1,407 @@
+["Family::deltas"]
+kind = "constants"
+method = "docs/methods/eos.md#familydeltas"
+note = "denominator constants of each family; none was read from a paper"
+
+
+refs = [
+  { work = "soave1972", locator = "missing", read = "none", role = "constants" },
+  { work = "peng1976", locator = "missing", read = "none", role = "constants" },
+]
+
+["GeParams::reduced"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#geparamsreduced"
+
+["KijModel::new"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#kijmodelnew"
+
+["KijModel::value"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#kijmodelvalue"
+
+["MixParams::reduced"]
+kind = "definition"
+method = "docs/methods/mixing.md#mixparamsreduced"
+
+["Mixture::*"]
+kind = "definition"
+method = "docs/methods/mixing.md#mixture-accessors"
+
+["Mixture::new"]
+kind = "definition"
+method = "docs/methods/mixing.md#mixturenew"
+
+["MixtureGe::*"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#mixturege-accessors"
+
+["MixtureGe::new"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#mixturegenew"
+
+["Reduced::ln_z_minus_b"]
+kind = "derived"
+method = "docs/methods/eos.md#reducedln_z_minus_b"
+
+["Reduced::log_term"]
+kind = "derived"
+method = "docs/methods/eos.md#reducedlog_term"
+
+["alpha"]
+kind = "published"
+method = "docs/methods/eos.md#alpha"
+
+
+refs = [
+  { work = "soave1972", locator = "missing", read = "none", role = "formula" },
+  { work = "peng1976", locator = "missing", read = "none", role = "formula" },
+]
+
+["alpha_derivs"]
+kind = "published"
+method = "docs/methods/alpha.md#alpha_derivs"
+note = "Twu form (Twu, Coon and Cunningham, as recalled in spec/alpha.yaml) has no register entry: its publication data were not checked."
+
+
+refs = [
+  { work = "redlich1949", locator = "missing", read = "none", role = "formula" },
+  { work = "mathias1983", locator = "missing", read = "none", role = "formula" },
+]
+
+["alpha_derivs_propagate"]
+kind = "same-as"
+of = "alpha_derivs"
+
+["alpha_derivs_u"]
+kind = "same-as"
+of = "alpha_derivs"
+
+["alpha_propagate"]
+kind = "same-as"
+of = "alpha"
+
+["alpha_u"]
+kind = "same-as"
+of = "alpha"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#batch_kernel"
+note = "reports which lane kernel is compiled in and active"
+
+["bubble_pressure"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#bubble_pressure"
+
+["critical_point"]
+kind = "algorithm"
+method = "docs/methods/envelope.md#critical_point"
+
+["critical_point_from"]
+kind = "algorithm"
+method = "docs/methods/envelope.md#critical_point_from"
+
+["critical_work_size"]
+kind = "definition"
+method = "docs/methods/envelope.md#critical_work_size"
+
+["dew_pressure"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#dew_pressure"
+
+["full_envelope_work_size"]
+kind = "definition"
+method = "docs/methods/envelope.md#full_envelope_work_size"
+
+["full_phase_envelope"]
+kind = "algorithm"
+method = "docs/methods/envelope.md#full_phase_envelope"
+
+["huron_vidal_params"]
+kind = "derived"
+method = "docs/methods/mixing_ge.md#huron_vidal_params"
+
+["ln_phi"]
+kind = "textbook"
+method = "docs/methods/fugacity.md#ln_phi"
+
+["ln_phi_alpha"]
+kind = "algorithm"
+method = "docs/methods/alpha.md#ln_phi_alpha"
+
+["ln_phi_alpha_propagate"]
+kind = "same-as"
+of = "ln_phi_alpha"
+
+["ln_phi_alpha_u"]
+kind = "same-as"
+of = "ln_phi_alpha"
+
+["ln_phi_ge"]
+kind = "derived"
+method = "docs/methods/mixing_ge.md#ln_phi_ge"
+
+["m_factor"]
+kind = "published"
+method = "docs/methods/eos.md#m_factor"
+note = "Robinson and Peng (1978, GPA RR-28), the PR78 branch, has no register entry: its publication data were not checked."
+
+
+refs = [
+  { work = "soave1972", locator = "missing", read = "none", role = "formula" },
+  { work = "peng1976", locator = "missing", read = "none", role = "formula" },
+]
+
+["m_factor_propagate"]
+kind = "same-as"
+of = "m_factor"
+
+["m_factor_u"]
+kind = "same-as"
+of = "m_factor"
+
+["mixture_d2a_dt2"]
+kind = "algorithm"
+method = "docs/methods/mixing.md#mixture_d2a_dt2"
+
+["mixture_ln_phi_alpha"]
+kind = "algorithm"
+method = "docs/methods/alpha.md#mixture_ln_phi_alpha"
+
+["mixture_params"]
+kind = "textbook"
+method = "docs/methods/mixing.md#mixture_params"
+
+["mixture_pressure_alpha"]
+kind = "algorithm"
+method = "docs/methods/alpha.md#mixture_pressure_alpha"
+
+["mixture_z_alpha"]
+kind = "algorithm"
+method = "docs/methods/alpha.md#mixture_z_alpha"
+
+["omega_a"]
+kind = "constants"
+method = "docs/methods/eos.md#omega_a"
+note = "critical-point constants; no value was read from a paper"
+
+
+refs = [
+  { work = "soave1972", locator = "missing", read = "none", role = "constants" },
+  { work = "peng1976", locator = "missing", read = "none", role = "constants" },
+]
+
+["omega_b"]
+kind = "constants"
+method = "docs/methods/eos.md#omega_b"
+note = "critical-point constants; no value was read from a paper"
+
+
+refs = [
+  { work = "soave1972", locator = "missing", read = "none", role = "constants" },
+  { work = "peng1976", locator = "missing", read = "none", role = "constants" },
+]
+
+["ph_flash"]
+kind = "algorithm"
+method = "docs/methods/flash_energy.md#ph_flash"
+
+["phase_compositions"]
+kind = "derived"
+method = "docs/methods/rachford_rice.md#phase_compositions"
+
+refs = [
+  { work = "rachford1952", locator = "missing", read = "none", role = "see-also" },
+]
+
+["phase_envelope"]
+kind = "algorithm"
+method = "docs/methods/envelope.md#phase_envelope"
+
+["phase_envelope_with_options"]
+kind = "algorithm"
+method = "docs/methods/envelope.md#phase_envelope_with_options"
+
+["pressure_alpha"]
+kind = "definition"
+method = "docs/methods/alpha.md#pressure_alpha"
+
+["pressure_alpha_propagate"]
+kind = "same-as"
+of = "pressure_alpha"
+
+["pressure_alpha_u"]
+kind = "same-as"
+of = "pressure_alpha"
+
+["ps_flash"]
+kind = "algorithm"
+method = "docs/methods/flash_energy.md#ps_flash"
+
+["pt_flash"]
+kind = "algorithm"
+method = "docs/methods/flash.md#pt_flash"
+
+["pt_flash_stable"]
+kind = "algorithm"
+method = "docs/methods/flash_stable.md#pt_flash_stable"
+
+["pure_a"]
+kind = "definition"
+method = "docs/methods/eos.md#pure_a"
+
+["pure_a_derivs"]
+kind = "derived"
+method = "docs/methods/alpha.md#pure_a_derivs"
+
+["pure_a_derivs_propagate"]
+kind = "same-as"
+of = "pure_a_derivs"
+
+["pure_a_derivs_u"]
+kind = "same-as"
+of = "pure_a_derivs"
+
+["pure_a_propagate"]
+kind = "same-as"
+of = "pure_a"
+
+["pure_a_u"]
+kind = "same-as"
+of = "pure_a"
+
+["pure_b"]
+kind = "definition"
+method = "docs/methods/eos.md#pure_b"
+
+["pure_b_propagate"]
+kind = "same-as"
+of = "pure_b"
+
+["pure_b_u"]
+kind = "same-as"
+of = "pure_b"
+
+["pure_da_dt"]
+kind = "derived"
+method = "docs/methods/eos.md#pure_da_dt"
+
+["pure_da_dt_propagate"]
+kind = "same-as"
+of = "pure_da_dt"
+
+["pure_da_dt_u"]
+kind = "same-as"
+of = "pure_da_dt"
+
+["rachford_rice"]
+kind = "derived"
+method = "docs/methods/rachford_rice.md#rachford_rice"
+note = "Newton with a bisection guard is the choice of this crate"
+
+refs = [
+  { work = "rachford1952", locator = "missing", read = "none", role = "see-also" },
+]
+
+["residual_enthalpy"]
+kind = "textbook"
+method = "docs/methods/residual.md#residual_enthalpy"
+
+["residual_entropy"]
+kind = "textbook"
+method = "docs/methods/residual.md#residual_entropy"
+
+["residual_gibbs"]
+kind = "textbook"
+method = "docs/methods/residual.md#residual_gibbs"
+
+["saturation_pressure"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#saturation_pressure"
+
+["saturation_pressure_propagate"]
+kind = "same-as"
+of = "saturation_pressure"
+
+["saturation_pressure_u"]
+kind = "same-as"
+of = "saturation_pressure"
+
+["saturation_temperature"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#saturation_temperature"
+
+["saturation_temperature_propagate"]
+kind = "same-as"
+of = "saturation_temperature"
+
+["saturation_temperature_u"]
+kind = "same-as"
+of = "saturation_temperature"
+
+["saturation_z"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#saturation_z"
+
+["saturation_z_propagate"]
+kind = "same-as"
+of = "saturation_z"
+
+["saturation_z_u"]
+kind = "same-as"
+of = "saturation_z"
+
+["stability_test"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#stability_test"
+
+["tangent_plane_distance"]
+kind = "algorithm"
+method = "docs/methods/fugacity.md#tangent_plane_distance"
+
+["vdw_asym_params"]
+kind = "definition"
+method = "docs/methods/mixing_ge.md#vdw_asym_params"
+
+["wong_sandler_params"]
+kind = "algorithm"
+method = "docs/methods/mixing_ge.md#wong_sandler_params"
+
+["z_alpha"]
+kind = "algorithm"
+method = "docs/methods/alpha.md#z_alpha"
+
+["z_alpha_propagate"]
+kind = "same-as"
+of = "z_alpha"
+
+["z_alpha_u"]
+kind = "same-as"
+of = "z_alpha"
+
+["z_phase"]
+kind = "algorithm"
+method = "docs/methods/roots.md#z_phase"
+
+["z_phase_propagate"]
+kind = "same-as"
+of = "z_phase"
+
+["z_phase_u"]
+kind = "same-as"
+of = "z_phase"
+
+["z_roots"]
+kind = "algorithm"
+method = "docs/methods/roots.md#z_roots"
+
+["z_roots_propagate"]
+kind = "same-as"
+of = "z_roots"
+
+["z_roots_u"]
+kind = "same-as"
+of = "z_roots"
+
