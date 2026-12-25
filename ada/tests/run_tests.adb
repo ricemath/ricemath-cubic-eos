@@ -136,6 +136,7 @@ with Wilson_Tests;
 with Wilson_Saturation_Tests;
 with Fugacity_Tests;
 with Flash_Tests;
+with Alpha_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -147,6 +148,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Wilson_Saturation_Tests.Test);
    package Fugacity_Caller is new AUnit.Test_Caller (Fugacity_Tests.Test);
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
+   package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -221,6 +223,14 @@ procedure Run_Tests is
         (Flash_Caller.Create
            ("Given f32 flash rows, when replayed, then bounds hold",
             Flash_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Alpha_Caller.Create
+           ("Given f64 alpha rows, when replayed, then bounds hold",
+            Alpha_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Alpha_Caller.Create
+           ("Given f32 alpha rows, when replayed, then bounds hold",
+            Alpha_Tests.Replay_F32'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

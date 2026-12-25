@@ -1,0 +1,175 @@
+with Ricemath_Cubic_Eos.Eos;
+
+package body Ricemath_Cubic_Eos.Alpha
+  with SPARK_Mode => Off
+is
+   package Ops is new Float_Ops (Real);
+   package E is new Eos (Real, N);
+   function Fail (Fault : Error) return Derivs_Result;
+   function Fail (Fault : Error) return Derivs_Result is
+   begin
+      case Fault.Kind is
+         when Success       =>
+            raise Program_Error;
+
+         when Invalid_Input =>
+            return
+              (Kind          => Invalid_Input,
+               Name_Length   => Fault.Name_Length,
+               Reason_Length => Fault.Reason_Length,
+               Fault         => Fault);
+
+         when No_Value      =>
+            return
+              (Kind          => No_Value,
+               Name_Length   => Fault.Name_Length,
+               Reason_Length => Fault.Reason_Length,
+               Fault         => Fault);
+
+         when No_Convergence =>
+            return
+              (Kind          => No_Convergence,
+               Name_Length   => Fault.Name_Length,
+               Reason_Length => Fault.Reason_Length,
+               Fault         => Fault);
+      end case;
+   end Fail;
+   function Finite (D : Derivs) return Derivs_Result;
+   function Finite (D : Derivs) return Derivs_Result is
+   begin
+      if Ops.Is_Finite (D.Value)
+        and then Ops.Is_Finite (D.D1)
+        and then Ops.Is_Finite (D.D2)
+      then
+         return
+           (Kind => Success, Name_Length => 0, Reason_Length => 0, Item => D);
+      end if;
+      return Fail (E.Nonfinite);
+   end Finite;
+   function Power (U, Exponent : Real) return Real
+   is (Ops.Exp (Exponent * Ops.Ln (U)));
+   function Check_Param (Name : String; P : Real) return Error
+   is (if Ops.Is_Finite (P)
+       then (Success, 0, 0, "")
+       else Invalid (Name, "must be finite"));
+   function First_Bad (Form : Alpha_Form) return Error;
+   function First_Bad (Form : Alpha_Form) return Error is
+      Names : constant array (1 .. 3) of Character :=
+        (if Form.Kind = Twu then "lmn" else "123");
+      Ps    : constant array (1 .. 3) of Real :=
+        [Form.P1, Form.P2, Form.P3];
+   begin
+      for I in Ps'Range loop
+         declare
+            Name  : constant String :=
+              (if Form.Kind = Twu
+               then [Names (I)]
+               else "c" & Names (I));
+            Check : constant Error := Check_Param (Name, Ps (I));
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
+      end loop;
+      return (Success, 0, 0, "");
+   end First_Bad;
+   function Alpha_Derivs
+     (Form : Alpha_Form; Tc, T : Real) return Derivs_Result
+   is
+      Tc_Check : constant Error := E.Check_Positive ("tc", Tc);
+      T_Check  : constant Error := E.Check_Positive ("t", T);
+   begin
+      if Tc_Check.Kind /= Success then
+         return Fail (Tc_Check);
+      elsif T_Check.Kind /= Success then
+         return Fail (T_Check);
+      end if;
+      declare
+         U    : constant Real := T / Tc;
+         Half : constant Real := 0.5;
+         Bad  : constant Error :=
+           (if Form.Kind = Rk_1949
+            then (Success, 0, 0, "")
+            else First_Bad (Form));
+         V, D1, D2 : Real;
+      begin
+         if Bad.Kind /= Success then
+            return Fail (Bad);
+         end if;
+         case Form.Kind is
+            when Rk_1949        =>
+               declare
+                  R : constant Real := 1.0 / Ops.Sqrt (U);
+               begin
+                  V := R;
+                  D1 := -Half * R / U;
+                  D2 := 0.75 * R / (U * U);
+               end;
+
+            when Twu            =>
+               declare
+                  L  : constant Real := Form.P1;
+                  E1 : constant Real := Form.P3 * (Form.P2 - 1.0);
+                  E2 : constant Real := Form.P3 * Form.P2;
+                  Pe : constant Real := Power (U, E2);
+                  Al : constant Real :=
+                    Power (U, E1) * Ops.Exp (L * (1.0 - Pe));
+                  G  : constant Real := (E1 - L * E2 * Pe) / U;
+                  Gp : constant Real :=
+                    (-E1 - L * E2 * (E2 - 1.0) * Pe) / (U * U);
+               begin
+                  V := Al;
+                  D1 := Al * G;
+                  D2 := Al * (G * G + Gp);
+               end;
+
+            when Mathias_Copeman =>
+               declare
+                  C1 : constant Real := Form.P1;
+                  C2 : constant Real := (if U < 1.0 then Form.P2 else 0.0);
+                  C3 : constant Real := (if U < 1.0 then Form.P3 else 0.0);
+                  S  : constant Real := Ops.Sqrt (U);
+                  W  : constant Real := 1.0 - S;
+                  F  : constant Real := 1.0 + W * (C1 + W * (C2 + W * C3));
+                  Q  : constant Real := C1 + W * (2.0 * C2 + W * 3.0 * C3);
+                  Fp : constant Real := -Q / (2.0 * S);
+                  Fpp : constant Real :=
+                    (2.0 * C2 + 6.0 * C3 * W) / (4.0 * U) + Q / (4.0 * S * U);
+               begin
+                  if F <= 0.0 or else not Ops.Is_Finite (F) then
+                     return
+                       Fail
+                         (Invalid
+                            ("t", "the Mathias-Copeman base must be > 0"));
+                  end if;
+                  V := F * F;
+                  D1 := 2.0 * F * Fp;
+                  D2 := 2.0 * (Fp * Fp + F * Fpp);
+               end;
+         end case;
+         return Finite ((V, D1 / Tc, D2 / (Tc * Tc)));
+      end;
+   end Alpha_Derivs;
+   function Pure_A_Derivs
+     (Model : Family; Comp : N.Component; T : Real; Form : Alpha_Form)
+      return Derivs_Result
+   is
+      Check : constant Error := E.Check_Component (Comp);
+   begin
+      if Check.Kind /= Success then
+         return Fail (Check);
+      end if;
+      declare
+         Al  : constant Derivs_Result := Alpha_Derivs (Form, Comp.Tc, T);
+         Rtc : constant Real := N.Gas_Constant * Comp.Tc;
+         Ac  : constant Real := E.Omega_A (Model) * Rtc * Rtc / Comp.Pc;
+      begin
+         if Al.Kind /= Success then
+            return Al;
+         end if;
+         return
+           Finite ((Ac * Al.Item.Value, Ac * Al.Item.D1, Ac * Al.Item.D2));
+      end;
+   end Pure_A_Derivs;
+end Ricemath_Cubic_Eos.Alpha;
