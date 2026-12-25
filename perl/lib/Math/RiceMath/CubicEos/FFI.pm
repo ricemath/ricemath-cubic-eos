@@ -157,7 +157,8 @@ sub energy_function {
     my ( $name, $shape, $is_f32 ) = @_;
     my %type = ( M => 'opaque', R => 'opaque', S => 'opaque', N => 'size_t', I => 'sint32' );
     $type{F} = $is_f32 ? 'float' : 'double';
-    my @types = ( ( map { $type{$_} } split //xms, $shape ), 'record(' . __PACKAGE__ . '::Detail)*' );
+    my @types
+        = ( ( map { $type{$_} } split //xms, $shape ), 'record(' . __PACKAGE__ . '::Detail)*' );
     return ffi()
         ->function( 'rm_cubiceos_' . $name . ( $is_f32 ? '_f32' : q{} ) => \@types => 'sint32' );
 }

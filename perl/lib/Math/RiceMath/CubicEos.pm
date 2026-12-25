@@ -433,16 +433,16 @@ sub _make_flash {
         my ( $mix, $z, $coef, $ref, $p, $target, $t_min, $t_max ) = @_;
         my $call = _energy_new($is_f32);
         my $mp   = _mixture( $call, $mix );
-        my ( $zp,  $n )  = _energy_input( $call, $z );
-        my ( $cp,  $nc ) = _energy_input( $call, $coef );
-        my ( $rp,  $nr ) = _energy_input( $call, $ref );
-        my ( $xp,  $xi ) = _energy_buffer( $call, $n );
-        my ( $yp,  $yi ) = _energy_buffer( $call, $n );
-        my ( $tp,  $ti ) = _energy_buffer( $call, 1 );
+        my ( $zp, $n )  = _energy_input( $call, $z );
+        my ( $cp, $nc ) = _energy_input( $call, $coef );
+        my ( $rp, $nr ) = _energy_input( $call, $ref );
+        my ( $xp, $xi ) = _energy_buffer( $call, $n );
+        my ( $yp, $yi ) = _energy_buffer( $call, $n );
+        my ( $tp, $ti ) = _energy_buffer( $call, 1 );
         my $fp = _ptr( $call, "\0" x 32 );
         my $fi = $#{ $call->{keep} };
-        _energy_run( $name, $is_f32, $call, $mp, $zp, $n, $cp, $nc, $rp, $nr,
-            $p + 0, $target + 0, $t_min + 0, $t_max + 0, $xp, $yp, $n, $tp, $fp );
+        _energy_run( $name, $is_f32, $call, $mp, $zp, $n, $cp, $nc, $rp, $nr, $p + 0, $target + 0,
+            $t_min + 0, $t_max + 0, $xp, $yp, $n, $tp, $fp );
         my @f = unpack( ( $is_f32 ? 'f3 l L' : 'd3 l L' ), $call->{keep}[$fi] );
         return {
             t => ${ _energy_reals( $call, $ti ) }[0],
@@ -461,7 +461,7 @@ sub _make_critical {
         my ( $mix, $z, @guesses ) = @_;
         my $call = _energy_new($is_f32);
         my $mp   = _mixture( $call, $mix );
-        my ( $zp, $n ) = _energy_input( $call, $z );
+        my ( $zp, $n )  = _energy_input( $call, $z );
         my ( $op, $oi ) = _energy_buffer( $call, 3 );
         _energy_run( $name, $is_f32, $call, $mp, $zp, $n, ( map { $_ + 0 } @guesses ), $op );
         my $v = _energy_reals( $call, $oi );
@@ -482,14 +482,15 @@ sub _make_envelope {
         croak "$name needs a positive point count" if $points < 1;
         my $call = _energy_new($is_f32);
         my $mp   = _mixture( $call, $mix );
-        my ( $zp, $n ) = _energy_input( $call, $z );
+        my ( $zp, $n )  = _energy_input( $call, $z );
         my ( $rp, $ri ) = _energy_buffer( $call, 4 * $total );
         my ( $ip, $ii ) = _energy_buffer( $call, $n * $total );
         my $sp = _ptr( $call, "\0" x 24 );
         my $si = $#{ $call->{keep} };
-        my @middle = $full ? ( $t + 0, $rest[0] + 0, $points )
-                   : $options ? ( $t + 0, int $rest[0], $rest[1] + 0, $points )
-                   : ( $t + 0 );
+        my @middle
+            = $full    ? ( $t + 0, $rest[0] + 0, $points )
+            : $options ? ( $t + 0, int $rest[0], $rest[1] + 0, $points )
+            :            ( $t + 0 );
         my @tail = ( $rp, 4 * $total, $ip, $n * $total, $sp );
         my ( $vp, $vi );
         ( $vp, $vi ) = _energy_buffer( $call, 11 ) if $full;
@@ -499,6 +500,7 @@ sub _make_envelope {
             points    => _energy_points( _energy_reals( $call, $ri ), $written ),
             incipient => [ @{ _energy_reals( $call, $ii ) }[ 0 .. $n * $written - 1 ] ],
         };
+
         if ( !$full ) {
             @{$result}{qw( max_temperature_index max_pressure_index )} = ( $first, $other );
             return $result;
