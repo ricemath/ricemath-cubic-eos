@@ -487,10 +487,142 @@ Not in C#: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_
 ### mixtureCheck
 **C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)  
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
+### ph_flash
+**C#:** `CubicEos.PhFlash(Mixture<double> mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax)` returns `EnergyFlashResult` (T, X, Y, Flash); only the `double` form is offered  
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, enthalpy in J/mol, positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+### ps_flash
+**C#:** `CubicEos.PsFlash(Mixture<double> mixture, double[] z, double[] coefficients, double[] reference, double p, double target, double tMin, double tMax)` returns `EnergyFlashResult` (T, X, Y, Flash); only the `double` form is offered  
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** Caller heat-capacity polynomials and references, pressure in Pa, entropy in J/(mol K), positive temperature bounds in K, feed amounts and caller scratch/output slices.
+
+**Result:** Temperature in K, vapor fraction and compressibility factors; writes normalized phase compositions.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+
+## Pressure–enthalpy and pressure–entropy flashes (Rust)
+
+Call `flash_energy::ph_flash` with pressure in Pa and molar enthalpy in J/mol, or
+`flash_energy::ps_flash` with molar entropy in J/(mol K). Both return temperature in
+K and the phase split, and write liquid/vapor compositions into caller slices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::flash_energy::{ph_flash, ps_flash, EnergyFlashInput, IdealGasCp};
+let comps = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &comps, &[]).unwrap();
+let cp = [IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5,
+    h_ref: 0.0, s_ref: 0.0 }];
+let input = EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 };
+let h = ph_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+let s = ps_flash(&mix, &[1.0], &cp, input,
+    &mut [0.0; 6], &mut [0.0], &mut [0.0]).unwrap();
+assert!(h.t > 300.0 && s.t > 300.0);
+```
+
+Supply one `IdealGasCp` per component. Its nonempty finite polynomial coefficients
+are in ascending powers of T; coefficient k has units J/(mol K^(k+1)). References
+use K, Pa, J/mol and J/(mol K). The caller ensures the polynomial is valid over the
+entire interval. `0 < t_min < t_max` and pressure must be finite and positive;
+the target and caloric references must be finite. Feed amounts must be finite,
+nonnegative and have positive sum. Scratch space needs `FLASH_WORK * n` entries;
+composition outputs need n each.
+
+Invalid arguments return `InvalidInput`. Targets without an endpoint sign bracket
+return `NoValue` (pure coexistence has a separate saturation/lever-rule path).
+Overflow and inner EOS errors pass through; unresolved caloric residuals return
+`NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
+searched globally. The embedded Flash iteration count is zero for pure saturation.
+See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+### critical_point
+**C#:** `CubicEos.CriticalPoint(Mixture<double> mixture, double[] z)` returns `CriticalValues` (T, P, V); only the `double` form is offered  
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+
+**Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
+
+**Result:** A `CriticalPoint` with temperature in K, pressure in Pa and molar volume in m³/mol.
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+### critical_point_from
+**C#:** `CubicEos.CriticalPointFrom(Mixture<double> mixture, double[] z, double tGuess, double vGuess)` returns `CriticalValues`; only the `double` form is offered  
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries.
+
+**Result:** Critical temperature in K, pressure in Pa and molar volume in m³/mol. Numerical differences limit relative accuracy to about the square root of machine epsilon.
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+### phase_envelope
+**C#:** `CubicEos.PhaseEnvelope(Mixture<double> mixture, double[] z, double t, int points)` returns `PhaseEnvelopeResult`; only the `double` form is offered  
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+
+**Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
+
+**Result:** Bubble points with temperature in K, pressure in Pa, dimensionless phase roots, and normalized vapor compositions. The summary marks the highest temperature and pressure among returned samples only. It does not locate a critical point or the global extrema of an envelope.
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+```rust
+use ricemath_cubic_eos::{Component, Family, Mixture};
+use ricemath_cubic_eos::envelope::{phase_envelope, EnvelopePoint};
+let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+let mut points = [EnvelopePoint::default(); 4];
+let summary = phase_envelope(&mix, &[1.0], 140.0, &mut [0.0; 40],
+    &mut points, &mut [0.0; 4]).unwrap();
+assert_eq!(summary.written, 4);
+```
+### phase_envelope_with_options
+**C#:** `CubicEos.PhaseEnvelopeWithOptions(Mixture<double> mixture, double[] z, double t, EnvelopeBranch branch, double step, int points)` returns `PhaseEnvelopeResult`; only the `double` form is offered  
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+
+**Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
+
+**Result:** A regular segment of the chosen branch, incipient compositions and indices of sampled maxima. Positive step initially raises temperature; negative step initially lowers it. No critical point or global extrema are certified.
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+### full_phase_envelope
+**C#:** `CubicEos.FullPhaseEnvelope(Mixture<double> mixture, double[] z, double t, double step, int npoints)` returns `FullPhaseEnvelopeResult`; only the `double` form is offered  
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
+
+**Result:** Bubble samples, one critical point with identical phase roots and feed composition, then dew samples in reverse order toward the seed. The summary gives the written count, critical index and point, and refined temperature and pressure maxima in K and Pa.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
+## Excess-Gibbs mixing rules and asymmetric interaction matrices
+
+Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.
 
 Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
-
-**C#:** `CubicEos.PhFlash(mixture, z, coefficients, reference, p, target, tMin, tMax)` and `CubicEos.PsFlash(...)` return `EnergyFlashResult` (T, X, Y, Flash). `CubicEos.CriticalPoint(mixture, z)` and `CubicEos.CriticalPointFrom(mixture, z, tGuess, vGuess)` return `CriticalValues` (T, P, V). `CubicEos.PhaseEnvelope(mixture, z, t, points)` and `CubicEos.PhaseEnvelopeWithOptions(mixture, z, t, branch, step, points)` return `PhaseEnvelopeResult`. `CubicEos.FullPhaseEnvelope(mixture, z, t, step, npoints)` returns `FullPhaseEnvelopeResult`. Each method takes `double` and throws `CubicEosException` on an invalid input.
 
 ## Release notes
 

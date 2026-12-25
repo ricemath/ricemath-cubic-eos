@@ -2433,12 +2433,21 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 
 ### `ph_flash`
 
-- **In plain words:** Finds the temperature and the liquid and vapor amounts from a pressure and a molar enthalpy.
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
 - **Call:**
 
   ```pyi
-  def ph_flash(mix: Mixture, z: list[float], coefficients: list[float], reference: list[float], p: float, target: float, t_min: float, t_max: float) -> EnergyFlash: ...
+  def ph_flash(
+      mix: Mixture,
+      z: list[float],
+      coefficients: list[float],
+      reference: list[float],
+      p: float,
+      target: float,
+      t_min: float,
+      t_max: float,
+  ) -> EnergyFlash: ...
   ```
 
   The form `ph_flash_f32` has the same arguments and calculates in 32-bit floating point.
@@ -2483,12 +2492,21 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 
 ### `ps_flash`
 
-- **In plain words:** Finds the temperature and the liquid and vapor amounts from a pressure and a molar entropy.
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
 
 - **Call:**
 
   ```pyi
-  def ps_flash(mix: Mixture, z: list[float], coefficients: list[float], reference: list[float], p: float, target: float, t_min: float, t_max: float) -> EnergyFlash: ...
+  def ps_flash(
+      mix: Mixture,
+      z: list[float],
+      coefficients: list[float],
+      reference: list[float],
+      p: float,
+      target: float,
+      t_min: float,
+      t_max: float,
+  ) -> EnergyFlash: ...
   ```
 
   The form `ps_flash_f32` has the same arguments and calculates in 32-bit floating point.
@@ -2574,12 +2592,14 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 
 ### `critical_point_from`
 
-- **In plain words:** Finds the critical point of a mixture from start values of the caller.
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
 
 - **Call:**
 
   ```pyi
-  def critical_point_from(mix: Mixture, z: list[float], t_guess: float, v_guess: float) -> CriticalPoint: ...
+  def critical_point_from(
+      mix: Mixture, z: list[float], t_guess: float, v_guess: float
+  ) -> CriticalPoint: ...
   ```
 
   The form `critical_point_from_f32` has the same arguments and calculates in 32-bit floating point.
@@ -2665,7 +2685,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def phase_envelope_with_options(mix: Mixture, z: list[float], t: float, branch: int, step: float, points: int) -> PhaseEnvelope: ...
+  def phase_envelope_with_options(
+      mix: Mixture, z: list[float], t: float, branch: int, step: float, points: int
+  ) -> PhaseEnvelope: ...
   ```
 
   The form `phase_envelope_with_options_f32` has the same arguments and calculates in 32-bit floating point.
@@ -2710,7 +2732,9 @@ These items are helpers of the Rust core. The Python classes `Component` and `Mi
 - **Call:**
 
   ```pyi
-  def full_phase_envelope(mix: Mixture, z: list[float], t: float, step: float, npoints: int) -> FullPhaseEnvelope: ...
+  def full_phase_envelope(
+      mix: Mixture, z: list[float], t: float, step: float, npoints: int
+  ) -> FullPhaseEnvelope: ...
   ```
 
   The form `full_phase_envelope_f32` has the same arguments and calculates in 32-bit floating point.

@@ -114,7 +114,7 @@ A list for `work` has 12 times the component count items.
 | `ps_flash`, `ps_flash_f32` | `rm_cubiceos_ps_flash` | `EnergyFlash` |
 | `critical_point`, `critical_point_f32` | `rm_cubiceos_critical_point` | `CriticalPoint` |
 | `critical_point_from`, `critical_point_from_f32` | `rm_cubiceos_critical_point_from` | `CriticalPoint` |
-| `phase_envelope`, `phase_envelope_f32` | `rm_cubiceos_phase_envelope` | `PhaseEnvelope` |
+| `phase_envelope`, `phase_envelope_f32` | `rm_cubiceos_phase_envelope` | `PhaseEnvelope` (its points are `EnvelopePoint`) |
 | `phase_envelope_with_options`, `phase_envelope_with_options_f32` | `rm_cubiceos_phase_envelope_with_options` | `PhaseEnvelope` |
 | `full_phase_envelope`, `full_phase_envelope_f32` | `rm_cubiceos_full_phase_envelope` | `FullPhaseEnvelope` |
 
