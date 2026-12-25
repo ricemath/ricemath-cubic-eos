@@ -325,6 +325,10 @@ fn run<T: Float>(
 /// [`ps_flash`] uses entropy; [`pt_flash`] uses temperature directly.
 ///
 /// Further reading: [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
+/// # References
+///
+/// Method: `docs/methods/flash_energy.md#ph_flash`.
 pub fn ph_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -372,6 +376,10 @@ pub fn ph_flash<T: Float>(
 /// [`ph_flash`] uses enthalpy; [`residual_entropy`] is the EOS departure alone.
 ///
 /// Further reading: [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
+/// # References
+///
+/// Method: `docs/methods/flash_energy.md#ps_flash`.
 pub fn ps_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

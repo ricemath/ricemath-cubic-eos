@@ -126,6 +126,12 @@ fn pow<T: Float>(u: T, e: T) -> T {
 /// [`AlphaForm`], [`pure_a_derivs`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#alpha_derivs`.
+/// - Redlich, O. (1949), On the Thermodynamics of Solutions. V. An Equation of State. Fugacities of Gaseous Solutions.; formula; locator: missing; not read; the citation is as recalled.
+/// - Mathias, P. M. (1983), Extension of the Peng-Robinson equation of state to complex mixtures: Evaluation of the various forms of the local composition concept; formula; locator: missing; not read; the citation is as recalled.
 pub fn alpha_derivs<T: Float>(form: AlphaForm<T>, tc: T, t: T) -> Result<AlphaDerivs<T>, Error> {
     check_positive("tc", tc)?;
     check_positive("t", t)?;
@@ -218,6 +224,11 @@ fn check_param<T: Float>(name: &'static str, p: T) -> Result<(), Error> {
 /// [`alpha_derivs`], [`pressure_alpha`], [`z_alpha`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#pure_a_derivs`.
+/// - This crate derives the method; see the method page.
 pub fn pure_a_derivs<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -279,6 +290,11 @@ fn pressure_from<T: Float>(family: Family, a: T, b: T, t: T, v: T) -> Result<T, 
 /// [`pure_a_derivs`], [`mixture_pressure_alpha`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#pressure_alpha`.
+/// - This crate defines the method; see the method page.
 pub fn pressure_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -333,6 +349,10 @@ fn reduced_pure<T: Float>(
 /// [`pressure_alpha`], [`ln_phi_alpha`], [`mixture_z_alpha`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#z_alpha`.
 pub fn z_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -387,6 +407,10 @@ fn ln_phi_core<T: Float>(
 /// [`z_alpha`], [`mixture_ln_phi_alpha`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#ln_phi_alpha`.
 pub fn ln_phi_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -473,6 +497,10 @@ fn mixture_terms<T: Float>(
 /// [`pressure_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#mixture_pressure_alpha`.
 pub fn mixture_pressure_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -535,6 +563,10 @@ fn mixture_reduced<T: Float>(
 /// [`z_alpha`], [`mixture_ln_phi_alpha`], [`Conditions`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#mixture_z_alpha`.
 pub fn mixture_z_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -581,6 +613,10 @@ pub fn mixture_z_alpha<T: Float>(
 /// [`ln_phi_alpha`], [`mixture_z_alpha`], [`ALPHA_WORK`].
 ///
 /// Further reading: [Acentric factor](https://en.wikipedia.org/wiki/Acentric_factor).
+///
+/// # References
+///
+/// Method: `docs/methods/alpha.md#mixture_ln_phi_alpha`.
 pub fn mixture_ln_phi_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -802,6 +838,10 @@ fn to_derivs_u<T: Float, const N: usize>(p: AlphaDerivsPropagated<T, N>) -> Alph
 /// # See also
 ///
 /// The plain function `alpha_derivs` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`alpha_derivs`]; no separate source.
 pub fn alpha_derivs_propagate<T: Float>(
     form: AlphaForm<T>,
     x: [T; 2],
@@ -844,6 +884,10 @@ pub fn alpha_derivs_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `alpha_derivs` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`alpha_derivs`]; no separate source.
 pub fn alpha_derivs_u<T: Float>(
     form: AlphaForm<T>,
     tc: Measured<T>,
@@ -905,6 +949,10 @@ fn ac_d<const N: usize>(family: Family, tc: D<N>, pc: D<N>) -> D<N> {
 /// # See also
 ///
 /// The plain function `pure_a_derivs` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_a_derivs`]; no separate source.
 pub fn pure_a_derivs_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -949,6 +997,10 @@ pub fn pure_a_derivs_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_a_derivs` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_a_derivs`]; no separate source.
 pub fn pure_a_derivs_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1015,6 +1067,10 @@ fn single_5<T: Float>(
 /// # See also
 ///
 /// The plain function `pressure_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pressure_alpha`]; no separate source.
 pub fn pressure_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1062,6 +1118,10 @@ pub fn pressure_alpha_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `pressure_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pressure_alpha`]; no separate source.
 pub fn pressure_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1140,6 +1200,10 @@ fn reduced_d(family: Family, form: AlphaForm<f64>, v: &[D5; 5], hi: Option<bool>
 /// # See also
 ///
 /// The plain function `z_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_alpha`]; no separate source.
 pub fn z_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1190,6 +1254,10 @@ pub fn z_alpha_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `z_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_alpha`]; no separate source.
 pub fn z_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1271,6 +1339,10 @@ pub struct LnPhiAlphaPropagated<T> {
 /// # See also
 ///
 /// The plain function `ln_phi_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`ln_phi_alpha`]; no separate source.
 pub fn ln_phi_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1329,6 +1401,10 @@ pub fn ln_phi_alpha_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `ln_phi_alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`ln_phi_alpha`]; no separate source.
 pub fn ln_phi_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,

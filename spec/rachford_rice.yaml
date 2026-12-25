@@ -13,6 +13,7 @@ formula: "sum z_i (K_i - 1) / (1 + V (K_i - 1)) = 0 in (1/(1 - K_max), 1/(1 - K_
 range_note: "z not empty, >= 0, sum > 0; K finite > 0, one K > 1 and one < 1 over z_i > 0; fixtures: cases 20 to 26 (K within 1e-6 of 1, K from 1e-8 to 1e5, roots near 0 and 1, a negative root, 8 components)"
 citations:
   - source: "Rachford, H. H. and Rice, J. D. (1952), Procedure for use of electronic digital computers in calculating flash vaporization hydrocarbon equilibrium, J. Pet. Technol.; the equation as recalled; paper not read"
+    work: rachford1952
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"

@@ -19,12 +19,14 @@ formula: "a(T) = Omega_a (R Tc)^2 / Pc alpha(T/Tc); RK1949 alpha = u^-1/2; Twu a
 range_note: "tc, pc, t, p, v finite and > 0; v > b; omega in [-1, 3]; form parameters finite; Mathias-Copeman base f > 0 (else InvalidInput t); no parameter table, the caller gives L, M, N and c1, c2, c3; fixtures: two components, Srk and Pr, T/Tc 0.6 to 2, three-component mixture with kij 0 and 0.05"
 citations:
   - source: "Redlich, O. and Kwong, J. N. S. (1949), On the thermodynamics of solutions V, Chem. Rev.; the alpha = Tr^-1/2 form derived here, paper not read"
+    work: redlich1949
     locator: "missing"
     read: none
   - source: "Twu alpha function (Twu, Coon and Cunningham 1991 as recalled); the functional form derived from its definition here, parameters L, M, N from the caller, paper not read"
     locator: "missing"
     read: none
   - source: "Mathias-Copeman alpha function (Mathias and Copeman 1983 as recalled); the cubic polynomial form, parameters c1, c2, c3 from the caller, paper not read"
+    work: mathias1983
     locator: "missing"
     read: none
   - source: "mpmath (oracle environment); reference values only"

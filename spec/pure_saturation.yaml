@@ -13,6 +13,7 @@ formula: "g=ln_phi_L-ln_phi_V; d g/d ln p=Z_L-Z_V; d ln ps/dT=(h_V-h_L)/(R T^2 (
 range_note: "Component fields validated first, then finite positive T or P; T >= Tc or P >= Pc gives NoValue. Pressure Newton starts at Wilson, guards with root classification and bisection, stops at step <= 4 eps or a rounded zero guarded step, at most 100 steps. Temperature Newton uses Clapeyron and a (0,Tc) bracket; tolerance 4 eps T, at most 100 steps. No allocation. Roots returned in liquid, vapor order."
 citations:
   - source: "Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978); recalled cubic fugacity and Clapeyron relation"
+    work: peng1976, soave1972
     locator: missing
     read: none
 validation:

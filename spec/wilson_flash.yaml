@@ -12,6 +12,7 @@ formula: "k_i = wilson_k(comp_i,t,p); v solves sum((z_i/sum(z))(k_i-1)/(1+v(k_i-
 range_note: "Nonempty components; fractions validated against component count; finite positive t and p; outputs need component count entries. The fraction can lie outside [0,1]."
 citations:
   - source: "Wilson (1968) and Rachford and Rice (1952), formulas recalled; source not read"
+    work: rachford1952
     locator: missing
     read: none
 validation:

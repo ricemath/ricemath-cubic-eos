@@ -18,9 +18,11 @@ formula: "a = Omega_a (R Tc)^2 / Pc alpha, alpha = (1 + m (1 - sqrt(T/Tc)))^2, b
 range_note: "tc, pc finite and > 0; omega finite in [-1, 3]; t, tr finite and > 0; 1 + m (1 - sqrt(T/Tc)) > 0 (else InvalidInput t or tr); fixtures: nine test components at T/Tc 0.5, 1, 1.5; omega from -0.3 to 1.5 across the PR78 switch 0.491"
 citations:
   - source: "Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state, Chem. Eng. Sci.; the SRK form and m(omega) as recalled by the seed author; paper not read"
+    work: soave1972
     locator: "missing"
     read: none
   - source: "Peng, D.-Y. and Robinson, D. B. (1976), A new two-constant equation of state, Ind. Eng. Chem. Fundam.; the PR form and m(omega) as recalled; paper not read"
+    work: peng1976
     locator: "missing"
     read: none
   - source: "Robinson, D. B. and Peng, D.-Y. (1978), GPA research report RR-28; the PR78 m(omega) for omega > 0.491 as recalled; report not read"

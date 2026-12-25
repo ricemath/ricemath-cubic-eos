@@ -464,6 +464,10 @@ impl<T: Float> Newton<'_, T> {
 /// [`phase_envelope_with_options`] selects branch, direction and point count.
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#phase_envelope`.
 pub fn phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -513,6 +517,10 @@ pub fn phase_envelope<T: Float>(
 /// [`phase_envelope`], [`bubble_pressure`] and [`dew_pressure`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#phase_envelope_with_options`.
 pub fn phase_envelope_with_options<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -791,6 +799,11 @@ pub struct CriticalPoint<T> {
 /// [`critical_point`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#critical_work_size`.
+/// - This crate defines the method; see the method page.
 #[must_use]
 pub fn critical_work_size(n: usize) -> usize {
     n.saturating_mul(MIX_WORK + 7)
@@ -1063,6 +1076,10 @@ fn newton_critical<T: Float>(
 /// [`critical_point_from`], [`full_phase_envelope`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#critical_point`.
 pub fn critical_point<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1106,6 +1123,10 @@ pub fn critical_point<T: Float>(
 /// [`critical_point`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#critical_point_from`.
 pub fn critical_point_from<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1180,6 +1201,11 @@ pub struct FullEnvelopeSummary<T> {
 /// [`full_phase_envelope`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#full_envelope_work_size`.
+/// - This crate defines the method; see the method page.
 #[must_use]
 pub fn full_envelope_work_size(n: usize) -> usize {
     let env = workspace_size(n).map_or(usize::MAX, |(_, size)| size);
@@ -1310,6 +1336,10 @@ fn too_short(name: &'static str, written: usize) -> EnvelopeError {
 /// [`critical_point`], [`phase_envelope_with_options`].
 ///
 /// Further reading: [Phase diagram](https://en.wikipedia.org/wiki/Phase_diagram).
+///
+/// # References
+///
+/// Method: `docs/methods/envelope.md#full_phase_envelope`.
 pub fn full_phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

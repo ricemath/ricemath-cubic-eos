@@ -82,6 +82,12 @@ impl Family {
     /// [`Reduced::log_term`] evaluates the logarithm using these denominator constants.
     ///
     /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/eos.md#familydeltas`.
+    /// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; constants; locator: missing; not read; the citation is as recalled.
+    /// - Peng, D. Y. (1976), A New Two-Constant Equation of State; constants; locator: missing; not read; the citation is as recalled.
     #[must_use]
     pub fn deltas<T: Float>(self) -> (T, T) {
         match self {
@@ -171,6 +177,12 @@ fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
 /// critical parameter constant; [`Family::deltas`] gives the denominator constants.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#omega_a`.
+/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; constants; locator: missing; not read; the citation is as recalled.
+/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; constants; locator: missing; not read; the citation is as recalled.
 #[must_use]
 pub fn omega_a<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -202,6 +214,12 @@ pub fn omega_a<T: Float>(family: Family) -> T {
 /// critical parameter constant; [`Family::deltas`] gives the denominator constants.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#omega_b`.
+/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; constants; locator: missing; not read; the citation is as recalled.
+/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; constants; locator: missing; not read; the citation is as recalled.
 #[must_use]
 pub fn omega_b<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -252,6 +270,12 @@ pub fn omega_b<T: Float>(family: Family) -> T {
 /// [`alpha`] applies temperature scaling; [`pure_a`] includes critical constants.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#m_factor`.
+/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; formula; locator: missing; not read; the citation is as recalled.
+/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; formula; locator: missing; not read; the citation is as recalled.
 pub fn m_factor<T: Float>(family: Family, omega: T) -> Result<T, Error> {
     check_omega(omega)?;
     Ok(m_of(family, omega))
@@ -318,6 +342,12 @@ fn root_factor<T: Float>(
 /// [`m_factor`] gives the correlation factor; [`pure_a`] gives dimensional attraction.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#alpha`.
+/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; formula; locator: missing; not read; the citation is as recalled.
+/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; formula; locator: missing; not read; the citation is as recalled.
 pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
     check_omega(omega)?;
     check_positive("tr", tr)?;
@@ -362,6 +392,11 @@ pub fn alpha<T: Float>(family: Family, omega: T, tr: T) -> Result<T, Error> {
 /// [`crate::mixture_params`] combines components at a composition.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#pure_a`.
+/// - This crate defines the method; see the method page.
 pub fn pure_a<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -410,6 +445,11 @@ fn critical_a<T: Float>(family: Family, comp: &Component<T>) -> T {
 /// [`pure_a`] gives attraction itself; [`crate::residual_enthalpy`] uses its derivative.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#pure_da_dt`.
+/// - This crate derives the method; see the method page.
 pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -448,6 +488,11 @@ pub fn pure_da_dt<T: Float>(family: Family, comp: &Component<T>, t: T) -> Result
 /// [`crate::mixture_params`] computes the mixture co-volume.
 ///
 /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+///
+/// # References
+///
+/// Method: `docs/methods/eos.md#pure_b`.
+/// - This crate defines the method; see the method page.
 pub fn pure_b<T: Float>(family: Family, comp: &Component<T>) -> Result<T, Error> {
     check_component(comp)?;
     value(omega_b::<T>(family) * gas::<T>() * comp.tc / comp.pc)
@@ -491,6 +536,11 @@ impl<T: Float> Reduced<T> {
     /// [`crate::ln_phi`] combines both for fugacity coefficients.
     ///
     /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/eos.md#reducedlog_term`.
+    /// - This crate derives the method; see the method page.
     #[must_use]
     pub fn log_term(&self, family: Family, z: T) -> T {
         if family == Family::VanDerWaals {
@@ -528,6 +578,11 @@ impl<T: Float> Reduced<T> {
     /// [`crate::ln_phi`] combines both for fugacity coefficients.
     ///
     /// Further reading: [Cubic equations of state](https://en.wikipedia.org/wiki/Cubic_equations_of_state).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/eos.md#reducedln_z_minus_b`.
+    /// - This crate derives the method; see the method page.
     #[must_use]
     pub fn ln_z_minus_b(&self, z: T) -> T {
         let w = (z - T::ONE) - self.b;
@@ -614,6 +669,10 @@ pub(crate) fn omega_seam<const N: usize>(
 /// # See also
 ///
 /// The plain function `m_factor` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`m_factor`]; no separate source.
 pub fn m_factor_propagate<T: Float>(
     family: Family,
     omega: [T; 1],
@@ -655,6 +714,10 @@ pub fn m_factor_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `m_factor` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`m_factor`]; no separate source.
 pub fn m_factor_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -694,6 +757,10 @@ fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
 /// # See also
 ///
 /// The plain function `alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`alpha`]; no separate source.
 pub fn alpha_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -738,6 +805,10 @@ pub fn alpha_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `alpha` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`alpha`]; no separate source.
 pub fn alpha_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -852,6 +923,10 @@ fn pure_prop<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_a` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_a`]; no separate source.
 pub fn pure_a_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -886,6 +961,10 @@ pub fn pure_a_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_da_dt` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_da_dt`]; no separate source.
 pub fn pure_da_dt_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -921,6 +1000,10 @@ pub fn pure_da_dt_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_a` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_a`]; no separate source.
 pub fn pure_a_u<T: Float>(
     family: Family,
     tc: Measured<T>,
@@ -958,6 +1041,10 @@ pub fn pure_a_u<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_da_dt` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_da_dt`]; no separate source.
 pub fn pure_da_dt_u<T: Float>(
     family: Family,
     tc: Measured<T>,
@@ -1006,6 +1093,10 @@ fn split4<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_b` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_b`]; no separate source.
 pub fn pure_b_propagate<T: Float>(
     family: Family,
     x: [T; 3],
@@ -1058,6 +1149,10 @@ pub fn pure_b_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `pure_b` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`pure_b`]; no separate source.
 pub fn pure_b_u<T: Float>(
     family: Family,
     tc: Measured<T>,

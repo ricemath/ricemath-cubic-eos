@@ -213,6 +213,10 @@ fn single<T: Float>(
 /// [`wilson_ln_k`] supplies initial log K estimates.
 ///
 /// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
+///
+/// # References
+///
+/// Method: `docs/methods/flash.md#pt_flash`.
 pub fn pt_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

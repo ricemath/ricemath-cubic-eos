@@ -122,9 +122,20 @@ def spec_citations(root):
         text = path.read_text(encoding="utf-8")
         for block in re.split(r"\n  - source:", text)[1:]:
             source = block.split("\n", 1)[0].strip()
-            work = re.search(r"^    work:\s*(\S+)", block, re.M)
+            work = re.search(r"^    work:\s*(.+)$", block, re.M)
             read = re.search(r"^    read:\s*(\S+)", block, re.M)
-            yield path, source, work.group(1).strip('"') if work else None, read.group(1) if read else "none"
+            yield path, source, work.group(1).strip().strip('"') if work else None, read.group(1) if read else "none"
+
+
+def expected_works(source, works):
+    """Return the keys of the registered works that a citation text names (first author and year)."""
+    text = source.lower()
+    found = []
+    for key, work in works.items():
+        surname = str(work.get("authors", [""])[0]).split(",")[0].strip().lower()
+        if surname and surname in text and str(work.get("year")) in text:
+            found.append(key)
+    return found
 
 
 def check(root):
@@ -192,14 +203,15 @@ def check(root):
             errors.append(f"{name}: not complete; add '{name}<TAB>reason' to docs/missing-citations.txt")
     read = work_read(functions)
     for path, source, work, state in spec_citations(root):
-        if work is None:
-            if re.search(r"\((1[89]|20)\d\d\)", source) and "oracle" not in source:
-                errors.append(f"{path.name}: the citation {source[:50]!r} needs work: <key> from works.toml")
-            continue
-        if work not in works:
-            errors.append(f"{path.name}: the citation names the work {work!r}, which is not in works.toml")
-        elif RANK[state] > RANK[read.get(work, "none")]:
-            errors.append(f"{path.name}: read {state} for {work} is more than the register says ({read.get(work, 'none')})")
+        keys = [k.strip() for k in (work or "").split(",") if k.strip()]
+        for key in expected_works(source, works):
+            if key not in keys:
+                errors.append(f"{path.name}: the citation {source[:50]!r} cites the work {key}; add the line 'work: {key}' to it")
+        for key in keys:
+            if key not in works:
+                errors.append(f"{path.name}: the citation names the work {key!r}, which is not in works.toml")
+            elif RANK[state] > RANK[read.get(key, "none")]:
+                errors.append(f"{path.name}: read {state} for {key} is more than the register says ({read.get(key, 'none')})")
     for target, text in render(root, works, functions, gaps, public).items():
         path = root / target
         if not path.exists() or path.read_text(encoding="utf-8") != text:
