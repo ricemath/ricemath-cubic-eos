@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- C library: export `ph_flash`, `ps_flash`, `critical_point`, `critical_point_from`, `phase_envelope`, `phase_envelope_with_options` and `full_phase_envelope` for `double` and `float`, with status code, error detail, caller buffers and a length function (`rm_cubiceos_phase_envelope_size`). None of these Rust functions has an uncertainty, so there is no `_u` or `_propagate` form. Language wrappers follow in later tasks.
 - C#: methods accept `Measured` numbers under the same name and give an `UncertainResult` with the gradient and warnings; the `Propagate` methods take spans and a correlation matrix. Plain calls do not change.
 - Ada: add `Uncertain_Alpha` with measured overloads of `Alpha_Derivs` and `Pure_A_Derivs` (output `Which`: value, `D1`, `D2`; Mathias-Copeman seam); tested against the Rust core in `tests/ada_uncertain_alpha.rs`, which the gate runs. The coverage test lists the six functions without a plain Ada form, each with its reason. Plain calls do not change.
 - Ada: add `Uncertain_Roots` with measured overloads of `Z_Roots` (root `Index`), `Z_Phase` and `Ln_Phi_Shift`; the plain calls do not change.
