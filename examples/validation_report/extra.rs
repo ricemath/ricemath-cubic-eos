@@ -75,6 +75,7 @@ impl Tally {
             self.report.worst = self.report.worst.max(err / unit);
         }
         self.k = self.k.max(k);
+        if !(err <= k * unit) { eprintln!("DBG got {got} want {want} k {k} unit {unit} type {}", T::MANTISSA_DIGITS); }
         if err <= k * unit || (unit == 0.0 && err == 0.0) {
             Ok(())
         } else {
@@ -808,10 +809,10 @@ pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
                 &mut work,
             )?,
             _ => {
-                let mut points = vec![EnvelopePoint::default(); 801];
-                let mut inc = vec![T::ZERO; 801 * n];
+                let mut points = vec![EnvelopePoint::default(); 4001];
+                let mut inc = vec![T::ZERO; 4001 * n];
                 let mut work = vec![T::ZERO; full_envelope_work_size(n)];
-                let options = FullEnvelopeOptions { step: T::ONE / T::from_f64(32.0), points: 400 };
+                let options = FullEnvelopeOptions { step: T::ONE / T::from_f64(32.0), points: 2000 };
                 full_phase_envelope(&mix, &z, T::from_f64(want[0] * 0.46), options, &mut work, &mut points, &mut inc)
                     .map_err(|e| e.error)?
                     .critical
