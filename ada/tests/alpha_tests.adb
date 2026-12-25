@@ -90,7 +90,7 @@ package body Alpha_Tests is
              ((A.Twu, 0.3, Real (Number ("nan")), 2.0), 190.0, 190.0);
          R4  : constant A.Derivs_Result :=
            A.Pure_A_Derivs
-             (Srk, C, 1.0E9, (A.Mathias_Copeman, -5.0, 0.0, 0.0));
+             (Srk, C, 1.0E9, (A.Mathias_Copeman, 5.0, 0.0, 0.0));
       begin
          Assert
            (R1.Kind = Invalid_Input and then R1.Fault.Name = "tc", "tc");
