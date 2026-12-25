@@ -5,7 +5,7 @@ cd "${BASH_SOURCE[0]%/*}/../.."
 # Use one archive snapshot to fix the versions of system packages.
 APT_SNAPSHOT=20261201T000000Z
 sudo apt-get --snapshot "$APT_SNAPSHOT" update
-sudo apt-get --snapshot "$APT_SNAPSHOT" install -y binutils build-essential clang-tidy cppcheck \
+sudo apt-get --snapshot "$APT_SNAPSHOT" install -y binutils build-essential clang-tidy cppcheck gnucobol \
   gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl \
   libtest2-suite-perl octave perltidy wine wine64 \
   python3-dev python3-pip python3-venv qemu-user gcc-aarch64-linux-gnu

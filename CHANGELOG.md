@@ -8,6 +8,7 @@
 - Ada: `Alpha_Derivs` and `Pure_A_Derivs` in the new `Alpha` package, tested against the rows of `tests/data/alpha.tsv` (f64 and f32).
 - Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.
 
+- COBOL: tests of the 16 mixture, saturation, stability and Wilson functions (`cobol/tests/functions.cob`) against the reference data, `cobol/examples/saturation.cob`, and a gate step that runs all COBOL tests and fails when `cobc` is missing; `run.sh` links the C library statically.
 - Go: uncertainty forms (`U` and `Propagate`) of `PureB`, `AlphaDerivations`, `PureADerivations`, `PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `LnPhiShift`, `WilsonK`, `WilsonLnK` and `WilsonPressure`, with the types and seams of `go/uncertain.go`; plain calls do not change.
 - MATLAB and Octave: the 19 functions with a C `_propagate` form accept scalar structs with `value` and `std_dev` mixed with plain numbers under the same names; the result has `value`, `std_dev` and `gradient`, and `near_limit` is a warning. The plain path does not change.
 

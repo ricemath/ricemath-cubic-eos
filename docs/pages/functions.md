@@ -328,6 +328,7 @@ For temperature-dependent attraction, the root factor must satisfy `1 + m (1 - s
 The input checks do not establish the physical accuracy of a model for a substance.
 Functions that return Error can report InvalidInput for bad inputs, NoValue for unavailable or nonfinite results, and NoConvergence for an iteration limit.
 Output and work slices can be partly written when a call fails.
+COBOL calls the C export of each function by name; `cobol/README.md` lists the arguments, units and errors of the mixture, saturation, stability and Wilson functions.
 
 ## Model choices and pure substances
 
