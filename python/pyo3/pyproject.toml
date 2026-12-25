@@ -17,3 +17,4 @@ python-source = ".."
 module-name = "pyrmathcubiceos._native_pyo3"
 python-packages = ["pyrmathcubiceos"]
 features = ["pyo3/extension-module"]
+include = [{ path = "../../benches/**/*", format = "sdist" }]
