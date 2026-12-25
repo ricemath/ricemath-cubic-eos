@@ -118,6 +118,8 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
+Not in Java: `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope, and the Java wrappers for them belong to a later task.
+
 ## Uncertainty
 
 See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
