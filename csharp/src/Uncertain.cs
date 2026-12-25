@@ -122,19 +122,24 @@ public static unsafe partial class CubicEos
         double[] ov = new double[m];
         double[] os = new double[m];
         double[] og = new double[m * n];
-        int note = 0;
+        double[] pvArr = value.ToArray();
+        double[] psArr = stdDev.ToArray();
+        double[] pcArr = corr.Length == 0 ? new double[1] : corr.ToArray();
+        int[] noteBuf = new int[1];
         NativeErrorDetail detail = default;
         int code;
-        fixed (double* pv = value)
-        fixed (double* ps = stdDev)
-        fixed (double* pc = corr)
+        fixed (double* pv = pvArr)
+        fixed (double* ps = psArr)
+        fixed (double* pc = pcArr)
         fixed (double* pov = ov)
         fixed (double* pos = os)
         fixed (double* pog = og)
+        fixed (int* pn = noteBuf)
         {
-            code = call(pv, ps, corr.Length == 0 ? null : pc, pov, pos, pog, &note, &detail);
+            code = call(pv, ps, corr.Length == 0 ? null : pc, pov, pos, pog, pn, &detail);
         }
 
+        int note = noteBuf[0];
         if (code != 0)
         {
             throw CubicEosException.FromStatus(code, &detail);
