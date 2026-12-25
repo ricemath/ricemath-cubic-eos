@@ -1,5 +1,8 @@
 with Ricemath_Cubic_Eos.Eos;
+with Ricemath_Cubic_Eos.Float_Ops;
 with Ricemath_Cubic_Eos.Mixing;
+with Ricemath_Cubic_Eos.Roots;
+with Ricemath_Cubic_Eos.Wilson;
 
 package body Ricemath_Cubic_Eos.Fugacity
   with SPARK_Mode => Off
@@ -7,6 +10,9 @@ is
    --  SPARK_Mode is Off: the derivative form uses float arithmetic.
    package E is new Eos (Real, N);
    package M is new Mixing (Real, N);
+   package R is new Roots (Real, N);
+   package W is new Wilson (Real, N);
+   package Ops is new Float_Ops (Real);
    function Coefficient
      (Model              : Family;
       Comp               : N.Component;
@@ -108,4 +114,324 @@ is
       end;
       return (Success, 0, 0, "");
    end Ln_Phi;
+   --  ln phi at the stable root of the composition X.
+   function Stable_Phi
+     (Mix          : N.Mixture;
+      X            : N.Real_Array;
+      T, P         : Real;
+      Work, Output : in out N.Real_Array) return Error;
+   function Stable_Phi
+     (Mix          : N.Mixture;
+      X            : N.Real_Array;
+      T, P         : Real;
+      Work, Output : in out N.Real_Array) return Error
+   is
+      Params : N.Mix_Params;
+      Fault  : constant Error := M.Mixture_Params (Mix, X, T, Work, Params);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      declare
+         State : constant N.Reduced := M.Reduced (Params, T, P);
+         Zr    : constant N.Scalar_Result :=
+           R.Z_Phase (M.Model (Mix), State.A, State.B, Stable);
+      begin
+         if Zr.Kind /= Success then
+            return Zr.Fault;
+         end if;
+         return Ln_Phi (Mix, X, T, P, Zr.Value, Work, Output);
+      end;
+   end Stable_Phi;
+   --  D (i) = ln(z_i / sum) + D (i) for z_i > 0, else 0.
+   procedure Feed_Potential
+     (Z : N.Real_Array; Sum : Real; D : in out N.Real_Array);
+   procedure Feed_Potential
+     (Z : N.Real_Array; Sum : Real; D : in out N.Real_Array) is
+   begin
+      for I in 0 .. Z'Length - 1 loop
+         D (D'First + I) :=
+           (if Z (Z'First + I) > 0.0
+            then Ops.Ln (Z (Z'First + I) / Sum) + D (D'First + I)
+            else 0.0);
+      end loop;
+   end Feed_Potential;
+   function Check_Basic
+     (Mix  : N.Mixture;
+      T, P : Real;
+      Need : Natural;
+      Work : N.Real_Array) return Error;
+   function Check_Basic
+     (Mix  : N.Mixture;
+      T, P : Real;
+      Need : Natural;
+      Work : N.Real_Array) return Error
+   is
+      Ct : constant Error := E.Check_Positive ("t", T);
+      Cp : constant Error := E.Check_Positive ("p", P);
+   begin
+      if Ct.Kind /= Success then
+         return Ct;
+      elsif Cp.Kind /= Success then
+         return Cp;
+      elsif Work'Length / Need < M.Count (Mix) then
+         return Invalid ("work", "the slice is too short");
+      end if;
+      return (Success, 0, 0, "");
+   end Check_Basic;
+   function Tangent_Plane_Distance
+     (Mix  : N.Mixture;
+      Z, W : N.Real_Array;
+      T, P : Real;
+      Work : in out N.Real_Array) return N.Scalar_Result
+   is
+      Count : constant Natural := M.Count (Mix);
+      Sz    : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+   begin
+      if Sz.Kind /= Success then
+         return Sz;
+      end if;
+      declare
+         Sw : constant N.Scalar_Result := E.Check_Fractions ("w", W, Count);
+      begin
+         if Sw.Kind /= Success then
+            return Sw;
+         end if;
+         declare
+            Basic : constant Error := Check_Basic (Mix, T, P, 5, Work);
+            F     : constant Natural := Work'First;
+         begin
+            if Basic.Kind /= Success then
+               return E.From_Error (Basic);
+            end if;
+            declare
+               Scratch : N.Real_Array renames Work (F .. F + 3 * Count - 1);
+               D       : N.Real_Array renames
+                 Work (F + 3 * Count .. F + 4 * Count - 1);
+               Phi     : N.Real_Array renames
+                 Work (F + 4 * Count .. F + 5 * Count - 1);
+               Fault   : Error := Stable_Phi (Mix, Z, T, P, Scratch, D);
+               Dist    : Real := 0.0;
+            begin
+               if Fault.Kind /= Success then
+                  return E.From_Error (Fault);
+               end if;
+               Feed_Potential (Z, Sz.Value, D);
+               Fault := Stable_Phi (Mix, W, T, P, Scratch, Phi);
+               if Fault.Kind /= Success then
+                  return E.From_Error (Fault);
+               end if;
+               for I in 0 .. Count - 1 loop
+                  if W (W'First + I) > 0.0 then
+                     if Z (Z'First + I) <= 0.0 then
+                        return
+                          E.From_Error
+                            (Failure
+                               (No_Value, "trial outside feed support"));
+                     end if;
+                     declare
+                        Xi : constant Real := W (W'First + I) / Sw.Value;
+                     begin
+                        Dist :=
+                          Dist
+                          + Xi
+                            * (Ops.Ln (Xi)
+                               + Phi (Phi'First + I)
+                               - D (D'First + I));
+                     end;
+                  end if;
+               end loop;
+               return E.Value (Dist);
+            end;
+         end;
+      end;
+   end Tangent_Plane_Distance;
+   --  One trial from the amounts in Work (4n+1 .. 5n of the 6n block is
+   --  handled by the caller); Trial is 5n: scratch 3n, amount n, phi n.
+   function Stability_Trial
+     (Mix   : N.Mixture;
+      Z, D  : N.Real_Array;
+      T, P  : Real;
+      Trial : in out N.Real_Array;
+      Tm    : out Real) return Error;
+   function Stability_Trial
+     (Mix   : N.Mixture;
+      Z, D  : N.Real_Array;
+      T, P  : Real;
+      Trial : in out N.Real_Array;
+      Tm    : out Real) return Error
+   is
+      Count   : constant Natural := M.Count (Mix);
+      F       : constant Natural := Trial'First;
+      Scratch : N.Real_Array renames Trial (F .. F + 3 * Count - 1);
+      Amount  : N.Real_Array renames
+        Trial (F + 3 * Count .. F + 4 * Count - 1);
+      Phi     : N.Real_Array renames
+        Trial (F + 4 * Count .. F + 5 * Count - 1);
+      Tol     : constant Real :=
+        (if Real'Machine_Mantissa = 53 then 1.0E-10 else 1.0E-5);
+   begin
+      Tm := 0.0;
+      for Step in 1 .. 500 loop
+         declare
+            Fault     : constant Error :=
+              Stable_Phi (Mix, Amount, T, P, Scratch, Phi);
+            Delta_Max : Real := 0.0;
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+            for I in 0 .. Count - 1 loop
+               if Z (Z'First + I) > 0.0 then
+                  declare
+                     Wi     : Real renames Amount (Amount'First + I);
+                     Next   : constant Real :=
+                       D (D'First + I) - Phi (Phi'First + I);
+                     Change : constant Real := abs (Next - Ops.Ln (Wi));
+                  begin
+                     if Change > Delta_Max then
+                        Delta_Max := Change;
+                     end if;
+                     Wi := Ops.Exp (Next);
+                     if not Ops.Is_Finite (Wi) then
+                        return E.Nonfinite;
+                     elsif Wi <= 0.0 then
+                        return
+                          Failure (No_Value, "trial amount underflow");
+                     end if;
+                  end;
+               end if;
+            end loop;
+            if Delta_Max <= Tol then
+               declare
+                  Again : constant Error :=
+                    Stable_Phi (Mix, Amount, T, P, Scratch, Phi);
+                  Sz    : Real := 0.0;
+                  Triv  : Real := 0.0;
+                  Sum   : Real := 1.0;
+               begin
+                  if Again.Kind /= Success then
+                     return Again;
+                  end if;
+                  for V of Z loop
+                     Sz := Sz + V;
+                  end loop;
+                  for I in 0 .. Count - 1 loop
+                     if Z (Z'First + I) > 0.0 then
+                        declare
+                           Wi    : constant Real := Amount (Amount'First + I);
+                           Ratio : constant Real :=
+                             Ops.Ln (Wi / (Z (Z'First + I) / Sz));
+                        begin
+                           Triv := Triv + Ratio * Ratio;
+                           Sum :=
+                             Sum
+                             + Wi
+                               * (Ops.Ln (Wi)
+                                  + Phi (Phi'First + I)
+                                  - D (D'First + I)
+                                  - 1.0);
+                        end;
+                     end if;
+                  end loop;
+                  if Triv < 1.0E-6 then
+                     Tm := 0.0;
+                  elsif Ops.Is_Finite (Sum) then
+                     Tm := Sum;
+                  else
+                     return E.Nonfinite;
+                  end if;
+                  return (Success, 0, 0, "");
+               end;
+            end if;
+         end;
+         pragma Unreferenced (Step);
+      end loop;
+      return Failure (No_Convergence, "stability trial exceeded 500 steps");
+   end Stability_Trial;
+   function Stability_Test
+     (Mix    : N.Mixture;
+      Z      : N.Real_Array;
+      T, P   : Real;
+      Work   : in out N.Real_Array;
+      Output : in out N.Real_Array) return N.Scalar_Result
+   is
+      Count : constant Natural := M.Count (Mix);
+      Sz    : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+   begin
+      if Sz.Kind /= Success then
+         return Sz;
+      end if;
+      declare
+         Basic : constant Error := Check_Basic (Mix, T, P, 6, Work);
+         F     : constant Natural := Work'First;
+      begin
+         if Basic.Kind /= Success then
+            return E.From_Error (Basic);
+         elsif Output'Length < Count then
+            return E.From_Error (Invalid ("out", "the slice is too short"));
+         end if;
+         declare
+            D       : N.Real_Array renames Work (F .. F + Count - 1);
+            Trial   : N.Real_Array renames
+              Work (F + Count .. F + 6 * Count - 1);
+            Scratch : N.Real_Array renames
+              Work (F + Count .. F + 4 * Count - 1);
+            Amount  : N.Real_Array renames
+              Work (F + 4 * Count .. F + 5 * Count - 1);
+            Fault   : constant Error := Stable_Phi (Mix, Z, T, P, Scratch, D);
+            Best    : Real := Real'Last;
+         begin
+            if Fault.Kind /= Success then
+               return E.From_Error (Fault);
+            end if;
+            Feed_Potential (Z, Sz.Value, D);
+            for Vapor in reverse Boolean loop
+               for I in 0 .. Count - 1 loop
+                  declare
+                     Kv : constant N.Scalar_Result :=
+                       W.Wilson_K
+                         (Mix.Components (Mix.Components'First + I), T, P);
+                     Zi : constant Real := Z (Z'First + I) / Sz.Value;
+                  begin
+                     if Kv.Kind /= Success then
+                        return Kv;
+                     end if;
+                     Amount (Amount'First + I) :=
+                       (if Vapor then Zi * Kv.Value else Zi / Kv.Value);
+                     if not Ops.Is_Finite (Amount (Amount'First + I)) then
+                        return E.From_Error (E.Nonfinite);
+                     end if;
+                  end;
+               end loop;
+               declare
+                  Tm    : Real;
+                  Again : constant Error :=
+                    Stability_Trial (Mix, Z, D, T, P, Trial, Tm);
+               begin
+                  if Again.Kind /= Success then
+                     return E.From_Error (Again);
+                  end if;
+                  if Tm < Best then
+                     Best := Tm;
+                     declare
+                        Sum : Real := 0.0;
+                     begin
+                        for V of Amount loop
+                           Sum := Sum + V;
+                        end loop;
+                        for I in 0 .. Count - 1 loop
+                           Output (Output'First + I) :=
+                             (if Tm = 0.0
+                              then Z (Z'First + I) / Sz.Value
+                              else Amount (Amount'First + I) / Sum);
+                        end loop;
+                     end;
+                  end if;
+               end;
+            end loop;
+            return E.Value (Best);
+         end;
+      end;
+   end Stability_Test;
 end Ricemath_Cubic_Eos.Fugacity;

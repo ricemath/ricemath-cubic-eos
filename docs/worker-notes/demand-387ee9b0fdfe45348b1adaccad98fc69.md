@@ -3,3 +3,4 @@ Added Pressure_Alpha/Z_Alpha/Ln_Phi_Alpha to Alpha pkg + replay tests in alpha_t
 Pure alpha trio builds; AUnit alpha OK (fugacity f32 'amount scaling' fails, not touched by me). Next: coverage test, commit, mixture_*_alpha
 Added mixture alpha trio in Ada (not yet built); adding replay in alpha_tests.adb
 Mixture alpha trio done+tested; OPEN=10. Next: saturation_pressure etc. (fugacity.rs)
+Wrote Fugacity.Tangent_Plane_Distance/Stability_Test (building next)
