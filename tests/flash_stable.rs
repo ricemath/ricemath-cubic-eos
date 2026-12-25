@@ -1,5 +1,7 @@
 //! Given/When/Then checks for the stability-screened PT flash.
 mod common;
+mod tool_present;
+
 use ricemath_cubic_eos::flash_stable::pt_flash_stable;
 use ricemath_cubic_eos::{Error, FlashPhase, Float, Mixture};
 
@@ -171,6 +173,9 @@ fn stable_and_zero_support() {
 /// Given a Rust-only extension, when user pages are checked, then other languages keep their API.
 #[test]
 fn rust_only_documentation() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args([
             "-I",

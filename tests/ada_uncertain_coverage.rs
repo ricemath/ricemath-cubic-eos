@@ -1,5 +1,7 @@
 //! The Ada coverage checker `tools/check_ada_uncertain.py`, run on small fixture trees.
 
+mod tool_present;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -41,6 +43,9 @@ fn check(inc: &Path, ada: &Path) -> (bool, String) {
 
 #[test]
 fn given_a_complete_tree_when_checked_then_exit_zero() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (inc, ada) = tree(
         "complete",
         "function Foo (X : Real) return R;\nfunction Bar (X : Real) return R;\n",
@@ -51,6 +56,9 @@ fn given_a_complete_tree_when_checked_then_exit_zero() {
 
 #[test]
 fn given_a_removed_form_when_checked_then_nonzero_and_name_printed() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (inc, ada) = tree("removed", "function Foo (X : Real) return R;\n");
     let (ok, out) = check(&inc, &ada);
     assert!(!ok);
@@ -59,6 +67,9 @@ fn given_a_removed_form_when_checked_then_nonzero_and_name_printed() {
 
 #[test]
 fn given_two_missing_forms_when_checked_then_names_are_in_order() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (inc, ada) = tree("both", "-- nothing\n");
     let (ok, out) = check(&inc, &ada);
     assert!(!ok);

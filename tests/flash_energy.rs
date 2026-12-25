@@ -1,4 +1,6 @@
 //! Given caloric targets, recover temperature and phase equilibrium without allocation.
+mod tool_present;
+
 use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
 use ricemath_cubic_eos::{Component, Family, Mixture};
 
@@ -415,6 +417,9 @@ fn given_pure_feed_with_zero_component_when_in_dome_then_inactive_data_has_no_ef
 
 #[test]
 fn given_rust_only_function_docs_when_checked_then_other_languages_need_no_stub() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_pages.py");
     let output = std::process::Command::new("python3")
         .args([

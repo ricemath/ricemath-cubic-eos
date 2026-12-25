@@ -9,12 +9,10 @@ use ricemath_cubic_eos::uncertain::{Propagated, UncertainError};
 use std::path::Path;
 use std::process::Command;
 
-fn have(tool: &str) -> bool {
-    Command::new(tool).arg("--version").output().is_ok()
-}
+mod tool_present;
 
 fn run_example() -> Option<String> {
-    if !have("gprbuild") {
+    if !tool_present::tool_present("gprbuild", "--version") {
         return None;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

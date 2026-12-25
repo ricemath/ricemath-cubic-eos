@@ -1,5 +1,7 @@
 //! Tests of the asymmetric, temperature-dependent kij and the Huron-Vidal and Wong-Sandler rules.
 
+mod tool_present;
+
 use ricemath_cubic_eos::mixing_ge::{
     GE_WORK, GeParams, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
     wong_sandler_params,
@@ -273,6 +275,9 @@ fn huron_vidal_rejects_nonpositive_a() {
 /// Given Rust-only mixing rules, when pages are checked, then availability and footers agree.
 #[test]
 fn mixing_rule_documentation_pages() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args([
             "-I",

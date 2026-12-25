@@ -1,4 +1,6 @@
 //! Compiles and runs the Java compatibility and uncertainty replay tests when a JDK is present.
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -16,6 +18,12 @@ fn lib() -> Option<PathBuf> {
 
 fn run(class: &str, extra: &[&str]) {
     let Some(lib) = lib() else { return };
+    if !tool_present::tool_present("javac", "--version") {
+        return;
+    }
+    if !tool_present::tool_present("java", "-version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = std::env::temp_dir().join(format!("cubiceos_java_compat_classes_{class}"));
     let main = root.join("java/src/main/java/com/ricemath/cubiceos");
@@ -26,14 +34,12 @@ fn run(class: &str, extra: &[&str]) {
         .collect();
     sources.push(test.join("CompatTest.java"));
     sources.push(test.join("UncertainReplayTest.java"));
-    let Ok(status) = Command::new("javac")
+    let status = Command::new("javac")
         .args(["--release", "22", "-Xlint:all", "-Werror", "-d"])
         .arg(&out)
         .args(&sources)
         .status()
-    else {
-        return;
-    };
+        .expect("run javac");
     assert!(status.success());
     let run = Command::new("java")
         .arg("--enable-native-access=ALL-UNNAMED")

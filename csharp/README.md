@@ -484,6 +484,114 @@ Not in C#: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_
 **Result:** Pressure in Pa and the normalized new-phase composition in x.  
 **It fails when:** An input breaks a stated rule, a model result is unavailable or nonfinite, a multi-component solution has trivial K values, or 500 updates do not converge; one component requires t < tc.  
 **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
+### pt_flash_stable
+
+**C#:** `CubicEos.PtFlashStable(Mixture<double> mixture, ReadOnlySpan<double> z, double t, double p)` returns `PtFlashStableResult<double>`  
+
+**In plain words:** Finds liquid and vapor compositions at a set temperature and pressure after checking the feed for instability.
+
+**Inputs:** A valid mixture; the feed amounts `z` (finite, not negative, with a sum above 0); `t` (K) and `p` (Pa), both finite and above 0.
+
+**Result:** The vapor fraction, the roots and the iteration count, the phase code, and the liquid and vapor compositions. A feed that the stability check finds stable gives a single phase, a vapor fraction that is not a number, and the feed as both compositions.
+
+**It fails when:** An input is not valid, a property is not available, or the stability check or the split does not converge within 500 steps. The call throws `CubicEosException`.
+
+### alpha_derivs
+
+**C#:** `CubicEos.AlphaDerivs(int form, double f1, double f2, double f3, double tc, double t)` returns `Derivatives<double>`  
+
+**In plain words:** Calculates how the attraction multiplier changes with temperature for a chosen alpha form.
+
+**Inputs:** `form` (no unit): 0 for Redlich-Kwong 1949, 1 for Twu or 2 for Mathias-Copeman; `f1`, `f2` and `f3` are the finite dimensionless parameters of that form; `tc` (K) and `t` (K) are finite and above 0.
+
+**Result:** Three values: alpha without unit, its first derivative in 1/K and its second derivative in 1/K².
+
+**It fails when:** The temperature or a parameter is not valid, the Mathias-Copeman root factor is not positive, or a result is not finite. The call throws `CubicEosException`.
+
+### pure_a_derivs
+
+**C#:** `CubicEos.PureADerivs(Family family, int form, double f1, double f2, double f3, Component<double> comp, double t)` returns `Derivatives<double>`  
+
+**In plain words:** Calculates attraction and its temperature changes for one substance using a chosen alpha form.
+
+**Inputs:** `family` (no unit), `form`, `f1`, `f2` and `f3` as for `alpha_derivs`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), and `t` (K), finite and above 0.
+
+**Result:** Three values: the attraction a in Pa m⁶/mol², its first derivative in Pa m⁶/(mol² K) and its second derivative in Pa m⁶/(mol² K²).
+
+**It fails when:** The component, the temperature or a form parameter is not valid, the root factor is not positive, or a result is not finite. The call throws `CubicEosException`.
+
+### pressure_alpha
+
+**C#:** `CubicEos.PressureAlpha(Family family, int form, double f1, double f2, double f3, Component<double> comp, double t, double v)` returns `double`  
+
+**In plain words:** Calculates the pressure of one substance using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K, finite and above 0) and the molar volume `v` (m³/mol, finite and larger than the co-volume b).
+
+**Result:** The pressure in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** The component, the temperature, a form parameter or the volume is not valid, or a result is not finite. The call throws `CubicEosException`.
+
+### z_alpha
+
+**C#:** `CubicEos.ZAlpha(Family family, int form, double f1, double f2, double f3, Component<double> comp, double t, double p, Phase phase)` returns `double`  
+
+**In plain words:** Finds the volume ratio of one substance to an ideal gas using a chosen alpha form.
+
+**Inputs:** `family`, `form`, `f1`, `f2`, `f3`, a component `comp` (`tc` in K, `pc` in Pa and `omega` without unit, in [-1, 3]), `t` (K) and `p` (Pa), both finite and above 0, and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the chosen phase, without unit.
+
+**It fails when:** An input or the root factor is not valid, a result is not finite, or no physical root exists. The call throws `CubicEosException`.
+
+### ln_phi_alpha
+
+**C#:** `CubicEos.LnPhiAlpha(Family family, int form, double f1, double f2, double f3, Component<double> comp, double t, double p, Phase phase)` returns `double`  
+
+**In plain words:** Calculates a correction for the tendency of one substance to leave a phase using a chosen alpha form.
+
+**Inputs:** The same `family`, `form`, `f1`, `f2`, `f3`, component, `t` (K), `p` (Pa) and `phase` as `z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient and the compressibility factor Z, both without unit.
+
+**It fails when:** An input is not valid, a result is not finite, or no physical root exists. The call throws `CubicEosException`.
+
+### mixture_pressure_alpha
+
+**C#:** `CubicEos.MixturePressureAlpha(Mixture<double> mixture, ReadOnlySpan<double> forms, ReadOnlySpan<double> x, double t, double v)` returns `double`  
+
+**In plain words:** Calculates mixture pressure with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms`, which holds 4 numbers for each component (form, f1, f2, f3); the amounts `x` (one for each component, finite, not negative, with a sum above 0); `t` (K, finite and above 0); and the molar volume `v` (m³/mol, finite and larger than the b of the mixture).
+
+**Result:** The pressure of the mixture in Pa. A finite negative model pressure can be returned.
+
+**It fails when:** An amount, the temperature, a form parameter or the volume is not valid, a table is too short, or a result is not finite. The call throws `CubicEosException`.
+
+### mixture_z_alpha
+
+**C#:** `CubicEos.MixtureZAlpha(Mixture<double> mixture, ReadOnlySpan<double> forms, ReadOnlySpan<double> x, double t, double p, Phase phase)` returns `double`  
+
+**In plain words:** Finds the volume ratio of a mixture to an ideal gas with a chosen alpha form for each substance.
+
+**Inputs:** A valid mixture; `forms` and `x` as for `mixture_pressure_alpha`; `t` (K) and `p` (Pa), both finite and above 0; and `phase` (liquid, vapor or stable).
+
+**Result:** The compressibility factor Z of the mixture for the chosen phase, without unit.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. The call throws `CubicEosException`.
+
+### mixture_ln_phi_alpha
+
+**C#:** `CubicEos.MixtureLnPhiAlpha(Mixture<double> mixture, ReadOnlySpan<double> forms, ReadOnlySpan<double> x, double t, double p, Phase phase)` returns `double[]`  
+
+**In plain words:** Calculates phase corrections for every substance in a mixture using chosen alpha forms.
+
+**Inputs:** The mixture, `forms`, `x`, `t`, `p` and `phase` of `mixture_z_alpha`.
+
+**Result:** The natural logarithm of the fugacity coefficient of each component, without unit, and the compressibility factor Z of the mixture.
+
+**It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. The call throws `CubicEosException`.
+
 ### mixtureCheck
 **C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)  
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.

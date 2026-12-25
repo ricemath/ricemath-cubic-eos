@@ -1,6 +1,8 @@
 //! Gate test: the real C header and the real `ada/` tree. Every function with an uncertainty form
 //! in the header has a same-name Ada form, or is in `EXCEPTIONS` with a real reason.
 
+mod tool_present;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -103,6 +105,9 @@ fn copy_dir(from: &Path, to: &Path) {
 
 #[test]
 fn real_tree_is_complete() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let inc = root().join("capi/include");
     let ada = root().join("ada");
     let (_, missing) = run(&[&inc, &ada]);
@@ -115,6 +120,9 @@ fn real_tree_is_complete() {
 
 #[test]
 fn removed_form_in_a_copy_fails_and_names_it() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let inc = root().join("capi/include");
     let (_, a) = names(&inc, &root().join("ada"));
     let victim = a.iter().next().expect("one Ada form").clone();
@@ -163,12 +171,18 @@ fn invalid_exception_entries_fail_and_are_named() {
 
 #[test]
 fn real_exception_list_is_valid() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (h, a) = names(&root().join("capi/include"), &root().join("ada"));
     assert_eq!(invalid(EXCEPTIONS, &h, &a), Vec::<String>::new());
 }
 
 #[test]
 fn user_page_names_the_existing_forms_and_both_examples() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/ada.md")).expect("docs/ada.md");
     let (_, a) = names(&root().join("capi/include"), &root().join("ada"));
     for n in &a {
