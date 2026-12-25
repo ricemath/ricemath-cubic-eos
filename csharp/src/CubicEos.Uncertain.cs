@@ -151,7 +151,7 @@ public static unsafe partial class CubicEos
         return Propagate(inputs, outputs, value, stdDev, corr,
             (v, s, k, ov, os, og, note, d) => ((delegate* unmanaged[Cdecl]<int, int, double*, double*, double*, double*, double*, double*, int*, NativeErrorDetail*, int>)fn)((int)family, (int)phase, v, s, k, ov, os, og, note, d));
     }
-    public static UncertainResult ZPhase(Family family, Phase phase, Measured a, Measured b)
+    public static UncertainResult ZPhase(Family family, Measured a, Measured b, Phase phase)
     {
         Split(out double[] pv, out double[] ps, a, b);
         return Only(ZPhasePropagate(family, phase, pv, ps));
@@ -207,7 +207,7 @@ public static unsafe partial class CubicEos
         return Propagate(inputs, outputs, value, stdDev, corr,
             (v, s, k, ov, os, og, note, d) => ((delegate* unmanaged[Cdecl]<int, int, double, double, double, int, double*, double*, double*, double*, double*, double*, int*, NativeErrorDetail*, int>)fn)((int)family, form, f1, f2, f3, (int)phase, v, s, k, ov, os, og, note, d));
     }
-    public static UncertainResult ZAlpha(Family family, int form, double f1, double f2, double f3, Phase phase, Component<Measured> comp, Measured t, Measured p)
+    public static UncertainResult ZAlpha(Family family, int form, double f1, double f2, double f3, Component<Measured> comp, Measured t, Measured p, Phase phase)
     {
         Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
         return Only(ZAlphaPropagate(family, form, f1, f2, f3, phase, pv, ps));
@@ -221,7 +221,7 @@ public static unsafe partial class CubicEos
         return Propagate(inputs, outputs, value, stdDev, corr,
             (v, s, k, ov, os, og, note, d) => ((delegate* unmanaged[Cdecl]<int, int, double, double, double, int, double*, double*, double*, double*, double*, double*, int*, NativeErrorDetail*, int>)fn)((int)family, form, f1, f2, f3, (int)phase, v, s, k, ov, os, og, note, d));
     }
-    public static UncertainResult[] LnPhiAlpha(Family family, int form, double f1, double f2, double f3, Phase phase, Component<Measured> comp, Measured t, Measured p)
+    public static UncertainResult[] LnPhiAlpha(Family family, int form, double f1, double f2, double f3, Component<Measured> comp, Measured t, Measured p, Phase phase)
     {
         Split(out double[] pv, out double[] ps, comp.Tc, comp.Pc, comp.Omega, t, p);
         return LnPhiAlphaPropagate(family, form, f1, f2, f3, phase, pv, ps);
