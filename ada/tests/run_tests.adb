@@ -134,6 +134,7 @@ with Fixture_Tests;
 with Mixing_Rr_Tests;
 with Wilson_Tests;
 with Wilson_Saturation_Tests;
+with Wilson_Flash_Tests;
 with Fugacity_Tests;
 with Flash_Tests;
 with Alpha_Tests;
@@ -146,6 +147,8 @@ procedure Run_Tests is
    package Wilson_Caller is new AUnit.Test_Caller (Wilson_Tests.Test);
    package Wilson_Sat_Caller is new
      AUnit.Test_Caller (Wilson_Saturation_Tests.Test);
+   package Wilson_Flash_Caller is new
+     AUnit.Test_Caller (Wilson_Flash_Tests.Test);
    package Fugacity_Caller is new AUnit.Test_Caller (Fugacity_Tests.Test);
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
    package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
@@ -207,6 +210,14 @@ procedure Run_Tests is
         (Wilson_Sat_Caller.Create
            ("Given f32 Wilson T rows, when replayed, then bounds hold",
             Wilson_Saturation_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Wilson_Flash_Caller.Create
+           ("Given f64 Wilson flash rows, when replayed, then bounds hold",
+            Wilson_Flash_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Wilson_Flash_Caller.Create
+           ("Given f32 Wilson flash rows, when replayed, then bounds hold",
+            Wilson_Flash_Tests.Replay_F32'Access));
       Result.Add_Test
         (Fugacity_Caller.Create
            ("Given f64 fugacity rows, when replayed, then bounds hold",
