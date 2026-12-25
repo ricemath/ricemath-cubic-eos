@@ -4,8 +4,8 @@ test_that("every function of the C header is exported", {
   header <- readLines(file.path(include, "ricemath_cubiceos.h"))
   names <- sub("^int32_t rm_cubiceos_([a-z0-9_]+)\\(.*$", "\\1",
                grep("^int32_t rm_cubiceos_", header, value = TRUE))
-  # The phase envelope exports need caller buffers; their R wrappers belong to a later task.
-  later <- c("phase_envelope", "phase_envelope_with_options", "full_phase_envelope", "phase_envelope_size")
+  # The size helper is for callers of the C library; R sizes its buffers itself.
+  later <- "phase_envelope_size"
   names <- setdiff(names[!grepl("_f32$", names)], c("error_kind", later))
   expect_gt(length(names), 30L)
   expect_setequal(setdiff(names, getNamespaceExports("cubiceos")), character(0))
