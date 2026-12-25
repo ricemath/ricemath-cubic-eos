@@ -6,7 +6,7 @@ with Ricemath_Cubic_Eos.Fugacity;
 package body Pure_Saturation_Tests is
    use Ricemath_Cubic_Eos;
    use AUnit.Assertions;
-   --  Port of the replay of tests/pure_saturation.rs over pure_saturation*.tsv.
+   --  Port of the replay of tests/pure_saturation.rs.
    generic
       type Real is digits <>;
    procedure Run (Path : String);
@@ -30,8 +30,21 @@ package body Pure_Saturation_Tests is
          Arg   : constant Real := Real (Number (Rows, Row, 6));
          Kind  : constant String := Field (Rows, Row, 8);
          Zl, Zv : Real;
-         Fault  : Error := (Success, 0, 0, "");
+         Kd     : Status_Kind := Success;
+         Text   : String (1 .. 80) := [others => ' '];
+         Len    : Natural := 0;
          Got    : Real := 0.0;
+         procedure Keep (Fault : Error);
+         procedure Keep (Fault : Error) is
+            Label : constant String :=
+              (if Fault.Kind = Invalid_Input
+               then "InvalidInput:" & Fault.Name
+               else "");
+         begin
+            Kd := Fault.Kind;
+            Len := Label'Length;
+            Text (1 .. Len) := Label;
+         end Keep;
       begin
          if Name = "saturation_pressure" then
             declare
@@ -41,7 +54,7 @@ package body Pure_Saturation_Tests is
                if R.Kind = Success then
                   Got := R.Value;
                else
-                  Fault := R.Fault;
+                  Keep (R.Fault);
                end if;
             end;
          elsif Name = "saturation_temperature" then
@@ -52,16 +65,16 @@ package body Pure_Saturation_Tests is
                if R.Kind = Success then
                   Got := R.Value;
                else
-                  Fault := R.Fault;
+                  Keep (R.Fault);
                end if;
             end;
          else
-            Fault := F.Saturation_Z (Model, Comp, Arg, Zl, Zv);
+            Keep (F.Saturation_Z (Model, Comp, Arg, Zl, Zv));
             Got := (if Number (Rows, Row, 7) = 0.0 then Zl else Zv);
          end if;
          Seen := Seen + 1;
          if Kind = "-" then
-            Assert (Fault.Kind = Success, "value row" & Row'Image);
+            Assert (Kd = Success, "value row" & Row'Image);
             declare
                Bound : constant Long_Float :=
                  Number (Rows, Row, 11)
@@ -73,11 +86,10 @@ package body Pure_Saturation_Tests is
                end if;
             end;
          elsif Kind = "NoValue" then
-            Assert (Fault.Kind = No_Value, "no value row" & Row'Image);
+            Assert (Kd = No_Value, "no value row" & Row'Image);
          else
             Assert
-              (Fault.Kind = Invalid_Input
-               and then "InvalidInput:" & Fault.Name = Kind,
+              (Kd = Invalid_Input and then Text (1 .. Len) = Kind,
                "error row" & Row'Image);
          end if;
       end Check;

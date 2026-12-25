@@ -8,3 +8,4 @@ Wrote ada/tests/stability_tests.adb (+run_tests registration); building
 Stability_Test + Tangent_Plane_Distance done+tested (f64,f32). OPEN=8. Next: saturation_*
 Wrote Saturation_Pressure/Z/Temperature in Fugacity; build+test next
 Wrote pure_saturation_tests; building
+Saturation trio done+tested f64/f32. OPEN=5 (ge_params, ge_ln_phi, bubble_pressure, dew_pressure, pt_flash_stable). Stopping soon; PARTIAL.
