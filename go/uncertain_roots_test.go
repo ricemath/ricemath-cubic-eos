@@ -31,7 +31,7 @@ func rootRows(t *testing.T) []rootRow {
 			continue
 		}
 		fam := val(strconv.Atoi(c[1]))
-		which := val(strconv.Atoi(c[3]))
+		which := atoiOrZero(c[3])
 		v := val(strconv.ParseFloat(c[6], 64))
 		rows = append(rows, rootRow{c[0], c[5], Family(fam), which, floats(t, c[4]), floats(t, c[7]), v})
 	}

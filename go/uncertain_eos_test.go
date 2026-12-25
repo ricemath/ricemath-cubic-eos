@@ -3,6 +3,7 @@ package cubiceos
 import (
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -155,4 +156,13 @@ func val[V any](v V, err error) V {
 		panic(err)
 	}
 	return v
+}
+
+// atoiOrZero reads an integer column; a column that holds no integer (no root index) gives 0.
+func atoiOrZero(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0
+	}
+	return n
 }
