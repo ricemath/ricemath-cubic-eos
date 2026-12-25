@@ -12,6 +12,8 @@ use ricemath_cubic_eos::fugacity::{
     SATURATION_WORK, bubble_pressure, dew_pressure, saturation_pressure, saturation_temperature,
     saturation_z, stability_test, tangent_plane_distance,
 };
+use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
+use ricemath_cubic_eos::flash_stable::pt_flash_stable;
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
 use ricemath_cubic_eos::mixing_ge::{
     GE_WORK, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
@@ -569,4 +571,119 @@ pub(crate) fn mixing_ge<T: Float>() -> Result<Vec<Extra>, Error> {
         }
     }
     Ok(NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
+}
+
+/// `ph_flash` and `ps_flash` (`tests/flash_energy.rs`): the temperature, the vapor fraction, the
+/// two roots and both phase compositions. The bound is `abs + rel |o|`, written as `k eps scale`.
+pub(crate) fn flash_energy<T: Float>() -> Result<Vec<Extra>, Error> {
+    let (rel, abs) = if T::MANTISSA_DIGITS == 53 { (2e-8, 1e-8) } else { (3e-3, 3e-4) };
+    let k = rel / T::EPSILON.to_f64();
+    let sc = |v: f64| v.abs() + abs / rel;
+    let (mut ph, mut ps) = (Tally::default(), Tally::default());
+    let text = pick::<T>(
+        include_str!("../../tests/data/flash_energy.tsv"),
+        include_str!("../../tests/data/flash_energy_f32.tsv"),
+    );
+    for f in lines(text) {
+        let c = case(num(field(&f, 2)?)?)?;
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
+        let n = comps.len();
+        let coeffs: Vec<[T; 3]> = (0..n)
+            .map(|i| {
+                let c0 = 30.0 + 5.0 * (i as f64);
+                [T::from_f64(c0), T::from_f64(0.01), T::from_f64(0.00001)]
+            })
+            .collect();
+        let cp: Vec<IdealGasCp<'_, T>> = coeffs
+            .iter()
+            .enumerate()
+            .map(|(i, coefficients)| IdealGasCp {
+                coefficients,
+                t_ref: T::from_f64(300.0),
+                p_ref: T::from_f64(1e5),
+                h_ref: T::from_f64(100.0 * (i as f64)),
+                s_ref: T::from_f64(i as f64),
+            })
+            .collect();
+        let t = num(field(&f, 4)?)?;
+        let input = EnergyFlashInput {
+            p: T::from_f64(num(field(&f, 5)?)?),
+            target: T::from_f64(num(field(&f, 6)?)?),
+            t_min: T::from_f64(t * 0.95),
+            t_max: T::from_f64(t * 1.05),
+        };
+        let mut work = vec![T::ZERO; 6 * n];
+        let mut x = vec![T::from_f64(-1.0); n + 1];
+        let mut y = x.clone();
+        let z = c.x::<T>();
+        let entropy = field(&f, 0)? == "ps_flash";
+        let r = if entropy {
+            ps_flash(&mix, &z, &cp, input, &mut work, &mut x, &mut y)?
+        } else {
+            ph_flash(&mix, &z, &cp, input, &mut work, &mut x, &mut y)?
+        };
+        let tally = if entropy { &mut ps } else { &mut ph };
+        tally.report.rows += 1;
+        for (got, col) in [
+            (r.t.to_f64(), 4),
+            (r.flash.v.to_f64(), 8),
+            (r.flash.z_liquid.to_f64(), 9),
+            (r.flash.z_vapor.to_f64(), 10),
+        ] {
+            let o = if col == 4 { t } else { num(field(&f, col)?)? };
+            tally.check::<T>(got, o, sc(o), k)?;
+        }
+        for (actual, col) in [(&x, 11), (&y, 12)] {
+            for (got, want) in actual.iter().zip(field(&f, col)?.split('~')) {
+                let o = num(want)?;
+                tally.check::<T>(got.to_f64(), o, sc(o), k)?;
+            }
+        }
+    }
+    Ok(vec![ph.finish("ph_flash"), ps.finish("ps_flash")])
+}
+
+/// `pt_flash_stable` (`tests/flash_stable.rs`, `tests/data/flash_stable.tsv`).
+pub(crate) fn flash_stable<T: Float>() -> Result<Vec<Extra>, Error> {
+    let precision = if T::MANTISSA_DIGITS == 53 { "64" } else { "32" };
+    let mut tally = Tally::default();
+    for f in lines(include_str!("../../tests/data/flash_stable.tsv")) {
+        if field(&f, 5)? != precision {
+            continue;
+        }
+        let c = case(num(field(&f, 2)?)?)?;
+        let comps = c.comps::<T>();
+        let kij = c.kij::<T>();
+        let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
+        let n = comps.len();
+        let (mut work, mut x, mut y) = (vec![T::ZERO; n * n + 12 * n], vec![T::ZERO; n], vec![T::ZERO; n]);
+        let r = pt_flash_stable(
+            &mix,
+            &c.x::<T>(),
+            T::from_f64(num(field(&f, 3)?)?),
+            T::from_f64(num(field(&f, 4)?)?),
+            &mut work,
+            &mut x,
+            &mut y,
+        )?;
+        let k = num(field(&f, 6)?)?;
+        let actual: Vec<f64> = [r.v, r.z_liquid, r.z_vapor]
+            .into_iter()
+            .chain(x)
+            .chain(y)
+            .map(Float::to_f64)
+            .collect();
+        tally.report.rows += 1;
+        for (col, is_x) in [(7, false), (8, true)] {
+            for (a, b) in actual.iter().zip(nums(field(&f, col)?)?) {
+                tally.check::<T>(*a, b, b.abs(), k)?;
+            }
+            if is_x {
+                tally.report.x_rows += 1;
+            }
+        }
+    }
+    Ok(vec![tally.finish("pt_flash_stable")])
 }
