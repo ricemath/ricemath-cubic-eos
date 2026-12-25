@@ -54,6 +54,7 @@ int rmref_alpha_load(const char *path)
         double *v = g_alpha[g_alpha_rows];
         int nc;
         int nx;
+        int ncv;
         int i;
         int k;
         line[strcspn(line, "\r\n")] = '\0';
@@ -75,8 +76,8 @@ int rmref_alpha_load(const char *path)
         nc = split(f[6], ';', cs, 4);
         v[6] = nc;
         for (i = 0; i < nc; i++) {
-            split(cs[i], ':', cv, 3);
-            for (k = 0; k < 3; k++) {
+            ncv = split(cs[i], ':', cv, 3);
+            for (k = 0; k < ncv && k < 3; k++) {
                 v[14 + 3 * i + k] = atof(cv[k]);
             }
         }

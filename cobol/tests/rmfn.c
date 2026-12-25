@@ -1,4 +1,4 @@
-/* Reads the reference rows of tests/data/*.tsv and the cases of tests/fixtures/cases.tsv for the COBOL function test. */
+/* Reads the reference rows of tests/data/ (the .tsv files) and the cases of tests/fixtures/cases.tsv for the COBOL function test. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

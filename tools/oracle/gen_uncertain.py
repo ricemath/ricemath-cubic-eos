@@ -34,6 +34,7 @@ U = ["1.0", "20000.0", "0.005", "0.5"]
 
 
 def row(family: int, k: int, linked: int) -> str:
+    """Give one reference row of the family, state index k and link flag."""
     x = [
         mp.mpf(400 + 10 * k),
         mp.mpf(4_000_000 + 100_000 * k),
@@ -68,6 +69,7 @@ def row(family: int, k: int, linked: int) -> str:
 
 
 def main() -> None:
+    """Write the reference table."""
     head = (
         f"# generator: tools/oracle/gen_uncertain.py 1.0; python {platform.python_version()}; "
         f"mpmath {mpmath.__version__}; route O: mpmath {DIGITS} digits, gradient by mpmath.diff\n"
@@ -94,7 +96,7 @@ def main() -> None:
     for fam in (0, 1, 2):
         for k in range(6):
             for linked in (0, 1):
-                lines.append(row(fam, k, linked) + "\n")
+                lines.extend([row(fam, k, linked) + "\n"])
     OUT.write_text("".join(lines))
 
 
