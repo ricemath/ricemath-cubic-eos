@@ -27,10 +27,11 @@ def test_four_threads_equal_serial() -> None:
 
 def test_import_keeps_gil_off() -> None:
     """Given the GIL is off before the import, then it is still off after it."""
-    if not hasattr(sys, "_is_gil_enabled"):
+    gil_enabled = getattr(sys, "_is_gil_enabled", None)
+    if gil_enabled is None:
         pytest.skip("this Python has no sys._is_gil_enabled")
-    if sys._is_gil_enabled():
+    if gil_enabled():
         pytest.skip("the GIL is on before the import")
     sys.modules.pop("pyrmathcubiceos._native_pyo3", None)
     importlib.import_module("pyrmathcubiceos._native_pyo3")
-    assert not sys._is_gil_enabled(), "the import turned the GIL on"
+    assert not gil_enabled(), "the import turned the GIL on"
