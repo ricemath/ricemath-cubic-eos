@@ -18,6 +18,9 @@ internal static class Program
 
         Run("coverage", () => Coverage(args[0], args[1]));
         Run("replay", () => Replay.Run(args[2]));
+        Run("plain calls", UncertainTests.PlainCalls);
+        Run("uncertain behavior", UncertainTests.Behavior);
+        Run("uncertain replay", () => UncertainTests.Replay(Path.Combine(Path.GetDirectoryName(args[1])!, "..", "tests", "data", "uncertain_reference.tsv")));
         Run("errors", Errors);
         Run("threads", Threads);
         Console.WriteLine(failures == 0 ? "csharp tests: all passed" : $"csharp tests: {failures} failed");
