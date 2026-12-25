@@ -97,8 +97,9 @@ fn docs_have_the_prebuilt_section() {
 fn matrix_has_ten_entries_with_levels() {
     let t = read(".github/workflows/c-release.yml");
     let build = t.split("\n  release:\n").next().unwrap_or("");
-    assert_eq!(build.matches("\n          - target: ").count(), 10);
+    assert_eq!(build.matches("\n          - target: ").count() + build.matches("\n          - { target: ").count(), 10);
     assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: baseline }").count(), 1);
     for level in ["x86-64-v3", "x86-64-v4"] {
         assert_eq!(build.matches(&format!("level: {level}")).count(), 2);
     }

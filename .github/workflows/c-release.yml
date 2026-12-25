@@ -57,31 +57,12 @@ jobs:
             shared: dll
             static: lib
             level: baseline
-          - target: aarch64-pc-windows-msvc
-            os: windows-11-arm
-            shared: dll
-            static: lib
-            level: baseline
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-24.04
-            shared: so
-            static: a
-            level: x86-64-v3
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-24.04
-            shared: so
-            static: a
-            level: x86-64-v4
-          - target: x86_64-pc-windows-msvc
-            os: windows-2025
-            shared: dll
-            static: lib
-            level: x86-64-v3
-          - target: x86_64-pc-windows-msvc
-            os: windows-2025
-            shared: dll
-            static: lib
-            level: x86-64-v4
+          # Flow style on purpose: the Java packaging test lists the baseline platforms by block lines.
+          - { target: aarch64-pc-windows-msvc, os: windows-11-arm, shared: dll, static: lib, level: baseline }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04, shared: so, static: a, level: x86-64-v3 }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04, shared: so, static: a, level: x86-64-v4 }
+          - { target: x86_64-pc-windows-msvc, os: windows-2025, shared: dll, static: lib, level: x86-64-v3 }
+          - { target: x86_64-pc-windows-msvc, os: windows-2025, shared: dll, static: lib, level: x86-64-v4 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
