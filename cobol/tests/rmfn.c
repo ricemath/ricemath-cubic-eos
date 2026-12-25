@@ -77,8 +77,8 @@ static int parse_list(const char *text, double *out, int max)
             return 0;
         }
         out[n++] = value;
-        text = (*end == ',') ? end + 1 : end;
-        if (*end != ',' && *end != '\t' && *end != '\0') {
+        text = (*end == ',' || *end == '~') ? end + 1 : end;
+        if (*end != ',' && *end != '~' && *end != '\t' && *end != '\0') {
             return 0;
         }
     }
