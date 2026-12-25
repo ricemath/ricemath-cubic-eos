@@ -94,6 +94,35 @@ is
                Out_Eval.G (2) := -S * M / St;
             end;
 
+         when 5      =>
+            Out_Eval.Val :=
+              Ops.To_F64 (E.Omega_B (Model))
+              * N.Gas_Constant_64 * X (1) / X (2);
+            Out_Eval.G (1) := Out_Eval.Val / X (1);
+            Out_Eval.G (2) := -Out_Eval.Val / X (2);
+
+         when 4      =>
+            M_Poly (Model, X (3), Hi, M, Dm);
+            declare
+               Rtc : constant Long_Float := N.Gas_Constant_64 * X (1);
+               Ac  : constant Long_Float :=
+                 Ops.To_F64 (E.Omega_A (Model)) * Rtc * Rtc / X (2);
+               St  : constant Long_Float := LF.Sqrt (X (4) / X (1));
+               Rt  : constant Long_Float := LF.Sqrt (X (1) * X (4));
+               S   : constant Long_Float := 1.0 + M * (1.0 - St);
+               D   : constant Long_Float := -Ac * M * S / Rt;
+               S_Tc : constant Long_Float :=
+                 M * X (4) / (2.0 * St * X (1) * X (1));
+            begin
+               Out_Eval.Val := D;
+               Out_Eval.G (1) := 1.5 * D / X (1) + (-Ac * M / Rt) * S_Tc;
+               Out_Eval.G (2) := -D / X (2);
+               Out_Eval.G (3) :=
+                 -Ac / Rt * (Dm * S + M * Dm * (1.0 - St));
+               Out_Eval.G (4) :=
+                 -D / (2.0 * X (4)) + Ac * M * M / (2.0 * X (1) * X (4));
+            end;
+
          when others =>
             M_Poly (Model, X (3), Hi, M, Dm);
             declare
@@ -157,7 +186,7 @@ is
       Lasts : Last_Array;
       Corr  : N.Real_Array) return Result
    is
-      Om_Index : constant Positive := (if Which = 3 then 3 else 1);
+      Om_Index : constant Positive := (if Which >= 3 then 3 else 1);
    begin
       for I in 1 .. Count loop
          if not Ops.Is_Finite (Ops.From_F64 (U1 (I))) or else U1 (I) < 0.0 then
@@ -176,6 +205,19 @@ is
               when 1      => E.M_Factor (Model, Ops.From_F64 (X (1))),
               when 2      =>
                 E.Alpha (Model, Ops.From_F64 (X (1)), Ops.From_F64 (X (2))),
+              when 4      =>
+                E.Pure_Da_Dt
+                  (Model,
+                   (Ops.From_F64 (X (1)),
+                    Ops.From_F64 (X (2)),
+                    Ops.From_F64 (X (3))),
+                   Ops.From_F64 (X (4))),
+              when 5      =>
+                E.Pure_B
+                  (Model,
+                   (Ops.From_F64 (X (1)),
+                    Ops.From_F64 (X (2)),
+                    Ops.From_F64 (X (3)))),
               when others =>
                 E.Pure_A
                   (Model,
@@ -216,7 +258,8 @@ is
                end;
             end loop;
             --  Seam: the PR78 polynomial switches within 2 std_dev of omega.
-            if Model = Pr78
+            if Which /= 5
+              and then Model = Pr78
               and then U1 (Om_Index) > 0.0
               and then abs (X (Om_Index) - Switch) <= 2.0 * U1 (Om_Index)
             then
@@ -365,6 +408,47 @@ is
            Ops.To_F64 (Comp.Pc.Std_Dev),
            Ops.To_F64 (Comp.Omega.Std_Dev),
            Ops.To_F64 (T.Std_Dev)],
+          Names_P,
+          Last_P,
+          Corr));
+
+   function Pure_Da_Dt
+     (Model : Family;
+      Comp  : Measured_Component;
+      T     : Measured;
+      Corr  : N.Real_Array := No_Correlation) return Result
+   is (Compute
+         (4,
+          Model,
+          4,
+          [Ops.To_F64 (Comp.Tc.Value),
+           Ops.To_F64 (Comp.Pc.Value),
+           Ops.To_F64 (Comp.Omega.Value),
+           Ops.To_F64 (T.Value)],
+          [Ops.To_F64 (Comp.Tc.Std_Dev),
+           Ops.To_F64 (Comp.Pc.Std_Dev),
+           Ops.To_F64 (Comp.Omega.Std_Dev),
+           Ops.To_F64 (T.Std_Dev)],
+          Names_P,
+          Last_P,
+          Corr));
+
+   function Pure_B
+     (Model : Family;
+      Comp  : Measured_Component;
+      Corr  : N.Real_Array := No_Correlation) return Result
+   is (Compute
+         (5,
+          Model,
+          3,
+          [Ops.To_F64 (Comp.Tc.Value),
+           Ops.To_F64 (Comp.Pc.Value),
+           Ops.To_F64 (Comp.Omega.Value),
+           0.0],
+          [Ops.To_F64 (Comp.Tc.Std_Dev),
+           Ops.To_F64 (Comp.Pc.Std_Dev),
+           Ops.To_F64 (Comp.Omega.Std_Dev),
+           0.0],
           Names_P,
           Last_P,
           Corr));
