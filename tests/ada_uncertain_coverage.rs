@@ -11,7 +11,10 @@ int32_t rm_cubiceos_bar_propagate_f32(const float *v, float *o);\n\
 int32_t rm_cubiceos_plain(int32_t a);\n";
 
 fn tree(name: &str, ada_spec: &str) -> (PathBuf, PathBuf) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join("ada_cov_fixture").join(name);
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target")
+        .join("ada_cov_fixture")
+        .join(name);
     let inc = root.join("include");
     let src = root.join("ada").join("src");
     fs::create_dir_all(&inc).expect("mkdir include");
@@ -30,12 +33,18 @@ fn check(inc: &Path, ada: &Path) -> (bool, String) {
         .current_dir(root)
         .output()
         .expect("run python3");
-    (out.status.success(), String::from_utf8(out.stdout).expect("utf8"))
+    (
+        out.status.success(),
+        String::from_utf8(out.stdout).expect("utf8"),
+    )
 }
 
 #[test]
 fn given_a_complete_tree_when_checked_then_exit_zero() {
-    let (inc, ada) = tree("complete", "function Foo (X : Real) return R;\nfunction Bar (X : Real) return R;\n");
+    let (inc, ada) = tree(
+        "complete",
+        "function Foo (X : Real) return R;\nfunction Bar (X : Real) return R;\n",
+    );
     let (ok, out) = check(&inc, &ada);
     assert!(ok && out.is_empty(), "{out}");
 }

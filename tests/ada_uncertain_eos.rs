@@ -1,9 +1,9 @@
 //! Ada measured forms of `M_Factor`, `Alpha` and `Pure_A`: builds the example program and compares
 //! each printed case with the Rust core (value, standard deviation, gradient, note, unavailable).
 
+use ricemath_cubic_eos::Family;
 use ricemath_cubic_eos::eos::{alpha_propagate, m_factor_propagate, pure_a_propagate};
 use ricemath_cubic_eos::uncertain::{Propagated, UncertainError};
-use ricemath_cubic_eos::Family;
 use std::path::Path;
 use std::process::Command;
 
@@ -65,17 +65,40 @@ fn given_measured_inputs_when_ada_runs_then_each_case_matches_the_rust_core() {
     let Some(text) = run_example() else { return };
     let (srk, pr, pr78) = (Family::Srk, Family::Pr, Family::Pr78);
     expect(&text, "m_srk", m_factor_propagate(srk, [0.2], [0.01], None));
-    expect(&text, "m_pr78_seam", m_factor_propagate(pr78, [0.491], [1.0e-9], None));
-    expect(&text, "m_pr78_wide", m_factor_propagate(pr78, [0.491], [0.01], None));
+    expect(
+        &text,
+        "m_pr78_seam",
+        m_factor_propagate(pr78, [0.491], [1.0e-9], None),
+    );
+    expect(
+        &text,
+        "m_pr78_wide",
+        m_factor_propagate(pr78, [0.491], [0.01], None),
+    );
     expect(&text, "m_edge", m_factor_propagate(srk, [2.9], [0.1], None));
-    expect(&text, "bad_dev", m_factor_propagate(srk, [0.2], [-1.0], None));
-    expect(&text, "bad_plain", m_factor_propagate(srk, [7.0], [0.1], None));
+    expect(
+        &text,
+        "bad_dev",
+        m_factor_propagate(srk, [0.2], [-1.0], None),
+    );
+    expect(
+        &text,
+        "bad_plain",
+        m_factor_propagate(srk, [7.0], [0.1], None),
+    );
     let (x, u) = ([0.2, 0.8], [0.01, 0.01]);
     expect(&text, "alpha_pr", alpha_propagate(pr, x, u, None));
     let c2 = [[1.0, 0.5], [0.5, 1.0]];
     expect(&text, "alpha_corr", alpha_propagate(pr, x, u, Some(&c2)));
-    expect(&text, "alpha_edge", alpha_propagate(pr, [0.2, 1.0], [0.01, 0.6], None));
-    let (px, pu) = ([190.564, 4.5992e6, 0.01142, 133.0], [0.5, 1.0e4, 0.002, 1.0]);
+    expect(
+        &text,
+        "alpha_edge",
+        alpha_propagate(pr, [0.2, 1.0], [0.01, 0.6], None),
+    );
+    let (px, pu) = (
+        [190.564, 4.5992e6, 0.01142, 133.0],
+        [0.5, 1.0e4, 0.002, 1.0],
+    );
     expect(&text, "pure_a_srk", pure_a_propagate(srk, px, pu, None));
     let mut c4 = [[0.0; 4]; 4];
     for (i, row) in c4.iter_mut().enumerate() {
@@ -83,6 +106,13 @@ fn given_measured_inputs_when_ada_runs_then_each_case_matches_the_rust_core() {
     }
     c4[0][1] = 0.3;
     c4[1][0] = 0.3;
-    expect(&text, "pure_a_corr", pure_a_propagate(srk, px, pu, Some(&c4)));
-    assert!(text.contains("same_value TRUE"), "value bits differ from the plain call");
+    expect(
+        &text,
+        "pure_a_corr",
+        pure_a_propagate(srk, px, pu, Some(&c4)),
+    );
+    assert!(
+        text.contains("same_value TRUE"),
+        "value bits differ from the plain call"
+    );
 }
