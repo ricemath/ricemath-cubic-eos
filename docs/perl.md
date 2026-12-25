@@ -2002,9 +2002,9 @@ phase: 2 v: 0.25024 iterations: 7
 
 ### `ph_flash`
 
-**In plain words:** Finds the temperature and the liquid and vapor amounts from a pressure and a molar enthalpy. `ps_flash` does the same for a molar entropy.
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
-**Call:** `ph_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)`. `ps_flash` has the same arguments. Use `ph_flash_f32` and `ps_flash_f32` for single precision.
+**Call:** `ph_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)`. Use `ph_flash_f32` for single precision.
 
 **Inputs:** `mix` is a mixture; `z` is the feed (n entries); `coefficients` has 3 ideal-gas heat capacity values for each component (J/mol/K, J/mol/K^2, J/mol/K^3); `reference` has 4 values for each component (K, Pa, J/mol, J/mol/K); `p` is the pressure in Pa; `target` is the enthalpy (J/mol) or entropy (J/mol/K); `t_min` and `t_max` are the search limits in K.
 
@@ -2012,27 +2012,79 @@ phase: 2 v: 0.25024 iterations: 7
 
 **Errors:** An input breaks a stated rule: the function throws `Math::RiceMath::CubicEos::Error::InvalidInput`. A target outside the search limits throws `NoValue` or `NoConvergence`.
 
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `ps_flash`
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Call:** `ps_flash($mix, $z, $coefficients, $reference, $p, $target, $t_min, $t_max)`. Use `ps_flash_f32` for single precision. The arguments are those of `ph_flash`; `target` is the entropy in J/mol/K.
+
+**Result:** A hash ref with the keys `t`, `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`, `x` and `y` (array refs of n entries).
+
+**Errors:** An input breaks a stated rule: the function throws `Math::RiceMath::CubicEos::Error::InvalidInput`. A target outside the search limits throws `NoValue` or `NoConvergence`.
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
 ### `critical_point`
 
-**In plain words:** Finds the critical temperature, pressure and volume of a mixture. `critical_point_from` starts from your own temperature and volume.
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
 
-**Call:** `critical_point($mix, $z)` and `critical_point_from($mix, $z, $t_guess, $v_guess)`. The `_f32` forms use single precision.
+**Call:** `critical_point($mix, $z)`. Use `critical_point_f32` for single precision.
 
 **Result:** A hash ref with `t` (K), `p` (Pa) and `v` (m^3/mol, for one mole of feed).
 
-**Errors:** The functions throw `InvalidInput` for a bad feed or guess, and `NoConvergence` when no critical point is found.
+**Errors:** The function throws `InvalidInput` for a bad feed or guess, and `NoConvergence` when no critical point is found.
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `critical_point_from`
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**Call:** `critical_point_from($mix, $z, $t_guess, $v_guess)`. Use `critical_point_from_f32` for single precision.
+
+**Result:** A hash ref with `t` (K), `p` (Pa) and `v` (m^3/mol, for one mole of feed).
+
+**Errors:** The function throws `InvalidInput` for a bad feed or guess, and `NoConvergence` when no critical point is found.
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
 ### `phase_envelope`
 
-**In plain words:** Traces the phase envelope of a mixture. `phase_envelope_with_options` lets you choose the branch and the step. `full_phase_envelope` joins both branches at the critical point.
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
 
-**Call:** `phase_envelope($mix, $z, $t, $points)`, `phase_envelope_with_options($mix, $z, $t, $branch, $step, $points)` and `full_phase_envelope($mix, $z, $t, $step, $npoints)`. The `_f32` forms use single precision.
+**Call:** `phase_envelope($mix, $z, $t, $points)`. Use `phase_envelope_f32` for single precision.
 
-**Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref). `phase_envelope` and `phase_envelope_with_options` add `max_temperature_index` and `max_pressure_index`. `full_phase_envelope` adds `critical_index`, `critical` (`t`, `p`, `v`), `max_temperature` and `max_pressure`.
+**Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `max_temperature_index` and `max_pressure_index`.
 
-**Errors:** The functions throw `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+**Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
 
-**Method:** Each function calls the same Rust function as the other languages and returns its result unchanged.
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `phase_envelope_with_options`
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Call:** `phase_envelope_with_options($mix, $z, $t, $branch, $step, $points)`. Use `phase_envelope_with_options_f32` for single precision.
+
+**Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `max_temperature_index` and `max_pressure_index`.
+
+**Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
+
+### `full_phase_envelope`
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Call:** `full_phase_envelope($mix, $z, $t, $step, $npoints)`. Use `full_phase_envelope_f32` for single precision.
+
+**Result:** A hash ref with `points` (array ref of hash refs with `t`, `p`, `z_liquid` and `z_vapor`) and `incipient` (n fractions for each point, in one flat array ref), `critical_index`, `critical` (`t`, `p`, `v`), `max_temperature` and `max_pressure`.
+
+**Errors:** The function throws `InvalidInput` for a bad feed, a zero point count or a step outside the limits.
+
+**Method:** Calls the same Rust function as the other languages and returns its result unchanged.
 
 ## Numbers with an uncertainty
 
