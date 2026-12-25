@@ -7,6 +7,7 @@
 
 - C release: add an archive for Windows on ARM64 and x86-64-v3 and x86-64-v4 archives for Linux and Windows, replayed against the baseline results.
 
+- COBOL: tests of the 16 mixture, saturation, stability and Wilson functions (`cobol/tests/functions.cob`) against the reference data, `cobol/examples/saturation.cob`, and a gate step that runs all COBOL tests and fails when `cobc` is missing; `run.sh` links the C library statically.
 - Go: uncertainty forms (`U` and `Propagate`) of `PureB`, `AlphaDerivations`, `PureADerivations`, `PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, `LnPhiShift`, `WilsonK`, `WilsonLnK` and `WilsonPressure`, with the types and seams of `go/uncertain.go`; plain calls do not change.
 - MATLAB and Octave: the 19 functions with a C `_propagate` form accept scalar structs with `value` and `std_dev` mixed with plain numbers under the same names; the result has `value`, `std_dev` and `gradient`, and `near_limit` is a warning. The plain path does not change.
 
