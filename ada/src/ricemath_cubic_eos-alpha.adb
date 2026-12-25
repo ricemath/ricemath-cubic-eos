@@ -10,17 +10,17 @@ is
    function Fail (Fault : Error) return Derivs_Result is
    begin
       case Fault.Kind is
-         when Success       =>
+         when Success        =>
             raise Program_Error;
 
-         when Invalid_Input =>
+         when Invalid_Input  =>
             return
               (Kind          => Invalid_Input,
                Name_Length   => Fault.Name_Length,
                Reason_Length => Fault.Reason_Length,
                Fault         => Fault);
 
-         when No_Value      =>
+         when No_Value       =>
             return
               (Kind          => No_Value,
                Name_Length   => Fault.Name_Length,
@@ -57,15 +57,12 @@ is
    function First_Bad (Form : Alpha_Form) return Error is
       Names : constant array (1 .. 3) of Character :=
         (if Form.Kind = Twu then "lmn" else "123");
-      Ps    : constant array (1 .. 3) of Real :=
-        [Form.P1, Form.P2, Form.P3];
+      Ps    : constant array (1 .. 3) of Real := [Form.P1, Form.P2, Form.P3];
    begin
       for I in Ps'Range loop
          declare
             Name  : constant String :=
-              (if Form.Kind = Twu
-               then [Names (I)]
-               else "c" & Names (I));
+              (if Form.Kind = Twu then [Names (I)] else "c" & Names (I));
             Check : constant Error := Check_Param (Name, Ps (I));
          begin
             if Check.Kind /= Success then
@@ -75,8 +72,7 @@ is
       end loop;
       return (Success, 0, 0, "");
    end First_Bad;
-   function Alpha_Derivs
-     (Form : Alpha_Form; Tc, T : Real) return Derivs_Result
+   function Alpha_Derivs (Form : Alpha_Form; Tc, T : Real) return Derivs_Result
    is
       Tc_Check : constant Error := E.Check_Positive ("tc", Tc);
       T_Check  : constant Error := E.Check_Positive ("t", T);
@@ -87,9 +83,9 @@ is
          return Fail (T_Check);
       end if;
       declare
-         U    : constant Real := T / Tc;
-         Half : constant Real := 0.5;
-         Bad  : constant Error :=
+         U         : constant Real := T / Tc;
+         Half      : constant Real := 0.5;
+         Bad       : constant Error :=
            (if Form.Kind = Rk_1949
             then (Success, 0, 0, "")
             else First_Bad (Form));
@@ -99,7 +95,7 @@ is
             return Fail (Bad);
          end if;
          case Form.Kind is
-            when Rk_1949        =>
+            when Rk_1949         =>
                declare
                   R : constant Real := 1.0 / Ops.Sqrt (U);
                begin
@@ -108,7 +104,7 @@ is
                   D2 := 0.75 * R / (U * U);
                end;
 
-            when Twu            =>
+            when Twu             =>
                declare
                   L  : constant Real := Form.P1;
                   E1 : constant Real := Form.P3 * (Form.P2 - 1.0);
@@ -127,14 +123,14 @@ is
 
             when Mathias_Copeman =>
                declare
-                  C1 : constant Real := Form.P1;
-                  C2 : constant Real := (if U < 1.0 then Form.P2 else 0.0);
-                  C3 : constant Real := (if U < 1.0 then Form.P3 else 0.0);
-                  S  : constant Real := Ops.Sqrt (U);
-                  W  : constant Real := 1.0 - S;
-                  F  : constant Real := 1.0 + W * (C1 + W * (C2 + W * C3));
-                  Q  : constant Real := C1 + W * (2.0 * C2 + W * 3.0 * C3);
-                  Fp : constant Real := -Q / (2.0 * S);
+                  C1  : constant Real := Form.P1;
+                  C2  : constant Real := (if U < 1.0 then Form.P2 else 0.0);
+                  C3  : constant Real := (if U < 1.0 then Form.P3 else 0.0);
+                  S   : constant Real := Ops.Sqrt (U);
+                  W   : constant Real := 1.0 - S;
+                  F   : constant Real := 1.0 + W * (C1 + W * (C2 + W * C3));
+                  Q   : constant Real := C1 + W * (2.0 * C2 + W * 3.0 * C3);
+                  Fp  : constant Real := -Q / (2.0 * S);
                   Fpp : constant Real :=
                     (2.0 * C2 + 6.0 * C3 * W) / (4.0 * U) + Q / (4.0 * S * U);
                begin

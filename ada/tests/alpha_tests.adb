@@ -33,8 +33,7 @@ package body Alpha_Tests is
       function Comp_Of (Text : String) return N.Component;
       function Comp_Of (Text : String) return N.Component is
          C1 : constant Natural := Ada.Strings.Fixed.Index (Text, ":");
-         C2 : constant Natural :=
-           Ada.Strings.Fixed.Index (Text, ":", C1 + 1);
+         C2 : constant Natural := Ada.Strings.Fixed.Index (Text, ":", C1 + 1);
       begin
          return
            (Tc    => Real (Number (Text (Text'First .. C1 - 1))),
@@ -89,17 +88,12 @@ package body Alpha_Tests is
            A.Alpha_Derivs
              ((A.Twu, 0.3, Real (Number ("nan")), 2.0), 190.0, 190.0);
          R4  : constant A.Derivs_Result :=
-           A.Pure_A_Derivs
-             (Srk, C, 1.0E9, (A.Mathias_Copeman, 5.0, 0.0, 0.0));
+           A.Pure_A_Derivs (Srk, C, 1.0E9, (A.Mathias_Copeman, 5.0, 0.0, 0.0));
       begin
-         Assert
-           (R1.Kind = Invalid_Input and then R1.Fault.Name = "tc", "tc");
-         Assert
-           (R2.Kind = Invalid_Input and then R2.Fault.Name = "pc", "pc");
-         Assert
-           (R3.Kind = Invalid_Input and then R3.Fault.Name = "m", "m");
-         Assert
-           (R4.Kind = Invalid_Input and then R4.Fault.Name = "t", "base");
+         Assert (R1.Kind = Invalid_Input and then R1.Fault.Name = "tc", "tc");
+         Assert (R2.Kind = Invalid_Input and then R2.Fault.Name = "pc", "pc");
+         Assert (R3.Kind = Invalid_Input and then R3.Fault.Name = "m", "m");
+         Assert (R4.Kind = Invalid_Input and then R4.Fault.Name = "t", "base");
       end;
    end Run;
    procedure Replay_F64 (Object : in out Test) is
