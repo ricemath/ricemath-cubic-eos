@@ -16,6 +16,7 @@ HEADERS = (
     ("capi/include/ricemath_cubiceos.h", "ricemath_cubic_eos_capi"),
     ("capi/include/ricemath_cubic_eos_uncertain.h", "ricemath_cubic_eos_capi::propagate"),
 )
+MAX_WIDTH = 100
 DECLARATION = re.compile(r"^[A-Za-z_][^(;]*?\b(rm_cubiceos_[a-z0-9_]+)\(", re.MULTILINE)
 
 
@@ -44,7 +45,11 @@ def render(items: list[tuple[str, str]]) -> str:
         "#[used]",
         f"static KEEP: [AtomicPtr<()>; {len(items)}] = [",
     ]
-    lines.extend(f"    AtomicPtr::new({path}::{name} as *mut ())," for path, name in items)
+    for path, name in items:
+        line = f"    AtomicPtr::new({path}::{name} as *mut ()),"
+        if len(line) > MAX_WIDTH:  # the layout that rustfmt gives
+            line = f"    AtomicPtr::new(\n        {path}::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
 
