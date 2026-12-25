@@ -13,12 +13,16 @@ use ricemath_cubic_eos::fugacity::{
     saturation_z, stability_test, tangent_plane_distance,
 };
 use ricemath_cubic_eos::mixing::mixture_d2a_dt2;
+use ricemath_cubic_eos::mixing_ge::{
+    GE_WORK, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
+    wong_sandler_params,
+};
 use ricemath_cubic_eos::wilson::{
     wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature,
     wilson_flash, wilson_vapor_fraction,
 };
 use ricemath_cubic_eos::{
-    Component, Error, Family, Float, MIX_WORK, Mixture, Phase,
+    Component, Error, Family, Float, MIX_WORK, Mixture, Phase, z_phase,
 };
 
 use super::common::{Report, case};
@@ -484,4 +488,85 @@ pub(crate) fn stability<T: Float>() -> Result<Vec<Extra>, Error> {
         }
     }
     Ok(vec![tpd.finish("tangent_plane_distance"), stab.finish("stability_test")])
+}
+
+const PAIRS: [[(f64, f64, f64); 2]; 2] = [
+    [(190.564, 4.5992e6, 0.01142), (425.125, 3.796e6, 0.201)],
+    [(304.13, 7.3773e6, 0.22394), (369.83, 4.248e6, 0.1523)],
+];
+const KA: [f64; 4] = [0.0, 0.03, 0.01, 0.0];
+const KB: [f64; 4] = [0.0, 1.0e-4, -5.0e-5, 0.0];
+const KC: [f64; 4] = [0.0, 2.0, -1.0, 0.0];
+const MARGULES: f64 = 0.3;
+
+/// The four functions of `src/mixing_ge.rs` (`tests/mixing_ge.rs`, `tests/data/mixing_ge.tsv`).
+/// The bound of the test is `rel |o| + abs`, written here as `k eps scale` with
+/// `k = rel / eps` and `scale = |o| + abs / rel`.
+pub(crate) fn mixing_ge<T: Float>() -> Result<Vec<Extra>, Error> {
+    const NAMES: [&str; 4] = [
+        "vdw_asym_params",
+        "huron_vidal_params",
+        "wong_sandler_params",
+        "ln_phi_ge",
+    ];
+    let (rel, abs) = if T::MANTISSA_DIGITS == 53 { (1e-9, 1e-12) } else { (1e-3, 1e-5) };
+    let k = rel / T::EPSILON.to_f64();
+    let mut tallies: Vec<Tally> = NAMES.iter().map(|_| Tally::default()).collect();
+    for f in lines(include_str!("../../tests/data/mixing_ge.tsv")) {
+        let name = field(&f, 0)?;
+        let which = NAMES.iter().position(|&n| n == name).ok_or(BAD)?;
+        let fam = match field(&f, 1)? {
+            "1" => Family::Srk,
+            "2" => Family::Pr,
+            _ => Family::Pr78,
+        };
+        let pair: usize = field(&f, 2)?.parse().map_err(|_| BAD)?;
+        let c: Vec<Component<T>> = PAIRS
+            .get(pair)
+            .ok_or(BAD)?
+            .iter()
+            .map(|&(tc, pc, omega)| Component {
+                tc: T::from_f64(tc),
+                pc: T::from_f64(pc),
+                omega: T::from_f64(omega),
+            })
+            .collect();
+        let (ka, kb, kc) = (conv::<T>(&KA), conv::<T>(&KB), conv::<T>(&KC));
+        let mix = MixtureGe::new(fam, &c, KijModel::new(2, &ka, &kb, &kc)?)?;
+        let x1 = num(field(&f, 5)?)?;
+        let x = conv::<T>(&[x1, 1.0 - x1]);
+        let t = T::from_f64(num(field(&f, 3)?)?);
+        let p = T::from_f64(num(field(&f, 4)?)?);
+        let mut work = [T::ZERO; 2 * GE_WORK];
+        let rt = 8.314_462_618_153_24 * t.to_f64();
+        let ge = T::from_f64(rt * MARGULES * x1 * (1.0 - x1));
+        let lng = conv::<T>(&[MARGULES * (1.0 - x1) * (1.0 - x1), MARGULES * x1 * x1]);
+        let par = match field(&f, 6)? {
+            "vdw" => vdw_asym_params(&mix, &x, t, &mut work)?,
+            "hv" => huron_vidal_params(&mix, &x, t, ge, &lng, &mut work)?,
+            _ => wong_sandler_params(&mix, &x, t, ge, &lng, &mut work)?,
+        };
+        let o = f
+            .get(7..)
+            .ok_or(BAD)?
+            .iter()
+            .map(|s| num(s))
+            .collect::<Result<Vec<_>, _>>()?;
+        let o = |i: usize| o.get(i).copied().ok_or(BAD);
+        let sc = |v: f64| v.abs() + abs / rel;
+        let tally = tallies.get_mut(which).ok_or(BAD)?;
+        if which == 3 {
+            let mut out = [T::ZERO; 2];
+            ln_phi_ge(&mix, &par, t, p, T::from_f64(o(2)?), &work, &mut out)?;
+            tally.value::<T>(out[0].to_f64(), o(0)?, sc(o(0)?), k)?;
+            tally.check::<T>(out[1].to_f64(), o(1)?, sc(o(1)?), k)?;
+        } else {
+            tally.value::<T>(par.a.to_f64(), o(0)?, sc(o(0)?), k)?;
+            tally.check::<T>(par.b.to_f64(), o(1)?, sc(o(1)?), k)?;
+            let r = par.reduced(t, p);
+            let z = z_phase(mix.family(), r.a, r.b, Phase::Vapor)?;
+            tally.check::<T>(z.to_f64(), o(2)?, sc(o(2)?), k)?;
+        }
+    }
+    Ok(NAMES.iter().zip(tallies).map(|(&n, t)| t.finish(n)).collect())
 }

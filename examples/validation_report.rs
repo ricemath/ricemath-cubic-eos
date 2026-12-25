@@ -222,6 +222,7 @@ fn extras<T: Float>() -> Result<Vec<extra::Extra>, Error> {
     all.extend(extra::pure_saturation::<T>()?);
     all.extend(extra::mix_saturation::<T>()?);
     all.extend(extra::stability::<T>()?);
+    all.extend(extra::mixing_ge::<T>()?);
     Ok(all)
 }
 
