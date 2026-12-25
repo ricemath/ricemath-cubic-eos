@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Fails, with file and line, on:
@@ -63,23 +62,23 @@ def scan_rust(path, root, problems):
     where = path.relative_to(root).as_posix()
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
+        if stripped.startswith(("///", "//!")):
             check_line(stripped, where, lineno, problems)
+
+
+def markdown_files(root):
+    names = [root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()]
+    names += sorted(root.glob("*/README.md"))
+    names += sorted((root / "docs").glob("*.md"))
+    for folder in ("docs/pages", "docs/guide", "docs/validation"):
+        names += sorted(p for p in (root / folder).rglob("*.md") if p.is_file())
+    return [p for p in names if WORK_NOTES.get(p.relative_to(root).as_posix()) is None]
 
 
 def collect(root):
     problems = []
-    md_files = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            md_files.append(root / name)
-    md_files += sorted(root.glob("*/README.md"))
-    md_files += sorted((root / "docs").glob("*.md"))
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        md_files += sorted(p for p in (root / folder).rglob("*.md") if p.is_file())
-    for path in md_files:
-        if WORK_NOTES.get(path.relative_to(root).as_posix()) is None:
-            scan_markdown(path, root, problems)
+    for path in markdown_files(root):
+        scan_markdown(path, root, problems)
     for path in sorted((root / "spec").glob("*.yaml")):
         scan_spec(path, root, problems)
     for path in sorted((root / "src").rglob("*.rs")):
