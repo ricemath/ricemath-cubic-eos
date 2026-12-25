@@ -69,7 +69,7 @@ public sealed record UncertainResult
 
 internal static unsafe partial class Native
 {
-    private static readonly Lazy<nint> Handle = new(() => NativeLibrary.Load(LibraryName, typeof(Native).Assembly, null));
+    private static readonly Lazy<nint> Handle = new(() => Resolve(LibraryName, typeof(Native).Assembly, null));
 
     internal static nint Export(string name)
     {
