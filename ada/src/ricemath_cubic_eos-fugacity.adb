@@ -707,4 +707,216 @@ is
           (Failure
              (No_Convergence, "saturation temperature exceeded 100 steps"));
    end Saturation_Temperature;
+   --  ln phi of the composition X at the given phase root.
+   function Phase_Phi
+     (Mix          : N.Mixture;
+      X            : N.Real_Array;
+      T, P         : Real;
+      Choice       : Phase;
+      Work, Output : in out N.Real_Array) return Error;
+   function Phase_Phi
+     (Mix          : N.Mixture;
+      X            : N.Real_Array;
+      T, P         : Real;
+      Choice       : Phase;
+      Work, Output : in out N.Real_Array) return Error
+   is
+      Params : N.Mix_Params;
+      Fault  : constant Error := M.Mixture_Params (Mix, X, T, Work, Params);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      declare
+         State : constant N.Reduced := M.Reduced (Params, T, P);
+         Zr    : constant N.Scalar_Result :=
+           R.Z_Phase (M.Model (Mix), State.A, State.B, Choice);
+      begin
+         if Zr.Kind /= Success then
+            return Zr.Fault;
+         end if;
+         return Ln_Phi (Mix, X, T, P, Zr.Value, Work, Output);
+      end;
+   end Phase_Phi;
+   function Mix_Pressure
+     (Mix          : N.Mixture;
+      Feed         : N.Real_Array;
+      T            : Real;
+      Work, Output : in out N.Real_Array;
+      Dew          : Boolean) return N.Scalar_Result;
+   function Mix_Pressure
+     (Mix          : N.Mixture;
+      Feed         : N.Real_Array;
+      T            : Real;
+      Work, Output : in out N.Real_Array;
+      Dew          : Boolean) return N.Scalar_Result
+   is
+      Count : constant Natural := M.Count (Mix);
+      Total : constant N.Scalar_Result :=
+        E.Check_Fractions ((if Dew then "y" else "x"), Feed, Count);
+   begin
+      if Total.Kind /= Success then
+         return Total;
+      end if;
+      declare
+         Ct : constant Error := E.Check_Positive ("t", T);
+      begin
+         if Ct.Kind /= Success then
+            return E.From_Error (Ct);
+         elsif Work'Length / Saturation_Work < Count then
+            return E.From_Error (Invalid ("work", "the slice is too short"));
+         elsif Output'Length < Count then
+            return
+              E.From_Error
+                (Invalid
+                   ((if Dew then "x" else "y"), "the slice is too short"));
+         elsif Mix.Components'Length = 1
+           and then T >= Mix.Components (Mix.Components'First).Tc
+         then
+            return
+              E.From_Error
+                (Failure (No_Value, "saturation requires t < tc"));
+         end if;
+      end;
+      declare
+         F       : constant Natural := Work'First;
+         Scratch : N.Real_Array renames Work (F .. F + 3 * Count - 1);
+         Ks      : N.Real_Array renames
+           Work (F + 3 * Count .. F + 4 * Count - 1);
+         Fl      : N.Real_Array renames
+           Work (F + 4 * Count .. F + 5 * Count - 1);
+         Fv      : N.Real_Array renames
+           Work (F + 5 * Count .. F + 6 * Count - 1);
+         Part    : N.Real_Array renames
+           Output (Output'First .. Output'First + Count - 1);
+         Comps   : N.Component_Array renames Mix.Components.all;
+         Start   : constant N.Scalar_Result :=
+           (if Dew
+            then W.Wilson_Dew_Pressure (Comps, Feed, T)
+            else W.Wilson_Bubble_Pressure (Comps, Feed, T));
+         Tol     : constant Real := 64.0 * Ops.Epsilon;
+         P       : Real;
+      begin
+         if Start.Kind /= Success then
+            return Start;
+         end if;
+         P := Start.Value;
+         for I in 0 .. Count - 1 loop
+            declare
+               Kv : constant N.Scalar_Result :=
+                 W.Wilson_K (Comps (Comps'First + I), T, P);
+            begin
+               if Kv.Kind /= Success then
+                  return Kv;
+               end if;
+               Ks (Ks'First + I) := Kv.Value;
+            end;
+         end loop;
+         for Step in 1 .. 500 loop
+            declare
+               Raw     : Real := 0.0;
+               Fault   : Error;
+               Norm    : Real;
+               Resid   : Real := 0.0;
+               Sum     : Real := 0.0;
+               Change  : Real := 0.0;
+               Trivial : Boolean := True;
+            begin
+               for I in 0 .. Count - 1 loop
+                  declare
+                     Wt : constant Real :=
+                       Feed (Feed'First + I) / Total.Value;
+                     K  : constant Real := Ks (Ks'First + I);
+                  begin
+                     Part (Part'First + I) := (if Dew then Wt / K else Wt * K);
+                     Raw := Raw + Part (Part'First + I);
+                  end;
+               end loop;
+               for I in 0 .. Count - 1 loop
+                  Part (Part'First + I) := Part (Part'First + I) / Raw;
+                  if not Ops.Is_Finite (Part (Part'First + I)) then
+                     return E.From_Error (E.Nonfinite);
+                  end if;
+               end loop;
+               if Dew then
+                  Fault := Phase_Phi (Mix, Part, T, P, Liquid, Scratch, Fl);
+                  if Fault.Kind = Success then
+                     Fault := Phase_Phi (Mix, Feed, T, P, Vapor, Scratch, Fv);
+                  end if;
+               else
+                  Fault := Phase_Phi (Mix, Feed, T, P, Liquid, Scratch, Fl);
+                  if Fault.Kind = Success then
+                     Fault := Phase_Phi (Mix, Part, T, P, Vapor, Scratch, Fv);
+                  end if;
+               end if;
+               if Fault.Kind /= Success then
+                  return E.From_Error (Fault);
+               end if;
+               Norm := (if Dew then -Ops.Ln (Raw) else Ops.Ln (Raw));
+               for I in 0 .. Count - 1 loop
+                  declare
+                     K    : Real renames Ks (Ks'First + I);
+                     Lg   : constant Real :=
+                       Fl (Fl'First + I) - Fv (Fv'First + I);
+                     Diff : Real;
+                     Wt   : constant Real :=
+                       Feed (Feed'First + I) / Total.Value;
+                  begin
+                     if not Ops.Is_Finite (Lg) then
+                        return E.From_Error (E.Nonfinite);
+                     end if;
+                     Diff := Lg - Ops.Ln (K);
+                     if abs (Diff + Norm) > Resid then
+                        Resid := abs (Diff + Norm);
+                     end if;
+                     if abs Diff > Change then
+                        Change := abs Diff;
+                     end if;
+                     Trivial := Trivial and then abs Lg < 1.0E-4;
+                     K := Ops.Exp (Lg);
+                     if not Ops.Is_Finite (K) then
+                        return E.From_Error (E.Nonfinite);
+                     end if;
+                     Sum := Sum + (if Dew then Wt / K else Wt * K);
+                  end;
+               end loop;
+               if Count >= 2 and then Trivial then
+                  return
+                    E.From_Error
+                      (Failure (No_Value, "trivial saturation solution"));
+               end if;
+               if abs (Sum - 1.0) <= Tol
+                 and then Change <= Tol
+                 and then Resid <= Tol
+               then
+                  return E.Value (P);
+               end if;
+               P := (if Dew then P / Sum else P * Sum);
+               if not Ops.Is_Finite (P) then
+                  return E.From_Error (E.Nonfinite);
+               end if;
+            end;
+            pragma Unreferenced (Step);
+         end loop;
+      end;
+      return
+        E.From_Error
+          (Failure
+             (No_Convergence,
+              "mixture saturation pressure exceeded 500 steps"));
+   end Mix_Pressure;
+   function Bubble_Pressure
+     (Mix  : N.Mixture;
+      X    : N.Real_Array;
+      T    : Real;
+      Work : in out N.Real_Array;
+      Y    : in out N.Real_Array) return N.Scalar_Result
+   is (Mix_Pressure (Mix, X, T, Work, Y, False));
+   function Dew_Pressure
+     (Mix  : N.Mixture;
+      Y    : N.Real_Array;
+      T    : Real;
+      Work : in out N.Real_Array;
+      X    : in out N.Real_Array) return N.Scalar_Result
+   is (Mix_Pressure (Mix, Y, T, Work, X, True));
 end Ricemath_Cubic_Eos.Fugacity;

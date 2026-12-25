@@ -53,4 +53,26 @@ package Ricemath_Cubic_Eos.Fugacity with SPARK_Mode => Off is
    --  omega, p. No_Value: p >= pc. No_Convergence: 100 steps used.
    function Saturation_Temperature
      (Model : Family; Comp : N.Component; P : Real) return N.Scalar_Result;
+   --  Bubble pressure in Pa at T in K for the liquid amounts X; Y (n entries)
+   --  receives the normalized incipient vapor. Work needs Saturation_Work*n
+   --  entries. Wilson start, 500 substitutions; sum and ln K residuals stop at
+   --  64 eps, with an equal-fugacity check. Invalid_Input checks x, t, work,
+   --  y in order; mixture errors pass through. No_Value: nonfinite result,
+   --  trivial K for a mixture, or t >= tc for one component.
+   --  No_Convergence: 500 steps used.
+   function Bubble_Pressure
+     (Mix  : N.Mixture;
+      X    : N.Real_Array;
+      T    : Real;
+      Work : in out N.Real_Array;
+      Y    : in out N.Real_Array) return N.Scalar_Result;
+   --  Dew pressure in Pa for the vapor amounts Y; X receives the normalized
+   --  incipient liquid. Mirrors Bubble_Pressure with 1/K; the checks name
+   --  y, t, work, x in order.
+   function Dew_Pressure
+     (Mix  : N.Mixture;
+      Y    : N.Real_Array;
+      T    : Real;
+      Work : in out N.Real_Array;
+      X    : in out N.Real_Array) return N.Scalar_Result;
 end Ricemath_Cubic_Eos.Fugacity;
