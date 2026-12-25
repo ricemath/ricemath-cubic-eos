@@ -91,8 +91,8 @@ unsafe fn energy<T: Float>(
     unsafe {
         with_mixture(mixture, |m| {
             let n = m.count();
-            // SAFETY: `z` is valid for `z_len` reads.
-            let feed = unsafe { core::slice::from_raw_parts(z, z_len) };
+            // The enclosing unsafe block covers this closure: `z` is valid for `z_len` reads.
+            let feed = core::slice::from_raw_parts(z, z_len);
             with_ideal(n, cp.0, cp.1, |ideal| {
                 let (mut xs, mut ys) = ([T::ZERO; MAX_N], [T::ZERO; MAX_N]);
                 let take = xy_len.min(MAX_N);
@@ -108,12 +108,10 @@ unsafe fn energy<T: Float>(
                     ricemath_cubic_eos::flash_energy::ps_flash(m, feed, ideal, input, &mut work, xb, yb)
                 }?;
                 // SAFETY: `x`, `y`, `t_out` and `out` are valid for writes of n, n, 1 and 1 items.
-                unsafe {
-                    core::ptr::copy_nonoverlapping(xs.as_ptr(), x, n);
-                    core::ptr::copy_nonoverlapping(ys.as_ptr(), y, n);
-                    t_out.write(r.t);
-                    out.write(flash_of(&r.flash));
-                }
+                core::ptr::copy_nonoverlapping(xs.as_ptr(), x, n);
+                core::ptr::copy_nonoverlapping(ys.as_ptr(), y, n);
+                t_out.write(r.t);
+                out.write(flash_of(&r.flash));
                 Ok(())
             })
         })
@@ -153,11 +151,11 @@ pub(super) unsafe fn a_critical_point<T: Float>(
     unsafe {
         with_mixture(mixture, |m| {
             let mut work = [T::ZERO; WORK];
-            // SAFETY: `z` is valid for `z_len` reads.
-            let feed = unsafe { core::slice::from_raw_parts(z, z_len) };
+            // The enclosing unsafe block covers this closure: `z` is valid for `z_len` reads.
+            let feed = core::slice::from_raw_parts(z, z_len);
             let c = envelope::critical_point(m, feed, &mut work)?;
             // SAFETY: `out` is valid for 3 writes.
-            unsafe { core::ptr::copy_nonoverlapping([c.t, c.p, c.v].as_ptr(), out, 3) };
+            core::ptr::copy_nonoverlapping([c.t, c.p, c.v].as_ptr(), out, 3);
             Ok(())
         })
     }
@@ -173,11 +171,11 @@ pub(super) unsafe fn a_critical_point_from<T: Float>(
     unsafe {
         with_mixture(mixture, |m| {
             let mut work = [T::ZERO; WORK];
-            // SAFETY: `z` is valid for `z_len` reads.
-            let feed = unsafe { core::slice::from_raw_parts(z, z_len) };
+            // The enclosing unsafe block covers this closure: `z` is valid for `z_len` reads.
+            let feed = core::slice::from_raw_parts(z, z_len);
             let c = envelope::critical_point_from(m, feed, guess, &mut work)?;
             // SAFETY: `out` is valid for 3 writes.
-            unsafe { core::ptr::copy_nonoverlapping([c.t, c.p, c.v].as_ptr(), out, 3) };
+            core::ptr::copy_nonoverlapping([c.t, c.p, c.v].as_ptr(), out, 3);
             Ok(())
         })
     }
@@ -262,8 +260,8 @@ unsafe fn trace<T: Float>(
             let (cap_points, cap_inc) = capacity(n, need, r.points_len, r.incipient_len)?;
             let mut s = stage::<T>();
             let mut work = [T::ZERO; WORK];
-            // SAFETY: `z` is valid for `z_len` reads.
-            let feed = unsafe { core::slice::from_raw_parts(z, z_len) };
+            // The enclosing unsafe block covers this closure: `z` is valid for `z_len` reads.
+            let feed = core::slice::from_raw_parts(z, z_len);
             let np = cap_points.min(MAX_POINTS);
             let ni = cap_inc.min(MAX_INCIPIENT);
             let (Some(pb), Some(ib)) = (s.points.get_mut(..np), s.incipient.get_mut(..ni)) else {
@@ -276,12 +274,10 @@ unsafe fn trace<T: Float>(
                 let (a, b) = (f.max_temperature, f.max_pressure);
                 let reals_out = [c.t, c.p, c.v, a.t, a.p, a.z_liquid, a.z_vapor, b.t, b.p, b.z_liquid, b.z_vapor];
                 // SAFETY: `sizes` and `reals` are valid for 2 and 11 writes.
-                unsafe {
-                    deliver(&s, f.written, n, bufs);
-                    sizes.write(f.written);
-                    sizes.add(1).write(f.critical_index);
-                    core::ptr::copy_nonoverlapping(reals_out.as_ptr(), reals, reals_out.len());
-                }
+                deliver(&s, f.written, n, bufs);
+                sizes.write(f.written);
+                sizes.add(1).write(f.critical_index);
+                core::ptr::copy_nonoverlapping(reals_out.as_ptr(), reals, reals_out.len());
             } else {
                 let branch = match r.branch {
                     0 => EnvelopeBranch::Bubble,
@@ -291,12 +287,10 @@ unsafe fn trace<T: Float>(
                 let o = EnvelopeOptions { branch, step: r.step, points: r.n_points };
                 let f = envelope::phase_envelope_with_options(m, feed, t, o, &mut work, pb, ib).map_err(envelope_fail)?;
                 // SAFETY: `sizes` is valid for 3 writes.
-                unsafe {
-                    deliver(&s, f.written, n, bufs);
-                    sizes.write(f.written);
-                    sizes.add(1).write(f.max_temperature);
-                    sizes.add(2).write(f.max_pressure);
-                }
+                deliver(&s, f.written, n, bufs);
+                sizes.write(f.written);
+                sizes.add(1).write(f.max_temperature);
+                sizes.add(2).write(f.max_pressure);
             }
             Ok(())
         })
