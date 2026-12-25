@@ -27,7 +27,7 @@ const EXCEPTIONS: [(&str, &str); 9] = [
 
 /// Functions that the C library has and Ada does not have yet. Each is a row of the task
 /// CUBICEOS-FUNCTIONS-IN-ADA; the list shrinks as the Ada packages grow.
-const OPEN: [&str; 10] = [
+const OPEN: [&str; 8] = [
     // Not in the task list of 18; found by this test (excess Gibbs energy mixing).
     "ge_params",
     "ge_ln_phi",
@@ -37,8 +37,6 @@ const OPEN: [&str; 10] = [
     "saturation_pressure",
     "saturation_temperature",
     "saturation_z",
-    "stability_test",
-    "tangent_plane_distance",
 ];
 
 fn camel(name: &str) -> String {

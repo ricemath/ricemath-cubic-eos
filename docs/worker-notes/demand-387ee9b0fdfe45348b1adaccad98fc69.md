@@ -5,3 +5,4 @@ Added mixture alpha trio in Ada (not yet built); adding replay in alpha_tests.ad
 Mixture alpha trio done+tested; OPEN=10. Next: saturation_pressure etc. (fugacity.rs)
 Wrote Fugacity.Tangent_Plane_Distance/Stability_Test (building next)
 Wrote ada/tests/stability_tests.adb (+run_tests registration); building
+Stability_Test + Tangent_Plane_Distance done+tested (f64,f32). OPEN=8. Next: saturation_*

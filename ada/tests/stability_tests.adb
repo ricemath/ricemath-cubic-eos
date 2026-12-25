@@ -73,7 +73,7 @@ package body Stability_Tests is
       begin
          Assert
            (M.New_Mixture
-              (Family'Val (Natural (Number (Rows, Row, 2)) - 1),
+              (Family'Val (Natural (Number (Rows, Row, 2))),
                Cs'Unchecked_Access,
                (if Ks'Length = 0 then null else Ks'Unchecked_Access),
                Mix).Kind
