@@ -9,9 +9,9 @@ use ricemath_cubic_eos::alpha::{
     z_alpha,
 };
 use ricemath_cubic_eos::envelope::{
-    EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions, critical_point,
-    critical_point_from, critical_work_size, full_envelope_work_size, full_phase_envelope,
-    phase_envelope, phase_envelope_with_options,
+    CriticalPoint, EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions,
+    critical_point, critical_point_from, critical_work_size, full_envelope_work_size,
+    full_phase_envelope, phase_envelope, phase_envelope_with_options,
 };
 use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
 use ricemath_cubic_eos::flash_stable::pt_flash_stable;
@@ -164,6 +164,21 @@ const ALPHA_NAMES: [&str; 8] = [
     "mixture_ln_phi_alpha",
 ];
 
+/// The `n * n` matrix of interaction parameters with `kij` off the diagonal.
+fn uniform_kmat<T: Float>(n: usize, kij: f64) -> Vec<T> {
+    let mut kmat = vec![T::ZERO; n * n];
+    for i in 0..n {
+        for j in 0..n {
+            if i != j {
+                if let Some(e) = kmat.get_mut(i * n + j) {
+                    *e = T::from_f64(kij);
+                }
+            }
+        }
+    }
+    kmat
+}
+
 /// The eight functions of `src/alpha.rs` (`tests/alpha.rs`, `tests/data/alpha.tsv`).
 pub(crate) fn alpha<T: Float>() -> Result<Vec<Extra>, Error> {
     let tol = if T::MANTISSA_DIGITS == 53 { 1e-9 } else { 2e-3 };
@@ -204,16 +219,7 @@ pub(crate) fn alpha<T: Float>() -> Result<Vec<Extra>, Error> {
         let idx: usize = field(&c, 12)?.parse().map_err(|_| BAD)?;
         let want = num(field(&c, 13)?)?;
         let n = comps.len();
-        let mut kmat = vec![T::ZERO; n * n];
-        for i in 0..n {
-            for j in 0..n {
-                if i != j {
-                    if let Some(e) = kmat.get_mut(i * n + j) {
-                        *e = T::from_f64(kij);
-                    }
-                }
-            }
-        }
+        let kmat = uniform_kmat::<T>(n, kij);
         let mix = Mixture::new(fam, &comps, &kmat)?;
         let mut work = vec![T::ZERO; ALPHA_WORK * n];
         let forms = vec![fm; n];
@@ -774,10 +780,9 @@ pub(crate) fn flash_stable<T: Float>() -> Result<Vec<Extra>, Error> {
     Ok(vec![tally.finish("pt_flash_stable")])
 }
 
-/// `phase_envelope` and `phase_envelope_with_options` (`tests/envelope.rs`).
-pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
-    let precision = if T::MANTISSA_DIGITS == 53 { "64" } else { "32" };
-    let mut rows: Vec<Vec<&str>> = include_str!("../../tests/data/envelope.tsv")
+/// The rows of `phase_envelope` and `phase_envelope_with_options` of one precision, in group order.
+fn envelope_rows(precision: &str) -> Vec<Vec<&'static str>> {
+    let mut rows: Vec<Vec<&'static str>> = include_str!("../../tests/data/envelope.tsv")
         .lines()
         .filter(|l| {
             l.starts_with("phase_envelope\t") || l.starts_with("phase_envelope_with_options\t")
@@ -792,6 +797,13 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
             .find(|o| o.is_ne())
             .unwrap_or(core::cmp::Ordering::Equal)
     });
+    rows
+}
+
+/// `phase_envelope` and `phase_envelope_with_options` (`tests/envelope.rs`).
+pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
+    let precision = if T::MANTISSA_DIGITS == 53 { "64" } else { "32" };
+    let rows = envelope_rows(precision);
     let (mut plain, mut with) = (Tally::default(), Tally::default());
     for group in rows.chunks_exact(8) {
         let first = group.first().ok_or(BAD)?;
@@ -859,6 +871,47 @@ pub(crate) fn envelope<T: Float>() -> Result<Vec<Extra>, Error> {
     ])
 }
 
+/// One solve of `critical`: `which` 0 is `critical_point`, 1 `critical_point_from`, else the
+/// critical point of `full_phase_envelope`.
+fn critical_solve<T: Float>(
+    which: usize,
+    mix: &Mixture<'_, T>,
+    z: &[T],
+    want: [f64; 3],
+) -> Result<CriticalPoint<T>, Error> {
+    let n = mix.count();
+    let mut work = vec![T::ZERO; critical_work_size(n)];
+    Ok(match which {
+        0 => critical_point(mix, z, &mut work)?,
+        1 => critical_point_from(
+            mix,
+            z,
+            (T::from_f64(want[0] * 1.01), T::from_f64(want[2] * 1.01)),
+            &mut work,
+        )?,
+        _ => {
+            let mut points = vec![EnvelopePoint::default(); 4001];
+            let mut inc = vec![T::ZERO; 4001 * n];
+            let mut work = vec![T::ZERO; full_envelope_work_size(n)];
+            let options = FullEnvelopeOptions {
+                step: T::ONE / T::from_f64(32.0),
+                points: 2000,
+            };
+            full_phase_envelope(
+                mix,
+                z,
+                T::from_f64(want[0] * 0.46),
+                options,
+                &mut work,
+                &mut points,
+                &mut inc,
+            )
+            .map_err(|e| e.error)?
+            .critical
+        }
+    })
+}
+
 /// The critical point functions and the workspace sizes (`tests/critical_scratch.rs`,
 /// `tests/data/critical_replay.tsv`). The test bound is `1e-5` relative.
 pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
@@ -904,43 +957,12 @@ pub(crate) fn critical<T: Float>() -> Result<Vec<Extra>, Error> {
         let comps = c.comps::<T>();
         let kij = c.kij::<T>();
         let mix = Mixture::new(super::common::family(num(field(&f, 1)?)?)?, &comps, &kij)?;
-        let n = comps.len();
         let want = [
             num(field(&f, 3)?)?,
             num(field(&f, 4)?)?,
             num(field(&f, 5)?)?,
         ];
-        let z = c.x::<T>();
-        let mut work = vec![T::ZERO; critical_work_size(n)];
-        let point = match which {
-            0 => critical_point(&mix, &z, &mut work)?,
-            1 => critical_point_from(
-                &mix,
-                &z,
-                (T::from_f64(want[0] * 1.01), T::from_f64(want[2] * 1.01)),
-                &mut work,
-            )?,
-            _ => {
-                let mut points = vec![EnvelopePoint::default(); 4001];
-                let mut inc = vec![T::ZERO; 4001 * n];
-                let mut work = vec![T::ZERO; full_envelope_work_size(n)];
-                let options = FullEnvelopeOptions {
-                    step: T::ONE / T::from_f64(32.0),
-                    points: 2000,
-                };
-                full_phase_envelope(
-                    &mix,
-                    &z,
-                    T::from_f64(want[0] * 0.46),
-                    options,
-                    &mut work,
-                    &mut points,
-                    &mut inc,
-                )
-                .map_err(|e| e.error)?
-                .critical
-            }
-        };
+        let point = critical_solve(which, &mix, &c.x::<T>(), want)?;
         tally.report.rows += 1;
         for (got, o) in [point.t, point.p, point.v].into_iter().zip(want) {
             tally.check::<T>(got.to_f64(), o, o.abs(), k)?;
