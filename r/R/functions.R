@@ -333,3 +333,15 @@ critical_point <- function(mixture, z) {
 critical_point_from <- function(mixture, z, t_guess, v_guess) {
   .rm_result(.Call(C_rm_r_critical_point_from, mixture, z, t_guess, v_guess))
 }
+
+phase_envelope <- function(mixture, z, t, npoints) {
+  .rm_result(.Call(C_rm_r_phase_envelope, mixture, z, t, npoints))
+}
+
+phase_envelope_with_options <- function(mixture, z, t, branch, step, npoints) {
+  .rm_result(.Call(C_rm_r_phase_envelope_with_options, mixture, z, t, branch, step, npoints))
+}
+
+full_phase_envelope <- function(mixture, z, t, step, npoints) {
+  .rm_result(.Call(C_rm_r_full_phase_envelope, mixture, z, t, step, npoints))
+}

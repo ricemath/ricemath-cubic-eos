@@ -1052,6 +1052,7 @@ SEXP rm_r_ph_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_referen
   rm_cubiceos_error_detail detail;
   int32_t rc;
   mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
   size_t z_len;
   const double *z = get_vec(a_z, "z", &z_len);
   size_t coefficients_len;
@@ -1062,34 +1063,34 @@ SEXP rm_r_ph_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_referen
   double target = get_real(a_target, "target");
   double t_min = get_real(a_t_min, "t_min");
   double t_max = get_real(a_t_max, "t_max");
-  double *x = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
-  double *y = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  memset(&detail, 0, sizeof detail);
+  double x[RM_CUBICEOS_MAX_COMPONENTS] = {0.0};
+  double y[RM_CUBICEOS_MAX_COMPONENTS] = {0.0};
   double t_out = 0.0;
   rm_cubiceos_flash s_out;
   memset(&s_out, 0, sizeof s_out);
-  memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_ph_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, (m_mixture.m.comps_len), &t_out, &s_out, &detail);
+  rc = rm_cubiceos_ph_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &s_out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
   SEXP res = PROTECT(allocVector(VECSXP, 8));
   SEXP names = PROTECT(allocVector(STRSXP, 8));
-  SET_VECTOR_ELT(res, 0, vec_out(x, m_mixture.m.comps_len));
-  SET_STRING_ELT(names, 0, mkChar("x"));
-  SET_VECTOR_ELT(res, 1, vec_out(y, m_mixture.m.comps_len));
-  SET_STRING_ELT(names, 1, mkChar("y"));
-  SET_VECTOR_ELT(res, 2, ScalarReal(t_out));
-  SET_STRING_ELT(names, 2, mkChar("t_out"));
-  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.v));
-  SET_STRING_ELT(names, 3, mkChar("v"));
-  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.z_liquid));
-  SET_STRING_ELT(names, 4, mkChar("z_liquid"));
-  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.z_vapor));
-  SET_STRING_ELT(names, 5, mkChar("z_vapor"));
-  SET_VECTOR_ELT(res, 6, ScalarReal((double)s_out.phase));
-  SET_STRING_ELT(names, 6, mkChar("phase"));
-  SET_VECTOR_ELT(res, 7, ScalarReal((double)s_out.iterations));
-  SET_STRING_ELT(names, 7, mkChar("iterations"));
+  SET_VECTOR_ELT(res, 0, ScalarReal(t_out));
+  SET_STRING_ELT(names, 0, mkChar("t"));
+  SET_VECTOR_ELT(res, 1, ScalarReal((double)s_out.v));
+  SET_STRING_ELT(names, 1, mkChar("v"));
+  SET_VECTOR_ELT(res, 2, ScalarReal((double)s_out.z_liquid));
+  SET_STRING_ELT(names, 2, mkChar("z_liquid"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.z_vapor));
+  SET_STRING_ELT(names, 3, mkChar("z_vapor"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.phase));
+  SET_STRING_ELT(names, 4, mkChar("phase"));
+  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.iterations));
+  SET_STRING_ELT(names, 5, mkChar("iterations"));
+  SET_VECTOR_ELT(res, 6, vec_out(x, n));
+  SET_STRING_ELT(names, 6, mkChar("x"));
+  SET_VECTOR_ELT(res, 7, vec_out(y, n));
+  SET_STRING_ELT(names, 7, mkChar("y"));
   setAttrib(res, R_NamesSymbol, names);
   UNPROTECT(2);
   return res;
@@ -1099,6 +1100,7 @@ SEXP rm_r_ps_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_referen
   rm_cubiceos_error_detail detail;
   int32_t rc;
   mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
   size_t z_len;
   const double *z = get_vec(a_z, "z", &z_len);
   size_t coefficients_len;
@@ -1109,34 +1111,34 @@ SEXP rm_r_ps_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_referen
   double target = get_real(a_target, "target");
   double t_min = get_real(a_t_min, "t_min");
   double t_max = get_real(a_t_max, "t_max");
-  double *x = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
-  double *y = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  memset(&detail, 0, sizeof detail);
+  double x[RM_CUBICEOS_MAX_COMPONENTS] = {0.0};
+  double y[RM_CUBICEOS_MAX_COMPONENTS] = {0.0};
   double t_out = 0.0;
   rm_cubiceos_flash s_out;
   memset(&s_out, 0, sizeof s_out);
-  memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_ps_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, (m_mixture.m.comps_len), &t_out, &s_out, &detail);
+  rc = rm_cubiceos_ps_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &s_out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
   SEXP res = PROTECT(allocVector(VECSXP, 8));
   SEXP names = PROTECT(allocVector(STRSXP, 8));
-  SET_VECTOR_ELT(res, 0, vec_out(x, m_mixture.m.comps_len));
-  SET_STRING_ELT(names, 0, mkChar("x"));
-  SET_VECTOR_ELT(res, 1, vec_out(y, m_mixture.m.comps_len));
-  SET_STRING_ELT(names, 1, mkChar("y"));
-  SET_VECTOR_ELT(res, 2, ScalarReal(t_out));
-  SET_STRING_ELT(names, 2, mkChar("t_out"));
-  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.v));
-  SET_STRING_ELT(names, 3, mkChar("v"));
-  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.z_liquid));
-  SET_STRING_ELT(names, 4, mkChar("z_liquid"));
-  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.z_vapor));
-  SET_STRING_ELT(names, 5, mkChar("z_vapor"));
-  SET_VECTOR_ELT(res, 6, ScalarReal((double)s_out.phase));
-  SET_STRING_ELT(names, 6, mkChar("phase"));
-  SET_VECTOR_ELT(res, 7, ScalarReal((double)s_out.iterations));
-  SET_STRING_ELT(names, 7, mkChar("iterations"));
+  SET_VECTOR_ELT(res, 0, ScalarReal(t_out));
+  SET_STRING_ELT(names, 0, mkChar("t"));
+  SET_VECTOR_ELT(res, 1, ScalarReal((double)s_out.v));
+  SET_STRING_ELT(names, 1, mkChar("v"));
+  SET_VECTOR_ELT(res, 2, ScalarReal((double)s_out.z_liquid));
+  SET_STRING_ELT(names, 2, mkChar("z_liquid"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.z_vapor));
+  SET_STRING_ELT(names, 3, mkChar("z_vapor"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.phase));
+  SET_STRING_ELT(names, 4, mkChar("phase"));
+  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.iterations));
+  SET_STRING_ELT(names, 5, mkChar("iterations"));
+  SET_VECTOR_ELT(res, 6, vec_out(x, n));
+  SET_STRING_ELT(names, 6, mkChar("x"));
+  SET_VECTOR_ELT(res, 7, vec_out(y, n));
+  SET_STRING_ELT(names, 7, mkChar("y"));
   setAttrib(res, R_NamesSymbol, names);
   UNPROTECT(2);
   return res;
@@ -1146,32 +1148,209 @@ SEXP rm_r_critical_point(SEXP a_mixture, SEXP a_z) {
   rm_cubiceos_error_detail detail;
   int32_t rc;
   mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
   size_t z_len;
   const double *z = get_vec(a_z, "z", &z_len);
-  double out = 0.0;
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_critical_point(&m_mixture.m, z, z_len, &out, &detail);
+  double out[3] = {0.0, 0.0, 0.0};
+  rc = rm_cubiceos_critical_point(&m_mixture.m, z, z_len, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  SEXP res = PROTECT(allocVector(VECSXP, 3));
+  SEXP names = PROTECT(allocVector(STRSXP, 3));
+  SET_VECTOR_ELT(res, 0, ScalarReal(out[0]));
+  SET_STRING_ELT(names, 0, mkChar("t"));
+  SET_VECTOR_ELT(res, 1, ScalarReal(out[1]));
+  SET_STRING_ELT(names, 1, mkChar("p"));
+  SET_VECTOR_ELT(res, 2, ScalarReal(out[2]));
+  SET_STRING_ELT(names, 2, mkChar("v"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(2);
+  return res;
 }
 
 SEXP rm_r_critical_point_from(SEXP a_mixture, SEXP a_z, SEXP a_t_guess, SEXP a_v_guess) {
   rm_cubiceos_error_detail detail;
   int32_t rc;
   mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
   size_t z_len;
   const double *z = get_vec(a_z, "z", &z_len);
   double t_guess = get_real(a_t_guess, "t_guess");
   double v_guess = get_real(a_v_guess, "v_guess");
-  double out = 0.0;
   memset(&detail, 0, sizeof detail);
-  rc = rm_cubiceos_critical_point_from(&m_mixture.m, z, z_len, t_guess, v_guess, &out, &detail);
+  double out[3] = {0.0, 0.0, 0.0};
+  rc = rm_cubiceos_critical_point_from(&m_mixture.m, z, z_len, t_guess, v_guess, out, &detail);
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out);
+  SEXP res = PROTECT(allocVector(VECSXP, 3));
+  SEXP names = PROTECT(allocVector(STRSXP, 3));
+  SET_VECTOR_ELT(res, 0, ScalarReal(out[0]));
+  SET_STRING_ELT(names, 0, mkChar("t"));
+  SET_VECTOR_ELT(res, 1, ScalarReal(out[1]));
+  SET_STRING_ELT(names, 1, mkChar("p"));
+  SET_VECTOR_ELT(res, 2, ScalarReal(out[2]));
+  SET_STRING_ELT(names, 2, mkChar("v"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(2);
+  return res;
+}
+
+SEXP rm_r_phase_envelope(SEXP a_mixture, SEXP a_z, SEXP a_t, SEXP a_npoints) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  double t = get_real(a_t, "t");
+  size_t npoints = get_size(a_npoints, "npoints");
+  memset(&detail, 0, sizeof detail);
+  if (npoints > 100000) {
+    Rf_error("npoints must be a whole number from 1 through 100000");
+  }
+  size_t total = npoints;
+  double *points = (double *)R_alloc(4 * total + 1, sizeof(double));
+  double *incipient = (double *)R_alloc(n * total + 1, sizeof(double));
+  size_t sizes[3] = {0, 0, 0};
+  rc = rm_cubiceos_phase_envelope(&m_mixture.m, z, z_len, t, points, 4 * total, incipient, n * total, sizes, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  size_t w = sizes[0];
+  SEXP pm = PROTECT(allocMatrix(REALSXP, (int)w, 4));
+  SEXP im = PROTECT(allocMatrix(REALSXP, (int)w, (int)n));
+  for (size_t r = 0; r < w; ++r) {
+    for (size_t c = 0; c < 4; ++c) {
+      REAL(pm)[r + c * w] = points[4 * r + c];
+    }
+    for (size_t c = 0; c < n; ++c) {
+      REAL(im)[r + c * w] = incipient[n * r + c];
+    }
+  }
+  SEXP res = PROTECT(allocVector(VECSXP, 5));
+  SEXP names = PROTECT(allocVector(STRSXP, 5));
+  SET_VECTOR_ELT(res, 0, pm);
+  SET_STRING_ELT(names, 0, mkChar("points"));
+  SET_VECTOR_ELT(res, 1, im);
+  SET_STRING_ELT(names, 1, mkChar("incipient"));
+  SET_VECTOR_ELT(res, 2, ScalarReal((double)w));
+  SET_STRING_ELT(names, 2, mkChar("count"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)sizes[1] + 1.0));
+  SET_STRING_ELT(names, 3, mkChar("max_temperature_index"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)sizes[2] + 1.0));
+  SET_STRING_ELT(names, 4, mkChar("max_pressure_index"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(4);
+  return res;
+}
+
+SEXP rm_r_phase_envelope_with_options(SEXP a_mixture, SEXP a_z, SEXP a_t, SEXP a_branch, SEXP a_step, SEXP a_npoints) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  double t = get_real(a_t, "t");
+  int32_t branch = get_int(a_branch, "branch");
+  double step = get_real(a_step, "step");
+  size_t npoints = get_size(a_npoints, "npoints");
+  memset(&detail, 0, sizeof detail);
+  if (npoints > 100000) {
+    Rf_error("npoints must be a whole number from 1 through 100000");
+  }
+  size_t total = npoints;
+  double *points = (double *)R_alloc(4 * total + 1, sizeof(double));
+  double *incipient = (double *)R_alloc(n * total + 1, sizeof(double));
+  size_t sizes[3] = {0, 0, 0};
+  rc = rm_cubiceos_phase_envelope_with_options(&m_mixture.m, z, z_len, t, branch, step, npoints, points, 4 * total, incipient, n * total, sizes, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  size_t w = sizes[0];
+  SEXP pm = PROTECT(allocMatrix(REALSXP, (int)w, 4));
+  SEXP im = PROTECT(allocMatrix(REALSXP, (int)w, (int)n));
+  for (size_t r = 0; r < w; ++r) {
+    for (size_t c = 0; c < 4; ++c) {
+      REAL(pm)[r + c * w] = points[4 * r + c];
+    }
+    for (size_t c = 0; c < n; ++c) {
+      REAL(im)[r + c * w] = incipient[n * r + c];
+    }
+  }
+  SEXP res = PROTECT(allocVector(VECSXP, 5));
+  SEXP names = PROTECT(allocVector(STRSXP, 5));
+  SET_VECTOR_ELT(res, 0, pm);
+  SET_STRING_ELT(names, 0, mkChar("points"));
+  SET_VECTOR_ELT(res, 1, im);
+  SET_STRING_ELT(names, 1, mkChar("incipient"));
+  SET_VECTOR_ELT(res, 2, ScalarReal((double)w));
+  SET_STRING_ELT(names, 2, mkChar("count"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)sizes[1] + 1.0));
+  SET_STRING_ELT(names, 3, mkChar("max_temperature_index"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)sizes[2] + 1.0));
+  SET_STRING_ELT(names, 4, mkChar("max_pressure_index"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(4);
+  return res;
+}
+
+SEXP rm_r_full_phase_envelope(SEXP a_mixture, SEXP a_z, SEXP a_t, SEXP a_step, SEXP a_npoints) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t n = m_mixture.m.comps_len;
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  double t = get_real(a_t, "t");
+  double step = get_real(a_step, "step");
+  size_t npoints = get_size(a_npoints, "npoints");
+  memset(&detail, 0, sizeof detail);
+  if (npoints > 100000) {
+    Rf_error("npoints must be a whole number from 1 through 100000");
+  }
+  size_t total = 2 * npoints + 1;
+  double *points = (double *)R_alloc(4 * total + 1, sizeof(double));
+  double *incipient = (double *)R_alloc(n * total + 1, sizeof(double));
+  size_t sizes[3] = {0, 0, 0};
+  double values[11] = {0.0};
+  rc = rm_cubiceos_full_phase_envelope(&m_mixture.m, z, z_len, t, step, npoints, points, 4 * total, incipient, n * total, sizes, values, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  size_t w = sizes[0];
+  SEXP pm = PROTECT(allocMatrix(REALSXP, (int)w, 4));
+  SEXP im = PROTECT(allocMatrix(REALSXP, (int)w, (int)n));
+  for (size_t r = 0; r < w; ++r) {
+    for (size_t c = 0; c < 4; ++c) {
+      REAL(pm)[r + c * w] = points[4 * r + c];
+    }
+    for (size_t c = 0; c < n; ++c) {
+      REAL(im)[r + c * w] = incipient[n * r + c];
+    }
+  }
+  SEXP res = PROTECT(allocVector(VECSXP, 7));
+  SEXP names = PROTECT(allocVector(STRSXP, 7));
+  SET_VECTOR_ELT(res, 0, pm);
+  SET_STRING_ELT(names, 0, mkChar("points"));
+  SET_VECTOR_ELT(res, 1, im);
+  SET_STRING_ELT(names, 1, mkChar("incipient"));
+  SET_VECTOR_ELT(res, 2, ScalarReal((double)w));
+  SET_STRING_ELT(names, 2, mkChar("count"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)sizes[1] + 1.0));
+  SET_STRING_ELT(names, 3, mkChar("critical_index"));
+  SET_VECTOR_ELT(res, 4, vec_out(values, 3));
+  SET_STRING_ELT(names, 4, mkChar("critical"));
+  SET_VECTOR_ELT(res, 5, vec_out(values + 3, 4));
+  SET_STRING_ELT(names, 5, mkChar("max_temperature"));
+  SET_VECTOR_ELT(res, 6, vec_out(values + 7, 4));
+  SET_STRING_ELT(names, 6, mkChar("max_pressure"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(4);
+  return res;
 }
 
 static int32_t prop_m_factor(const double *ex, const double *v, const double *s,
@@ -1431,6 +1610,9 @@ static const R_CallMethodDef call_methods[] = {
   {"rm_r_ps_flash", (DL_FUNC)&rm_r_ps_flash, 8},
   {"rm_r_critical_point", (DL_FUNC)&rm_r_critical_point, 2},
   {"rm_r_critical_point_from", (DL_FUNC)&rm_r_critical_point_from, 4},
+  {"rm_r_phase_envelope", (DL_FUNC)&rm_r_phase_envelope, 4},
+  {"rm_r_phase_envelope_with_options", (DL_FUNC)&rm_r_phase_envelope_with_options, 6},
+  {"rm_r_full_phase_envelope", (DL_FUNC)&rm_r_full_phase_envelope, 5},
   {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
   {"rm_r_note_text", (DL_FUNC)&rm_r_note_text, 1},
   {NULL, NULL, 0}
