@@ -95,7 +95,7 @@ internal static class Program
         Check(CubicEos.OmegaA(Family.Pr) > 0.0, "the process must go on after an error");
     }
 
-    private static T Assert<T>(Action action)
+    internal static T Assert<T>(Action action)
         where T : Exception
     {
         try

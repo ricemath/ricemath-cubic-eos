@@ -35,7 +35,7 @@ internal static class UncertainTests
         Component<Measured> c = new(Measured.Exact(190.56), Measured.Exact(4.599e6), Measured.Exact(0.0115));
         foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
         {
-            CubicEosException e = Program.Throws<CubicEosException>(() => CubicEos.PureA(Family.Pr, c, new Measured(150.0, bad)));
+            CubicEosException e = Program.Assert<CubicEosException>(() => CubicEos.PureA(Family.Pr, c, new Measured(150.0, bad)));
             Program.Check(e.Kind == ErrorKind.BadStdDev && e.Message.Contains("std_dev"), "bad std_dev: " + e.Message);
         }
 
@@ -45,12 +45,12 @@ internal static class UncertainTests
         UncertainResult plain = CubicEos.PureA(Family.Pr, c, new Measured(150.0, 0.5));
         Program.Check(plain.Warnings.Length == 0 && plain.StdDev > 0.0 && plain.IsAvailable, "normal call");
         Program.Check(plain.Gradient.Length == 4, "gradient has one entry for each input");
-        CubicEosException range = Program.Throws<CubicEosException>(() => CubicEos.PureA(Family.Pr, c, new Measured(-1.0, 0.1)));
+        CubicEosException range = Program.Assert<CubicEosException>(() => CubicEos.PureA(Family.Pr, c, new Measured(-1.0, 0.1)));
         Program.Check(range.Kind == ErrorKind.InvalidInput, "nominal value outside the range is an error");
         double[] v = { 150.0, 150.0 };
-        CubicEosException shape = Program.Throws<CubicEosException>(() => CubicEos.PureAPropagate(Family.Pr, v, v));
+        CubicEosException shape = Program.Assert<CubicEosException>(() => CubicEos.PureAPropagate(Family.Pr, v, v));
         Program.Check(shape.Kind == ErrorKind.InvalidInput, "wrong length of value");
-        CubicEosException corr = Program.Throws<CubicEosException>(() => CubicEos.ZPhasePropagate(Family.Pr, Phase.Vapor, new[] { 0.2, 0.03 }, new[] { 0.0, 0.0 }, new[] { 1.0 }));
+        CubicEosException corr = Program.Assert<CubicEosException>(() => CubicEos.ZPhasePropagate(Family.Pr, Phase.Vapor, new[] { 0.2, 0.03 }, new[] { 0.0, 0.0 }, new[] { 1.0 }));
         Program.Check(corr.Kind == ErrorKind.BadCorrelation, "wrong size of correlation");
     }
 
