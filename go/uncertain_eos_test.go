@@ -3,6 +3,7 @@ package cubiceos
 import (
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -21,12 +22,12 @@ func TestEosUValuesBitsAndGradients(t *testing.T) {
 	for _, fam := range []Family{FamilyVanDerWaals, FamilySrk, FamilyPr, FamilyPr78} {
 		for k, plain := range []func(Family, *Component[float64], float64) (float64, error){PureA[float64], PureDaDt[float64]} {
 			r := pureProp(fam, x, u, nil, k == 1)
-			want, _ := plain(fam, &Component[float64]{x[0], x[1], x[2]}, x[3])
+			want := val(plain(fam, &Component[float64]{x[0], x[1], x[2]}, x[3]))
 			if r.Err != nil || math.Float64bits(r.Value) != math.Float64bits(want) {
 				t.Fatalf("%v %d: %v want %v", fam, k, r, want)
 			}
 			f := func(y []float64) float64 {
-				v, _ := plain(fam, &Component[float64]{y[0], y[1], y[2]}, y[3])
+				v := val(plain(fam, &Component[float64]{y[0], y[1], y[2]}, y[3]))
 				return v
 			}
 			var v float64
@@ -47,7 +48,7 @@ func TestEosUValuesBitsAndGradients(t *testing.T) {
 	}
 	e := Exact[float64]
 	a := AlphaU(FamilyPr, Measured[float64]{0.2, 0.01}, Measured[float64]{0.8, 0.01})
-	pa, _ := Alpha(FamilyPr, 0.2, 0.8)
+	pa := val(Alpha(FamilyPr, 0.2, 0.8))
 	if a.Err != nil || a.Value != pa || a.Gradient[1] >= 0 {
 		t.Fatalf("alpha %v", a)
 	}
@@ -147,4 +148,21 @@ func TestEosFloat32CalculatesInFloat64(t *testing.T) {
 	if p.Err != nil || p.StdDev != float32(q.StdDev) || p.Gradient[1] != float32(q.Gradient[1]) {
 		t.Fatalf("%v %v", p, q)
 	}
+}
+
+// val returns v and stops the test run when err is set: a reference value must be defined.
+func val[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// atoiOrZero reads an integer column; a column that holds no integer (no root index) gives 0.
+func atoiOrZero(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0
+	}
+	return n
 }

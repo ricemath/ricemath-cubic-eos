@@ -31,6 +31,12 @@ pip install pyrmathcubiceos
 import pyrmathcubiceos as eos
 ```
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows AMD64 | Wheel | On PyPI |
+| Any platform with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheel | Built by the workflow; not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-notes.md).
 The [Python guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python.md) has the notes for builds from source and for the C library search.
 

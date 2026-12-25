@@ -10,7 +10,7 @@ keywords = ["thermodynamics", "equation-of-state", "peng-robinson", "flash", "no
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-cubic-eos"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
