@@ -1048,6 +1048,132 @@ SEXP rm_r_dew_pressure(SEXP a_mixture, SEXP a_y, SEXP a_t) {
   return res;
 }
 
+SEXP rm_r_ph_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_reference, SEXP a_p, SEXP a_target, SEXP a_t_min, SEXP a_t_max) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  size_t coefficients_len;
+  const double *coefficients = get_vec(a_coefficients, "coefficients", &coefficients_len);
+  size_t reference_len;
+  const double *reference = get_vec(a_reference, "reference", &reference_len);
+  double p = get_real(a_p, "p");
+  double target = get_real(a_target, "target");
+  double t_min = get_real(a_t_min, "t_min");
+  double t_max = get_real(a_t_max, "t_max");
+  double *x = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  double *y = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  double t_out = 0.0;
+  rm_cubiceos_flash s_out;
+  memset(&s_out, 0, sizeof s_out);
+  memset(&detail, 0, sizeof detail);
+  rc = rm_cubiceos_ph_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, (m_mixture.m.comps_len), &t_out, &s_out, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  SEXP res = PROTECT(allocVector(VECSXP, 8));
+  SEXP names = PROTECT(allocVector(STRSXP, 8));
+  SET_VECTOR_ELT(res, 0, vec_out(x, m_mixture.m.comps_len));
+  SET_STRING_ELT(names, 0, mkChar("x"));
+  SET_VECTOR_ELT(res, 1, vec_out(y, m_mixture.m.comps_len));
+  SET_STRING_ELT(names, 1, mkChar("y"));
+  SET_VECTOR_ELT(res, 2, ScalarReal(t_out));
+  SET_STRING_ELT(names, 2, mkChar("t_out"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.v));
+  SET_STRING_ELT(names, 3, mkChar("v"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.z_liquid));
+  SET_STRING_ELT(names, 4, mkChar("z_liquid"));
+  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.z_vapor));
+  SET_STRING_ELT(names, 5, mkChar("z_vapor"));
+  SET_VECTOR_ELT(res, 6, ScalarReal((double)s_out.phase));
+  SET_STRING_ELT(names, 6, mkChar("phase"));
+  SET_VECTOR_ELT(res, 7, ScalarReal((double)s_out.iterations));
+  SET_STRING_ELT(names, 7, mkChar("iterations"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(2);
+  return res;
+}
+
+SEXP rm_r_ps_flash(SEXP a_mixture, SEXP a_z, SEXP a_coefficients, SEXP a_reference, SEXP a_p, SEXP a_target, SEXP a_t_min, SEXP a_t_max) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  size_t coefficients_len;
+  const double *coefficients = get_vec(a_coefficients, "coefficients", &coefficients_len);
+  size_t reference_len;
+  const double *reference = get_vec(a_reference, "reference", &reference_len);
+  double p = get_real(a_p, "p");
+  double target = get_real(a_target, "target");
+  double t_min = get_real(a_t_min, "t_min");
+  double t_max = get_real(a_t_max, "t_max");
+  double *x = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  double *y = (double *)R_alloc((m_mixture.m.comps_len) + 1, sizeof(double));
+  double t_out = 0.0;
+  rm_cubiceos_flash s_out;
+  memset(&s_out, 0, sizeof s_out);
+  memset(&detail, 0, sizeof detail);
+  rc = rm_cubiceos_ps_flash(&m_mixture.m, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, (m_mixture.m.comps_len), &t_out, &s_out, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  SEXP res = PROTECT(allocVector(VECSXP, 8));
+  SEXP names = PROTECT(allocVector(STRSXP, 8));
+  SET_VECTOR_ELT(res, 0, vec_out(x, m_mixture.m.comps_len));
+  SET_STRING_ELT(names, 0, mkChar("x"));
+  SET_VECTOR_ELT(res, 1, vec_out(y, m_mixture.m.comps_len));
+  SET_STRING_ELT(names, 1, mkChar("y"));
+  SET_VECTOR_ELT(res, 2, ScalarReal(t_out));
+  SET_STRING_ELT(names, 2, mkChar("t_out"));
+  SET_VECTOR_ELT(res, 3, ScalarReal((double)s_out.v));
+  SET_STRING_ELT(names, 3, mkChar("v"));
+  SET_VECTOR_ELT(res, 4, ScalarReal((double)s_out.z_liquid));
+  SET_STRING_ELT(names, 4, mkChar("z_liquid"));
+  SET_VECTOR_ELT(res, 5, ScalarReal((double)s_out.z_vapor));
+  SET_STRING_ELT(names, 5, mkChar("z_vapor"));
+  SET_VECTOR_ELT(res, 6, ScalarReal((double)s_out.phase));
+  SET_STRING_ELT(names, 6, mkChar("phase"));
+  SET_VECTOR_ELT(res, 7, ScalarReal((double)s_out.iterations));
+  SET_STRING_ELT(names, 7, mkChar("iterations"));
+  setAttrib(res, R_NamesSymbol, names);
+  UNPROTECT(2);
+  return res;
+}
+
+SEXP rm_r_critical_point(SEXP a_mixture, SEXP a_z) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  double out = 0.0;
+  memset(&detail, 0, sizeof detail);
+  rc = rm_cubiceos_critical_point(&m_mixture.m, z, z_len, &out, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  return ScalarReal(out);
+}
+
+SEXP rm_r_critical_point_from(SEXP a_mixture, SEXP a_z, SEXP a_t_guess, SEXP a_v_guess) {
+  rm_cubiceos_error_detail detail;
+  int32_t rc;
+  mixture_t m_mixture = get_mixture(a_mixture);
+  size_t z_len;
+  const double *z = get_vec(a_z, "z", &z_len);
+  double t_guess = get_real(a_t_guess, "t_guess");
+  double v_guess = get_real(a_v_guess, "v_guess");
+  double out = 0.0;
+  memset(&detail, 0, sizeof detail);
+  rc = rm_cubiceos_critical_point_from(&m_mixture.m, z, z_len, t_guess, v_guess, &out, &detail);
+  if (rc != 0) {
+    return failure(rc, &detail);
+  }
+  return ScalarReal(out);
+}
+
 static int32_t prop_m_factor(const double *ex, const double *v, const double *s,
                            const double *c, double *ov, double *os, double *og,
                            int32_t *note, rm_cubiceos_error_detail *d) {
@@ -1301,6 +1427,10 @@ static const R_CallMethodDef call_methods[] = {
   {"rm_r_saturation_temperature", (DL_FUNC)&rm_r_saturation_temperature, 3},
   {"rm_r_bubble_pressure", (DL_FUNC)&rm_r_bubble_pressure, 3},
   {"rm_r_dew_pressure", (DL_FUNC)&rm_r_dew_pressure, 3},
+  {"rm_r_ph_flash", (DL_FUNC)&rm_r_ph_flash, 8},
+  {"rm_r_ps_flash", (DL_FUNC)&rm_r_ps_flash, 8},
+  {"rm_r_critical_point", (DL_FUNC)&rm_r_critical_point, 2},
+  {"rm_r_critical_point_from", (DL_FUNC)&rm_r_critical_point_from, 4},
   {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
   {"rm_r_note_text", (DL_FUNC)&rm_r_note_text, 1},
   {NULL, NULL, 0}

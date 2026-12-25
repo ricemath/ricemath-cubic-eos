@@ -167,6 +167,14 @@ double zs = 0.0;
 | [`rm_cubiceos_wilson_vapor_fraction`](#wilson_vapor_fraction) | Estimates the vapor share from temperature, pressure and substance data. |
 | [`rm_cubiceos_wilson_flash`](#wilson_flash) | Estimates the vapor share and the contents of both phases. |
 | [`rm_cubiceos_pt_flash`](#pt_flash) | Finds how a feed divides into liquid and vapor at a set pressure and temperature. |
+| [`rm_cubiceos_ph_flash`](#ph_flash) | Finds the temperature and split of a feed at a set pressure and enthalpy. |
+| [`rm_cubiceos_ps_flash`](#ps_flash) | Finds the temperature and split of a feed at a set pressure and entropy. |
+| [`rm_cubiceos_critical_point`](#critical_point) | Finds the critical temperature, pressure and volume of a mixture. |
+| [`rm_cubiceos_critical_point_from`](#critical_point_from) | Finds the critical point of a mixture from a start guess. |
+| [`rm_cubiceos_phase_envelope`](#phase_envelope) | Follows the bubble curve of a feed from a start temperature. |
+| [`rm_cubiceos_phase_envelope_with_options`](#phase_envelope_with_options) | Follows the bubble or dew curve with a chosen branch and step. |
+| [`rm_cubiceos_full_phase_envelope`](#full_phase_envelope) | Follows both branches to the critical point and back. |
+| [`rm_cubiceos_phase_envelope_size`](#phase_envelope_size) | Gives the buffer lengths that an envelope call needs. |
 | [`rm_cubiceos_tangent_plane_distance`](#tangent_plane_distance) | Tests whether a proposed composition has an energy advantage over the feed. |
 | [`rm_cubiceos_stability_test`](#stability_test) | Checks two trial splits for evidence that the feed can separate. |
 | [`rm_cubiceos_saturation_pressure`](#saturation_pressure) | Finds the pressure where a pure substance has liquid and vapor together. |
@@ -1709,6 +1717,438 @@ printf("%d %d %.15g %.15g %.15g\n", (int)code, (int)flash.phase, flash.v, x[0], 
 ```
 
 - **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
+
+### `ph_flash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_ph_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ph_flash_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, const float *coefficients, size_t coefficients_len, const float *reference, size_t reference_len, float p, float target, float t_min, float t_max, float *x, float *y, size_t xy_len, float *t_out, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `coefficients` | `const double *` | J/(mol K^(k+1)) | Ideal-gas heat capacity `Cp(T) = sum c[k] T^k`: n rows of equal length, one row per component. | Not null. Finite. `coefficients_len` is a positive multiple of n. |
+| `coefficients_len` | `size_t` | count | Number of entries of `coefficients`. | Positive multiple of n. |
+| `reference` | `const double *` | K, Pa, J/mol, J/(mol K) | Four values per component: `t_ref`, `p_ref`, `h_ref`, `s_ref`. | Not null. `t_ref` and `p_ref` finite and greater than 0; `h_ref` and `s_ref` finite. |
+| `reference_len` | `size_t` | count | Number of entries of `reference`. | Must be 4 n. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `target` | `double` | J/mol or J/(mol K) | Molar enthalpy (PH) or molar entropy (PS) to reach. | Finite. It must lie between the values at `t_min` and `t_max`. |
+| `t_min` | `double` | K | Lower end of the temperature search interval. | Finite and greater than 0. |
+| `t_max` | `double` | K | Upper end of the temperature search interval. | Finite and greater than `t_min`. |
+| `x` | `double *` | no unit | Liquid mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `y` | `double *` | no unit | Vapor mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `xy_len` | `size_t` | count | Number of entries of `x` and of `y`. | At least n. At most 64. |
+| `t_out` | `double *` | K | Temperature found. Output. | Not null. Written only when the code is 0. |
+| `out` | `rm_cubiceos_flash *` | see Result | Phase split and compressibility factors at the temperature found. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes the temperature to `t_out`, the liquid and vapor compositions to `x` and `y`, and a flash with phase, vapor fraction, both roots and iteration count to `out`. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, the target is not between the values at the interval ends, or the search does not converge.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- `no_value` (kind 2): the target is not between the values at `t_min` and `t_max`. Widen the interval.
+- `no_convergence` (kind 3): the search did not converge.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double coef[6] = {30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001};
+const double ref[8] = {300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0};
+double x[2] = {0.0, 0.0};
+double y[2] = {0.0, 0.0};
+double tf = 0.0;
+rm_cubiceos_flash flash = {0.0, 0.0, 0.0, 0, 0};
+int32_t code = rm_cubiceos_ph_flash(&m, z, 2, coef, 6, ref, 8, 2e6, -4000.0, 250, 400, x, y, 2, &tf, &flash, NULL);
+printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
+```
+
+```text
+0 2 343.622392 0.745586033
+```
+
+- **Method:** Brackets the temperature in the interval and solves the total residual-plus-ideal enthalpy with a flash at each trial temperature.
+
+### `ps_flash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_ps_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_ps_flash_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, const float *coefficients, size_t coefficients_len, const float *reference, size_t reference_len, float p, float target, float t_min, float t_max, float *x, float *y, size_t xy_len, float *t_out, rm_cubiceos_flash_f32 *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `coefficients` | `const double *` | J/(mol K^(k+1)) | Ideal-gas heat capacity `Cp(T) = sum c[k] T^k`: n rows of equal length, one row per component. | Not null. Finite. `coefficients_len` is a positive multiple of n. |
+| `coefficients_len` | `size_t` | count | Number of entries of `coefficients`. | Positive multiple of n. |
+| `reference` | `const double *` | K, Pa, J/mol, J/(mol K) | Four values per component: `t_ref`, `p_ref`, `h_ref`, `s_ref`. | Not null. `t_ref` and `p_ref` finite and greater than 0; `h_ref` and `s_ref` finite. |
+| `reference_len` | `size_t` | count | Number of entries of `reference`. | Must be 4 n. |
+| `p` | `double` | Pa | Pressure. | Finite and greater than 0. |
+| `target` | `double` | J/mol or J/(mol K) | Molar enthalpy (PH) or molar entropy (PS) to reach. | Finite. It must lie between the values at `t_min` and `t_max`. |
+| `t_min` | `double` | K | Lower end of the temperature search interval. | Finite and greater than 0. |
+| `t_max` | `double` | K | Upper end of the temperature search interval. | Finite and greater than `t_min`. |
+| `x` | `double *` | no unit | Liquid mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `y` | `double *` | no unit | Vapor mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `xy_len` | `size_t` | count | Number of entries of `x` and of `y`. | At least n. At most 64. |
+| `t_out` | `double *` | K | Temperature found. Output. | Not null. Written only when the code is 0. |
+| `out` | `rm_cubiceos_flash *` | see Result | Phase split and compressibility factors at the temperature found. | Not null. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes the temperature to `t_out`, the liquid and vapor compositions to `x` and `y`, and a flash with phase, vapor fraction, both roots and iteration count to `out`. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, the target is not between the values at the interval ends, or the search does not converge.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- `no_value` (kind 2): the target is not between the values at `t_min` and `t_max`. Widen the interval.
+- `no_convergence` (kind 3): the search did not converge.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+const double coef[6] = {30.0, 0.01, 0.00001, 35.0, 0.01, 0.00001};
+const double ref[8] = {300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0};
+double x[2] = {0.0, 0.0};
+double y[2] = {0.0, 0.0};
+double tf = 0.0;
+rm_cubiceos_flash flash = {0.0, 0.0, 0.0, 0, 0};
+int32_t code = rm_cubiceos_ps_flash(&m, z, 2, coef, 6, ref, 8, 2e6, -30.0, 250, 400, x, y, 2, &tf, &flash, NULL);
+printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
+```
+
+```text
+0 2 341.771823 0.715735865
+```
+
+- **Method:** Same method as `ph_flash`, with the molar entropy, which includes the mixing term, as the target.
+
+### `critical_point`
+
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_critical_point(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `out` | `double *` | K, Pa, m^3/mol | Three values: temperature, pressure and volume of one mole of feed. Output array. | Not null, with room for 3 values. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes the critical temperature, pressure and volume to `out`. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, or the iteration fails.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- `no_convergence` (kind 3): the iteration failed.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double cr[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_critical_point(&m, z, 2, cr, NULL);
+printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
+```
+
+```text
+0 389.604 8.16354e+06 0.000184753
+```
+
+- **Method:** Solves, with a damped Newton method, that the smallest eigenvalue of the composition Hessian and the cubic condition are both zero; the start is the weighted critical temperature.
+
+### `critical_point_from`
+
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_critical_point_from(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t_guess, double v_guess, double *out, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_critical_point_from_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t_guess, float v_guess, float *out, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `t_guess` | `double` | K | Start value of the temperature. | Finite and greater than 0. |
+| `v_guess` | `double` | m^3/mol | Start value of the volume of one mole of feed. | Finite and greater than 0. |
+| `out` | `double *` | K, Pa, m^3/mol | Three values: temperature, pressure and volume. Output array. | Not null, with room for 3 values. Written only when the code is 0. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes the critical temperature, pressure and volume to `out`. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, or the iteration fails from this guess.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- `no_convergence` (kind 3): the iteration failed. Try another guess.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double cr[3] = {0.0, 0.0, 0.0};
+int32_t code = rm_cubiceos_critical_point_from(&m, z, 2, 400.0, 2.5e-4, cr, NULL);
+printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
+```
+
+```text
+0 389.604 8.16354e+06 0.000184753
+```
+
+- **Method:** The method of `critical_point`, with the start values of the caller.
+
+### `phase_envelope`
+
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `t` | `double` | K | Start temperature of the curve. | Finite and greater than 0. |
+| `points` | `double *` | K, Pa, no unit | Per point four values: temperature, pressure, liquid Z, vapor Z. Output array. | Not null. Written only when the code is 0. |
+| `points_len` | `size_t` | count | Number of `double` entries of `points`. | Four per point. At most 4096. |
+| `incipient` | `double *` | no unit | Per point n incipient mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `incipient_len` | `size_t` | count | Number of entries of `incipient`. | n per point. At most 8192. |
+| `sizes` | `size_t *` | count | Three values: points written, index of the highest temperature, index of the highest pressure. | Not null, with room for 3 values. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. The number of points is `points_len / 4`. Writes the points, the incipient vapor compositions and the three sizes. Call `rm_cubiceos_phase_envelope_size` for the lengths. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, a buffer is too short, the start cannot converge, or the continuation fails.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- A short buffer gives `invalid_input` and writes nothing. Call `rm_cubiceos_phase_envelope_size` and pass the lengths it gives.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double pts[32];
+double inc[16];
+size_t sz[3] = {0, 0, 0};
+int32_t code = rm_cubiceos_phase_envelope(&m, z, 2, 180.0, pts, 32, inc, 16, sz, NULL);
+printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
+```
+
+```text
+0 8 180 1.41755e+06
+```
+
+- **Method:** Newton continuation of equal-fugacity states with a step of 1/32 in the fastest-changing log coordinate.
+
+### `phase_envelope_with_options`
+
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_phase_envelope_with_options(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, int32_t branch, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_phase_envelope_with_options_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, int32_t branch, float step, size_t npoints, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `t` | `double` | K | Start temperature of the curve. | Finite and greater than 0. |
+| `branch` | `int32_t` | code | 0 for the bubble branch, 1 for the dew branch (`RM_CUBICEOS_ENVELOPE_BUBBLE`, `RM_CUBICEOS_ENVELOPE_DEW`). | 0 or 1. |
+| `step` | `double` | no unit | Largest step in the log coordinates. A negative value starts with falling temperature. | Finite, not zero, absolute value at most 1. |
+| `npoints` | `size_t` | count | Number of points to trace. | At least 1 and at most 1024; n times `npoints` at most 8192. |
+| `points` | `double *` | K, Pa, no unit | Per point four values: temperature, pressure, liquid Z, vapor Z. Output array. | Not null. Written only when the code is 0. |
+| `points_len` | `size_t` | count | Number of `double` entries of `points`. | Four per point. At most 4096. |
+| `incipient` | `double *` | no unit | Per point n incipient mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `incipient_len` | `size_t` | count | Number of entries of `incipient`. | n per point. At most 8192. |
+| `sizes` | `size_t *` | count | Three values: points written, index of the highest temperature, index of the highest pressure. | Not null, with room for 3 values. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes `npoints` points, the incipient compositions and the three sizes. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, a buffer is too short, or the continuation fails.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- A short buffer gives `invalid_input` and writes nothing. Call `rm_cubiceos_phase_envelope_size` and pass the lengths it gives.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double pts[32];
+double inc[16];
+size_t sz[3] = {0, 0, 0};
+int32_t code = rm_cubiceos_phase_envelope_with_options(&m, z, 2, 180.0, RM_CUBICEOS_ENVELOPE_BUBBLE, 1.0 / 32.0, 8, pts, 32, inc, 16, sz, NULL);
+printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
+```
+
+```text
+0 8 180 1.41755e+06
+```
+
+- **Method:** Newton continuation as in `phase_envelope`.
+
+### `full_phase_envelope`
+
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_full_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, double *values, rm_cubiceos_error_detail *detail);
+int32_t rm_cubiceos_full_phase_envelope_f32(const rm_cubiceos_mixture_f32 *mixture, const float *z, size_t z_len, float t, float step, size_t npoints, float *points, size_t points_len, float *incipient, size_t incipient_len, size_t *sizes, float *values, rm_cubiceos_error_detail *detail);
+```
+  The `_f32` form has the same arguments with `float` and the `_f32` structs.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mixture` | `const rm_cubiceos_mixture *` | see fields | Mixture: components, optional kij matrix and family. | Not null. At most 64 components. kij is null with length 0, or a symmetric n by n array with zero diagonal and entries less than 1. |
+| `z` | `const double *` | no unit | Amounts of the feed; they are normalized by their sum. | Not null. Finite, nonnegative and with a positive sum. The critical point needs positive amounts. |
+| `z_len` | `size_t` | count | Number of entries of `z`. | Must equal the number of components. |
+| `t` | `double` | K | Start temperature of the curve. | Finite and greater than 0. |
+| `step` | `double` | no unit | Largest step in the log coordinates. | Finite, greater than 0, at most 1. |
+| `npoints` | `size_t` | count | Largest number of points of each branch. | At least 1. `2 npoints + 1` at most 1024, and n times that at most 8192. |
+| `points` | `double *` | K, Pa, no unit | Per point four values: temperature, pressure, liquid Z, vapor Z. Output array. | Not null. Written only when the code is 0. |
+| `points_len` | `size_t` | count | Number of `double` entries of `points`. | Four per point. At most 4096. |
+| `incipient` | `double *` | no unit | Per point n incipient mole fractions. Output array. | Not null. Written only when the code is 0. |
+| `incipient_len` | `size_t` | count | Number of entries of `incipient`. | n per point. At most 8192. |
+| `sizes` | `size_t *` | count | Two values: points written and index of the critical point. | Not null, with room for 2 values. |
+| `values` | `double *` | K, Pa, m^3/mol, no unit | Eleven values: critical temperature, pressure and volume; then temperature, pressure, liquid Z and vapor Z of the point of highest temperature and of the point of highest pressure. | Not null, with room for 11 values. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes the points in order (bubble branch, critical point, dew branch), the incipient compositions, the two sizes and the eleven values. For the lengths, pass `2 * npoints + 1` as `points` to `rm_cubiceos_phase_envelope_size`. Outputs change only when the code is 0.
+
+- **Errors:**
+
+- Cause: An input breaks a stated rule, a buffer is too short, or a branch does not reach the critical point in `npoints` points.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- A short buffer gives `invalid_input` and writes nothing. Call `rm_cubiceos_phase_envelope_size`.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+double pts[3208];
+double inc[1604];
+size_t sz[2] = {0, 0};
+double v[11];
+const double zb[2] = {0.4, 0.6};
+int32_t code = rm_cubiceos_full_phase_envelope(&m, zb, 2, 250.0, 1.0 / 32.0, 400, pts, 3208, inc, 1604, sz, v, NULL);
+printf("%d %.6g %.6g\n", (int)code, v[0], v[1]);
+```
+
+```text
+0 389.604 8.16354e+06
+```
+
+- **Method:** Continuation of both branches up to the critical point, which `critical_point` solves; the maxima are refined between the samples.
+
+### `phase_envelope_size`
+
+- **In plain words:** Gives the buffer lengths that an envelope call needs.
+
+- **Call:**
+
+```c
+int32_t rm_cubiceos_phase_envelope_size(size_t n, size_t points, size_t *out, rm_cubiceos_error_detail *detail);
+```
+  This function has no `_f32` form: the lengths do not depend on the type.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `size_t` | count | Number of components. | 1 to 64. |
+| `points` | `size_t` | count | Number of points of the envelope. For `rm_cubiceos_full_phase_envelope` pass `2 * npoints + 1`. | At least 1 and at most 1024; n times `points` at most 8192. |
+| `out` | `size_t *` | count | Two values: the length of `points` and the length of `incipient`, in reals. Output array. | Not null, with room for 2 values. |
+| `detail` | `rm_cubiceos_error_detail *` | no unit | Caller-owned error detail. | May be null. If not null, written once on every outcome. |
+
+- **Result:** Return value `int32_t`: 0 on success, or an error code. Writes `4 * points` and `n * points` to `out`.
+
+- **Errors:**
+
+- Cause: `n` or `points` is outside its limits.
+- `invalid_input` (kind 1): an input is outside its limits. Read `detail->field` and correct that input.
+- `null_pointer` (kind 4): a required pointer is null. Pass valid storage.
+- Other kinds are in [Errors](#errors).
+
+- **Example:**
+
+```c
+size_t need[2] = {0, 0};
+int32_t code = rm_cubiceos_phase_envelope_size(2, 8, need, NULL);
+printf("%d %zu %zu\n", (int)code, need[0], need[1]);
+```
+
+```text
+0 32 16
+```
+
+- **Method:** Four reals per point and n reals per point.
 
 ### `tangent_plane_distance`
 

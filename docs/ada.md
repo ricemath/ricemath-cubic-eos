@@ -172,7 +172,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: ge_params, ge_ln_phi, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+Not in this language: ge_params, ge_ln_phi, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.

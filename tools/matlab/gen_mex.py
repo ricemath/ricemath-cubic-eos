@@ -12,6 +12,12 @@ STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"]
            "mixture": ["comps.tc", "comps.pc", "comps.omega", "kij", "family"]}
 
 
+# C exports that the MATLAB binding does not wrap yet; a later task adds them.
+LATER = frozenset({"ph_flash", "ps_flash", "phase_envelope", "phase_envelope_with_options",
+                   "critical_point", "critical_point_from", "full_phase_envelope",
+                   "phase_envelope_size"})
+
+
 def signature(name: str) -> list:
     """Read argument base types and names from the public header."""
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
@@ -38,8 +44,12 @@ def declarations() -> tuple[dict, list]:
     """Expose inputs while keeping caller buffers inside the gateway."""
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text(encoding="utf-8")
     bound = {}
+    skipped = []
     for name in re.findall(r"int32_t rm_cubiceos_(\w+)\(", header):
         if name.endswith("_f32") or name == "error_kind":
+            continue
+        if name in LATER:
+            skipped.append(name)
             continue
         args = signature(name)
         if sliced(name):
@@ -49,7 +59,7 @@ def declarations() -> tuple[dict, list]:
             # Real pointer inputs are const; mutable pointers are outputs or scratch.
         else:
             bound[name] = args[:-2]
-    return bound, []
+    return bound, skipped
 
 
 def adapter(name: str, args: list, *, single: bool) -> str:

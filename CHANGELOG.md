@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- C library: export `ph_flash`, `ps_flash`, `critical_point`, `critical_point_from`, `phase_envelope`, `phase_envelope_with_options` and `full_phase_envelope` for `double` and `float`, with status code, error detail, caller buffers and a length function (`rm_cubiceos_phase_envelope_size`). None of these Rust functions has an uncertainty, so there is no `_u` or `_propagate` form. Language wrappers follow in later tasks.
 - Ada: add `Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Mixture_Pressure_Alpha`, `Mixture_Z_Alpha`, `Mixture_Ln_Phi_Alpha`, `Tangent_Plane_Distance`, `Stability_Test`, `Saturation_Pressure`, `Saturation_Z` and `Saturation_Temperature`, each replayed against its reference data.
 - Ada: add `Bubble_Pressure`, `Dew_Pressure` and `Pt_Flash_Stable` with f64 and f32 replay tests; the Ada coverage test now lists only `ge_params` and `ge_ln_phi` as open.
 - Ada: add `Wilson_Bubble_Pressure`, `Wilson_Dew_Pressure`, `Wilson_Vapor_Fraction` and `Wilson_Flash` with replay tests from `tests/data/wilson_saturation*.tsv` and `tests/data/wilson_flash*.tsv`.
