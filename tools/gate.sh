@@ -360,6 +360,7 @@ ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 step "Ada: every C uncertainty form has an Ada form (coverage test)"
 cargo test --offline --locked $J --test ada_uncertain_gate
 cargo test --offline --locked $J --test ada_uncertain_coverage
+cargo test --offline --locked $J --test ada_uncertain_alpha
 
 step "Ada: no Epsilon attribute (use Model_Epsilon, the machine epsilon)"
 ada_eps_hits=$(grep -rnE "'Epsilon([^A-Za-z0-9_]|$)" ada/ || true)

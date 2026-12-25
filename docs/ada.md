@@ -813,9 +813,14 @@ These Ada functions have an uncertainty form: `Wilson_K`, `Wilson_Ln_K`, `Wilson
 `Z_Roots` (with a root `Index`), `Z_Phase` and `Ln_Phi_Shift` (package `Uncertain_Roots`, see
 `ada/examples/uncertain_roots_main.adb`) have an uncertainty form too. `Z_Roots` and `Z_Phase`
 report `Unavailable` at a double root and when the chosen root changes within 2 standard deviations.
-The other functions that have a C uncertainty form are not in Ada yet: `Alpha_Derivs`,
-`Pure_A_Derivs`, and the functions whose plain form is not in Ada (`Pressure_Alpha`, `Z_Alpha`,
-`Ln_Phi_Alpha`, `Saturation_Pressure`, `Saturation_Z`, `Saturation_Temperature`).
+`Alpha_Derivs` and `Pure_A_Derivs` (package `Uncertain_Alpha`, see
+`ada/examples/uncertain_alpha_main.adb`) have an uncertainty form too. Pick the output with
+`Which` (`Value_Output`, `D1_Output` or `D2_Output`); each output has its own standard deviation
+and gradient. For a Mathias-Copeman form within 2 standard deviations of `T = Tc`, an output that
+steps across the switch is `Unavailable`.
+The other C uncertainty forms have no Ada form, because their plain function is not in Ada:
+`Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Saturation_Pressure`, `Saturation_Z` and
+`Saturation_Temperature`.
 
 `Meas.Value` has the same bits as `Plain.Value`. `Meas.Std_Dev` and `Meas.Gradient`
 hold the propagated deviation and the full gradient. Pass `Corr` (row-major, n by n) to
