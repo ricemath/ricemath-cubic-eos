@@ -25,7 +25,7 @@ Every call returns a status in `RETURNING`. A status other than 0 is an error: t
 | `rm_cubiceos_kij_value` | n, kA, kB, kC, table length, i, j (0-based), T | kA + kB T + kC / T | index outside the table |
 | `rm_cubiceos_pt_flash_stable` | mixture, z, T, P, x, y | `RM-FLASH` record, x and y | T or P not above 0, bad z |
 
-The row `ln_phi_ge` of the fixture gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
+The test row `ln_phi_ge` gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
 
 ## Mixture, saturation, stability and Wilson functions
 
@@ -60,7 +60,7 @@ status +0000001281 for T = 0 (invalid input)
 ```
 
 `tests/functions.cob` (with `tests/rmfn.c`) replays all rows of these functions in `tests/data/` and
-`tests/fixtures/values.tsv` at the bounds of the Rust tests, with the rows of invalid input; its output is
+the value rows in `tests/` at the bounds of the Rust tests, with the rows of invalid input; its output is
 `FUNCTIONS OK`. `tools/gate.sh` runs `tests/run.sh`, and it fails when `cobc` (GnuCOBOL 3 or later) is missing.
 
 ## Functions
@@ -655,7 +655,11 @@ A `near_limit` note is a success: the results are complete. The nominal values a
 Compile with `cobc -x -free -static`. `examples/uncertain.cob` shows paired plain and -U calls, notes, errors and a
 jump. The copybooks are written by `python3 tools/gen_cobol_uncertain.py`.
 
-## Tests
+## Release notes
+
+- 0.1.2: this page has a section for each function of the C library that COBOL can call.
+
+## Technical notes
 
 `tests/reference.cob` replays every row of `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv` (read in place) at the
 tolerance of the Rust tests (1e-9 relative), checks `kij_value` against A + B T + C / T, checks that `pt_flash_stable`
@@ -664,3 +668,10 @@ and `pt_flash` agree on a two-phase state, and sends one invalid input to each o
 the data files can be set with `RICEMATH_CUBIC_EOS_DATA`.
 
 The example output of these calls is the output of that test: `REFERENCE OK`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -37,6 +37,19 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
+ALPHA_GROUP = {
+    "alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha",
+    "mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha",
+}
+# Rust-only functions that a language package has: its page needs a section for each one.
+LANGUAGE_FUNCTIONS = {
+    "wasm/js/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+    "java/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+    "csharp/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+    "fortran/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+    "r/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+    "cobol/README.md": ALPHA_GROUP | {"pt_flash_stable"},
+}
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -126,6 +139,14 @@ def available_functions(
                                    if key not in rust_only or key in (go_functions or set())}
 
 
+def with_language_functions(
+    available: dict[str, str], canonical: dict[str, str], page: str,
+) -> dict[str, str]:
+    """Add the extension functions that the package of this page has."""
+    extra = LANGUAGE_FUNCTIONS.get(page, set())
+    return {**available, **{key: canonical[key] for key in extra if key in canonical}}
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical reference and all marked language pages."""
     reference = root / "docs/pages/functions.md"
@@ -145,7 +166,8 @@ def check(root: Path) -> list[str]:
                       if not re.search(rf"\*\*{label}:\*\*\s*(?!\s|\*\*)\S", body))
     paths = [root / path for path in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "java/README.md", "csharp/README.md")]
+              "fortran/README.md", "java/README.md", "csharp/README.md",
+              "r/README.md", "cobol/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     paths += sorted((root / "docs/guide").glob("*.md"))
     rust_only = {heading for heading, body in blocks
@@ -155,14 +177,14 @@ def check(root: Path) -> list[str]:
         if path.is_file():
             errors.extend(f"{path.relative_to(root)}: {fault}" for fault in
                           page_errors(path.name, path.read_text(encoding="utf-8"),
-                                      available_functions(
+                                      with_language_functions(available_functions(
                                           canonical, rust_only,
                                           rust=path in {reference, root / "README.md"},
                                           go_functions={heading for heading, body in blocks
                                                         if "**Availability:** Rust and Go." in body}
                                           if path in {root / "go/README.md", root / "docs/go.md"}
                                           else None,
-                                      )))
+                                      ), canonical, str(path.relative_to(root)))))
     return errors
 
 
@@ -198,6 +220,14 @@ def self_test() -> None:
     assert any("duplicate" in fault for fault in page_errors("test.md", duplicate, canonical))
     early_notes = page.replace("### RafterLength", "## Technical notes\n\n### RafterLength")
     assert any("last section" in fault for fault in page_errors("test.md", early_notes, canonical))
+    extension = with_language_functions({}, {"z_alpha": "x", "other": "y"}, "r/README.md")
+    assert extension == {"z_alpha": "x"}
+    assert with_language_functions({}, {"z_alpha": "x"}, "docs/other.md") == {}
+    absent = {"z_alpha": "Finds Z."}
+    bare = page.replace("RafterLength", "Other").replace("Tells you how long to cut a rafter.", "x")
+    assert any("missing function: z_alpha" in fault for fault in page_errors("a.md", bare, absent))
+    listed = bare.replace("### Other", "Not in this language: z_alpha, other\n\n### Other")
+    assert not any("z_alpha" in fault for fault in page_errors("a.md", listed, absent))
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "src").mkdir()
