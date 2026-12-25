@@ -562,6 +562,39 @@ cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST"
 cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
 RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" PYTHONDONTWRITEBYTECODE=1 \
   cargo test --offline --locked $J --manifest-path "$PYO3_MANIFEST"
+python3 -I tools/gen_keep.py --check
+cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path "$PYO3_MANIFEST"
+
+step "Python: source package holds the Rust sources and no built library; install and replay"
+if command -v maturin >/dev/null 2>&1; then
+  rm -rf target/sdist-out
+  (cd python && maturin sdist -m pyo3/Cargo.toml --out ../target/sdist-out)
+  python3 -I - target/sdist-out <<'PYSDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package in {sys.argv[1]}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+bad = [name for name in names if name.endswith(banned)]
+if bad:
+    sys.exit(f"gate: ERROR: the source package holds built files: {bad}")
+required = ("Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "python/pyo3/Cargo.lock")
+for need in required:
+    if need not in names:
+        sys.exit(f"gate: ERROR: the source package lacks {need}")
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(name.startswith(folder) and name.endswith(".rs") for name in names):
+        sys.exit(f"gate: ERROR: the source package has no Rust source in {folder}")
+PYSDIST
+  bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+else
+  printf 'SKIPPED: maturin is not installed\n'
+fi
 
 PERL_FILES=()
 while IFS= read -r -d '' f; do PERL_FILES+=("$f"); done < <(
