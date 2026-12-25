@@ -1,2 +1,3 @@
 Plan: add tests/tool_present/mod.rs helper; guard tests that start external programs with tool_present; verify with restricted PATH.
 edited all listed files; next: restricted PATH run
+- 2026-12-25T16:24:31Z launcher: no commit for 60 s; 191 s elapsed. Files changed so far: capi/tests/page_examples.rs, capi/tests/tool_present/mod.rs, capi/tests/uncertain_release.rs, docs/worker-notes/demand-bcd450bccae8494cbdae87df09c09290.md, tests/ada_uncertain.rs, tests/ada_uncertain_alpha.rs, tests/ada_uncertain_coverage.rs, tests/ada_uncertain_eos.rs, tests/ada_uncertain_gate.rs, tests/cobol_uncertain.rs, tests/flash_energy.rs, tests/flash_stable.rs.
