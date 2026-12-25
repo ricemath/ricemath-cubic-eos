@@ -24,6 +24,13 @@ Every call returns a status in `RETURNING`. A status other than 0 is an error: t
 | `rm_cubiceos_ge_ln_phi` | as `ge_params`, with P and phase | ln phi of each component | as `ge_params` |
 | `rm_cubiceos_kij_value` | n, kA, kB, kC, table length, i, j (0-based), T | kA + kB T + kC / T | index outside the table |
 | `rm_cubiceos_pt_flash_stable` | mixture, z, T, P, x, y | `RM-FLASH` record, x and y | T or P not above 0, bad z |
+| `rm_cubiceos_ph_flash` | see the section of `ph_flash` | see the section | invalid input, short table |
+| `rm_cubiceos_ps_flash` | see the section of `ps_flash` | see the section | invalid input, short table |
+| `rm_cubiceos_critical_point` | see the section of `critical_point` | see the section | invalid input, short table |
+| `rm_cubiceos_critical_point_from` | see the section of `critical_point_from` | see the section | invalid input, short table |
+| `rm_cubiceos_phase_envelope` | see the section of `phase_envelope` | see the section | invalid input, short table |
+| `rm_cubiceos_phase_envelope_with_options` | see the section of `phase_envelope_with_options` | see the section | invalid input, short table |
+| `rm_cubiceos_full_phase_envelope` | see the section of `full_phase_envelope` | see the section | invalid input, short table |
 
 The test row `ln_phi_ge` gives the value of `ge_ln_phi`, and `vdw_asym_params` and its kin give `ge_params`.
 
@@ -631,7 +638,105 @@ Each section gives the call, the inputs with their units and limits, the result 
 
 **It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
 
-Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+### ph_flash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**C name:** `rm_cubiceos_ph_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar enthalpy (J/mol); `t_min` and `t_max` (K), the search limits.
+
+**Result:** `t_out` (K, a `COMP-2` item) and `out` (`v`, `z_liquid`, `z_vapor`, `phase`, `iterations`); `x` and `y` get the liquid and vapor amounts, at least n entries each. Pass each `double` BY VALUE and each pointer BY REFERENCE.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### ps_flash
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**C name:** `rm_cubiceos_ps_flash(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, const double *coefficients, size_t coefficients_len, const double *reference, size_t reference_len, double p, double target, double t_min, double t_max, double *x, double *y, size_t xy_len, double *t_out, rm_cubiceos_flash *out, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar entropy (J/(mol K)); `t_min` and `t_max` (K), the search limits.
+
+**Result:** `t_out` (K, a `COMP-2` item) and `out` (`v`, `z_liquid`, `z_vapor`, `phase`, `iterations`); `x` and `y` get the liquid and vapor amounts, at least n entries each. Pass each `double` BY VALUE and each pointer BY REFERENCE.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### critical_point
+
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+**C name:** `rm_cubiceos_critical_point(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double *out, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy` and the feed amounts `z` (finite, not negative, with a sum above 0).
+
+**Result:** `out` (3 `COMP-2` items) gets the critical temperature (K), pressure (Pa) and volume (m^3/mol of feed).
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+
+### critical_point_from
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**C name:** `rm_cubiceos_critical_point_from(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t_guess, double v_guess, double *out, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; `t_guess` (K) and `v_guess` (m^3/mol), both finite and above 0.
+
+**Result:** `out` (3 `COMP-2` items) gets the critical temperature (K), pressure (Pa) and volume (m^3/mol of feed).
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+
+### phase_envelope
+
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**C name:** `rm_cubiceos_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; the start temperature `t` (K); `npoints`, a whole number from 1 through 100000.
+
+**Result:** `points` gets 4 values for each point (t in K, p in Pa, z_liquid, z_vapor); `incipient` gets n amounts for each point; `sizes` (3 `BINARY-C-LONG UNSIGNED` items) gets the number of points, the index of the highest temperature and the index of the highest pressure (indices start at 0).
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+### phase_envelope_with_options
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**C name:** `rm_cubiceos_phase_envelope_with_options(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, int32_t branch, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; the start temperature `t` (K); `branch` (0 bubble, 1 dew); `step`, above 0; `npoints`, a whole number from 1 through 100000.
+
+**Result:** `points` gets 4 values for each point (t in K, p in Pa, z_liquid, z_vapor); `incipient` gets n amounts for each point; `sizes` (3 `BINARY-C-LONG UNSIGNED` items) gets the number of points, the index of the highest temperature and the index of the highest pressure (indices start at 0).
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
+### full_phase_envelope
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**C name:** `rm_cubiceos_full_phase_envelope(const rm_cubiceos_mixture *mixture, const double *z, size_t z_len, double t, double step, size_t npoints, double *points, size_t points_len, double *incipient, size_t incipient_len, size_t *sizes, double *values, rm_cubiceos_error_detail *detail)`
+
+**Inputs:** The `RM-MIXTURE` record of `RMSTRUCT.cpy`; the feed amounts `z`; the start temperature `t` (K); `step`, above 0; `npoints`, the number of points on each branch (1 through 100000).
+
+**Result:** `points` and `incipient` as for `phase_envelope`; `sizes` (2 items) gets the number of points and the index of the critical point (starts at 0); `values` (11 `COMP-2` items) gets the critical t, p and v, then t, p, z_liquid and z_vapor of the highest temperature and of the highest pressure.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written. The call returns a status other than 0 in `RETURNING`; no result is written, and `RM-ERROR-DETAIL` names the field.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
+Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
 
 ## Measured inputs (-U calls)
 
