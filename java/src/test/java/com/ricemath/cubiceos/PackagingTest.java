@@ -75,7 +75,11 @@ public final class PackagingTest {
                 ErrorTest.check(!line.contains("ricemath/"), "no external reusable workflow");
             }
         }
-        ErrorTest.check(matrix(yaml).equals(matrix(cRelease)), "same real-runner platform matrix as C archives");
+        // The C release also builds Windows ARM64 and fixed-level archives; Java ships only the baseline platforms.
+        List<String> javaMatrix = matrix(yaml);
+        List<String> cMatrix = matrix(cRelease);
+        ErrorTest.check(cMatrix.containsAll(javaMatrix), "real-runner platforms are a subset of the C archives");
+        ErrorTest.check(javaMatrix.size() == 10 && javaMatrix.stream().distinct().count() == 10, "five baseline platforms");
         for (String required : List.of("MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD", "MAVEN_GPG_KEY",
                 "MAVEN_GPG_PASSPHRASE", "Missing Maven Central secrets", "already on Maven Central", "mvn -B -ntp -Pcentral")) {
             ErrorTest.check(publish.contains(required), "publish contract " + required);
