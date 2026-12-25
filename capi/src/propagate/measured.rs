@@ -164,8 +164,17 @@ macro_rules! export_u {
         export_u!(@one $doc, $n64, f64, [$($ep : $ek),*], [$($ip : $ik),*], $core);
         export_u!(@one $doc, $n32, f32, [$($ep : $ek),*], [$($ip : $ik),*], $core);
     };
+    ($doc:literal, $n64:ident, $n32:ident,
+     [$($ep:ident : $ek:tt),*], [$($ip:ident : $ik:tt),*], [$($tp:ident : $tk:tt),*], $core:ident) => {
+        export_u!(@one $doc, $n64, f64, [$($ep : $ek),*], [$($ip : $ik),*], [$($tp : $tk),*], $core);
+        export_u!(@one $doc, $n32, f32, [$($ep : $ek),*], [$($ip : $ik),*], [$($tp : $tk),*], $core);
+    };
     (@one $doc:literal, $name:ident, $t:ty,
      [$($ep:ident : $ek:tt),*], [$($ip:ident : $ik:tt),*], $core:ident) => {
+        export_u!(@one $doc, $name, $t, [$($ep : $ek),*], [$($ip : $ik),*], [], $core);
+    };
+    (@one $doc:literal, $name:ident, $t:ty,
+     [$($ep:ident : $ek:tt),*], [$($ip:ident : $ik:tt),*], [$($tp:ident : $tk:tt),*], $core:ident) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -176,11 +185,13 @@ macro_rules! export_u {
         pub unsafe extern "C" fn $name(
             $($ep: kindu!($ek, $t),)*
             $($ip: kindu!($ik, $t),)*
+            $($tp: kindu!($tk, $t),)*
             out: *mut MeasuredOut<$t>,
             detail: *mut RmCubiceosErrorDetail,
         ) -> i32 {
             let e = Extra::<$t>::none().with(|_x| {
                 $(_x.$ep = $ep;)*
+                $(_x.$tp = $tp;)*
             });
             let mut inp = Inputs {
                 v: [Measured { value: <$t>::NAN, std_dev: <$t>::NAN }; 5],
@@ -219,7 +230,7 @@ export_u!("Measured form of `ln_phi_shift`.", rm_cubiceos_ln_phi_shift_u,
 export_u!("Measured form of `z_roots`; `out` holds three results.", rm_cubiceos_z_roots_u,
     rm_cubiceos_z_roots_f32_u, [family: i], [a: m, b: m], c_z_roots);
 export_u!("Measured form of `z_phase`.", rm_cubiceos_z_phase_u, rm_cubiceos_z_phase_f32_u,
-    [family: i, phase: i], [a: m, b: m], c_z_phase);
+    [family: i], [a: m, b: m], [phase: i], c_z_phase);
 export_u!("Measured form of `alpha_derivs`; `out` holds alpha, d1 and d2.",
     rm_cubiceos_alpha_derivs_u, rm_cubiceos_alpha_derivs_f32_u,
     [form: i, f1: r, f2: r, f3: r], [tc: m, t: m], c_alpha_derivs);
@@ -230,10 +241,10 @@ export_u!("Measured form of `pressure_alpha`.", rm_cubiceos_pressure_alpha_u,
     rm_cubiceos_pressure_alpha_f32_u,
     [family: i, form: i, f1: r, f2: r, f3: r], [comp: c, t: m, v: m], c_pressure_alpha);
 export_u!("Measured form of `z_alpha`.", rm_cubiceos_z_alpha_u, rm_cubiceos_z_alpha_f32_u,
-    [family: i, form: i, f1: r, f2: r, f3: r, phase: i], [comp: c, t: m, p: m], c_z_alpha);
+    [family: i, form: i, f1: r, f2: r, f3: r], [comp: c, t: m, p: m], [phase: i], c_z_alpha);
 export_u!("Measured form of `ln_phi_alpha`; `out` holds `ln_phi` and `z`.",
     rm_cubiceos_ln_phi_alpha_u, rm_cubiceos_ln_phi_alpha_f32_u,
-    [family: i, form: i, f1: r, f2: r, f3: r, phase: i], [comp: c, t: m, p: m], c_ln_phi_alpha);
+    [family: i, form: i, f1: r, f2: r, f3: r], [comp: c, t: m, p: m], [phase: i], c_ln_phi_alpha);
 export_u!("Measured form of `saturation_pressure`.", rm_cubiceos_saturation_pressure_u,
     rm_cubiceos_saturation_pressure_f32_u, [family: i], [comp: c, t: m], c_saturation_pressure);
 export_u!("Measured form of `saturation_z`; `out` holds liquid and vapor.",

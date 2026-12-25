@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
+#include "ricemath_cubic_eos_uncertain.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 static MdCallBack12Fn callback;
@@ -17,7 +19,11 @@ static XLOPER12 *finish(int32_t code, double value) {
     int32_t kind = rm_cubiceos_error_kind(code);
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
     if (code == 0) { result.val.num = value; }
-    else { result.val.err = kind == RM_CUBICEOS_INVALID_INPUT || kind == RM_CUBICEOS_NO_VALUE ? xlerrNum : xlerrValue; }
+    else if (kind == RM_CUBICEOS_UNAVAILABLE) { result.val.err = xlerrNA; }
+    else {
+        int bad = kind == RM_CUBICEOS_INVALID_INPUT || kind == RM_CUBICEOS_NO_VALUE || kind == RM_CUBICEOS_BAD_STD_DEV || kind == RM_CUBICEOS_BAD_CORRELATION;
+        result.val.err = bad ? xlerrNum : xlerrValue;
+    }
     return &result;
 }
 
@@ -26,22 +32,31 @@ static XLOPER12 *finish(int32_t code, double value) {
  * component triples, interaction count, then interactions. Component-list
  * ranges contain triples only. All ranges are flattened in row order. */
 typedef struct { double v[CAP]; size_t n; } Range;
-static int range(const XLOPER12 *input, Range *out) {
+/* lenient: an empty cell (missing, nil or empty text) reads as 0; used for standard deviations. */
+static int blank(const XLOPER12 *cell) {
+    unsigned type = cell->xltype & 0xfffU;
+    return type == xltypeMissing || type == xltypeNil || (type == xltypeStr && cell->val.str != NULL && cell->val.str[0] == 0);
+}
+static int fetch(const XLOPER12 *input, double *out, size_t cap, size_t *count, int lenient) {
     if (input == NULL) { return 0; }
+    if (lenient && blank(input)) { out[0] = 0.0; *count = 1; return 1; }
+    if (lenient && (input->xltype & 0xfffU) == xltypeNum) { out[0] = input->val.num; *count = 1; return 1; }
     XLOPER12 coerced = {0}; XLOPER12 target = {.val.num = xltypeMulti, .xltype = xltypeNum};
     XLOPER12 copy = *input; XLOPER12 *args[] = {&copy, &target};
     if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
     int ok = coerced.xltype == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0;
     size_t n = ok ? (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns : 0;
-    ok = ok && n <= CAP && coerced.val.array.lparray != NULL;
+    ok = ok && n <= cap && coerced.val.array.lparray != NULL;
     for (size_t i = 0; ok && i < n; ++i) {
-        ok = coerced.val.array.lparray[i].xltype == xltypeNum;
-        if (ok) { out->v[i] = coerced.val.array.lparray[i].val.num; }
+        const XLOPER12 *cell = &coerced.val.array.lparray[i];
+        ok = cell->xltype == xltypeNum || (lenient && blank(cell));
+        if (ok) { out[i] = cell->xltype == xltypeNum ? cell->val.num : 0.0; }
     }
-    out->n = n; XLOPER12 *ptr = &coerced;
+    *count = n; XLOPER12 *ptr = &coerced;
     if (excel12v(xlFree, NULL, 1, &ptr) != xlretSuccess) { ok = 0; }
     return ok;
 }
+static int range(const XLOPER12 *input, Range *out) { return fetch(input, out->v, CAP, &out->n, 0); }
 static int integer(double value, int32_t max, int32_t *out) {
     if (!(value >= 0.0 && value <= (double)max) || floor(value) != value) { return 0; }
     *out = (int32_t)value; return 1;
@@ -133,6 +148,125 @@ static XLOPER12 *extended(unsigned id, const double *a4, const Range *q, const R
     code = rm_cubiceos_kij_value((size_t)n, q->v, q->v + k, q->v + 2 * k, k, (size_t)i, (size_t)j, a4[3], v, NULL);
     return output(code, v, 1);
 }
+/* Uncertain (_U) functions. Every argument is an XLOPER12: the inputs in plain order, then one
+ * standard deviation for each real input in the same order (an empty cell reads as 0). The result
+ * is one row for each output: value, std_dev, note. An unavailable output has #N/A in the first
+ * two cells and the reason in the note cell. */
+#define U_BASE 49U
+#define U_MAX_ARGS 9U
+#define U_CELLS 8U
+typedef struct { double v[U_CELLS]; size_t n; } Arg;
+/* Argument shapes in order: 1 one number, 3 a component, 4 an alpha form, a one-number std_dev
+ * (empty reads as 0), b a component std_dev (three cells; empty reads as 0). */
+static const char *const u_shapes[] = {
+    "11a", "111aa", "131ba", "131ba", "13b", "311baa", "311baa", "31ba", "111aaa", "111aa", "1111aa",
+    "411aa", "1431ba", "14311baa", "143111baa", "143111baa", "131ba", "131ba", "131ba"
+};
+/* Names of the real inputs in plain order, for the near_limit note. */
+static const char *const u_inputs[] = {
+    "omega", "omega,tr", "tc,pc,omega,t", "tc,pc,omega,t", "tc,pc,omega", "tc,pc,omega,t,p", "tc,pc,omega,t,p",
+    "tc,pc,omega,t", "c,t,p", "a,b", "a,b", "tc,t", "tc,pc,omega,t", "tc,pc,omega,t,v", "tc,pc,omega,t,p",
+    "tc,pc,omega,t,p", "tc,pc,omega,t", "tc,pc,omega,t", "tc,pc,omega,p"
+};
+static size_t u_width(char shape) {
+    if (shape == '3' || shape == 'b') { return 3U; }
+    return shape == '4' ? 4U : 1U;
+}
+static int u_args(unsigned index, const XLOPER12 *const *in, size_t count, Arg *out) {
+    const char *shape = u_shapes[index];
+    if (strlen(shape) != count) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        int lenient = shape[i] == 'a' || shape[i] == 'b';
+        size_t want = u_width(shape[i]);
+        if (shape[i] == '1' && (in[i]->xltype & 0xfffU) == xltypeNum) { out[i].v[0] = in[i]->val.num; out[i].n = 1U; continue; }
+        if (!fetch(in[i], out[i].v, U_CELLS, &out[i].n, lenient) || out[i].n != want) {
+            if (!(lenient && want == 3U && out[i].n == 1U && out[i].v[0] == 0.0 && blank(in[i]))) { return 0; }
+            out[i].v[1] = 0.0; out[i].v[2] = 0.0; out[i].n = 3U;
+        }
+    }
+    return 1;
+}
+static rm_measured measured(const Arg *value, const Arg *std_dev) { return (rm_measured){value->v[0], std_dev->v[0]}; }
+static rm_cubiceos_component_u measured_component(const Arg *value, const Arg *std_dev) {
+    return (rm_cubiceos_component_u){{value->v[0], std_dev->v[0]}, {value->v[1], std_dev->v[1]}, {value->v[2], std_dev->v[2]}};
+}
+static void u_text(XLOPER12 *cell, XCHAR *storage, const char *text) {
+    size_t n = strlen(text);
+    if (n > 255U) { n = 255U; }
+    for (size_t i = 0; i < n; ++i) { storage[i + 1] = (unsigned char)text[i]; }
+    storage[0] = (XCHAR)n; cell->xltype = xltypeStr; cell->val.str = storage;
+}
+static void u_note(unsigned index, int32_t note, char *text, size_t capacity) {
+    text[0] = '\0';
+    if ((note & 255) == RM_CUBICEOS_NOTE_UNAVAILABLE) { (void)snprintf(text, capacity, "%s", rm_cubiceos_note_text(note)); }
+    if ((note & 255) != RM_CUBICEOS_NOTE_NEAR_LIMIT) { return; }
+    const char *name = u_inputs[index]; int32_t position = (note >> 8) - 1;
+    while (position > 0 && *name != '\0') { if (*name == ',') { --position; } ++name; }
+    size_t length = strcspn(name, ",");
+    (void)snprintf(text, capacity, "near_limit: %.*s is within two standard deviations of a limit or corner", (int)length, name);
+}
+static XLOPER12 *u_output(unsigned index, int32_t code, const rm_measured_out *out, size_t n) {
+    static _Thread_local XLOPER12 cells[9]; static _Thread_local XCHAR notes[3][256];
+    if (code != 0) { return finish(code, 0.0); }
+    for (size_t i = 0; i < n; ++i) {
+        char text[256]; u_note(index, out[i].note, text, sizeof text);
+        int unavailable = (out[i].note & 255) == RM_CUBICEOS_NOTE_UNAVAILABLE;
+        for (size_t j = 0; j < 2U; ++j) {
+            double number = j == 0U ? out[i].value : out[i].std_dev;
+            cells[3U * i + j] = unavailable ? (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr}
+                                            : (XLOPER12){.val.num = number, .xltype = xltypeNum};
+        }
+        u_text(&cells[3U * i + 2U], notes[i], text);
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)n; result.val.array.columns = 3; return &result;
+}
+static int32_t u_z(unsigned index, int32_t family, int32_t phase, const Arg *a, rm_measured_out *out, size_t *n) {
+    if (index == 10U) { return rm_cubiceos_z_phase_u(family, measured(&a[1], &a[4]), measured(&a[2], &a[5]), phase, out, NULL); }
+    rm_cubiceos_roots roots = {0};
+    int32_t code = rm_cubiceos_z_roots_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL);
+    if (code == 0) { code = rm_cubiceos_z_roots(family, a[1].v[0], a[2].v[0], &roots, NULL); *n = code == 0 ? roots.count : 0U; }
+    return code == 0 && *n == 0U ? RM_CUBICEOS_NO_VALUE : code;
+}
+/* The exact arguments: family (the first number, or the second after a form), form and phase. */
+static int u_exact(unsigned index, const Arg *a, size_t form_at, int32_t *family, int32_t *form, int32_t *phase) {
+    int has_family = index != 8U && index != 11U && index != 5U && index != 6U && index != 7U;
+    int has_form = index == 11U || (index >= 12U && index <= 15U);
+    if (has_family && !integer(a[0].v[0], 3, family)) { return 0; }
+    if (has_form && !integer(a[form_at].v[0], 2, form)) { return 0; }
+    if (index == 10U && !integer(a[3].v[0], 2, phase)) { return 0; }
+    return !(index == 14U || index == 15U) || integer(a[5].v[0], 2, phase);
+}
+static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t count) {
+    Arg a[U_MAX_ARGS] = {{{0}, 0}}; rm_measured_out out[3] = {{0}}; size_t n = 1; int32_t code = RM_CUBICEOS_UNKNOWN_ERROR;
+    if (!u_args(index, in, count, a)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    int32_t family = 0; int32_t form = 0; int32_t phase = 0; const double *f = a[0].v;
+    size_t form_at = index == 11U ? 0U : 1U;
+    if (!u_exact(index, a, form_at, &family, &form, &phase)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    if (index == 11U || (index >= 12U && index <= 15U)) { f = a[form_at].v; }
+    rm_cubiceos_component_u comp = {{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}};
+    switch (index) {
+    case 0: code = rm_cubiceos_m_factor_u(family, measured(&a[1], &a[2]), out, NULL); break;
+    case 1: code = rm_cubiceos_alpha_u(family, measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL); break;
+    case 2: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_pure_a_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
+    case 3: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_pure_da_dt_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
+    case 4: comp = measured_component(&a[1], &a[2]); code = rm_cubiceos_pure_b_u(family, &comp, out, NULL); break;
+    case 5: comp = measured_component(&a[0], &a[3]); code = rm_cubiceos_wilson_k_u(&comp, measured(&a[1], &a[4]), measured(&a[2], &a[5]), out, NULL); break;
+    case 6: comp = measured_component(&a[0], &a[3]); code = rm_cubiceos_wilson_ln_k_u(&comp, measured(&a[1], &a[4]), measured(&a[2], &a[5]), out, NULL); break;
+    case 7: comp = measured_component(&a[0], &a[2]); code = rm_cubiceos_wilson_pressure_u(&comp, measured(&a[1], &a[3]), out, NULL); break;
+    case 8: code = rm_cubiceos_ln_phi_shift_u(measured(&a[0], &a[3]), measured(&a[1], &a[4]), measured(&a[2], &a[5]), out, NULL); break;
+    case 9: case 10: code = u_z(index, family, phase, a, out, &n); break;
+    case 11: code = rm_cubiceos_alpha_derivs_u(form, f[1], f[2], f[3], measured(&a[1], &a[3]), measured(&a[2], &a[4]), out, NULL); n = 3; break;
+    case 12: comp = measured_component(&a[2], &a[4]); code = rm_cubiceos_pure_a_derivs_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[5]), out, NULL); n = 3; break;
+    case 13: comp = measured_component(&a[2], &a[5]); code = rm_cubiceos_pressure_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[6]), measured(&a[4], &a[7]), out, NULL); break;
+    case 14: comp = measured_component(&a[2], &a[6]); code = rm_cubiceos_z_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[7]), measured(&a[4], &a[8]), phase, out, NULL); break;
+    case 15: comp = measured_component(&a[2], &a[6]); code = rm_cubiceos_ln_phi_alpha_u(family, form, f[1], f[2], f[3], &comp, measured(&a[3], &a[7]), measured(&a[4], &a[8]), phase, out, NULL); n = 2; break;
+    case 16: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_pressure_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
+    case 17: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_z_u(family, &comp, measured(&a[2], &a[4]), out, NULL); n = 2; break;
+    default: comp = measured_component(&a[1], &a[3]); code = rm_cubiceos_saturation_temperature_u(family, &comp, measured(&a[2], &a[4]), out, NULL); break;
+    }
+    return u_output(index, code, out, n);
+}
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
                          const XLOPER12 *q0, const XLOPER12 *r0, const XLOPER12 *s0) {
     Range q = {0}; Range r = {0}; Range s = {0};
@@ -222,6 +356,21 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, q1, q2); }
 #define QBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3); \
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, NULL, NULL); }
+/* The _U functions take every argument as XLOPER12, so the shape is a count of Q arguments. */
+#define U_PARAMS3 const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2
+#define U_PARAMS4 U_PARAMS3, const XLOPER12 *a3
+#define U_PARAMS5 U_PARAMS4, const XLOPER12 *a4
+#define U_PARAMS6 U_PARAMS5, const XLOPER12 *a5
+#define U_PARAMS8 U_PARAMS6, const XLOPER12 *a6, const XLOPER12 *a7
+#define U_PARAMS9 U_PARAMS8, const XLOPER12 *a8
+#define U_UDF(name, index, count, ...) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(U_PARAMS##count); \
+    XLOPER12 *WINAPI xll_##name(U_PARAMS##count) { const XLOPER12 *in[] = {__VA_ARGS__}; return uncertain((unsigned)(index) - U_BASE, in, count); }
+#define QQQ(name, index) U_UDF(name, index, 3, a0, a1, a2)
+#define QQQQ(name, index) U_UDF(name, index, 4, a0, a1, a2, a3)
+#define QQQQQ(name, index) U_UDF(name, index, 5, a0, a1, a2, a3, a4)
+#define QQQQQQ(name, index) U_UDF(name, index, 6, a0, a1, a2, a3, a4, a5)
+#define QQQQQQQQ(name, index) U_UDF(name, index, 8, a0, a1, a2, a3, a4, a5, a6, a7)
+#define QQQQQQQQQ(name, index) U_UDF(name, index, 9, a0, a1, a2, a3, a4, a5, a6, a7, a8)
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 enum {
 #undef UDF
@@ -229,9 +378,22 @@ enum {
 #include "udf_list.h"
 #undef UDF
 };
+_Static_assert(INDEX_m_factor_u == (int)U_BASE, "the first _U function follows pt_flash_stable");
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 #include "udf_list.h"
 #undef UDF
+#define QQQ_TYPE "QQQQ$"
+#define QQQ_ARGS "arg1,arg2,arg3"
+#define QQQQ_TYPE "QQQQQ$"
+#define QQQQ_ARGS "arg1,arg2,arg3,arg4"
+#define QQQQQ_TYPE "QQQQQQ$"
+#define QQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5"
+#define QQQQQQ_TYPE "QQQQQQQ$"
+#define QQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6"
+#define QQQQQQQQ_TYPE "QQQQQQQQQ$"
+#define QQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8"
+#define QQQQQQQQQ_TYPE "QQQQQQQQQQ$"
+#define QQQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9"
 #define B_TYPE "QB$"
 #define B_ARGS "arg1"
 #define BB_TYPE "QBB$"

@@ -2,7 +2,7 @@ import { CubicEosError, STATUS } from "../../wasm/js/cubic-eos.js";
 import type { Component, Mixture } from "../../wasm/js/cubic-eos.js";
 import { call, engine } from "./engine.ts";
 
-function familyCode(family: number): number {
+export function familyCode(family: number): number {
   if (!Number.isInteger(family) || family < 0 || family > 3) {
     throw new CubicEosError(STATUS.INVALID_INPUT, "invalid_input", "family", "integer in [0, 3]");
   }
@@ -52,8 +52,8 @@ export function alpha(family: number, omega: number, tr: number): number {
   return call(() => engine().f64.alpha(familyCode(family), omega, tr));
 }
 
-type Range = number[][];
-function invalid(name: string): never {
+export type Range = number[][];
+export function invalid(name: string): never {
   throw new CubicEosError(
     STATUS.INVALID_INPUT,
     "invalid_input",
@@ -61,7 +61,7 @@ function invalid(name: string): never {
     "invalid range shape or code",
   );
 }
-function component(comp: Range): Component {
+export function component(comp: Range): Component {
   const a = comp.flat();
   if (a.length !== 3) invalid("comp");
   return { tc: a[0] ?? NaN, pc: a[1] ?? NaN, omega: a[2] ?? NaN };
@@ -488,7 +488,7 @@ export function pt_flash(mix: Range, z: Range, t: number, p: number): Range {
   });
 }
 
-function form(f: Range): number[] {
+export function form(f: Range): number[] {
   const a = f.flat();
   if (a.length !== 4) invalid("form");
   return a;

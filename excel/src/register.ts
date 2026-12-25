@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/cubic-eos.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
@@ -58,6 +59,25 @@ export const bindings = {
   GE_LN_PHI: functions.ge_ln_phi,
   KIJ_VALUE: functions.kij_value,
   PT_FLASH_STABLE: functions.pt_flash_stable,
+  M_FACTOR_U: uncertain.m_factor_u,
+  ALPHA_U: uncertain.alpha_u,
+  PURE_A_U: uncertain.pure_a_u,
+  PURE_DA_DT_U: uncertain.pure_da_dt_u,
+  PURE_B_U: uncertain.pure_b_u,
+  WILSON_K_U: uncertain.wilson_k_u,
+  WILSON_LN_K_U: uncertain.wilson_ln_k_u,
+  WILSON_PRESSURE_U: uncertain.wilson_pressure_u,
+  LN_PHI_SHIFT_U: uncertain.ln_phi_shift_u,
+  Z_ROOTS_U: uncertain.z_roots_u,
+  Z_PHASE_U: uncertain.z_phase_u,
+  ALPHA_DERIVS_U: uncertain.alpha_derivs_u,
+  PURE_A_DERIVS_U: uncertain.pure_a_derivs_u,
+  PRESSURE_ALPHA_U: uncertain.pressure_alpha_u,
+  Z_ALPHA_U: uncertain.z_alpha_u,
+  LN_PHI_ALPHA_U: uncertain.ln_phi_alpha_u,
+  SATURATION_PRESSURE_U: uncertain.saturation_pressure_u,
+  SATURATION_Z_U: uncertain.saturation_z_u,
+  SATURATION_TEMPERATURE_U: uncertain.saturation_temperature_u,
 };
 
 Office.onReady(async (): Promise<void> => {

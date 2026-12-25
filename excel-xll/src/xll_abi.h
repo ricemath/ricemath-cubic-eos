@@ -28,6 +28,9 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel12 type offset");
 #define xltypeStr 0x0002U
 #define xltypeErr 0x0010U
 #define xltypeMulti 0x0040U
+#define xltypeMissing 0x0080U
+#define xltypeNil 0x0100U
+#define xlerrNA 42
 #define xlerrValue 15
 #define xlerrNum 36
 #define xlretSuccess 0
