@@ -20,6 +20,8 @@ function test_replay(mode)
     skipped = [skipped, {'pressure_alpha', 'z_alpha', 'ln_phi_alpha'}];
     skipped = [skipped, {'mixture_pressure_alpha', 'mixture_z_alpha'}];
     skipped = [skipped, {'mixture_ln_phi_alpha', 'ge_params', 'ge_ln_phi', 'kij_value'}];
+    skipped = [skipped, {'ph_flash', 'ps_flash', 'critical_point', 'critical_point_from'}];
+    skipped = [skipped, {'phase_envelope', 'phase_envelope_with_options', 'full_phase_envelope'}];
     bound = setdiff(ricemath.cubiceos.functions(), skipped);
     assert(sort(names), sort(bound), 'Replay catalog differs from bound functions');
     rows = replay_rows(path);

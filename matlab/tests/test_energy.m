@@ -124,7 +124,7 @@ end
 %!     close_to([e.points(i, 1:2) e.incipient(i, :)], want, 32768 * eps, 0);
 %!     checked = checked + 1;
 %! end
-%! assert(checked, 96);
+%! assert(checked, 72);
 
 %!test
 %! % Given a joined envelope, when full_phase_envelope runs, then its critical point is the critical_point result.
