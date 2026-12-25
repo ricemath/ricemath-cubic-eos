@@ -13,7 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[68];
+static unsigned seen[69];
 static int failures;
 static int callback_mode;
 static unsigned frees;
@@ -257,7 +257,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof names / sizeof *names; ++i) { check(seen[i] == 1); }
-    check(sizeof names / sizeof *names == 68);
+    check(sizeof names / sizeof *names == 69);
     check(frees == 1);
     if (open != NULL) {
         for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
@@ -275,6 +275,6 @@ int main(int argc, char **argv) {
     }
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL harness: 68 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    printf("XLL harness: 69 registrations, numeric bits and invalid inputs; %d failures\n", failures);
     return failures != 0;
 }
