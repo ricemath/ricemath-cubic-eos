@@ -271,10 +271,13 @@ fn render_report() -> Result<String, Box<dyn core::error::Error>> {
         line(&mut out, name, "f64", r64, max_k::<f64>(name)?, false)?;
         line(&mut out, name, "f32", r32, max_k::<f32>(name)?, false)?;
     }
-    for (i, ((name, r64, k64), (_, r32, k32))) in e64.iter().zip(e32.iter()).enumerate() {
+    for (i, (name, r64, k64)) in e64.iter().enumerate() {
+        let r32 = e32.iter().find(|e| e.0 == *name);
         let last = i + 1 == e64.len();
-        line(&mut out, name, "f64", r64, *k64, false)?;
-        line(&mut out, name, "f32", r32, *k32, last)?;
+        line(&mut out, name, "f64", r64, *k64, last && r32.is_none())?;
+        if let Some((_, r32, k32)) = r32 {
+            line(&mut out, name, "f32", r32, *k32, last)?;
+        }
     }
     out.push_str("]\n");
     Ok(out)
