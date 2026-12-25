@@ -14,18 +14,21 @@ It is written in Ada 2022 and has no library dependency.
 
 ## Install
 
-With Alire, add the crate to your project:
+Make a copy of this repository. Then use one of these two ways.
+
+With Alire, add the crate `ricemath_cubic_eos` (the name in `ada/alire.toml`) and point to the `ada` folder of the copy:
 
 ```sh
-alr with ricemath_cubic_eos
+alr with ricemath_cubic_eos --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or add the project file to your own project file:
 
 ```ada
 with "path/to/ricemath-cubic-eos/ada/ricemath_cubic_eos.gpr";
 ```
 
+The crate is not in the Alire index yet, so `alr with ricemath_cubic_eos` without `--use` does not work.
 Build with `gprbuild -P your_project.gpr`. The library uses `Ada 2022` (`-gnat2022`).
 The tests need AUnit; the library does not.
 

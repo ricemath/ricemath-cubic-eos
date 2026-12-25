@@ -6,15 +6,25 @@ This package lets a C#, F# or Visual Basic program calculate how gases and liqui
 
 ## Install
 
-You need .NET 10 or newer. Add the NuGet package `RiceMath.CubicEos`. It has the C library inside, so you install nothing else:
+You need .NET 10 or newer. Until the package is on NuGet, build it from the source. In a copy of this repository, run these steps:
+
+```text
+cargo build --release -p ricemath-cubic-eos-capi
+dotnet build csharp/src/RiceMath.CubicEos.csproj
+dotnet add <your project> reference csharp/src/RiceMath.CubicEos.csproj
+```
+
+Then set the environment variable `RICEMATH_CUBIC_EOS_LIB` to the full path of the C library that `cargo build` made (in `target/release/`), for example `target/release/libricemath_cubic_eos_capi.so` on Linux.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.CubicEos
 ```
 
-The package carries the C library for these platforms (in `runtimes/<rid>/native/`): linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so the package has no library for it; on win-arm64 set `RICEMATH_CUBIC_EOS_LIB` to a library that you built.
+The package will carry the C library for these platforms (in `runtimes/<rid>/native/`): linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so the package has no library for it; on win-arm64 set `RICEMATH_CUBIC_EOS_LIB` to a library that you built.
 
-To work from a source checkout, use a project reference instead:
+The project reference in a project file looks like this:
 
 ```xml
 <ItemGroup>

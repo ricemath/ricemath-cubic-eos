@@ -6,7 +6,18 @@ This package lets a Java program calculate how gases and liquids behave. You giv
 
 ## Install
 
-You need Java 22 or newer. Add the dependency with Maven:
+You need Java 22 or newer. Until the package is on Maven Central, build it from the source. In a copy of this repository, run these steps:
+
+```text
+cargo build --release -p ricemath-cubic-eos-capi
+javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
+jar --create --file ricemath-cubic-eos.jar -C out .
+java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp ricemath-cubic-eos.jar:. Example
+```
+
+The system property `ricemath.cubic-eos.lib` names the C library that `cargo build` made. On macOS the file is `libricemath_cubic_eos_capi.dylib`. On Windows it is `ricemath_cubic_eos_capi.dll`, and the classpath uses `;`.
+
+When the package is on Maven Central, this command installs it. Add the dependency with Maven:
 
 ```xml
 <dependency>
@@ -36,14 +47,7 @@ java --enable-native-access=ALL-UNNAMED -cp ricemath-cubic-eos-0.1.2.jar:. Examp
 On Windows, use `;` instead of `:` in the classpath. No separate C installation is needed.
 To use a different C library, set the system property `ricemath.cubic-eos.lib` to its full path,
 or set `RICEMATH_CUBIC_EOS_LIB`. The property takes precedence over the environment variable;
-both take precedence over the jar. To build from source:
-
-```text
-cargo build --release -p ricemath-cubic-eos-capi
-javac --release 22 -d out java/src/main/java/com/ricemath/cubiceos/*.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.cubic-eos.lib=target/release/libricemath_cubic_eos_capi.so -cp out:. Example
-```
-
+both take precedence over the jar.
 The Maven workflow builds and replays one jar on all five native platforms. A manual run only
 builds and tests. Publishing requires a matching `v*` tag and the `maven-central` environment,
 with `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored private key),
