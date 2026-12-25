@@ -172,7 +172,9 @@ def _make_phase_envelope(name: str, suffix: str) -> collections.abc.Callable[...
         middle: list[object] = [t, int(rest[0]), rest[1], points] if options else [t]
         raw, inc, sizes, _ = _run_envelope(function, types, (mix, z, middle, points, 0))
         written = sizes[0]
-        return PhaseEnvelope(_points(raw, written), tuple(inc[: len(z) * written]), sizes[1], sizes[2])
+        return PhaseEnvelope(
+            _points(raw, written), tuple(inc[: len(z) * written]), sizes[1], sizes[2]
+        )
 
     return envelope
 
@@ -181,7 +183,9 @@ def _make_full(name: str, suffix: str) -> collections.abc.Callable[..., FullPhas
     types = _functions.TYPES[suffix]
     function = _prototype(name, suffix, "MRNFFNRNRNSR")
 
-    def envelope(mix: MixtureLike, z: Reals, t: float, step: float, npoints: int) -> FullPhaseEnvelope:
+    def envelope(
+        mix: MixtureLike, z: Reals, t: float, step: float, npoints: int
+    ) -> FullPhaseEnvelope:
         total = 2 * npoints + 1
         middle: list[object] = [t, step, npoints]
         raw, inc, sizes, v = _run_envelope(function, types, (mix, z, middle, total, 1))
