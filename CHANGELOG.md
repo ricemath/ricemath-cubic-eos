@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Ada: `Alpha_Derivs` and `Pure_A_Derivs` in the new `Alpha` package, tested against the rows of `tests/data/alpha.tsv` (f64 and f32).
+- Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.
 - C release: add an archive for Windows on ARM64 and x86-64-v3 and x86-64-v4 archives for Linux and Windows, replayed against the baseline results.
 
 - COBOL: tests of the 16 mixture, saturation, stability and Wilson functions (`cobol/tests/functions.cob`) against the reference data, `cobol/examples/saturation.cob`, and a gate step that runs all COBOL tests and fails when `cobc` is missing; `run.sh` links the C library statically.

@@ -1,0 +1,41 @@
+generic
+   type Real is digits <>;
+   with package N is new Numerics (Real);
+package Ricemath_Cubic_Eos.Alpha with SPARK_Mode => Off is
+   --  SPARK_Mode is Off: the formulas use float arithmetic, exp and ln.
+   --  Port of alpha_derivs and pure_a_derivs of src/alpha.rs.
+   type Form_Kind is (Rk_1949, Twu, Mathias_Copeman);
+   --  Rk_1949: alpha = (T/Tc)^(-1/2). Twu: P1, P2, P3 are L, M, N.
+   --  Mathias_Copeman: P1, P2, P3 are c1, c2, c3 (c2, c3 used for T < Tc).
+   type Alpha_Form (Kind : Form_Kind := Rk_1949) is record
+      P1, P2, P3 : Real := 0.0;
+   end record;
+   --  A value and its first and second derivatives with respect to T.
+   type Derivs is record
+      Value, D1, D2 : Real;
+   end record;
+   type Derivs_Result
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
+   is record
+      case Kind is
+         when Success =>
+            Item : Derivs;
+
+         when others =>
+            Fault : Error (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+   --  alpha(T/Tc) and its T derivatives; D1 in 1/K, D2 in 1/K^2.
+   --  Invalid_Input checks tc, t, then the form parameters (l, m, n or
+   --  c1, c2, c3: each must be finite), then t when the Mathias-Copeman
+   --  base is not > 0. No_Value: a result is not finite.
+   function Alpha_Derivs
+     (Form : Alpha_Form; Tc, T : Real) return Derivs_Result;
+   --  a = ac alpha and its T derivatives; Pa m^6/mol^2, per K, per K^2.
+   --  Invalid_Input checks tc, pc, omega, then as Alpha_Derivs.
+   function Pure_A_Derivs
+     (Model : Family; Comp : N.Component; T : Real; Form : Alpha_Form)
+      return Derivs_Result;
+end Ricemath_Cubic_Eos.Alpha;

@@ -14,4 +14,16 @@ package Ricemath_Cubic_Eos.Wilson with SPARK_Mode => Off is
    --  tc, pc, omega, t in order. No_Value: p not finite.
    function Wilson_Pressure
      (Comp : N.Component; T : Real) return N.Scalar_Result;
+   --  Wilson bubble temperature in K at p Pa: the root of ln(sum(x K)) = 0
+   --  for the normalized liquid amounts x. Invalid_Input checks each
+   --  component, x, then p in order. No_Value: no finite positive
+   --  temperature. No_Convergence: 100 solver steps used.
+   function Wilson_Bubble_Temperature
+     (Comps : N.Component_Array; X : N.Real_Array; P : Real)
+      return N.Scalar_Result;
+   --  Dew temperature in K, the root of ln(sum(y / K)) = 0 for vapor
+   --  amounts y. Checks and errors as Wilson_Bubble_Temperature.
+   function Wilson_Dew_Temperature
+     (Comps : N.Component_Array; Y : N.Real_Array; P : Real)
+      return N.Scalar_Result;
 end Ricemath_Cubic_Eos.Wilson;
