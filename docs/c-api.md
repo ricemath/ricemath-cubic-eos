@@ -1720,7 +1720,7 @@ printf("%d %d %.15g %.15g %.15g\n", (int)code, (int)flash.phase, flash.v, x[0], 
 
 ### `ph_flash`
 
-- **In plain words:** Finds the temperature and the liquid and vapor split of a feed at a set pressure and molar enthalpy.
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
 - **Call:**
 
@@ -1784,7 +1784,7 @@ printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
 
 ### `ps_flash`
 
-- **In plain words:** Finds the temperature and the liquid and vapor split of a feed at a set pressure and molar entropy.
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
 
 - **Call:**
 
@@ -1848,7 +1848,7 @@ printf("%d %d %.9g %.9g\n", (int)code, (int)flash.phase, tf, flash.v);
 
 ### `critical_point`
 
-- **In plain words:** Finds the critical temperature, pressure and volume of a mixture of fixed composition.
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
 
 - **Call:**
 
@@ -1894,7 +1894,7 @@ printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
 
 ### `critical_point_from`
 
-- **In plain words:** Finds the critical point of a mixture, starting from a guess of temperature and volume.
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
 
 - **Call:**
 
@@ -1942,7 +1942,7 @@ printf("%d %.6g %.6g %.6g\n", (int)code, cr[0], cr[1], cr[2]);
 
 ### `phase_envelope`
 
-- **In plain words:** Follows the bubble curve of a feed from a start temperature and writes as many points as the buffer holds.
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
 
 - **Call:**
 
@@ -1995,7 +1995,7 @@ printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
 
 ### `phase_envelope_with_options`
 
-- **In plain words:** Follows the bubble or dew curve of a feed with a chosen branch, step and number of points.
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
 
 - **Call:**
 
@@ -2051,7 +2051,7 @@ printf("%d %zu %.6g %.6g\n", (int)code, sz[0], pts[0], pts[1]);
 
 ### `full_phase_envelope`
 
-- **In plain words:** Follows the bubble branch to the critical point and the dew branch back, and gives the critical point and the maxima.
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
 
 - **Call:**
 

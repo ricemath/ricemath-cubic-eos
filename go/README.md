@@ -145,7 +145,7 @@ Each function has its own section. Use this table as an index.
 | [`PhFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
 | [`PsFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
 
-Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options.
 
 Go has no separate functions for these. The package keeps its number helpers private. Use the `math` package and the types `float32` and `float64`.
 

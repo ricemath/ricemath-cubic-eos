@@ -169,7 +169,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature, wilson_vapor_fraction, wilson_flash, tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
+Not in this language: wilson_bubble_pressure, wilson_bubble_temperature, wilson_dew_pressure, wilson_dew_temperature, wilson_vapor_fraction, wilson_flash, tangent_plane_distance, stability_test, saturation_pressure, saturation_z, saturation_temperature, bubble_pressure, dew_pressure, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.

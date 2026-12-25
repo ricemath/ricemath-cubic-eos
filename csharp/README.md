@@ -476,7 +476,7 @@ Not in C#: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn
 **C#:** `CubicEos.MixtureCheck(Mixture<double> mixture)` returns `void` (an overload with `float` gives the f32 form)  
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
 
-Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
 
 ## Release notes
 
