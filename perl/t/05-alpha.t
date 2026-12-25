@@ -1,5 +1,3 @@
-package main;
-
 use strict;
 use warnings;
 
@@ -28,8 +26,9 @@ if ( !eval { Math::RiceMath::CubicEos::FFI::find_library(); 1 } ) {
 sub rows {
     my ($name) = @_;
     open my $fh, '<', "$root/tests/data/$name" or croak "Cannot read $name: $!";
-    my @lines = grep { !/^\#/xms } map { chomp; $_ } <$fh>;
+    my @lines = grep { !/^\#/xms } <$fh>;
     close $fh or croak "Cannot close $name: $!";
+    chomp @lines;
     shift @lines;
     return map { [ split /\t/xms ] } @lines;
 }
@@ -45,63 +44,135 @@ my %FAMILY = ( Srk    => 1, Pr    => 2 );
 my %FORM   = ( rk     => 0, twu   => 1, mc => 2 );
 my %PHASE  = ( Liquid => 0, Vapor => 1 );
 
+sub component {
+    my ($text) = @_;
+    my ( $tc, $pc, $omega ) = split /:/xms, $text;
+    return { tc => $tc, pc => $pc, omega => $omega };
+}
+
+sub kij_matrix {
+    my ( $size, $value ) = @_;
+    my @kij;
+    for my $i ( 0 .. $size - 1 ) {
+        push @kij, map { $i == $_ ? 0 : $value } 0 .. $size - 1;
+    }
+    return \@kij;
+}
+
+# One entry for each operation of alpha.tsv; $r is the prepared row.
+my %CALL = (
+    alpha_derivs => sub {
+        my ( $f, $r ) = @_;
+        return $f->( @{ $r->{fp} }, $r->{comps}[0]{tc}, $r->{t}, [ 0, 0, 0 ] )->[ $r->{idx} ];
+    },
+    pure_a_derivs => sub {
+        my ( $f, $r ) = @_;
+        return $f->( $r->{fam}, @{ $r->{fp} }, $r->{comps}[0], $r->{t}, [ 0, 0, 0 ] )
+            ->[ $r->{idx} ];
+    },
+    pressure_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->( $r->{fam}, @{ $r->{fp} }, $r->{comps}[0], $r->{t}, $r->{arg} );
+    },
+    z_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->( $r->{fam}, @{ $r->{fp} }, $r->{comps}[0], $r->{t}, $r->{arg}, $r->{phase} );
+    },
+    ln_phi_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->(
+            $r->{fam}, @{ $r->{fp} },
+            $r->{comps}[0], $r->{t}, $r->{arg}, $r->{phase}, [ 0, 0 ]
+        )->[0];
+    },
+    mixture_pressure_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->( $r->{mix}, $r->{forms}, $r->{x}, $r->{t}, $r->{arg} );
+    },
+    mixture_z_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->( $r->{mix}, $r->{forms}, $r->{x}, $r->{t}, $r->{arg}, $r->{phase} );
+    },
+    mixture_ln_phi_alpha => sub {
+        my ( $f, $r ) = @_;
+        return $f->(
+            $r->{mix}, $r->{forms}, $r->{x}, $r->{t}, $r->{arg}, $r->{phase},
+            [ (0) x ( scalar @{ $r->{comps} } + 1 ) ]
+        )->[ $r->{idx} ];
+    },
+);
+
+my %PLAIN = (
+    alpha_derivs           => \&alpha_derivs,
+    pure_a_derivs          => \&pure_a_derivs,
+    pressure_alpha         => \&pressure_alpha,
+    z_alpha                => \&z_alpha,
+    ln_phi_alpha           => \&ln_phi_alpha,
+    mixture_pressure_alpha => \&mixture_pressure_alpha,
+    mixture_z_alpha        => \&mixture_z_alpha,
+    mixture_ln_phi_alpha   => \&mixture_ln_phi_alpha,
+);
+my %SINGLE = (
+    alpha_derivs           => \&alpha_derivs_f32,
+    pure_a_derivs          => \&pure_a_derivs_f32,
+    pressure_alpha         => \&pressure_alpha_f32,
+    z_alpha                => \&z_alpha_f32,
+    ln_phi_alpha           => \&ln_phi_alpha_f32,
+    mixture_pressure_alpha => \&mixture_pressure_alpha_f32,
+    mixture_z_alpha        => \&mixture_z_alpha_f32,
+    mixture_ln_phi_alpha   => \&mixture_ln_phi_alpha_f32,
+);
+
+sub prepare_row {
+    my ($c) = @_;
+    my ( $op, $fam, $form, @par ) = @{$c}[ 0 .. 5 ];
+    my @comps = map { component($_) } split /;/xms, $c->[6];
+    my $size  = scalar @comps;
+    my $kij   = $size > 1 ? kij_matrix( $size, $c->[8] ) : undef;
+    my ( $t, $arg, $phase, $idx, $want ) = @{$c}[ 9 .. 13 ];
+    my @fp = ( $FORM{$form}, @par );
+    return {
+        op    => $op,
+        fam   => $FAMILY{$fam},
+        fp    => \@fp,
+        comps => \@comps,
+        x     => [ split /;/xms, $c->[7] ],
+        mix   => { family => $FAMILY{$fam}, comps => \@comps, kij => $kij },
+        forms => [ map { ( $FORM{$form}, @par ) } @comps ],
+        t     => $t,
+        arg   => $arg,
+        phase => $PHASE{$phase},
+        idx   => $idx,
+        want  => $want,
+    };
+}
+
 # Given the mpmath rows of tests/data/alpha.tsv, when each function is called, then it agrees.
 for my $f32 ( 0, 1 ) {
-    my $sfx = $f32 ? '_f32' : q{};
-    my $tol = $f32 ? 2e-3   : 1e-9;
-    my $n   = 0;
-    my $bad = 0;
+    my $sfx   = $f32 ? '_f32'   : q{};
+    my $tol   = $f32 ? 2e-3     : 1e-9;
+    my $table = $f32 ? \%SINGLE : \%PLAIN;
+    my $n     = 0;
+    my $bad   = 0;
     for my $c ( rows('alpha.tsv') ) {
-        my ( $op, $fam, $form, @par ) = @{$c}[ 0 .. 5 ];
-        my @comps = map { my @v = split /:/xms; { tc => $v[0], pc => $v[1], omega => $v[2] } }
-            split /;/xms, $c->[6];
-        my @x    = split /;/xms, $c->[7];
-        my $size = scalar @comps;
-        my @kij  = map {
-            my $i = $_;
-            map { $i == $_ ? 0 : $c->[8] } 0 .. $size - 1
-        } 0 .. $size - 1;
-        my $mix = { family => $FAMILY{$fam}, comps => \@comps, kij => $size > 1 ? \@kij : undef };
-        my ( $t, $arg, $phase, $idx, $want ) = @{$c}[ 9 .. 13 ];
-        my @fp    = ( $FORM{$form}, @par );
-        my @forms = map { ( $FORM{$form}, @par ) } @comps;
-        my $got;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- calls by name
-        if ( $op eq 'alpha_derivs' ) {
-            $got = &{"alpha_derivs$sfx"}( @fp, $comps[0]{tc}, $t, [ 0, 0, 0 ] )->[$idx];
-        }
-        elsif ( $op eq 'pure_a_derivs' ) {
-            $got = &{"pure_a_derivs$sfx"}( $FAMILY{$fam}, @fp, $comps[0], $t, [ 0, 0, 0 ] )->[$idx];
-        }
-        elsif ( $op eq 'pressure_alpha' ) {
-            $got = &{"pressure_alpha$sfx"}( $FAMILY{$fam}, @fp, $comps[0], $t, $arg );
-        }
-        elsif ( $op eq 'z_alpha' ) {
-            $got = &{"z_alpha$sfx"}( $FAMILY{$fam}, @fp, $comps[0], $t, $arg, $PHASE{$phase} );
-        }
-        elsif ( $op eq 'ln_phi_alpha' ) {
-            $got = &{"ln_phi_alpha$sfx"}
-                ( $FAMILY{$fam}, @fp, $comps[0], $t, $arg, $PHASE{$phase}, [ 0, 0 ] )->[0];
-        }
-        elsif ( $op eq 'mixture_pressure_alpha' ) {
-            $got = &{"mixture_pressure_alpha$sfx"}( $mix, \@forms, \@x, $t, $arg );
-        }
-        elsif ( $op eq 'mixture_z_alpha' ) {
-            $got = &{"mixture_z_alpha$sfx"}( $mix, \@forms, \@x, $t, $arg, $PHASE{$phase} );
-        }
-        else {
-            $got = &{"mixture_ln_phi_alpha$sfx"}
-                ( $mix, \@forms, \@x, $t, $arg, $PHASE{$phase}, [ (0) x ( $size + 1 ) ] )->[$idx];
-        }
-        $bad++ if !close_to( $got, $want, $tol );
+        my $r   = prepare_row($c);
+        my $got = $CALL{ $r->{op} }->( $table->{ $r->{op} }, $r );
+        $bad++ if !close_to( $got, $r->{want}, $tol );
         $n++;
     }
     ok $n > 500, "alpha.tsv$sfx: $n rows replayed";
     is $bad, 0, "alpha.tsv$sfx: every row is inside the tolerance";
 }
 
+sub case_components {
+    my ($case) = @_;
+    return
+        map { { tc => $case->{tc}[$_], pc => $case->{pc}[$_], omega => $case->{omega}[$_] } }
+        0 .. $#{ $case->{tc} };
+}
+
 # Given the stable-flash rows, when pt_flash_stable runs, then v, Z and x, y agree to k eps.
-{
+sub check_flash {
     my %case;
     open my $fh, '<', "$root/tests/fixtures/cases.tsv" or croak "Cannot read cases.tsv: $!";
     while (<$fh>) {
@@ -113,14 +184,12 @@ for my $f32 ( 0, 1 ) {
     close $fh or croak "Cannot close cases.tsv: $!";
     my $count = 0;
     for my $c ( grep { $_->[0] eq 'pt_flash_stable' } rows('flash_stable.tsv') ) {
-        my $f32  = $c->[5] eq '32';
-        my $k    = $c->[6];
-        my $eps  = $f32 ? 2**-23 : 2**-52;
-        my $case = $case{ $c->[2] };
-        my @comps
-            = map { { tc => $case->{tc}[$_], pc => $case->{pc}[$_], omega => $case->{omega}[$_] } }
-            0 .. $#{ $case->{tc} };
-        my $mix = {
+        my $f32   = $c->[5] eq '32';
+        my $k     = $c->[6];
+        my $eps   = $f32 ? 2**-23 : 2**-52;
+        my $case  = $case{ $c->[2] };
+        my @comps = case_components($case);
+        my $mix   = {
             family => $c->[1],
             comps  => \@comps,
             kij    => @{ $case->{kij} } ? $case->{kij} : undef
@@ -146,7 +215,7 @@ for my $f32 ( 0, 1 ) {
 }
 
 # Given invalid input, when called, then the error names the argument and no output changes.
-{
+sub check_invalid {
     my $comp = { tc => 190.0, pc => 4.0e6, omega => 0.1 };
     my $out  = [ 7, 7, 7 ];
     my $err  = dies { alpha_derivs( 0, 0, 0, 0, -1, 300, $out ) };
@@ -161,5 +230,8 @@ for my $f32 ( 0, 1 ) {
     ok dies { pt_flash_stable( $mix, [ 0.5, 0.5 ], -1, 1e5, [ 0, 0, 0 ], [ 0, 0, 0 ] ) },
         'a negative temperature dies';
 }
+
+check_flash();
+check_invalid();
 
 done_testing;
