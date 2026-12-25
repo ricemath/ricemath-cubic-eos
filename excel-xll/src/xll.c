@@ -152,7 +152,7 @@ static XLOPER12 *extended(unsigned id, const double *a4, const Range *q, const R
  * standard deviation for each real input in the same order (an empty cell reads as 0). The result
  * is one row for each output: value, std_dev, note. An unavailable output has #N/A in the first
  * two cells and the reason in the note cell. */
-#define U_BASE 49U
+#define U_BASE 50U
 #define U_MAX_ARGS 9U
 #define U_CELLS 8U
 typedef struct { double v[U_CELLS]; size_t n; } Arg;
@@ -271,6 +271,11 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
                          const XLOPER12 *q0, const XLOPER12 *r0, const XLOPER12 *s0) {
     Range q = {0}; Range r = {0}; Range s = {0};
     if (!optional_range(q0,&q) || !optional_range(r0,&r) || !optional_range(s0,&s)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
+    if (id == 49) {
+        const rm_cubiceos_mix_params mp = {a, b, 0.0}; rm_cubiceos_reduced_values rv = {0}; double w[2] = {0};
+        const int32_t rc = rm_cubiceos_reduced(&mp, c, d, &rv, NULL); w[0] = rv.a; w[1] = rv.b;
+        return output(rc, w, 2);
+    }
     if (id >= 37 && id <= 47) { const double a4[4] = {a, b, c, d}; return extended(id, a4, &q, &r, &s); }
     rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
     if (!prepare(id,&q,&mix,comps)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }

@@ -93,6 +93,7 @@ Units and range formats:
 | `CUBICEOS.GE_LN_PHI` | head, k, xg, t, p, phase, ge | `ge_ln_phi` | ln phi of each component |
 | `CUBICEOS.KIJ_VALUE` | k, n, i, j, t | `kij_value` | kij = A + B t + C / t |
 | `CUBICEOS.PT_FLASH_STABLE` | mix, z, t, p | `pt_flash_stable` | Same cells as PT_FLASH |
+| `CUBICEOS.REDUCED` | a, b, t, p | `reduced` | A and B, dimensionless; a in Pa m^6/mol^2, b in m^3/mol |
 
 Every multi-cell result is **one horizontal row**, including LN_PHI and SATURATION_Z.
 Keep its destination cells empty; dynamic-array Excel spills these results. Z_ROOTS

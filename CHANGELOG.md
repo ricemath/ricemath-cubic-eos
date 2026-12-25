@@ -25,6 +25,8 @@
 - Add COBOL calls for the alpha, mixing-rule, `kij` and stable-flash functions (12 functions, with a test against `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv`).
 - Add twelve Excel XLL functions: `ALPHA_DERIVS`, `PURE_A_DERIVS`, `PRESSURE_ALPHA`, `Z_ALPHA`, `LN_PHI_ALPHA`, `MIXTURE_PRESSURE_ALPHA`, `MIXTURE_Z_ALPHA`, `MIXTURE_LN_PHI_ALPHA`, `GE_PARAMS`, `GE_LN_PHI`, `KIJ_VALUE` and `PT_FLASH_STABLE`.
 
+- Add the Excel XLL function `REDUCED` (`rm_cubiceos_reduced`): inputs mixture `a`, `b`, `T`, `P`; result `A` and `B`, dimensionless. Perl has its 9 missing functions with tests against `tests/data/alpha.tsv` and `tests/data/flash_stable.tsv`; the R testthat tests run in `tools/gate.sh`.
+
 - Add native Go `PhFlash` and `PsFlash` with caller polynomial heat capacities and pure saturation splits.
 
 - Add Go Redlich-Kwong 1949, Twu and Mathias-Copeman alpha functions (`PressureAlpha`, `ZAlpha`, `LnPhiAlpha`, mixture calls).
