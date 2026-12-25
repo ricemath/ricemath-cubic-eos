@@ -5,6 +5,10 @@
 
 ## Unreleased
 
+- Ada: add `Uncertain_Alpha` with measured overloads of `Alpha_Derivs` and `Pure_A_Derivs` (output `Which`: value, `D1`, `D2`; Mathias-Copeman seam); tested against the Rust core in `tests/ada_uncertain_alpha.rs`, which the gate runs. The coverage test lists the six functions without a plain Ada form, each with its reason. Plain calls do not change.
+- Ada: add `Uncertain_Roots` with measured overloads of `Z_Roots` (root `Index`), `Z_Phase` and `Ln_Phi_Shift`; the plain calls do not change.
+- Ada: the gate runs `tests/ada_uncertain_gate.rs`, which fails when a C `_u` or `_propagate` function has no Ada form (and no reasoned entry); `docs/ada.md` lists the Ada uncertainty forms.
+
 - Python: `wheels.yml` builds a source package (no built C library; `tools/gen_keep.py` keeps the C exports in the pyo3 module) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-*` and are not published.
 - Ada: `Alpha_Derivs` and `Pure_A_Derivs` in the new `Alpha` package, tested against the rows of `tests/data/alpha.tsv` (f64 and f32).
 - Ada: `Wilson_Bubble_Temperature` and `Wilson_Dew_Temperature` in the `Wilson` package, tested against `tests/data/wilson_saturation.tsv` and its f32 file.

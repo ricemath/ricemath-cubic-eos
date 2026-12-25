@@ -5,6 +5,7 @@ Reads the C header(s) at run time, lists the names that have a _u or _propagate
 form (the _f32 form counts with its f64 form), and compares them with the
 `function <Name>` declarations in the Ada packages whose path has "uncertain".
 Prints the missing names in name order; exits 1 when a name is missing.
+`--list [HEADER] [ADA]` prints `H name` and `A name` lines instead.
 """
 
 import re
@@ -38,7 +39,18 @@ def ada_names(root: Path) -> set[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Print the missing names in name order; return 1 when any is missing."""
+    """Print the missing names in name order; return 1 when any is missing.
+
+    With `--list` first, print `H name` for each header name and `A name` for each Ada name; exit 0.
+    """
+    if len(argv) > 1 and argv[1] == "--list":
+        header = Path(argv[2] if len(argv) > 2 else "capi/include")
+        ada = Path(argv[3] if len(argv) > 3 else "ada")
+        for n in sorted(header_names(header)):
+            sys.stdout.write("H " + n + "\n")
+        for n in sorted(ada_names(ada)):
+            sys.stdout.write("A " + n + "\n")
+        return 0
     header = Path(argv[1] if len(argv) > 1 else "capi/include")
     ada = Path(argv[2] if len(argv) > 2 else "ada")
     missing = sorted(header_names(header) - ada_names(ada))

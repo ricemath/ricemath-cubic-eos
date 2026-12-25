@@ -354,6 +354,11 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 rm -rf "$tmp"
 
 # Ada build, lint, proof, and AUnit checks.
+step "Ada: every C uncertainty form has an Ada form (coverage test)"
+cargo test --offline --locked $J --test ada_uncertain_gate
+cargo test --offline --locked $J --test ada_uncertain_coverage
+cargo test --offline --locked $J --test ada_uncertain_alpha
+
 # ADA GATE BEGIN
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 
