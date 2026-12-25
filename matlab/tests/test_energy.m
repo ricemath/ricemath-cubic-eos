@@ -54,7 +54,7 @@ end
 %!        n = numel(z);
 %!        coeff = reshape([30 + 5 * (0:n - 1); 0.01 * ones(1, n); 0.00001 * ones(1, n)], 1, []);
 %!        ref = reshape([300 * ones(1, n); 1e5 * ones(1, n); 100 * (0:n - 1); 0:n - 1], 1, []);
-%!        args = {num(5), num(6), num(4) * 0.95, num(4) * 1.05};
+%!        args = {num(6), num(7), num(5) * 0.95, num(5) * 1.05};
 %!        if narrow
 %!            coeff = single(coeff); ref = single(ref); args = cellfun(@single, args, 'UniformOutput', false);
 %!        end
@@ -63,12 +63,12 @@ end
 %!        else
 %!            r = ricemath.cubiceos.ps_flash(mix, z, coeff, ref, args{:});
 %!        end
-%!        close_to(r.t, num(4), relative, absolute);
-%!        close_to(r.v, num(8), relative, absolute);
-%!        close_to(r.z_liquid, num(9), relative, absolute);
-%!        close_to(r.z_vapor, num(10), relative, absolute);
-%!        close_to(r.x, str2double(strsplit(f{11}, '~')), relative, absolute);
-%!        close_to(r.y, str2double(strsplit(f{12}, '~')), relative, absolute);
+%!        close_to(r.t, num(5), relative, absolute);
+%!        close_to(r.v, num(9), relative, absolute);
+%!        close_to(r.z_liquid, num(10), relative, absolute);
+%!        close_to(r.z_vapor, num(11), relative, absolute);
+%!        close_to(r.x, str2double(strsplit(f{12}, '~')), relative, absolute);
+%!        close_to(r.y, str2double(strsplit(f{13}, '~')), relative, absolute);
 %!        count = count + 1;
 %!    end
 %!    assert(count, 64);
@@ -106,7 +106,6 @@ end
 %!test
 %! % Given the envelope reference data, when phase_envelope and phase_envelope_with_options run, then they agree.
 %! rows = data_rows('envelope.tsv');
-%! [mix, z] = case_mixture(2, 2, false);
 %! checked = 0;
 %! for k = 1:numel(rows)
 %!     f = rows{k};
@@ -114,6 +113,7 @@ end
 %!         continue
 %!     end
 %!     branch = str2double(f{4});
+%!     [mix, z] = case_mixture(2, str2double(f{2}), false);
 %!     if strcmp(f{1}, 'phase_envelope')
 %!         e = ricemath.cubiceos.phase_envelope(mix, z, 180, 8);
 %!     else
