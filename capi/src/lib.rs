@@ -10,6 +10,7 @@ use ricemath_cubic_eos::{
     eos, mixing, roots, volume, wilson,
 };
 
+mod energy_envelope;
 /// Uncertainty propagation exports.
 pub mod propagate;
 
@@ -145,6 +146,14 @@ pub fn flash_phase_code(p: FlashPhase) -> i32 {
 #[must_use]
 #[rustfmt::skip]
 pub fn flash_of<T: Float>(f: &Flash<T>) -> RmCubiceosFlash<T> { RmCubiceosFlash { v: f.v, z_liquid: f.z_liquid, z_vapor: f.z_vapor, phase: flash_phase_code(f.phase), iterations: f.iterations } }
+/// Bubble branch code of the envelope options.
+pub const RM_CUBICEOS_ENVELOPE_BUBBLE: i32 = 0;
+/// Dew branch code of the envelope options.
+pub const RM_CUBICEOS_ENVELOPE_DEW: i32 = 1;
+/// Largest number of envelope points one call stages.
+pub const RM_CUBICEOS_ENVELOPE_MAX_POINTS: usize = 1024;
+/// Largest number of incipient composition entries one call stages.
+pub const RM_CUBICEOS_ENVELOPE_MAX_INCIPIENT: usize = 8192;
 /// The expected integer is present in an error detail.
 pub const RM_CUBICEOS_DETAIL_EXPECTED: u32 = 1;
 /// The found integer is present in an error detail.
@@ -369,6 +378,7 @@ macro_rules! ty {
     (out_roots, $t:ty) => { *mut RmCubiceosRoots<$t> };
     (in_components, $t:ty) => { *const RmCubiceosComponent<$t> };
     (out_pair, $t:ty) => { *mut $t };
+    (out_size, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! is_null {
@@ -383,6 +393,7 @@ macro_rules! is_null {
     (out_roots, $a:ident) => { $a.is_null() };
     (in_components, $a:ident) => { $a.is_null() };
     (out_pair, $a:ident) => { $a.is_null() };
+    (out_size, $a:ident) => { $a.is_null() };
     ($k:ident, $a:ident) => { false };
 }
 
@@ -428,6 +439,27 @@ macro_rules! export {
     };
     (@call a_kij_value, $t:ty, $n:expr, $ka:expr, $kb:expr, $kc:expr, $nk:expr, $i:expr, $j:expr, $temp:expr, $out:expr) => {
         a_kij_value::<$t>($n, ($ka, $kb, $kc, $nk), ($i, $j), $temp, $out)
+    };
+    (@call a_ph_flash, $t:ty, $m:expr, $z:expr, $nz:expr, $c:expr, $nc:expr, $r:expr, $nr:expr, $p:expr, $g:expr, $lo:expr, $hi:expr, $x:expr, $y:expr, $n:expr, $to:expr, $out:expr) => {
+        a_ph_flash::<$t>($m, ($z, $nz), (($c, $nc), ($r, $nr)), ($p, $g, $lo, $hi), ($x, $y, $n), ($to, $out))
+    };
+    (@call a_ps_flash, $t:ty, $m:expr, $z:expr, $nz:expr, $c:expr, $nc:expr, $r:expr, $nr:expr, $p:expr, $g:expr, $lo:expr, $hi:expr, $x:expr, $y:expr, $n:expr, $to:expr, $out:expr) => {
+        a_ps_flash::<$t>($m, ($z, $nz), (($c, $nc), ($r, $nr)), ($p, $g, $lo, $hi), ($x, $y, $n), ($to, $out))
+    };
+    (@call a_critical_point, $t:ty, $m:expr, $z:expr, $nz:expr, $out:expr) => {
+        a_critical_point::<$t>($m, ($z, $nz), $out)
+    };
+    (@call a_critical_point_from, $t:ty, $m:expr, $z:expr, $nz:expr, $tg:expr, $vg:expr, $out:expr) => {
+        a_critical_point_from::<$t>($m, ($z, $nz), ($tg, $vg), $out)
+    };
+    (@call a_phase_envelope, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $pt:expr, $npt:expr, $inc:expr, $ninc:expr, $sz:expr) => {
+        a_phase_envelope::<$t>($m, ($z, $nz), $temp, ($pt, $npt), ($inc, $ninc), $sz)
+    };
+    (@call a_phase_envelope_with_options, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $br:expr, $st:expr, $np:expr, $pt:expr, $npt:expr, $inc:expr, $ninc:expr, $sz:expr) => {
+        a_phase_envelope_with_options::<$t>($m, ($z, $nz), $temp, ($br, $st, $np), ($pt, $npt), ($inc, $ninc), $sz)
+    };
+    (@call a_full_phase_envelope, $t:ty, $m:expr, $z:expr, $nz:expr, $temp:expr, $st:expr, $np:expr, $pt:expr, $npt:expr, $inc:expr, $ninc:expr, $sz:expr, $re:expr) => {
+        a_full_phase_envelope::<$t>($m, ($z, $nz), $temp, ($st, $np), ($pt, $npt), ($inc, $ninc), ($sz, $re))
     };
     (@call $ad:ident, $t:ty, $($a:expr),*) => { $ad::<$t>($($a),*) };
     ($doc:literal, $n64:ident, $n32:ident, $ad:ident, ($($a:ident: $k:ident),*)) => {
@@ -524,6 +556,15 @@ export!("Writes the saturation temperature of a component.", rm_cubiceos_saturat
 export!("Writes the bubble pressure and the incipient vapor composition.", rm_cubiceos_bubble_pressure, rm_cubiceos_bubble_pressure_f32, a_bubble_pressure, (mixture: in_mixture, x: in_real, x_len: size, t: real, y: out_real, y_len: size, out: out_real));
 export!("Writes the dew pressure and the incipient liquid composition.", rm_cubiceos_dew_pressure, rm_cubiceos_dew_pressure_f32, a_dew_pressure, (mixture: in_mixture, y: in_real, y_len: size, t: real, x: out_real, x_len: size, out: out_real));
 
+// C group: PH and PS flash, critical point and phase envelope
+export!("Writes the PH flash temperature, both compositions and the flash result; `coefficients` holds n rows of equal length, `reference` holds `t_ref`, `p_ref`, `h_ref` and `s_ref` per component.", rm_cubiceos_ph_flash, rm_cubiceos_ph_flash_f32, a_ph_flash, (mixture: in_mixture, z: in_real, z_len: size, coefficients: in_real, coefficients_len: size, reference: in_real, reference_len: size, p: real, target: real, t_min: real, t_max: real, x: out_real, y: out_real, xy_len: size, t_out: out_real, out: out_flash));
+export!("Writes the PS flash temperature, both compositions and the flash result; the arrays are as in the PH flash.", rm_cubiceos_ps_flash, rm_cubiceos_ps_flash_f32, a_ps_flash, (mixture: in_mixture, z: in_real, z_len: size, coefficients: in_real, coefficients_len: size, reference: in_real, reference_len: size, p: real, target: real, t_min: real, t_max: real, x: out_real, y: out_real, xy_len: size, t_out: out_real, out: out_flash));
+export!("Writes the critical temperature, pressure and volume: `out` holds three values.", rm_cubiceos_critical_point, rm_cubiceos_critical_point_f32, a_critical_point, (mixture: in_mixture, z: in_real, z_len: size, out: out_real));
+export!("Writes the critical temperature, pressure and volume from a guess: `out` holds three values.", rm_cubiceos_critical_point_from, rm_cubiceos_critical_point_from_f32, a_critical_point_from, (mixture: in_mixture, z: in_real, z_len: size, t_guess: real, v_guess: real, out: out_real));
+export!("Traces a bubble envelope; `points` holds `t`, `p`, `z_liquid` and `z_vapor` per point and `sizes` holds `written`, `max_temperature` and `max_pressure`.", rm_cubiceos_phase_envelope, rm_cubiceos_phase_envelope_f32, a_phase_envelope, (mixture: in_mixture, z: in_real, z_len: size, t: real, points: out_real, points_len: size, incipient: out_real, incipient_len: size, sizes: out_size));
+export!("Traces a bubble (branch 0) or dew (branch 1) envelope; the buffers are as in the plain envelope.", rm_cubiceos_phase_envelope_with_options, rm_cubiceos_phase_envelope_with_options_f32, a_phase_envelope_with_options, (mixture: in_mixture, z: in_real, z_len: size, t: real, branch: code, step: real, npoints: size, points: out_real, points_len: size, incipient: out_real, incipient_len: size, sizes: out_size));
+export!("Traces the full envelope; `sizes` holds `written` and `critical_index`; `values` holds the critical `t`, `p` and `v`, then `t`, `p`, `z_liquid` and `z_vapor` of the maximum temperature and of the maximum pressure.", rm_cubiceos_full_phase_envelope, rm_cubiceos_full_phase_envelope_f32, a_full_phase_envelope, (mixture: in_mixture, z: in_real, z_len: size, t: real, step: real, npoints: size, points: out_real, points_len: size, incipient: out_real, incipient_len: size, sizes: out_size, values: out_real));
+
 #[rustfmt::skip]
 mod adapters {
     use super::{Component, Error, Fail, Float, Mixture, RmCubiceosComponent, RmCubiceosMixture, RmCubiceosMixParams, RmCubiceosReducedValues, RmCubiceosRoots, RM_CUBICEOS_MAX_COMPONENTS, RM_CUBICEOS_MIX_WORK, component, eos, fam, phase, mix_params_of, mix_params_from, reduced_of, roots_of, mixing, roots, volume, wilson};
@@ -553,7 +594,7 @@ mod adapters {
         };
     }
     // Reads the descriptor once; copied components live until the callback returns.
-    unsafe fn with_mixture<T: Float>(ptr: *const RmCubiceosMixture<T>, f: impl FnOnce(&Mixture<'_, T>) -> Result<(), Fail>) -> Result<(), Fail> {
+    pub(super) unsafe fn with_mixture<T: Float>(ptr: *const RmCubiceosMixture<T>, f: impl FnOnce(&Mixture<'_, T>) -> Result<(), Fail>) -> Result<(), Fail> {
         let m = sf!(ptr.read());
         if m.comps.is_null() { return Err(Fail::At(4, "comps", "the pointer is null")); }
         if m.kij.is_null() && m.kij_len > 0 { return Err(Fail::At(4, "kij", "the pointer is null")); }
@@ -854,6 +895,10 @@ use adapters::{
     a_wilson_k, a_wilson_ln_k, a_wilson_pressure, a_wilson_vapor_fraction, a_z_alpha, a_z_phase,
     a_z_roots,
 };
+use energy_envelope::{
+    a_critical_point, a_critical_point_from, a_full_phase_envelope, a_ph_flash, a_phase_envelope,
+    a_phase_envelope_with_options, a_ps_flash,
+};
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
@@ -884,6 +929,24 @@ static VERSION_C: [u8; ricemath_cubic_eos::VERSION.len() + 1] = const {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cubiceos_version() -> *const c_char {
     VERSION_C.as_ptr().cast::<c_char>()
+}
+/// Writes the buffer lengths in reals of an envelope of `points` points of `n` components: `out` holds `points_len` and `incipient_len`. For `rm_cubiceos_full_phase_envelope`, pass the capacity `2 * npoints + 1` as `points`.
+///
+/// # Safety
+///
+/// `out` is null or valid for two writes; `detail` is null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_cubiceos_phase_envelope_size(n: usize, points: usize, out: *mut usize, detail: *mut RmCubiceosErrorDetail) -> i32 {
+    let names: &[&str] = &["n", "points", "out"];
+    let result = run(names, || {
+        if out.is_null() { return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, "out", "the pointer is null")); }
+        let lengths = energy_envelope::envelope_lengths(n, points)?;
+        // SAFETY: `out` is non-null and the caller guarantees two writes.
+        unsafe { core::ptr::copy_nonoverlapping(lengths.as_ptr(), out, 2) };
+        Ok(())
+    });
+    finish(result, detail)
 }
 #[cfg(test)]
 #[rustfmt::skip]

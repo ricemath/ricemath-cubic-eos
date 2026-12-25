@@ -10,7 +10,7 @@ use ricemath_cubic_eos_capi::propagate::measured as m;
 
 /// One pointer for each exported C function.
 #[used]
-static KEEP: [AtomicPtr<()>; 182] = [
+static KEEP: [AtomicPtr<()>; 197] = [
     AtomicPtr::new(c::rm_cubiceos_ln_phi as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_ln_phi_f32 as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_residual_enthalpy as *mut ()),
@@ -113,9 +113,24 @@ static KEEP: [AtomicPtr<()>; 182] = [
     AtomicPtr::new(c::rm_cubiceos_bubble_pressure_f32 as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_dew_pressure as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_dew_pressure_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_ph_flash as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_ph_flash_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_ps_flash as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_ps_flash_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_critical_point as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_critical_point_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_critical_point_from as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_critical_point_from_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_phase_envelope as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_phase_envelope_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_phase_envelope_with_options as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_phase_envelope_with_options_f32 as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_full_phase_envelope as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_full_phase_envelope_f32 as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_error_kind as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_error_kind_name as *mut ()),
     AtomicPtr::new(c::rm_cubiceos_version as *mut ()),
+    AtomicPtr::new(c::rm_cubiceos_phase_envelope_size as *mut ()),
     AtomicPtr::new(p::rm_cubiceos_m_factor_propagate as *mut ()),
     AtomicPtr::new(p::rm_cubiceos_m_factor_propagate_f32 as *mut ()),
     AtomicPtr::new(p::rm_cubiceos_alpha_propagate as *mut ()),

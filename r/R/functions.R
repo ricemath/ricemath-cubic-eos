@@ -317,3 +317,19 @@ bubble_pressure <- function(mixture, x, t) {
 dew_pressure <- function(mixture, y, t) {
   .rm_result(.Call(C_rm_r_dew_pressure, mixture, y, t))
 }
+
+ph_flash <- function(mixture, z, coefficients, reference, p, target, t_min, t_max) {
+  .rm_result(.Call(C_rm_r_ph_flash, mixture, z, coefficients, reference, p, target, t_min, t_max))
+}
+
+ps_flash <- function(mixture, z, coefficients, reference, p, target, t_min, t_max) {
+  .rm_result(.Call(C_rm_r_ps_flash, mixture, z, coefficients, reference, p, target, t_min, t_max))
+}
+
+critical_point <- function(mixture, z) {
+  .rm_result(.Call(C_rm_r_critical_point, mixture, z))
+}
+
+critical_point_from <- function(mixture, z, t_guess, v_guess) {
+  .rm_result(.Call(C_rm_r_critical_point_from, mixture, z, t_guess, v_guess))
+}

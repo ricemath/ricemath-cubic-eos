@@ -390,5 +390,5 @@ fn plain_header_is_byte_exact() {
     for b in &plain {
         h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
     }
-    assert_eq!((plain.len(), h), (23084, 0x34fd_a2f9_7d40_df6e));
+    assert_eq!((plain.len(), h), (27210, 0x2d52_8be2_9f07_86c7));
 }

@@ -181,7 +181,7 @@ Each example prints numbers with six significant digits.
 | [`mixture_ln_phi_alpha`](#mixture_ln_phi_alpha) | Finds the log fugacity coefficients of the components of a mixture, and its compressibility factor, with one alpha form for each component. |
 | [`pt_flash_stable`](#pt_flash_stable) | Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test that rejects a false split. |
 
-Not in this language: abs acos alpha_batch cbrt components cos count deltas exp family force_scalar_kernel from_f64 is_finite kij ln ln_1p ln_phi_shift_batch ln_z_minus_b log_term m_factor_batch mul_add new reduced sqrt to_f64
+Not in this language: abs acos alpha_batch cbrt components cos count deltas exp family force_scalar_kernel from_f64 is_finite kij ln ln_1p ln_phi_shift_batch ln_z_minus_b log_term m_factor_batch mul_add new reduced sqrt to_f64 critical_point critical_point_from full_phase_envelope phase_envelope phase_envelope_with_options ph_flash ps_flash
 
 ### `omega_a`
 
