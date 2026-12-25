@@ -1,0 +1,7 @@
+gate: add cobc to the prerequisite regression tests and the setup script
+
+tools/gate.sh requires cobc. The stubs in gate-prerequisites.mjs lacked it,
+so 63 tests failed. Add the stub and the apt provider, and install gnucobol
+in gate-setup.sh.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
