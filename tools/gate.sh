@@ -533,7 +533,8 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is not a platform wheel" ;; esac
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' \
+  wheel_list=$(python3 -I -m zipfile -l "${WHEELS[0]}")
+  grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' <<<"$wheel_list" \
     || fail "the wheel ${WHEELS[0]} has no pyrmathcubiceos/_lib/ C library"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
@@ -628,7 +629,8 @@ if bad:
     sys.exit("Lint exception needs a reason: " + ", ".join(bad))
 PYMATLAB
 for tool in mh_style mh_lint mh_metric; do
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+    tool_help=$("$tool" --help 2>&1 || true)
+    if grep -q -- --ci <<<"$tool_help"; then "$tool" --ci matlab/; else "$tool" matlab/; fi
 done
 step "MATLAB: MEX gateway C lint"
 MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
