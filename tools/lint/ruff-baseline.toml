@@ -1,6 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-# The retained generator is immutable under this task's fixture guardrail.
-# These are presentation faults in that source; no numeric computation is exempted.
-"tools/oracle/gen_uncertain.py" = ["D103", "PERF401"]
