@@ -118,7 +118,7 @@ The status code of the C library never reaches your code as a number. The proces
 
 Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They turn a status code into a kind or a name, and a status code never goes back to the caller; the exception holds the kind instead.
 
-Not in Java: `rm_cubiceos_ph_flash`, `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope`, `rm_cubiceos_full_phase_envelope_f32`, `rm_cubiceos_phase_envelope_size`. They need caller buffers for an envelope or a flash result, and the Java wrappers for them belong to a later task.
+Not in Java: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. The Java methods `phFlash`, `psFlash`, `criticalPoint`, `criticalPointFrom`, `phaseEnvelope`, `phaseEnvelopeWithOptions` and `fullPhaseEnvelope` take `double` only, so the `_f32` form has no method. The methods size their own buffers, so `rm_cubiceos_phase_envelope_size` has no method.
 
 ## Uncertainty
 
@@ -770,7 +770,9 @@ The method of each function is shown above its text. Result records and componen
 
 **In plain words:** Checks a mixture and throws when it breaks a rule. Every other call that takes a mixture checks it too.
 
-Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
+
+**Java:** `Cubiceos.phFlash(mixture, z, coefficients, reference, p, target, tMin, tMax)` and `Cubiceos.psFlash(...)` return `EnergyFlash` (t and a `Flash` with x and y). `Cubiceos.criticalPoint(mixture, z)` and `Cubiceos.criticalPointFrom(mixture, z, tGuess, vGuess)` return `CriticalPoint` (t, p, v). `Cubiceos.phaseEnvelope(mixture, z, t, points)` and `Cubiceos.phaseEnvelopeWithOptions(mixture, z, t, branch, step, points)` return `PhaseEnvelope`. `Cubiceos.fullPhaseEnvelope(mixture, z, t, step, npoints)` returns `FullPhaseEnvelope`. Each method throws `CubicEosException` on an invalid input.
 
 ## Release notes
 
