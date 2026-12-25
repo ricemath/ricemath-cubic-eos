@@ -13,9 +13,19 @@ STRUCTS = {"component": ["tc", "pc", "omega"], "mix_params": ["a", "b", "da_dt"]
 
 
 # C exports that the MATLAB binding does not wrap yet; a later task adds them.
-LATER = frozenset({"ph_flash", "ps_flash", "phase_envelope", "phase_envelope_with_options",
-                   "critical_point", "critical_point_from", "full_phase_envelope",
-                   "phase_envelope_size"})
+LATER = frozenset({"phase_envelope_size"})
+
+# The PH and PS flash, the critical point and the phase envelope: the MATLAB inputs, in order.
+# A mixture is five inputs; "n" is an integer count and "i" an integer code.
+ENERGY = {
+    "ph_flash": "MVVVffff", "ps_flash": "MVVVffff",
+    "critical_point": "MV", "critical_point_from": "MVff",
+    "phase_envelope": "MVfn", "phase_envelope_with_options": "MVfifn",
+    "full_phase_envelope": "MVffn",
+}
+ENERGY_NAMES = {
+    "M": ["mixture"], "V": ["z", "coefficients", "reference"],
+}
 
 
 def signature(name: str) -> list:
@@ -50,6 +60,9 @@ def declarations() -> tuple[dict, list]:
             continue
         if name in LATER:
             skipped.append(name)
+            continue
+        if name in ENERGY:
+            bound[name] = []
             continue
         args = signature(name)
         if sliced(name):
@@ -225,6 +238,153 @@ def slice_adapter(name: str, args: list, *, single: bool) -> str:
             "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
 
 
+def energy_names(name: str) -> list:
+    """Name the MATLAB inputs of an energy function, as in the other bindings."""
+    names = {"ph_flash": "mixture z coefficients reference p target t_min t_max",
+             "ps_flash": "mixture z coefficients reference p target t_min t_max",
+             "critical_point": "mixture z", "critical_point_from": "mixture z t_guess v_guess",
+             "phase_envelope": "mixture z t npoints",
+             "phase_envelope_with_options": "mixture z t branch step npoints",
+             "full_phase_envelope": "mixture z t step npoints"}
+    return names[name].split()
+
+
+def energy_inputs(name: str, suffix: str, real: str) -> tuple:
+    """Read the inputs of an energy function: lines, the C call list and the counts."""
+    lines = [f"    {real} empty = 0;",
+             f"    {PREFIX}component{suffix} comps[RM_CUBICEOS_MAX_COMPONENTS];",
+             f"    size_t n = components{suffix}(in, comps);",
+             f"    {PREFIX}mixture{suffix} mixture = {{comps, n, vector(in[3], &empty),",
+             "        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};"]
+    lines[-1] = lines[-1].replace("))};", "))};")
+    lines[-2:] = [f"    {PREFIX}mixture{suffix} mixture = {{comps, n, vector(in[3], &empty),",
+                  "        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};"]
+    call = ["&mixture"]
+    kinds = ENERGY[name]
+    index = 5
+    vectors = 0
+    for kind, arg in zip(kinds[1:], energy_names(name)[1:], strict=True):
+        if kind == "V":
+            lines.append(f"    const {real} *{arg} = vector(in[{index}], &empty);")
+            lines.append(f"    const size_t {arg}_len = mxGetNumberOfElements(in[{index}]);")
+            call.extend([arg, f"{arg}_len"])
+            vectors += 1
+        elif kind == "n":
+            lines.append(f"    const size_t {arg} = count_input(scalar(in[{index}]));")
+        elif kind == "i":
+            lines.append(f"    const int32_t {arg} = branch_code(scalar(in[{index}]));")
+            call.append(arg)
+        else:
+            lines.append(f"    const {real} {arg} = ({real})scalar(in[{index}]);")
+            call.append(arg)
+        index += 1
+    return lines, call
+
+
+FIELD = ('    mxSetField({s}, 0, "{f}", {v});')
+
+
+def energy_adapter(name: str, *, single: bool) -> str:
+    """Write the adapter of an energy function: all work stays in the C library."""
+    suffix, real = ("_f32", "float") if single else ("", "double")
+    lines, call = energy_inputs(name, suffix, real)
+    names = energy_names(name)
+    fn = f"{PREFIX}{name}{suffix}"
+    if name in {"ph_flash", "ps_flash"}:
+        lines += [f"    {real} x[RM_CUBICEOS_MAX_COMPONENTS] = {{0}};",
+                  f"    {real} y[RM_CUBICEOS_MAX_COMPONENTS] = {{0}};",
+                  f"    {real} t_out = 0;", f"    {PREFIX}flash{suffix} out = {{0}};",
+                  f"    if (z_len != n) {{ invalid(\"z must have one value for each component\"); }}",
+                  f"    int32_t status = {fn}({', '.join(call)}, x, y, n, &t_out, &out, detail);"]
+        fields = ["t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"]
+        build = ["    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);",
+                 "    mxSetField(result, 0, \"t\", scalar_result(cls, (double)t_out));"]
+        build += [f'    mxSetField(result, 0, "{f}", scalar_result(cls, (double)out.{f}));'
+                  for f in fields[1:6]]
+        build += [f'    mxSetField(result, 0, "{v}", column_result(cls, n, {v}));' for v in "xy"]
+    elif name.startswith("critical"):
+        lines += [f"    {real} out[3] = {{0}};",
+                  f"    int32_t status = {fn}({', '.join(call)}, out, detail);"]
+        fields = ["t", "p", "v"]
+        build = ["    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);"]
+        build += [f'    mxSetField(result, 0, "{f}", scalar_result(cls, (double)out[{j}]));'
+                  for j, f in enumerate(fields)]
+    else:
+        full = name == "full_phase_envelope"
+        total = "2 * npoints + 1" if full else "npoints"
+        lines += [f"    const size_t total = {total};",
+                  f"    {real} *points = ({real} *)mxCalloc(4 * total, sizeof({real}));",
+                  f"    {real} *incipient = ({real} *)mxCalloc(n * total, sizeof({real}));",
+                  f"    {real} values[11] = {{0}};",
+                  "    size_t sizes[3] = {0, 0, 0};"]
+        head = [c for c in call if c not in {"npoints"}]
+        extra = ", values" if full else ""
+        lines.append(f"    int32_t status = {fn}({', '.join(head)}, "
+                     f"{'npoints, ' if name == 'phase_envelope_with_options' else ''}"
+                     f"{'npoints, ' if full else ''}"
+                     f"points, 4 * total, incipient, n * total, sizes{extra}, detail);")
+        fields = ["points", "incipient", "count", "max_temperature_index", "max_pressure_index"]
+        if full:
+            fields = ["points", "incipient", "count", "critical_index", "critical",
+                      "max_temperature", "max_pressure"]
+        build = [f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);",
+                 '    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));',
+                 '    mxSetField(result, 0, "incipient", '
+                 "matrix_result(cls, sizes[0], n, incipient, n));",
+                 '    mxSetField(result, 0, "count", scalar_result(cls, (double)sizes[0]));']
+        if full:
+            build += ['    mxSetField(result, 0, "critical_index", '
+                      "scalar_result(cls, (double)sizes[1] + 1));",
+                      '    mxSetField(result, 0, "critical", '
+                      "matrix_result(cls, 1, 3, values, 3));",
+                      '    mxSetField(result, 0, "max_temperature", '
+                      "matrix_result(cls, 1, 4, values + 3, 4));",
+                      '    mxSetField(result, 0, "max_pressure", '
+                      "matrix_result(cls, 1, 4, values + 7, 4));"]
+        else:
+            build += ['    mxSetField(result, 0, "max_temperature_index", '
+                      "scalar_result(cls, (double)sizes[1] + 1));",
+                      '    mxSetField(result, 0, "max_pressure_index", '
+                      "scalar_result(cls, (double)sizes[2] + 1));"]
+        build = [*build]
+    quoted = ", ".join(f'"{f}"' for f in fields)
+    lines.append(f"    const char *fields[] = {{{quoted}}};")
+    lines.append("    if (status != 0) {")
+    if name.endswith("envelope") or "envelope_with" in name:
+        lines += ["        mxFree(points);", "        mxFree(incipient);"]
+    lines += ["        return mxCreateDoubleMatrix(0, 0, mxREAL);", "    }"]
+    lines += build
+    if "envelope" in name:
+        lines += ["    mxFree(points);", "    mxFree(incipient);"]
+    lines.append("    return result;")
+    if not single:
+        lines = [line.replace("(double)", "") for line in lines]
+    return (f"static mxArray *call_{name}{suffix}"
+            "(const mxArray *const *in, mwIndex i, mxClassID cls, "
+            "rm_cubiceos_error_detail *detail)\n"
+            "{\n    (void)i;\n" + "\n".join(lines) + "\n}\n")
+
+
+def energy_wrapper(name: str) -> str:
+    """Generate the public function of an energy function."""
+    names = energy_names(name)
+    flat = ["mixture.comps.tc", "mixture.comps.pc", "mixture.comps.omega", "mixture.kij",
+            "mixture.family", *names[1:]]
+    usage = f"{name}({', '.join(names)})"
+    return (
+        f"function varargout = {usage}\n% {name.upper()} Call the C library {name} function.\n"
+        f"% Usage: out = ricemath.cubiceos.{usage}\n"
+        "% Inputs: real vectors and scalar state in SI units; single selects f32.\n"
+        "% Mixtures: comps.tc/pc/omega vectors, kij vector (empty means none), family.\n"
+        "% Outputs: a struct; envelope points are rows of t (K), p (Pa), z_liquid, z_vapor.\n"
+        "% Indices in the result start at 1 (the C library starts at 0).\n"
+        "% Errors: one output throws; [out, err] returns C status and set detail fields.\n"
+        "% Copyright (c) 2026 Kevin J. Rice\n"
+        f"    [varargout{{1:nargout}}] = ricemath_cubiceos_call('{name}', "
+        f"{{{', '.join(flat)}}}, true);\nend\n"
+    )
+
+
 def wrapper(name: str, args: list) -> str:
     """Generate public help and flatten named scalar struct fields."""
     flat = []
@@ -320,6 +480,12 @@ def generate(bound: dict) -> dict:
             table.append(text)
         uentries.append(f'    {{"{name}", ucall_{name}, ucall_{name}_f32, {count}}}')
     for name, args in bound.items():
+        if name in ENERGY:
+            table.extend(energy_adapter(name, single=single) for single in (False, True))
+            count = 5 + len(ENERGY[name]) - 1
+            entries.append(f'    {{"{name}", call_{name}, call_{name}_f32, {count}, 1}}')
+            files[f"+ricemath/+cubiceos/{name}.m"] = energy_wrapper(name)
+            continue
         table.extend((slice_adapter if sliced(name) else adapter)(name, args, single=single)
                      for single in (False, True))
         count = sum(len(STRUCTS.get(k.removeprefix("const " + PREFIX), [n])) for k, n in args)
