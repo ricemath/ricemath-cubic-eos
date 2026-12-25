@@ -60,11 +60,14 @@ package body Wilson_Saturation_Tests is
          F    : constant Vec := Vector (Code, "x");
          Arg  : constant Real := Real (Number (Rows, Row, 3));
          Want : constant String := Field (Rows, Row, 4);
-         Dew  : constant Boolean := Name = "wilson_dew_temperature";
          Got  : constant N.Scalar_Result :=
-           (if Dew
+           (if Name = "wilson_dew_temperature"
             then W.Wilson_Dew_Temperature (Cs, F, Arg)
-            else W.Wilson_Bubble_Temperature (Cs, F, Arg));
+            elsif Name = "wilson_bubble_temperature"
+            then W.Wilson_Bubble_Temperature (Cs, F, Arg)
+            elsif Name = "wilson_dew_pressure"
+            then W.Wilson_Dew_Pressure (Cs, F, Arg)
+            else W.Wilson_Bubble_Pressure (Cs, F, Arg));
       begin
          if Want = "-" then
             Assert (Got.Kind = Success, "value row" & Row'Image);
@@ -97,12 +100,15 @@ package body Wilson_Saturation_Tests is
    begin
       for Row in 1 .. Row_Count (Rows) loop
          if Field (Rows, Row, 1)
-            in "wilson_bubble_temperature" | "wilson_dew_temperature"
+            in "wilson_bubble_temperature"
+             | "wilson_dew_temperature"
+             | "wilson_bubble_pressure"
+             | "wilson_dew_pressure"
          then
             Check (Row);
          end if;
       end loop;
-      Assert (Values = 60 and Errors = 10, "row counts");
+      Assert (Values = 120 and Errors = 18, "row counts");
       --  An empty feed and a bad component give Invalid_Input.
       declare
          C   : constant N.Component := (300.0, 4.0E6, 0.1);
@@ -113,7 +119,18 @@ package body Wilson_Saturation_Tests is
            W.Wilson_Dew_Temperature ([Bad], [1.0], 4.0E6);
          R3  : constant N.Scalar_Result :=
            W.Wilson_Dew_Temperature ([C], [1.0], 4.0E6);
+         P1  : constant N.Scalar_Result :=
+           W.Wilson_Bubble_Pressure ([C], [2.0], 300.0);
+         P2  : constant N.Scalar_Result :=
+           W.Wilson_Dew_Pressure ([C], [1.0], 0.0);
+         P3  : constant N.Scalar_Result :=
+           W.Wilson_Bubble_Pressure ([C], [0.0], 300.0);
       begin
+         Assert (P1.Kind = Success and then P1.Value = 4.0E6, "bubble p");
+         Assert
+           (P2.Kind = Invalid_Input and then P2.Fault.Name = "t", "dew t");
+         Assert
+           (P3.Kind = Invalid_Input and then P3.Fault.Name = "x", "bubble x");
          Assert
            (R1.Kind = Invalid_Input and then R1.Fault.Name = "x", "x sum");
          Assert (R2.Kind = Invalid_Input and then R2.Fault.Name = "tc", "tc");

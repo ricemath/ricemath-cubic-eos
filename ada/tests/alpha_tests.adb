@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Ada.Strings.Fixed;
 with Fixture_Reader;
 with Ricemath_Cubic_Eos.Alpha;
+with Ricemath_Cubic_Eos.Mixing;
 
 package body Alpha_Tests is
    use Ricemath_Cubic_Eos;
@@ -13,9 +14,10 @@ package body Alpha_Tests is
    procedure Run (Path : String; Tol : Long_Float) is
       package N is new Numerics (Real);
       package A is new Alpha (Real, N);
+      package M is new Mixing (Real, N);
       use Fixture_Reader;
-      Rows : constant Table := Read (Path);
-      Seen : Natural := 0;
+      Rows  : constant Table := Read (Path);
+      Seen  : Natural := 0;
       function Form_Of (Row : Positive) return A.Alpha_Form;
       function Form_Of (Row : Positive) return A.Alpha_Form is
          Name : constant String := Field (Rows, Row, 3);
@@ -68,13 +70,215 @@ package body Alpha_Tests is
             "bound row" & Row'Image);
          Seen := Seen + 1;
       end Check;
+      Plain : Natural := 0;
+      Multi : Natural := 0;
+      function Phase_Of (Name : String) return Phase
+      is (if Name = "Liquid"
+          then Liquid
+          elsif Name = "Vapor"
+          then Vapor
+          else Stable);
+      function Count_Parts (Text : String) return Positive;
+      function Count_Parts (Text : String) return Positive is
+         Total : Positive := 1;
+      begin
+         for C of Text loop
+            if C = ';' then
+               Total := Total + 1;
+            end if;
+         end loop;
+         return Total;
+      end Count_Parts;
+      function Part (Text : String; K : Positive) return String;
+      function Part (Text : String; K : Positive) return String is
+         First : Positive := Text'First;
+         Seen  : Positive := 1;
+      begin
+         for I in Text'Range loop
+            if Text (I) = ';' then
+               if Seen = K then
+                  return Text (First .. I - 1);
+               end if;
+               Seen := Seen + 1;
+               First := I + 1;
+            end if;
+         end loop;
+         return Text (First .. Text'Last);
+      end Part;
+      procedure Check_Mixture (Row : Positive);
+      procedure Check_Mixture (Row : Positive) is
+         Name  : constant String := Field (Rows, Row, 1);
+         Cs    : constant String := Field (Rows, Row, 7);
+         Xs    : constant String := Field (Rows, Row, 8);
+         Count : constant Positive := Count_Parts (Cs);
+         Comps : aliased constant N.Component_Array :=
+           [for I in 1 .. Count => Comp_Of (Part (Cs, I))];
+         Xv    : constant N.Real_Array :=
+           [for I in 1 .. Count => Real (Number (Part (Xs, I)))];
+         Kv    : aliased constant N.Real_Array :=
+           [for I in 1 .. Count * Count =>
+              (if (I - 1) / Count = (I - 1) mod Count
+               then 0.0
+               else Real (Number (Rows, Row, 9)))];
+         Forms : constant A.Form_Array :=
+           [for I in 1 .. Count => Form_Of (Row)];
+         T     : constant Real := Real (Number (Rows, Row, 10));
+         Arg   : constant Real := Real (Number (Rows, Row, 11));
+         Idx   : constant Natural := Natural (Number (Rows, Row, 13));
+         Want  : constant Long_Float := Number (Rows, Row, 14);
+         Which : constant Phase := Phase_Of (Field (Rows, Row, 12));
+         Mix   : N.Mixture;
+         Work  : N.Real_Array (1 .. A.Alpha_Work * Count) := [others => 0.0];
+         Dest  : N.Real_Array (1 .. Count) := [others => 0.0];
+         Z     : Real;
+         Got   : Real := 0.0;
+      begin
+         Assert
+           (M.New_Mixture
+              (Family_Of (Field (Rows, Row, 2)),
+               Comps'Unchecked_Access,
+               Kv'Unchecked_Access,
+               Mix)
+              .Kind
+            = Success,
+            "mixture row" & Row'Image);
+         if Name = "mixture_pressure_alpha" then
+            declare
+               R : constant N.Scalar_Result :=
+                 A.Mixture_Pressure_Alpha (Mix, Forms, Xv, T, Arg, Work);
+            begin
+               Assert (R.Kind = Success, "mixture p row" & Row'Image);
+               Got := R.Value;
+            end;
+         elsif Name = "mixture_z_alpha" then
+            declare
+               R : constant N.Scalar_Result :=
+                 A.Mixture_Z_Alpha (Mix, Forms, Xv, T, Arg, Which, Work);
+            begin
+               Assert (R.Kind = Success, "mixture z row" & Row'Image);
+               Got := R.Value;
+            end;
+         else
+            Assert
+              (A.Mixture_Ln_Phi_Alpha
+                 (Mix, Forms, Xv, T, Arg, Which, Work, Dest, Z)
+                 .Kind
+               = Success,
+               "mixture lnphi row" & Row'Image);
+            Got := Dest (Idx + 1);
+         end if;
+         Assert
+           (abs (Long_Float (Got) - Want)
+            <= Tol * Long_Float'Max (abs Want, 1.0E-3),
+            "mixture bound row" & Row'Image);
+         Multi := Multi + 1;
+      end Check_Mixture;
+      procedure Check_Plain (Row : Positive);
+      procedure Check_Plain (Row : Positive) is
+         Name : constant String := Field (Rows, Row, 1);
+         Comp : constant N.Component := Comp_Of (Field (Rows, Row, 7));
+         T    : constant Real := Real (Number (Rows, Row, 10));
+         Arg  : constant Real := Real (Number (Rows, Row, 11));
+         Want : constant Long_Float := Number (Rows, Row, 14);
+         Fam  : constant Family := Family_Of (Field (Rows, Row, 2));
+         Z    : Real;
+         Got  : constant N.Scalar_Result :=
+           (if Name = "pressure_alpha"
+            then A.Pressure_Alpha (Fam, Comp, T, Arg, Form_Of (Row))
+            elsif Name = "z_alpha"
+            then
+              A.Z_Alpha
+                (Fam,
+                 Comp,
+                 T,
+                 Arg,
+                 Phase_Of (Field (Rows, Row, 12)),
+                 Form_Of (Row))
+            else
+              A.Ln_Phi_Alpha
+                (Fam,
+                 Comp,
+                 T,
+                 Arg,
+                 Phase_Of (Field (Rows, Row, 12)),
+                 Form_Of (Row),
+                 Z));
+      begin
+         Assert (Got.Kind = Success, "plain value row" & Row'Image);
+         Assert
+           (abs (Long_Float (Got.Value) - Want)
+            <= Tol * Long_Float'Max (abs Want, 1.0E-3),
+            "plain bound row" & Row'Image);
+         Plain := Plain + 1;
+      end Check_Plain;
    begin
       for Row in 1 .. Row_Count (Rows) loop
          if Field (Rows, Row, 1) in "alpha_derivs" | "pure_a_derivs" then
             Check (Row);
+         elsif Field (Rows, Row, 1)
+               in "pressure_alpha" | "z_alpha" | "ln_phi_alpha"
+         then
+            Check_Plain (Row);
+         elsif Field (Rows, Row, 1)
+               in "mixture_pressure_alpha"
+                | "mixture_z_alpha"
+                | "mixture_ln_phi_alpha"
+         then
+            Check_Mixture (Row);
          end if;
       end loop;
       Assert (Seen = 240, "row count");
+      Assert (Plain > 0, "plain row count");
+      Assert (Multi > 0, "mixture row count");
+      declare
+         Cs    : aliased constant N.Component_Array :=
+           [(190.6, 4.6E6, 0.011), (425.1, 3.8E6, 0.2)];
+         Mx    : N.Mixture;
+         Rk    : constant A.Alpha_Form := (Kind => A.Rk_1949, others => <>);
+         Fs    : constant A.Form_Array := [Rk, Rk];
+         Work  : N.Real_Array (1 .. 4) := [others => 0.0];
+         Short : N.Real_Array (1 .. 1) := [others => 0.0];
+         Z     : Real;
+         Init  : constant Error :=
+           M.New_Mixture (Srk, Cs'Unchecked_Access, null, Mx);
+      begin
+         Assert (Init.Kind = Success, "mixture");
+         declare
+            R1 : constant N.Scalar_Result :=
+              A.Mixture_Pressure_Alpha (Mx, Fs, [0.4, 0.6], 300.0, -1.0, Work);
+            R2 : constant N.Scalar_Result :=
+              A.Mixture_Z_Alpha (Mx, Fs, [0.4, 0.6], 300.0, 0.0, Vapor, Work);
+            R3 : constant Error :=
+              A.Mixture_Ln_Phi_Alpha
+                (Mx, Fs, [0.4, 0.6], 300.0, 1.0E5, Vapor, Work, Short, Z);
+            R4 : constant N.Scalar_Result :=
+              A.Mixture_Z_Alpha
+                (Mx, Fs, [0.4, 0.6], 300.0, 1.0E5, Vapor, Short);
+         begin
+            Assert
+              (R1.Kind = Invalid_Input and then R1.Fault.Name = "v", "mv");
+            Assert
+              (R2.Kind = Invalid_Input and then R2.Fault.Name = "p", "mp");
+            Assert (R3.Kind = Invalid_Input and then R3.Name = "out", "mo");
+            Assert
+              (R4.Kind = Invalid_Input and then R4.Fault.Name = "work", "mw");
+         end;
+      end;
+      declare
+         C  : constant N.Component := (190.6, 4.6E6, 0.011);
+         Rk : constant A.Alpha_Form := (Kind => A.Rk_1949, others => <>);
+         Z  : Real;
+         P1 : constant N.Scalar_Result :=
+           A.Pressure_Alpha (Srk, C, 300.0, -1.0, Rk);
+         P2 : constant N.Scalar_Result :=
+           A.Z_Alpha (Srk, C, 300.0, 0.0, Vapor, Rk);
+         P3 : constant N.Scalar_Result :=
+           A.Ln_Phi_Alpha (Srk, C, -1.0, 1.0E5, Vapor, Rk, Z);
+      begin
+         Assert (P1.Kind = Invalid_Input and then P1.Fault.Name = "v", "v");
+         Assert (P2.Kind = Invalid_Input and then P2.Fault.Name = "p", "p");
+         Assert (P3.Kind = Invalid_Input and then P3.Fault.Name = "t", "t");
+      end;
       --  One invalid input per function, plus the Mathias-Copeman base.
       declare
          C   : constant N.Component := (190.6, 4.6E6, 0.011);

@@ -5,6 +5,9 @@
 
 ## Unreleased
 
+- Ada: add `Pressure_Alpha`, `Z_Alpha`, `Ln_Phi_Alpha`, `Mixture_Pressure_Alpha`, `Mixture_Z_Alpha`, `Mixture_Ln_Phi_Alpha`, `Tangent_Plane_Distance`, `Stability_Test`, `Saturation_Pressure`, `Saturation_Z` and `Saturation_Temperature`, each replayed against its reference data.
+- Ada: add `Bubble_Pressure`, `Dew_Pressure` and `Pt_Flash_Stable` with f64 and f32 replay tests; the Ada coverage test now lists only `ge_params` and `ge_ln_phi` as open.
+- Ada: add `Wilson_Bubble_Pressure`, `Wilson_Dew_Pressure`, `Wilson_Vapor_Fraction` and `Wilson_Flash` with replay tests from `tests/data/wilson_saturation*.tsv` and `tests/data/wilson_flash*.tsv`.
 - C#: methods accept `Measured` numbers under the same name and give an `UncertainResult` with the gradient and warnings; the `Propagate` methods take spans and a correlation matrix. Plain calls do not change.
 - Ada: add `Uncertain_Alpha` with measured overloads of `Alpha_Derivs` and `Pure_A_Derivs` (output `Which`: value, `D1`, `D2`; Mathias-Copeman seam); tested against the Rust core in `tests/ada_uncertain_alpha.rs`, which the gate runs. The coverage test lists the six functions without a plain Ada form, each with its reason. Plain calls do not change.
 - Ada: add `Uncertain_Roots` with measured overloads of `Z_Roots` (root `Index`), `Z_Phase` and `Ln_Phi_Shift`; the plain calls do not change.
