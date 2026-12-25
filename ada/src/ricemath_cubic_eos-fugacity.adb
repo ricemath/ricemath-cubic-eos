@@ -18,6 +18,7 @@ is
       Comp               : N.Component;
       Params             : N.Mix_Params;
       Sxa, Q, Lzb, Ab, L : Real) return N.Scalar_Result;
+   pragma No_Inline (Coefficient);
    function Coefficient
      (Model              : Family;
       Comp               : N.Component;
