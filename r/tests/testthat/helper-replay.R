@@ -77,7 +77,7 @@ build_arguments <- function(name, values) {
     item <- switch(kind,
       F = , I = take(),
       L = {
-        size <<- as.integer(take())
+        size <- as.integer(take())
         NULL
       },
       R = take(),

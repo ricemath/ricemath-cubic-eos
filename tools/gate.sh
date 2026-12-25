@@ -35,6 +35,8 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
   aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
+for tool in R Rscript; do require_tool "$tool"; done
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' 2>/dev/null || fail "required R package testthat is missing"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -788,5 +790,10 @@ awk '/^```csharp$/ { block=1; next } block && /^```$/ { exit } block { print }' 
 bash csharp/pack.sh linux-x64 "$PWD/target/release/libricemath_cubic_eos_capi.so" target/csharp/fixture_results.tsv
 grep -q 'tags: \["v\*"\]' .github/workflows/nuget.yml || fail "nuget.yml must publish on a v* tag only"
 if grep -Eq 'uses:[[:space:]]+ricemath/' .github/workflows/nuget.yml; then fail "nuget.yml names a workflow of another repository"; fi
+
+# R: build and install the package from r/ into a temporary library against the C library, then run testthat.
+step "R: install r/ into a temporary library and run all testthat tests"
+cargo build --offline --locked $J --release -p ricemath-cubic-eos-capi
+bash r/tools/check.sh
 
 printf '\nGATE GREEN\n'

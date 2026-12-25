@@ -18,43 +18,52 @@ our @EXPORT_OK = ();
 # vec output array, pair two roots, flash record.
 # Each line: name, kinds of the C arguments, names of the Perl arguments, result.
 my @TABLE = (
-    [ 'omega_a',                   'f',             'family',               'r' ],
-    [ 'omega_b',                   'f',             'family',               'r' ],
-    [ 'm_factor',                  'f r',           'family omega',         'r' ],
-    [ 'alpha',                     'f r r',         'family omega tr',      'r' ],
-    [ 'pure_a',                    'f c r',         'family comp t',        'r' ],
-    [ 'pure_da_dt',                'f c r',         'family comp t',        'r' ],
-    [ 'pure_b',                    'f c',           'family comp',          'r' ],
-    [ 'mixture_params',            'm v r w',       'mix x t work',         'mp' ],
-    [ 'mixture_d2a_dt2',           'm v r w',       'mix x t work',         'r' ],
-    [ 'rachford_rice',             'v v',           'z k',                  'r' ],
-    [ 'phase_compositions',        'v v r o O',     'z k v x y',            'xy' ],
-    [ 'residual_enthalpy',         'm v r r r i',   'mix x t p z work',     'r' ],
-    [ 'residual_entropy',          'm v r r r i',   'mix x t p z work',     'r' ],
-    [ 'residual_gibbs',            'm v r r r i',   'mix x t p z work',     'r' ],
-    [ 'z_roots',                   'f r r',         'family a b',           'roots' ],
-    [ 'z_phase',                   'f r r p',       'family a b phase',     'r' ],
-    [ 'pressure',                  'm v r r i',     'mix x t v work',       'r' ],
-    [ 'translated_volume',         'v v r',         'x c v',                'r' ],
-    [ 'ln_phi_shift',              'r r r',         'c t p',                'r' ],
-    [ 'wilson_k',                  'c r r',         'comp t p',             'r' ],
-    [ 'wilson_ln_k',               'c r r',         'comp t p',             'r' ],
-    [ 'wilson_pressure',           'c r',           'comp t',               'r' ],
-    [ 'wilson_bubble_pressure',    'C v r',         'comps x t',            'r' ],
-    [ 'wilson_dew_pressure',       'C v r',         'comps y t',            'r' ],
-    [ 'wilson_bubble_temperature', 'C v r',         'comps x p',            'r' ],
-    [ 'wilson_dew_temperature',    'C v r',         'comps y p',            'r' ],
-    [ 'wilson_vapor_fraction',     'C v r r O',     'comps z t p k',        'r' ],
-    [ 'wilson_flash',              'C v r r o o O', 'comps z t p k x y',    'r' ],
-    [ 'ln_phi',                    'm v r r r i O', 'mix x t p z work out', 'vec' ],
-    [ 'tangent_plane_distance',    'm v v r r i',   'mix z w t p work',     'r' ],
-    [ 'stability_test',            'm v r r i O',   'mix z t p work out',   'r' ],
-    [ 'saturation_pressure',       'f c r',         'family comp t',        'r' ],
-    [ 'saturation_z',              'f c r',         'family comp t',        'pair' ],
-    [ 'saturation_temperature',    'f c r',         'family comp p',        'r' ],
-    [ 'bubble_pressure',           'm v r i O',     'mix x t work y',       'r' ],
-    [ 'dew_pressure',              'm v r i O',     'mix y t work x',       'r' ],
-    [ 'pt_flash',                  'm v r r i o O', 'mix z t p work x y',   'flash' ],
+    [ 'omega_a',                   'f',               'family',                          'r' ],
+    [ 'omega_b',                   'f',               'family',                          'r' ],
+    [ 'm_factor',                  'f r',             'family omega',                    'r' ],
+    [ 'alpha',                     'f r r',           'family omega tr',                 'r' ],
+    [ 'pure_a',                    'f c r',           'family comp t',                   'r' ],
+    [ 'pure_da_dt',                'f c r',           'family comp t',                   'r' ],
+    [ 'pure_b',                    'f c',             'family comp',                     'r' ],
+    [ 'mixture_params',            'm v r w',         'mix x t work',                    'mp' ],
+    [ 'mixture_d2a_dt2',           'm v r w',         'mix x t work',                    'r' ],
+    [ 'rachford_rice',             'v v',             'z k',                             'r' ],
+    [ 'phase_compositions',        'v v r o O',       'z k v x y',                       'xy' ],
+    [ 'residual_enthalpy',         'm v r r r i',     'mix x t p z work',                'r' ],
+    [ 'residual_entropy',          'm v r r r i',     'mix x t p z work',                'r' ],
+    [ 'residual_gibbs',            'm v r r r i',     'mix x t p z work',                'r' ],
+    [ 'z_roots',                   'f r r',           'family a b',                      'roots' ],
+    [ 'z_phase',                   'f r r p',         'family a b phase',                'r' ],
+    [ 'pressure',                  'm v r r i',       'mix x t v work',                  'r' ],
+    [ 'translated_volume',         'v v r',           'x c v',                           'r' ],
+    [ 'ln_phi_shift',              'r r r',           'c t p',                           'r' ],
+    [ 'wilson_k',                  'c r r',           'comp t p',                        'r' ],
+    [ 'wilson_ln_k',               'c r r',           'comp t p',                        'r' ],
+    [ 'wilson_pressure',           'c r',             'comp t',                          'r' ],
+    [ 'wilson_bubble_pressure',    'C v r',           'comps x t',                       'r' ],
+    [ 'wilson_dew_pressure',       'C v r',           'comps y t',                       'r' ],
+    [ 'wilson_bubble_temperature', 'C v r',           'comps x p',                       'r' ],
+    [ 'wilson_dew_temperature',    'C v r',           'comps y p',                       'r' ],
+    [ 'wilson_vapor_fraction',     'C v r r O',       'comps z t p k',                   'r' ],
+    [ 'wilson_flash',              'C v r r o o O',   'comps z t p k x y',               'r' ],
+    [ 'ln_phi',                    'm v r r r i O',   'mix x t p z work out',            'vec' ],
+    [ 'tangent_plane_distance',    'm v v r r i',     'mix z w t p work',                'r' ],
+    [ 'stability_test',            'm v r r i O',     'mix z t p work out',              'r' ],
+    [ 'saturation_pressure',       'f c r',           'family comp t',                   'r' ],
+    [ 'saturation_z',              'f c r',           'family comp t',                   'pair' ],
+    [ 'saturation_temperature',    'f c r',           'family comp p',                   'r' ],
+    [ 'bubble_pressure',           'm v r i O',       'mix x t work y',                  'r' ],
+    [ 'dew_pressure',              'm v r i O',       'mix y t work x',                  'r' ],
+    [ 'pt_flash',                  'm v r r i o O',   'mix z t p work x y',              'flash' ],
+    [ 'alpha_derivs',              'f r r r r r o',   'form f1 f2 f3 tc t out',          'vec' ],
+    [ 'pure_a_derivs',             'f f r r r c r o', 'family form f1 f2 f3 comp t out', 'vec' ],
+    [ 'pressure_alpha',            'f f r r r c r r', 'family form f1 f2 f3 comp t v',   'r' ],
+    [ 'z_alpha',      'f f r r r c r r p',       'family form f1 f2 f3 comp t p phase',     'r' ],
+    [ 'ln_phi_alpha', 'f f r r r c r r p o',     'family form f1 f2 f3 comp t p phase out', 'vec' ],
+    [ 'mixture_pressure_alpha', 'm v v r r',     'mix forms x t v',           'r' ],
+    [ 'mixture_z_alpha',        'm v v r r p',   'mix forms x t p phase',     'r' ],
+    [ 'mixture_ln_phi_alpha',   'm v v r r p O', 'mix forms x t p phase out', 'vec' ],
+    [ 'pt_flash_stable',        'm v r r o O',   'mix z t p x y',             'flash' ],
 );
 my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
 my %NUMBER     = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
@@ -957,6 +966,105 @@ This call does not run the stability test. Convergence can be slow near critical
 
 C<pt_flash_f32( $mix, $x, 250.0, 1.0e6, $work, $out, $y )>. Uses binary32. See L</pt_flash> for
 inputs, limits, results, and errors.
+
+=head2 alpha_derivs
+
+C<alpha_derivs($form, $f1, $f2, $f3, $tc, $t, $out)>. Finds the alpha factor and its first two temperature derivatives for a chosen alpha form. The out array ref, filled with the three values (alpha, d alpha/dT, d2 alpha/dT2) in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # alpha: 1.16517 d1: -0.00428003 d2: 1.15378e-05
+
+=head2 alpha_derivs_f32
+
+C<alpha_derivs_f32> uses binary32. See L</alpha_derivs> for inputs, limits, results, and errors.
+
+=head2 pure_a_derivs
+
+C<pure_a_derivs($family, $form, $f1, $f2, $f3, $comp, $t, $out)>. Finds the attraction parameter a(T) of a pure substance and its first two temperature derivatives with a chosen alpha form. The out array ref, filled with a, da/dT and d2a/dT2 in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # a: 0.281306 da/dT: -0.000937686 d2a/dT2: 9.37686e-06
+
+=head2 pure_a_derivs_f32
+
+C<pure_a_derivs_f32> uses binary32. See L</pure_a_derivs> for inputs, limits, results, and errors.
+
+=head2 pressure_alpha
+
+C<pressure_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $v)>. Finds the pressure of a pure substance at a molar volume with a chosen alpha form. A number: the pressure in Pa. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # pressure: 1.57496e+06 Pa
+
+=head2 pressure_alpha_f32
+
+C<pressure_alpha_f32> uses binary32. See L</pressure_alpha> for inputs, limits, results, and errors.
+
+=head2 z_alpha
+
+C<z_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase)>. Finds the compressibility factor of a pure substance at a pressure with a chosen alpha form. A number: the compressibility factor Z, dimensionless. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # z: 0.983887
+
+=head2 z_alpha_f32
+
+C<z_alpha_f32> uses binary32. See L</z_alpha> for inputs, limits, results, and errors.
+
+=head2 ln_phi_alpha
+
+C<ln_phi_alpha($family, $form, $f1, $f2, $f3, $comp, $t, $p, $phase, $out)>. Finds the log fugacity coefficient and the compressibility factor of a pure substance with a chosen alpha form. The out array ref, filled with ln phi and Z in this order. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # ln_phi: -0.0160238 z: 0.983887
+
+=head2 ln_phi_alpha_f32
+
+C<ln_phi_alpha_f32> uses binary32. See L</ln_phi_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_pressure_alpha
+
+C<mixture_pressure_alpha($mix, $forms, $x, $t, $v)>. Finds the pressure of a mixture at a molar volume with one alpha form for each component. A number: the pressure in Pa. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # pressure: 1.76426e+06 Pa
+
+=head2 mixture_pressure_alpha_f32
+
+C<mixture_pressure_alpha_f32> uses binary32. See L</mixture_pressure_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_z_alpha
+
+C<mixture_z_alpha($mix, $forms, $x, $t, $p, $phase)>. Finds the compressibility factor of a mixture with one alpha form for each component. A number: the compressibility factor Z, dimensionless. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # z: 0.992046
+
+=head2 mixture_z_alpha_f32
+
+C<mixture_z_alpha_f32> uses binary32. See L</mixture_z_alpha> for inputs, limits, results, and errors.
+
+=head2 mixture_ln_phi_alpha
+
+C<mixture_ln_phi_alpha($mix, $forms, $x, $t, $p, $phase, $out)>. Finds the log fugacity coefficients of the components of a mixture, and its compressibility factor, with one alpha form for each component. The out array ref, filled with n values of ln phi and then Z. Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # ln_phi: -0.00302985 -0.0128489 z: 0.992046
+
+=head2 mixture_ln_phi_alpha_f32
+
+C<mixture_ln_phi_alpha_f32> uses binary32. See L</mixture_ln_phi_alpha> for inputs, limits, results, and errors.
+
+=head2 pt_flash_stable
+
+C<pt_flash_stable($mix, $z, $t, $p, $x, $y)>. Finds how a feed divides into liquid and vapor at a set pressure and temperature, after a stability test that rejects a false split. A hash ref with the keys v, z_liquid, z_vapor, phase and iterations; it also fills x and y. Phase is 0 (liquid), 1 (vapor), 2 (two-phase) or 3 (single). Inputs have the units in the table of the user page. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+    # see docs/perl.md for a complete example
+    # phase: 2 v: 0.25024 iterations: 7
+
+=head2 pt_flash_stable_f32
+
+C<pt_flash_stable_f32> uses binary32. See L</pt_flash_stable> for inputs, limits, results, and errors.
 
 =head1 ERRORS
 

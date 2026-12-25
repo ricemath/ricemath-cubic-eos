@@ -578,6 +578,66 @@ LnK : constant N.Scalar_Result := W.Wilson_Ln_K ((190.0, 4.6e6, 0.01), 150.0, 1.
 Ps : constant N.Scalar_Result := W.Wilson_Pressure ((190.0, 4.6e6, 0.01), 150.0);
 ```
 
+### wilson_bubble_temperature, Wilson_Bubble_Temperature
+
+**In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Bubble_Temperature (Comps : N.Component_Array; X : N.Real_Array; P : Real) return N.Scalar_Result` in `Wilson`.
+**Units:** `Tc` in K above 0. `Pc` and `P` in Pa above 0. `Omega` in [-1, 3]. `X` holds one amount of at least 0 for each component (normalized, sum above 0). The result is in K.
+**Errors:** `Invalid_Input` for a component field, `x` or `p` (checked in this order); `No_Value` when no finite positive temperature exists; `No_Convergence` after 100 solver steps.
+
+```ada
+T : constant N.Scalar_Result :=
+  W.Wilson_Bubble_Temperature ([(190.564, 4.5992e6, 0.01142)], [1.0], 1.0e6);
+--  T.Value is about 148.787 K (row of tests/data/wilson_saturation.tsv)
+```
+
+### wilson_dew_temperature, Wilson_Dew_Temperature
+
+**In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
+
+**Ada call:** `function Wilson_Dew_Temperature (Comps : N.Component_Array; Y : N.Real_Array; P : Real) return N.Scalar_Result` in `Wilson`.
+**Units and errors:** As `Wilson_Bubble_Temperature`, with `Y` the vapor amounts (an invalid `Y` is named `y`).
+
+```ada
+T : constant N.Scalar_Result :=
+  W.Wilson_Dew_Temperature ([(190.564, 4.5992e6, 0.01142)], [1.0], 1.0e6);
+--  For one component the dew and bubble temperatures are equal.
+```
+
+### alpha_derivs, Alpha_Derivs
+
+**In plain words:** Gives the temperature multiplier alpha of the attraction term and its first and second slope in temperature. Use it for the Redlich-Kwong 1949, Twu and Mathias-Copeman forms.
+
+**Ada call:** `function Alpha_Derivs (Form : Alpha_Form; Tc, T : Real) return Derivs_Result` in `Alpha`. `Alpha_Form` has `Kind` (`Rk_1949`, `Twu`, `Mathias_Copeman`) and `P1`, `P2`, `P3` (L, M, N for Twu; c1, c2, c3 for Mathias-Copeman). The result holds `Item.Value`, `Item.D1` and `Item.D2`.
+**Units:** `Tc` and `T` in K above 0. `Value` has no unit. `D1` in 1/K. `D2` in 1/K^2.
+**Errors:** `Invalid_Input` for `tc`, `t`, a form parameter that is not finite (`l`, `m`, `n` or `c1`, `c2`, `c3`), or `t` when the Mathias-Copeman base is not above 0; `No_Value` when a result is not finite.
+
+```ada
+R : constant A.Derivs_Result :=
+  A.Alpha_Derivs ((Kind => A.Rk_1949, others => <>), 190.6, 114.36);
+--  R.Item.Value = 1.2909944487358, R.Item.D1 = -0.0056444318325
+--  (row of tests/data/alpha.tsv)
+```
+
+### pure_a_derivs, Pure_A_Derivs
+
+**In plain words:** Gives the attraction term a of a pure fluid and its first and second slope in temperature, for a chosen alpha form.
+
+**Ada call:** `function Pure_A_Derivs (Model : Family; Comp : N.Component; T : Real; Form : Alpha_Form) return Derivs_Result` in `Alpha`.
+**Units:** `Value` in Pa m^6/mol^2, `D1` in Pa m^6/(mol^2 K), `D2` in Pa m^6/(mol^2 K^2). `T` in K.
+**Errors:** `Invalid_Input` for `tc`, `pc`, `omega` (checked first), then as `Alpha_Derivs`.
+
+```ada
+R : constant A.Derivs_Result :=
+  A.Pure_A_Derivs (Srk, (190.6, 4.6e6, 0.011), 114.36, (Kind => A.Rk_1949, others => <>));
+--  R.Item.Value = 0.30129834339970 (row of tests/data/alpha.tsv)
+```
+
+### Functions Ada does not offer yet
+
+`saturation_temperature`, `saturation_z`, `stability_test`, `tangent_plane_distance`, `pt_flash_stable`, `bubble_pressure`, `dew_pressure`, `saturation_pressure`, `ln_phi_alpha`, `mixture_ln_phi_alpha`, `mixture_pressure_alpha`, `mixture_z_alpha`, `pressure_alpha`, `z_alpha`, `wilson_bubble_pressure`, `wilson_dew_pressure`, `wilson_flash` and `wilson_vapor_fraction` are not in the Ada folder yet (no other Ada name exists for them); the task that adds them is still open.
+
 ## Flash
 
 ### pt_flash, Pt_Flash

@@ -18,7 +18,7 @@ test_that("the error names the argument and a bad value does not stop the proces
 test_that("a wrong R value is an R error, not a crash", {
   expect_error(omega_a("a"), "numeric")
   expect_error(m_factor(2L, c(1, 2)), "one number")
-  expect_error(pure_a(2L, list(tc = 1), 300), "list")
+  expect_error(pure_a(2L, list(tc = 1), 300), "numeric vector")
   expect_error(ln_phi(list(), 1, 1, 1, 1))
 })
 
