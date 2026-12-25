@@ -419,8 +419,8 @@ def energy(name: str) -> tuple[str, list[str], str]:
                 "  double *incipient = (double *)R_alloc(n * total + 1, sizeof(double));",
                 "  size_t sizes[3] = {0, 0, 0};",
                 *(["  double values[11] = {0.0};"] if full else []),
-                f"  rc = rm_cubiceos_{name}({', '.join(call)}, {''.join(extra)}points, 4 * total, "
-                f"incipient, n * total, sizes{', values' if full else ''}, &detail);",
+                (f"  rc = rm_cubiceos_{name}({', '.join(call)}, {''.join(extra)}points, 4 * total, "
+                 f"incipient, n * total, sizes{', values' if full else ''}, &detail);"),
                 "  if (rc != 0) {\n    return failure(rc, &detail);\n  }".replace("\\n", "\n"),
                 "  size_t w = sizes[0];",
                 "  SEXP pm = PROTECT(allocMatrix(REALSXP, (int)w, 4));",

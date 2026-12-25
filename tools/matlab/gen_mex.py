@@ -23,9 +23,6 @@ ENERGY = {
     "phase_envelope": "MVfn", "phase_envelope_with_options": "MVfifn",
     "full_phase_envelope": "MVffn",
 }
-ENERGY_NAMES = {
-    "M": ["mixture"], "V": ["z", "coefficients", "reference"],
-}
 
 
 def signature(name: str) -> list:
@@ -259,13 +256,11 @@ def energy_inputs(name: str, suffix: str, real: str) -> tuple:
     call = ["&mixture"]
     kinds = ENERGY[name]
     index = 5
-    vectors = 0
     for kind, arg in zip(kinds[1:], energy_names(name)[1:], strict=True):
         if kind == "V":
-            lines.append(f"    const {real} *{arg} = vector(in[{index}], &empty);")
-            lines.append(f"    const size_t {arg}_len = mxGetNumberOfElements(in[{index}]);")
+            lines.extend((f"    const {real} *{arg} = vector(in[{index}], &empty);",
+                          f"    const size_t {arg}_len = mxGetNumberOfElements(in[{index}]);"))
             call.extend([arg, f"{arg}_len"])
-            vectors += 1
         elif kind == "n":
             lines.append(f"    const size_t {arg} = count_input(scalar(in[{index}]));")
         elif kind == "i":
@@ -276,9 +271,6 @@ def energy_inputs(name: str, suffix: str, real: str) -> tuple:
             call.append(arg)
         index += 1
     return lines, call
-
-
-FIELD = ('    mxSetField({s}, 0, "{f}", {v});')
 
 
 def energy_adapter(name: str, *, single: bool) -> str:
