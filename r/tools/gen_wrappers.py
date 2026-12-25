@@ -163,7 +163,7 @@ def _outputs(ctx: _Ctx, i: int) -> int:
             ctx.call.append(f"&{out}")
         kind = "vec" if vector else "real"
         if ctx.name in ARRAY_OUT and not vector:
-            kind = "first" if ctx.name == "saturation_z" else "arr"
+            kind = "arr"
         ctx.outs.append((out, kind))
     if vector:
         ctx.call.append(f"({ctx.first})")
@@ -214,8 +214,6 @@ def _entries(ctx: _Ctx) -> tuple[list[tuple[str, str]], bool]:
             entries.append((out, f"vec_out({out}, {ctx.first})"))
         elif kind == "real":
             entries.append((out, f"ScalarReal({out})"))
-        elif kind == "first":  # the plain result of saturation_z keeps its first value
-            entries.append((out, f"ScalarReal({out}[0])"))
         elif kind == "arr":
             entries.append((out, f"vec_out({out}, {ARRAY_OUT[ctx.name]})"))
         elif kind == "roots":
@@ -223,7 +221,7 @@ def _entries(ctx: _Ctx) -> tuple[list[tuple[str, str]], bool]:
             entries.append((out, f"vec_out(s_{out}.z, s_{out}.count)"))
         else:
             entries += [(f, f"ScalarReal((double)s_{out}.{f})") for f in STRUCT_FIELDS[kind]]
-    plain = plain or (len(ctx.outs) == 1 and ctx.outs[0][1] in ("vec", "real", "first", "arr"))
+    plain = plain or (len(ctx.outs) == 1 and ctx.outs[0][1] in ("vec", "real", "arr"))
     return entries, plain
 
 

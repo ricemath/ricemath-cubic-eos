@@ -881,7 +881,7 @@ SEXP rm_r_saturation_z(SEXP a_family, SEXP a_comp, SEXP a_t) {
   if (rc != 0) {
     return failure(rc, &detail);
   }
-  return ScalarReal(out[0]);
+  return vec_out(out, 2);
 }
 
 SEXP rm_r_saturation_temperature(SEXP a_family, SEXP a_comp, SEXP a_p) {
