@@ -14,6 +14,7 @@ use ricemath_cubic_eos::Error;
 use ricemath_cubic_eos_capi::{RmCubiceosErrorDetail, fault_of};
 
 mod functions;
+mod keep;
 
 /// The full name of the module.
 pub const MODULE: &str = "pyrmathcubiceos._native_pyo3";
@@ -287,8 +288,8 @@ fn raise_core(py: Python<'_>, which: &str, inputs: &Bound<'_, PyAny>) -> PyResul
 }
 
 /// The module `pyrmathcubiceos._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
     m.add_function(wrap_pyfunction!(error_for_status_py, m)?)?;
