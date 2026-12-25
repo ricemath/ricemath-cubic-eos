@@ -83,9 +83,11 @@ package body Alpha_Tests is
          R1  : constant A.Derivs_Result :=
            A.Alpha_Derivs ((Kind => A.Rk_1949, others => <>), 0.0, 300.0);
          R2  : constant A.Derivs_Result :=
-           A.Pure_A_Derivs (Srk, Bad, 300.0, (Kind => A.Rk_1949, others => <>));
+           A.Pure_A_Derivs
+             (Srk, Bad, 300.0, (Kind => A.Rk_1949, others => <>));
          R3  : constant A.Derivs_Result :=
-           A.Alpha_Derivs ((A.Twu, 0.3, Real (Number ("nan")), 2.0), 190.0, 190.0);
+           A.Alpha_Derivs
+             ((A.Twu, 0.3, Real (Number ("nan")), 2.0), 190.0, 190.0);
          R4  : constant A.Derivs_Result :=
            A.Pure_A_Derivs
              (Srk, C, 1.0E9, (A.Mathias_Copeman, -5.0, 0.0, 0.0));

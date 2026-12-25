@@ -1,4 +1,5 @@
 with Ricemath_Cubic_Eos.Eos;
+with Ricemath_Cubic_Eos.Float_Ops;
 
 package body Ricemath_Cubic_Eos.Alpha
   with SPARK_Mode => Off

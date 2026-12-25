@@ -1,5 +1,3 @@
-with Ricemath_Cubic_Eos.Float_Ops;
-
 generic
    type Real is digits <>;
    with package N is new Numerics (Real);
