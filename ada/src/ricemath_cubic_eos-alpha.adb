@@ -1,11 +1,13 @@
 with Ricemath_Cubic_Eos.Eos;
 with Ricemath_Cubic_Eos.Float_Ops;
+with Ricemath_Cubic_Eos.Roots;
 
 package body Ricemath_Cubic_Eos.Alpha
   with SPARK_Mode => Off
 is
    package Ops is new Float_Ops (Real);
    package E is new Eos (Real, N);
+   package R is new Roots (Real, N);
    function Fail (Fault : Error) return Derivs_Result;
    function Fail (Fault : Error) return Derivs_Result is
    begin
@@ -169,4 +171,126 @@ is
            Finite ((Ac * Al.Item.Value, Ac * Al.Item.D1, Ac * Al.Item.D2));
       end;
    end Pure_A_Derivs;
+   function Pure_B_Of (Model : Family; Comp : N.Component) return Real
+   is (E.Omega_B (Model) * N.Gas_Constant * Comp.Tc / Comp.Pc);
+   function Pressure_Alpha
+     (Model : Family;
+      Comp  : N.Component;
+      T, V  : Real;
+      Form  : Alpha_Form) return N.Scalar_Result
+   is
+      Al : constant Derivs_Result := Pure_A_Derivs (Model, Comp, T, Form);
+   begin
+      if Al.Kind /= Success then
+         return E.From_Error (Al.Fault);
+      end if;
+      declare
+         Cv : constant Error := E.Check_Positive ("v", V);
+         B  : constant Real := Pure_B_Of (Model, Comp);
+         D  : constant E.Delta_Pair := E.Deltas (Model);
+      begin
+         if Cv.Kind /= Success then
+            return E.From_Error (Cv);
+         elsif V <= B then
+            return E.From_Error (Invalid ("v", "must be greater than b"));
+         end if;
+         return
+           E.Value
+             ((N.Gas_Constant * T)
+              / (V - B)
+              - Al.Item.Value / ((V + D.D1 * B) * (V + D.D2 * B)));
+      end;
+   end Pressure_Alpha;
+   function Reduced_Pure
+     (Model : Family;
+      Comp  : N.Component;
+      T, P  : Real;
+      Form  : Alpha_Form;
+      State : out N.Reduced) return Error;
+   function Reduced_Pure
+     (Model : Family;
+      Comp  : N.Component;
+      T, P  : Real;
+      Form  : Alpha_Form;
+      State : out N.Reduced) return Error
+   is
+      Cp : constant Error := E.Check_Positive ("p", P);
+   begin
+      State := (0.0, 0.0);
+      if Cp.Kind /= Success then
+         return Cp;
+      end if;
+      declare
+         Al : constant Derivs_Result := Pure_A_Derivs (Model, Comp, T, Form);
+      begin
+         if Al.Kind /= Success then
+            return Al.Fault;
+         end if;
+         declare
+            Rt : constant Real := N.Gas_Constant * T;
+         begin
+            State :=
+              (A => Al.Item.Value * P / (Rt * Rt),
+               B => Pure_B_Of (Model, Comp) * P / Rt);
+         end;
+      end;
+      return (Success, 0, 0, "");
+   end Reduced_Pure;
+   function Z_Alpha
+     (Model : Family;
+      Comp  : N.Component;
+      T, P  : Real;
+      Which : Phase;
+      Form  : Alpha_Form) return N.Scalar_Result
+   is
+      State : N.Reduced;
+      Fault : constant Error := Reduced_Pure (Model, Comp, T, P, Form, State);
+   begin
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      end if;
+      return R.Z_Phase (Model, State.A, State.B, Which);
+   end Z_Alpha;
+   function Ln_Phi_Alpha
+     (Model : Family;
+      Comp  : N.Component;
+      T, P  : Real;
+      Which : Phase;
+      Form  : Alpha_Form;
+      Z     : out Real) return N.Scalar_Result
+   is
+      State : N.Reduced;
+      Fault : constant Error := Reduced_Pure (Model, Comp, T, P, Form, State);
+   begin
+      Z := 0.0;
+      if Fault.Kind /= Success then
+         return E.From_Error (Fault);
+      end if;
+      declare
+         Zr : constant N.Scalar_Result :=
+           R.Z_Phase (Model, State.A, State.B, Which);
+      begin
+         if Zr.Kind /= Success then
+            return Zr;
+         end if;
+         declare
+            Zv  : constant Real := Zr.Value;
+            D   : constant E.Delta_Pair := E.Deltas (Model);
+            L   : constant Real := E.Log_Term (State, Model, Zv);
+            Lzb : constant Real := E.Ln_Z_Minus_B (State, Zv);
+            Q   : constant Real :=
+              State.B
+              / (Zv - State.B)
+              - (State.A * Zv) / ((Zv + D.D1 * State.B) * (Zv + D.D2 * State.B));
+            Ab  : constant Real := State.A / State.B;
+            Res : constant N.Scalar_Result :=
+              E.Value ((Q - Lzb) - Ab * (2.0 - 1.0) * L);
+         begin
+            if Res.Kind = Success then
+               Z := Zv;
+            end if;
+            return Res;
+         end;
+      end;
+   end Ln_Phi_Alpha;
 end Ricemath_Cubic_Eos.Alpha;

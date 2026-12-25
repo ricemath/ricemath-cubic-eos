@@ -68,13 +68,67 @@ package body Alpha_Tests is
             "bound row" & Row'Image);
          Seen := Seen + 1;
       end Check;
+      Plain : Natural := 0;
+      function Phase_Of (Name : String) return Phase
+      is (if Name = "Liquid"
+          then Liquid
+          elsif Name = "Vapor"
+          then Vapor
+          else Stable);
+      procedure Check_Plain (Row : Positive);
+      procedure Check_Plain (Row : Positive) is
+         Name : constant String := Field (Rows, Row, 1);
+         Comp : constant N.Component := Comp_Of (Field (Rows, Row, 7));
+         T    : constant Real := Real (Number (Rows, Row, 10));
+         Arg  : constant Real := Real (Number (Rows, Row, 11));
+         Want : constant Long_Float := Number (Rows, Row, 14);
+         Fam  : constant Family := Family_Of (Field (Rows, Row, 2));
+         Z    : Real;
+         Got  : constant N.Scalar_Result :=
+           (if Name = "pressure_alpha"
+            then A.Pressure_Alpha (Fam, Comp, T, Arg, Form_Of (Row))
+            elsif Name = "z_alpha"
+            then
+              A.Z_Alpha
+                (Fam, Comp, T, Arg, Phase_Of (Field (Rows, Row, 12)),
+                 Form_Of (Row))
+            else
+              A.Ln_Phi_Alpha
+                (Fam, Comp, T, Arg, Phase_Of (Field (Rows, Row, 12)),
+                 Form_Of (Row), Z));
+      begin
+         Assert (Got.Kind = Success, "plain value row" & Row'Image);
+         Assert
+           (abs (Long_Float (Got.Value) - Want)
+            <= Tol * Long_Float'Max (abs Want, 1.0E-3),
+            "plain bound row" & Row'Image);
+         Plain := Plain + 1;
+      end Check_Plain;
    begin
       for Row in 1 .. Row_Count (Rows) loop
          if Field (Rows, Row, 1) in "alpha_derivs" | "pure_a_derivs" then
             Check (Row);
+         elsif Field (Rows, Row, 1)
+           in "pressure_alpha" | "z_alpha" | "ln_phi_alpha"
+         then
+            Check_Plain (Row);
          end if;
       end loop;
       Assert (Seen = 240, "row count");
+      Assert (Plain > 0, "plain row count");
+      declare
+         C  : constant N.Component := (190.6, 4.6E6, 0.011);
+         Rk : constant A.Alpha_Form := (Kind => A.Rk_1949, others => <>);
+         Z  : Real;
+         P1 : constant N.Scalar_Result := A.Pressure_Alpha (Srk, C, 300.0, -1.0, Rk);
+         P2 : constant N.Scalar_Result := A.Z_Alpha (Srk, C, 300.0, 0.0, Vapor, Rk);
+         P3 : constant N.Scalar_Result :=
+           A.Ln_Phi_Alpha (Srk, C, -1.0, 1.0E5, Vapor, Rk, Z);
+      begin
+         Assert (P1.Kind = Invalid_Input and then P1.Fault.Name = "v", "v");
+         Assert (P2.Kind = Invalid_Input and then P2.Fault.Name = "p", "p");
+         Assert (P3.Kind = Invalid_Input and then P3.Fault.Name = "t", "t");
+      end;
       --  One invalid input per function, plus the Mathias-Copeman base.
       declare
          C   : constant N.Component := (190.6, 4.6E6, 0.011);
