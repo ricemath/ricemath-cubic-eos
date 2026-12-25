@@ -146,9 +146,12 @@ fn pyo3_package_builds_clean() {
     let pin = pins[0];
     assert!(pin.contains("version = \"=0.30.1\""), "{pin}");
     assert!(
-        pin.contains("\"abi3-py311\"") && pin.contains("\"extension-module\""),
+        pin.contains("\"extension-module\"") && !pin.contains("abi3"),
         "{pin}"
     );
+    assert!(ours.contains("abi3 = [\"pyo3/abi3-py311\"]"));
+    assert!(ours.contains("default = [\"abi3\"]"));
+    assert!(ours.contains("free-threaded = []"));
     assert!(!ours.contains("numpy"));
     assert_eq!(
         table(&ours, "lib"),

@@ -13,10 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 # header file -> path of the functions in the Rust crate
 HEADERS = (
-    ("capi/include/ricemath_cubiceos.h", "ricemath_cubic_eos_capi"),
-    ("capi/include/ricemath_cubic_eos_uncertain.h", "ricemath_cubic_eos_capi::propagate"),
+    ("capi/include/ricemath_cubiceos.h", "c"),
+    ("capi/include/ricemath_cubic_eos_uncertain.h", "p"),
 )
-MAX_WIDTH = 100
 DECLARATION = re.compile(r"^[A-Za-z_][^(;]*?\b(rm_cubiceos_[a-z0-9_]+)\(", re.MULTILINE)
 
 
@@ -27,7 +26,7 @@ def functions() -> list[tuple[str, str]]:
         text = (ROOT / header).read_text(encoding="utf-8")
         for name in DECLARATION.findall(text):
             measured = name.endswith("_u")  # the measured calls are in the module `measured`
-            found.append((f"{path}::measured" if measured else path, name))
+            found.append((("m" if measured else path), name))
     return found
 
 
@@ -40,16 +39,15 @@ def render(items: list[tuple[str, str]]) -> str:
         "//! module file and the ctypes layer can load them from it.",
         "",
         "use core::sync::atomic::AtomicPtr;",
+        "use ricemath_cubic_eos_capi as c;",
+        "use ricemath_cubic_eos_capi::propagate as p;",
+        "use ricemath_cubic_eos_capi::propagate::measured as m;",
         "",
         "/// One pointer for each exported C function.",
         "#[used]",
         f"static KEEP: [AtomicPtr<()>; {len(items)}] = [",
     ]
-    for path, name in items:
-        line = f"    AtomicPtr::new({path}::{name} as *mut ()),"
-        if len(line) > MAX_WIDTH:  # the layout that rustfmt gives
-            line = f"    AtomicPtr::new(\n        {path}::{name} as *mut (),\n    ),"
-        lines.append(line)
+    lines.extend(f"    AtomicPtr::new({path}::{name} as *mut ())," for path, name in items)
     lines.append("];")
     return "\n".join(lines) + "\n"
 
@@ -60,7 +58,8 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.is_file() else ""
         if current != text:
-            print(f"gate: ERROR: {OUTPUT.relative_to(ROOT)} is not what tools/gen_keep.py makes", file=sys.stderr)
+            name = OUTPUT.relative_to(ROOT)
+            print(f"gate: ERROR: {name} is not what tools/gen_keep.py makes", file=sys.stderr)
             return 1
         return 0
     OUTPUT.write_text(text, encoding="utf-8")
