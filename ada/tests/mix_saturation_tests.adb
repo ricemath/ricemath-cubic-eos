@@ -95,9 +95,12 @@ package body Mix_Saturation_Tests is
             Fc  : constant Vec := Feed;
             Res : constant N.Scalar_Result :=
               (if Dew
-               then F.Dew_Pressure (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol))
+               then
+                 F.Dew_Pressure
+                   (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol))
                else
-                 F.Bubble_Pressure (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol)));
+                 F.Bubble_Pressure
+                   (Mix, Fc, T, Work (1 .. Wl), Dest (1 .. Ol)));
          begin
             if Kind /= "-" then
                Counts (2) := Counts (2) + 1;
@@ -133,7 +136,8 @@ package body Mix_Saturation_Tests is
                   begin
                      Assert (abs (G - O) <= Bound, "bound row" & Row'Image);
                      Assert
-                       (abs (X - O) <= 1.0E-8 * abs O, "x bound row" & Row'Image);
+                       (abs (X - O) <= 1.0E-8 * abs O,
+                        "x bound row" & Row'Image);
                      Assert
                        (abs (G - X) <= Bound + abs (X - O),
                         "x compare row" & Row'Image);
