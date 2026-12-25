@@ -120,8 +120,10 @@ package body Alpha_Tests is
          C  : constant N.Component := (190.6, 4.6E6, 0.011);
          Rk : constant A.Alpha_Form := (Kind => A.Rk_1949, others => <>);
          Z  : Real;
-         P1 : constant N.Scalar_Result := A.Pressure_Alpha (Srk, C, 300.0, -1.0, Rk);
-         P2 : constant N.Scalar_Result := A.Z_Alpha (Srk, C, 300.0, 0.0, Vapor, Rk);
+         P1 : constant N.Scalar_Result :=
+           A.Pressure_Alpha (Srk, C, 300.0, -1.0, Rk);
+         P2 : constant N.Scalar_Result :=
+           A.Z_Alpha (Srk, C, 300.0, 0.0, Vapor, Rk);
          P3 : constant N.Scalar_Result :=
            A.Ln_Phi_Alpha (Srk, C, -1.0, 1.0E5, Vapor, Rk, Z);
       begin

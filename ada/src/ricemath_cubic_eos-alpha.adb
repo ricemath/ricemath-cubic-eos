@@ -281,7 +281,8 @@ is
             Q   : constant Real :=
               State.B
               / (Zv - State.B)
-              - (State.A * Zv) / ((Zv + D.D1 * State.B) * (Zv + D.D2 * State.B));
+              - (State.A * Zv)
+                / ((Zv + D.D1 * State.B) * (Zv + D.D2 * State.B));
             Ab  : constant Real := State.A / State.B;
             Res : constant N.Scalar_Result :=
               E.Value ((Q - Lzb) - Ab * (2.0 - 1.0) * L);
