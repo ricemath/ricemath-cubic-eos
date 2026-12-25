@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Ada: add `Uncertain_Roots` with measured overloads of `Z_Roots` (root `Index`), `Z_Phase` and `Ln_Phi_Shift`; the plain calls do not change.
 - Ada: the gate runs `tests/ada_uncertain_gate.rs`, which fails when a C `_u` or `_propagate` function has no Ada form (and no reasoned entry); `docs/ada.md` lists the Ada uncertainty forms.
 
 - Python: `wheels.yml` builds a source package (no built C library; `tools/gen_keep.py` keeps the C exports in the pyo3 module) and wheels for free-threaded Python 3.14t; the artifacts are named `extra-*` and are not published.

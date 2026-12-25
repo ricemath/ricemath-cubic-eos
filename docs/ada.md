@@ -810,7 +810,12 @@ Meas  : constant Result :=
 
 These Ada functions have an uncertainty form: `Wilson_K`, `Wilson_Ln_K`, `Wilson_Pressure`
 (package `Uncertain`) and `M_Factor`, `Alpha`, `Pure_A`, `Pure_Da_Dt`, `Pure_B` (package `Uncertain_Eos`).
-The other functions that have a C uncertainty form are not in Ada yet.
+`Z_Roots` (with a root `Index`), `Z_Phase` and `Ln_Phi_Shift` (package `Uncertain_Roots`, see
+`ada/examples/uncertain_roots_main.adb`) have an uncertainty form too. `Z_Roots` and `Z_Phase`
+report `Unavailable` at a double root and when the chosen root changes within 2 standard deviations.
+The other functions that have a C uncertainty form are not in Ada yet: `Alpha_Derivs`,
+`Pure_A_Derivs`, and the functions whose plain form is not in Ada (`Pressure_Alpha`, `Z_Alpha`,
+`Ln_Phi_Alpha`, `Saturation_Pressure`, `Saturation_Z`, `Saturation_Temperature`).
 
 `Meas.Value` has the same bits as `Plain.Value`. `Meas.Std_Dev` and `Meas.Gradient`
 hold the propagated deviation and the full gradient. Pass `Corr` (row-major, n by n) to

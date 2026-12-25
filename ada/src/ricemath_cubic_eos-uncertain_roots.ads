@@ -45,7 +45,8 @@ package Ricemath_Cubic_Eos.Uncertain_Roots with SPARK_Mode => Off is
 
    No_Correlation : constant N.Real_Array (1 .. 0) := [];
 
-   --  Root number Index (1 .. 3, ascending) of Z_Roots. Gradient: [d/da, d/db].
+   --  Root number Index (1 .. 3, ascending) of Z_Roots.
+   --  Gradient: [d/da, d/db].
    --  An Index above the root count gives No_Value.
    function Z_Roots
      (Model : Family;
