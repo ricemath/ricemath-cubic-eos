@@ -9,8 +9,12 @@ use ricemath_cubic_eos::uncertain::UncertainError;
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+
 fn run_example() -> Option<String> {
-    Command::new("gprbuild").arg("--version").output().ok()?;
+    if !tool_present::tool_present("gprbuild", "--version") {
+        return None;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let build = root.join("target").join("ada_uncertain_alpha_test");
     let status = Command::new("gprbuild")

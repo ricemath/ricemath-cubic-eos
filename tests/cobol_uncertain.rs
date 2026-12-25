@@ -1,5 +1,7 @@
 //! COBOL measured (-U) calls: builds `cobol/examples/uncertain.cob` against the C library and checks
 //! its output against `tests/data/uncertain_reference.tsv`. Skipped when `cobc` is not installed.
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
@@ -12,7 +14,9 @@ fn run_example(root: &Path) -> Option<String> {
 }
 
 fn build_and_run(root: &Path) -> Option<String> {
-    Command::new("cobc").arg("--version").output().ok()?;
+    if !tool_present::tool_present("cobc", "--version") {
+        return None;
+    }
     let build = Command::new("cargo")
         .args(["build", "--offline", "--release", "--manifest-path"])
         .arg(root.join("capi/Cargo.toml"))
@@ -140,13 +144,14 @@ fn given_errors_limits_and_jumps_when_cobol_runs_then_notes_and_statuses_are_nam
 #[test]
 fn given_the_copybooks_when_regenerated_then_they_are_unchanged() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let Ok(out) = Command::new("python3")
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let out = Command::new("python3")
         .args(["-I", "tools/gen_cobol_uncertain.py", "--check"])
         .current_dir(root)
         .output()
-    else {
-        return;
-    };
+        .expect("run python3");
     assert!(
         out.status.success(),
         "{}",

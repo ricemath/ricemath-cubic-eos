@@ -1,4 +1,6 @@
 //! Checks of the R measured-input binding that need no R installation.
+mod tool_present;
+
 use std::fs;
 use std::process::Command;
 
@@ -26,12 +28,13 @@ const SCOPE: [&str; 19] = [
 
 #[test]
 fn generated_r_files_are_current() {
-    let Ok(status) = Command::new("python3")
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let status = Command::new("python3")
         .args(["-I", "r/tools/gen_wrappers.py", "--check"])
         .status()
-    else {
-        return;
-    };
+        .expect("run python3");
     assert!(status.success());
 }
 
