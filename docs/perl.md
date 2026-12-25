@@ -1629,7 +1629,7 @@ phase: 2 v: 0.25024 iterations: 16
 
 **Result:** The `out` array ref, filled with the three values (alpha, d alpha/dT, d2 alpha/dT2) in this order.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1671,7 +1671,7 @@ alpha: 1.16517 d1: -0.00428003 d2: 1.15378e-05
 
 **Result:** The `out` array ref, filled with a, da/dT and d2a/dT2 in this order.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1713,7 +1713,7 @@ a: 0.281306 da/dT: -0.000937686 d2a/dT2: 9.37686e-06
 
 **Result:** A number: the pressure in Pa.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1756,7 +1756,7 @@ pressure: 1.57496e+06 Pa
 
 **Result:** A number: the compressibility factor Z, dimensionless.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1800,7 +1800,7 @@ z: 0.983887
 
 **Result:** The `out` array ref, filled with ln phi and Z in this order.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1841,7 +1841,7 @@ ln_phi: -0.0160238 z: 0.983887
 
 **Result:** A number: the pressure in Pa.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1883,7 +1883,7 @@ pressure: 1.76426e+06 Pa
 
 **Result:** A number: the compressibility factor Z, dimensionless.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1926,7 +1926,7 @@ z: 0.992046
 
 **Result:** The `out` array ref, filled with n values of ln phi and then Z.
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
@@ -1968,7 +1968,7 @@ ln_phi: -0.00302985 -0.0128489 z: 0.992046
 
 **Result:** A hash ref with the keys `v`, `z_liquid`, `z_vapor`, `phase` and `iterations`; it also fills `x` and `y`. Phase is 0 (liquid), 1 (vapor), 2 (two-phase) or 3 (single).
 
-**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array that changes only on success. Check the input against the Limits column and call again. Catch the error with `eval`.
+**Errors:** An input breaks a stated rule, or the state has no value. The function throws `Math::RiceMath::CubicEos::Error::InvalidInput` when an input breaks a limit, and `NoValue` or `NoConvergence` when no result exists. An output array changes only when the call succeeds. Check the input against the Limits column and call again. Catch the error with `eval`.
 
 **Example:**
 
