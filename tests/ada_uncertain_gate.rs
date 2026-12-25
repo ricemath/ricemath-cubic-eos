@@ -20,7 +20,10 @@ fn run(args: &[&Path]) -> (bool, String) {
         .current_dir(root())
         .output()
         .expect("run python3");
-    (out.status.success(), String::from_utf8(out.stdout).expect("utf8"))
+    (
+        out.status.success(),
+        String::from_utf8(out.stdout).expect("utf8"),
+    )
 }
 
 fn names(inc: &Path, ada: &Path) -> (BTreeSet<String>, BTreeSet<String>) {
@@ -44,11 +47,16 @@ fn names(inc: &Path, ada: &Path) -> (BTreeSet<String>, BTreeSet<String>) {
 }
 
 /// Names of invalid entries: empty reason, "Not written yet", not in the header, or already in Ada.
-fn invalid(list: &[(&str, &str)], header: &BTreeSet<String>, ada: &BTreeSet<String>) -> Vec<String> {
+fn invalid(
+    list: &[(&str, &str)],
+    header: &BTreeSet<String>,
+    ada: &BTreeSet<String>,
+) -> Vec<String> {
     let mut bad = Vec::new();
     for (name, reason) in list {
         let r = reason.trim().trim_end_matches('.').to_lowercase();
-        if r.is_empty() || r == "not written yet" || !header.contains(*name) || ada.contains(*name) {
+        if r.is_empty() || r == "not written yet" || !header.contains(*name) || ada.contains(*name)
+        {
             bad.push((*name).to_string());
         }
     }
@@ -108,7 +116,10 @@ fn removed_form_in_a_copy_fails_and_names_it() {
     let (ok, out) = run(&[&inc, &tmp]);
     let _ = fs::remove_dir_all(&tmp);
     assert!(!ok, "check passed on a copy with {victim} removed");
-    assert!(out.lines().any(|l| l == victim), "{victim} not named in {out:?}");
+    assert!(
+        out.lines().any(|l| l == victim),
+        "{victim} not named in {out:?}"
+    );
 }
 
 #[test]
