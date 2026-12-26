@@ -1,3 +1,0 @@
-- Task: cut added lines to <=3000 (bloat). Inspect Ada bodies for dup.
-- 2026-12-26T01:59:05Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: README.md, ada/src/ricemath_cubic_eos-critical.adb, ada/src/ricemath_cubic_eos-envelope.adb, ada/src/ricemath_cubic_eos-flash_energy.adb, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/methods/kernel.md, docs/methods/uncertain.md, docs/methods/volume.md, docs/methods/wilson.md, docs/missing-citations.txt.
-- Fault-var reuse fails (constrained discriminant); reverted ada. Need other cuts (counted: code+json, not md/tests; need -253).
