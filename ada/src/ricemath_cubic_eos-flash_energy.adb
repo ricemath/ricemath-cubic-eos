@@ -177,17 +177,13 @@ is
             Fault : constant Error :=
               Fl.Pt_Flash (Mix, Z, T, Input.P, Work, X, Y, Eq);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          declare
             Fault : constant Error :=
               Phase_Property (Xs, T, Eq.Z_Liquid, Liquid);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          Total := Liquid;
          if Eq.Phase = Two_Phase then
@@ -195,9 +191,7 @@ is
                Fault : constant Error :=
                  Phase_Property (Ys, T, Eq.Z_Vapor, Vapor);
             begin
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               if Fault.Kind /= Success then return Fault; end if;
             end;
             Total := (1.0 - Eq.V) * Liquid + Eq.V * Vapor;
          end if;
@@ -247,9 +241,7 @@ is
                Fault : constant Error :=
                  M.Mixture_Params (Mix, Z, T, Work, Params);
             begin
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               if Fault.Kind /= Success then return Fault; end if;
             end;
             Red := M.Reduced (Params, T, Input.P);
             declare
@@ -284,9 +276,7 @@ is
                   Check : constant Error :=
                     Phase_Property (Ys, T, Zv.Value, Vap);
                begin
-                  if Check.Kind /= Success then
-                     return Check;
-                  end if;
+                  if Check.Kind /= Success then return Check; end if;
                end;
             end;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
@@ -321,9 +311,7 @@ is
          declare
             Fault : constant Error := State (Lo, Fl_Lo, Left);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          Rlo := Left - Input.Target;
          if Rlo = 0.0 then
@@ -333,9 +321,7 @@ is
          declare
             Fault : constant Error := State (Hi, Fl_Hi, Right);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          Rhi := Right - Input.Target;
          if Rhi = 0.0 then
@@ -396,9 +382,7 @@ is
          declare
             Fault : constant Error := Check_Cp (Cp);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
       end loop;
       declare
@@ -422,9 +406,7 @@ is
                                (Check_Length ("x", X'Length, Count),
                                 Check_Length ("y", Y'Length, Count))))))));
       begin
-         if Bad.Kind /= Success then
-            return Bad;
-         end if;
+         if Bad.Kind /= Success then return Bad; end if;
       end;
       for Bound in 1 .. 2 loop
          declare

@@ -92,9 +92,7 @@ is
          declare
             Check : constant Error := M.Mixture_Params (Mix, Y, T, Mw, Py);
          begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
+            if Check.Kind /= Success then return Check; end if;
          end;
          declare
             Lr : constant N.Reduced := M.Reduced (Px, T, P);
@@ -114,17 +112,13 @@ is
                Check : constant Error :=
                  F.Ln_Phi (Mix, X, T, P, Zl.Value, Mw, Pl);
             begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
+               if Check.Kind /= Success then return Check; end if;
             end;
             declare
                Check : constant Error :=
                  F.Ln_Phi (Mix, Y, T, P, Zv.Value, Mw, Pv);
             begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
+               if Check.Kind /= Success then return Check; end if;
             end;
             Point := (T, P, Zl.Value, Zv.Value);
          end;
@@ -151,16 +145,12 @@ is
          declare
             Check : constant Error := E.Check_Positive ("t", T);
          begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
+            if Check.Kind /= Success then return Check; end if;
          end;
          declare
             Check : constant Error := E.Check_Positive ("p", P);
          begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
+            if Check.Kind /= Success then return Check; end if;
          end;
          for I in 1 .. Count loop
             declare
@@ -176,9 +166,7 @@ is
          declare
             Check : constant Error := E.Check_Positive ("incipient sum", Sum);
          begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
+            if Check.Kind /= Success then return Check; end if;
          end;
          for I in Oth'Range loop
             Oth (I) := Oth (I) / Sum;
@@ -189,9 +177,7 @@ is
                then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point)
                else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          for I in 1 .. Count loop
             Rv (I) := Qv (I) + Pv (I) - Pl (I);
@@ -258,9 +244,7 @@ is
                then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point)
                else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          for I in 1 .. Count loop
             Qv (I) := Pl (I) - Pv (I);
@@ -358,9 +342,7 @@ is
                   Fault : constant Error :=
                     Evaluate (Trial, Trial_R, Oth, Point);
                begin
-                  if Fault.Kind /= Success then
-                     return Fault;
-                  end if;
+                  if Fault.Kind /= Success then return Fault; end if;
                end;
                for I in 0 .. Dim - 2 loop
                   Matrix (Ix (I, J)) := (Trial_R (I + 1) - R (I + 1)) / H;
@@ -407,9 +389,7 @@ is
                   declare
                      Check : constant Error := Jacobian (Qv, Coord);
                   begin
-                     if Check.Kind /= Success then
-                        return Check;
-                     end if;
+                     if Check.Kind /= Success then return Check; end if;
                   end;
                   for I in Step_Vec'Range loop
                      Step_Vec (I) := -R (I);
@@ -458,9 +438,7 @@ is
          declare
             Check : constant Error := Jacobian (Qv, Coord);
          begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
+            if Check.Kind /= Success then return Check; end if;
          end;
          Tangent := [others => 0.0];
          Tangent (Dim) := 1.0;
@@ -553,9 +531,7 @@ is
             declare
                Fault : constant Error := Evaluate (Q, R, Oth, Point);
             begin
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               if Fault.Kind /= Success then return Fault; end if;
             end;
             for I in 1 .. Count loop
                Incipient (Incipient'First + Index * Count + I - 1) := Oth (I);
@@ -595,9 +571,7 @@ is
       declare
          Check : constant Error := E.Check_Positive ("t", T0);
       begin
-         if Check.Kind /= Success then
-            return Check;
-         end if;
+         if Check.Kind /= Success then return Check; end if;
       end;
       if not Ops.Is_Finite (Options.Step)
         or else Options.Step = 0.0

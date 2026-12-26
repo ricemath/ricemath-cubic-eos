@@ -185,17 +185,13 @@ is
             declare
                Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
             begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
+               if Check.Kind /= Success then return Check; end if;
             end;
             Nv (J + 1) := Zj - H;
             declare
                Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
             begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
+               if Check.Kind /= Success then return Check; end if;
             end;
             for I in 0 .. Count - 1 loop
                S (Ix (I, J)) := (Mp (I + 1) - Mm (I + 1)) / (H + H);
@@ -256,17 +252,13 @@ is
                      then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
                      else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
                begin
-                  if Fault.Kind /= Success then
-                     return Fault;
-                  end if;
+                  if Fault.Kind /= Success then return Fault; end if;
                end;
             end loop;
             declare
                Check : constant Error := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
             begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
+               if Check.Kind /= Success then return Check; end if;
             end;
             for I in Z'Range loop
                Sum :=
@@ -408,9 +400,7 @@ is
             then E.Check_Positive ("guess", T0)
             else E.Check_Positive ("guess", V0));
       begin
-         if Bad.Kind /= Success then
-            return Bad;
-         end if;
+         if Bad.Kind /= Success then return Bad; end if;
       end;
       if Work'Length < Work_Size (Count) then
          return Invalid ("work", "the slice is too short");
@@ -426,9 +416,7 @@ is
          declare
             Fault : constant Error := Newton (Mix, Zc, X, Mw);
          begin
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            if Fault.Kind /= Success then return Fault; end if;
          end;
          declare
             T   : constant Real := Ops.Exp (X (1));
@@ -469,9 +457,7 @@ is
       declare
          Fault : constant Error := M.Mixture_Params (Mix, Z, T0, Work, Param);
       begin
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         if Fault.Kind /= Success then return Fault; end if;
       end;
       return Critical_Point_From (Mix, Z, T0, 3.9 * Param.B, Work, Result);
    end Critical_Point;
