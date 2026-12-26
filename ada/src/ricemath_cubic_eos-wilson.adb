@@ -115,6 +115,83 @@ is
       Slope := Der / Sum;
    end Residual;
 
+   function Check_Temperature_Inputs
+     (Comps : N.Component_Array;
+      F     : N.Real_Array;
+      P     : Real;
+      Name  : String;
+      Total : out Real) return Result;
+   function Check_Temperature_Inputs
+     (Comps : N.Component_Array;
+      F     : N.Real_Array;
+      P     : Real;
+      Name  : String;
+      Total : out Real) return Result is
+   begin
+      Total := 0.0;
+      for C of Comps loop
+         declare
+            Fault : constant Error := E.Check_Component (C);
+         begin
+            if Fault.Kind /= Success then
+               return E.From_Error (Fault);
+            end if;
+         end;
+      end loop;
+      declare
+         Sum : constant Result := E.Check_Fractions (Name, F, Comps'Length);
+      begin
+         if Sum.Kind /= Success then
+            return Sum;
+         end if;
+         Total := Sum.Value;
+      end;
+      declare
+         Fault : constant Error := E.Check_Positive ("p", P);
+      begin
+         if Fault.Kind /= Success then
+            return E.From_Error (Fault);
+         end if;
+      end;
+      return E.Value (0.0);
+   end Check_Temperature_Inputs;
+
+   --  Pressure floor from the components with omega <= -1.
+   function Pressure_Floor
+     (Comps : N.Component_Array; F : N.Real_Array; Total : Real) return Real;
+   function Pressure_Floor
+     (Comps : N.Component_Array; F : N.Real_Array; Total : Real) return Real
+   is
+      Floor : Real := 0.0;
+   begin
+      for I in Comps'Range loop
+         if Comps (I).Omega <= -1.0 then
+            Floor := Floor + (F (F'First + I - 1) / Total) * Comps (I).Pc;
+         end if;
+      end loop;
+      return Floor;
+   end Pressure_Floor;
+
+   --  Largest 1/Tc over the present components with omega > -1.
+   function Largest_Inverse_Tc
+     (Comps : N.Component_Array; F : N.Real_Array) return Real;
+   function Largest_Inverse_Tc
+     (Comps : N.Component_Array; F : N.Real_Array) return Real
+   is
+      Hi : Real := 0.0;
+      U  : Real;
+   begin
+      for I in Comps'Range loop
+         if F (F'First + I - 1) > 0.0 and then Comps (I).Omega > -1.0 then
+            U := 1.0 / Comps (I).Tc;
+            if U > Hi then
+               Hi := U;
+            end if;
+         end if;
+      end loop;
+      return Hi;
+   end Largest_Inverse_Tc;
+
    function Saturation_Temperature
      (Comps : N.Component_Array; F : N.Real_Array; P : Real; Dew : Boolean)
       return Result;
@@ -142,35 +219,15 @@ is
          end if;
       end Oriented;
    begin
-      for C of Comps loop
-         declare
-            Fault : constant Error := E.Check_Component (C);
-         begin
-            if Fault.Kind /= Success then
-               return E.From_Error (Fault);
-            end if;
-         end;
-      end loop;
       declare
-         Sum : constant Result := E.Check_Fractions (Name, F, Comps'Length);
+         Checked : constant Result :=
+           Check_Temperature_Inputs (Comps, F, P, Name, Total);
       begin
-         if Sum.Kind /= Success then
-            return Sum;
-         end if;
-         Total := Sum.Value;
-      end;
-      declare
-         Fault : constant Error := E.Check_Positive ("p", P);
-      begin
-         if Fault.Kind /= Success then
-            return E.From_Error (Fault);
+         if Checked.Kind /= Success then
+            return Checked;
          end if;
       end;
-      for I in Comps'Range loop
-         if Comps (I).Omega <= -1.0 then
-            Floor := Floor + (F (F'First + I - 1) / Total) * Comps (I).Pc;
-         end if;
-      end loop;
+      Floor := Pressure_Floor (Comps, F, Total);
       if not Dew and then P <= Floor then
          return Missing;
       end if;
@@ -178,14 +235,7 @@ is
       if R <= 0.0 then
          return Missing;
       end if;
-      for I in Comps'Range loop
-         if F (F'First + I - 1) > 0.0 and then Comps (I).Omega > -1.0 then
-            U := 1.0 / Comps (I).Tc;
-            if U > Hi then
-               Hi := U;
-            end if;
-         end if;
-      end loop;
+      Hi := Largest_Inverse_Tc (Comps, F);
       if Hi <= 0.0 then
          return Missing;
       end if;
