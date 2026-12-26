@@ -93,8 +93,11 @@ package body Fugacity_Tests is
                else Outcome (Fault));
          end;
       end Call;
-      function Close (A, B : Real; K : Real) return Boolean
-      is (abs (A - B) <= K * Ops.Epsilon * Real'Max (abs A, abs B));
+      --  Scale is the size of the summands: ln phi terms near 1 lose
+      --  digits when a small result forms by cancellation.
+      function Close (A, B : Real; K : Real; Scale : Real) return Boolean
+      is (abs (A - B)
+          <= K * Ops.Epsilon * Real'Max (Scale, Real'Max (abs A, abs B)));
       procedure Properties (Code : Natural; Model : Family);
       procedure Properties (Code : Natural; Model : Family) is
          Tc           : constant Vec := Vector (Code, "tc");
@@ -118,6 +121,7 @@ package body Fugacity_Tests is
          D            : constant E.Delta_Pair := E.Deltas (Model);
          Total        : constant Real := X'Reduce ("+", 0.0);
          Sum, Q, Want : Real;
+         Scale        : Real;
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec);
          procedure Good (P, Z : Real; Amount : Vec; Out_V : in out Vec) is
             Got : constant Error :=
@@ -135,8 +139,13 @@ package body Fugacity_Tests is
             Good (5.0E6, Z, X, Dest);
             Good (5.0E6, Z, Scaled, Other);
             Sum := 0.0;
+            Scale := 0.0;
+            for V of Dest loop
+               Scale := Real'Max (Scale, abs V);
+            end loop;
             for I in X'Range loop
-               Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
+               Assert
+                 (Close (Dest (I), Other (I), 16.0, Scale), "amount scaling");
                Sum := Sum + X (I) / Total * Dest (I);
             end loop;
             Q :=
@@ -147,7 +156,9 @@ package body Fugacity_Tests is
               Q
               - E.Ln_Z_Minus_B (State, Z)
               - (State.A / State.B) * E.Log_Term (State, Model, Z);
-            Assert (Close (Sum, Want, 64.0), "weighted sum at arbitrary Z");
+            Scale := Real'Max (Scale, abs Q);
+            Assert
+              (Close (Sum, Want, 64.0, Scale), "weighted sum at arbitrary Z");
          end loop;
          if Code = 1 then
             Good (5.0E6, 0.9, [1.0], Dest);
