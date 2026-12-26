@@ -107,7 +107,7 @@ func GeParams[T Float](method GeMethod, f Family, comps []Component[T], kij *Kij
 		}
 	}
 	total, err := checkFractions("x", x, n)
-	if err = firstError(err, checkPositive("t", t)); err != nil {
+	if err := firstError(err, checkPositive("t", t)); err != nil {
 		return GeValues[T]{}, err
 	}
 	if method != GeVdwAsym {
