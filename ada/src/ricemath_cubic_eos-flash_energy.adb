@@ -313,9 +313,9 @@ is
          Hi           : Real := Input.T_Max;
          Left, Right  : Real;
          Fl_Lo, Fl_Hi : N.Flash;
+         Rlo, Rhi     : Real;
          Dome_Fault   : constant Error := Dome (Found);
          Fault        : Error := Done;
-         Dome_Fault   : constant Error := Dome (Found);
       begin
          if Dome_Fault.Kind /= Success or else Found then
             return Dome_Fault;
