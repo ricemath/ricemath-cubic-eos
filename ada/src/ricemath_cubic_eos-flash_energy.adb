@@ -296,15 +296,18 @@ is
                Y (Y'First + I) := X (X'First + I);
             end loop;
             declare
-               Fault : Error := Phase_Property (Xs, T, Zl.Value, Liq);
+               Fault : constant Error := Phase_Property (Xs, T, Zl.Value, Liq);
             begin
                if Fault.Kind /= Success then
                   return Fault;
                end if;
-               Fault := Phase_Property (Ys, T, Zv.Value, Vap);
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               declare
+                  Check : constant Error := Phase_Property (Ys, T, Zv.Value, Vap);
+               begin
+                  if Check.Kind /= Success then
+                     return Check;
+                  end if;
+               end;
             end;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=

@@ -94,16 +94,19 @@ is
          Point  : out Envelope_Point) return Error
       is
          Px, Py : N.Mix_Params;
-         Fault  : Error := M.Mixture_Params (Mix, X, T, Mw, Px);
+         Fault  : constant Error := M.Mixture_Params (Mix, X, T, Mw, Px);
       begin
          Point := (0.0, 0.0, 0.0, 0.0);
          if Fault.Kind /= Success then
             return Fault;
          end if;
-         Fault := M.Mixture_Params (Mix, Y, T, Mw, Py);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Check : constant Error := M.Mixture_Params (Mix, Y, T, Mw, Py);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
          declare
             Lr : constant N.Reduced := M.Reduced (Px, T, P);
             Vr : constant N.Reduced := M.Reduced (Py, T, P);
@@ -118,14 +121,20 @@ is
             if Zv.Kind /= Success then
                return Zv.Fault;
             end if;
-            Fault := F.Ln_Phi (Mix, X, T, P, Zl.Value, Mw, Pl);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
-            Fault := F.Ln_Phi (Mix, Y, T, P, Zv.Value, Mw, Pv);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := F.Ln_Phi (Mix, X, T, P, Zl.Value, Mw, Pl);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
+            declare
+               Check : constant Error := F.Ln_Phi (Mix, Y, T, P, Zv.Value, Mw, Pv);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             Point := (T, P, Zl.Value, Zv.Value);
          end;
          return Done;
@@ -148,20 +157,25 @@ is
          Mw     : N.Real_Array (1 .. 3 * Count) := [others => 0.0];
          Pl, Pv : N.Real_Array (1 .. Count) := [others => 0.0];
          Sum    : Real := 0.0;
-         Fault  : Error := Done;
       begin
          Point := (0.0, 0.0, 0.0, 0.0);
          if not Ops.Is_Finite (T) or else not Ops.Is_Finite (P) then
             return E.Nonfinite;
          end if;
-         Fault := E.Check_Positive ("t", T);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
-         Fault := E.Check_Positive ("p", P);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Check : constant Error := E.Check_Positive ("t", T);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
+         declare
+            Check : constant Error := E.Check_Positive ("p", P);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
          for I in 1 .. Count loop
             declare
                U : constant Real := (if Dew_Side then -Qv (I) else Qv (I));
@@ -173,10 +187,13 @@ is
                Sum := Sum + Oth (I);
             end;
          end loop;
-         Fault := E.Check_Positive ("incipient sum", Sum);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Check : constant Error := E.Check_Positive ("incipient sum", Sum);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
          for I in Oth'Range loop
             Oth (I) := Oth (I) / Sum;
          end loop;
@@ -383,7 +400,7 @@ is
       begin
          for Iter in 1 .. 100 loop
             declare
-               Fault : Error := Evaluate (Qv, R, Oth, Point);
+               Fault : constant Error := Evaluate (Qv, R, Oth, Point);
             begin
                if Fault.Kind /= Success then
                   return Fault;
@@ -404,10 +421,13 @@ is
                      end if;
                      return Done;
                   end if;
-                  Fault := Jacobian (Qv, Coord);
-                  if Fault.Kind /= Success then
-                     return Fault;
-                  end if;
+                  declare
+                     Check : constant Error := Jacobian (Qv, Coord);
+                  begin
+                     if Check.Kind /= Success then
+                        return Check;
+                     end if;
+                  end;
                   for I in Step_Vec'Range loop
                      Step_Vec (I) := -R (I);
                   end loop;
@@ -452,17 +472,20 @@ is
       is
          Point : Envelope_Point;
          Oth   : Nvec;
-         Fault : Error := Evaluate (Qv, R, Oth, Point);
+         Fault : constant Error := Evaluate (Qv, R, Oth, Point);
          Dot   : Real := 0.0;
       begin
          Best := 1;
          if Fault.Kind /= Success then
             return Fault;
          end if;
-         Fault := Jacobian (Qv, Coord);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Check : constant Error := Jacobian (Qv, Coord);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
          Tangent := [others => 0.0];
          Tangent (Dim) := 1.0;
          if not Solve (Matrix, Tangent) then
@@ -507,7 +530,7 @@ is
             end if;
             if Index = 0 then
                declare
-                  Fault : Error := Seed (T0, Q);
+                  Fault : constant Error := Seed (T0, Q);
                begin
                   if Fault.Kind /= Success then
                      return Fault;
@@ -515,11 +538,14 @@ is
                   declare
                      Target : constant Real := Q (Coord);
                   begin
-                     Fault := Correct (Q, Coord, Target);
+                     declare
+                        Check : constant Error := Correct (Q, Coord, Target);
                   end;
-                  if Fault.Kind /= Success then
-                     return Fault;
-                  end if;
+                     begin
+                        if Check.Kind /= Success then
+                           return Check;
+                        end if;
+                     end;
                end;
             else
                Saved := Tangent;
@@ -590,16 +616,18 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
-      Bad   : Error := Done;
    begin
       Summary := (0, 0, 0);
       if Sum.Kind /= Success then
          return Sum.Fault;
       end if;
-      Bad := E.Check_Positive ("t", T0);
-      if Bad.Kind /= Success then
-         return Bad;
-      end if;
+      declare
+         Check : constant Error := E.Check_Positive ("t", T0);
+      begin
+         if Check.Kind /= Success then
+            return Check;
+         end if;
+      end;
       if not Ops.Is_Finite (Options.Step)
         or else Options.Step = 0.0
         or else Ops.Abs_Of (Options.Step) > 1.0

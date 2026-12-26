@@ -186,7 +186,6 @@ is
       S, Vecs               : Mat := [others => 0.0];
       H0                    : constant Real := Ops.Cbrt (Ops.Epsilon);
       K                     : Positive := 1;
-      Fault                 : Error := Done;
    begin
       Lambda := 0.0;
       Cubi := 0.0;
@@ -197,15 +196,21 @@ is
          begin
             Nv := Z;
             Nv (J + 1) := Zj + H;
-            Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             Nv (J + 1) := Zj - H;
-            Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             for I in 0 .. Count - 1 loop
                S (Ix (I, J)) := (Mp (I + 1) - Mm (I + 1)) / (H + H);
             end loop;
@@ -267,10 +272,13 @@ is
                   return Fault;
                end if;
             end loop;
-            Fault := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             for I in Z'Range loop
                Sum :=
                  Sum
