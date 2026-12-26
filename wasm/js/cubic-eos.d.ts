@@ -107,6 +107,46 @@ export interface Functions {
   geLnPhi(method: number, family: number, comps: readonly Component[], ka: Values, kb: Values, kc: Values, x: Values, t: number, p: number, phase: number, ge: number, lg: Values): Values;
   kijValue(n: number, ka: Values, kb: Values, kc: Values, i: number, j: number, t: number): number;
   ptFlashStable(mix: Mixture, z: Values, t: number, p: number): Flash;
+  phFlash(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash;
+  psFlash(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash;
+  phaseEnvelope(mix: Mixture, z: Values, t: number, points: number): Envelope;
+  phaseEnvelopeWithOptions(mix: Mixture, z: Values, t: number, branch: number, step: number, points: number): Envelope;
+  criticalPoint(mix: Mixture, z: Values): CriticalPoint;
+  criticalPointFrom(mix: Mixture, z: Values, guessT: number, guessV: number): CriticalPoint;
+  fullPhaseEnvelope(mix: Mixture, z: Values, t: number, step: number, points: number): FullEnvelope;
+}
+export interface EnergyFlash {
+  readonly t: number;
+  readonly phase: number;
+  readonly v: number;
+  readonly z_liquid: number;
+  readonly z_vapor: number;
+  readonly iterations: number;
+  readonly x: Values;
+  readonly y: Values;
+}
+export interface CriticalPoint {
+  readonly t: number;
+  readonly p: number;
+  readonly v: number;
+}
+/** `points` holds t, p, z_liquid, z_vapor for each written point; `incipient` holds n values for each point. */
+export interface Envelope {
+  readonly written: number;
+  readonly max_temperature: number;
+  readonly max_pressure: number;
+  readonly points: Values;
+  readonly incipient: Values;
+}
+/** `critical` is t, p, v; `max_temperature` and `max_pressure` are t, p, z_liquid, z_vapor. */
+export interface FullEnvelope {
+  readonly written: number;
+  readonly critical_index: number;
+  readonly critical: Values;
+  readonly max_temperature: Values;
+  readonly max_pressure: Values;
+  readonly points: Values;
+  readonly incipient: Values;
 }
 export interface AlphaDerivs {
   readonly value: number;

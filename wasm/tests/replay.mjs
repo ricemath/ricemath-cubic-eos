@@ -38,7 +38,8 @@ for (const line of (await readFile(process.argv[2] ?? "target/wasm/fixture_resul
 assert.equal(count, end, "row count differs from END");
 // The twelve alpha-family functions have their reference file in tests/data/alpha.tsv, replayed by alpha_functions.mjs.
 const alphaFamily = new Set(["alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha",
-  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable"]);
+  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable",
+  "ph_flash", "ps_flash", "phase_envelope", "phase_envelope_with_options", "critical_point", "critical_point_from", "full_phase_envelope"]);
 for (const type of ["f64", "f32"])
   for (let id = 0; id < m.functionNames.length; id++)
     if (!alphaFamily.has(m.functionNames[id])) assert.ok(seen.has(`${type}:${id}`), `missing ${type} ${m.functionNames[id]}`);

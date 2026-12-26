@@ -35,6 +35,13 @@ const members = [
   ["geParams", "ge_params", "method family comps ka kb kc x t ge lg"],
   ["geLnPhi", "ge_ln_phi", "method family comps ka kb kc x t p phase ge lg"],
   ["kijValue", "kij_value", "n ka kb kc i j t"], ["ptFlashStable", "pt_flash_stable", "mix z t p"],
+  ["phFlash", "ph_flash", "mix z cp ref p target t_min t_max"],
+  ["psFlash", "ps_flash", "mix z cp ref p target t_min t_max"],
+  ["phaseEnvelope", "phase_envelope", "mix z t points"],
+  ["phaseEnvelopeWithOptions", "phase_envelope_with_options", "mix z t branch step points"],
+  ["criticalPoint", "critical_point", "mix z"],
+  ["criticalPointFrom", "critical_point_from", "mix z guess_t guess_v"],
+  ["fullPhaseEnvelope", "full_phase_envelope", "mix z t step points"],
 ];
 const byName = new Map(members.map(([member, name, params]) => [name, [member, params.split(" ")]]));
 for (const name of m.functionNames) assert.ok(byName.has(name), `no member for ${name}`);
@@ -100,7 +107,8 @@ for (const line of (await readFile(process.argv[2] ?? "target/wasm/fixture_resul
 }
 // Functions of the alpha family are replayed by alpha_functions.mjs from tests/data/alpha.tsv.
 const alphaFamily = new Set(["alpha_derivs", "pure_a_derivs", "pressure_alpha", "z_alpha", "ln_phi_alpha", "mixture_pressure_alpha",
-  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable"]);
+  "mixture_z_alpha", "mixture_ln_phi_alpha", "ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable",
+  "ph_flash", "ps_flash", "phase_envelope", "phase_envelope_with_options", "critical_point", "critical_point_from", "full_phase_envelope"]);
 for (const type of ["f64", "f32"]) for (const [member, name] of members) if (!alphaFamily.has(name)) assert.ok(covered.has(`${type}:${member}`), `no row for ${type} ${member}`);
 
 // Malformed shapes: each gives BAD_CALL (100) or the documented invalid_input code at its argument.

@@ -73,10 +73,17 @@ const members = [
   ["geLnPhi", "ge_ln_phi", "method family comps ka kb kc x t p phase ge lg"],
   ["kijValue", "kij_value", "n ka kb kc i j t"],
   ["ptFlashStable", "pt_flash_stable", "mix z t p"],
+  ["phFlash", "ph_flash", "mix z cp ref p target t_min t_max"],
+  ["psFlash", "ps_flash", "mix z cp ref p target t_min t_max"],
+  ["phaseEnvelope", "phase_envelope", "mix z t points"],
+  ["phaseEnvelopeWithOptions", "phase_envelope_with_options", "mix z t branch step points"],
+  ["criticalPoint", "critical_point", "mix z"],
+  ["criticalPointFrom", "critical_point_from", "mix z guess_t guess_v"],
+  ["fullPhaseEnvelope", "full_phase_envelope", "mix z t step points"],
 ];
 
 // Arguments that carry a count in front of their values.
-const counted = new Set(["ka", "kb", "kc", "lg"]);
+const counted = new Set(["ka", "kb", "kc", "lg", "cp"]);
 
 /** @param {Component} c @returns {number[]} */
 const component = c => [c.tc, c.pc, c.omega];
@@ -132,6 +139,19 @@ const unpack = (name, r) => {
     case "ge_ln_phi": return list();
     case "pt_flash_stable": case "pt_flash": return Object.freeze({phase: r[0], v: r[1], z_liquid: r[2], z_vapor: r[3],
       iterations: r[4], x: list(5, (r.length + 5) / 2), y: list((r.length + 5) / 2)});
+    case "ph_flash": case "ps_flash": return Object.freeze({t: r[0], phase: r[1], v: r[2], z_liquid: r[3], z_vapor: r[4],
+      iterations: r[5], x: list(6, (r.length + 6) / 2), y: list((r.length + 6) / 2)});
+    case "phase_envelope": case "phase_envelope_with_options": {
+      const w = r[0], n = w > 0 ? (r.length - 3) / w - 4 : 0;
+      return Object.freeze({written: w, max_temperature: r[1], max_pressure: r[2],
+        points: list(3, 3 + 4 * w), incipient: list(3 + 4 * w, 3 + (4 + n) * w)});
+    }
+    case "critical_point": case "critical_point_from": return Object.freeze({t: r[0], p: r[1], v: r[2]});
+    case "full_phase_envelope": {
+      const w = r[0], n = (r.length - 13) / w - 4;
+      return Object.freeze({written: w, critical_index: r[1], critical: list(2, 5), max_temperature: list(5, 9),
+        max_pressure: list(9, 13), points: list(13, 13 + 4 * w), incipient: list(13 + 4 * w, 13 + (4 + n) * w)});
+    }
     case "ln_phi": case "saturation_z": return list();
     default: return r[0];
   }
