@@ -94,6 +94,10 @@ use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smo
 /// [`translated_volume`] applies volume shifts; [`mixture_params`] computes `a` and `b`.
 ///
 /// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
+///
+/// # References
+///
+/// Method: `docs/methods/volume.md#pressure`.
 pub fn pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -152,6 +156,11 @@ pub fn pressure<T: Float>(
 /// [`pressure`] evaluates the untranslated EOS.
 ///
 /// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
+///
+/// # References
+///
+/// Method: `docs/methods/volume.md#translated_volume`.
+/// - Péneloux, A. (1982), A consistent correction for Redlich-Kwong-Soave volumes; formula; locator: missing; not read; the citation is as recalled.
 pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
     let s = check_fractions("x", x, x.len())?;
     if c.len() != x.len() {
@@ -201,6 +210,11 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
 /// [`crate::ln_phi`] computes untranslated log fugacity coefficients.
 ///
 /// Further reading: [Molar volume](https://en.wikipedia.org/wiki/Molar_volume).
+///
+/// # References
+///
+/// Method: `docs/methods/volume.md#ln_phi_shift`.
+/// - Péneloux, A. (1982), A consistent correction for Redlich-Kwong-Soave volumes; formula; locator: missing; not read; the citation is as recalled.
 pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
     check_finite("c", c)?;
     check_positive("t", t)?;
@@ -235,6 +249,10 @@ pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// The plain function `ln_phi_shift` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_propagate<T: Float>(
     x: [T; 3],
     std_dev: [T; 3],
@@ -277,6 +295,10 @@ pub fn ln_phi_shift_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `ln_phi_shift` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_u<T: Float>(
     c: Measured<T>,
     t: Measured<T>,

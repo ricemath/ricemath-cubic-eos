@@ -681,6 +681,8 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Evaluates the chosen cubic pressure model without volume translation.
 
+**Sources:** this crate, kind textbook. Method: [docs/methods/volume.md#pressure](docs/methods/volume.md#pressure).
+
 ### translated_volume
 **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
 
@@ -695,6 +697,8 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **It fails when:** The composition is invalid, c has the wrong length or a nonfinite value, v is nonfinite, or the result is nonfinite.
 
 **Method:** Subtracts the composition-weighted shift from v.
+
+**Sources:** Péneloux, A. (1982), none. Method: [docs/methods/volume.md#translated_volume](docs/methods/volume.md#translated_volume).
 
 ### ln_phi_shift
 **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
@@ -712,6 +716,8 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 **Method:** Scales the negative component shift by pressure divided by the gas constant and temperature.
 
 ## Fugacity and residual properties
+
+**Sources:** Péneloux, A. (1982), none. Method: [docs/methods/volume.md#ln_phi_shift](docs/methods/volume.md#ln_phi_shift).
 
 ### ln_phi
 **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
@@ -866,6 +872,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_k](docs/methods/wilson.md#wilson_k).
+
 ### wilson_ln_k
 **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
 
@@ -880,6 +888,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **It fails when:** A component or state input breaks a stated rule or the result is not finite.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
+
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_ln_k](docs/methods/wilson.md#wilson_ln_k).
 
 ### wilson_pressure
 **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
@@ -896,6 +906,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_pressure](docs/methods/wilson.md#wilson_pressure).
+
 ### wilson_bubble_pressure
 **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
 
@@ -910,6 +922,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **It fails when:** An input breaks a stated rule, no finite result exists.
 
 **Method:** Combines pure Wilson pressures with composition weights.
+
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_pressure](docs/methods/wilson.md#wilson_bubble_pressure).
 
 ### wilson_bubble_temperature
 **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
@@ -926,6 +940,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_temperature](docs/methods/wilson.md#wilson_bubble_temperature).
+
 ### wilson_dew_pressure
 **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
 
@@ -940,6 +956,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **It fails when:** An input breaks a stated rule, no finite result exists.
 
 **Method:** Combines pure Wilson pressures with composition weights.
+
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_pressure](docs/methods/wilson.md#wilson_dew_pressure).
 
 ### wilson_dew_temperature
 **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
@@ -956,6 +974,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_temperature](docs/methods/wilson.md#wilson_dew_temperature).
+
 ### wilson_vapor_fraction
 **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
 
@@ -970,6 +990,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 **It fails when:** An input breaks a stated rule, or the positive feed entries do not have K values both above and below 1; the solver can exceed 200 steps. Component errors and nonfinite results also pass through.
 
 **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
+
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_vapor_fraction](docs/methods/wilson.md#wilson_vapor_fraction).
 
 ### wilson_flash
 **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
@@ -997,6 +1019,8 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 Import `pt_flash` from the crate root.
 Import `tangent_plane_distance` and `stability_test` from `fugacity`.
+
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_flash](docs/methods/wilson.md#wilson_flash).
 
 ### pt_flash
 **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
@@ -1178,6 +1202,8 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
+**Sources:** Same method as `m_factor`.
+
 ### alpha_batch
 **In plain words:** Runs `alpha` for many pairs of acentric factor and reduced temperature in one call.
 
@@ -1193,6 +1219,8 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 **Method:** Runs the single-value function on each lane, in chunks of at most 64.
 
+**Sources:** Same method as `alpha`.
+
 ### ln_phi_shift_batch
 **In plain words:** Runs `ln_phi_shift` for many volume shifts and states in one call.
 
@@ -1207,6 +1235,8 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 **It fails when:** A slice has a different length than `c`; then nothing is written. A bad triple gives its error in its own lane.
 
 **Method:** Runs the single-value function on each lane, in chunks of at most 64.
+
+**Sources:** Same method as `ln_phi_shift`.
 
 ### force_scalar_kernel
 **In plain words:** Makes the batch functions use the scalar kernel. It exists with the `simd` feature. Tests use it to compare the kernels.
@@ -1227,6 +1257,8 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 
 These are methods of the Float trait.
 Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64(value)`.
+
+**Sources:** this crate, kind definition. Method: [docs/methods/kernel.md#force_scalar_kernel](docs/methods/kernel.md#force_scalar_kernel).
 
 ### from_f64
 **In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
@@ -2686,6 +2718,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Exact derivatives, computed in f64.
 
+**Sources:** Same method as `ln_phi_shift`.
+
 ### ln_phi_shift_propagate
 
 **In plain words:** Gives the same as `ln_phi_shift_u` from arrays, with a correlation matrix, and the gradient.
@@ -2703,6 +2737,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 **It fails when:** As `ln_phi_shift_u`, or the matrix is not valid.
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+**Sources:** Same method as `ln_phi_shift`.
 
 ### wilson_k_u
 
@@ -2722,6 +2758,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Exact derivatives, computed in f64.
 
+**Sources:** Same method as `wilson_k`.
+
 ### wilson_k_propagate
 
 **In plain words:** Gives the same as `wilson_k_u` from arrays, with a correlation matrix, and the gradient.
@@ -2739,6 +2777,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 **It fails when:** As `wilson_k_u`, or the matrix is not valid.
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+**Sources:** Same method as `wilson_k`.
 
 ### wilson_ln_k_u
 
@@ -2758,6 +2798,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Exact derivatives, computed in f64.
 
+**Sources:** Same method as `wilson_ln_k`.
+
 ### wilson_ln_k_propagate
 
 **In plain words:** Gives the same as `wilson_ln_k_u` from arrays, with a correlation matrix, and the gradient.
@@ -2775,6 +2817,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 **It fails when:** As `wilson_ln_k_u`, or the matrix is not valid.
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
+
+**Sources:** Same method as `wilson_ln_k`.
 
 ### wilson_pressure_u
 
@@ -2794,6 +2838,8 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Exact derivatives, computed in f64.
 
+**Sources:** Same method as `wilson_pressure`.
+
 ### wilson_pressure_propagate
 
 **In plain words:** Gives the same as `wilson_pressure_u` from arrays, with a correlation matrix, and the gradient.
@@ -2812,9 +2858,12 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
 
+**Sources:** Same method as `wilson_pressure`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

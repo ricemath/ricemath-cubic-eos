@@ -405,3 +405,122 @@ of = "z_roots"
 kind = "same-as"
 of = "z_roots"
 
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["pressure"]
+kind = "textbook"
+method = "docs/methods/volume.md#pressure"
+
+["translated_volume"]
+kind = "published"
+method = "docs/methods/volume.md#translated_volume"
+note = "the shift is given by the caller; the paper was not read"
+refs = [
+  { work = "peneloux1982", locator = "missing", read = "none", role = "formula" },
+]
+
+["ln_phi_shift"]
+kind = "published"
+method = "docs/methods/volume.md#ln_phi_shift"
+note = "the paper was not read"
+refs = [
+  { work = "peneloux1982", locator = "missing", read = "none", role = "formula" },
+]
+
+["ln_phi_shift_propagate"]
+kind = "same-as"
+of = "ln_phi_shift"
+
+["ln_phi_shift_u"]
+kind = "same-as"
+of = "ln_phi_shift"
+
+["wilson_k"]
+kind = "published"
+method = "docs/methods/wilson.md#wilson_k"
+note = "the Wilson (1968) paper is not in the register; no source was read"
+
+["wilson_ln_k"]
+kind = "published"
+method = "docs/methods/wilson.md#wilson_ln_k"
+note = "the Wilson (1968) paper is not in the register; no source was read"
+
+["wilson_pressure"]
+kind = "published"
+method = "docs/methods/wilson.md#wilson_pressure"
+note = "the Wilson (1968) paper is not in the register; no source was read"
+
+["wilson_bubble_pressure"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_bubble_pressure"
+
+["wilson_dew_pressure"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_dew_pressure"
+
+["wilson_bubble_temperature"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_bubble_temperature"
+
+["wilson_dew_temperature"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_dew_temperature"
+
+["wilson_vapor_fraction"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_vapor_fraction"
+
+["wilson_flash"]
+kind = "algorithm"
+method = "docs/methods/wilson.md#wilson_flash"
+
+["wilson_k_propagate"]
+kind = "same-as"
+of = "wilson_k"
+
+["wilson_k_u"]
+kind = "same-as"
+of = "wilson_k"
+
+["wilson_ln_k_propagate"]
+kind = "same-as"
+of = "wilson_ln_k"
+
+["wilson_ln_k_u"]
+kind = "same-as"
+of = "wilson_ln_k"
+
+["wilson_pressure_propagate"]
+kind = "same-as"
+of = "wilson_pressure"
+
+["wilson_pressure_u"]
+kind = "same-as"
+of = "wilson_pressure"
+
+["alpha_batch"]
+kind = "same-as"
+of = "alpha"
+
+["m_factor_batch"]
+kind = "same-as"
+of = "m_factor"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#force_scalar_kernel"
+
+["ln_phi_shift_batch"]
+kind = "same-as"
+of = "ln_phi_shift"

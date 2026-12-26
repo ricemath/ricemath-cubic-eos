@@ -56,3 +56,15 @@ doi = "10.1016/0009-2509(72)80096-4"
 authors = ["Soave, G."]
 year = 1972
 checked = "Crossref register, 2026-12-25"
+
+[peneloux1982]
+kind = "paper"
+title = "A consistent correction for Redlich-Kwong-Soave volumes"
+container = "Fluid Phase Equilibria"
+volume = "8"
+issue = "1"
+pages = "7-23"
+doi = "10.1016/0378-3812(82)80002-2"
+authors = ["Péneloux, A.", "Rauzy, E.", "Fréze, R."]
+year = 1982
+checked = "Crossref register, 2026-12-25"

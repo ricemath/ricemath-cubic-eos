@@ -1,10 +1,5 @@
-Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 alpha	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-alpha_batch	next part
+alpha_batch	same as alpha, which is incomplete
 alpha_derivs	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 alpha_derivs_propagate	same as alpha_derivs, which is incomplete
 alpha_derivs_u	same as alpha_derivs, which is incomplete
@@ -14,18 +9,18 @@ bubble_pressure	textbook; no source read
 critical_point	derived in the module doc, but the full derivation is not written here
 critical_point_from	derived in the module doc, but the full derivation is not written here
 dew_pressure	textbook; no source read
-force_scalar_kernel	next part
+Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 full_phase_envelope	derived in the module doc, but the full derivation is not written here
 ln_phi	textbook closed form of the fugacity coefficient; no source read
 ln_phi_alpha	textbook closed form, no source read; full derivation not written
 ln_phi_alpha_propagate	same as ln_phi_alpha, which is incomplete
 ln_phi_alpha_u	same as ln_phi_alpha, which is incomplete
-ln_phi_shift	next part
-ln_phi_shift_batch	next part
-ln_phi_shift_propagate	next part
-ln_phi_shift_u	next part
+ln_phi_shift	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+ln_phi_shift_batch	same as ln_phi_shift, which is incomplete
+ln_phi_shift_propagate	same as ln_phi_shift, which is incomplete
+ln_phi_shift_u	same as ln_phi_shift, which is incomplete
 m_factor	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-m_factor_batch	next part
+m_factor_batch	same as m_factor, which is incomplete
 m_factor_propagate	same as m_factor, which is incomplete
 m_factor_u	same as m_factor, which is incomplete
 mixture_d2a_dt2	second derivative of the mixing rule; the derivation is not written in full
@@ -35,10 +30,10 @@ mixture_pressure_alpha	van der Waals one-fluid mixing rule, textbook, no source 
 mixture_z_alpha	textbook step, no source read; full derivation not written
 omega_a	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 omega_b	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-ph_flash	derived in the module doc, but the full derivation is not written here
 phase_envelope	derived in the module doc, but the full derivation is not written here
 phase_envelope_with_options	derived in the module doc, but the full derivation is not written here
-pressure	next part
+ph_flash	derived in the module doc, but the full derivation is not written here
+pressure	textbook; no source read; derivation not written
 ps_flash	derived in the module doc, but the full derivation is not written here
 pt_flash	successive substitution; textbook, no source read (the book is not in the register)
 pt_flash_stable	derived in the module doc, but the derivation of the acceleration and Newton steps is not written in full
@@ -56,22 +51,22 @@ saturation_z_propagate	same as saturation_z, which is incomplete
 saturation_z_u	same as saturation_z, which is incomplete
 stability_test	textbook two-trial test; no source read
 tangent_plane_distance	textbook concept; no source read; derivation not written
-translated_volume	next part
-wilson_bubble_pressure	next part
-wilson_bubble_temperature	next part
-wilson_dew_pressure	next part
-wilson_dew_temperature	next part
-wilson_flash	next part
-wilson_k	next part
-wilson_k_propagate	next part
-wilson_k_u	next part
-wilson_ln_k	next part
-wilson_ln_k_propagate	next part
-wilson_ln_k_u	next part
-wilson_pressure	next part
-wilson_pressure_propagate	next part
-wilson_pressure_u	next part
-wilson_vapor_fraction	next part
+translated_volume	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+wilson_bubble_pressure	algorithm of this crate; no source read; convergence not proved here
+wilson_bubble_temperature	algorithm of this crate; no source read; convergence not proved here
+wilson_dew_pressure	algorithm of this crate; no source read; convergence not proved here
+wilson_dew_temperature	algorithm of this crate; no source read; convergence not proved here
+wilson_flash	algorithm of this crate; no source read; convergence not proved here
+wilson_k	work not in the register; no source read
+wilson_k_propagate	same as wilson_k, which is incomplete
+wilson_k_u	same as wilson_k, which is incomplete
+wilson_ln_k	work not in the register; no source read
+wilson_ln_k_propagate	same as wilson_ln_k, which is incomplete
+wilson_ln_k_u	same as wilson_ln_k, which is incomplete
+wilson_pressure	work not in the register; no source read
+wilson_pressure_propagate	same as wilson_pressure, which is incomplete
+wilson_pressure_u	same as wilson_pressure, which is incomplete
+wilson_vapor_fraction	algorithm of this crate; no source read; convergence not proved here
 wong_sandler_params	derived in the module doc, but the derivation of bbar_i and abar_i is not written in full
 z_alpha	textbook step, no source read: roots of the cubic and root choice are in roots.rs; derivation of A and B not written here
 z_alpha_propagate	same as z_alpha, which is incomplete
