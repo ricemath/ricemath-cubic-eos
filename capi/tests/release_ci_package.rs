@@ -1,4 +1,5 @@
 //! Given the release workflow, when its jobs are read, then each tests the unpacked crate package.
+#![cfg(test)]
 use std::fs;
 
 fn jobs() -> Vec<(String, String)> {
