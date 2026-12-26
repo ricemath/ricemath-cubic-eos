@@ -1698,6 +1698,299 @@
       }
     },
     {
+      "id": "PH_FLASH",
+      "name": "PH_FLASH",
+      "description": "Solve temperature and phase equilibrium at fixed pressure and molar enthalpy.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cp",
+          "description": "Ideal-gas Cp coefficients in J/mol/K, one row of three for each component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ref",
+          "description": "Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Target molar enthalpy in J/mol.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min",
+          "description": "Lowest temperature to search in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Highest temperature to search in K, finite, above t_min.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PS_FLASH",
+      "name": "PS_FLASH",
+      "description": "Solve temperature and phase equilibrium at fixed pressure and molar entropy.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cp",
+          "description": "Ideal-gas Cp coefficients in J/mol/K, one row of three for each component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ref",
+          "description": "Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Target molar entropy in J/mol/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min",
+          "description": "Lowest temperature to search in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Highest temperature to search in K, finite, above t_min.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_POINT",
+      "name": "CRITICAL_POINT",
+      "description": "Find the critical point of a mixture.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >0, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_POINT_FROM",
+      "name": "CRITICAL_POINT_FROM",
+      "description": "Find the critical point of a mixture from an estimate.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >0, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_guess",
+          "description": "Start temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_guess",
+          "description": "Start volume in m^3/mol, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_ENVELOPE",
+      "name": "PHASE_ENVELOPE",
+      "description": "Trace the bubble curve of a mixture for 8 points.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Start temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_ENVELOPE_WITH_OPTIONS",
+      "name": "PHASE_ENVELOPE_WITH_OPTIONS",
+      "description": "Trace a bubble or dew curve with a chosen branch, step and number of points.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Start temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "0 for the bubble curve, 1 for the dew curve.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "step",
+          "description": "Largest step in the log coordinates, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "points",
+          "description": "Number of points, 1 to 1024.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FULL_PHASE_ENVELOPE",
+      "name": "FULL_PHASE_ENVELOPE",
+      "description": "Join the bubble and dew curves of a mixture at its critical point.",
+      "parameters": [
+        {
+          "name": "mix",
+          "description": "Rows: family,tc,pc,omega, optional kij row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless amounts, finite >=0, finite positive sum, one per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Start temperature in K, finite >0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "step",
+          "description": "Largest step in the log coordinates, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "points",
+          "description": "Largest number of points of each branch, 1 to 511.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "M_FACTOR_U",
       "name": "M_FACTOR_U",
       "description": "One cell of an uncertain result: a number, a note text or an error value. */\nexport type Cell = number | string | Error;\n/** A result block: one row per output with the cells value, std_dev and note. */\nexport type Cells = Cell[][];\n\n/** A standard deviation cell: an empty cell counts as 0; text is bad input. */\nfunction dev(value: unknown, name: string): number {\n  if (value === undefined || value === null || value === \"\") return 0;\n  if (typeof value !== \"number\") invalid(name);\n  return value;\n}\nfunction devs(range: Range, name: string, count: number): number[] {\n  const cells: unknown[] = range.flat();\n  if (cells.length !== count) invalid(name);\n  return cells.map((cell): number => dev(cell, name));\n}\nfunction measure(value: number, sd: number, name: string): Measured {\n  return { value, stdDev: dev(sd, name) };\n}\nfunction measuredComponent(comp: Range, sd: Range): MeasuredComponent {\n  const c = component(comp);\n  const s = devs(sd, \"comp_sd\", 3);\n  return {\n    tc: { value: c.tc, stdDev: s[0] ?? 0 },\n    pc: { value: c.pc, stdDev: s[1] ?? 0 },\n    omega: { value: c.omega, stdDev: s[2] ?? 0 },\n  };\n}\nfunction phaseCode(phase: number): number {\n  return Number.isInteger(phase) && phase >= 0 && phase <= 2 ? phase : invalid(\"phase\");\n}\n\nfunction noteText(notes: MeasuredNotes): string {\n  return notes.warnings.map((w): string => w.message).join(\"; \");\n}\nfunction outputRow(v: UncertainValue | null, label: string, notes: MeasuredNotes): Cell[] {\n  if (v === null) {\n    const reason = notes.unavailable[label] ?? \"output unavailable\";\n    return [errorCell(\"#N/A\", reason), errorCell(\"#N/A\", reason), reason];\n  }\n  return [v.value, v.stdDev, noteText(notes)];\n}\nfunction single(r: UncertainValue & MeasuredNotes): Cells {\n  return [outputRow(r, \"0\", r)];\n}\nfunction labelled(r: MeasuredNotes, outputs: [string, UncertainValue | null][]): Cells {\n  return outputs.map(([label, v]): Cell[] => outputRow(v, label, r));\n}\nfunction listed(r: MeasuredNotes & { z: readonly (UncertainValue | null)[] }): Cells {\n  return r.z.map((v, i): Cell[] => outputRow(v, String(i), r));\n}\n\n/** Return the alpha m factor with a standard deviation on omega.",
