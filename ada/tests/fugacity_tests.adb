@@ -1,6 +1,5 @@
 with AUnit.Assertions;
 with Ada.Strings.Fixed;
-with Ada.Text_IO;
 with Fixture_Reader;
 with Replay_Helper;
 with Ricemath_Cubic_Eos.Float_Ops;
@@ -148,8 +147,6 @@ package body Fugacity_Tests is
               Q
               - E.Ln_Z_Minus_B (State, Z)
               - (State.A / State.B) * E.Log_Term (State, Model, Z);
-            Ada.Text_IO.Put_Line ("DBG code" & Code'Image & " z" & Z'Image
-  & " sum" & Sum'Image & " want" & Want'Image & " q" & Q'Image & " eps" & Ops.Epsilon'Image);
             Assert (Close (Sum, Want, 64.0), "weighted sum at arbitrary Z");
          end loop;
          if Code = 1 then
