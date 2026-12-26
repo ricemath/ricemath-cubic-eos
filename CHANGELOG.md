@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Ada tests: `run_tests.adb` split from its multi-unit layout into `foundation_tests.ads/.adb` so gprbuild compiles it (the AUnit suite now runs: 37 tests); no Ada library result changed. Open: `Fugacity_Tests` f32 (`amount scaling`, `weighted sum at arbitrary Z`) exceeds its 16/64 eps bound by rounding at Z=0.3.
 - Gate: the Ada AUnit step finds `aunit.gpr` through `GPR_PROJECT_PATH`, runs from the repository root, keeps the test exit status, and fails (no SKIPPED) when gprbuild or AUnit is missing; no Ada library function changed.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on every task branch push; it cancels superseded runs except for tags and release branches.
 - Go: add `CriticalPoint`, `CriticalPointFrom`, `PhaseEnvelope`, `PhaseEnvelopeWithOptions` and `FullPhaseEnvelope` (`PhFlash` and `PsFlash` were there) with replay tests from `tests/data/critical_replay.tsv` and `tests/data/envelope.tsv`; Ada and Excel are still open for these functions.
