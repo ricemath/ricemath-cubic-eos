@@ -73,7 +73,7 @@ is
       Eps      : constant Real := Ops.Epsilon;
       Dew_Side : constant Boolean := Options.Branch = Dew;
       Matrix   : N.Real_Array (1 .. Dim * Dim) := [others => 0.0];
-      R, Trial, Trial_R, Delta, Pivot, Q, Tangent, Saved : Vec :=
+      R, Trial, Trial_R, Step_Vec, Pivot, Q, Tangent, Saved : Vec :=
         [others => 0.0];
       Other    : Nvec := [others => 0.0];
 
@@ -409,15 +409,15 @@ is
                   if Fault.Kind /= Success then
                      return Fault;
                   end if;
-                  for I in Delta'Range loop
-                     Delta (I) := -R (I);
+                  for I in Step_Vec'Range loop
+                     Step_Vec (I) := -R (I);
                   end loop;
-                  if not Solve (Matrix, Delta) then
+                  if not Solve (Matrix, Step_Vec) then
                      return Failed;
                   end if;
                   while not Accepted loop
                      for J in Trial'Range loop
-                        Trial (J) := Qv (J) + Scale * Delta (J);
+                        Trial (J) := Qv (J) + Scale * Step_Vec (J);
                      end loop;
                      if Evaluate (Trial, Trial_R, Oth, Point).Kind = Success
                      then
@@ -513,27 +513,36 @@ is
                   if Fault.Kind /= Success then
                      return Fault;
                   end if;
-                  Fault := Correct (Q, Coord, Q (Coord));
+                  declare
+                     Target : constant Real := Q (Coord);
+                  begin
+                     Fault := Correct (Q, Coord, Target);
+                  end;
                   if Fault.Kind /= Success then
                      return Fault;
                   end if;
                end;
             else
+               Saved := Tangent;
                declare
+                  Next      : Positive;
                   Fault     : constant Error :=
-                    Tangent_At (Q, Tangent, Coord, Coord);
+                    Tangent_At (Q, Saved, Coord, Next);
                   Corrected : Boolean := False;
+                  Target    : Real;
                begin
                   if Fault.Kind /= Success then
                      return Fault;
                   end if;
+                  Coord := Next;
                   Saved := Q;
                   for Try in 1 .. Digits_N loop
                      for J in Q'Range loop
                         Q (J) := Saved (J) + Step * Tangent (J);
                      end loop;
-                     exit when Q (Coord) = Saved (Coord);
-                     if Correct (Q, Coord, Q (Coord)).Kind = Success then
+                     Target := Q (Coord);
+                     exit when Target = Saved (Coord);
+                     if Correct (Q, Coord, Target).Kind = Success then
                         Corrected := True;
                         exit;
                      end if;
