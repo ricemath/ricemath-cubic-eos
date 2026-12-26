@@ -145,7 +145,7 @@ is
          Mw     : N.Real_Array (1 .. 3 * Count) := [others => 0.0];
          Pl, Pv : N.Real_Array (1 .. Count) := [others => 0.0];
          Sum    : Real := 0.0;
-         Fault  : Error;
+         Fault  : Error := Done;
       begin
          Point := (0.0, 0.0, 0.0, 0.0);
          if not Ops.Is_Finite (T) or else not Ops.Is_Finite (P) then
@@ -171,7 +171,10 @@ is
          for I in Oth'Range loop
             Oth (I) := Oth (I) / Sum;
          end loop;
-         Fault := (if Dew_Side then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point) else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
+         Fault :=
+           (if Dew_Side
+            then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point)
+            else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
          if Fault.Kind /= Success then return Fault; end if;
          for I in 1 .. Count loop
             Rv (I) := Qv (I) + Pv (I) - Pl (I);
@@ -193,6 +196,7 @@ is
          Scratch : N.Real_Array (1 .. Saturation_Work * Count) :=
            [others => 0.0];
          Oth     : Nvec := [others => 0.0];
+         Fault   : Error := Done;
          Res     : constant N.Scalar_Result :=
            (if Dew_Side
             then F.Dew_Pressure (Mix, Z, T, Scratch, Oth)
@@ -321,6 +325,7 @@ is
       function Jacobian (Qv : Vec; Coord : Positive) return Error is
          Point : Envelope_Point;
          Oth   : Nvec;
+         Fault : Error := Done;
       begin
          for J in 0 .. Dim - 1 loop
             declare
@@ -352,52 +357,51 @@ is
          Tol   : constant Real := 4096.0 * Eps;
          Point : Envelope_Point;
          Oth   : Nvec;
+         Fault : Error := Done;
       begin
          for Iter in 1 .. 100 loop
             Fault := Evaluate (Qv, R, Oth, Point);
             if Fault.Kind /= Success then return Fault; end if;
+            R (Dim) := Qv (Coord) - Target;
             declare
-               R (Dim) := Qv (Coord) - Target;
-               declare
-                  Err_Norm : constant Real := Norm_Of (R);
-                  Scale    : Real := 1.0;
-                  Accepted : Boolean := False;
-               begin
-                  if Err_Norm <= Tol then
-                     if Norm_Of (Qv (1 .. Count)) <= Ops.Sqrt (Ops.Sqrt (Eps))
-                       and then Ops.Abs_Of (Point.Z_Vapor - Point.Z_Liquid)
-                                <= Ops.Sqrt (Eps)
-                     then
-                        return Failed;
-                     end if;
-                     return Done;
-                  end if;
-                  Fault := Jacobian (Qv, Coord);
-                  if Fault.Kind /= Success then return Fault; end if;
-                  for I in Step_Vec'Range loop
-                     Step_Vec (I) := -R (I);
-                  end loop;
-                  if not Solve (Matrix, Step_Vec) then
+               Err_Norm : constant Real := Norm_Of (R);
+               Scale    : Real := 1.0;
+               Accepted : Boolean := False;
+            begin
+               if Err_Norm <= Tol then
+                  if Norm_Of (Qv (1 .. Count)) <= Ops.Sqrt (Ops.Sqrt (Eps))
+                    and then Ops.Abs_Of (Point.Z_Vapor - Point.Z_Liquid)
+                             <= Ops.Sqrt (Eps)
+                  then
                      return Failed;
                   end if;
-                  while not Accepted loop
-                     for J in Trial'Range loop
-                        Trial (J) := Qv (J) + Scale * Step_Vec (J);
-                     end loop;
-                     if Evaluate (Trial, Trial_R, Oth, Point).Kind = Success
-                     then
-                        Trial_R (Dim) := Trial (Coord) - Target;
-                        Accepted := Norm_Of (Trial_R) < Err_Norm;
-                     end if;
-                     if not Accepted then
-                        Scale := Scale * 0.5;
-                        if Scale <= Eps then
-                           return Failed;
-                        end if;
-                     end if;
+                  return Done;
+               end if;
+               Fault := Jacobian (Qv, Coord);
+               if Fault.Kind /= Success then return Fault; end if;
+               for I in Step_Vec'Range loop
+                  Step_Vec (I) := -R (I);
+               end loop;
+               if not Solve (Matrix, Step_Vec) then
+                  return Failed;
+               end if;
+               while not Accepted loop
+                  for J in Trial'Range loop
+                     Trial (J) := Qv (J) + Scale * Step_Vec (J);
                   end loop;
-                  Qv := Trial;
-               end;
+                  if Evaluate (Trial, Trial_R, Oth, Point).Kind = Success
+                  then
+                     Trial_R (Dim) := Trial (Coord) - Target;
+                     Accepted := Norm_Of (Trial_R) < Err_Norm;
+                  end if;
+                  if not Accepted then
+                     Scale := Scale * 0.5;
+                     if Scale <= Eps then
+                        return Failed;
+                     end if;
+                  end if;
+               end loop;
+               Qv := Trial;
             end;
          end loop;
          return Failed;
