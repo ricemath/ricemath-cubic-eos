@@ -425,6 +425,185 @@ is
       return Failure (No_Convergence, "PT flash exceeded 500 steps");
    end Pt_Flash;
 
+   function Check_Stable_Inputs
+     (Count : Natural;
+      T, P  : Real;
+      Work  : N.Real_Array;
+      X, Y  : N.Real_Array) return Error;
+   function Check_Stable_Inputs
+     (Count : Natural;
+      T, P  : Real;
+      Work  : N.Real_Array;
+      X, Y  : N.Real_Array) return Error
+   is
+      Ct       : constant Error := E.Check_Positive ("t", T);
+      Cp       : constant Error := E.Check_Positive ("p", P);
+      Required : constant Natural := Count * (Count + 12);
+   begin
+      if Ct.Kind /= Success then
+         return Ct;
+      elsif Cp.Kind /= Success then
+         return Cp;
+      elsif Work'Length < Required then
+         return Invalid ("work", "the slice is too short");
+      elsif X'Length < Count then
+         return Invalid ("x", "the slice is too short");
+      elsif Y'Length < Count then
+         return Invalid ("y", "the slice is too short");
+      end if;
+      return Done;
+   end Check_Stable_Inputs;
+
+   --  The feed is stable: a single phase with the feed composition.
+   function Stable_Single
+     (Mix       : N.Mixture;
+      Z         : N.Real_Array;
+      T, P      : Real;
+      Screen    : in out N.Real_Array;
+      Xs, Ys    : in out N.Real_Array;
+      Sum_Value : Real;
+      Result    : in out N.Flash) return Error;
+   function Stable_Single
+     (Mix       : N.Mixture;
+      Z         : N.Real_Array;
+      T, P      : Real;
+      Screen    : in out N.Real_Array;
+      Xs, Ys    : in out N.Real_Array;
+      Sum_Value : Real;
+      Result    : in out N.Flash) return Error
+   is
+      Params : N.Mix_Params;
+      Fault  : constant Error :=
+        M.Mixture_Params (Mix, Z, T, Screen, Params);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      declare
+         Feed : constant N.Reduced := M.Reduced (Params, T, P);
+         Root : constant N.Scalar_Result :=
+           Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
+      begin
+         if Root.Kind /= Success then
+            return Root.Fault;
+         end if;
+         for I in 0 .. Xs'Length - 1 loop
+            Xs (Xs'First + I) := Z (Z'First + I) / Sum_Value;
+            Ys (Ys'First + I) := Xs (Xs'First + I);
+         end loop;
+         Result := (Single, Not_A_Number, Root.Value, Root.Value, 0);
+         return Done;
+      end;
+   end Stable_Single;
+
+   --  Starting point U (log K from Wilson, or the tangent-plane guess in
+   --  Step) for the stable flash Newton iteration.
+   function Initial_Guess
+     (Mix        : N.Mixture;
+      Z          : N.Real_Array;
+      T, P       : Real;
+      Dist_Value : Real;
+      Xs         : N.Real_Array;
+      Eval       : in out N.Real_Array;
+      U, Step    : in out N.Real_Array) return Error;
+   function Initial_Guess
+     (Mix        : N.Mixture;
+      Z          : N.Real_Array;
+      T, P       : Real;
+      Dist_Value : Real;
+      Xs         : N.Real_Array;
+      Eval       : in out N.Real_Array;
+      U, Step    : in out N.Real_Array) return Error
+   is
+      Count  : constant Natural := Xs'Length;
+      Params : N.Mix_Params;
+      Fault  : constant Error := M.Mixture_Params (Mix, Z, T, Eval, Params);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      declare
+         Feed       : constant N.Reduced := M.Reduced (Params, T, P);
+         Feed_Root  : constant N.Scalar_Result :=
+           Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
+         Trial_Root : N.Scalar_Result := Feed_Root;
+         Sign       : Real := 1.0;
+         Total      : Real := 0.0;
+         Fault2     : Error;
+      begin
+         if Feed_Root.Kind /= Success then
+            return Feed_Root.Fault;
+         end if;
+         Fault2 := M.Mixture_Params (Mix, Xs, T, Eval, Params);
+         if Fault2.Kind /= Success then
+            return Fault2;
+         end if;
+         declare
+            Tp : constant N.Reduced := M.Reduced (Params, T, P);
+         begin
+            Trial_Root := Rt.Z_Phase (M.Model (Mix), Tp.A, Tp.B, Stable);
+         end;
+         if Trial_Root.Kind /= Success then
+            return Trial_Root.Fault;
+         end if;
+         if Trial_Root.Value < Feed_Root.Value then
+            Sign := -1.0;
+         end if;
+         for V of Z loop
+            Total := Total + V;
+         end loop;
+         for I in 0 .. Count - 1 loop
+            declare
+               Lk : constant N.Scalar_Result :=
+                 W.Wilson_Ln_K
+                   (Mix.Components (Mix.Components'First + I), T, P);
+            begin
+               if Lk.Kind /= Success then
+                  return Lk.Fault;
+               end if;
+               U (U'First + I) := Lk.Value;
+            end;
+            Step (Step'First + I) :=
+              (if Z (Z'First + I) > 0.0
+               then
+                 Sign
+                 * Ops.Ln
+                     (Xs (Xs'First + I)
+                      * (1.0 - Dist_Value)
+                      / (Z (Z'First + I) / Total))
+               else 0.0);
+         end loop;
+      end;
+      return Done;
+   end Initial_Guess;
+
+   --  Step := R * Scale, where Scale comes from the ratio of R to Prev.
+   procedure Scale_Step
+     (R, Prev : N.Real_Array; Step : in out N.Real_Array);
+   procedure Scale_Step
+     (R, Prev : N.Real_Array; Step : in out N.Real_Array)
+   is
+      Denominator : Real := 0.0;
+      Cross       : Real := 0.0;
+      Lambda      : Real := 0.0;
+      Scale       : Real := 1.0;
+   begin
+      for I in 0 .. R'Length - 1 loop
+         Denominator :=
+           Denominator + Prev (Prev'First + I) * Prev (Prev'First + I);
+         Cross := Cross + R (R'First + I) * Prev (Prev'First + I);
+      end loop;
+      if Denominator > 0.0 then
+         Lambda := Cross / Denominator;
+      end if;
+      if Lambda > 0.0 and then Lambda < 1.0 then
+         Scale := 1.0 / (1.0 - Lambda);
+      end if;
+      for I in 0 .. R'Length - 1 loop
+         Step (Step'First + I) := R (R'First + I) * Scale;
+      end loop;
+   end Scale_Step;
+
    function Pt_Flash_Stable
      (Mix    : N.Mixture;
       Z      : N.Real_Array;
@@ -441,20 +620,10 @@ is
          return Sum.Fault;
       end if;
       declare
-         Ct       : constant Error := E.Check_Positive ("t", T);
-         Cp       : constant Error := E.Check_Positive ("p", P);
-         Required : constant Natural := Count * (Count + 12);
+         Check : constant Error := Check_Stable_Inputs (Count, T, P, Work, X, Y);
       begin
-         if Ct.Kind /= Success then
-            return Ct;
-         elsif Cp.Kind /= Success then
-            return Cp;
-         elsif Work'Length < Required then
-            return Invalid ("work", "the slice is too short");
-         elsif X'Length < Count then
-            return Invalid ("x", "the slice is too short");
-         elsif Y'Length < Count then
-            return Invalid ("y", "the slice is too short");
+         if Check.Kind /= Success then
+            return Check;
          end if;
       end;
       declare
@@ -469,30 +638,7 @@ is
             return Dist.Fault;
          end if;
          if Dist.Value >= 0.0 then
-            declare
-               Params : N.Mix_Params;
-               Fault  : constant Error :=
-                 M.Mixture_Params (Mix, Z, T, Screen, Params);
-            begin
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
-               declare
-                  Feed : constant N.Reduced := M.Reduced (Params, T, P);
-                  Root : constant N.Scalar_Result :=
-                    Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
-               begin
-                  if Root.Kind /= Success then
-                     return Root.Fault;
-                  end if;
-                  for I in 0 .. Count - 1 loop
-                     Xs (Xs'First + I) := Z (Z'First + I) / Sum.Value;
-                     Ys (Ys'First + I) := Xs (Xs'First + I);
-                  end loop;
-                  Result := (Single, Not_A_Number, Root.Value, Root.Value, 0);
-                  return Done;
-               end;
-            end;
+            return Stable_Single (Mix, Z, T, P, Screen, Xs, Ys, Sum.Value, Result);
          end if;
          declare
             Base   : constant Natural := Wf + Count * Count;
@@ -749,63 +895,12 @@ is
                return Done;
             end Search;
 
-            Params : N.Mix_Params;
-            Fault  : Error := M.Mixture_Params (Mix, Z, T, Eval, Params);
+            Fault : Error :=
+              Initial_Guess (Mix, Z, T, P, Dist.Value, Xs, Eval, U, Step);
          begin
             if Fault.Kind /= Success then
                return Fault;
             end if;
-            declare
-               Feed       : constant N.Reduced := M.Reduced (Params, T, P);
-               Feed_Root  : constant N.Scalar_Result :=
-                 Rt.Z_Phase (M.Model (Mix), Feed.A, Feed.B, Stable);
-               Trial_Root : N.Scalar_Result := Feed_Root;
-               Sign       : Real := 1.0;
-               Total      : Real := 0.0;
-            begin
-               if Feed_Root.Kind /= Success then
-                  return Feed_Root.Fault;
-               end if;
-               Fault := M.Mixture_Params (Mix, Xs, T, Eval, Params);
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
-               declare
-                  Tp : constant N.Reduced := M.Reduced (Params, T, P);
-               begin
-                  Trial_Root := Rt.Z_Phase (M.Model (Mix), Tp.A, Tp.B, Stable);
-               end;
-               if Trial_Root.Kind /= Success then
-                  return Trial_Root.Fault;
-               end if;
-               if Trial_Root.Value < Feed_Root.Value then
-                  Sign := -1.0;
-               end if;
-               for V of Z loop
-                  Total := Total + V;
-               end loop;
-               for I in 0 .. Count - 1 loop
-                  declare
-                     Lk : constant N.Scalar_Result :=
-                       W.Wilson_Ln_K
-                         (Mix.Components (Mix.Components'First + I), T, P);
-                  begin
-                     if Lk.Kind /= Success then
-                        return Lk.Fault;
-                     end if;
-                     U (U'First + I) := Lk.Value;
-                  end;
-                  Step (Step'First + I) :=
-                    (if Z (Z'First + I) > 0.0
-                     then
-                       Sign
-                       * Ops.Ln
-                           (Xs (Xs'First + I)
-                            * (1.0 - Dist.Value)
-                            / (Z (Z'First + I) / Total))
-                     else 0.0);
-               end loop;
-            end;
             if not (Evaluate (U, R, Status).Kind = Success
                     and then Status.V > 0.0
                     and then Status.V < 1.0)
@@ -823,11 +918,7 @@ is
                   return Fault;
                end if;
                declare
-                  Size        : constant Real := Norm (R);
-                  Denominator : Real := 0.0;
-                  Cross       : Real := 0.0;
-                  Lambda      : Real := 0.0;
-                  Scale       : Real := 1.0;
+                  Size : constant Real := Norm (R);
                begin
                   if Size <= Tol
                     and then Status.V > 0.0
@@ -837,21 +928,7 @@ is
                      Result := Status;
                      return Done;
                   end if;
-                  for I in 0 .. Count - 1 loop
-                     Denominator :=
-                       Denominator
-                       + Prev (Prev'First + I) * Prev (Prev'First + I);
-                     Cross := Cross + R (R'First + I) * Prev (Prev'First + I);
-                  end loop;
-                  if Denominator > 0.0 then
-                     Lambda := Cross / Denominator;
-                  end if;
-                  if Lambda > 0.0 and then Lambda < 1.0 then
-                     Scale := 1.0 / (1.0 - Lambda);
-                  end if;
-                  for I in 0 .. Count - 1 loop
-                     Step (Step'First + I) := R (R'First + I) * Scale;
-                  end loop;
+                  Scale_Step (R, Prev, Step);
                   if Size < Ops.Sqrt (Ops.Sqrt (Ops.Epsilon)) then
                      Newton;
                   end if;
