@@ -520,3 +520,7 @@ of = "m_factor"
 ["force_scalar_kernel"]
 kind = "definition"
 method = "docs/methods/kernel.md#force_scalar_kernel"
+
+["ln_phi_shift_batch"]
+kind = "same-as"
+of = "ln_phi_shift"

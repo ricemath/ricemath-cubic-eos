@@ -1,4 +1,3 @@
-Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 alpha	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 alpha_batch	same as alpha, which is incomplete
 alpha_derivs	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
@@ -10,12 +9,14 @@ bubble_pressure	textbook; no source read
 critical_point	derived in the module doc, but the full derivation is not written here
 critical_point_from	derived in the module doc, but the full derivation is not written here
 dew_pressure	textbook; no source read
+Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 full_phase_envelope	derived in the module doc, but the full derivation is not written here
 ln_phi	textbook closed form of the fugacity coefficient; no source read
 ln_phi_alpha	textbook closed form, no source read; full derivation not written
 ln_phi_alpha_propagate	same as ln_phi_alpha, which is incomplete
 ln_phi_alpha_u	same as ln_phi_alpha, which is incomplete
 ln_phi_shift	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
+ln_phi_shift_batch	same as ln_phi_shift, which is incomplete
 ln_phi_shift_propagate	same as ln_phi_shift, which is incomplete
 ln_phi_shift_u	same as ln_phi_shift, which is incomplete
 m_factor	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
@@ -29,9 +30,9 @@ mixture_pressure_alpha	van der Waals one-fluid mixing rule, textbook, no source 
 mixture_z_alpha	textbook step, no source read; full derivation not written
 omega_a	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 omega_b	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-ph_flash	derived in the module doc, but the full derivation is not written here
 phase_envelope	derived in the module doc, but the full derivation is not written here
 phase_envelope_with_options	derived in the module doc, but the full derivation is not written here
+ph_flash	derived in the module doc, but the full derivation is not written here
 pressure	textbook; no source read; derivation not written
 ps_flash	derived in the module doc, but the full derivation is not written here
 pt_flash	successive substitution; textbook, no source read (the book is not in the register)

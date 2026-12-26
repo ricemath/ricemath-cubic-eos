@@ -13,6 +13,17 @@ Read state: not read; the citation is as recalled.
 
 Functions: `alpha_derivs`.
 
+## peneloux1982
+
+Péneloux, A.; Rauzy, E.; Fréze, R. (1982). A consistent correction for Redlich-Kwong-Soave volumes. Fluid Phase Equilibria 8, 7-23.
+DOI: 10.1016/0378-3812(82)80002-2
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Read state: not read; the citation is as recalled.
+
+Functions: `ln_phi_shift`, `translated_volume`.
+
 ## peng1976
 
 Peng, D. Y.; Robinson, D. B. (1976). A New Two-Constant Equation of State. Industrial & Engineering Chemistry Fundamentals 15, 59-64.

@@ -89,6 +89,10 @@ fn exponent<T: Float>(comp: &Component<T>, t: T) -> T {
 /// - [`wilson_pressure`] estimates the pressure at which K is 1.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_k`.
 pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -130,6 +134,10 @@ pub fn wilson_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
 /// - [`wilson_pressure`] estimates the pressure at which ln K is 0.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_ln_k`.
 pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -172,6 +180,10 @@ pub fn wilson_ln_k<T: Float>(comp: &Component<T>, t: T, p: T) -> Result<T, Error
 /// - [`wilson_ln_k`] estimates ln K at a supplied pressure.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_pressure`.
 pub fn wilson_pressure<T: Float>(comp: &Component<T>, t: T) -> Result<T, Error> {
     check_component(comp)?;
     check_positive("t", t)?;
@@ -348,6 +360,10 @@ fn saturation_temperature<T: Float>(
 /// [`wilson_bubble_temperature`] solves for temperature at fixed pressure.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_bubble_pressure`.
 pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, x, t, false)
 }
@@ -375,6 +391,10 @@ pub fn wilson_bubble_pressure<T: Float>(comps: &[Component<T>], x: &[T], t: T) -
 /// [`wilson_dew_temperature`] solves for temperature at fixed pressure.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_dew_pressure`.
 pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> Result<T, Error> {
     saturation_pressure(comps, y, t, true)
 }
@@ -404,6 +424,10 @@ pub fn wilson_dew_pressure<T: Float>(comps: &[Component<T>], y: &[T], t: T) -> R
 /// [`wilson_dew_temperature`] uses vapor composition.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_bubble_temperature`.
 pub fn wilson_bubble_temperature<T: Float>(
     comps: &[Component<T>],
     x: &[T],
@@ -437,6 +461,10 @@ pub fn wilson_bubble_temperature<T: Float>(
 /// [`wilson_bubble_temperature`] uses liquid composition.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_dew_temperature`.
 pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -> Result<T, Error> {
     saturation_temperature(comps, y, p, true)
 }
@@ -470,6 +498,10 @@ pub fn wilson_dew_temperature<T: Float>(comps: &[Component<T>], y: &[T], p: T) -
 /// [`wilson_flash`] also computes phase compositions.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_vapor_fraction`.
 pub fn wilson_vapor_fraction<T: Float>(
     comps: &[Component<T>],
     z: &[T],
@@ -529,6 +561,10 @@ pub fn wilson_vapor_fraction<T: Float>(
 /// [`wilson_vapor_fraction`] returns only the fraction.
 ///
 /// Further reading: [Vapor–liquid equilibrium](https://en.wikipedia.org/wiki/Vapor%E2%80%93liquid_equilibrium).
+///
+/// # References
+///
+/// Method: `docs/methods/wilson.md#wilson_flash`.
 pub fn wilson_flash<T: Float>(
     comps: &[Component<T>],
     z: &[T],
@@ -614,6 +650,10 @@ fn exponent_d<const N: usize>(v: &[D<N>; N]) -> D<N> {
 /// # See also
 ///
 /// The plain function `wilson_k` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_k`]; no separate source.
 pub fn wilson_k_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -656,6 +696,10 @@ pub fn wilson_k_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `wilson_k` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_k`]; no separate source.
 pub fn wilson_k_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,
@@ -703,6 +747,10 @@ pub fn wilson_k_u<T: Float>(
 /// # See also
 ///
 /// The plain function `wilson_ln_k` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_ln_k`]; no separate source.
 pub fn wilson_ln_k_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -745,6 +793,10 @@ pub fn wilson_ln_k_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `wilson_ln_k` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_ln_k`]; no separate source.
 pub fn wilson_ln_k_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,
@@ -792,6 +844,10 @@ pub fn wilson_ln_k_u<T: Float>(
 /// # See also
 ///
 /// The plain function `wilson_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_pressure`]; no separate source.
 pub fn wilson_pressure_propagate<T: Float>(
     x: [T; 4],
     std_dev: [T; 4],
@@ -839,6 +895,10 @@ pub fn wilson_pressure_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function `wilson_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`wilson_pressure`]; no separate source.
 pub fn wilson_pressure_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,
