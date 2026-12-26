@@ -1850,56 +1850,6 @@ fmt.Printf("%.3f K %s\n", result.T, result.Flash.Phase)
 256.047 K Vapor
 ```
 
-## Errors
-
-A function that can fail returns an `error`. Check the error before you use the result.
-
-- `ErrInvalidInput`: an input breaks a stated rule. The error value is `*InvalidInputError` with the fields `Name` (the argument) and `Reason` (the broken rule).
-- `ErrNoValue`: the inputs are valid, but no value exists. The error value is `*NoValueError` with the field `Reason`.
-- `ErrNoConvergence`: an iteration did not converge. The error value is `*NoConvergenceError` with the field `Reason`.
-
-Test a kind with `errors.Is(err, cubiceos.ErrInvalidInput)`. Read the fields with `errors.As(err, &detail)`, where `detail` has the type `*cubiceos.InvalidInputError` (or one of the two other types). The second program in [Quick start](#quick-start) shows both calls.
-
-## Number types
-
-- Generic functions take `float32` or `float64`. They also take your own types whose underlying type is one of these. The constraint is `Float` (`~float32 | ~float64`).
-- Name the type when no argument gives it, for example `OmegaA` with the type argument `float64`.
-- `float32` gives single precision: about 7 digits. `float64` gives double precision: about 15 digits.
-- Families are the constants `FamilyVanDerWaals`, `FamilySrk`, `FamilyPr` and `FamilyPr78`. Phases are `PhaseLiquid`, `PhaseVapor` and `PhaseStable`.
-- `Component[T]` has the fields `Tc` (K), `Pc` (Pa) and `Omega` (no unit).
-- `MixParams[T]` has `A`, `B` and `DaDt`. `Reduced[T]` has `A` and `B`. `Roots[T]` has `Count` and `Z`. `Flash[T]` has `Phase`, `V`, `ZLiquid`, `ZVapor` and `Iterations`.
-
-## Accuracy
-
-Go results can differ from Rust results in the last bits. They are not bit-identical. The Go tests replay the results of the Rust tests. They hold every replayed result within the tolerance of its test row. The same bounds are used as in the Rust tests. These checks cover the test inputs, not all possible valid inputs.
-
-## Numbers with an uncertainty
-
-The Go functions above take plain numbers and do not change. A function with the suffix `U` takes a measured number (a value and a standard deviation) for each input, in the same order. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) and the Go section of [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
-
-## Release notes
-
-Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
-
-- **Go 0.1.2:** the first Go version. It is on proxy.golang.org as v0.1.2, so `go get ricemath.com/cubic-eos@v0.1.2` works; it can also be built from a checkout. It holds the family constants, pure and mixture parameters, compressibility roots, fugacity coefficients, residual properties, saturation points, stability tests, the Rachford-Rice solver, Wilson estimates and the pressure-temperature flash. Errors use the sentinels `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.
-- **Calculations, from Rust 0.1.1 (2026-12-08):** the same calculations as the Rust crate of version 0.1.1.
-- **Calculations, from Rust 0.1.0 (2026-12-07):** van der Waals, Soave-Redlich-Kwong, Peng-Robinson and PR78 equations; you supply your own substance properties.
-
-## Help
-
-Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
-
-## Technical notes
-
-- Go reference pages: https://pkg.go.dev/ricemath.com/cubic-eos
-- Long guide: [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
-- Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise.
-- A cgo variant in `go/cgo` calls the C library; see [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
-- The tests in `go/` replay the results of the Rust tests. `readme_functions_test.go` runs every example of this page and compares its output with the page.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 ### PhaseEnvelope
 
 **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
@@ -1960,68 +1910,57 @@ Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
 
 **Method:** Two continuations end at the critical point; a golden-section search refines the maxima.
 
+## Errors
+
+A function that can fail returns an `error`. Check the error before you use the result.
+
+- `ErrInvalidInput`: an input breaks a stated rule. The error value is `*InvalidInputError` with the fields `Name` (the argument) and `Reason` (the broken rule).
+- `ErrNoValue`: the inputs are valid, but no value exists. The error value is `*NoValueError` with the field `Reason`.
+- `ErrNoConvergence`: an iteration did not converge. The error value is `*NoConvergenceError` with the field `Reason`.
+
+Test a kind with `errors.Is(err, cubiceos.ErrInvalidInput)`. Read the fields with `errors.As(err, &detail)`, where `detail` has the type `*cubiceos.InvalidInputError` (or one of the two other types). The second program in [Quick start](#quick-start) shows both calls.
+
+## Number types
+
+- Generic functions take `float32` or `float64`. They also take your own types whose underlying type is one of these. The constraint is `Float` (`~float32 | ~float64`).
+- Name the type when no argument gives it, for example `OmegaA` with the type argument `float64`.
+- `float32` gives single precision: about 7 digits. `float64` gives double precision: about 15 digits.
+- Families are the constants `FamilyVanDerWaals`, `FamilySrk`, `FamilyPr` and `FamilyPr78`. Phases are `PhaseLiquid`, `PhaseVapor` and `PhaseStable`.
+- `Component[T]` has the fields `Tc` (K), `Pc` (Pa) and `Omega` (no unit).
+- `MixParams[T]` has `A`, `B` and `DaDt`. `Reduced[T]` has `A` and `B`. `Roots[T]` has `Count` and `Z`. `Flash[T]` has `Phase`, `V`, `ZLiquid`, `ZVapor` and `Iterations`.
+
+## Accuracy
+
+Go results can differ from Rust results in the last bits. They are not bit-identical. The Go tests replay the results of the Rust tests. They hold every replayed result within the tolerance of its test row. The same bounds are used as in the Rust tests. These checks cover the test inputs, not all possible valid inputs.
+
+## Numbers with an uncertainty
+
+The Go functions above take plain numbers and do not change. A function with the suffix `U` takes a measured number (a value and a standard deviation) for each input, in the same order. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) and the Go section of [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
+
+## Release notes
+
+Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
+
+- **Go 0.1.2:** the first Go version. It is on proxy.golang.org as v0.1.2, so `go get ricemath.com/cubic-eos@v0.1.2` works; it can also be built from a checkout. It holds the family constants, pure and mixture parameters, compressibility roots, fugacity coefficients, residual properties, saturation points, stability tests, the Rachford-Rice solver, Wilson estimates and the pressure-temperature flash. Errors use the sentinels `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.
+- **Calculations, from Rust 0.1.1 (2026-12-08):** the same calculations as the Rust crate of version 0.1.1.
+- **Calculations, from Rust 0.1.0 (2026-12-07):** van der Waals, Soave-Redlich-Kwong, Peng-Robinson and PR78 equations; you supply your own substance properties.
+
+## Help
+
+Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
+
+## Technical notes
+
+- Go reference pages: https://pkg.go.dev/ricemath.com/cubic-eos
+- Long guide: [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
+- Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise.
+- A cgo variant in `go/cgo` calls the C library; see [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
+- The tests in `go/` replay the results of the Rust tests. `readme_functions_test.go` runs every example of this page and compares its output with the page.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-
-### PhaseEnvelope
-
-**In plain words:** Traces the bubble curve of a feed with the default step and one point for each entry of `out`.
-
-**Inputs:** `mix`, feed amounts `z`, start temperature `t0` in K, `work` of `EnvelopeWorkSize(n)` entries, `out` of `EnvelopePoint` and `incipient` with `n` entries for each point.
-
-**Result:** `EnvelopeSummary` with the written count and the sample indices of the highest temperature and pressure. `incipient` holds the incipient composition of each point.
-
-**It fails when:** An input or a slice is invalid (`ErrInvalidInput`) or a step does not converge (`ErrNoConvergence`). The summary then holds the valid prefix.
-
-**Method:** Continuation with a Newton corrector on the log K values, temperature and pressure.
-
-### PhaseEnvelopeWithOptions
-
-**In plain words:** Traces the bubble or the dew curve with a chosen step and number of points.
-
-**Inputs:** As `PhaseEnvelope`, and `EnvelopeOptions` with `Branch`, `Step` (finite, nonzero, at most 1 in size) and `Points` (positive).
-
-**Result:** As `PhaseEnvelope`.
-
-**It fails when:** As `PhaseEnvelope`; a bad `Step` or `Points` gives `ErrInvalidInput`.
-
-**Method:** As `PhaseEnvelope`.
-
-### CriticalPointOf
-
-**In plain words:** Finds the critical point of a feed from a default guess. The name `CriticalPointOf` avoids the type `CriticalPoint`.
-
-**Inputs:** `mix`, feed amounts `z` (all positive), `work` of `CriticalWorkSize(n)` entries.
-
-**Result:** `CriticalPoint` with `T` in K, `P` in Pa and `V` in m^3/mol.
-
-**It fails when:** An input is invalid (`ErrInvalidInput`) or the iteration fails (`ErrNoConvergence`).
-
-**Method:** Damped Newton on ln T and ln V for a zero smallest eigenvalue and a zero cubic form.
-
-### CriticalPointFrom
-
-**In plain words:** Finds the critical point of a feed from a temperature and volume guess.
-
-**Inputs:** As `CriticalPointOf`, and guess `t0` in K and `v0` in m^3/mol, both positive.
-
-**Result:** As `CriticalPointOf`.
-
-**It fails when:** As `CriticalPointOf`; a bad guess gives `ErrInvalidInput`.
-
-**Method:** As `CriticalPointOf`.
-
-### FullPhaseEnvelope
-
-**In plain words:** Traces the bubble and dew curves to the critical point and joins them into one curve.
-
-**Inputs:** As `PhaseEnvelopeWithOptions` with `FullEnvelopeOptions` (`Step` in (0, 1], `Points` for each branch). `out` and `incipient` need `2*Points+1` entries; `work` needs `FullEnvelopeWorkSize(n)`.
-
-**Result:** `FullEnvelopeSummary` with the written count, the critical index, the critical point and the refined points of highest temperature and pressure.
-
-**It fails when:** An input is invalid (`ErrInvalidInput`) or a branch does not reach the critical point (`ErrNoConvergence`).
-
-**Method:** Two continuations end at the critical point; a golden-section search refines the maxima.
 
