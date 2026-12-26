@@ -728,6 +728,161 @@ is
          return Ln_Phi (Mix, X, T, P, Zr.Value, Work, Output);
       end;
    end Phase_Phi;
+   function Check_Mix_Inputs
+     (Mix          : N.Mixture;
+      T            : Real;
+      Work, Output : N.Real_Array;
+      Count        : Natural;
+      Dew          : Boolean) return N.Scalar_Result;
+   function Check_Mix_Inputs
+     (Mix          : N.Mixture;
+      T            : Real;
+      Work, Output : N.Real_Array;
+      Count        : Natural;
+      Dew          : Boolean) return N.Scalar_Result
+   is
+      Ct : constant Error := E.Check_Positive ("t", T);
+   begin
+      if Ct.Kind /= Success then
+         return E.From_Error (Ct);
+      elsif Work'Length / Saturation_Work < Count then
+         return E.From_Error (Invalid ("work", "the slice is too short"));
+      elsif Output'Length < Count then
+         return
+           E.From_Error
+             (Invalid ((if Dew then "x" else "y"), "the slice is too short"));
+      elsif Mix.Components'Length = 1
+        and then T >= Mix.Components (Mix.Components'First).Tc
+      then
+         return
+           E.From_Error (Failure (No_Value, "saturation requires t < tc"));
+      end if;
+      return E.Value (0.0);
+   end Check_Mix_Inputs;
+
+   --  Part := normalized trial phase composition; Raw := its unnormalized sum.
+   function Trial_Composition
+     (Feed        : N.Real_Array;
+      Total_Value : Real;
+      Ks          : N.Real_Array;
+      Dew         : Boolean;
+      Part        : in out N.Real_Array;
+      Raw         : out Real) return Error;
+   function Trial_Composition
+     (Feed        : N.Real_Array;
+      Total_Value : Real;
+      Ks          : N.Real_Array;
+      Dew         : Boolean;
+      Part        : in out N.Real_Array;
+      Raw         : out Real) return Error
+   is
+      Count : constant Natural := Part'Length;
+   begin
+      Raw := 0.0;
+      for I in 0 .. Count - 1 loop
+         declare
+            Wt : constant Real := Feed (Feed'First + I) / Total_Value;
+            K  : constant Real := Ks (Ks'First + I);
+         begin
+            Part (Part'First + I) := (if Dew then Wt / K else Wt * K);
+            Raw := Raw + Part (Part'First + I);
+         end;
+      end loop;
+      for I in 0 .. Count - 1 loop
+         Part (Part'First + I) := Part (Part'First + I) / Raw;
+         if not Ops.Is_Finite (Part (Part'First + I)) then
+            return E.Nonfinite;
+         end if;
+      end loop;
+      return (Success, 0, 0, "");
+   end Trial_Composition;
+
+   --  The liquid and vapor log-fugacity coefficients of one trial pressure.
+   function Phase_Pair
+     (Mix          : N.Mixture;
+      Feed, Part   : N.Real_Array;
+      T, P         : Real;
+      Dew          : Boolean;
+      Scratch      : in out N.Real_Array;
+      Fl, Fv       : in out N.Real_Array) return Error;
+   function Phase_Pair
+     (Mix          : N.Mixture;
+      Feed, Part   : N.Real_Array;
+      T, P         : Real;
+      Dew          : Boolean;
+      Scratch      : in out N.Real_Array;
+      Fl, Fv       : in out N.Real_Array) return Error
+   is
+      Fault : Error;
+   begin
+      if Dew then
+         Fault := Phase_Phi (Mix, Part, T, P, Liquid, Scratch, Fl);
+         if Fault.Kind = Success then
+            Fault := Phase_Phi (Mix, Feed, T, P, Vapor, Scratch, Fv);
+         end if;
+      else
+         Fault := Phase_Phi (Mix, Feed, T, P, Liquid, Scratch, Fl);
+         if Fault.Kind = Success then
+            Fault := Phase_Phi (Mix, Part, T, P, Vapor, Scratch, Fv);
+         end if;
+      end if;
+      return Fault;
+   end Phase_Pair;
+
+   --  Update the K values from the fugacity coefficients and gather the
+   --  residual, the largest change, the sum and the trivial flag.
+   function Update_K
+     (Feed        : N.Real_Array;
+      Total_Value : Real;
+      Ks          : in out N.Real_Array;
+      Fl, Fv      : N.Real_Array;
+      Norm        : Real;
+      Dew         : Boolean;
+      Resid       : in out Real;
+      Change      : in out Real;
+      Sum         : in out Real;
+      Trivial     : in out Boolean) return Error;
+   function Update_K
+     (Feed        : N.Real_Array;
+      Total_Value : Real;
+      Ks          : in out N.Real_Array;
+      Fl, Fv      : N.Real_Array;
+      Norm        : Real;
+      Dew         : Boolean;
+      Resid       : in out Real;
+      Change      : in out Real;
+      Sum         : in out Real;
+      Trivial     : in out Boolean) return Error
+   is
+   begin
+      for I in 0 .. Ks'Length - 1 loop
+         declare
+            K    : Real renames Ks (Ks'First + I);
+            Lg   : constant Real := Fl (Fl'First + I) - Fv (Fv'First + I);
+            Diff : Real;
+            Wt   : constant Real := Feed (Feed'First + I) / Total_Value;
+         begin
+            if not Ops.Is_Finite (Lg) then
+               return E.Nonfinite;
+            end if;
+            Diff := Lg - Ops.Ln (K);
+            if abs (Diff + Norm) > Resid then
+               Resid := abs (Diff + Norm);
+            end if;
+            if abs Diff > Change then
+               Change := abs Diff;
+            end if;
+            Trivial := Trivial and then abs Lg < 1.0E-4;
+            K := Ops.Exp (Lg);
+            if not Ops.Is_Finite (K) then
+               return E.Nonfinite;
+            end if;
+            Sum := Sum + (if Dew then Wt / K else Wt * K);
+         end;
+      end loop;
+      return (Success, 0, 0, "");
+   end Update_K;
+
    function Mix_Pressure
      (Mix          : N.Mixture;
       Feed         : N.Real_Array;
@@ -749,22 +904,11 @@ is
          return Total;
       end if;
       declare
-         Ct : constant Error := E.Check_Positive ("t", T);
+         Check : constant N.Scalar_Result :=
+           Check_Mix_Inputs (Mix, T, Work, Output, Count, Dew);
       begin
-         if Ct.Kind /= Success then
-            return E.From_Error (Ct);
-         elsif Work'Length / Saturation_Work < Count then
-            return E.From_Error (Invalid ("work", "the slice is too short"));
-         elsif Output'Length < Count then
-            return
-              E.From_Error
-                (Invalid
-                   ((if Dew then "x" else "y"), "the slice is too short"));
-         elsif Mix.Components'Length = 1
-           and then T >= Mix.Components (Mix.Components'First).Tc
-         then
-            return
-              E.From_Error (Failure (No_Value, "saturation requires t < tc"));
+         if Check.Kind /= Success then
+            return Check;
          end if;
       end;
       declare
@@ -811,63 +955,24 @@ is
                Change  : Real := 0.0;
                Trivial : Boolean := True;
             begin
-               for I in 0 .. Count - 1 loop
-                  declare
-                     Wt : constant Real := Feed (Feed'First + I) / Total.Value;
-                     K  : constant Real := Ks (Ks'First + I);
-                  begin
-                     Part (Part'First + I) := (if Dew then Wt / K else Wt * K);
-                     Raw := Raw + Part (Part'First + I);
-                  end;
-               end loop;
-               for I in 0 .. Count - 1 loop
-                  Part (Part'First + I) := Part (Part'First + I) / Raw;
-                  if not Ops.Is_Finite (Part (Part'First + I)) then
-                     return E.From_Error (E.Nonfinite);
-                  end if;
-               end loop;
-               if Dew then
-                  Fault := Phase_Phi (Mix, Part, T, P, Liquid, Scratch, Fl);
-                  if Fault.Kind = Success then
-                     Fault := Phase_Phi (Mix, Feed, T, P, Vapor, Scratch, Fv);
-                  end if;
-               else
-                  Fault := Phase_Phi (Mix, Feed, T, P, Liquid, Scratch, Fl);
-                  if Fault.Kind = Success then
-                     Fault := Phase_Phi (Mix, Part, T, P, Vapor, Scratch, Fv);
-                  end if;
+               Fault :=
+                 Trial_Composition (Feed, Total.Value, Ks, Dew, Part, Raw);
+               if Fault.Kind /= Success then
+                  return E.From_Error (Fault);
                end if;
+               Fault :=
+                 Phase_Pair (Mix, Feed, Part, T, P, Dew, Scratch, Fl, Fv);
                if Fault.Kind /= Success then
                   return E.From_Error (Fault);
                end if;
                Norm := (if Dew then -Ops.Ln (Raw) else Ops.Ln (Raw));
-               for I in 0 .. Count - 1 loop
-                  declare
-                     K    : Real renames Ks (Ks'First + I);
-                     Lg   : constant Real :=
-                       Fl (Fl'First + I) - Fv (Fv'First + I);
-                     Diff : Real;
-                     Wt   : constant Real :=
-                       Feed (Feed'First + I) / Total.Value;
-                  begin
-                     if not Ops.Is_Finite (Lg) then
-                        return E.From_Error (E.Nonfinite);
-                     end if;
-                     Diff := Lg - Ops.Ln (K);
-                     if abs (Diff + Norm) > Resid then
-                        Resid := abs (Diff + Norm);
-                     end if;
-                     if abs Diff > Change then
-                        Change := abs Diff;
-                     end if;
-                     Trivial := Trivial and then abs Lg < 1.0E-4;
-                     K := Ops.Exp (Lg);
-                     if not Ops.Is_Finite (K) then
-                        return E.From_Error (E.Nonfinite);
-                     end if;
-                     Sum := Sum + (if Dew then Wt / K else Wt * K);
-                  end;
-               end loop;
+               Fault :=
+                 Update_K
+                   (Feed, Total.Value, Ks, Fl, Fv, Norm, Dew,
+                    Resid, Change, Sum, Trivial);
+               if Fault.Kind /= Success then
+                  return E.From_Error (Fault);
+               end if;
                if Count >= 2 and then Trivial then
                   return
                     E.From_Error
