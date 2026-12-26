@@ -35,6 +35,7 @@ is
       return (Count + 2) * (Count + 2) + 8 * (Count + 2) + 7 * Count;
    end Work_Size;
 
+   function Norm_Of (R : N.Real_Array) return Real;
    function Norm_Of (R : N.Real_Array) return Real is
       A : Real := 0.0;
    begin
@@ -46,6 +47,15 @@ is
       return A;
    end Norm_Of;
 
+   function Run
+     (Mix        : N.Mixture;
+      Z          : N.Real_Array;
+      Sum_Z      : Real;
+      T0         : Real;
+      Options    : Envelope_Options;
+      Out_Points : in out Point_Array;
+      Incipient  : in out N.Real_Array;
+      Summary    : out Envelope_Summary) return Error;
    function Run
      (Mix        : N.Mixture;
       Z          : N.Real_Array;
@@ -75,6 +85,12 @@ is
       is (Z (Z'First + I - 1));
 
       --  Both compressibility factors and ln phi of the two phases.
+      function Phases
+        (X, Y   : N.Real_Array;
+         T, P   : Real;
+         Mw     : in out N.Real_Array;
+         Pl, Pv : in out N.Real_Array;
+         Point  : out Envelope_Point) return Error;
       function Phases
         (X, Y   : N.Real_Array;
          T, P   : Real;
@@ -126,6 +142,11 @@ is
       end Phases;
 
       --  Residuals R at Qv, the incipient composition and the point.
+      function Evaluate
+        (Qv    : Vec;
+         Rv    : in out Vec;
+         Oth   : in out Nvec;
+         Point : out Envelope_Point) return Error;
       function Evaluate
         (Qv    : Vec;
          Rv    : in out Vec;
@@ -194,6 +215,7 @@ is
       end Evaluate;
 
       --  Saturation seed at T from the bubble or dew pressure.
+      function Seed (T : Real; Qv : in out Vec) return Error;
       function Seed (T : Real; Qv : in out Vec) return Error is
          Scratch : N.Real_Array (1 .. Saturation_Work * Count) :=
            [others => 0.0];
@@ -257,6 +279,7 @@ is
       --  Gaussian elimination with partial pivoting; False means singular.
       function Ix (Row, Col : Natural) return Natural
       is (Row * Dim + Col + 1);
+      function Solve (A : in out N.Real_Array; B : in out Vec) return Boolean;
       function Solve (A : in out N.Real_Array; B : in out Vec) return Boolean
       is
       begin
@@ -327,6 +350,7 @@ is
          return True;
       end Solve;
 
+      function Jacobian (Qv : Vec; Coord : Positive) return Error;
       function Jacobian (Qv : Vec; Coord : Positive) return Error is
          Point : Envelope_Point;
          Oth   : Nvec;
@@ -357,6 +381,8 @@ is
       end Jacobian;
 
       --  Newton correction at the fixed coordinate Coord = Target.
+      function Correct
+        (Qv : in out Vec; Coord : Positive; Target : Real) return Error;
       function Correct
         (Qv : in out Vec; Coord : Positive; Target : Real) return Error
       is
@@ -422,6 +448,9 @@ is
 
       --  Unit tangent at Qv, signed to follow Previous; Best is its
       --  largest coordinate.
+      function Tangent_At
+        (Qv : Vec; Previous : Vec; Coord : Positive; Best : out Positive)
+         return Error;
       function Tangent_At
         (Qv : Vec; Previous : Vec; Coord : Positive; Best : out Positive)
          return Error
