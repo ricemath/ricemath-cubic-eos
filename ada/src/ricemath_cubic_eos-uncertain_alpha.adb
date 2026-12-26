@@ -211,6 +211,122 @@ is
       return (if Sum > 0.0 then LF.Sqrt (Sum) else 0.0);
    end Std_Of;
 
+   function Near_Index
+     (Count : Positive; Pure : Boolean; X, U1 : Vec) return Natural;
+   function Near_Index
+     (Count : Positive; Pure : Boolean; X, U1 : Vec) return Natural is
+   begin
+      for I in 1 .. Count loop
+         declare
+            Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
+            Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
+            Bad : constant Boolean :=
+              (if Pure and then I = 3
+               then Lo < -1.0 or else Hi > 3.0
+               else Lo <= 0.0);
+         begin
+            if U1 (I) > 0.0 and then Bad then
+               return I;
+            end if;
+         end;
+      end loop;
+      return 0;
+   end Near_Index;
+
+   function Seam_Step_Failure return Result;
+   function Seam_Step_Failure return Result is
+      F : constant Error :=
+        Failure
+          (No_Value,
+           "the formula changes within 2 standard "
+           & "deviations and the output steps");
+   begin
+      return (No_Value, 0, F.Name_Length, F.Reason_Length, True, F);
+   end Seam_Step_Failure;
+
+   --  Seam: Mathias-Copeman drops c2 and c3 at T >= Tc. Stepped is True when
+   --  the output steps across the seam.
+   procedure Seam_Adjust
+     (Form    : A.Alpha_Form;
+      Model   : Family;
+      Pure    : Boolean;
+      Which   : Output;
+      X, U1   : Vec;
+      Corr    : N.Real_Array;
+      Count   : Positive;
+      G       : in out Vec;
+      Sd      : in out Long_Float;
+      Near    : in out Natural;
+      Stepped : out Boolean);
+   procedure Seam_Adjust
+     (Form    : A.Alpha_Form;
+      Model   : Family;
+      Pure    : Boolean;
+      Which   : Output;
+      X, U1   : Vec;
+      Corr    : N.Real_Array;
+      Count   : Positive;
+      G       : in out Vec;
+      Sd      : in out Long_Float;
+      Near    : in out Natural;
+      Stepped : out Boolean)
+   is
+      Ti : constant Positive := Count;
+   begin
+      Stepped := False;
+      if Form.Kind = A.Mathias_Copeman then
+         declare
+            Rho : constant Long_Float :=
+              (if Corr'Length = 0
+               then 0.0
+               else Ops.To_F64 (Corr (Corr'First + (Ti - 1) * Count)));
+            Var : constant Long_Float :=
+              U1 (Ti) * U1 (Ti) + U1 (1) * U1 (1) - 2.0 * Rho * U1 (Ti) * U1 (1);
+         begin
+            if Var > 0.0
+              and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
+            then
+               declare
+                  Xs      : Vec := X;
+                  G0      : Eval;
+                  G1      : Eval;
+                  Seam_Hi : Eval;
+                  Seam_Lo : Eval;
+               begin
+                  Xs (Ti) := X (1);
+                  G0 := Evaluate (Form, Model, Pure, Which, X, Low);
+                  G1 := Evaluate (Form, Model, Pure, Which, X, High);
+                  Seam_Hi := Evaluate (Form, Model, Pure, Which, Xs, High);
+                  Seam_Lo := Evaluate (Form, Model, Pure, Which, Xs, Low);
+                  declare
+                     S0     : constant Long_Float :=
+                       Std_Of (Count, G0.G, U1, Corr);
+                     S1     : constant Long_Float :=
+                       Std_Of (Count, G1.G, U1, Corr);
+                     Step   : constant Long_Float :=
+                       abs (Seam_Hi.Val - Seam_Lo.Val);
+                     Big    : constant Long_Float := Long_Float'Max (S0, S1);
+                     Chosen : constant Vec :=
+                       (if S0 >= S1 then G0.G else G1.G);
+                     Scale  : constant Long_Float :=
+                       (if Big > 0.0 then (Big + Step) / Big else 1.0);
+                  begin
+                     if Step > 0.01 * Big then
+                        Stepped := True;
+                        return;
+                     end if;
+                     for I in 1 .. Count loop
+                        G (I) := Chosen (I) * Scale;
+                     end loop;
+                     Sd := Big + Step;
+                     Near := Ti;
+                  end;
+               end;
+            end if;
+         end;
+      end if;
+   end Seam_Adjust;
+
    function Compute
      (Form  : A.Alpha_Form;
       Model : Family;
@@ -231,7 +347,6 @@ is
       Count : constant Positive := (if Pure then 4 else 2);
       Names : constant Names_Array := (if Pure then Names_P else Names_T);
       Lasts : constant Last_Array := (if Pure then Last_P else Last_T);
-      Ti    : constant Positive := Count;
    begin
       for I in 1 .. Count loop
          if not Ops.Is_Finite (Ops.From_F64 (U1 (I))) or else U1 (I) < 0.0 then
@@ -264,89 +379,13 @@ is
          G            : Vec := Nominal_Eval.G;
          Sd           : Long_Float := Std_Of (Count, G, U1, Corr);
          Near         : Natural := 0;
+         Stepped      : Boolean;
       begin
-         for I in 1 .. Count loop
-            declare
-               Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
-               Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
-               Bad : constant Boolean :=
-                 (if Pure and then I = 3
-                  then Lo < -1.0 or else Hi > 3.0
-                  else Lo <= 0.0);
-            begin
-               if Near = 0 and then U1 (I) > 0.0 and then Bad then
-                  Near := I;
-               end if;
-            end;
-         end loop;
-         --  Seam: Mathias-Copeman drops c2 and c3 at T >= Tc.
-         if Form.Kind = A.Mathias_Copeman then
-            declare
-               Rho : constant Long_Float :=
-                 (if Corr'Length = 0
-                  then 0.0
-                  else Ops.To_F64 (Corr (Corr'First + (Ti - 1) * Count)));
-               Var : constant Long_Float :=
-                 U1 (Ti)
-                 * U1 (Ti)
-                 + U1 (1) * U1 (1)
-                 - 2.0 * Rho * U1 (Ti) * U1 (1);
-            begin
-               if Var > 0.0
-                 and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
-               then
-                  declare
-                     Xs      : Vec := X;
-                     G0      : Eval;
-                     G1      : Eval;
-                     Seam_Hi : Eval;
-                     Seam_Lo : Eval;
-                  begin
-                     Xs (Ti) := X (1);
-                     G0 := Evaluate (Form, Model, Pure, Which, X, Low);
-                     G1 := Evaluate (Form, Model, Pure, Which, X, High);
-                     Seam_Hi := Evaluate (Form, Model, Pure, Which, Xs, High);
-                     Seam_Lo := Evaluate (Form, Model, Pure, Which, Xs, Low);
-                     declare
-                        S0     : constant Long_Float :=
-                          Std_Of (Count, G0.G, U1, Corr);
-                        S1     : constant Long_Float :=
-                          Std_Of (Count, G1.G, U1, Corr);
-                        Step   : constant Long_Float :=
-                          abs (Seam_Hi.Val - Seam_Lo.Val);
-                        Big    : constant Long_Float :=
-                          Long_Float'Max (S0, S1);
-                        Chosen : constant Vec :=
-                          (if S0 >= S1 then G0.G else G1.G);
-                        Scale  : constant Long_Float :=
-                          (if Big > 0.0 then (Big + Step) / Big else 1.0);
-                     begin
-                        if Step > 0.01 * Big then
-                           declare
-                              F : constant Error :=
-                                Failure
-                                  (No_Value,
-                                   "the formula changes within 2 standard "
-                                   & "deviations and the output steps");
-                           begin
-                              return
-                                (No_Value,
-                                 0,
-                                 F.Name_Length,
-                                 F.Reason_Length,
-                                 True,
-                                 F);
-                           end;
-                        end if;
-                        for I in 1 .. Count loop
-                           G (I) := Chosen (I) * Scale;
-                        end loop;
-                        Sd := Big + Step;
-                        Near := Ti;
-                     end;
-                  end;
-               end if;
-            end;
+         Near := Near_Index (Count, Pure, X, U1);
+         Seam_Adjust
+           (Form, Model, Pure, Which, X, U1, Corr, Count, G, Sd, Near, Stepped);
+         if Stepped then
+            return Seam_Step_Failure;
          end if;
          declare
             Sd_R : constant Real := Ops.From_F64 (Sd);

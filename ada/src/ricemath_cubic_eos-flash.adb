@@ -620,7 +620,8 @@ is
          return Sum.Fault;
       end if;
       declare
-         Check : constant Error := Check_Stable_Inputs (Count, T, P, Work, X, Y);
+         Check : constant Error :=
+           Check_Stable_Inputs (Count, T, P, Work, X, Y);
       begin
          if Check.Kind /= Success then
             return Check;
@@ -638,7 +639,9 @@ is
             return Dist.Fault;
          end if;
          if Dist.Value >= 0.0 then
-            return Stable_Single (Mix, Z, T, P, Screen, Xs, Ys, Sum.Value, Result);
+            return
+              Stable_Single
+                (Mix, Z, T, P, Screen, Xs, Ys, Sum.Value, Result);
          end if;
          declare
             Base   : constant Natural := Wf + Count * Count;
