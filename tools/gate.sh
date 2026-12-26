@@ -418,7 +418,7 @@ mkdir -p "$ADA_BUILD_ROOT"
 nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
 ada_test_log="$ADA_BUILD_ROOT/run_tests.out"
 ada_test_status=0
-(cd ada/tests && timeout 60 "$ADA_BUILD_ROOT/bin/run_tests") >"$ada_test_log" 2>&1 || ada_test_status=$?
+timeout 60 "$ADA_BUILD_ROOT/bin/run_tests" >"$ada_test_log" 2>&1 || ada_test_status=$?
 cat "$ada_test_log"
 if [ "$ada_test_status" -ne 0 ]; then
   echo "gate: ERROR: Ada AUnit tests failed (status $ada_test_status)" >&2
