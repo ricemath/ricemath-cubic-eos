@@ -76,14 +76,8 @@ func (s *envNewton[T]) refineExtreme(c *envCurve[T], q, best []T, coord int, a, 
 	return c.evaluate(q, s.r, s.eval)
 }
 
-// FullPhaseEnvelope traces the bubble and the dew branch from t0 in K to the critical point
-// and joins them: bubble samples, the critical point, then the dew samples in reverse. out needs
-// 2*Points+1 entries and incipient that many rows of n; work needs FullEnvelopeWorkSize(n).
-// InvalidInputError names z, t, step, points, work, out or incipient; NoConvergenceError means
-// a branch did not reach the critical point within Points.
-func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelopeOptions[T], work []T, out []EnvelopePoint[T], incipient []T) (FullEnvelopeSummary[T], error) {
-	var none FullEnvelopeSummary[T]
-	n := mix.Count()
+// checkFullEnvelope checks the arguments of FullPhaseEnvelope and gives the sum of z.
+func checkFullEnvelope[T Float](z []T, t0 T, options FullEnvelopeOptions[T], work []T, out []EnvelopePoint[T], incipient []T, n int) (T, error) {
 	sum, err := checkFractions("z", z, n)
 	if err == nil {
 		err = checkPositive("t", t0)
@@ -98,10 +92,22 @@ func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelo
 		err = envelopeFailed()
 	}
 	if err != nil {
-		return none, err
+		return 0, err
 	}
 	need := 2*options.Points + 1
-	if err := firstError(checkMinLen("out", len(out), need), checkMinLen("incipient", len(incipient)/n, need)); err != nil {
+	return sum, firstError(checkMinLen("out", len(out), need), checkMinLen("incipient", len(incipient)/n, need))
+}
+
+// FullPhaseEnvelope traces the bubble and the dew branch from t0 in K to the critical point
+// and joins them: bubble samples, the critical point, then the dew samples in reverse. out needs
+// 2*Points+1 entries and incipient that many rows of n; work needs FullEnvelopeWorkSize(n).
+// InvalidInputError names z, t, step, points, work, out or incipient; NoConvergenceError means
+// a branch did not reach the critical point within Points.
+func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelopeOptions[T], work []T, out []EnvelopePoint[T], incipient []T) (FullEnvelopeSummary[T], error) {
+	var none FullEnvelopeSummary[T]
+	n := mix.Count()
+	sum, err := checkFullEnvelope(z, t0, options, work, out, incipient, n)
+	if err != nil {
 		return none, err
 	}
 	cp, err := CriticalPoint(mix, z, work)
