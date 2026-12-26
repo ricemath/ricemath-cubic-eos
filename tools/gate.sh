@@ -400,13 +400,12 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; 
   mkdir -p target/ada
   ada_check_status=0
   nice -n 10 gnatcheck -P ada/ricemath_cubic_eos.gpr -U -o="$PWD/target/ada/gnatcheck.out" \
-    -rules -from="$PWD/ada/gnatcheck.rules" >target/ada/gnatcheck.log 2>&1 || ada_check_status=$?
+    -rules -from="$PWD/ada/gnatcheck.rules" || ada_check_status=$?
   if [ "$ada_check_status" -ne 0 ]; then
     echo "gate: ERROR: gnatcheck exit code $ada_check_status; findings and messages follow" >&2
     for f in ada/gnatcheck.out target/ada/gnatcheck.out; do
       if [ -s "$f" ]; then cat "$f" >&2; fi
     done
-    tr '\r' '\n' <target/ada/gnatcheck.log | grep -v '^ *Units remaining' >&2 || true
     exit 1
   fi
 else
