@@ -148,8 +148,8 @@ await test("Given the envelope rows, when PHASE_ENVELOPE and the options form ru
     400,
   );
   const last = full[full.length - 1];
-  assert.ok(last && last.length === 11 && last.every(Number.isFinite));
-  assert.ok(full[0]?.slice(0, 6).every(Number.isFinite) && Number.isNaN(full[0]?.[6]));
+  assert.ok(last?.length === 11 && last.every(Number.isFinite));
+  assert.ok(full[0]?.slice(0, 6).every(Number.isFinite) && Number.isNaN(full[0][6]));
 });
 
 await test("Given invalid input, when each function runs, then the usual Excel error comes back", (): void => {
