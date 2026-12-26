@@ -141,3 +141,80 @@ fn volume_shift_formulas() {
     let vt = translated_volume(&[0.25, 0.75], &[1.0e-6, 3.0e-6], 1.0e-4).expect("vt");
     close(vt, 1.0e-4 - (0.25 * 1.0e-6 + 0.75 * 3.0e-6), 1e-13);
 }
+
+fn ln_phi_of(mix: &Mixture<'_, f64>, x: &[f64], t: f64, p: f64, z: f64) -> Vec<f64> {
+    let mut work = [0.0; 3 * MIX_WORK];
+    let mut out = vec![0.0; x.len()];
+    ln_phi(mix, x, t, p, z, &mut work, &mut out).expect("ln phi");
+    out
+}
+
+fn root_of(mix: &Mixture<'_, f64>, x: &[f64], t: f64, p: f64, ph: Phase) -> f64 {
+    let mut work = [0.0; 3 * MIX_WORK];
+    let red = mixture_params(mix, x, t, &mut work).expect("params").reduced(t, p);
+    z_phase(Family::Pr, red.a, red.b, ph).expect("z")
+}
+
+/// `docs/methods/fugacity.md#saturation_pressure`: at the saturation pressure `ln phi` of the
+/// liquid root equals `ln phi` of the vapor root.
+#[test]
+fn saturation_pressure_equal_fugacity() {
+    let comps = pure();
+    let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
+    let x = [1.0];
+    let t = 150.0;
+    let p = ricemath_cubic_eos::fugacity::saturation_pressure(Family::Pr, &comps[0], t)
+        .expect("psat");
+    let zl = root_of(&mix, &x, t, p, Phase::Liquid);
+    let zv = root_of(&mix, &x, t, p, Phase::Vapor);
+    assert!(zl < zv);
+    let (l, v) = (ln_phi_of(&mix, &x, t, p, zl)[0], ln_phi_of(&mix, &x, t, p, zv)[0]);
+    assert!((l - v).abs() < 1e-8, "{l} {v}");
+}
+
+/// `docs/methods/flash.md#pt_flash`: `x_i phi_i(L) = y_i phi_i(V)` and `z_i = V y_i + (1 - V) x_i`.
+#[test]
+fn pt_flash_fixed_point_conditions() {
+    let comps = [
+        Component { tc: 190.6, pc: 4.6e6, omega: 0.011 },
+        Component { tc: 369.8, pc: 4.25e6, omega: 0.152 },
+    ];
+    let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
+    let z = [0.5, 0.5];
+    let (t, p) = (250.0, 2.0e6);
+    let (mut work, mut x, mut y) = ([0.0; 6 * 2 + 3 * MIX_WORK], [0.0; 2], [0.0; 2]);
+    let f = ricemath_cubic_eos::pt_flash(&mix, &z, t, p, &mut work, &mut x, &mut y).expect("flash");
+    assert_eq!(f.phase, ricemath_cubic_eos::FlashPhase::TwoPhase);
+    let (pl, pv) = (
+        ln_phi_of(&mix, &x, t, p, f.z_liquid),
+        ln_phi_of(&mix, &y, t, p, f.z_vapor),
+    );
+    for i in 0..2 {
+        close(f.v * y[i] + (1.0 - f.v) * x[i], z[i], 1e-9);
+        let lhs = x[i].ln() + pl[i];
+        let rhs = y[i].ln() + pv[i];
+        assert!((lhs - rhs).abs() < 1e-7, "{lhs} {rhs}");
+    }
+    // stability: the feed is unstable, so the tangent-plane test is negative
+    let mut w = [0.0; 6 * 2];
+    let mut out = [0.0; 2];
+    let s = ricemath_cubic_eos::fugacity::stability_test(&mix, &z, t, p, &mut w, &mut out)
+        .expect("stability");
+    assert!(s < 0.0);
+    // the distance at the feed itself is zero
+    let d = ricemath_cubic_eos::fugacity::tangent_plane_distance(&mix, &z, &z, t, p, &mut w)
+        .expect("tpd");
+    assert!(d.abs() < 1e-12);
+}
+
+/// `docs/methods/envelope.md#critical_point`: for one component the critical point is `Tc`, and
+/// the volume gives `Z_c` of the cubic's triple root.
+#[test]
+fn critical_point_of_pure_fluid() {
+    let comps = pure();
+    let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
+    let mut work = vec![0.0; ricemath_cubic_eos::envelope::critical_work_size(1)];
+    let cp = ricemath_cubic_eos::envelope::critical_point(&mix, &[1.0], &mut work).expect("cp");
+    close(cp.t, comps[0].tc, 1e-5);
+    close(cp.p, comps[0].pc, 1e-4);
+}
