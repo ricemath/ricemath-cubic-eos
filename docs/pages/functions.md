@@ -1653,7 +1653,7 @@ assert_eq!(summary.written, 4);
 
 **How it fits:** Use [`full_envelope_work_size`](#full_envelope_work_size) for storage or [`phase_envelope_with_options`](#phase_envelope_with_options) for a single regular segment.
 
-**Availability:** Rust, Go, C, C#, Java, Python, Perl, MATLAB, R, Fortran, COBOL and Excel (XLL) (C: `rm_cubiceos_full_phase_envelope`).
+**Availability:** Rust, Go, C, C#, Java, Python, Perl, MATLAB, R, Fortran, COBOL and Excel (XLL) (C: `rm_cubiceos_full_phase_envelope`). Ada does not have it: the Ada envelope package has no stop at a critical target and no golden-section refinement yet.
 
 **Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
 
