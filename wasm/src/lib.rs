@@ -863,16 +863,16 @@ mod tests {
         let ecs = [Component { tc: f(190.56), pc: f(4.5992e6), omega: f(0.0114) }, Component { tc: f(425.125), pc: f(3.796e6), omega: f(0.201) }];
         let Ok(em_mix) = Mixture::new(Family::Pr, &ecs, &[]) else { return Vec::new() };
         let ez = s::<T>(&[0.4, 0.6]);
-        let flat = |pts: &[EnvelopePoint<T>], inc: &[T], w: usize| { let mut r = Vec::new(); for q in pts.iter().take(w) { r.extend([q.t.to_f64(), q.p.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64()]); } r.extend(inc.iter().take(2 * w).map(|q| q.to_f64())); r };
+        let flat = |pts: &[EnvelopePoint<T>], inc: &[T], w: usize, n: usize| { let mut r = Vec::new(); for q in pts.iter().take(w) { r.extend([q.t.to_f64(), q.p.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64()]); } r.extend(inc.iter().take(n * w).map(|q| q.to_f64())); r };
         let mut pts = vec![EnvelopePoint::<T>::default(); 8];
         let mut inc = vec![T::ZERO; 16];
         let mut ew = vec![T::ZERO; envelope::full_envelope_work_size(2)];
-        let pe = envelope::phase_envelope(&em_mix, &ez, f(250.0), &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written)); r });
+        let pe = envelope::phase_envelope(&em_mix, &ez, f(250.0), &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written, 2)); r });
         all.push((a(&[&em, &xs, &[250.0, 8.0]]), pe));
         let mut pts = vec![EnvelopePoint::<T>::default(); 8];
         let mut inc = vec![T::ZERO; 16];
         let o = EnvelopeOptions { branch: EnvelopeBranch::Dew, step: f(0.03125), points: 8 };
-        let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written)); r });
+        let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written, 2)); r });
         all.push((a(&[&em, &xs, &[250.0, 1.0, 0.03125, 8.0]]), pw));
         let pm = [2.0, 1.0, 190.6, 4.6e6, 0.011, 0.0];
         let pcs = [Component { tc: f(190.6), pc: f(4.6e6), omega: f(0.011) }];
@@ -885,7 +885,7 @@ mod tests {
         let mut pts = vec![EnvelopePoint::<T>::default(); 801];
         let mut inc = vec![T::ZERO; 1602];
         let fo = FullEnvelopeOptions { step: f(0.03125), points: 400 };
-        let fu = envelope::full_phase_envelope(&pure, &[T::ONE], f(140.0), fo, &mut vec![T::ZERO; envelope::full_envelope_work_size(1)], &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![cnt(q.written), cnt(q.critical_index), c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
+        let fu = envelope::full_phase_envelope(&pure, &[T::ONE], f(140.0), fo, &mut vec![T::ZERO; envelope::full_envelope_work_size(1)], &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![cnt(q.written), cnt(q.critical_index), c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written, 1)); r });
         all.push((a(&[&pm, &[1.0], &[140.0, 0.03125, 400.0]]), fu));
         all
     }
