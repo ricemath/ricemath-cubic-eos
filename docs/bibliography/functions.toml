@@ -92,15 +92,15 @@ method = "docs/methods/kernel.md#batch_kernel"
 note = "reports which lane kernel is compiled in and active"
 
 ["bubble_pressure"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#bubble_pressure"
 
 ["critical_point"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/envelope.md#critical_point"
 
 ["critical_point_from"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/envelope.md#critical_point_from"
 
 ["critical_work_size"]
@@ -108,7 +108,7 @@ kind = "definition"
 method = "docs/methods/envelope.md#critical_work_size"
 
 ["dew_pressure"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#dew_pressure"
 
 ["full_envelope_work_size"]
@@ -116,7 +116,7 @@ kind = "definition"
 method = "docs/methods/envelope.md#full_envelope_work_size"
 
 ["full_phase_envelope"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/envelope.md#full_phase_envelope"
 
 ["huron_vidal_params"]
@@ -191,7 +191,7 @@ kind = "derived"
 method = "docs/methods/eos.md#omega_b"
 
 ["ph_flash"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/flash_energy.md#ph_flash"
 
 ["phase_compositions"]
@@ -203,11 +203,11 @@ refs = [
 ]
 
 ["phase_envelope"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/envelope.md#phase_envelope"
 
 ["phase_envelope_with_options"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/envelope.md#phase_envelope_with_options"
 
 ["pressure_alpha"]
@@ -223,15 +223,15 @@ kind = "same-as"
 of = "pressure_alpha"
 
 ["ps_flash"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/flash_energy.md#ps_flash"
 
 ["pt_flash"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/flash.md#pt_flash"
 
 ["pt_flash_stable"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/flash_stable.md#pt_flash_stable"
 
 ["pure_a"]
@@ -304,7 +304,7 @@ kind = "derived"
 method = "docs/methods/residual.md#residual_gibbs"
 
 ["saturation_pressure"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#saturation_pressure"
 
 ["saturation_pressure_propagate"]
@@ -316,7 +316,7 @@ kind = "same-as"
 of = "saturation_pressure"
 
 ["saturation_temperature"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#saturation_temperature"
 
 ["saturation_temperature_propagate"]
@@ -328,7 +328,7 @@ kind = "same-as"
 of = "saturation_temperature"
 
 ["saturation_z"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#saturation_z"
 
 ["saturation_z_propagate"]
@@ -340,11 +340,11 @@ kind = "same-as"
 of = "saturation_z"
 
 ["stability_test"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#stability_test"
 
 ["tangent_plane_distance"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/fugacity.md#tangent_plane_distance"
 
 ["vdw_asym_params"]

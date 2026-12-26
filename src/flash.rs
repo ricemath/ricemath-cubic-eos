@@ -217,6 +217,7 @@ fn single<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/flash.md#pt_flash`.
+/// - This crate derives the method; see the method page.
 pub fn pt_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

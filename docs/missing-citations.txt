@@ -5,33 +5,11 @@ alpha_derivs_propagate	same as alpha_derivs, which is incomplete
 alpha_derivs_u	same as alpha_derivs, which is incomplete
 alpha_propagate	same as alpha, which is incomplete
 alpha_u	same as alpha, which is incomplete
-bubble_pressure	textbook; no source read
-critical_point	derived in the module doc, but the full derivation is not written here
-critical_point_from	derived in the module doc, but the full derivation is not written here
-dew_pressure	textbook; no source read
 Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-full_phase_envelope	derived in the module doc, but the full derivation is not written here
 m_factor	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 m_factor_batch	same as m_factor, which is incomplete
 m_factor_propagate	same as m_factor, which is incomplete
 m_factor_u	same as m_factor, which is incomplete
-phase_envelope	derived in the module doc, but the full derivation is not written here
-phase_envelope_with_options	derived in the module doc, but the full derivation is not written here
-ph_flash	derived in the module doc, but the full derivation is not written here
-ps_flash	derived in the module doc, but the full derivation is not written here
-pt_flash	successive substitution; textbook, no source read (the book is not in the register)
-pt_flash_stable	derived in the module doc, but the derivation of the acceleration and Newton steps is not written in full
-saturation_pressure	equal-fugacity condition is textbook; no source read; derivation of the iteration not written
-saturation_pressure_propagate	same as saturation_pressure, which is incomplete
-saturation_pressure_u	same as saturation_pressure, which is incomplete
-saturation_temperature	equal-fugacity condition is textbook; no source read
-saturation_temperature_propagate	same as saturation_temperature, which is incomplete
-saturation_temperature_u	same as saturation_temperature, which is incomplete
-saturation_z	textbook; no source read
-saturation_z_propagate	same as saturation_z, which is incomplete
-saturation_z_u	same as saturation_z, which is incomplete
-stability_test	textbook two-trial test; no source read
-tangent_plane_distance	textbook concept; no source read; derivation not written
 wilson_bubble_pressure	algorithm of this crate; no source read; convergence not proved here
 wilson_bubble_temperature	algorithm of this crate; no source read; convergence not proved here
 wilson_dew_pressure	algorithm of this crate; no source read; convergence not proved here

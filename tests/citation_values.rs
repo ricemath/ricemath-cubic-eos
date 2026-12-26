@@ -55,13 +55,21 @@ fn z_roots_satisfy_pressure_equation() {
         assert!(r.count >= 1);
         for &z in &r.z[..r.count] {
             assert!(z > b);
-            close(1.0 / (z - b) - a / ((z + d1 * b) * (z + d2 * b)), 1.0, 1e-10);
+            close(
+                1.0 / (z - b) - a / ((z + d1 * b) * (z + d2 * b)),
+                1.0,
+                1e-10,
+            );
         }
     }
 }
 
 fn pure() -> [Component<f64>; 1] {
-    [Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }]
+    [Component {
+        tc: 190.6,
+        pc: 4.6e6,
+        omega: 0.011,
+    }]
 }
 
 fn gibbs_at(mix: &Mixture<'_, f64>, x: &[f64], t: f64, p: f64) -> f64 {
@@ -100,8 +108,16 @@ fn residual_properties_follow_the_derivation() {
 #[test]
 fn mixture_ln_phi_sums_to_gibbs() {
     let comps = [
-        Component { tc: 190.6, pc: 4.6e6, omega: 0.011 },
-        Component { tc: 305.3, pc: 4.87e6, omega: 0.099 },
+        Component {
+            tc: 190.6,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 305.3,
+            pc: 4.87e6,
+            omega: 0.099,
+        },
     ];
     let kij = [0.0, 0.03, 0.03, 0.0];
     let mix = Mixture::new(Family::Pr, &comps, &kij).expect("mix");
@@ -137,7 +153,11 @@ fn pressure_at_root_volume_returns_p() {
 /// `docs/methods/volume.md#ln_phi_shift`: the shift is `-c P / (R T)`; `v_t = v - sum x_i c_i`.
 #[test]
 fn volume_shift_formulas() {
-    close(ln_phi_shift(2.0e-6, 300.0, 1.0e6).expect("s"), -(2.0e-6 * 1.0e6) / (R * 300.0), 1e-14);
+    close(
+        ln_phi_shift(2.0e-6, 300.0, 1.0e6).expect("s"),
+        -(2.0e-6 * 1.0e6) / (R * 300.0),
+        1e-14,
+    );
     let vt = translated_volume(&[0.25, 0.75], &[1.0e-6, 3.0e-6], 1.0e-4).expect("vt");
     close(vt, 1.0e-4 - (0.25 * 1.0e-6 + 0.75 * 3.0e-6), 1e-13);
 }
@@ -151,7 +171,9 @@ fn ln_phi_of(mix: &Mixture<'_, f64>, x: &[f64], t: f64, p: f64, z: f64) -> Vec<f
 
 fn root_of(mix: &Mixture<'_, f64>, x: &[f64], t: f64, p: f64, ph: Phase) -> f64 {
     let mut work = [0.0; 3 * MIX_WORK];
-    let red = mixture_params(mix, x, t, &mut work).expect("params").reduced(t, p);
+    let red = mixture_params(mix, x, t, &mut work)
+        .expect("params")
+        .reduced(t, p);
     z_phase(Family::Pr, red.a, red.b, ph).expect("z")
 }
 
@@ -163,12 +185,15 @@ fn saturation_pressure_equal_fugacity() {
     let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
     let x = [1.0];
     let t = 150.0;
-    let p = ricemath_cubic_eos::fugacity::saturation_pressure(Family::Pr, &comps[0], t)
-        .expect("psat");
+    let p =
+        ricemath_cubic_eos::fugacity::saturation_pressure(Family::Pr, &comps[0], t).expect("psat");
     let zl = root_of(&mix, &x, t, p, Phase::Liquid);
     let zv = root_of(&mix, &x, t, p, Phase::Vapor);
     assert!(zl < zv);
-    let (l, v) = (ln_phi_of(&mix, &x, t, p, zl)[0], ln_phi_of(&mix, &x, t, p, zv)[0]);
+    let (l, v) = (
+        ln_phi_of(&mix, &x, t, p, zl)[0],
+        ln_phi_of(&mix, &x, t, p, zv)[0],
+    );
     assert!((l - v).abs() < 1e-8, "{l} {v}");
 }
 
@@ -176,8 +201,16 @@ fn saturation_pressure_equal_fugacity() {
 #[test]
 fn pt_flash_fixed_point_conditions() {
     let comps = [
-        Component { tc: 190.6, pc: 4.6e6, omega: 0.011 },
-        Component { tc: 369.8, pc: 4.25e6, omega: 0.152 },
+        Component {
+            tc: 190.6,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 369.8,
+            pc: 4.25e6,
+            omega: 0.152,
+        },
     ];
     let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
     let z = [0.5, 0.5];
@@ -225,13 +258,26 @@ fn critical_point_of_pure_fluid() {
 fn phase_envelope_points_satisfy_equations() {
     use ricemath_cubic_eos::envelope::{EnvelopePoint, phase_envelope};
     let comps = [
-        Component { tc: 190.6, pc: 4.6e6, omega: 0.011 },
-        Component { tc: 369.8, pc: 4.25e6, omega: 0.152 },
+        Component {
+            tc: 190.6,
+            pc: 4.6e6,
+            omega: 0.011,
+        },
+        Component {
+            tc: 369.8,
+            pc: 4.25e6,
+            omega: 0.152,
+        },
     ];
     let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
     let z = [0.5, 0.5];
     let mut work = vec![0.0; 4096];
-    let mut pts = [EnvelopePoint { t: 0.0, p: 0.0, z_liquid: 0.0, z_vapor: 0.0 }; 4];
+    let mut pts = [EnvelopePoint {
+        t: 0.0,
+        p: 0.0,
+        z_liquid: 0.0,
+        z_vapor: 0.0,
+    }; 4];
     let mut inc = [0.0; 8];
     let s = phase_envelope(&mix, &z, 250.0, &mut work, &mut pts, &mut inc).expect("envelope");
     assert!(s.written >= 2);

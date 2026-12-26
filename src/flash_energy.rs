@@ -329,6 +329,7 @@ fn run<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/flash_energy.md#ph_flash`.
+/// - This crate derives the method; see the method page.
 pub fn ph_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -380,6 +381,7 @@ pub fn ph_flash<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/flash_energy.md#ps_flash`.
+/// - This crate derives the method; see the method page.
 pub fn ps_flash<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
