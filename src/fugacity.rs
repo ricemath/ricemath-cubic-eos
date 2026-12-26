@@ -981,7 +981,7 @@ fn sat_comp<T: Float>(x: &[T; 4]) -> crate::eos::Component<T> {
 ///
 /// # References
 ///
-/// Same method as [`saturation_pressure`]; no separate source.
+/// Same method as `saturation_pressure`; no separate source.
 pub fn saturation_pressure_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -1022,7 +1022,7 @@ pub fn saturation_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`saturation_pressure`]; no separate source.
+/// Same method as `saturation_pressure`; no separate source.
 pub fn saturation_pressure_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,
@@ -1092,7 +1092,7 @@ fn zfield<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`saturation_z`]; no separate source.
+/// Same method as `saturation_z`; no separate source.
 pub fn saturation_z_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -1138,7 +1138,7 @@ pub fn saturation_z_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`saturation_z`]; no separate source.
+/// Same method as `saturation_z`; no separate source.
 pub fn saturation_z_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,
@@ -1215,7 +1215,7 @@ fn sat_temp_point(
 ///
 /// # References
 ///
-/// Same method as [`saturation_temperature`]; no separate source.
+/// Same method as `saturation_temperature`; no separate source.
 pub fn saturation_temperature_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -1276,7 +1276,7 @@ pub fn saturation_temperature_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`saturation_temperature`]; no separate source.
+/// Same method as `saturation_temperature`; no separate source.
 pub fn saturation_temperature_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,

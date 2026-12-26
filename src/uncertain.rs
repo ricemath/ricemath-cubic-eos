@@ -41,6 +41,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and [`crate::uncertain::Uncertain`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measurednew`.
+    /// - This crate defines the method; see the method page.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev("", std_dev)?;
         Ok(Self { value, std_dev })
@@ -63,6 +68,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and [`crate::uncertain::Uncertain`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -88,6 +98,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and [`crate::uncertain::Uncertain`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -110,6 +125,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and [`crate::uncertain::Uncertain`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

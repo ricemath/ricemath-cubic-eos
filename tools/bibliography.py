@@ -335,7 +335,7 @@ def reference_lines(name: str, functions: Table, works: Table) -> list[str] | No
     if entry is None:
         return None
     if entry.get("kind") == "same-as":
-        return [f"Same method as [`{entry['of']}`]; no separate source."]
+        return [f"Same method as `{entry['of']}`; no separate source."]
     lines = [f"Method: `{entry['method']}`."]
     for ref in entry.get("refs", []):
         work = works[ref["work"]]
@@ -425,13 +425,15 @@ def functions_page(ctx: Table) -> str | None:
     text = re.sub(
         r"^\*\*Sources:\*\*.*\n\n?", "", page.read_text(encoding="utf-8"), flags=re.MULTILINE
     )
-    parts = re.split(r"(?m)^(?=### )", text)
+    cut = text.rfind("\n---\n")
+    body, footer = (text[:cut + 1], text[cut + 1:]) if cut >= 0 else (text, "")
+    parts = re.split(r"(?m)^(?=### )", body)
     for index, part in enumerate(parts):
         title = re.match(r"### (\S+)", part)
         line = sources_line(title.group(1), ctx) if title else None
         if line:
             parts[index] = f"{part.rstrip(chr(10))}\n\n{line}\n\n"
-    return "".join(parts)
+    return "".join(parts) + footer
 
 
 def apply_rustdoc(text: str, targets: list[tuple[str, int]], ctx: Table) -> str:

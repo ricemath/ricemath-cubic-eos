@@ -28,6 +28,11 @@ pub use kernel::batch_kernel;
 /// [`batch_kernel`] names the kernel in use.
 ///
 /// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Method: `docs/methods/kernel.md#force_scalar_kernel`.
+/// - This crate defines the method; see the method page.
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
@@ -70,7 +75,7 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
     }
 }
 
-/// [`m_factor`](crate::m_factor) for each element of `omega`; lane `i` of `out` is the
+/// [`m_factor`](crate::eos::m_factor) for each element of `omega`; lane `i` of `out` is the
 /// scalar result for `omega[i]`.
 ///
 /// # Usage
@@ -93,9 +98,13 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
 ///
 /// # See also
 ///
-/// [`m_factor`](crate::m_factor) is the single-value function.
+/// [`m_factor`](crate::eos::m_factor) is the single-value function.
 ///
 /// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Same method as `m_factor`; no separate source.
 pub fn m_factor_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -108,7 +117,7 @@ pub fn m_factor_batch<T: Float>(
     Ok(())
 }
 
-/// [`alpha`](crate::alpha()) for each pair `(omega[i], tr[i])`.
+/// [`alpha`](crate::eos::alpha) for each pair `(omega[i], tr[i])`.
 ///
 /// # Usage
 ///
@@ -130,9 +139,13 @@ pub fn m_factor_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`alpha`](crate::alpha()) is the single-value function.
+/// [`alpha`](crate::eos::alpha) is the single-value function.
 ///
 /// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Same method as `alpha`; no separate source.
 pub fn alpha_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -151,7 +164,7 @@ pub fn alpha_batch<T: Float>(
     Ok(())
 }
 
-/// [`ln_phi_shift`](crate::ln_phi_shift) for each triple `(c[i], t[i], p[i])`.
+/// [`ln_phi_shift`](crate::volume::ln_phi_shift) for each triple `(c[i], t[i], p[i])`.
 ///
 /// # Usage
 ///
@@ -173,9 +186,13 @@ pub fn alpha_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`ln_phi_shift`](crate::ln_phi_shift) is the single-value function.
+/// [`ln_phi_shift`](crate::volume::ln_phi_shift) is the single-value function.
 ///
 /// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_batch<T: Float>(
     c: &[T],
     t: &[T],
