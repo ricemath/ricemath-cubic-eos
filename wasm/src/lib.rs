@@ -874,15 +874,19 @@ mod tests {
         let o = EnvelopeOptions { branch: EnvelopeBranch::Dew, step: f(0.03125), points: 8 };
         let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written)); r });
         all.push((a(&[&em, &xs, &[250.0, 1.0, 0.03125, 8.0]]), pw));
-        let cr = envelope::critical_point(&em_mix, &ez, &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
-        all.push((a(&[&em, &xs]), cr));
-        let cf = envelope::critical_point_from(&em_mix, &ez, (f(400.0), f(7e6)), &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
-        all.push((a(&[&em, &xs, &[400.0, 7e6]]), cf));
-        let mut pts = vec![EnvelopePoint::<T>::default(); 17];
-        let mut inc = vec![T::ZERO; 34];
-        let fo = FullEnvelopeOptions { step: f(0.03125), points: 8 };
-        let fu = envelope::full_phase_envelope(&em_mix, &ez, f(250.0), fo, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![cnt(q.written), cnt(q.critical_index), c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
-        all.push((a(&[&em, &xs, &[250.0, 0.03125, 8.0]]), fu));
+        let pm = [2.0, 1.0, 190.6, 4.6e6, 0.011, 0.0];
+        let pcs = [Component { tc: f(190.6), pc: f(4.6e6), omega: f(0.011) }];
+        let Ok(pure) = Mixture::new(Family::Pr, &pcs, &[]) else { return Vec::new() };
+        let mut cw = vec![T::ZERO; envelope::critical_work_size(1)];
+        let cr = envelope::critical_point(&pure, &[T::ONE], &mut cw).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
+        all.push((a(&[&pm, &[1.0]]), cr));
+        let cf = envelope::critical_point_from(&pure, &[T::ONE], (f(200.0), f(1.2e-4)), &mut cw).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
+        all.push((a(&[&pm, &[1.0], &[200.0, 1.2e-4]]), cf));
+        let mut pts = vec![EnvelopePoint::<T>::default(); 801];
+        let mut inc = vec![T::ZERO; 1602];
+        let fo = FullEnvelopeOptions { step: f(0.03125), points: 400 };
+        let fu = envelope::full_phase_envelope(&pure, &[T::ONE], f(140.0), fo, &mut vec![T::ZERO; envelope::full_envelope_work_size(1)], &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![cnt(q.written), cnt(q.critical_index), c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
+        all.push((a(&[&pm, &[1.0], &[140.0, 0.03125, 400.0]]), fu));
         all
     }
     fn cnt(n: usize) -> f64 {
