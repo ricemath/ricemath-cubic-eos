@@ -121,6 +121,9 @@ await test("Given native results, when bound functions replay, then bits and map
   ];
   alphaFamily.push("mixture_pressure_alpha", "mixture_z_alpha", "mixture_ln_phi_alpha");
   alphaFamily.push("ge_params", "ge_ln_phi", "kij_value", "pt_flash_stable");
+  // The energy flash, critical point and envelope functions are replayed by energy_envelope.test.ts.
+  alphaFamily.push("ph_flash", "ps_flash", "critical_point", "critical_point_from");
+  alphaFamily.push("phase_envelope", "phase_envelope_with_options", "full_phase_envelope");
   for (const name of Object.keys(functions))
     if (!alphaFamily.includes(name) && !/^(component|familyCode|invalid|form)$/.test(name))
       assert.ok(seen.has(name), `no replay for ${name}`);

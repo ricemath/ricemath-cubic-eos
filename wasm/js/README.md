@@ -123,8 +123,15 @@ Types: a `Component` is `{ tc, pc, omega }`, with `tc` in K, `pc` in Pa and `ome
 | [`saturationTemperature`](#saturationtemperature) | Finds the boiling temperature of a pure substance at a pressure. |
 | [`bubblePressure`](#bubblepressure) | Finds the pressure where the first vapor forms from a liquid mixture. |
 | [`dewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. |
+| [`phFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
+| [`psFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
+| [`phaseEnvelope`](#phaseenvelope) | Follows a chosen number of points where a fixed liquid mixture begins to form vapor. |
+| [`phaseEnvelopeWithOptions`](#phaseenvelopewithoptions) | Follows part of a bubble or dew curve, with a chosen direction, step size and number of points. |
+| [`criticalPoint`](#criticalpoint) | Finds the temperature, pressure and molar volume where the two phases of a mixture become identical. |
+| [`criticalPointFrom`](#criticalpointfrom) | Finds the critical point of a mixture from your temperature and volume estimate. |
+| [`fullPhaseEnvelope`](#fullphaseenvelope) | Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure. |
 
-Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: deltas, new, family, components, count, kij, reduced, log_term, ln_z_minus_b, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 The examples below share this setup. The text block after each example is its real output.
 
@@ -1379,6 +1386,90 @@ show(m.f64.dewPressure(mix, [0.05, 0.95], 300));
 - **Result:** The vapor fraction, the roots and the iteration count, the phase code, and the liquid and vapor compositions. A feed that the stability check finds stable gives a single phase, a vapor fraction that is not a number, and the feed as both compositions.
 
 - **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, a property is not available, or the stability check or the split does not converge within 500 steps.
+
+### `phFlash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+- **Call:** `m.f64.phFlash(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash`. The member `m.f32.phFlash` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; the feed amounts `z`; `cp`, the heat-capacity coefficients of all substances in one list (the same count for each substance); `ref`, four values for each substance (reference temperature in K, reference pressure in Pa, reference enthalpy in J/mol and reference entropy in J/(mol K)); `p` (Pa); `target`, the molar enthalpy in J/mol; and `tMin` and `tMax` (K), the search limits, finite and above 0, with `tMin` below `tMax`.
+
+- **Result:** The temperature `t` in K, the phase code, the vapor space `v`, the compressibility factors `z_liquid` and `z_vapor`, the iteration count, and the compositions `x` and `y`.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `psFlash`
+
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+- **Call:** `m.f64.psFlash(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash`. The member `m.f32.psFlash` has the same form and rounds each input to f32 first.
+
+- **Inputs:** The same as `phFlash`, but `target` is the molar entropy in J/(mol K).
+
+- **Result:** The temperature `t` in K, the phase code, the vapor space `v`, the compressibility factors `z_liquid` and `z_vapor`, the iteration count, and the compositions `x` and `y`.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `phaseEnvelope`
+
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+- **Call:** `m.f64.phaseEnvelope(mix: Mixture, z: Values, t: number, points: number): Envelope`. The member `m.f32.phaseEnvelope` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; the feed amounts `z`; the seed temperature `t` (K), finite and above 0; and `points`, the number of points (1 to 1024, with at most 8192 composition values in all).
+
+- **Result:** The count `written`, the point numbers `max_temperature` and `max_pressure`, the list `points` (temperature, pressure, `z_liquid` and `z_vapor` for each point) and the list `incipient` (the composition of the new phase, n values for each point).
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `phaseEnvelopeWithOptions`
+
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+- **Call:** `m.f64.phaseEnvelopeWithOptions(mix: Mixture, z: Values, t: number, branch: number, step: number, points: number): Envelope`. The member `m.f32.phaseEnvelopeWithOptions` has the same form and rounds each input to f32 first.
+
+- **Inputs:** The same as `phaseEnvelope`, plus `branch` (0 for bubble, 1 for dew) and `step`, the finite step of the continuation, not zero, with an absolute value of 1 or less.
+
+- **Result:** The same as `phaseEnvelope`.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `criticalPoint`
+
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+- **Call:** `m.f64.criticalPoint(mix: Mixture, z: Values): CriticalPoint`. The member `m.f32.criticalPoint` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture and the feed amounts `z`, finite and positive.
+
+- **Result:** The critical temperature `t` in K, the pressure `p` in Pa and the volume `v` in m³/mol.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `criticalPointFrom`
+
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+- **Call:** `m.f64.criticalPointFrom(mix: Mixture, z: Values, guessT: number, guessV: number): CriticalPoint`. The member `m.f32.criticalPointFrom` has the same form and rounds each input to f32 first.
+
+- **Inputs:** The same as `criticalPoint`, plus an estimate of the temperature `guessT` (K) and the molar volume `guessV` (m³/mol), finite and above 0.
+
+- **Result:** The critical temperature `t` in K, the pressure `p` in Pa and the volume `v` in m³/mol.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
+
+### `fullPhaseEnvelope`
+
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+- **Call:** `m.f64.fullPhaseEnvelope(mix: Mixture, z: Values, t: number, step: number, points: number): FullEnvelope`. The member `m.f32.fullPhaseEnvelope` has the same form and rounds each input to f32 first.
+
+- **Inputs:** A valid mixture; the feed amounts `z`; a seed temperature `t` (K) below the critical point; `step`, finite, above 0 and 1 or less; and `points` for each branch (the call needs 2 × `points` + 1 points of room, at most 1024).
+
+- **Result:** The count `written`, the number `critical_index`, the lists `critical` (t, p, v), `max_temperature` and `max_pressure` (t, p, `z_liquid`, `z_vapor`), and the lists `points` and `incipient` as for `phaseEnvelope`.
+
+- **Errors:** The call throws `CubicEosError`, with `code` `invalid_input`, `no_value` or `no_convergence`. Cause: An input is not valid, the target has no solution between the limits, or the iteration does not converge.
 
 ### `alphaDerivs`
 

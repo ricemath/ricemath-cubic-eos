@@ -21,12 +21,12 @@ function change(root: string, file: string, from: string, to: string): void {
   assert.ok(text.includes(from));
   writeFileSync(target, text.replace(from, to));
 }
-await test("Given JSDoc, when metadata is checked, then 49 plain and 19 _U functions match", (): void => {
+await test("Given JSDoc, when metadata is checked, then 56 plain and 19 _U functions match", (): void => {
   assert.equal(run(process.cwd(), "functions-json", "--check").status, 0);
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.length, 68);
+  assert.equal(metadata.functions.length, 75);
   assert.equal(metadata.functions.filter((f): boolean => f.id.endsWith("_U")).length, 19);
   assert.ok(metadata.functions.some((f): boolean => f.result.dimensionality === "matrix"));
 });
