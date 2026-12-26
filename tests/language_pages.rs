@@ -7,6 +7,13 @@ const PAGES: [(&str, &[&str]); 6] = [
     (
         "wasm/js/README.md",
         &[
+            "critical_point",
+            "critical_point_from",
+            "full_phase_envelope",
+            "ph_flash",
+            "phase_envelope",
+            "phase_envelope_with_options",
+            "ps_flash",
             "ln_phi_alpha",
             "mixture_ln_phi_alpha",
             "mixture_pressure_alpha",
