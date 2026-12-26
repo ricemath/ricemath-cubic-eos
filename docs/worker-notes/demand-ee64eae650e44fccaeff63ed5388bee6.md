@@ -1,0 +1,1 @@
+- Task: cut added lines to <=3000 (bloat). Inspect Ada bodies for dup.
