@@ -26,12 +26,18 @@ fn each_job_tests_the_unpacked_package() {
     let jobs = jobs();
     assert_eq!(jobs.len(), 3);
     for (name, body) in &jobs {
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}");
         assert!(body.contains("unpacked"), "{name}");
         assert!(body.contains("LIB_CRATE"), "{name}");
     }
-    let (_, emulated) = jobs.iter().find(|(n, _)| n == "emulated").expect("emulated job");
+    let (_, emulated) = jobs
+        .iter()
+        .find(|(n, _)| n == "emulated")
+        .expect("emulated job");
     assert!(emulated.contains("CROSS_CONFIG"));
     assert!(emulated.contains("cross test --release --target"));
 }
@@ -50,7 +56,10 @@ fn native_and_alpine_check_one_crate_file() {
 #[test]
 fn windows_path_goes_through_cygpath() {
     let jobs = jobs();
-    let (_, native) = jobs.iter().find(|(n, _)| n == "native").expect("native job");
+    let (_, native) = jobs
+        .iter()
+        .find(|(n, _)| n == "native")
+        .expect("native job");
     assert!(native.contains("cygpath -u"));
     assert!(native.contains("\"$RUNNER_OS\" = Windows"));
 }

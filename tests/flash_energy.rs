@@ -413,4 +413,3 @@ fn given_pure_feed_with_zero_component_when_in_dome_then_inactive_data_has_no_ef
         assert_eq!(got.flash.iterations, 0);
     }
 }
-

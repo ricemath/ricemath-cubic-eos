@@ -169,7 +169,6 @@ fn stable_and_zero_support() {
     }
 }
 
-
 /// Given a nonconvergent stability trial, when flashed, then its error passes through.
 #[test]
 fn stability_failure_propagates() {

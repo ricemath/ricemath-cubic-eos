@@ -1,6 +1,5 @@
 //! Tests of the asymmetric, temperature-dependent kij and the Huron-Vidal and Wong-Sandler rules.
 
-
 use ricemath_cubic_eos::mixing_ge::{
     GE_WORK, GeParams, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
     wong_sandler_params,
@@ -270,4 +269,3 @@ fn huron_vidal_rejects_nonpositive_a() {
     let r = huron_vidal_params(&mix, &[0.5, 0.5], 300.0, 1e9, &[0.0; 2], &mut w);
     assert!(matches!(r, Err(Error::NoValue { .. })));
 }
-
