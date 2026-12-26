@@ -78,7 +78,7 @@ func TestFullPhaseEnvelope(t *testing.T) {
 		t.Fatal(err)
 	}
 	z := []float64{0.4, 0.6}
-	var maxima [][2]float64
+	maxima := make([][2]float64, 0, 2)
 	for _, step := range []float64{1.0 / 32, 1.0 / 64} {
 		points, inc := make([]EnvelopePoint[float64], 801), make([]float64, 1602)
 		work := make([]float64, FullEnvelopeWorkSize(2))

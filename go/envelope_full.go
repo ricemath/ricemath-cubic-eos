@@ -136,7 +136,18 @@ func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelo
 	}
 	nb, nd := ends[0], ends[1]
 	total := nb + 1 + nd
-	dewOut, dewInc := out[nb+1:nb+1+nd], incipient[(nb+1)*n:(nb+1+nd)*n]
+	reverseDew(out[nb+1:nb+1+nd], incipient[(nb+1)*n:(nb+1+nd)*n], n)
+	zc := cp.P * cp.V / (fromF64[T](GasConstant) * cp.T)
+	out[nb] = EnvelopePoint[T]{cp.T, cp.P, zc, zc}
+	for i, f := range z {
+		incipient[nb*n+i] = f / sum
+	}
+	return s.extrema(mix, z, sum, cp, nb, total, out, incipient)
+}
+
+// reverseDew puts the dew samples and their incipient rows in reverse order.
+func reverseDew[T Float](dewOut []EnvelopePoint[T], dewInc []T, n int) {
+	nd := len(dewOut)
 	for i, j := 0, nd-1; i < j; i, j = i+1, j-1 {
 		dewOut[i], dewOut[j] = dewOut[j], dewOut[i]
 	}
@@ -145,12 +156,6 @@ func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelo
 			dewInc[i*n+k], dewInc[(nd-1-i)*n+k] = dewInc[(nd-1-i)*n+k], dewInc[i*n+k]
 		}
 	}
-	zc := cp.P * cp.V / (fromF64[T](GasConstant) * cp.T)
-	out[nb] = EnvelopePoint[T]{cp.T, cp.P, zc, zc}
-	for i, f := range z {
-		incipient[nb*n+i] = f / sum
-	}
-	return s.extrema(mix, z, sum, cp, nb, total, out, incipient)
 }
 
 func (s *envNewton[T]) extrema(mix *Mixture[T], z []T, sum T, cp CriticalResult[T], nb, total int, out []EnvelopePoint[T], incipient []T) (FullEnvelopeSummary[T], error) {

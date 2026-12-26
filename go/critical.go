@@ -135,6 +135,14 @@ func criticalResiduals[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T
 			w.s[i*n+j], w.s[j*n+i] = v, v
 		}
 	}
+	return criticalCubic(mix, t, vol, w)
+}
+
+// criticalCubic diagonalises the scaled Hessian in w.s and gives its smallest eigenvalue and the
+// cubic form along the matching eigenvector.
+func criticalCubic[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T, error) {
+	n := len(w.z)
+	chemAt := func(dst []T) error { return chem(mix, w.nv, t, vol, w.xs, w.mw, dst) }
 	jacobi(w.s, w.vecs, n)
 	k := 0
 	for i := 1; i < n; i++ {
@@ -184,6 +192,19 @@ func criticalResiduals[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T
 	return l, c, err
 }
 
+// jacobian2 gives the forward-difference Jacobian of res at x.
+func jacobian2[T Float](res func([2]T) (T, T, error), x [2]T, f1, f2, h T) (j11, j12, j21, j22 T, err error) {
+	a1, a2, err := res([2]T{x[0] + h, x[1]})
+	if err != nil {
+		return 0, 0, 0, 0, err
+	}
+	b1, b2, err := res([2]T{x[0], x[1] + h})
+	if err != nil {
+		return 0, 0, 0, 0, err
+	}
+	return (a1 - f1) / h, (b1 - f1) / h, (a2 - f2) / h, (b2 - f2) / h, nil
+}
+
 func newtonCritical[T Float](mix *Mixture[T], x *[2]T, w *critWork[T]) error {
 	res := func(x [2]T) (T, T, error) { return criticalResiduals(mix, exp(x[0]), exp(x[1]), w) }
 	f1, f2, err := res(*x)
@@ -197,15 +218,10 @@ func newtonCritical[T Float](mix *Mixture[T], x *[2]T, w *critWork[T]) error {
 	tol := cbrt(epsilon[T]())
 	const limit = 0.1
 	for iter := 0; iter < 200; iter++ {
-		a1, a2, err := res([2]T{x[0] + h, x[1]})
+		j11, j12, j21, j22, err := jacobian2(res, *x, f1, f2, h)
 		if err != nil {
 			return err
 		}
-		b1, b2, err := res([2]T{x[0], x[1] + h})
-		if err != nil {
-			return err
-		}
-		j11, j12, j21, j22 := (a1-f1)/h, (b1-f1)/h, (a2-f2)/h, (b2-f2)/h
 		det := j11*j22 - j12*j21
 		if det == 0 || !isFinite(det) {
 			return criticalFailed()
