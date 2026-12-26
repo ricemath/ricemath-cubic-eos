@@ -371,14 +371,16 @@ func PhaseEnvelopeWithOptions[T Float](mix *Mixture[T], z []T, t0 T, options Env
 	}
 	s := &envNewton[T]{matrix: parts[0], r: parts[1], trial: parts[2], trialR: parts[3], delta: parts[4], pivot: parts[5], q: parts[6], eval: parts[7], tangent: parts[8], saved: parts[9]}
 	curve := &envCurve[T]{mix, z, sum, options.Branch}
-	summary, _, err := s.trace(curve, t0, options, out, incipient)
+	summary, _, err := s.trace(curve, t0, options, out, incipient, nil)
 	return summary, err
 }
 
-func (s *envNewton[T]) trace(c *envCurve[T], t T, options EnvelopeOptions[T], out []EnvelopePoint[T], incipient []T) (EnvelopeSummary, bool, error) {
+// trace walks one branch. A target (ln T, ln P, radius) ends the walk at the critical point.
+func (s *envNewton[T]) trace(c *envCurve[T], t T, options EnvelopeOptions[T], out []EnvelopePoint[T], incipient []T, target *[3]T) (EnvelopeSummary, bool, error) {
 	n := len(c.feed)
 	var summary EnvelopeSummary
-	var maxT, maxP T
+	var maxT, maxP, lastDistance T
+	haveDistance := false
 	coord := n
 	for i := range s.tangent {
 		s.tangent[i] = 0
@@ -388,6 +390,9 @@ func (s *envNewton[T]) trace(c *envCurve[T], t T, options EnvelopeOptions[T], ou
 	for index := 0; index < options.Points; index++ {
 		point, err := s.appendPoint(c, t, index, &coord, &step, out, incipient)
 		if err != nil {
+			if haveDistance && target != nil && lastDistance <= target[2]*8 {
+				return summary, true, nil
+			}
 			return summary, false, err
 		}
 		if point.T > maxT {
@@ -397,8 +402,43 @@ func (s *envNewton[T]) trace(c *envCurve[T], t T, options EnvelopeOptions[T], ou
 			maxP, summary.MaxPressure = point.P, index
 		}
 		summary.Written++
+		if target != nil {
+			lastDistance = abs(ln(point.T)-target[0]) + abs(ln(point.P)-target[1])
+			haveDistance = true
+			if index > 0 && c.crossed(incipient, index) {
+				summary.Written--
+				return summary, true, nil
+			}
+			if lastDistance <= target[2]*0.5 && c.closeToFeed(incipient, index, target[2]) {
+				return summary, true, nil
+			}
+		}
 	}
 	return summary, false, nil
+}
+
+// crossed is true when every incipient fraction moved from one side of the feed to the other.
+func (c *envCurve[T]) crossed(incipient []T, index int) bool {
+	n := len(c.feed)
+	prev, now := incipient[(index-1)*n:index*n], incipient[index*n:(index+1)*n]
+	for i, f := range c.feed {
+		if (prev[i]-f/c.sum)*(now[i]-f/c.sum) >= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// closeToFeed is true when the incipient phase is within radius (relative) of the feed.
+func (c *envCurve[T]) closeToFeed(incipient []T, index int, radius T) bool {
+	n := len(c.feed)
+	for i, f := range c.feed {
+		feed := f / c.sum
+		if abs(incipient[index*n+i]-feed) > radius*feed {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *envNewton[T]) appendPoint(c *envCurve[T], t T, index int, coord *int, step *T, out []EnvelopePoint[T], incipient []T) (EnvelopePoint[T], error) {

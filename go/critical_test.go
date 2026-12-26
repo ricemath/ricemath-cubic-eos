@@ -68,3 +68,64 @@ func TestCriticalInvalid(t *testing.T) {
 		t.Fatal("overflow")
 	}
 }
+
+// Given the joined-branch mixture of the Rust test, when FullPhaseEnvelope runs, then the
+// critical point sits between the branches and the maxima bound every sample.
+func TestFullPhaseEnvelope(t *testing.T) {
+	comps := []Component[float64]{{190.56, 4.5992e6, 0.0114}, {425.125, 3.796e6, 0.201}}
+	mix, err := NewMixture(FamilyPr, comps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	z := []float64{0.4, 0.6}
+	var maxima [][2]float64
+	for _, step := range []float64{1.0 / 32, 1.0 / 64} {
+		points, inc := make([]EnvelopePoint[float64], 801), make([]float64, 1602)
+		work := make([]float64, FullEnvelopeWorkSize(2))
+		s, err := FullPhaseEnvelope(mix, z, 250, FullEnvelopeOptions[float64]{step, 400}, work, points, inc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		k := s.CriticalIndex
+		if k <= 0 || k+1 >= s.Written || points[k].T != s.Critical.T || points[k].P != s.Critical.P || points[k].ZLiquid != points[k].ZVapor || inc[2*k] != 0.4 || inc[2*k+1] != 0.6 {
+			t.Fatalf("join %+v", s)
+		}
+		for _, nb := range []int{k - 1, k + 1} {
+			d := math.Abs(math.Log(points[nb].T/s.Critical.T)) + math.Abs(math.Log(points[nb].P/s.Critical.P))
+			if d > 8*step {
+				t.Fatalf("neighbour %d at %v", nb, d)
+			}
+		}
+		for _, p := range points[:s.Written] {
+			if p.T > s.MaxTemperature.T || p.P > s.MaxPressure.P {
+				t.Fatal("maximum below a sample")
+			}
+		}
+		maxima = append(maxima, [2]float64{s.MaxTemperature.T, s.MaxPressure.P})
+	}
+	for i := 0; i < 2; i++ {
+		if math.Abs(maxima[0][i]-maxima[1][i]) > 1e-5*maxima[1][i] {
+			t.Fatalf("maxima %v", maxima)
+		}
+	}
+}
+
+// Given invalid input, when FullPhaseEnvelope runs, then InvalidInputError comes back.
+func TestFullPhaseEnvelopeInvalid(t *testing.T) {
+	c := caseOf(2)
+	mix, err := caseMixture[float64](family(2), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	z := caseSlice[float64](c, "x")
+	work := make([]float64, FullEnvelopeWorkSize(mix.Count()))
+	out, inc := make([]EnvelopePoint[float64], 3), make([]float64, 6)
+	for name, o := range map[string]FullEnvelopeOptions[float64]{"step": {0, 1}, "points": {0.1, 0}, "out": {0.1, 5}} {
+		if _, err := FullPhaseEnvelope(mix, z, 180, o, work, out, inc); !errors.Is(err, ErrInvalidInput) {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	if FullEnvelopeWorkSize(math.MaxInt) != math.MaxInt {
+		t.Fatal("overflow")
+	}
+}
