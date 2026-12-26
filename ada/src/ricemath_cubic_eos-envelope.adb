@@ -35,7 +35,6 @@ is
       return (Count + 2) * (Count + 2) + 8 * (Count + 2) + 7 * Count;
    end Work_Size;
 
-   function Norm_Of (R : N.Real_Array) return Real;
    function Norm_Of (R : N.Real_Array) return Real is
       A : Real := 0.0;
    begin

@@ -43,7 +43,6 @@ is
       return Invalid (Name, Short);
    end Check_Length;
 
-   function Check_Cp (Cp : Ideal_Cp) return Error;
    function Check_Cp (Cp : Ideal_Cp) return Error is
       Bad : constant Error :=
         Invalid ("coefficients", "need nonempty finite coefficients");
@@ -228,7 +227,6 @@ is
       end State;
 
       --  A pure feed inside its saturation dome: the lever rule.
-      function Dome (Found : out Boolean) return Error;
       function Dome (Found : out Boolean) return Error is
          Active : Natural := 0;
          Sum    : Real := 0.0;
@@ -327,7 +325,6 @@ is
          end;
       end Dome;
 
-      function Solve return Error;
       function Solve return Error is
          Found        : Boolean;
          Lo           : Real := Input.T_Min;
