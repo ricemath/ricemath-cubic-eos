@@ -850,40 +850,43 @@ mod tests {
         // The energy flash and the envelope functions: the arguments and the core calls are written twice, once as the list and once as the call.
         let cp = [30.0, 0.01, 1e-5, 35.0, 0.01, 1e-5];
         let rf = [300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0];
-        let ideal: Vec<flash_energy::IdealGasCp<'_, T>> = [(&cp[..3], &rf[..4]), (&cp[3..], &rf[4..])].iter().map(|(c, q)| flash_energy::IdealGasCp { coefficients: &[], t_ref: f(q[0]), p_ref: f(q[1]), h_ref: f(q[2]), s_ref: f(q[3]) }).collect();
+        let ideal: Vec<IdealGasCp<'_, T>> = [&rf[..4], &rf[4..]].iter().map(|q| IdealGasCp { coefficients: &[], t_ref: f(q[0]), p_ref: f(q[1]), h_ref: f(q[2]), s_ref: f(q[3]) }).collect();
         let cps: Vec<Vec<T>> = vec![s::<T>(&cp[..3]), s::<T>(&cp[3..])];
-        let ideal: Vec<flash_energy::IdealGasCp<'_, T>> = ideal.iter().zip(&cps).map(|(i, c)| flash_energy::IdealGasCp { coefficients: c, ..*i }).collect();
-        let input = flash_energy::EnergyFlashInput { p, target: f(0.0), t_min: f(250.0), t_max: f(500.0) };
-        for (is_ph, solve) in [(true, flash_energy::ph_flash::<T> as fn(_, _, _, _, _, _, _) -> _), (false, flash_energy::ps_flash::<T>)] {
-            let _ = is_ph;
-            let ef = solve(&m, &x, &ideal, input, &mut w, &mut x1, &mut y1).map(|q| lead(&[q.t.to_f64(), f64::from(flash_phase_code(q.flash.phase)), q.flash.v.to_f64(), q.flash.z_liquid.to_f64(), q.flash.z_vapor.to_f64(), f64::from(q.flash.iterations)], &[&x1, &y1]));
+        let ideal: Vec<IdealGasCp<'_, T>> = ideal.iter().zip(&cps).map(|(i, c)| IdealGasCp { coefficients: c, ..*i }).collect();
+        let input = EnergyFlashInput { p, target: f(0.0), t_min: f(250.0), t_max: f(500.0) };
+        for is_ph in [true, false] {
+            let solved = if is_ph { flash_energy::ph_flash(&m, &x, &ideal, input, &mut w, &mut x1, &mut y1) } else { flash_energy::ps_flash(&m, &x, &ideal, input, &mut w, &mut x1, &mut y1) };
+            let ef = solved.map(|q| lead(&[q.t.to_f64(), f64::from(flash_phase_code(q.flash.phase)), q.flash.v.to_f64(), q.flash.z_liquid.to_f64(), q.flash.z_vapor.to_f64(), f64::from(q.flash.iterations)], &[&x1, &y1]));
             all.push((a(&[&MIX, &xs, &[6.0], &cp, &rf, &[1e6, 0.0, 250.0, 500.0]]), ef));
         }
         let em = [2.0, 2.0, 190.56, 4.5992e6, 0.0114, 425.125, 3.796e6, 0.201, 0.0];
         let ecs = [Component { tc: f(190.56), pc: f(4.5992e6), omega: f(0.0114) }, Component { tc: f(425.125), pc: f(3.796e6), omega: f(0.201) }];
         let Ok(em_mix) = Mixture::new(Family::Pr, &ecs, &[]) else { return Vec::new() };
         let ez = s::<T>(&[0.4, 0.6]);
-        let flat = |pts: &[envelope::EnvelopePoint<T>], inc: &[T], w: usize| { let mut r = Vec::new(); for q in pts.iter().take(w) { r.extend([q.t.to_f64(), q.p.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64()]); } r.extend(inc.iter().take(2 * w).map(|q| q.to_f64())); r };
-        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 8];
+        let flat = |pts: &[EnvelopePoint<T>], inc: &[T], w: usize| { let mut r = Vec::new(); for q in pts.iter().take(w) { r.extend([q.t.to_f64(), q.p.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64()]); } r.extend(inc.iter().take(2 * w).map(|q| q.to_f64())); r };
+        let mut pts = vec![EnvelopePoint::<T>::default(); 8];
         let mut inc = vec![T::ZERO; 16];
         let mut ew = vec![T::ZERO; envelope::full_envelope_work_size(2)];
-        let pe = envelope::phase_envelope(&em_mix, &ez, f(250.0), &mut ew, &mut pts, &mut inc).map(|q| { let mut r = vec![q.written as f64, q.max_temperature as f64, q.max_pressure as f64]; r.extend(flat(&pts, &inc, q.written)); r });
+        let pe = envelope::phase_envelope(&em_mix, &ez, f(250.0), &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written)); r });
         all.push((a(&[&em, &xs, &[250.0, 8.0]]), pe));
-        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 8];
+        let mut pts = vec![EnvelopePoint::<T>::default(); 8];
         let mut inc = vec![T::ZERO; 16];
-        let o = envelope::EnvelopeOptions { branch: envelope::EnvelopeBranch::Dew, step: f(0.03125), points: 8 };
-        let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map(|q| { let mut r = vec![q.written as f64, q.max_temperature as f64, q.max_pressure as f64]; r.extend(flat(&pts, &inc, q.written)); r });
+        let o = EnvelopeOptions { branch: EnvelopeBranch::Dew, step: f(0.03125), points: 8 };
+        let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let mut r = vec![cnt(q.written), cnt(q.max_temperature), cnt(q.max_pressure)]; r.extend(flat(&pts, &inc, q.written)); r });
         all.push((a(&[&em, &xs, &[250.0, 1.0, 0.03125, 8.0]]), pw));
         let cr = envelope::critical_point(&em_mix, &ez, &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
         all.push((a(&[&em, &xs]), cr));
         let cf = envelope::critical_point_from(&em_mix, &ez, (f(400.0), f(7e6)), &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
         all.push((a(&[&em, &xs, &[400.0, 7e6]]), cf));
-        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 17];
+        let mut pts = vec![EnvelopePoint::<T>::default(); 17];
         let mut inc = vec![T::ZERO; 34];
-        let fo = envelope::FullEnvelopeOptions { step: f(0.03125), points: 8 };
-        let fu = envelope::full_phase_envelope(&em_mix, &ez, f(250.0), fo, &mut ew, &mut pts, &mut inc).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![q.written as f64, q.critical_index as f64, c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
+        let fo = FullEnvelopeOptions { step: f(0.03125), points: 8 };
+        let fu = envelope::full_phase_envelope(&em_mix, &ez, f(250.0), fo, &mut ew, &mut pts, &mut inc).map_err(|e| e.error).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![cnt(q.written), cnt(q.critical_index), c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
         all.push((a(&[&em, &xs, &[250.0, 0.03125, 8.0]]), fu));
         all
+    }
+    fn cnt(n: usize) -> f64 {
+        f64::from(u32::try_from(n).unwrap_or(u32::MAX))
     }
     fn bits(x: &[f64]) -> Vec<u64> {
         x.iter().map(|y| y.to_bits()).collect()
