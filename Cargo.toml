@@ -13,8 +13,17 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs", "!/vendor/**", "!/examples/validation_report.rs",
+    "!/tests/ada_epsilon_gate.rs", "!/tests/ada_function_coverage.rs", "!/tests/ada_uncertain_alpha.rs",
+    "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_eos.rs", "!/tests/ada_uncertain_gate.rs",
+    "!/tests/ada_uncertain.rs", "!/tests/cobol_uncertain.rs", "!/tests/doc_examples.rs",
+    "!/tests/fn_docs.rs", "!/tests/java_compat.rs", "!/tests/java_measured.rs",
+    "!/tests/language_pages.rs", "!/tests/lint_standard.rs", "!/tests/python_uncertain.rs",
+    "!/tests/readme_for_users.rs", "!/tests/r_uncertain.rs", "!/tests/sverif.rs",
+    "!/tests/uncertain_docs_python_r.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/plain_api_unchanged.rs", "!/tests/repo_pages_python.rs", "!/tests/matlab_uncertain.rs",
+    "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/c-archives/**",
+    "!/tests/sverif/**", "!/tests/data/plain_api.txt", "!/vendor/**",
+    "!/examples/validation_report.rs",
 ]
 
 [lib]

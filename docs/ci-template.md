@@ -49,3 +49,5 @@ Steps the owner does by hand:
 2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+
+Each job of `release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder); the emulated job reads `.github/cross.toml` through `CROSS_CONFIG`.

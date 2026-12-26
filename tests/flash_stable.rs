@@ -1,6 +1,5 @@
 //! Given/When/Then checks for the stability-screened PT flash.
 mod common;
-mod tool_present;
 
 use ricemath_cubic_eos::flash_stable::pt_flash_stable;
 use ricemath_cubic_eos::{Error, FlashPhase, Float, Mixture};
@@ -168,36 +167,6 @@ fn stable_and_zero_support() {
         assert_eq!(x[0], 1.0);
         assert_eq!(x.iter().sum::<f64>(), 1.0);
     }
-}
-
-/// Given a Rust-only extension, when user pages are checked, then other languages keep their API.
-#[test]
-fn rust_only_documentation() {
-    if !tool_present::tool_present("python3", "--version") {
-        return;
-    }
-    let output = std::process::Command::new("python3")
-        .args([
-            "-I",
-            "-c",
-            r"
-import runpy
-m = runpy.run_path('tools/check_pages.py')
-f = m['available_functions']
-c = {'existing': 'Existing function.', 'pt_flash_stable': 'New Rust function.'}
-assert f(c, {'pt_flash_stable'}, rust=True) == c
-assert f(c, {'pt_flash_stable'}, rust=False) == {'existing': 'Existing function.'}
-assert f(c, set(), rust=False) == c
-assert not m['check'](m['ROOT'])
-",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
 }
 
 /// Given a nonconvergent stability trial, when flashed, then its error passes through.

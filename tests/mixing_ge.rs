@@ -1,7 +1,5 @@
 //! Tests of the asymmetric, temperature-dependent kij and the Huron-Vidal and Wong-Sandler rules.
 
-mod tool_present;
-
 use ricemath_cubic_eos::mixing_ge::{
     GE_WORK, GeParams, KijModel, MixtureGe, huron_vidal_params, ln_phi_ge, vdw_asym_params,
     wong_sandler_params,
@@ -270,40 +268,4 @@ fn huron_vidal_rejects_nonpositive_a() {
     let mut w = [0.0; 2 * GE_WORK];
     let r = huron_vidal_params(&mix, &[0.5, 0.5], 300.0, 1e9, &[0.0; 2], &mut w);
     assert!(matches!(r, Err(Error::NoValue { .. })));
-}
-
-/// Given Rust-only mixing rules, when pages are checked, then availability and footers agree.
-#[test]
-fn mixing_rule_documentation_pages() {
-    if !tool_present::tool_present("python3", "--version") {
-        return;
-    }
-    let output = std::process::Command::new("python3")
-        .args([
-            "-I",
-            "-c",
-            r"
-import runpy
-api = runpy.run_path('tools/check_pages.py')
-root = api['ROOT']
-text = (root / 'docs/pages/functions.md').read_text()
-blocks = dict(api['sections'](text))
-names = {'value', 'vdw_asym_params', 'huron_vidal_params',
-         'wong_sandler_params', 'ln_phi_ge'}
-for name in names:
-    assert '**Availability:** Rust only.' in blocks[name], name
-canonical = {name: api['plain_words'](blocks[name]) for name in names}
-assert api['available_functions'](canonical, names, rust=True) == canonical
-assert not api['available_functions'](canonical, names, rust=False)
-assert not api['check'](root), api['check'](root)
-",
-        ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
 }

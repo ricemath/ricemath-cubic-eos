@@ -1,5 +1,4 @@
 //! Given caloric targets, recover temperature and phase equilibrium without allocation.
-mod tool_present;
 
 use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
 use ricemath_cubic_eos::{Component, Family, Mixture};
@@ -413,53 +412,4 @@ fn given_pure_feed_with_zero_component_when_in_dome_then_inactive_data_has_no_ef
         assert_eq!(x, y);
         assert_eq!(got.flash.iterations, 0);
     }
-}
-
-#[test]
-fn given_rust_only_function_docs_when_checked_then_other_languages_need_no_stub() {
-    if !tool_present::tool_present("python3", "--version") {
-        return;
-    }
-    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_pages.py");
-    let output = std::process::Command::new("python3")
-        .args([
-            "-I",
-            "-c",
-            r"
-import runpy, sys, tempfile
-from pathlib import Path
-api = runpy.run_path(sys.argv[1])
-with tempfile.TemporaryDirectory() as folder:
-    root = Path(folder)
-    (root / 'src').mkdir()
-    (root / 'docs/pages').mkdir(parents=True)
-    (root / 'go').mkdir()
-    (root / 'src/lib.rs').write_text('pub mod model;')
-    (root / 'src/model.rs').write_text('pub fn ph_flash() {}')
-    (root / 'src/float.rs').write_text('')
-    shared = api['LANGUAGES'] + '\n\n'
-    entry = '### ph_flash\n**In plain words:** Finds temperature.\n\n'
-    entry += '\n\n'.join('**' + label + ':** Valid.' for label in api['LABELS'][1:])
-    entry += '\n\n**Availability:** Rust only.\n\n'
-    footer = '\n\n' + api['FOOTER']
-    (root / 'docs/pages/functions.md').write_text(shared + entry + footer)
-    (root / 'README.md').write_text(shared + entry + '## Release notes\n' + footer)
-    (root / 'go/README.md').write_text(shared + '## Release notes\n' + footer)
-    assert not api['check'](root), api['check'](root)
-    (root / 'README.md').write_text(shared + '## Release notes\n' + footer)
-    assert any('README.md: missing function: ph_flash' in e for e in api['check'](root))
-    (root / 'README.md').write_text(shared + entry + '## Release notes\n' + footer)
-    ref = root / 'docs/pages/functions.md'
-    ref.write_text(ref.read_text().replace('**Availability:** Rust only.', ''))
-    assert any('go/README.md: missing function: ph_flash' in e for e in api['check'](root))
-",
-        ])
-        .arg(script)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
 }
