@@ -186,7 +186,6 @@ is
       S, Vecs               : Mat := [others => 0.0];
       H0                    : constant Real := Ops.Cbrt (Ops.Epsilon);
       K                     : Positive := 1;
-      Fault                 : Error := Done;
    begin
       Lambda := 0.0;
       Cubi := 0.0;
@@ -197,15 +196,21 @@ is
          begin
             Nv := Z;
             Nv (J + 1) := Zj + H;
-            Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             Nv (J + 1) := Zj - H;
-            Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             for I in 0 .. Count - 1 loop
                S (Ix (I, J)) := (Mp (I + 1) - Mm (I + 1)) / (H + H);
             end loop;
@@ -259,18 +264,24 @@ is
                for I in Nv'Range loop
                   Nv (I) := Z (I) + (if Side = 1 then Eps else -Eps) * U (I);
                end loop;
-               Fault :=
-                 (if Side = 1
-                  then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
-                  else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               declare
+                  Fault : constant Error :=
+                    (if Side = 1
+                     then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
+                     else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
+               begin
+                  if Fault.Kind /= Success then
+                     return Fault;
+                  end if;
+               end;
             end loop;
-            Fault := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Check : constant Error := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+            end;
             for I in Z'Range loop
                Sum :=
                  Sum
@@ -400,7 +411,6 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
-      Fault : Error := Done;
    begin
       Result := (0.0, 0.0, 0.0);
       if Sum.Kind /= Success then
@@ -411,13 +421,16 @@ is
             return Invalid ("z", "critical point needs positive amounts");
          end if;
       end loop;
-      Fault :=
-        (if E.Check_Positive ("guess", T0).Kind /= Success
-         then E.Check_Positive ("guess", T0)
-         else E.Check_Positive ("guess", V0));
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
+      declare
+         Bad : constant Error :=
+           (if E.Check_Positive ("guess", T0).Kind /= Success
+            then E.Check_Positive ("guess", T0)
+            else E.Check_Positive ("guess", V0));
+      begin
+         if Bad.Kind /= Success then
+            return Bad;
+         end if;
+      end;
       if Work'Length < Work_Size (Count) then
          return Invalid ("work", "the slice is too short");
       end if;
@@ -429,10 +442,13 @@ is
          for I in 1 .. Count loop
             Zc (I) := Z (Z'First + I - 1) / Sum.Value;
          end loop;
-         Fault := Newton (Mix, Zc, X, Mw);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Fault : constant Error := Newton (Mix, Zc, X, Mw);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
          declare
             T   : constant Real := Ops.Exp (X (1));
             Vol : constant Real := Ops.Exp (X (2));
@@ -455,7 +471,6 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
-      Fault : Error := Done;
       T0    : Real := 0.0;
       Param : N.Mix_Params;
    begin
@@ -470,10 +485,13 @@ is
          T0 :=
            T0 + M.Components (Mix) (I).Tc * Z (Z'First + I - 1) / Sum.Value;
       end loop;
-      Fault := M.Mixture_Params (Mix, Z, T0, Work, Param);
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
+      declare
+         Fault : constant Error := M.Mixture_Params (Mix, Z, T0, Work, Param);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
       return Critical_Point_From (Mix, Z, T0, 3.9 * Param.B, Work, Result);
    end Critical_Point;
 end Ricemath_Cubic_Eos.Critical;

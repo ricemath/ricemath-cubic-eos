@@ -191,23 +191,34 @@ is
         (T : Real; Eq : out N.Flash; Total : out Real) return Error
       is
          Liquid, Vapor : Real;
-         Fault         : Error := Done;
       begin
          Total := 0.0;
-         Fault := Fl.Pt_Flash (Mix, Z, T, Input.P, Work, X, Y, Eq);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
-         Fault := Phase_Property (Xs, T, Eq.Z_Liquid, Liquid);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
-         Total := Liquid;
-         if Eq.Phase = Two_Phase then
-            Fault := Phase_Property (Ys, T, Eq.Z_Vapor, Vapor);
+         declare
+            Fault : constant Error :=
+              Fl.Pt_Flash (Mix, Z, T, Input.P, Work, X, Y, Eq);
+         begin
             if Fault.Kind /= Success then
                return Fault;
             end if;
+         end;
+         declare
+            Fault : constant Error :=
+              Phase_Property (Xs, T, Eq.Z_Liquid, Liquid);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
+         Total := Liquid;
+         if Eq.Phase = Two_Phase then
+            declare
+               Fault : constant Error :=
+                 Phase_Property (Ys, T, Eq.Z_Vapor, Vapor);
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+            end;
             Total := (1.0 - Eq.V) * Liquid + Eq.V * Vapor;
          end if;
          if not Ops.Is_Finite (Total) then
@@ -245,7 +256,6 @@ is
             Zl, Zv                        : N.Scalar_Result (Success, 0, 0) :=
               (Success, 0, 0, 0.0);
             Liq, Vap, Fraction, Tolerance : Real;
-            Fault                         : Error := Done;
          begin
             if Sat.Kind /= Success then
                return Sat.Fault;
@@ -254,10 +264,14 @@ is
             if T < Input.T_Min or else T > Input.T_Max then
                return Done;
             end if;
-            Fault := M.Mixture_Params (Mix, Z, T, Work, Params);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Fault : constant Error :=
+                 M.Mixture_Params (Mix, Z, T, Work, Params);
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+            end;
             Red := M.Reduced (Params, T, Input.P);
             declare
                L : constant N.Scalar_Result :=
@@ -281,14 +295,21 @@ is
                X (X'First + I) := Z (Z'First + I) / Sum;
                Y (Y'First + I) := X (X'First + I);
             end loop;
-            Fault := Phase_Property (Xs, T, Zl.Value, Liq);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
-            Fault := Phase_Property (Ys, T, Zv.Value, Vap);
-            if Fault.Kind /= Success then
-               return Fault;
-            end if;
+            declare
+               Fault : constant Error := Phase_Property (Xs, T, Zl.Value, Liq);
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               declare
+                  Check : constant Error :=
+                    Phase_Property (Ys, T, Zv.Value, Vap);
+               begin
+                  if Check.Kind /= Success then
+                     return Check;
+                  end if;
+               end;
+            end;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=
               Eps64 * (abs Input.Target + abs Liq + abs Vap) / abs (Vap - Liq);
@@ -315,24 +336,29 @@ is
          Fl_Lo, Fl_Hi : N.Flash;
          Rlo, Rhi     : Real;
          Dome_Fault   : constant Error := Dome (Found);
-         Fault        : Error := Done;
       begin
          if Dome_Fault.Kind /= Success or else Found then
             return Dome_Fault;
          end if;
-         Fault := State (Lo, Fl_Lo, Left);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Fault : constant Error := State (Lo, Fl_Lo, Left);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
          Rlo := Left - Input.Target;
          if Rlo = 0.0 then
             Result := (Lo, Fl_Lo);
             return Done;
          end if;
-         Fault := State (Hi, Fl_Hi, Right);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Fault : constant Error := State (Hi, Fl_Hi, Right);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
          Rhi := Right - Input.Target;
          if Rhi = 0.0 then
             Result := (Hi, Fl_Hi);
@@ -379,8 +405,7 @@ is
               "caloric flash exceeded temperature resolution or 128 steps");
       end Solve;
 
-      Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
-      Fault : Error := Done;
+      Sum : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
    begin
       Result := (0.0, (Single, 0.0, 0.0, 0.0, 0));
       if Sum.Kind /= Success then
@@ -390,33 +415,39 @@ is
          return Invalid ("ideal", "need one caloric model per component");
       end if;
       for Cp of Ideal loop
-         Fault := Check_Cp (Cp);
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Fault : constant Error := Check_Cp (Cp);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
       end loop;
-      Fault :=
-        First
-          (E.Check_Positive ("p", Input.P),
+      declare
+         Bad : constant Error :=
            First
-             (Check_Finite ("target", Input.Target),
+             (E.Check_Positive ("p", Input.P),
               First
-                (E.Check_Positive ("t_min", Input.T_Min),
+                (Check_Finite ("target", Input.Target),
                  First
-                   (E.Check_Positive ("t_max", Input.T_Max),
+                   (E.Check_Positive ("t_min", Input.T_Min),
                     First
-                      ((if Input.T_Max <= Input.T_Min
-                        then Invalid ("t_max", "must exceed t_min")
-                        else Done),
+                      (E.Check_Positive ("t_max", Input.T_Max),
                        First
-                         (Check_Length
-                            ("work", Work'Length, Flash_Work * Count),
+                         ((if Input.T_Max <= Input.T_Min
+                           then Invalid ("t_max", "must exceed t_min")
+                           else Done),
                           First
-                            (Check_Length ("x", X'Length, Count),
-                             Check_Length ("y", Y'Length, Count))))))));
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
+                            (Check_Length
+                               ("work", Work'Length, Flash_Work * Count),
+                             First
+                               (Check_Length ("x", X'Length, Count),
+                                Check_Length ("y", Y'Length, Count))))))));
+      begin
+         if Bad.Kind /= Success then
+            return Bad;
+         end if;
+      end;
       for Bound in 1 .. 2 loop
          declare
             Params : N.Mix_Params;

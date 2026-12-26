@@ -103,8 +103,7 @@ package body Envelope_Tests is
               and then Field (Rows, Row, 5) = Precision
             then
                declare
-                  Index  : constant Natural :=
-                    Natural (Number (Rows, Row, 6));
+                  Index  : constant Natural := Natural (Number (Rows, Row, 6));
                   Oracle : constant Vec := Parse (Field (Rows, Row, 8));
                   Actual : constant Vec :=
                     [Pts (1 + Index).T, Pts (1 + Index).P]
@@ -114,8 +113,8 @@ package body Envelope_Tests is
                      Assert
                        (abs (Long_Float (Actual (I)) - Long_Float (Oracle (I)))
                         <= 32768.0
-                          * Long_Float (Ops.Epsilon)
-                          * abs Long_Float (Oracle (I)),
+                           * Long_Float (Ops.Epsilon)
+                           * abs Long_Float (Oracle (I)),
                         Name & " row" & Row'Image & " col" & I'Image);
                   end loop;
                   Seen := Seen + 1;
@@ -169,7 +168,8 @@ package body Envelope_Tests is
       Bad.Step := 2.0;
       Assert
         (Ev.Phase_Envelope_With_Options
-           (Mix, Z, 180.0, Bad, Work, Pts, Inc, Sum).Kind
+           (Mix, Z, 180.0, Bad, Work, Pts, Inc, Sum)
+           .Kind
          = Invalid_Input,
          "step");
       Assert (Sum.Written = 0, "nothing written on a bad step");
