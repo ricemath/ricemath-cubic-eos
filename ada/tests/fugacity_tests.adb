@@ -137,7 +137,7 @@ package body Fugacity_Tests is
             Sum := 0.0;
             for I in X'Range loop
                Assert (Close (Dest (I), Other (I), 16.0), "s"
-& Natural'Image (I) & Real'Image (Z)
+& Real'Image (Dest (I) - Other (I)) & Real'Image (State.A) & Real'Image (State.B)
 & Real'Image (Dest (I)) & Real'Image (Other (I))
 & Real'Image (Ops.Epsilon));
                Sum := Sum + X (I) / Total * Dest (I);
