@@ -71,9 +71,10 @@ await test("Given the guide, when inspected, then sections, owner steps and ever
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  const documented = [...doc.matchAll(/^### `CUBICEOS\.(\w+)`$/gm)].map(
-    (match): string => match[1] ?? "",
-  );
+  // Functions marked "XLL only" are in the XLL add-in, not in the Office add-in metadata.
+  const documented = [...doc.matchAll(/^### `CUBICEOS\.(\w+)`\n((?:(?!### ).*\n?)*)/gm)]
+    .filter((match): boolean => !(match[2] ?? "").includes(" XLL only."))
+    .map((match): string => match[1] ?? "");
   const ids = metadata.functions.map((fn): string => fn.id);
   assert.deepEqual(documented.sort(), ids.filter((id): boolean => !id.endsWith("_U")).sort());
   // The _U functions are described in the Uncertainty section, not as plain functions.

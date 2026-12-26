@@ -268,8 +268,83 @@ static XLOPER12 *uncertain(unsigned index, const XLOPER12 *const *in, size_t cou
     }
     return u_output(index, code, out, n);
 }
+/* Energy flash, critical point and phase envelope. Mixture range: family, count, component triples,
+ * interaction count, interactions. A flash returns one row: T, phase, V, Z liquid, Z vapor, iterations, x, y.
+ * An envelope returns one row for each point: T, P, Z liquid, Z vapor, then n incipient fractions.
+ * full_phase_envelope adds a last row: the eleven values, then #N/A in the other cells. */
+#define E_BASE 69U
+#define E_POINTS 12800U
+static XLOPER12 *e_matrix(const double *v, size_t rows, size_t cols) {
+    static _Thread_local XLOPER12 cells[E_POINTS];
+    if (rows * cols > E_POINTS) { return finish(RM_CUBICEOS_UNKNOWN_ERROR, 0.0); }
+    for (size_t i = 0; i < rows * cols; ++i) {
+        cells[i] = isnan(v[i]) ? (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr} : (XLOPER12){.val.num = v[i], .xltype = xltypeNum};
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)rows; result.val.array.columns = (int32_t)cols; return &result;
+}
+static int e_mixture(const XLOPER12 *qm, const XLOPER12 *qz, Range *m, Range *z, rm_cubiceos_mixture *mix, rm_cubiceos_component *comps) {
+    return range(qm, m) && range(qz, z) && mixture(m, mix, comps) && z->n == mix->comps_len;
+}
+/* in: mixture, z, coefficients, reference; b: p, target, t_min, t_max. */
+static XLOPER12 *e_flash(unsigned which, const XLOPER12 *const *in, const double *b) {
+    static _Thread_local Range m; static _Thread_local Range z; static _Thread_local Range c; static _Thread_local Range ref;
+    rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0}; rm_cubiceos_flash fl = {0};
+    double v[6 + 2 * 64] = {0}; double t = 0.0;
+    if (!e_mixture(in[0], in[1], &m, &z, &mix, comps) || !range(in[2], &c) || !range(in[3], &ref)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    size_t n = mix.comps_len; double *x = v + 6; double *y = v + 6 + n;
+    int32_t code = which == 0U
+        ? rm_cubiceos_ph_flash(&mix, z.v, z.n, c.v, c.n, ref.v, ref.n, b[0], b[1], b[2], b[3], x, y, n, &t, &fl, NULL)
+        : rm_cubiceos_ps_flash(&mix, z.v, z.n, c.v, c.n, ref.v, ref.n, b[0], b[1], b[2], b[3], x, y, n, &t, &fl, NULL);
+    v[0] = t; v[1] = (double)fl.phase; v[2] = fl.v; v[3] = fl.z_liquid; v[4] = fl.z_vapor; v[5] = (double)fl.iterations;
+    return output(code, v, 6 + 2 * n);
+}
+/* Read the integer inputs of an envelope call: branch (with options only) and the point count. */
+static int e_envelope_ints(unsigned which, const double *b, int32_t *branch, int32_t *np) {
+    if (which == 1U) { return integer(b[1], 1, branch) && integer(b[3], RM_CUBICEOS_ENVELOPE_MAX_POINTS, np); }
+    if (which == 2U) { return integer(b[2], RM_CUBICEOS_ENVELOPE_MAX_POINTS, np); }
+    return 1;
+}
+/* Copy the points and the compositions into a grid with one row for each point. */
+static void e_envelope_grid(double *grid, const double *pts, const double *inc, size_t n, size_t rows, size_t cols) {
+    for (size_t i = 0; i < (rows + 1U) * cols; ++i) { grid[i] = NAN; }
+    for (size_t r = 0; r < rows; ++r) {
+        for (size_t j = 0; j < 4U; ++j) { grid[r * cols + j] = pts[4U * r + j]; }
+        for (size_t j = 0; j < n; ++j) { grid[r * cols + 4U + j] = inc[n * r + j]; }
+    }
+}
+/* which: 0 phase_envelope (b: t), 1 with options (b: t, branch, step, npoints), 2 full (b: t, step, npoints). */
+static XLOPER12 *e_envelope(unsigned which, const XLOPER12 *qm, const XLOPER12 *qz, const double *b) {
+    static _Thread_local Range m; static _Thread_local Range z;
+    static _Thread_local double pts[4096]; static _Thread_local double inc[8192]; static _Thread_local double grid[E_POINTS];
+    rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
+    size_t sizes[3] = {0}; size_t lens[2] = {0}; double values[11] = {0}; int32_t branch = 0; int32_t np = 8;
+    if (!e_mixture(qm, qz, &m, &z, &mix, comps) || !e_envelope_ints(which, b, &branch, &np)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    size_t n = mix.comps_len; size_t want = which == 2U ? 2U * (size_t)np + 1U : (size_t)np;
+    int32_t code = rm_cubiceos_phase_envelope_size(n, want, lens, NULL);
+    if (code == 0 && which == 0U) { code = rm_cubiceos_phase_envelope(&mix, z.v, z.n, b[0], pts, lens[0], inc, lens[1], sizes, NULL); }
+    if (code == 0 && which == 1U) { code = rm_cubiceos_phase_envelope_with_options(&mix, z.v, z.n, b[0], branch, b[2], (size_t)np, pts, lens[0], inc, lens[1], sizes, NULL); }
+    if (code == 0 && which == 2U) { code = rm_cubiceos_full_phase_envelope(&mix, z.v, z.n, b[0], b[1], (size_t)np, pts, lens[0], inc, lens[1], sizes, values, NULL); }
+    if (code != 0) { return finish(code, 0.0); }
+    const int full = which == 2U; size_t cols = full ? 11U : 4U + n; size_t npt = sizes[0];
+    if (full && cols < 4U + n) { cols = 4U + n; }
+    if (npt == 0U || npt > want || (npt + 1U) * cols > E_POINTS) { return finish(RM_CUBICEOS_UNKNOWN_ERROR, 0.0); }
+    e_envelope_grid(grid, pts, inc, n, npt, cols);
+    if (full) { for (size_t j = 0; j < 11U; ++j) { grid[npt * cols + j] = values[j]; } }
+    return e_matrix(grid, full ? npt + 1U : npt, cols);
+}
+static XLOPER12 *energy(unsigned which, const double *b, const XLOPER12 *q0, const XLOPER12 *q1) {
+    static _Thread_local Range m; static _Thread_local Range z;
+    rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0}; double v[3] = {0};
+    if (which >= 4U) { return e_envelope(which - 4U, q0, q1, b); }
+    if (!e_mixture(q0, q1, &m, &z, &mix, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    int32_t code = which == 2U ? rm_cubiceos_critical_point(&mix, z.v, z.n, v, NULL)
+                               : rm_cubiceos_critical_point_from(&mix, z.v, z.n, b[0], b[1], v, NULL);
+    return output(code, v, 3);
+}
 static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
                          const XLOPER12 *q0, const XLOPER12 *r0, const XLOPER12 *s0) {
+    if (id >= E_BASE) { const double eb[4] = {a, b, c, d}; return energy(id - E_BASE, eb, q0, r0); }
     Range q = {0}; Range r = {0}; Range s = {0};
     if (!optional_range(q0,&q) || !optional_range(r0,&r) || !optional_range(s0,&s)) { return finish(RM_CUBICEOS_INVALID_INPUT,0.0); }
     if (id == 49) {
@@ -364,6 +439,11 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, q1, q2); }
 #define QBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3); \
     XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, NULL, NULL); }
+#define QQBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, double b0, double b1, double b2, double b3); \
+    XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, double b0, double b1, double b2, double b3) { return dispatch(index, b0, b1, b2, b3, q0, q1, NULL); }
+#define QQQQBBBB(name, index) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, const XLOPER12 *q3, double b0, double b1, double b2, double b3); \
+    XLOPER12 *WINAPI xll_##name(const XLOPER12 *q0, const XLOPER12 *q1, const XLOPER12 *q2, const XLOPER12 *q3, double b0, double b1, double b2, double b3) { \
+        const XLOPER12 *in[] = {q0, q1, q2, q3}; const double b[] = {b0, b1, b2, b3}; return e_flash((unsigned)(index) - E_BASE, in, b); }
 /* The _U functions take every argument as XLOPER12, so the shape is a count of Q arguments. */
 #define U_PARAMS3 const XLOPER12 *a0, const XLOPER12 *a1, const XLOPER12 *a2
 #define U_PARAMS4 U_PARAMS3, const XLOPER12 *a3
@@ -386,6 +466,7 @@ enum {
 #include "udf_list.h"
 #undef UDF
 };
+_Static_assert(INDEX_ph_flash == (int)E_BASE, "the energy functions follow the _U functions");
 _Static_assert(INDEX_m_factor_u == (int)U_BASE, "the first _U function follows pt_flash_stable");
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 #include "udf_list.h"
@@ -402,6 +483,10 @@ _Static_assert(INDEX_m_factor_u == (int)U_BASE, "the first _U function follows p
 #define QQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8"
 #define QQQQQQQQQ_TYPE "QQQQQQQQQQ$"
 #define QQQQQQQQQ_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9"
+#define QQBBBB_TYPE "QQQBBBB$"
+#define QQBBBB_ARGS "arg1,arg2,arg3,arg4,arg5,arg6"
+#define QQQQBBBB_TYPE "QQQQQBBBB$"
+#define QQQQBBBB_ARGS "arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8"
 #define B_TYPE "QB$"
 #define B_ARGS "arg1"
 #define BB_TYPE "QBB$"

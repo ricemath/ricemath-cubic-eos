@@ -94,6 +94,20 @@ Units and range formats:
 | `CUBICEOS.KIJ_VALUE` | k, n, i, j, t | `kij_value` | kij = A + B t + C / t |
 | `CUBICEOS.PT_FLASH_STABLE` | mix, z, t, p | `pt_flash_stable` | Same cells as PT_FLASH |
 | `CUBICEOS.REDUCED` | a, b, t, p | `reduced` | A and B, dimensionless; a in Pa m^6/mol^2, b in m^3/mol |
+| `CUBICEOS.PH_FLASH` | mix, z, cp, ref, p, h, t_min, t_max | `ph_flash` | T in K, phase, V, Z liquid, Z vapor, iterations, then x and y |
+| `CUBICEOS.PS_FLASH` | mix, z, cp, ref, p, s, t_min, t_max | `ps_flash` | T in K, phase, V, Z liquid, Z vapor, iterations, then x and y |
+| `CUBICEOS.CRITICAL_POINT` | mix, z | `critical_point` | T in K, P in Pa, V in m^3/mol |
+| `CUBICEOS.CRITICAL_POINT_FROM` | mix, z, t_guess, v_guess | `critical_point_from` | T in K, P in Pa, V in m^3/mol |
+| `CUBICEOS.PHASE_ENVELOPE` | mix, z, t | `phase_envelope` | 8 rows: T, P, Z liquid, Z vapor, then the incipient fractions |
+| `CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS` | mix, z, t, branch, step, points | `phase_envelope_with_options` | One row for each point, as PHASE_ENVELOPE; branch 0 is bubble, 1 is dew |
+| `CUBICEOS.FULL_PHASE_ENVELOPE` | mix, z, t, step, points | `full_phase_envelope` | Rows of both branches, then one last row with the eleven values (the others are #N/A) |
+
+The seven energy and envelope functions use the same `mix` and `z` ranges as PT_FLASH. For PH_FLASH and
+PS_FLASH, `cp` holds three ideal-gas Cp coefficients for each component and `ref` holds four reference
+values for each component: T, P, enthalpy and entropy. They search T from `t_min` to `t_max`. The first
+rows of an envelope are the start of the curve. An error is the usual Excel error: #NUM! for a bad
+input, #VALUE! for another failure. The result of these functions is a block of cells: keep the cells below
+and to the right of the formula empty.
 
 Every multi-cell result is **one horizontal row**, including LN_PHI and SATURATION_Z.
 Keep its destination cells empty; dynamic-array Excel spills these results. Z_ROOTS
@@ -202,7 +216,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
-The harness checks 69 registrations, numeric bits and invalid inputs, replays the f64
+The harness checks 76 registrations, numeric bits and invalid inputs, replays the f64
 fixture results through exported UDFs, and checks this document's table and example.
 It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
 harness translation unit. A missing document, missing/duplicate function row or altered

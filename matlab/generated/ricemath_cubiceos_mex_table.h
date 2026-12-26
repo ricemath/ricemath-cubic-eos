@@ -2508,6 +2508,464 @@ static mxArray *call_dew_pressure_f32(const mxArray *const *in, mwIndex i, mxCla
     mxSetField(result, 0, "out", result_out);
     return result;
 }
+static mxArray *call_ph_flash(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double *coefficients = vector(in[6], &empty);
+    const size_t coefficients_len = mxGetNumberOfElements(in[6]);
+    const double *reference = vector(in[7], &empty);
+    const size_t reference_len = mxGetNumberOfElements(in[7]);
+    const double p = scalar(in[8]);
+    const double target = scalar(in[9]);
+    const double t_min = scalar(in[10]);
+    const double t_max = scalar(in[11]);
+    double x[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    double y[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    double t_out = 0;
+    rm_cubiceos_flash out = {0};
+    if (z_len != n) { invalid("z must have one value for each component"); }
+    int32_t status = rm_cubiceos_ph_flash(&mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &out, detail);
+    const char *fields[] = {"t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, t_out));
+    mxSetField(result, 0, "v", scalar_result(cls, out.v));
+    mxSetField(result, 0, "z_liquid", scalar_result(cls, out.z_liquid));
+    mxSetField(result, 0, "z_vapor", scalar_result(cls, out.z_vapor));
+    mxSetField(result, 0, "phase", scalar_result(cls, out.phase));
+    mxSetField(result, 0, "iterations", scalar_result(cls, out.iterations));
+    mxSetField(result, 0, "x", column_result(cls, n, x));
+    mxSetField(result, 0, "y", column_result(cls, n, y));
+    return result;
+}
+static mxArray *call_ph_flash_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float *coefficients = vector(in[6], &empty);
+    const size_t coefficients_len = mxGetNumberOfElements(in[6]);
+    const float *reference = vector(in[7], &empty);
+    const size_t reference_len = mxGetNumberOfElements(in[7]);
+    const float p = (float)scalar(in[8]);
+    const float target = (float)scalar(in[9]);
+    const float t_min = (float)scalar(in[10]);
+    const float t_max = (float)scalar(in[11]);
+    float x[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    float y[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    float t_out = 0;
+    rm_cubiceos_flash_f32 out = {0};
+    if (z_len != n) { invalid("z must have one value for each component"); }
+    int32_t status = rm_cubiceos_ph_flash_f32(&mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &out, detail);
+    const char *fields[] = {"t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, (double)t_out));
+    mxSetField(result, 0, "v", scalar_result(cls, (double)out.v));
+    mxSetField(result, 0, "z_liquid", scalar_result(cls, (double)out.z_liquid));
+    mxSetField(result, 0, "z_vapor", scalar_result(cls, (double)out.z_vapor));
+    mxSetField(result, 0, "phase", scalar_result(cls, (double)out.phase));
+    mxSetField(result, 0, "iterations", scalar_result(cls, (double)out.iterations));
+    mxSetField(result, 0, "x", column_result(cls, n, x));
+    mxSetField(result, 0, "y", column_result(cls, n, y));
+    return result;
+}
+static mxArray *call_ps_flash(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double *coefficients = vector(in[6], &empty);
+    const size_t coefficients_len = mxGetNumberOfElements(in[6]);
+    const double *reference = vector(in[7], &empty);
+    const size_t reference_len = mxGetNumberOfElements(in[7]);
+    const double p = scalar(in[8]);
+    const double target = scalar(in[9]);
+    const double t_min = scalar(in[10]);
+    const double t_max = scalar(in[11]);
+    double x[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    double y[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    double t_out = 0;
+    rm_cubiceos_flash out = {0};
+    if (z_len != n) { invalid("z must have one value for each component"); }
+    int32_t status = rm_cubiceos_ps_flash(&mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &out, detail);
+    const char *fields[] = {"t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, t_out));
+    mxSetField(result, 0, "v", scalar_result(cls, out.v));
+    mxSetField(result, 0, "z_liquid", scalar_result(cls, out.z_liquid));
+    mxSetField(result, 0, "z_vapor", scalar_result(cls, out.z_vapor));
+    mxSetField(result, 0, "phase", scalar_result(cls, out.phase));
+    mxSetField(result, 0, "iterations", scalar_result(cls, out.iterations));
+    mxSetField(result, 0, "x", column_result(cls, n, x));
+    mxSetField(result, 0, "y", column_result(cls, n, y));
+    return result;
+}
+static mxArray *call_ps_flash_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float *coefficients = vector(in[6], &empty);
+    const size_t coefficients_len = mxGetNumberOfElements(in[6]);
+    const float *reference = vector(in[7], &empty);
+    const size_t reference_len = mxGetNumberOfElements(in[7]);
+    const float p = (float)scalar(in[8]);
+    const float target = (float)scalar(in[9]);
+    const float t_min = (float)scalar(in[10]);
+    const float t_max = (float)scalar(in[11]);
+    float x[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    float y[RM_CUBICEOS_MAX_COMPONENTS] = {0};
+    float t_out = 0;
+    rm_cubiceos_flash_f32 out = {0};
+    if (z_len != n) { invalid("z must have one value for each component"); }
+    int32_t status = rm_cubiceos_ps_flash_f32(&mixture, z, z_len, coefficients, coefficients_len, reference, reference_len, p, target, t_min, t_max, x, y, n, &t_out, &out, detail);
+    const char *fields[] = {"t", "v", "z_liquid", "z_vapor", "phase", "iterations", "x", "y"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 8, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, (double)t_out));
+    mxSetField(result, 0, "v", scalar_result(cls, (double)out.v));
+    mxSetField(result, 0, "z_liquid", scalar_result(cls, (double)out.z_liquid));
+    mxSetField(result, 0, "z_vapor", scalar_result(cls, (double)out.z_vapor));
+    mxSetField(result, 0, "phase", scalar_result(cls, (double)out.phase));
+    mxSetField(result, 0, "iterations", scalar_result(cls, (double)out.iterations));
+    mxSetField(result, 0, "x", column_result(cls, n, x));
+    mxSetField(result, 0, "y", column_result(cls, n, y));
+    return result;
+}
+static mxArray *call_critical_point(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    double out[3] = {0};
+    int32_t status = rm_cubiceos_critical_point(&mixture, z, z_len, out, detail);
+    const char *fields[] = {"t", "p", "v"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, out[0]));
+    mxSetField(result, 0, "p", scalar_result(cls, out[1]));
+    mxSetField(result, 0, "v", scalar_result(cls, out[2]));
+    return result;
+}
+static mxArray *call_critical_point_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    float out[3] = {0};
+    int32_t status = rm_cubiceos_critical_point_f32(&mixture, z, z_len, out, detail);
+    const char *fields[] = {"t", "p", "v"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, (double)out[0]));
+    mxSetField(result, 0, "p", scalar_result(cls, (double)out[1]));
+    mxSetField(result, 0, "v", scalar_result(cls, (double)out[2]));
+    return result;
+}
+static mxArray *call_critical_point_from(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double t_guess = scalar(in[6]);
+    const double v_guess = scalar(in[7]);
+    double out[3] = {0};
+    int32_t status = rm_cubiceos_critical_point_from(&mixture, z, z_len, t_guess, v_guess, out, detail);
+    const char *fields[] = {"t", "p", "v"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, out[0]));
+    mxSetField(result, 0, "p", scalar_result(cls, out[1]));
+    mxSetField(result, 0, "v", scalar_result(cls, out[2]));
+    return result;
+}
+static mxArray *call_critical_point_from_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float t_guess = (float)scalar(in[6]);
+    const float v_guess = (float)scalar(in[7]);
+    float out[3] = {0};
+    int32_t status = rm_cubiceos_critical_point_from_f32(&mixture, z, z_len, t_guess, v_guess, out, detail);
+    const char *fields[] = {"t", "p", "v"};
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(result, 0, "t", scalar_result(cls, (double)out[0]));
+    mxSetField(result, 0, "p", scalar_result(cls, (double)out[1]));
+    mxSetField(result, 0, "v", scalar_result(cls, (double)out[2]));
+    return result;
+}
+static mxArray *call_phase_envelope(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double t = scalar(in[6]);
+    const size_t npoints = count_input(scalar(in[7]));
+    const size_t total = npoints;
+    double *points = (double *)mxCalloc(4 * total, sizeof *points);
+    double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    int32_t status = rm_cubiceos_phase_envelope(&mixture, z, z_len, t, points, 4 * total, incipient, n * total, sizes, detail);
+    const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "max_temperature_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "max_pressure_index", scalar_result(cls, as_double(sizes[2]) + 1));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
+static mxArray *call_phase_envelope_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float t = (float)scalar(in[6]);
+    const size_t npoints = count_input(scalar(in[7]));
+    const size_t total = npoints;
+    float *points = (float *)mxCalloc(4 * total, sizeof *points);
+    float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    int32_t status = rm_cubiceos_phase_envelope_f32(&mixture, z, z_len, t, points, 4 * total, incipient, n * total, sizes, detail);
+    const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "max_temperature_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "max_pressure_index", scalar_result(cls, as_double(sizes[2]) + 1));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
+static mxArray *call_phase_envelope_with_options(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double t = scalar(in[6]);
+    const int32_t branch = branch_code(scalar(in[7]));
+    const double step = scalar(in[8]);
+    const size_t npoints = count_input(scalar(in[9]));
+    const size_t total = npoints;
+    double *points = (double *)mxCalloc(4 * total, sizeof *points);
+    double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    int32_t status = rm_cubiceos_phase_envelope_with_options(&mixture, z, z_len, t, branch, step, npoints, points, 4 * total, incipient, n * total, sizes, detail);
+    const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "max_temperature_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "max_pressure_index", scalar_result(cls, as_double(sizes[2]) + 1));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
+static mxArray *call_phase_envelope_with_options_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float t = (float)scalar(in[6]);
+    const int32_t branch = branch_code(scalar(in[7]));
+    const float step = (float)scalar(in[8]);
+    const size_t npoints = count_input(scalar(in[9]));
+    const size_t total = npoints;
+    float *points = (float *)mxCalloc(4 * total, sizeof *points);
+    float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    int32_t status = rm_cubiceos_phase_envelope_with_options_f32(&mixture, z, z_len, t, branch, step, npoints, points, 4 * total, incipient, n * total, sizes, detail);
+    const char *fields[] = {"points", "incipient", "count", "max_temperature_index", "max_pressure_index"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "max_temperature_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "max_pressure_index", scalar_result(cls, as_double(sizes[2]) + 1));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
+static mxArray *call_full_phase_envelope(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    double empty = 0;
+    rm_cubiceos_component comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components(in, comps);
+    rm_cubiceos_mixture mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const double *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const double t = scalar(in[6]);
+    const double step = scalar(in[7]);
+    const size_t npoints = count_input(scalar(in[8]));
+    const size_t total = 2 * npoints + 1;
+    double *points = (double *)mxCalloc(4 * total, sizeof *points);
+    double *incipient = (double *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    double values[11] = {0};
+    int32_t status = rm_cubiceos_full_phase_envelope(&mixture, z, z_len, t, step, npoints, points, 4 * total, incipient, n * total, sizes, values, detail);
+    const char *fields[] = {"points", "incipient", "count", "critical_index", "critical", "max_temperature", "max_pressure"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "critical_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "critical", matrix_result(cls, 1, 3, values, 3));
+    mxSetField(result, 0, "max_temperature", matrix_result(cls, 1, 4, values + 3, 4));
+    mxSetField(result, 0, "max_pressure", matrix_result(cls, 1, 4, values + 7, 4));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
+static mxArray *call_full_phase_envelope_f32(const mxArray *const *in, mwIndex i, mxClassID cls, rm_cubiceos_error_detail *detail)
+{
+    (void)i;
+    float empty = 0;
+    rm_cubiceos_component_f32 comps[RM_CUBICEOS_MAX_COMPONENTS];
+    size_t n = components_f32(in, comps);
+    rm_cubiceos_mixture_f32 mixture = {comps, n, vector(in[3], &empty),
+        mxGetNumberOfElements(in[3]), enum_code(scalar(in[4]))};
+    const float *z = vector(in[5], &empty);
+    const size_t z_len = mxGetNumberOfElements(in[5]);
+    const float t = (float)scalar(in[6]);
+    const float step = (float)scalar(in[7]);
+    const size_t npoints = count_input(scalar(in[8]));
+    const size_t total = 2 * npoints + 1;
+    float *points = (float *)mxCalloc(4 * total, sizeof *points);
+    float *incipient = (float *)mxCalloc(n * total, sizeof *incipient);
+    size_t sizes[3] = {0, 0, 0};
+    float values[11] = {0};
+    int32_t status = rm_cubiceos_full_phase_envelope_f32(&mixture, z, z_len, t, step, npoints, points, 4 * total, incipient, n * total, sizes, values, detail);
+    const char *fields[] = {"points", "incipient", "count", "critical_index", "critical", "max_temperature", "max_pressure"};
+    if (status != 0) {
+        mxFree(points);
+        mxFree(incipient);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, fields);
+    mxSetField(result, 0, "points", matrix_result(cls, sizes[0], 4, points, 4));
+    mxSetField(result, 0, "incipient", matrix_result(cls, sizes[0], n, incipient, n));
+    mxSetField(result, 0, "count", scalar_result(cls, as_double(sizes[0])));
+    mxSetField(result, 0, "critical_index", scalar_result(cls, as_double(sizes[1]) + 1));
+    mxSetField(result, 0, "critical", matrix_result(cls, 1, 3, values, 3));
+    mxSetField(result, 0, "max_temperature", matrix_result(cls, 1, 4, values + 3, 4));
+    mxSetField(result, 0, "max_pressure", matrix_result(cls, 1, 4, values + 7, 4));
+    mxFree(points);
+    mxFree(incipient);
+    return result;
+}
 static const Entry entries[] = {
     {"ln_phi", call_ln_phi, call_ln_phi_f32, 9, 1},
     {"residual_enthalpy", call_residual_enthalpy, call_residual_enthalpy_f32, 9, 1},
@@ -2559,7 +3017,14 @@ static const Entry entries[] = {
     {"saturation_z", call_saturation_z, call_saturation_z_f32, 5, 0},
     {"saturation_temperature", call_saturation_temperature, call_saturation_temperature_f32, 5, 0},
     {"bubble_pressure", call_bubble_pressure, call_bubble_pressure_f32, 7, 1},
-    {"dew_pressure", call_dew_pressure, call_dew_pressure_f32, 7, 1}
+    {"dew_pressure", call_dew_pressure, call_dew_pressure_f32, 7, 1},
+    {"ph_flash", call_ph_flash, call_ph_flash_f32, 12, 1},
+    {"ps_flash", call_ps_flash, call_ps_flash_f32, 12, 1},
+    {"critical_point", call_critical_point, call_critical_point_f32, 6, 1},
+    {"critical_point_from", call_critical_point_from, call_critical_point_from_f32, 8, 1},
+    {"phase_envelope", call_phase_envelope, call_phase_envelope_f32, 8, 1},
+    {"phase_envelope_with_options", call_phase_envelope_with_options, call_phase_envelope_with_options_f32, 10, 1},
+    {"full_phase_envelope", call_full_phase_envelope, call_full_phase_envelope_f32, 9, 1}
 };
 static const UEntry uentries[] = {
     {"alpha_derivs", ucall_alpha_derivs, ucall_alpha_derivs_f32, 6},

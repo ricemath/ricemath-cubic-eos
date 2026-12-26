@@ -104,8 +104,8 @@ alpha error 769 invalid_input tr
 
 ## Functions
 Prefix each call with `ricemath.cubiceos.`. Click a name to read its section.
-Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots), [alpha_derivs](#alpha_derivs), [pure_a_derivs](#pure_a_derivs), [pressure_alpha](#pressure_alpha), [z_alpha](#z_alpha), [ln_phi_alpha](#ln_phi_alpha), [mixture_pressure_alpha](#mixture_pressure_alpha), [mixture_z_alpha](#mixture_z_alpha), [mixture_ln_phi_alpha](#mixture_ln_phi_alpha), [ge_params](#ge_params), [ge_ln_phi](#ge_ln_phi), [kij_value](#kij_value)
-Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, sqrt, to_f64, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Index: [alpha](#alpha), [bubble_pressure](#bubble_pressure), [dew_pressure](#dew_pressure), [functions](#functions), [ln_phi](#ln_phi), [ln_phi_shift](#ln_phi_shift), [m_factor](#m_factor), [mixture_check](#mixture_check), [mixture_d2a_dt2](#mixture_d2a_dt2), [mixture_params](#mixture_params), [omega_a](#omega_a), [omega_b](#omega_b), [phase_compositions](#phase_compositions), [pressure](#pressure), [pt_flash](#pt_flash), [pure_a](#pure_a), [pure_b](#pure_b), [pure_da_dt](#pure_da_dt), [rachford_rice](#rachford_rice), [reduced](#reduced), [residual_enthalpy](#residual_enthalpy), [residual_entropy](#residual_entropy), [residual_gibbs](#residual_gibbs), [saturation_pressure](#saturation_pressure), [saturation_temperature](#saturation_temperature), [saturation_z](#saturation_z), [stability_test](#stability_test), [tangent_plane_distance](#tangent_plane_distance), [translated_volume](#translated_volume), [version](#version), [wilson_bubble_pressure](#wilson_bubble_pressure), [wilson_bubble_temperature](#wilson_bubble_temperature), [wilson_dew_pressure](#wilson_dew_pressure), [wilson_dew_temperature](#wilson_dew_temperature), [wilson_flash](#wilson_flash), [wilson_k](#wilson_k), [wilson_ln_k](#wilson_ln_k), [wilson_pressure](#wilson_pressure), [wilson_vapor_fraction](#wilson_vapor_fraction), [z_phase](#z_phase), [z_roots](#z_roots), [alpha_derivs](#alpha_derivs), [pure_a_derivs](#pure_a_derivs), [pressure_alpha](#pressure_alpha), [z_alpha](#z_alpha), [ln_phi_alpha](#ln_phi_alpha), [mixture_pressure_alpha](#mixture_pressure_alpha), [mixture_z_alpha](#mixture_z_alpha), [mixture_ln_phi_alpha](#mixture_ln_phi_alpha), [ge_params](#ge_params), [ge_ln_phi](#ge_ln_phi), [kij_value](#kij_value), [ph_flash](#ph_flash), [ps_flash](#ps_flash), [critical_point](#critical_point), [critical_point_from](#critical_point_from), [phase_envelope](#phase_envelope), [phase_envelope_with_options](#phase_envelope_with_options), [full_phase_envelope](#full_phase_envelope)
+Not in this language: abs, acos, cbrt, components, cos, count, deltas, exp, family, from_f64, is_finite, kij, ln, ln_1p, ln_z_minus_b, log_term, mul_add, new, sqrt, to_f64, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 ### `alpha`
 - **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
@@ -1081,6 +1081,215 @@ Family codes: 0 van der Waals, 1 SRK, 2 PR, 3 PR78. Phase codes: 0 liquid, 1 vap
 
 ## Accuracy
 Every result comes from the same Rust core through the C library, also in single precision. The tests compare each result bit for bit with the Rust result for both precisions. The largest difference is zero bits. The printed examples use `%.12g` and do not show every bit. Convert inputs to `single` before the call for single-precision work. Converting a double result later does not give single-precision arithmetic.
+
+### `ph_flash`
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+- **Call:** `ricemath.cubiceos.ph_flash(mixture, z, coefficients, reference, p, target, t_min, t_max)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `coefficients` | real vector | J/(mol K^(k+1)) | Ideal-gas heat capacity polynomial: the same number of values for each component, row after row. | finite; a multiple of n entries. |
+| `reference` | real vector | K, Pa, J/mol, J/(mol K) | Four values for each component: `t_ref`, `p_ref`, `h_ref`, `s_ref`. | 4 * n entries; `t_ref` and `p_ref` greater than 0. |
+| `p` | real scalar | Pa | Pressure. | finite and > 0. |
+| `target` | real scalar | J/mol | Molar enthalpy to match. | finite. |
+| `t_min` | real scalar | K | Lower search limit. | finite and > 0. |
+| `t_max` | real scalar | K | Upper search limit. | finite and > t_min. |
+- **Result:** A struct with `t` (K), `v`, `z_liquid`, `z_vapor`, `phase`, `iterations` and the composition columns `x` and `y`.
+- **It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  cp = [30 0.01 1e-5 35 0.01 1e-5];
+  ref = [300 1e5 0 0 300 1e5 100 1];
+  r = ricemath.cubiceos.ph_flash(m, z, cp, ref, 1e6, -4000, 250, 350);
+  fprintf('%.2f %.4f %d\n', r.t, r.v, r.phase);
+  ```
+  Printed result:
+  ```text
+  320.29 0.7904 2
+  ```
+- **Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### `ps_flash`
+- **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+- **Call:** `ricemath.cubiceos.ps_flash(mixture, z, coefficients, reference, p, target, t_min, t_max)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `coefficients` | real vector | J/(mol K^(k+1)) | Ideal-gas heat capacity polynomial: the same number of values for each component, row after row. | finite; a multiple of n entries. |
+| `reference` | real vector | K, Pa, J/mol, J/(mol K) | Four values for each component: `t_ref`, `p_ref`, `h_ref`, `s_ref`. | 4 * n entries; `t_ref` and `p_ref` greater than 0. |
+| `p` | real scalar | Pa | Pressure. | finite and > 0. |
+| `target` | real scalar | J/(mol K) | Molar entropy to match. | finite. |
+| `t_min` | real scalar | K | Lower search limit. | finite and > 0. |
+| `t_max` | real scalar | K | Upper search limit. | finite and > t_min. |
+- **Result:** A struct with `t` (K), `v`, `z_liquid`, `z_vapor`, `phase`, `iterations` and the composition columns `x` and `y`.
+- **It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  cp = [30 0.01 1e-5 35 0.01 1e-5];
+  ref = [300 1e5 0 0 300 1e5 100 1];
+  r = ricemath.cubiceos.ps_flash(m, z, cp, ref, 1e6, -30, 250, 350);
+  fprintf('%.2f %.4f %d\n', r.t, r.v, r.phase);
+  ```
+  Printed result:
+  ```text
+  315.78 0.7066 2
+  ```
+- **Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### `critical_point`
+- **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+- **Call:** `ricemath.cubiceos.critical_point(mixture, z)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+- **Result:** A struct with the critical temperature `t` (K), pressure `p` (Pa) and volume `v` (m^3/mol of feed).
+- **It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  r = ricemath.cubiceos.critical_point(m, z);
+  fprintf('%.2f %.0f\n', r.t, r.p);
+  ```
+  Printed result:
+  ```text
+  389.60 8163594
+  ```
+- **Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+
+### `critical_point_from`
+- **In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+- **Call:** `ricemath.cubiceos.critical_point_from(mixture, z, t_guess, v_guess)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t_guess` | real scalar | K | Start guess of the critical temperature. | finite and > 0. |
+| `v_guess` | real scalar | m^3/mol | Start guess of the critical volume. | finite and > 0. |
+- **Result:** A struct with the critical temperature `t` (K), pressure `p` (Pa) and volume `v` (m^3/mol of feed).
+- **It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  r = ricemath.cubiceos.critical_point_from(m, z, 400, 2e-4);
+  fprintf('%.2f %.0f\n', r.t, r.p);
+  ```
+  Printed result:
+  ```text
+  389.60 8163593
+  ```
+- **Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+
+### `phase_envelope`
+- **In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+- **Call:** `ricemath.cubiceos.phase_envelope(mixture, z, t, npoints)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | real scalar | K | Start temperature. | finite and > 0. |
+| `npoints` | real scalar | count | Number of points to write. | a whole number from 1 through 100000. |
+- **Result:** A struct with `points` (one row for each point: t in K, p in Pa, z_liquid, z_vapor), `incipient` (one row of n amounts for each point), `count`, `max_temperature_index` and `max_pressure_index` (indices start at 1).
+- **It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  e = ricemath.cubiceos.phase_envelope(m, z, 180, 8);
+  fprintf('%d %.2f %.0f\n', e.count, e.points(1, 1), e.points(1, 2));
+  ```
+  Printed result:
+  ```text
+  8 180.00 1417739
+  ```
+- **Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+### `phase_envelope_with_options`
+- **In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+- **Call:** `ricemath.cubiceos.phase_envelope_with_options(mixture, z, t, branch, step, npoints)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | real scalar | K | Start temperature. | finite and > 0. |
+| `branch` | real scalar | code | 0 for the bubble branch, 1 for the dew branch. | 0 or 1. |
+| `step` | real scalar | 1 | Step in the fastest-changing log coordinate. | finite and > 0. |
+| `npoints` | real scalar | count | Number of points to write. | a whole number from 1 through 100000. |
+- **Result:** A struct with `points` (one row for each point: t in K, p in Pa, z_liquid, z_vapor), `incipient` (one row of n amounts for each point), `count`, `max_temperature_index` and `max_pressure_index` (indices start at 1).
+- **It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  e = ricemath.cubiceos.phase_envelope_with_options(m, z, 180, 1, 1 / 32, 8);
+  fprintf('%d %.2f %.0f\n', e.count, e.points(1, 1), e.points(1, 2));
+  ```
+  Printed result:
+  ```text
+  8 180.00 608
+  ```
+- **Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
+### `full_phase_envelope`
+- **In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+- **Call:** `ricemath.cubiceos.full_phase_envelope(mixture, z, t, step, npoints)`
+- **Inputs:** real and not sparse. If one input is `single`, the call uses single precision.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mixture` | struct | no unit | Mixture: `comps.tc`, `comps.pc`, `comps.omega`, `kij` and `family`. | a checked Mixture. |
+| `z` | real vector | 1 or mol | Feed amounts, n entries. | finite entries >= 0 with a finite sum > 0. |
+| `t` | real scalar | K | Start temperature. | finite and > 0. |
+| `step` | real scalar | 1 | Step in the fastest-changing log coordinate. | finite and > 0. |
+| `npoints` | real scalar | count | Points on each branch; the result has at most 2 * npoints + 1. | a whole number from 1 through 100000. |
+- **Result:** A struct with `points`, `incipient` and `count` as for `phase_envelope`, `critical_index` (starts at 1), `critical` (t, p, v), and `max_temperature` and `max_pressure` (t, p, z_liquid, z_vapor).
+- **It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written. With one output, the call throws `ricemath:cubiceos:invalid_input` for a bad input. With `[result, err]`, `result` is empty and `err` holds the C status and detail.
+- **Example:**
+  ```matlab
+  c = struct('tc', [190.56 425.125], 'pc', [4.5992e6 3.796e6], 'omega', [0.0114 0.201]);
+  m = struct('comps', c, 'kij', [], 'family', 2);
+  z = [0.4 0.6];
+  f = ricemath.cubiceos.full_phase_envelope(m, z, 250, 1 / 32, 400);
+  fprintf('%.2f %.0f\n', f.critical(1), f.critical(2));
+  ```
+  Printed result:
+  ```text
+  389.60 8163594
+  ```
+- **Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
 
 ## Release notes
 No MATLAB or Octave release exists. The package is in this repository only. Changes of the shared library are in the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).

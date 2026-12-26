@@ -588,7 +588,105 @@ Each section gives the call, the inputs with their units and limits, the result 
 
 **It fails when:** An input or a table length is not valid, a result is not finite, or no physical root exists. The call raises an R error that names the input.
 
-Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+### ph_flash
+
+**R:** `ph_flash(mixture, z, coefficients, reference, p, target, t_min, t_max)`
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
+
+**Inputs:** A valid mixture; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar enthalpy (J/mol); `t_min` and `t_max` (K), the search limits.
+
+**Result:** A list with `t` (K), `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`, and the composition vectors `x` and `y`.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call raises an R error that names the input.
+
+**Method:** Integrates caller ideal-gas heat capacities, adds residual enthalpy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### ps_flash
+
+**R:** `ps_flash(mixture, z, coefficients, reference, p, target, t_min, t_max)`
+
+**In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
+
+**Inputs:** A valid mixture; the feed amounts `z`; `coefficients`, the heat-capacity polynomial of each component (3 values for each component, row after row); `reference`, 4 values for each component (`t_ref` K, `p_ref` Pa, `h_ref` J/mol, `s_ref` J/(mol K)); `p` (Pa); `target`, the molar entropy (J/(mol K)); `t_min` and `t_max` (K), the search limits.
+
+**Result:** A list with `t` (K), `v`, `z_liquid`, `z_vapor`, `phase`, `iterations`, and the composition vectors `x` and `y`.
+
+**It fails when:** Inputs are invalid, the caloric target has no endpoint bracket, the EOS fails, or iteration cannot meet the caloric residual tolerance. The call raises an R error that names the input.
+
+**Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
+
+### critical_point
+
+**R:** `critical_point(mixture, z)`
+
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+**Inputs:** A valid mixture and the feed amounts `z` (finite, not negative, with a sum above 0).
+
+**Result:** A list with the critical temperature `t` (K), pressure `p` (Pa) and volume `v` (m^3/mol of feed).
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge. The call raises an R error that names the input.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+
+### critical_point_from
+
+**R:** `critical_point_from(mixture, z, t_guess, v_guess)`
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**Inputs:** A valid mixture; the feed amounts `z`; `t_guess` (K) and `v_guess` (m^3/mol), both finite and above 0.
+
+**Result:** A list with the critical temperature `t` (K), pressure `p` (Pa) and volume `v` (m^3/mol of feed).
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge. The call raises an R error that names the input.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+
+### phase_envelope
+
+**R:** `phase_envelope(mixture, z, t, npoints)`
+
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+**Inputs:** A valid mixture; the feed amounts `z`; the start temperature `t` (K); `npoints`, a whole number from 1 through 100000.
+
+**Result:** A list with `points` (a matrix with one row for each point: t in K, p in Pa, z_liquid, z_vapor), `incipient` (a matrix with one row of n amounts for each point), `count`, `max_temperature_index` and `max_pressure_index` (indices start at 1).
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written. The call raises an R error that names the input.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+### phase_envelope_with_options
+
+**R:** `phase_envelope_with_options(mixture, z, t, branch, step, npoints)`
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Inputs:** A valid mixture; the feed amounts `z`; the start temperature `t` (K); `branch` (0 bubble, 1 dew); `step`, above 0; `npoints`, a whole number from 1 through 100000.
+
+**Result:** A list with `points` (a matrix with one row for each point: t in K, p in Pa, z_liquid, z_vapor), `incipient` (a matrix with one row of n amounts for each point), `count`, `max_temperature_index` and `max_pressure_index` (indices start at 1).
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples. The call raises an R error that names the input.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+
+### full_phase_envelope
+
+**R:** `full_phase_envelope(mixture, z, t, step, npoints)`
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Inputs:** A valid mixture; the feed amounts `z`; the start temperature `t` (K); `step`, above 0; `npoints`, the number of points on each branch (1 through 100000).
+
+**Result:** A list with `points`, `incipient` and `count` as for `phase_envelope`, `critical_index` (starts at 1), `critical` (t, p, v), and `max_temperature` and `max_pressure` (t, p, z_liquid, z_vapor).
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written. The call raises an R error that names the input.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
+
+Not in this language: deltas, new, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
 
 ## Measured inputs
 

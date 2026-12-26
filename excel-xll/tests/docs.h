@@ -48,7 +48,7 @@ static int docs_block(FILE *doc, char lines[4][160]) {
     line[strcspn(line, "\r\n")] = '\0';
     return docs_line(line, "```", 5);
 }
-static void docs_table_row(const char *line, unsigned documented[69]) {
+static void docs_table_row(const char *line, unsigned documented[76]) {
     for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) {
         char entry[96]; (void)snprintf(entry, sizeof entry, "| `CUBICEOS.%s` |", ids[i]);
         if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
@@ -59,7 +59,7 @@ static int docs_check(HMODULE dll) {
     if (docs_example(dll, lines) != 0) { return 1; }
     FILE *doc = fopen("docs/excel-xll.md", "r");
     if (doc == NULL) { puts("XLL docs: cannot open docs/excel-xll.md"); return 1; }
-    char line[1024]; unsigned documented[69] = {0}; int blocks = 0; int bad = 0;
+    char line[1024]; unsigned documented[76] = {0}; int blocks = 0; int bad = 0;
     while (fgets(line, sizeof line, doc) != NULL) {
         docs_table_row(line, documented);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->\n") == 0) {
@@ -75,5 +75,5 @@ static int docs_check(HMODULE dll) {
             printf("XLL docs: expected one table row and registration for CUBICEOS.%s\n", ids[i]); return 1;
         }
     }
-    puts("XLL docs: 69 function rows and example match"); return 0;
+    puts("XLL docs: 76 function rows and example match"); return 0;
 }

@@ -9,11 +9,12 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_cubiceos.h"
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[69];
+static unsigned seen[76];
 static int failures;
 static int callback_mode;
 static unsigned frees;
@@ -244,6 +245,7 @@ static int replay(HMODULE dll, const char *path) {
 #include "docs.h"
 #include "alpha_checks.h"
 #include "uncertain_checks.h"
+#include "energy_checks.h"
 int main(int argc, char **argv) {
     /* Independent host numbers catch a matching mistake in both callers. */
     check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149);
@@ -257,7 +259,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof names / sizeof *names; ++i) { check(seen[i] == 1); }
-    check(sizeof names / sizeof *names == 69);
+    check(sizeof names / sizeof *names == 76);
     check(frees == 1);
     if (open != NULL) {
         for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
@@ -267,6 +269,7 @@ int main(int argc, char **argv) {
     check(docs_check(dll) == 0);
     alpha_checks(dll);
     uncertain_checks(dll);
+    energy_checks(dll);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
@@ -275,6 +278,6 @@ int main(int argc, char **argv) {
     }
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL harness: 69 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    printf("XLL harness: 76 registrations, numeric bits and invalid inputs; %d failures\n", failures);
     return failures != 0;
 }
