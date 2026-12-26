@@ -68,15 +68,11 @@ is
 
    --  Ideal-gas enthalpy or entropy of one component at T.
    function Caloric
-     (Cp      : Ideal_Cp;
-      T       : Real;
-      Entropy : Boolean;
-      Total   : out Real) return Error;
+     (Cp : Ideal_Cp; T : Real; Entropy : Boolean; Total : out Real)
+      return Error;
    function Caloric
-     (Cp      : Ideal_Cp;
-      T       : Real;
-      Entropy : Boolean;
-      Total   : out Real) return Error
+     (Cp : Ideal_Cp; T : Real; Entropy : Boolean; Total : out Real)
+      return Error
    is
       H     : Real := Cp.H_Ref;
       S     : Real := Cp.S_Ref;
@@ -138,15 +134,11 @@ is
 
       --  Molar property of one phase of composition Q at root R.
       function Phase_Property
-        (Q     : N.Real_Array;
-         T     : Real;
-         Root  : Real;
-         Total : out Real) return Error;
+        (Q : N.Real_Array; T : Real; Root : Real; Total : out Real)
+         return Error;
       function Phase_Property
-        (Q     : N.Real_Array;
-         T     : Real;
-         Root  : Real;
-         Total : out Real) return Error
+        (Q : N.Real_Array; T : Real; Root : Real; Total : out Real)
+         return Error
       is
          Res : constant N.Scalar_Result :=
            (if Entropy
@@ -169,8 +161,7 @@ is
                   Cp       : constant Ideal_Cp :=
                     Ideal (Ideal'First + I - Q'First);
                   Term     : Real;
-                  Fault    : constant Error :=
-                    Caloric (Cp, T, Entropy, Term);
+                  Fault    : constant Error := Caloric (Cp, T, Entropy, Term);
                begin
                   if Fault.Kind /= Success then
                      return Fault;
@@ -195,13 +186,9 @@ is
 
       --  Property of the equilibrium state at T.
       function State
-        (T     : Real;
-         Eq    : out N.Flash;
-         Total : out Real) return Error;
+        (T : Real; Eq : out N.Flash; Total : out Real) return Error;
       function State
-        (T     : Real;
-         Eq    : out N.Flash;
-         Total : out Real) return Error
+        (T : Real; Eq : out N.Flash; Total : out Real) return Error
       is
          Liquid, Vapor : Real;
       begin
@@ -255,19 +242,18 @@ is
                Active := I - Z'First + 1;
             end if;
          end loop;
-         if Active = 0
-           or else Input.P >= M.Components (Mix) (Active).Pc
-         then
+         if Active = 0 or else Input.P >= M.Components (Mix) (Active).Pc then
             return Done;
          end if;
          declare
-            Comp   : constant N.Component := M.Components (Mix) (Active);
-            Sat    : constant N.Scalar_Result :=
+            Comp                          : constant N.Component :=
+              M.Components (Mix) (Active);
+            Sat                           : constant N.Scalar_Result :=
               F.Saturation_Temperature (Mix.Model, Comp, Input.P);
-            T      : Real;
-            Params : N.Mix_Params;
-            Red    : N.Reduced;
-            Zl, Zv : N.Scalar_Result (Success, 0, 0) :=
+            T                             : Real;
+            Params                        : N.Mix_Params;
+            Red                           : N.Reduced;
+            Zl, Zv                        : N.Scalar_Result (Success, 0, 0) :=
               (Success, 0, 0, 0.0);
             Liq, Vap, Fraction, Tolerance : Real;
          begin
@@ -322,11 +308,8 @@ is
             end;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=
-              Eps64
-              * (abs Input.Target + abs Liq + abs Vap)
-              / abs (Vap - Liq);
-            if Fraction >= -Tolerance and then Fraction <= 1.0 + Tolerance
-            then
+              Eps64 * (abs Input.Target + abs Liq + abs Vap) / abs (Vap - Liq);
+            if Fraction >= -Tolerance and then Fraction <= 1.0 + Tolerance then
                Found := True;
                Result :=
                  (T,
@@ -342,13 +325,13 @@ is
 
       function Solve return Error;
       function Solve return Error is
-         Found          : Boolean;
-         Lo             : Real := Input.T_Min;
-         Hi             : Real := Input.T_Max;
-         Left, Right    : Real;
-         Fl_Lo, Fl_Hi   : N.Flash;
-         Rlo, Rhi       : Real;
-         Dome_Fault     : constant Error := Dome (Found);
+         Found        : Boolean;
+         Lo           : Real := Input.T_Min;
+         Hi           : Real := Input.T_Max;
+         Left, Right  : Real;
+         Fl_Lo, Fl_Hi : N.Flash;
+         Rlo, Rhi     : Real;
+         Dome_Fault   : constant Error := Dome (Found);
       begin
          if Dome_Fault.Kind /= Success or else Found then
             return Dome_Fault;

@@ -17,6 +17,7 @@ package body Flash_Energy_Tests is
       package Ops is new Float_Ops (Real);
       subtype Vec is N.Real_Array;
       use Fixture_Reader;
+      use type N.Iteration_Count;
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
       Rows  : constant Table := Read (Path);
       Wide  : constant Boolean := Ops.Epsilon < 1.0E-10;
@@ -114,9 +115,10 @@ package body Flash_Energy_Tests is
                declare
                   Fault : constant Error :=
                     (if Field (Rows, Row, 1) = "ph_flash"
-                     then Fe.Ph_Flash (Mix, Feed, Ideal, Input, Work, X, Y, Got)
-                     else Fe.Ps_Flash
-                         (Mix, Feed, Ideal, Input, Work, X, Y, Got));
+                     then
+                       Fe.Ph_Flash (Mix, Feed, Ideal, Input, Work, X, Y, Got)
+                     else
+                       Fe.Ps_Flash (Mix, Feed, Ideal, Input, Work, X, Y, Got));
                begin
                   Assert (Fault.Kind = Success, "solve " & Tag);
                end;
@@ -139,8 +141,7 @@ package body Flash_Energy_Tests is
                   "tails " & Tag);
                if Field (Rows, Row, 4) /= "pt" then
                   Assert
-                    (Got.Equil.Phase = Two_Phase
-                     and Got.Equil.Iterations = 0,
+                    (Got.Equil.Phase = Two_Phase and Got.Equil.Iterations = 0,
                      "saturation path " & Tag);
                end if;
             end;
@@ -186,11 +187,13 @@ package body Flash_Energy_Tests is
    begin
       Assert (Init.Kind = Success, "mixture");
       Assert
-        (Fe.Ph_Flash (Mix, Z, Ideal, (-1.0, 0.0, 200.0, 400.0), Work, X, Y, Got)
+        (Fe.Ph_Flash
+           (Mix, Z, Ideal, (-1.0, 0.0, 200.0, 400.0), Work, X, Y, Got)
          = Invalid ("p", "must be finite and greater than 0"),
          "pressure");
       Assert
-        (Fe.Ps_Flash (Mix, Z, Ideal, (1.0E5, 0.0, 400.0, 200.0), Work, X, Y, Got)
+        (Fe.Ps_Flash
+           (Mix, Z, Ideal, (1.0E5, 0.0, 400.0, 200.0), Work, X, Y, Got)
          = Invalid ("t_max", "must exceed t_min"),
          "bounds");
       Assert (Name ((1.0E5, 0.0, 0.0, 400.0)) = Invalid_Input, "t_min");
@@ -208,8 +211,9 @@ package body Flash_Energy_Tests is
          = Invalid ("ideal", "need one caloric model per component"),
          "ideal count");
       Assert
-        (Fe.Ph_Flash (Mix, Z, Ideal, (1.0E5, 1.0E12, 200.0, 400.0), Work, X, Y, Got)
-         .Kind
+        (Fe.Ph_Flash
+           (Mix, Z, Ideal, (1.0E5, 1.0E12, 200.0, 400.0), Work, X, Y, Got)
+           .Kind
          = No_Value,
          "unbracketed target");
    end Invalid_Inputs;
