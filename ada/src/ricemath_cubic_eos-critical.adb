@@ -186,6 +186,7 @@ is
       S, Vecs               : Mat := [others => 0.0];
       H0                    : constant Real := Ops.Cbrt (Ops.Epsilon);
       K                     : Positive := 1;
+      Fault                 : Error := Done;
    begin
       Lambda := 0.0;
       Cubi := 0.0;
@@ -399,6 +400,7 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+      Fault : Error := Done;
    begin
       Result := (0.0, 0.0, 0.0);
       if Sum.Kind /= Success then
@@ -453,6 +455,7 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+      Fault : Error := Done;
       T0    : Real := 0.0;
       Param : N.Mix_Params;
    begin
