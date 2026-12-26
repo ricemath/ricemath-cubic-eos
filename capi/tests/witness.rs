@@ -16,7 +16,7 @@ fn text(buf: &[c_char]) -> String {
     let end = buf.iter().position(|&b| b == 0).expect("terminated text");
     buf[..end]
         .iter()
-        .map(|&b| char::from(b.cast_unsigned()))
+        .map(|&b| char::from(b.to_ne_bytes()[0]))
         .collect()
 }
 fn kind_name(code: i32) -> String {

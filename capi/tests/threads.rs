@@ -14,7 +14,7 @@ fn text(d: &c::RmCubiceosErrorDetail) -> String {
     d.field
         .iter()
         .take_while(|&&b| b != 0)
-        .map(|&b| char::from(b.cast_unsigned()))
+        .map(|&b| char::from(b.to_ne_bytes()[0]))
         .collect()
 }
 #[rustfmt::skip]
