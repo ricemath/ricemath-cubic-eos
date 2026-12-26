@@ -888,6 +888,112 @@ The Office add-in does not offer ph_flash, ps_flash, critical_point, critical_po
 - **Method:** Calls the same core function as the C interface through the WebAssembly module.
 
 ### `CUBICEOS.PH_FLASH`
+- **In plain words:** Find the temperature and phases at fixed pressure and molar enthalpy.
+
+- **Call:** type `=CUBICEOS.PH_FLASH(mix, z, cp, ref, p, h, t_min, t_max)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `cp` | range | see meaning | Ideal-gas Cp coefficients in J/mol/K, one row of three for each component. | Ideal-gas Cp coefficients in J/mol/K, one row of three for each component. |
+| `ref` | range | see meaning | Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. | Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. |
+| `p` | cell, number | see meaning | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `h` | cell, number | see meaning | Target molar enthalpy in J/mol. | Target molar enthalpy in J/mol. |
+| `t_min` | cell, number | see meaning | Lowest temperature to search in K, finite >0. | Lowest temperature to search in K, finite >0. |
+| `t_max` | cell, number | see meaning | Highest temperature to search in K, finite, above t_min. | Highest temperature to search in K, finite, above t_min. |
+- **Result:** Spills over cells. One row: T in K, phase, v, z_liquid, z_vapor, iterations, all x, all y.
+
+### `CUBICEOS.PS_FLASH`
+- **In plain words:** Find the temperature and phases at fixed pressure and molar entropy.
+
+- **Call:** type `=CUBICEOS.PS_FLASH(mix, z, cp, ref, p, s, t_min, t_max)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `cp` | range | see meaning | Ideal-gas Cp coefficients in J/mol/K, one row of three for each component. | Ideal-gas Cp coefficients in J/mol/K, one row of three for each component. |
+| `ref` | range | see meaning | Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. | Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K. |
+| `p` | cell, number | see meaning | Pressure in Pa, finite >0. | Pressure in Pa, finite >0. |
+| `s` | cell, number | see meaning | Target molar entropy in J/mol/K. | Target molar entropy in J/mol/K. |
+| `t_min` | cell, number | see meaning | Lowest temperature to search in K, finite >0. | Lowest temperature to search in K, finite >0. |
+| `t_max` | cell, number | see meaning | Highest temperature to search in K, finite, above t_min. | Highest temperature to search in K, finite, above t_min. |
+- **Result:** Spills over cells. One row: T in K, phase, v, z_liquid, z_vapor, iterations, all x, all y.
+
+### `CUBICEOS.CRITICAL_POINT`
+- **In plain words:** Find the critical point of a mixture.
+
+- **Call:** type `=CUBICEOS.CRITICAL_POINT(mix, z)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >0, one per component. | Dimensionless amounts, finite >0, one per component. |
+- **Result:** Spills over cells. One row: T in K, P in Pa, V in m^3/mol.
+
+### `CUBICEOS.CRITICAL_POINT_FROM`
+- **In plain words:** Find the critical point of a mixture from a start temperature and volume.
+
+- **Call:** type `=CUBICEOS.CRITICAL_POINT_FROM(mix, z, t_guess, v_guess)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >0, one per component. | Dimensionless amounts, finite >0, one per component. |
+| `t_guess` | cell, number | see meaning | Start temperature in K, finite >0. | Start temperature in K, finite >0. |
+| `v_guess` | cell, number | see meaning | Start volume in m^3/mol, finite >0. | Start volume in m^3/mol, finite >0. |
+- **Result:** Spills over cells. One row: T in K, P in Pa, V in m^3/mol.
+
+### `CUBICEOS.PHASE_ENVELOPE`
+- **In plain words:** Trace the bubble curve of a mixture with 8 points.
+
+- **Call:** type `=CUBICEOS.PHASE_ENVELOPE(mix, z, t)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | see meaning | Start temperature in K, finite >0. | Start temperature in K, finite >0. |
+- **Result:** Spills over cells. 8 rows: T in K, P in Pa, Z liquid, Z vapor, then one incipient fraction for each component.
+
+### `CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS`
+- **In plain words:** Trace one branch of the phase envelope with chosen step and number of points.
+
+- **Call:** type `=CUBICEOS.PHASE_ENVELOPE_WITH_OPTIONS(mix, z, t, branch, step, points)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | see meaning | Start temperature in K, finite >0. | Start temperature in K, finite >0. |
+| `branch` | cell, number | see meaning | 0 for the bubble curve, 1 for the dew curve. | 0 for the bubble curve, 1 for the dew curve. |
+| `step` | cell, number | see meaning | Largest step in the log coordinates, greater than 0 and at most 1. | Largest step in the log coordinates, greater than 0 and at most 1. |
+| `points` | cell, number | see meaning | Number of points, 1 to 1024. | Number of points, 1 to 1024. |
+- **Result:** Spills over cells. One row for each point: T in K, P in Pa, Z liquid, Z vapor, then one incipient fraction for each component.
+
+### `CUBICEOS.FULL_PHASE_ENVELOPE`
+- **In plain words:** Trace the full phase envelope with the critical point and the two extreme points.
+
+- **Call:** type `=CUBICEOS.FULL_PHASE_ENVELOPE(mix, z, t, step, points)` in a cell.
+- **Inputs:** each argument is a cell or a range. Text, blank and error cells are not numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mix` | range | see meaning | Rows: family,tc,pc,omega, optional kij row. | Rows: family,tc,pc,omega, optional kij row. |
+| `z` | range | see meaning | Dimensionless amounts, finite >=0, finite positive sum, one per component. | Dimensionless amounts, finite >=0, finite positive sum, one per component. |
+| `t` | cell, number | see meaning | Start temperature in K, finite >0. | Start temperature in K, finite >0. |
+| `step` | cell, number | see meaning | Largest step in the log coordinates, greater than 0 and at most 1. | Largest step in the log coordinates, greater than 0 and at most 1. |
+| `points` | cell, number | see meaning | Largest number of points of each branch, 1 to 511. | Largest number of points of each branch, 1 to 511. |
+- **Result:** Spills over cells. One row for each point, then one last row with eleven values: the critical T, P and V, then T, P, Z liquid and Z vapor at the highest temperature and at the highest pressure.
+
+### `CUBICEOS.PH_FLASH`
 - **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
 
 - **Call:** type `=CUBICEOS.PH_FLASH(mix, z, cp, ref, p, h, t_min, t_max)` in a cell. XLL only.
