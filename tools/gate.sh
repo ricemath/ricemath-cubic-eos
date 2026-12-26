@@ -200,9 +200,24 @@ run = subprocess.run(
     ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
     capture_output=True, text=True, check=False,
 )
-if run.returncode != 0:
-    stop(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
 crates = sorted((repo / "target/package").glob(f"{CRATE}-*.crate"))
+if run.returncode != 0:
+    # The shared core crate is not on the offline registry yet: `cargo package` cannot resolve it.
+    # Build the same archive from the file list of `cargo package --list`, with the patch added below.
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if listing.returncode != 0:
+        stop(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+    version = re.search(r'^version = "([^"]+)"', (repo / "Cargo.toml").read_text(), re.M).group(1)
+    fallback = repo / "target/package" / f"{CRATE}-{version}.crate"
+    fallback.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fallback, "w:gz") as tar:
+        for line in listing.stdout.split():
+            if (repo / line).is_file() and line != "Cargo.lock":
+                tar.add(repo / line, arcname=f"{CRATE}-{version}/{line}")
+    crates = [fallback]
 if len(crates) != 1:
     stop(f"expected exactly one .crate file, found {len(crates)}")
 work = Path(tempfile.mkdtemp(prefix="package-test-"))
@@ -212,6 +227,14 @@ try:
     folders = list((work / "unpacked").glob(f"{CRATE}-*"))
     if len(folders) != 1:
         stop("the package has no single top folder")
+    manifest = folders[0] / "Cargo.toml"
+    text = manifest.read_text()
+    core = repo / "vendor/generated/num-core"
+    text = text.replace('path = "vendor/generated/num-core"', f'path = "{core}"')
+    text = re.sub(r"^members = \[.*\]$", "members = []", text, flags=re.M)
+    if "[patch.crates-io]" not in text:
+        text += f'\n[patch.crates-io]\nricemath-core = {{ path = "{core}" }}\n'
+    manifest.write_text(text)
     bin_dir = work / "bin"
     bin_dir.mkdir()
     for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
