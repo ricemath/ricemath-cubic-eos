@@ -19,7 +19,7 @@ func DefaultFullEnvelopeOptions[T Float]() FullEnvelopeOptions[T] {
 // by a golden-section search.
 type FullEnvelopeSummary[T Float] struct {
 	Written, CriticalIndex int
-	Critical               CriticalPoint[T]
+	Critical               CriticalResult[T]
 	MaxTemperature         EnvelopePoint[T]
 	MaxPressure            EnvelopePoint[T]
 }
@@ -104,7 +104,7 @@ func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelo
 	if err := firstError(checkMinLen("out", len(out), need), checkMinLen("incipient", len(incipient)/n, need)); err != nil {
 		return none, err
 	}
-	cp, err := CriticalPointOf(mix, z, work)
+	cp, err := CriticalPoint(mix, z, work)
 	if err != nil {
 		return none, err
 	}
@@ -153,7 +153,7 @@ func FullPhaseEnvelope[T Float](mix *Mixture[T], z []T, t0 T, options FullEnvelo
 	return s.extrema(mix, z, sum, cp, nb, total, out, incipient)
 }
 
-func (s *envNewton[T]) extrema(mix *Mixture[T], z []T, sum T, cp CriticalPoint[T], nb, total int, out []EnvelopePoint[T], incipient []T) (FullEnvelopeSummary[T], error) {
+func (s *envNewton[T]) extrema(mix *Mixture[T], z []T, sum T, cp CriticalResult[T], nb, total int, out []EnvelopePoint[T], incipient []T) (FullEnvelopeSummary[T], error) {
 	n := len(z)
 	var best [2]int
 	for i, p := range out[:total] {

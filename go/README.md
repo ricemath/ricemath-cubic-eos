@@ -144,6 +144,11 @@ Each function has its own section. Use this table as an index.
 | [`DewPressure`](#dewpressure) | Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature. |
 | [`PhFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
 | [`PsFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
+| [`PhaseEnvelope`](#phaseenvelope) | Follows a chosen number of points where a fixed liquid mixture begins to form vapor. |
+| [`PhaseEnvelopeWithOptions`](#phaseenvelopewithoptions) | Follows part of a bubble or dew curve, with a chosen direction, step size and number of points. |
+| [`CriticalPoint`](#criticalpoint) | Finds the temperature, pressure and molar volume where the two phases of a mixture become identical. |
+| [`CriticalPointFrom`](#criticalpointfrom) | Finds the critical point of a mixture from your temperature and volume estimate. |
+| [`FullPhaseEnvelope`](#fullphaseenvelope) | Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure. |
 
 Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
@@ -1894,6 +1899,11 @@ Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 

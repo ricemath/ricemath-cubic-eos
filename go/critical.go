@@ -2,8 +2,8 @@ package cubiceos
 
 import "math"
 
-// CriticalPoint is the critical point of a feed: t in K, p in Pa, v in m^3/mol of one mole of feed.
-type CriticalPoint[T Float] struct{ T, P, V T }
+// CriticalResult is the critical point of a feed: t in K, p in Pa, v in m^3/mol of one mole of feed.
+type CriticalResult[T Float] struct{ T, P, V T }
 
 // CriticalWorkSize gives the work entries that CriticalPoint and CriticalPointFrom need for n
 // components. Overflow gives the largest int.
@@ -238,17 +238,17 @@ func newtonCritical[T Float](mix *Mixture[T], x *[2]T, w *critWork[T]) error {
 	return criticalFailed()
 }
 
-// CriticalPointOf solves for the critical point of the feed z from a default guess: the weighted
+// CriticalPoint solves for the critical point of the feed z from a default guess: the weighted
 // critical temperature of the components and 3.9 b of the feed for the volume. work needs
 // CriticalWorkSize(n) entries. Errors are those of CriticalPointFrom.
-func CriticalPointOf[T Float](mix *Mixture[T], z, work []T) (CriticalPoint[T], error) {
+func CriticalPoint[T Float](mix *Mixture[T], z, work []T) (CriticalResult[T], error) {
 	n := mix.Count()
 	sum, err := checkFractions("z", z, n)
 	if err == nil {
 		err = checkMinLen("work", len(work), CriticalWorkSize(n))
 	}
 	if err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	var t0 T
 	for i, c := range mix.Components() {
@@ -256,7 +256,7 @@ func CriticalPointOf[T Float](mix *Mixture[T], z, work []T) (CriticalPoint[T], e
 	}
 	params, err := MixtureParams(mix, z, t0, work)
 	if err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	return CriticalPointFrom(mix, z, t0, fromF64[T](3.9)*params.B, work)
 }
@@ -265,35 +265,35 @@ func CriticalPointOf[T Float](mix *Mixture[T], z, work []T) (CriticalPoint[T], e
 // normalized inside) from the guess (t0 in K, v0 in m^3/mol). A damped Newton method on
 // (ln T, ln V) solves lambda_min = 0 and the cubic condition; accuracy is about sqrt(eps)
 // relative. InvalidInputError names z, guess or work; a failed iteration is NoConvergenceError.
-func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (CriticalPoint[T], error) {
+func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (CriticalResult[T], error) {
 	n := mix.Count()
 	sum, err := checkFractions("z", z, n)
 	if err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	for _, v := range z {
 		if v <= 0 {
-			return CriticalPoint[T]{}, &InvalidInputError{"z", "critical point needs positive amounts"}
+			return CriticalResult[T]{}, &InvalidInputError{"z", "critical point needs positive amounts"}
 		}
 	}
 	if err := firstError(checkPositive("guess", t0), checkPositive("guess", v0)); err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	w, err := splitCritical(work, n)
 	if err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	for i, v := range z {
 		w.z[i] = v / sum
 	}
 	x := [2]T{ln(t0), ln(v0)}
 	if err := newtonCritical(mix, &x, w); err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
 	t, v := exp(x[0]), exp(x[1])
 	p, err := Pressure(mix, w.z, t, v, w.mw)
 	if err != nil {
-		return CriticalPoint[T]{}, err
+		return CriticalResult[T]{}, err
 	}
-	return CriticalPoint[T]{t, p, v}, nil
+	return CriticalResult[T]{t, p, v}, nil
 }

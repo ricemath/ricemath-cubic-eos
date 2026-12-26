@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Given the critical rows of the reference data, when CriticalPointOf and CriticalPointFrom run,
+// Given the critical rows of the reference data, when CriticalPoint and CriticalPointFrom run,
 // then T, P and V agree at 1e-5 relative (3e-3 in float32 is not claimed: float64 only).
 func TestCriticalReplay(t *testing.T) {
 	table := dataTable(t, "critical_replay.tsv")
@@ -24,9 +24,9 @@ func TestCriticalReplay(t *testing.T) {
 		n := mix.Count()
 		z := caseSlice[float64](c, "x")
 		work := make([]float64, CriticalWorkSize(n))
-		var got CriticalPoint[float64]
+		var got CriticalResult[float64]
 		if f[0] == "critical_point" {
-			got, err = CriticalPointOf(mix, z, work)
+			got, err = CriticalPoint(mix, z, work)
 		} else {
 			got, err = CriticalPointFrom(mix, z, num(3)*1.01, num(5)*1.01, work)
 		}
@@ -57,7 +57,7 @@ func TestCriticalInvalid(t *testing.T) {
 	if _, err := CriticalPointFrom(mix, z, -1, 1e-4, work); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal(err)
 	}
-	if _, err := CriticalPointOf(mix, z, work[:3]); !errors.Is(err, ErrInvalidInput) {
+	if _, err := CriticalPoint(mix, z, work[:3]); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal(err)
 	}
 	zero := append([]float64{0}, z[1:]...)
