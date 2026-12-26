@@ -194,13 +194,19 @@ is
       begin
          Total := 0.0;
          Fault := Fl.Pt_Flash (Mix, Z, T, Input.P, Work, X, Y, Eq);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
          Fault := Phase_Property (Xs, T, Eq.Z_Liquid, Liquid);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
          Total := Liquid;
          if Eq.Phase = Two_Phase then
             Fault := Phase_Property (Ys, T, Eq.Z_Vapor, Vapor);
-            if Fault.Kind /= Success then return Fault; end if;
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             Total := (1.0 - Eq.V) * Liquid + Eq.V * Vapor;
          end if;
          if not Ops.Is_Finite (Total) then
@@ -247,7 +253,9 @@ is
                return Done;
             end if;
             Fault := M.Mixture_Params (Mix, Z, T, Work, Params);
-            if Fault.Kind /= Success then return Fault; end if;
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             Red := M.Reduced (Params, T, Input.P);
             declare
                L : constant N.Scalar_Result :=
@@ -278,7 +286,9 @@ is
                   return Fault;
                end if;
                Fault := Phase_Property (Ys, T, Zv.Value, Vap);
-               if Fault.Kind /= Success then return Fault; end if;
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
             end;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=
@@ -311,14 +321,18 @@ is
             return Dome_Fault;
          end if;
          Fault := State (Lo, Fl_Lo, Left);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
          Rlo := Left - Input.Target;
          if Rlo = 0.0 then
             Result := (Lo, Fl_Lo);
             return Done;
          end if;
          Fault := State (Hi, Fl_Hi, Right);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
          Rhi := Right - Input.Target;
          if Rhi = 0.0 then
             Result := (Hi, Fl_Hi);
@@ -376,10 +390,32 @@ is
       end if;
       for Cp of Ideal loop
          Fault := Check_Cp (Cp);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
       end loop;
-      Fault := First (E.Check_Positive ("p", Input.P), First (Check_Finite ("target", Input.Target), First (E.Check_Positive ("t_min", Input.T_Min), First (E.Check_Positive ("t_max", Input.T_Max), First ((if Input.T_Max <= Input.T_Min then Invalid ("t_max", "must exceed t_min") else Done), First (Check_Length ("work", Work'Length, Flash_Work * Count), First (Check_Length ("x", X'Length, Count), Check_Length ("y", Y'Length, Count))))))));
-      if Fault.Kind /= Success then return Fault; end if;
+      Fault :=
+        First
+          (E.Check_Positive ("p", Input.P),
+           First
+             (Check_Finite ("target", Input.Target),
+              First
+                (E.Check_Positive ("t_min", Input.T_Min),
+                 First
+                   (E.Check_Positive ("t_max", Input.T_Max),
+                    First
+                      ((if Input.T_Max <= Input.T_Min
+                        then Invalid ("t_max", "must exceed t_min")
+                        else Done),
+                       First
+                         (Check_Length
+                            ("work", Work'Length, Flash_Work * Count),
+                          First
+                            (Check_Length ("x", X'Length, Count),
+                             Check_Length ("y", Y'Length, Count))))))));
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
       for Bound in 1 .. 2 loop
          declare
             Params : N.Mix_Params;

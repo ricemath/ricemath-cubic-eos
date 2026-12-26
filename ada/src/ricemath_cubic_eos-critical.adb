@@ -197,10 +197,14 @@ is
             Nv := Z;
             Nv (J + 1) := Zj + H;
             Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mp);
-            if Fault.Kind /= Success then return Fault; end if;
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             Nv (J + 1) := Zj - H;
             Fault := Chem (Mix, Nv, T, Vol, Xs, Mw, Mm);
-            if Fault.Kind /= Success then return Fault; end if;
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             for I in 0 .. Count - 1 loop
                S (Ix (I, J)) := (Mp (I + 1) - Mm (I + 1)) / (H + H);
             end loop;
@@ -254,11 +258,18 @@ is
                for I in Nv'Range loop
                   Nv (I) := Z (I) + (if Side = 1 then Eps else -Eps) * U (I);
                end loop;
-               Fault := (if Side = 1 then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp) else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
-               if Fault.Kind /= Success then return Fault; end if;
+               Fault :=
+                 (if Side = 1
+                  then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
+                  else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
             end loop;
             Fault := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
-            if Fault.Kind /= Success then return Fault; end if;
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             for I in Z'Range loop
                Sum :=
                  Sum
@@ -398,8 +409,13 @@ is
             return Invalid ("z", "critical point needs positive amounts");
          end if;
       end loop;
-      Fault := (if E.Check_Positive ("guess", T0).Kind /= Success then E.Check_Positive ("guess", T0) else E.Check_Positive ("guess", V0));
-      if Fault.Kind /= Success then return Fault; end if;
+      Fault :=
+        (if E.Check_Positive ("guess", T0).Kind /= Success
+         then E.Check_Positive ("guess", T0)
+         else E.Check_Positive ("guess", V0));
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
       if Work'Length < Work_Size (Count) then
          return Invalid ("work", "the slice is too short");
       end if;
@@ -412,7 +428,9 @@ is
             Zc (I) := Z (Z'First + I - 1) / Sum.Value;
          end loop;
          Fault := Newton (Mix, Zc, X, Mw);
-         if Fault.Kind /= Success then return Fault; end if;
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
          declare
             T   : constant Real := Ops.Exp (X (1));
             Vol : constant Real := Ops.Exp (X (2));
@@ -450,7 +468,9 @@ is
            T0 + M.Components (Mix) (I).Tc * Z (Z'First + I - 1) / Sum.Value;
       end loop;
       Fault := M.Mixture_Params (Mix, Z, T0, Work, Param);
-      if Fault.Kind /= Success then return Fault; end if;
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
       return Critical_Point_From (Mix, Z, T0, 3.9 * Param.B, Work, Result);
    end Critical_Point;
 end Ricemath_Cubic_Eos.Critical;
