@@ -249,6 +249,12 @@ try:
     env["PATH"] = str(bin_dir)
     env["CARGO_TARGET_DIR"] = str(repo / "target/package-test")
     env.pop("RICEMATH_REPO_TESTS", None)
+    # The test binaries keep the path of the unpacked folder (CARGO_MANIFEST_DIR) and the files keep their
+    # old times: drop the artifacts of this crate so that each run builds for its own folder.
+    subprocess.run(
+        [str(bin_dir / "cargo"), "clean", "-p", CRATE, "--offline"],
+        cwd=folders[0], env=env, capture_output=True, text=True, check=False,
+    )
     test = subprocess.run(
         [str(bin_dir / "cargo"), "test", "--offline"],
         cwd=folders[0], env=env, capture_output=True, text=True, check=False,
