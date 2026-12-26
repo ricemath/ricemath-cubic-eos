@@ -16,8 +16,6 @@ is
       Disc : constant Real := H * H + P3 * P3 * P3;
       T    : Real := 0.0;
    begin
-      goto Planted;
-      <<Planted>>
       if Disc > 0.0 then
          declare
             Sd : constant Real := Ops.Sqrt (Disc);
