@@ -1900,10 +1900,65 @@ Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
+### PhaseEnvelope
 
-<!-- user-page -->
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
 
+**Inputs:** `mix`, feed amounts `z`, start temperature `t0` in K, `work` of `EnvelopeWorkSize(n)` entries, `out` of `EnvelopePoint` and `incipient` with `n` entries for each point. The step is 1/32 and the points are `len(out)`.
+
+**Result:** `EnvelopeSummary` with the written count and the sample indices of the highest temperature and pressure. `incipient` holds the incipient composition of each point.
+
+**It fails when:** An input or a slice is invalid (`ErrInvalidInput`) or a step does not converge (`ErrNoConvergence`). The summary then holds the valid prefix.
+
+**Method:** Continuation with a Newton corrector on the log K values, temperature and pressure.
+
+### PhaseEnvelopeWithOptions
+
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+**Inputs:** `mix`, feed amounts `z`, start temperature `t0` in K, `work` of `EnvelopeWorkSize(n)` entries, `out` of `EnvelopePoint` and `incipient` with `n` entries for each point. `EnvelopeOptions` has `Branch`, `Step` (finite, nonzero, at most 1 in size) and `Points` (positive).
+
+**Result:** `EnvelopeSummary` with the written count and the sample indices of the highest temperature and pressure. `incipient` holds the incipient composition of each point.
+
+**It fails when:** An input or a slice is invalid (`ErrInvalidInput`) or a step does not converge (`ErrNoConvergence`). The summary then holds the valid prefix.
+
+**Method:** Continuation with a Newton corrector on the log K values, temperature and pressure.
+
+### CriticalPoint
+
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+**Inputs:** `mix`, feed amounts `z` (all positive), `work` of `CriticalWorkSize(n)` entries. The guess is the weighted critical temperature and 3.9 b.
+
+**Result:** `CriticalResult` with `T` in K, `P` in Pa and `V` in m^3/mol.
+
+**It fails when:** An input is invalid (`ErrInvalidInput`) or the iteration fails (`ErrNoConvergence`).
+
+**Method:** Damped Newton on ln T and ln V for a zero smallest eigenvalue and a zero cubic form.
+
+### CriticalPointFrom
+
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+**Inputs:** As `CriticalPoint`, and guess `t0` in K and `v0` in m^3/mol, both positive.
+
+**Result:** `CriticalResult`.
+
+**It fails when:** An input is invalid (`ErrInvalidInput`) or the iteration fails (`ErrNoConvergence`).
+
+**Method:** Damped Newton on ln T and ln V for a zero smallest eigenvalue and a zero cubic form.
+
+### FullPhaseEnvelope
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Inputs:** As `PhaseEnvelopeWithOptions` with `FullEnvelopeOptions` (`Step` in (0, 1], `Points` for each branch). `out` and `incipient` need `2*Points+1` entries; `work` needs `FullEnvelopeWorkSize(n)`.
+
+**Result:** `FullEnvelopeSummary` with the written count, the critical index, the critical point and the refined points of highest temperature and pressure.
+
+**It fails when:** An input is invalid (`ErrInvalidInput`) or a branch does not reach the critical point (`ErrNoConvergence`).
+
+**Method:** Two continuations end at the critical point; a golden-section search refines the maxima.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
