@@ -448,6 +448,7 @@ is
       end Tangent_At;
 
       Coord    : Positive := Count + 1;
+      Fault    : Error := Done;
       Step     : Real := Ops.Abs_Of (Options.Step);
       Max_T    : Real := 0.0;
       Max_P    : Real := 0.0;
@@ -545,6 +546,7 @@ is
    is
       Count : constant Natural := M.Count (Mix);
       Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+      Fault : Error := Done;
    begin
       Summary := (0, 0, 0);
       if Sum.Kind /= Success then
