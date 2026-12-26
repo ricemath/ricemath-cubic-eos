@@ -172,17 +172,15 @@ is
 
    function Near_Index
      (Count, Om_Index : Positive; X, U1 : Vec) return Natural;
-   function Near_Index
-     (Count, Om_Index : Positive; X, U1 : Vec) return Natural is
+   function Near_Index (Count, Om_Index : Positive; X, U1 : Vec) return Natural
+   is
    begin
       for I in 1 .. Count loop
          declare
             Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
             Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
             Bad : constant Boolean :=
-              (if I = Om_Index
-               then Lo < -1.0 or else Hi > 3.0
-               else Lo <= 0.0);
+              (if I = Om_Index then Lo < -1.0 or else Hi > 3.0 else Lo <= 0.0);
          begin
             if U1 (I) > 0.0 and then Bad then
                return I;
@@ -347,7 +345,16 @@ is
          begin
             Near := Near_Index (Count, Om_Index, X, U1);
             Seam_Adjust
-              (Which, Model, Om_Index, X, U1, Corr, Count, G, Sd, Near,
+              (Which,
+               Model,
+               Om_Index,
+               X,
+               U1,
+               Corr,
+               Count,
+               G,
+               Sd,
+               Near,
                Stepped);
             if Stepped then
                return Seam_Step_Failure;

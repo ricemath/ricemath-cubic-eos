@@ -426,15 +426,11 @@ is
    end Pt_Flash;
 
    function Check_Stable_Inputs
-     (Count : Natural;
-      T, P  : Real;
-      Work  : N.Real_Array;
-      X, Y  : N.Real_Array) return Error;
+     (Count : Natural; T, P : Real; Work : N.Real_Array; X, Y : N.Real_Array)
+      return Error;
    function Check_Stable_Inputs
-     (Count : Natural;
-      T, P  : Real;
-      Work  : N.Real_Array;
-      X, Y  : N.Real_Array) return Error
+     (Count : Natural; T, P : Real; Work : N.Real_Array; X, Y : N.Real_Array)
+      return Error
    is
       Ct       : constant Error := E.Check_Positive ("t", T);
       Cp       : constant Error := E.Check_Positive ("p", P);
@@ -473,8 +469,7 @@ is
       Result    : in out N.Flash) return Error
    is
       Params : N.Mix_Params;
-      Fault  : constant Error :=
-        M.Mixture_Params (Mix, Z, T, Screen, Params);
+      Fault  : constant Error := M.Mixture_Params (Mix, Z, T, Screen, Params);
    begin
       if Fault.Kind /= Success then
          return Fault;
@@ -578,11 +573,8 @@ is
    end Initial_Guess;
 
    --  Step := R * Scale, where Scale comes from the ratio of R to Prev.
-   procedure Scale_Step
-     (R, Prev : N.Real_Array; Step : in out N.Real_Array);
-   procedure Scale_Step
-     (R, Prev : N.Real_Array; Step : in out N.Real_Array)
-   is
+   procedure Scale_Step (R, Prev : N.Real_Array; Step : in out N.Real_Array);
+   procedure Scale_Step (R, Prev : N.Real_Array; Step : in out N.Real_Array) is
       Denominator : Real := 0.0;
       Cross       : Real := 0.0;
       Lambda      : Real := 0.0;
@@ -640,8 +632,7 @@ is
          end if;
          if Dist.Value >= 0.0 then
             return
-              Stable_Single
-                (Mix, Z, T, P, Screen, Xs, Ys, Sum.Value, Result);
+              Stable_Single (Mix, Z, T, P, Screen, Xs, Ys, Sum.Value, Result);
          end if;
          declare
             Base   : constant Natural := Wf + Count * Count;

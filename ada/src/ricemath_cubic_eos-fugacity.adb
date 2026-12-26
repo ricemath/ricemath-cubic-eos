@@ -822,19 +822,19 @@ is
 
    --  The liquid and vapor log-fugacity coefficients of one trial pressure.
    function Phase_Pair
-     (Mix          : N.Mixture;
-      Feed, Part   : N.Real_Array;
-      T, P         : Real;
-      Dew          : Boolean;
-      Scratch      : in out N.Real_Array;
-      Fl, Fv       : in out N.Real_Array) return Error;
+     (Mix        : N.Mixture;
+      Feed, Part : N.Real_Array;
+      T, P       : Real;
+      Dew        : Boolean;
+      Scratch    : in out N.Real_Array;
+      Fl, Fv     : in out N.Real_Array) return Error;
    function Phase_Pair
-     (Mix          : N.Mixture;
-      Feed, Part   : N.Real_Array;
-      T, P         : Real;
-      Dew          : Boolean;
-      Scratch      : in out N.Real_Array;
-      Fl, Fv       : in out N.Real_Array) return Error
+     (Mix        : N.Mixture;
+      Feed, Part : N.Real_Array;
+      T, P       : Real;
+      Dew        : Boolean;
+      Scratch    : in out N.Real_Array;
+      Fl, Fv     : in out N.Real_Array) return Error
    is
       Fault : Error := (Success, 0, 0, "");
    begin
@@ -875,8 +875,7 @@ is
       Resid       : in out Real;
       Change      : in out Real;
       Sum         : in out Real;
-      Trivial     : in out Boolean) return Error
-   is
+      Trivial     : in out Boolean) return Error is
    begin
       for I in 0 .. Ks'Length - 1 loop
          declare
@@ -991,8 +990,17 @@ is
                Norm := (if Dew then -Ops.Ln (Raw) else Ops.Ln (Raw));
                Fault :=
                  Update_K
-                   (Feed, Total.Value, Ks, Fl, Fv, Norm, Dew,
-                    Resid, Change, Sum, Trivial);
+                   (Feed,
+                    Total.Value,
+                    Ks,
+                    Fl,
+                    Fv,
+                    Norm,
+                    Dew,
+                    Resid,
+                    Change,
+                    Sum,
+                    Trivial);
                if Fault.Kind /= Success then
                   return E.From_Error (Fault);
                end if;
