@@ -10,6 +10,8 @@ use ricemath_cubic_eos::{
     Component, Error, Family, Float, MIX_WORK, Mixture, Phase, eos, flash, fugacity, mixing,
     rachford_rice, residual, roots, volume, wilson,
 };
+use ricemath_cubic_eos::envelope::{self, EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions};
+use ricemath_cubic_eos::flash_energy::{self, EnergyFlashInput, IdealGasCp};
 use ricemath_cubic_eos_capi::{
     RmCubiceosErrorDetail, family as c_family, fault_of, phase as c_phase,
 };
@@ -24,7 +26,7 @@ const WORK: usize = 8 * MIX_WORK;
 
 /// The names of the functions; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 49] = [
+pub const FUNCTION_NAMES: [&CStr; 56] = [
     c"omega_a", c"omega_b", c"m_factor", c"alpha", c"pure_a", c"pure_da_dt", c"pure_b",
     c"mixture_params", c"mixture_d2a_dt2", c"rachford_rice", c"phase_compositions",
     c"residual_enthalpy", c"residual_entropy", c"residual_gibbs", c"z_roots", c"z_phase",
@@ -36,10 +38,12 @@ pub const FUNCTION_NAMES: [&CStr; 49] = [
     c"dew_pressure", c"pt_flash", c"alpha_derivs", c"pure_a_derivs", c"pressure_alpha",
     c"z_alpha", c"ln_phi_alpha", c"mixture_pressure_alpha", c"mixture_z_alpha",
     c"mixture_ln_phi_alpha", c"ge_params", c"ge_ln_phi", c"kij_value", c"pt_flash_stable",
+    c"ph_flash", c"ps_flash", c"phase_envelope", c"phase_envelope_with_options",
+    c"critical_point", c"critical_point_from", c"full_phase_envelope",
 ];
 /// The parameter names of each function, to find the position of an argument in an error code.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 49] = [
+const PARAMS: [&[&str]; 56] = [
     &["family"], &["family"], &["family", "omega"], &["family", "omega", "tr"],
     &["family", "comp", "t"], &["family", "comp", "t"], &["family", "comp"],
     &["mixture", "x", "t", "work"], &["mixture", "x", "t", "work"], &["z", "k"],
@@ -60,6 +64,12 @@ const PARAMS: [&[&str]; 49] = [
     &["method", "family", "comps", "ka", "x", "t", "ge", "ln_gamma", "work"],
     &["method", "family", "comps", "ka", "x", "t", "p", "phase", "ge", "ln_gamma", "work"],
     &["n", "ka", "i", "j", "t"], &["mixture", "z", "t", "p", "work", "x", "y"],
+    &["mixture", "z", "ideal", "p", "target", "t_min", "t_max", "work", "x", "y"],
+    &["mixture", "z", "ideal", "p", "target", "t_min", "t_max", "work", "x", "y"],
+    &["mixture", "z", "t", "points", "work", "out", "incipient"],
+    &["mixture", "z", "t", "branch", "step", "points", "work", "out", "incipient"],
+    &["mixture", "z", "work"], &["mixture", "z", "guess", "work"],
+    &["mixture", "z", "t", "step", "points", "work", "out", "incipient"],
 ];
 
 /// Why a call gave no result.
@@ -396,6 +406,74 @@ fn dispatch_c<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
             put_all(out, &[s.v, s.z_liquid, s.z_vapor]);
             put_n(out, s.iterations);
             put_all(out, &x); put_all(out, &y);
+        }
+        49 | 50 => {
+            mix!(r, m, n);
+            let z = r.vec(n)?;
+            let k = r.count()?;
+            let coefficients = r.vec::<T>(k)?;
+            let reference = r.vec::<T>(4 * n)?;
+            let (p, target, t_min, t_max) = (r.t()?, r.t()?, r.t()?, r.t()?);
+            r.end()?;
+            if n == 0 || k == 0 || k % n != 0 {
+                return Err(E::Core(Error::InvalidInput { name: "ideal", reason: "the length is not a positive multiple of n" }));
+            }
+            let ideal: Vec<IdealGasCp<'_, T>> = coefficients.chunks_exact(k / n).zip(reference.chunks_exact(4))
+                .map(|(c, q)| IdealGasCp { coefficients: c, t_ref: q[0], p_ref: q[1], h_ref: q[2], s_ref: q[3] }).collect();
+            let (mut x, mut y) = (zeros(n), zeros(n));
+            let input = EnergyFlashInput { p, target, t_min, t_max };
+            let mut w = zeros(WORK * n);
+            let e = if f == 49 { flash_energy::ph_flash(&m, &z, &ideal, input, &mut w, &mut x, &mut y)? } else { flash_energy::ps_flash(&m, &z, &ideal, input, &mut w, &mut x, &mut y)? };
+            put(out, e.t);
+            put_n(out, u32::try_from(ricemath_cubic_eos_capi::flash_phase_code(e.flash.phase)).unwrap_or(u32::MAX));
+            put_all(out, &[e.flash.v, e.flash.z_liquid, e.flash.z_vapor]);
+            put_n(out, e.flash.iterations);
+            put_all(out, &x); put_all(out, &y);
+        }
+        51 | 52 | 55 => {
+            mix!(r, m, n);
+            let (z, t) = (r.vec::<T>(n)?, r.t()?);
+            let (branch, step, points) = match f {
+                51 => (EnvelopeBranch::Bubble, T::ONE / T::from_f64(32.0), r.count()?),
+                52 => {
+                    let b = match r.code()? { 0 => EnvelopeBranch::Bubble, 1 => EnvelopeBranch::Dew, _ => return Err(E::Bad("the branch code is not 0 or 1")) };
+                    (b, r.t()?, r.count()?)
+                }
+                _ => (EnvelopeBranch::Bubble, r.t()?, r.count()?),
+            };
+            r.end()?;
+            let cap = if f == 55 { points.saturating_mul(2).saturating_add(1) } else { points };
+            if points == 0 || cap > 1024 || cap.saturating_mul(n) > 8192 {
+                return Err(E::Core(Error::InvalidInput { name: "points", reason: "need 1 to 1024 points and at most 8192 composition entries" }));
+            }
+            let mut pts = vec![EnvelopePoint::<T>::default(); cap];
+            let mut inc = zeros(cap * n);
+            let mut w = zeros(envelope::full_envelope_work_size(n));
+            if f == 55 {
+                let s = envelope::full_phase_envelope(&m, &z, t, FullEnvelopeOptions { step, points }, &mut w, &mut pts, &mut inc).map_err(|e| E::Core(e.error))?;
+                put_n(out, u32::try_from(s.written).unwrap_or(u32::MAX));
+                put_n(out, u32::try_from(s.critical_index).unwrap_or(u32::MAX));
+                let (c, a, b) = (s.critical, s.max_temperature, s.max_pressure);
+                put_all(out, &[c.t, c.p, c.v, a.t, a.p, a.z_liquid, a.z_vapor, b.t, b.p, b.z_liquid, b.z_vapor]);
+                for q in pts.iter().take(s.written) { put_all(out, &[q.t, q.p, q.z_liquid, q.z_vapor]); }
+                put_all(out, inc.get(..s.written * n).unwrap_or(&[]));
+            } else {
+                let s = envelope::phase_envelope_with_options(&m, &z, t, EnvelopeOptions { branch, step, points }, &mut w, &mut pts, &mut inc).map_err(|e| E::Core(e.error))?;
+                put_n(out, u32::try_from(s.written).unwrap_or(u32::MAX));
+                put_n(out, u32::try_from(s.max_temperature).unwrap_or(u32::MAX));
+                put_n(out, u32::try_from(s.max_pressure).unwrap_or(u32::MAX));
+                for q in pts.iter().take(s.written) { put_all(out, &[q.t, q.p, q.z_liquid, q.z_vapor]); }
+                put_all(out, inc.get(..s.written * n).unwrap_or(&[]));
+            }
+        }
+        53 | 54 => {
+            mix!(r, m, n);
+            let z = r.vec::<T>(n)?;
+            let guess = if f == 54 { Some((r.t::<T>()?, r.t::<T>()?)) } else { None };
+            r.end()?;
+            let mut w = zeros(envelope::critical_work_size(n));
+            let c = match guess { Some(g) => envelope::critical_point_from(&m, &z, g, &mut w)?, None => envelope::critical_point(&m, &z, &mut w)? };
+            put_all(out, &[c.t, c.p, c.v]);
         }
         _ => return Err(E::Bad("unknown function number")),
     }
@@ -769,6 +847,42 @@ mod tests {
         let (mut x1, mut y1) = (vec![T::ZERO; 2], vec![T::ZERO; 2]);
         let fl = ricemath_cubic_eos::flash_stable::pt_flash_stable(&m, &x, t, p, &mut w, &mut x1, &mut y1).map(|q| lead(&[f64::from(flash_phase_code(q.phase)), q.v.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64(), f64::from(q.iterations)], &[&x1, &y1]));
         all.push((a(&[&MIX, &xs, &tp]), fl));
+        // The energy flash and the envelope functions: the arguments and the core calls are written twice, once as the list and once as the call.
+        let cp = [30.0, 0.01, 1e-5, 35.0, 0.01, 1e-5];
+        let rf = [300.0, 1e5, 0.0, 0.0, 300.0, 1e5, 100.0, 1.0];
+        let ideal: Vec<flash_energy::IdealGasCp<'_, T>> = [(&cp[..3], &rf[..4]), (&cp[3..], &rf[4..])].iter().map(|(c, q)| flash_energy::IdealGasCp { coefficients: &[], t_ref: f(q[0]), p_ref: f(q[1]), h_ref: f(q[2]), s_ref: f(q[3]) }).collect();
+        let cps: Vec<Vec<T>> = vec![s::<T>(&cp[..3]), s::<T>(&cp[3..])];
+        let ideal: Vec<flash_energy::IdealGasCp<'_, T>> = ideal.iter().zip(&cps).map(|(i, c)| flash_energy::IdealGasCp { coefficients: c, ..*i }).collect();
+        let input = flash_energy::EnergyFlashInput { p, target: f(0.0), t_min: f(250.0), t_max: f(500.0) };
+        for (is_ph, solve) in [(true, flash_energy::ph_flash::<T> as fn(_, _, _, _, _, _, _) -> _), (false, flash_energy::ps_flash::<T>)] {
+            let _ = is_ph;
+            let ef = solve(&m, &x, &ideal, input, &mut w, &mut x1, &mut y1).map(|q| lead(&[q.t.to_f64(), f64::from(flash_phase_code(q.flash.phase)), q.flash.v.to_f64(), q.flash.z_liquid.to_f64(), q.flash.z_vapor.to_f64(), f64::from(q.flash.iterations)], &[&x1, &y1]));
+            all.push((a(&[&MIX, &xs, &[6.0], &cp, &rf, &[1e6, 0.0, 250.0, 500.0]]), ef));
+        }
+        let em = [2.0, 2.0, 190.56, 4.5992e6, 0.0114, 425.125, 3.796e6, 0.201, 0.0];
+        let ecs = [Component { tc: f(190.56), pc: f(4.5992e6), omega: f(0.0114) }, Component { tc: f(425.125), pc: f(3.796e6), omega: f(0.201) }];
+        let Ok(em_mix) = Mixture::new(Family::Pr, &ecs, &[]) else { return Vec::new() };
+        let ez = s::<T>(&[0.4, 0.6]);
+        let flat = |pts: &[envelope::EnvelopePoint<T>], inc: &[T], w: usize| { let mut r = Vec::new(); for q in pts.iter().take(w) { r.extend([q.t.to_f64(), q.p.to_f64(), q.z_liquid.to_f64(), q.z_vapor.to_f64()]); } r.extend(inc.iter().take(2 * w).map(|q| q.to_f64())); r };
+        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 8];
+        let mut inc = vec![T::ZERO; 16];
+        let mut ew = vec![T::ZERO; envelope::full_envelope_work_size(2)];
+        let pe = envelope::phase_envelope(&em_mix, &ez, f(250.0), &mut ew, &mut pts, &mut inc).map(|q| { let mut r = vec![q.written as f64, q.max_temperature as f64, q.max_pressure as f64]; r.extend(flat(&pts, &inc, q.written)); r });
+        all.push((a(&[&em, &xs, &[250.0, 8.0]]), pe));
+        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 8];
+        let mut inc = vec![T::ZERO; 16];
+        let o = envelope::EnvelopeOptions { branch: envelope::EnvelopeBranch::Dew, step: f(0.03125), points: 8 };
+        let pw = envelope::phase_envelope_with_options(&em_mix, &ez, f(250.0), o, &mut ew, &mut pts, &mut inc).map(|q| { let mut r = vec![q.written as f64, q.max_temperature as f64, q.max_pressure as f64]; r.extend(flat(&pts, &inc, q.written)); r });
+        all.push((a(&[&em, &xs, &[250.0, 1.0, 0.03125, 8.0]]), pw));
+        let cr = envelope::critical_point(&em_mix, &ez, &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
+        all.push((a(&[&em, &xs]), cr));
+        let cf = envelope::critical_point_from(&em_mix, &ez, (f(400.0), f(7e6)), &mut ew).map(|c| vec![c.t.to_f64(), c.p.to_f64(), c.v.to_f64()]);
+        all.push((a(&[&em, &xs, &[400.0, 7e6]]), cf));
+        let mut pts = vec![envelope::EnvelopePoint::<T>::default(); 17];
+        let mut inc = vec![T::ZERO; 34];
+        let fo = envelope::FullEnvelopeOptions { step: f(0.03125), points: 8 };
+        let fu = envelope::full_phase_envelope(&em_mix, &ez, f(250.0), fo, &mut ew, &mut pts, &mut inc).map(|q| { let (c, ma, mb) = (q.critical, q.max_temperature, q.max_pressure); let mut r = vec![q.written as f64, q.critical_index as f64, c.t.to_f64(), c.p.to_f64(), c.v.to_f64(), ma.t.to_f64(), ma.p.to_f64(), ma.z_liquid.to_f64(), ma.z_vapor.to_f64(), mb.t.to_f64(), mb.p.to_f64(), mb.z_liquid.to_f64(), mb.z_vapor.to_f64()]; r.extend(flat(&pts, &inc, q.written)); r });
+        all.push((a(&[&em, &xs, &[250.0, 0.03125, 8.0]]), fu));
         all
     }
     fn bits(x: &[f64]) -> Vec<u64> {
@@ -848,6 +962,6 @@ mod tests {
         rm_cubiceos_wasm_args(1);
         assert_eq!(rm_cubiceos_wasm_call(2), RM_CUBICEOS_WASM_BAD_CALL);
         assert_eq!(rm_cubiceos_wasm_result_len(), 0);
-        assert_eq!(rm_cubiceos_wasm_function_count(), 49);
+        assert_eq!(rm_cubiceos_wasm_function_count(), 56);
     }
 }
