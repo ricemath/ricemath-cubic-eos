@@ -2056,6 +2056,8 @@ assert!(z > 0.0 && out.iter().all(|lp| lp.is_finite()));
 
 ## Numbers with an uncertainty (Rust)
 
+The measured-value types are shared by the ricemath libraries (`ricemath_core::measured`); `Measured::new` gives the shared error, and `?` changes it into the `UncertainError` of this library.
+
 See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
 
 Every function on this page that has no `_u` form takes plain numbers only. The list of functions that have a `_u` form is in [the scope table](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/uncertainty-scope.md).

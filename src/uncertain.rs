@@ -4,6 +4,8 @@
 //! real input, in the order of the plain function, and returns an [`Uncertain`] result whose
 //! value has the same bits as the plain result. Derivatives are computed in `f64` and rounded
 //! once at the end.
+//!
+//! The types are shared by the ricemath libraries: they are the types of `ricemath_core::measured`.
 
 use core::fmt;
 
@@ -11,7 +13,7 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq)]

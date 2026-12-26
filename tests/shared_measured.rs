@@ -1,7 +1,7 @@
 //! The measured-value types are the shared types of `ricemath-core`.
 
-use ricemath_cubic_eos::uncertain::{Measured, UncertainError};
 use num_core::measured::Measured as Shared;
+use ricemath_cubic_eos::uncertain::{Measured, UncertainError};
 
 #[test]
 fn shared_measured_goes_into_u_function() {

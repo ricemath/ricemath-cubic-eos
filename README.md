@@ -3072,6 +3072,8 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 The calls above take plain numbers and do not change. If an input is a measured number, you can give its standard deviation and get the spread of the result. The plain call comes first and the uncertain call has the same name and the same argument order, with one measured number for each input.
 
+The measured-value types are shared by the ricemath libraries (`ricemath_core::measured`). `Measured::new` gives the shared error; `?` changes it into the `UncertainError` of this library. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 ```rust
 let a = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
 let t = Measured::new(300.0, 0.5)?;

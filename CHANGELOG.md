@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value can go into another ricemath library; `Fraction` is exported too, for `Measured::from_fraction`. `Measured::new` returns the shared `ricemath_core::measured::UncertainError`; `?` changes it into this library's `UncertainError` with the same texts. Results, warnings and C, wasm and Python outputs do not change.
+
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on every task branch push; it cancels superseded runs except for tags and release branches.
 - Go: add `CriticalPoint`, `CriticalPointFrom`, `PhaseEnvelope`, `PhaseEnvelopeWithOptions` and `FullPhaseEnvelope` (`PhFlash` and `PsFlash` were there) with replay tests from `tests/data/critical_replay.tsv` and `tests/data/envelope.tsv`; Ada and Excel are still open for these functions.
 - WebAssembly: add `phFlash`, `psFlash`, `phaseEnvelope`, `phaseEnvelopeWithOptions`, `criticalPoint`, `criticalPointFrom` and `fullPhaseEnvelope` (module calls 49 to 55), replayed against `tests/data/flash_energy.tsv`, `flash_energy_f32.tsv`, `critical_replay.tsv` and `envelope.tsv`.

@@ -23,7 +23,8 @@
    no data table. Component data are caller inputs; the test components are recalled test inputs.
 4. Write the Rust code new from the formulas in the spec and the stub doc.
 5. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other ricemath
-   crate without the owner's approval. Tests may call `libm`.
+   crate without the owner's approval.
+   Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
 
