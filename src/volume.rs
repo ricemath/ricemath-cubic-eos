@@ -98,6 +98,7 @@ use crate::uncertain::{Lim, Measured, Propagated, Uncertain, UncertainError, smo
 /// # References
 ///
 /// Method: `docs/methods/volume.md#pressure`.
+/// - This crate derives the method; see the method page.
 pub fn pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -160,7 +161,7 @@ pub fn pressure<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/volume.md#translated_volume`.
-/// - Péneloux, A. (1982), A consistent correction for Redlich-Kwong-Soave volumes; formula; locator: missing; not read; the citation is as recalled.
+/// - This crate defines the method; see the method page.
 pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
     let s = check_fractions("x", x, x.len())?;
     if c.len() != x.len() {
@@ -214,7 +215,7 @@ pub fn translated_volume<T: Float>(x: &[T], c: &[T], v: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/volume.md#ln_phi_shift`.
-/// - Péneloux, A. (1982), A consistent correction for Redlich-Kwong-Soave volumes; formula; locator: missing; not read; the citation is as recalled.
+/// - This crate derives the method; see the method page.
 pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
     check_finite("c", c)?;
     check_positive("t", t)?;

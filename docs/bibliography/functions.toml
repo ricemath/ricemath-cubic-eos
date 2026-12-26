@@ -124,11 +124,11 @@ kind = "derived"
 method = "docs/methods/mixing_ge.md#huron_vidal_params"
 
 ["ln_phi"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/fugacity.md#ln_phi"
 
 ["ln_phi_alpha"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/alpha.md#ln_phi_alpha"
 
 ["ln_phi_alpha_propagate"]
@@ -163,46 +163,32 @@ kind = "same-as"
 of = "m_factor"
 
 ["mixture_d2a_dt2"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/mixing.md#mixture_d2a_dt2"
 
 ["mixture_ln_phi_alpha"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/alpha.md#mixture_ln_phi_alpha"
 
 ["mixture_params"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/mixing.md#mixture_params"
 
 ["mixture_pressure_alpha"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/alpha.md#mixture_pressure_alpha"
 
 ["mixture_z_alpha"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/alpha.md#mixture_z_alpha"
 
 ["omega_a"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/eos.md#omega_a"
-note = "critical-point constants; no value was read from a paper"
-
-
-refs = [
-  { work = "soave1972", locator = "missing", read = "none", role = "constants" },
-  { work = "peng1976", locator = "missing", read = "none", role = "constants" },
-]
 
 ["omega_b"]
-kind = "constants"
+kind = "derived"
 method = "docs/methods/eos.md#omega_b"
-note = "critical-point constants; no value was read from a paper"
-
-
-refs = [
-  { work = "soave1972", locator = "missing", read = "none", role = "constants" },
-  { work = "peng1976", locator = "missing", read = "none", role = "constants" },
-]
 
 ["ph_flash"]
 kind = "algorithm"
@@ -306,15 +292,15 @@ refs = [
 ]
 
 ["residual_enthalpy"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/residual.md#residual_enthalpy"
 
 ["residual_entropy"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/residual.md#residual_entropy"
 
 ["residual_gibbs"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/residual.md#residual_gibbs"
 
 ["saturation_pressure"]
@@ -370,7 +356,7 @@ kind = "algorithm"
 method = "docs/methods/mixing_ge.md#wong_sandler_params"
 
 ["z_alpha"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/alpha.md#z_alpha"
 
 ["z_alpha_propagate"]
@@ -382,7 +368,7 @@ kind = "same-as"
 of = "z_alpha"
 
 ["z_phase"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/roots.md#z_phase"
 
 ["z_phase_propagate"]
@@ -394,7 +380,7 @@ kind = "same-as"
 of = "z_phase"
 
 ["z_roots"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/roots.md#z_roots"
 
 ["z_roots_propagate"]
@@ -407,24 +393,16 @@ of = "z_roots"
 
 
 ["pressure"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#pressure"
 
 ["translated_volume"]
-kind = "published"
+kind = "definition"
 method = "docs/methods/volume.md#translated_volume"
-note = "the shift is given by the caller; the paper was not read"
-refs = [
-  { work = "peneloux1982", locator = "missing", read = "none", role = "formula" },
-]
 
 ["ln_phi_shift"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/volume.md#ln_phi_shift"
-note = "the paper was not read"
-refs = [
-  { work = "peneloux1982", locator = "missing", read = "none", role = "formula" },
-]
 
 ["ln_phi_shift_propagate"]
 kind = "same-as"

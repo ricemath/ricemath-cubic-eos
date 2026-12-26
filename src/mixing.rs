@@ -340,6 +340,7 @@ impl<T: Float> MixParams<T> {
 /// # References
 ///
 /// Method: `docs/methods/mixing.md#mixture_params`.
+/// - This crate derives the method; see the method page.
 pub fn mixture_params<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -432,6 +433,7 @@ pub fn mixture_params<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/mixing.md#mixture_d2a_dt2`.
+/// - This crate derives the method; see the method page.
 pub fn mixture_d2a_dt2<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

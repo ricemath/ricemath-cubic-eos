@@ -20,17 +20,25 @@ Source: the Redlich-Kwong form and the Mathias-Copeman polynomial are published 
 
 Calculates `ln phi` of a pure fluid at `T`, `P` for the chosen phase, and returns `(ln phi, Z)`. Steps: the reduced parameters `A`, `B` from `pure_a_derivs` and `pure_b`; `Z = z_phase(family, A, B, phase)`; then the closed form of `ln_phi` (see its section) for one component, with the weights `1` and `2` of the single-component sums. Errors as `z_alpha`.
 
+Derivation: see `ln_phi` in `docs/methods/fugacity.md`; for one component the weights are `b_i / b = 1` and `2 sum_j x_j a_ij / a = 2`, so `ln phi = Z - 1 - ln(Z - B) - (A / B) L`, and the derivation does not depend on the form of `a(T)`.
+
 ## mixture_ln_phi_alpha
 
 Calculates `ln phi_i` of each component and returns `Z`. It computes `Z` as `mixture_z_alpha` does, then uses the closed form of `ln_phi` (see its section) with `a_i` of each component taken from its alpha form, and writes `out[0..n]`. Errors as `mixture_z_alpha`, and `out` shorter than `n`.
+
+Derivation: see `ln_phi` in `docs/methods/fugacity.md`; the derivation holds for any `a_i(T)`, so the alpha form of each component enters only through `a_i` and `sqrt(a_i a_j)`.
 
 ## mixture_pressure_alpha
 
 Calculates the pressure of a mixture at `T` and `v` with one alpha form per component. The code computes `a_i(T)` of each component with its form, then the van der Waals one-fluid rules `a = sum_ij x_i x_j (1 - kij) sqrt(a_i a_j)` and `b = sum_i x_i b_i` (`x` normalized), and evaluates `P = R T / (v - b) - a / ((v + d1 b)(v + d2 b))`. Range: `x` finite, nonnegative, positive sum; `v > b`; `work` of at least `ALPHA_WORK * n` entries. Errors are `Error::InvalidInput` with the argument name.
 
+Derivation: the pressure equation is the definition of the family (see `pressure`); `a_i(T)` come from the alpha forms and the one-fluid rules are the definition in `mixture_params`. The function evaluates them in the order written.
+
 ## mixture_z_alpha
 
 Calculates `Z` of a mixture at `T`, `P` for the phase in `cond`. It forms `a` and `b` as in `mixture_pressure_alpha`, then `A = a P / (R T)^2`, `B = b P / (R T)`, and calls `z_phase`. Errors as `mixture_pressure_alpha`, `p` not positive, and those of `z_phase`.
+
+Derivation: with the one-fluid `a`, `b` (the definition in `mixture_params`) the mixture is a single fluid of the same cubic, so the derivation of the cubic in `z_roots` and the root choice in `z_phase` apply with `A = a P / (R T)^2`, `B = b P / (R T)`.
 
 ## pressure_alpha
 
@@ -53,3 +61,5 @@ Steps in the code: check the component (`tc`, `pc`, `omega`), take `Omega_a` of 
 ## z_alpha
 
 Calculates the compressibility factor `Z` of a pure fluid at `T` and `P` for the chosen phase. The code calls `pure_a_derivs`, forms `A = a P / (R T)^2` and `B = b P / (R T)`, and gives them to `z_phase` (see the section `z_phase`), which finds the roots of the cubic in `Z` and selects the liquid, vapor or stable root. Errors: those of `alpha_derivs`, `p` not positive, and those of `z_phase`.
+
+Derivation: `A = a P / (R T)^2` and `B = b P / (R T)` are the reduced forms of `a` and `b` in the cubic of `z_roots`; the derivation of the cubic is in the section `z_roots` of `docs/methods/roots.md`, the root choice in `z_phase`. `a(T)` is the `a` of the alpha form chosen; the derivation does not depend on it.

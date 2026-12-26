@@ -16,8 +16,12 @@ Checks and stores a family, a component slice and an optional `n * n` matrix `ki
 
 ## mixture_d2a_dt2
 
-Calculates the second temperature derivative of the mixture `a` at constant composition. Per component it forms `sqrt(a_i)`, its first derivative `-(root m) / (2 Tc s)` and its second derivative `(root m) / (4 T Tc s)` (`s = sqrt(T / Tc)`, `root = sqrt(Omega_a (R Tc)^2 / Pc)`), then sums over the pairs with `(1 - k_ij)`. Error `t` when `1 + m (1 - s) <= 0`. The full derivation of the pair sum is not written here.
+Calculates the second temperature derivative of the mixture `a` at constant composition. Per component it forms `sqrt(a_i)`, its first derivative `-(root m) / (2 Tc s)` and its second derivative `(root m) / (4 T Tc s)` (`s = sqrt(T / Tc)`, `root = sqrt(Omega_a (R Tc)^2 / Pc)`), then sums over the pairs with `(1 - k_ij)`. Error `t` when `1 + m (1 - s) <= 0`.
+
+Derivation: differentiate `da/dT` of `mixture_params` once more with `s_i = sqrt(a_i)`: `d2a/dT2 = sum_ij x_i x_j (1 - k_ij)(s_i'' s_j + 2 s_i' s_j' + s_i s_j'')`, which is `2 sum_i x_i s_i'' sum_j x_j (1 - k_ij) s_j + 2 sum_ij x_i x_j (1 - k_ij) s_i' s_j'` by symmetry. For the component `s_i = root (1 + m (1 - sqrt(T / Tc)))`: `s' = -root m / (2 Tc sqrt(T / Tc))` and `s'' = root m / (4 Tc^2 (T / Tc)^(3/2)) = root m / (4 T Tc sqrt(T / Tc))`, the forms of the code.
 
 ## mixture_params
 
-Calculates `a`, `b`, `da/dT` of a mixture: `a = sum_i sum_j x_i x_j (1 - k_ij) sqrt(a_i) sqrt(a_j)`, `b = sum_i x_i b_i`, `da/dT = 2 sum_i x_i (d sqrt(a_i)/dT) sum_j x_j (1 - k_ij) sqrt(a_j)`, with `x` normalized. `work` receives `sqrt(a_i)`, `d sqrt(a_i)/dT` and `sum_j x_j a_ij` (3n entries). Van der Waals one-fluid rules; no source was read.
+Calculates `a`, `b`, `da/dT` of a mixture: `a = sum_i sum_j x_i x_j (1 - k_ij) sqrt(a_i) sqrt(a_j)`, `b = sum_i x_i b_i`, `da/dT = 2 sum_i x_i (d sqrt(a_i)/dT) sum_j x_j (1 - k_ij) sqrt(a_j)`, with `x` normalized. `work` receives `sqrt(a_i)`, `d sqrt(a_i)/dT` and `sum_j x_j a_ij` (3n entries).
+
+Definition: the van der Waals one-fluid rules `a = sum_ij x_i x_j (1 - k_ij) sqrt(a_i a_j)` and `b = sum_i x_i b_i` are the mixing rules of this crate (with `k_ij` symmetric). Derivation of `da/dT`: write `s_i = sqrt(a_i)`; by the product rule `da/dT = sum_ij x_i x_j (1 - k_ij)(s_i' s_j + s_i s_j')`, and by the symmetry of `k_ij` the two terms are equal, so `da/dT = 2 sum_i x_i s_i' sum_j x_j (1 - k_ij) s_j`, the code. `b` does not depend on `T`.

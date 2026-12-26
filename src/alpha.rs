@@ -353,6 +353,7 @@ fn reduced_pure<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/alpha.md#z_alpha`.
+/// - This crate derives the method; see the method page.
 pub fn z_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -411,6 +412,7 @@ fn ln_phi_core<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/alpha.md#ln_phi_alpha`.
+/// - This crate derives the method; see the method page.
 pub fn ln_phi_alpha<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -501,6 +503,7 @@ fn mixture_terms<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/alpha.md#mixture_pressure_alpha`.
+/// - This crate derives the method; see the method page.
 pub fn mixture_pressure_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -567,6 +570,7 @@ fn mixture_reduced<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/alpha.md#mixture_z_alpha`.
+/// - This crate derives the method; see the method page.
 pub fn mixture_z_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],
@@ -617,6 +621,7 @@ pub fn mixture_z_alpha<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/alpha.md#mixture_ln_phi_alpha`.
+/// - This crate derives the method; see the method page.
 pub fn mixture_ln_phi_alpha<T: Float>(
     mix: &Mixture<'_, T>,
     forms: &[AlphaForm<T>],

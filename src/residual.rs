@@ -127,6 +127,7 @@ fn terms<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/residual.md#residual_enthalpy`.
+/// - This crate derives the method; see the method page.
 pub fn residual_enthalpy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -185,6 +186,7 @@ pub fn residual_enthalpy<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/residual.md#residual_entropy`.
+/// - This crate derives the method; see the method page.
 pub fn residual_entropy<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -243,6 +245,7 @@ pub fn residual_entropy<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/residual.md#residual_gibbs`.
+/// - This crate derives the method; see the method page.
 pub fn residual_gibbs<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

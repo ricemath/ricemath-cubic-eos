@@ -181,8 +181,7 @@ fn check_omega<T: Float>(omega: T) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/eos.md#omega_a`.
-/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; constants; locator: missing; not read; the citation is as recalled.
-/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; constants; locator: missing; not read; the citation is as recalled.
+/// - This crate derives the method; see the method page.
 #[must_use]
 pub fn omega_a<T: Float>(family: Family) -> T {
     T::from_f64(match family {
@@ -218,8 +217,7 @@ pub fn omega_a<T: Float>(family: Family) -> T {
 /// # References
 ///
 /// Method: `docs/methods/eos.md#omega_b`.
-/// - Soave, G. (1972), Equilibrium constants from a modified Redlich-Kwong equation of state; constants; locator: missing; not read; the citation is as recalled.
-/// - Peng, D. Y. (1976), A New Two-Constant Equation of State; constants; locator: missing; not read; the citation is as recalled.
+/// - This crate derives the method; see the method page.
 #[must_use]
 pub fn omega_b<T: Float>(family: Family) -> T {
     T::from_f64(match family {

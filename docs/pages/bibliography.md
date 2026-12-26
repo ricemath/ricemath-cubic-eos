@@ -22,7 +22,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Read state: not read; the citation is as recalled.
 
-Functions: `ln_phi_shift`, `translated_volume`.
+Functions: none.
 
 ## peng1976
 
@@ -33,7 +33,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Read state: not read; the citation is as recalled.
 
-Functions: `Family::deltas`, `alpha`, `m_factor`, `omega_a`, `omega_b`.
+Functions: `Family::deltas`, `alpha`, `m_factor`.
 
 ## rachford1952
 
@@ -66,4 +66,4 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Read state: not read; the citation is as recalled.
 
-Functions: `Family::deltas`, `alpha`, `m_factor`, `omega_a`, `omega_b`.
+Functions: `Family::deltas`, `alpha`, `m_factor`.

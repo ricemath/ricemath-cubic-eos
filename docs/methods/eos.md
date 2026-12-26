@@ -26,11 +26,15 @@ The polynomial is evaluated by Horner's rule in `f64` (`omega` widened to `f64`)
 
 ## omega_a
 
-Returns `Omega_a` of the family as `T`, in the relation `a(Tc) = Omega_a (R Tc)^2 / Pc`. The values are `f64` constants of the code, rounded once to `T`. They follow from the conditions at the critical point (first and second derivative of `P` with respect to `v` are 0, a triple root of the cubic); the tests check the constants against those conditions at 80 digits with the oracle. The derivation is not written here, and the constants were not read from a paper, so the function stays in the gap list. No range, no errors.
+Returns `Omega_a` of the family as `T`, in the relation `a(Tc) = Omega_a (R Tc)^2 / Pc`. The values are `f64` constants of the code, rounded once to `T`. They follow from the conditions at the critical point (first and second derivative of `P` with respect to `v` are 0, a triple root of the cubic); the tests check the constants against those conditions at 80 digits with the oracle. No range, no errors.
+
+Derivation: let `u = d1 + d2`, `w = d1 d2` and `Z = P v / (R t)`. At `Tc, Pc` the conditions `dP/dv = d2P/dv2 = 0` mean that `v_c` is a triple root of `P(v) = Pc`; since `Z` is a positive multiple of `v`, the cubic in `Z` (see `z_roots`) is `(Z - Zc)^3 = Z^3 - 3 Zc Z^2 + 3 Zc^2 Z - Zc^3`. Compare with `Z^3 + ((u - 1) B - 1) Z^2 + (A + w B^2 - u B (B + 1)) Z - (A B + w B^2 (B + 1))`: (1) `3 Zc = 1 - (u - 1) B`; (2) `3 Zc^2 = A + w B^2 - u B (B + 1)`; (3) `Zc^3 = A B + w B^2 (B + 1)`. From (2) `A = 3 Zc^2 - w B^2 + u B (B + 1)`. Put this into (3): `Zc^3 = 3 Zc^2 B + u B^2 (B + 1) + w B^2`, one cubic in `B` after (1). Cases. van der Waals (`u = w = 0`): `Zc = (1 + B) / 3`, so `Zc = 3 B`, `B = 1/8`, `Zc = 3/8`, `A = 3 Zc^2 = 27/64`. SRK (`u = 1`, `w = 0`): `Zc = 1/3`, the equation is `(B + 1/3)^3 = 2/27`, so `B = (2^(1/3) - 1) / 3 = 0.0866403` and, with `c = 2^(1/3)`, `A = 1/3 + B (B + 1) = (c^2 + c + 1) / 9 = 1 / (9 (c - 1)) = 0.4274802`. PR and PR78 (`u = 2`, `w = -1`): `Zc = (1 - B) / 3` and the equation is `64 B^3 + 6 B^2 + 12 B - 1 = 0`, root `B = 0.0777961`, `A = (1 - B)^2 / 3 + 3 B^2 + 2 B = 0.4572355`. The code holds `f64` constants with more digits (`0.421875`, `0.4274802335403414`, `0.4572355289213822`), each rounded once to `T`; the first papers print fewer digits. The tests `omega_triple_root_conditions` and `omega_closed_forms` (`tests/citation_values.rs`) check conditions (2), (3) and the closed forms.
 
 ## omega_b
 
-Returns `Omega_b` of the family as `T`, in `b = Omega_b R Tc / Pc`. Same status as `omega_a`: `f64` constants rounded once to `T`, checked against the critical-point conditions in the tests, not derived in full here and not read from a paper.
+Returns `Omega_b` of the family as `T`, in `b = Omega_b R Tc / Pc`. Same status as `omega_a`: `f64` constants rounded once to `T`, checked against the critical-point conditions in the tests.
+
+Derivation: `Omega_b = B` at the critical point, the root of the cubic in `B` of the section `omega_a` (van der Waals `1/8`; SRK `(2^(1/3) - 1) / 3`; PR and PR78 root of `64 B^3 + 6 B^2 + 12 B - 1 = 0`), because `B = b P / (R t)` at `Tc, Pc` is `b Pc / (R Tc)`. The tests of `omega_a` check it.
 
 ## pure_a
 

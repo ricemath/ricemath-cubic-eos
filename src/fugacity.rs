@@ -101,6 +101,7 @@ use crate::uncertain::{
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#ln_phi`.
+/// - This crate derives the method; see the method page.
 pub fn ln_phi<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

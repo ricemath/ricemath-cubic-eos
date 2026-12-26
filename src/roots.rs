@@ -124,6 +124,7 @@ pub struct Roots<T> {
 /// # References
 ///
 /// Method: `docs/methods/roots.md#z_roots`.
+/// - This crate derives the method; see the method page.
 pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error> {
     if !(a.is_finite() && a >= T::ZERO) {
         return Err(Error::InvalidInput {
@@ -264,6 +265,7 @@ fn polish<T: Float>(mut z: T, c2: T, c1: T, c0: T) -> T {
 /// # References
 ///
 /// Method: `docs/methods/roots.md#z_phase`.
+/// - This crate derives the method; see the method page.
 pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error> {
     let roots = z_roots(family, a, b)?;
     let mut kept = roots.z.iter().take(roots.count).copied();
