@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Ada.Strings.Fixed;
 with Fixture_Reader;
@@ -136,6 +137,15 @@ package body Fugacity_Tests is
             Good (5.0E6, Z, Scaled, Other);
             Sum := 0.0;
             for I in X'Range loop
+               if not Close (Dest (I), Other (I), 16.0) then
+                  Ada.Text_IO.Put_Line
+                    ("DBG" & Natural'Image (Code) & Integer'Image (I)
+                     & Long_Float'Image (Long_Float (Z))
+                     & Long_Float'Image (Long_Float (Dest (I)))
+                     & Long_Float'Image (Long_Float (Other (I)))
+                     & Long_Float'Image
+                       (Long_Float (abs (Dest (I) - Other (I)) / Ops.Epsilon)));
+               end if;
                Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
                Sum := Sum + X (I) / Total * Dest (I);
             end loop;
