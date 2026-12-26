@@ -529,7 +529,7 @@ is
          Trial_Root : N.Scalar_Result := Feed_Root;
          Sign       : Real := 1.0;
          Total      : Real := 0.0;
-         Fault2     : Error;
+         Fault2     : Error := Done;
       begin
          if Feed_Root.Kind /= Success then
             return Feed_Root.Fault;
