@@ -406,18 +406,6 @@ kind = "same-as"
 of = "z_roots"
 
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-
 ["pressure"]
 kind = "textbook"
 method = "docs/methods/volume.md#pressure"
