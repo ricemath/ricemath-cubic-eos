@@ -176,6 +176,72 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: tests run in the unpacked package (no python3, node or git)"
+python3 -I <<'PYUNPACK'
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+CRATE = "ricemath-cubic-eos"
+repo = Path.cwd()
+
+
+def stop(message):
+    print(f"gate: ERROR: unpacked package: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    stop(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+crates = sorted((repo / "target/package").glob(f"{CRATE}-*.crate"))
+if len(crates) != 1:
+    stop(f"expected exactly one .crate file, found {len(crates)}")
+work = Path(tempfile.mkdtemp(prefix="package-test-"))
+try:
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(work / "unpacked", filter="data")
+    folders = list((work / "unpacked").glob(f"{CRATE}-*"))
+    if len(folders) != 1:
+        stop("the package has no single top folder")
+    bin_dir = work / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            (bin_dir / tool).symlink_to(found)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f'#!/bin/sh\necho "{tool} is not available in the package test" >&2\nexit 127\n')
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir)
+    env["CARGO_TARGET_DIR"] = str(repo / "target/package-test")
+    env.pop("RICEMATH_REPO_TESTS", None)
+    test = subprocess.run(
+        [str(bin_dir / "cargo"), "test", "--offline"],
+        cwd=folders[0], env=env, capture_output=True, text=True, check=False,
+    )
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+if test.returncode != 0:
+    print(test.stdout)
+    print(test.stderr, file=sys.stderr)
+    stop(f"cargo test failed in the unpacked package (exit {test.returncode})")
+total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+if total == 0:
+    stop("no test ran in the unpacked package")
+print(f"unpacked package: {total} tests passed")
+PYUNPACK
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
