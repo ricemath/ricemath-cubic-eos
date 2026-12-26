@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on every task branch push; it cancels superseded runs except for tags and release branches.
 - Go: add `CriticalPoint`, `CriticalPointFrom`, `PhaseEnvelope`, `PhaseEnvelopeWithOptions` and `FullPhaseEnvelope` (`PhFlash` and `PsFlash` were there) with replay tests from `tests/data/critical_replay.tsv` and `tests/data/envelope.tsv`; Ada and Excel are still open for these functions.
 - WebAssembly: add `phFlash`, `psFlash`, `phaseEnvelope`, `phaseEnvelopeWithOptions`, `criticalPoint`, `criticalPointFrom` and `fullPhaseEnvelope` (module calls 49 to 55), replayed against `tests/data/flash_energy.tsv`, `flash_energy_f32.tsv`, `critical_replay.tsv` and `envelope.tsv`.
 - Ada: add `Ph_Flash`, `Ps_Flash` (package `Flash_Energy`), `Critical_Point`, `Critical_Point_From` (package `Critical`), `Phase_Envelope` and `Phase_Envelope_With_Options` (package `Envelope`) with replay tests from `tests/data/flash_energy.tsv`, `flash_energy_f32.tsv`, `critical_replay.tsv` and `envelope.tsv`. `full_phase_envelope` is still open for Ada (named on the functions page with the reason).
