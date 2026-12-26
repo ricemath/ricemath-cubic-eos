@@ -170,6 +170,106 @@ is
       return (if Sum > 0.0 then LF.Sqrt (Sum) else 0.0);
    end Std_Of;
 
+   function Near_Index
+     (Count, Om_Index : Positive; X, U1 : Vec) return Natural;
+   function Near_Index
+     (Count, Om_Index : Positive; X, U1 : Vec) return Natural is
+   begin
+      for I in 1 .. Count loop
+         declare
+            Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
+            Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
+            Bad : constant Boolean :=
+              (if I = Om_Index
+               then Lo < -1.0 or else Hi > 3.0
+               else Lo <= 0.0);
+         begin
+            if U1 (I) > 0.0 and then Bad then
+               return I;
+            end if;
+         end;
+      end loop;
+      return 0;
+   end Near_Index;
+
+   function Seam_Step_Failure return Result;
+   function Seam_Step_Failure return Result is
+      F : constant Error :=
+        Failure
+          (No_Value,
+           "the formula changes within 2 standard "
+           & "deviations and the output steps");
+   begin
+      return (No_Value, 0, F.Name_Length, F.Reason_Length, True, F);
+   end Seam_Step_Failure;
+
+   --  Seam: the PR78 polynomial switches within 2 std_dev of omega. Stepped
+   --  is True when the output steps across the seam.
+   procedure Seam_Adjust
+     (Which    : Positive;
+      Model    : Family;
+      Om_Index : Positive;
+      X, U1    : Vec;
+      Corr     : N.Real_Array;
+      Count    : Positive;
+      G        : in out Vec;
+      Sd       : in out Long_Float;
+      Near     : in out Natural;
+      Stepped  : out Boolean);
+   procedure Seam_Adjust
+     (Which    : Positive;
+      Model    : Family;
+      Om_Index : Positive;
+      X, U1    : Vec;
+      Corr     : N.Real_Array;
+      Count    : Positive;
+      G        : in out Vec;
+      Sd       : in out Long_Float;
+      Near     : in out Natural;
+      Stepped  : out Boolean) is
+   begin
+      Stepped := False;
+      if Which /= 5
+        and then Model = Pr78
+        and then U1 (Om_Index) > 0.0
+        and then abs (X (Om_Index) - Switch) <= 2.0 * U1 (Om_Index)
+      then
+         declare
+            Xs   : Vec := X;
+            Lo_S : Eval;
+            Hi_S : Eval;
+         begin
+            Xs (Om_Index) := Switch;
+            Lo_S := Evaluate (Which, Model, Xs, False);
+            Hi_S := Evaluate (Which, Model, Xs, True);
+            declare
+               G0   : constant Eval := Evaluate (Which, Model, X, False);
+               G1   : constant Eval := Evaluate (Which, Model, X, True);
+               S0   : constant Long_Float := Std_Of (Count, G0.G, U1, Corr);
+               S1   : constant Long_Float := Std_Of (Count, G1.G, U1, Corr);
+               Step : constant Long_Float := abs (Hi_S.Val - Lo_S.Val);
+               Big  : constant Long_Float := Long_Float'Max (S0, S1);
+            begin
+               if Step > 0.01 * Big then
+                  Stepped := True;
+                  return;
+               end if;
+               declare
+                  Chosen : constant Vec := (if S0 >= S1 then G0.G else G1.G);
+                  Scale  : constant Long_Float :=
+                    (if Big > 0.0 then (Big + Step) / Big else 1.0);
+               begin
+                  for I in 1 .. Count loop
+                     G (I) := Chosen (I) * Scale;
+                  end loop;
+                  Sd := Big + Step;
+                  Near := Om_Index;
+               end;
+            end;
+         end;
+      end if;
+   end Seam_Adjust;
+
    function Compute
      (Which : Positive;
       Model : Family;
@@ -243,76 +343,14 @@ is
             G       : Vec := Nominal.G;
             Sd      : Long_Float := Std_Of (Count, G, U1, Corr);
             Near    : Natural := 0;
+            Stepped : Boolean;
          begin
-            for I in 1 .. Count loop
-               declare
-                  Lo  : constant Long_Float := X (I) - 2.0 * U1 (I);
-                  Hi  : constant Long_Float := X (I) + 2.0 * U1 (I);
-                  Bad : constant Boolean :=
-                    (if I = Om_Index
-                     then Lo < -1.0 or else Hi > 3.0
-                     else Lo <= 0.0);
-               begin
-                  if Near = 0 and then U1 (I) > 0.0 and then Bad then
-                     Near := I;
-                  end if;
-               end;
-            end loop;
-            --  Seam: the PR78 polynomial switches within 2 std_dev of omega.
-            if Which /= 5
-              and then Model = Pr78
-              and then U1 (Om_Index) > 0.0
-              and then abs (X (Om_Index) - Switch) <= 2.0 * U1 (Om_Index)
-            then
-               declare
-                  Xs   : Vec := X;
-                  Lo_S : Eval;
-                  Hi_S : Eval;
-               begin
-                  Xs (Om_Index) := Switch;
-                  Lo_S := Evaluate (Which, Model, Xs, False);
-                  Hi_S := Evaluate (Which, Model, Xs, True);
-                  declare
-                     G0   : constant Eval := Evaluate (Which, Model, X, False);
-                     G1   : constant Eval := Evaluate (Which, Model, X, True);
-                     S0   : constant Long_Float :=
-                       Std_Of (Count, G0.G, U1, Corr);
-                     S1   : constant Long_Float :=
-                       Std_Of (Count, G1.G, U1, Corr);
-                     Step : constant Long_Float := abs (Hi_S.Val - Lo_S.Val);
-                     Big  : constant Long_Float := Long_Float'Max (S0, S1);
-                  begin
-                     if Step > 0.01 * Big then
-                        declare
-                           F : constant Error :=
-                             Failure
-                               (No_Value,
-                                "the formula changes within 2 standard "
-                                & "deviations and the output steps");
-                        begin
-                           return
-                             (No_Value,
-                              0,
-                              F.Name_Length,
-                              F.Reason_Length,
-                              True,
-                              F);
-                        end;
-                     end if;
-                     declare
-                        Chosen : constant Vec :=
-                          (if S0 >= S1 then G0.G else G1.G);
-                        Scale  : constant Long_Float :=
-                          (if Big > 0.0 then (Big + Step) / Big else 1.0);
-                     begin
-                        for I in 1 .. Count loop
-                           G (I) := Chosen (I) * Scale;
-                        end loop;
-                        Sd := Big + Step;
-                        Near := Om_Index;
-                     end;
-                  end;
-               end;
+            Near := Near_Index (Count, Om_Index, X, U1);
+            Seam_Adjust
+              (Which, Model, Om_Index, X, U1, Corr, Count, G, Sd, Near,
+               Stepped);
+            if Stepped then
+               return Seam_Step_Failure;
             end if;
             declare
                Sd_R : constant Real := Ops.From_F64 (Sd);

@@ -281,7 +281,9 @@ is
                then 0.0
                else Ops.To_F64 (Corr (Corr'First + (Ti - 1) * Count)));
             Var : constant Long_Float :=
-              U1 (Ti) * U1 (Ti) + U1 (1) * U1 (1) - 2.0 * Rho * U1 (Ti) * U1 (1);
+              U1 (Ti) * U1 (Ti)
+              + U1 (1) * U1 (1)
+              - 2.0 * Rho * U1 (Ti) * U1 (1);
          begin
             if Var > 0.0
               and then abs (X (Ti) - X (1)) <= 2.0 * LF.Sqrt (Var)
@@ -383,7 +385,8 @@ is
       begin
          Near := Near_Index (Count, Pure, X, U1);
          Seam_Adjust
-           (Form, Model, Pure, Which, X, U1, Corr, Count, G, Sd, Near, Stepped);
+           (Form, Model, Pure, Which, X, U1, Corr, Count, G, Sd, Near,
+            Stepped);
          if Stepped then
             return Seam_Step_Failure;
          end if;
