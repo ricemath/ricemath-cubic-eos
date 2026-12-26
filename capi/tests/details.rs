@@ -23,7 +23,7 @@ fn text(buf: &[c_char]) -> String {
     );
     buf[..end]
         .iter()
-        .map(|&b| char::from(b.cast_unsigned()))
+        .map(|&b| char::from(b.to_ne_bytes()[0]))
         .collect()
 }
 fn expect(d: &D, code: i32, field: &str, reason: &str) {
