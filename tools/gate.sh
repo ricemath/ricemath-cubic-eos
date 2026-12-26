@@ -409,7 +409,7 @@ if ! command -v gprbuild >/dev/null 2>&1; then
   echo "gate: ERROR: gprbuild is not installed; the Ada AUnit tests cannot run" >&2
   exit 1
 fi
-if ! command -v gprls >/dev/null 2>&1 || ! gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
+if ! command -v gprls >/dev/null 2>&1 || ! gprls -P aunit >/dev/null 2>&1; then
   echo "gate: ERROR: AUnit project aunit.gpr is not found (GPR_PROJECT_PATH=$GPR_PROJECT_PATH)" >&2
   exit 1
 fi
