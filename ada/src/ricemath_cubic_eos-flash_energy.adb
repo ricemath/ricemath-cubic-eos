@@ -302,7 +302,8 @@ is
                   return Fault;
                end if;
                declare
-                  Check : constant Error := Phase_Property (Ys, T, Zv.Value, Vap);
+                  Check : constant Error :=
+                    Phase_Property (Ys, T, Zv.Value, Vap);
                begin
                   if Check.Kind /= Success then
                      return Check;

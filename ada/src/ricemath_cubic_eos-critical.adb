@@ -264,13 +264,16 @@ is
                for I in Nv'Range loop
                   Nv (I) := Z (I) + (if Side = 1 then Eps else -Eps) * U (I);
                end loop;
-               Fault :=
-                 (if Side = 1
-                  then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
-                  else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
+               declare
+                  Fault : constant Error :=
+                    (if Side = 1
+                     then Chem (Mix, Nv, T, Vol, Xs, Mw, Mp)
+                     else Chem (Mix, Nv, T, Vol, Xs, Mw, Mm));
+               begin
+                  if Fault.Kind /= Success then
+                     return Fault;
+                  end if;
+               end;
             end loop;
             declare
                Check : constant Error := Chem (Mix, Z, T, Vol, Xs, Mw, M0);
@@ -328,14 +331,16 @@ is
          for Iter in 1 .. 200 loop
             declare
                A1, A2, B1, B2 : Real;
-               Step           : Error := Res ([X (1) + H, X (2)], A1, A2);
+               Step           : constant Error :=
+                 Res ([X (1) + H, X (2)], A1, A2);
+               Next           : constant Error :=
+                 Res ([X (1), X (2) + H], B1, B2);
             begin
                if Step.Kind /= Success then
                   return Step;
                end if;
-               Step := Res ([X (1), X (2) + H], B1, B2);
-               if Step.Kind /= Success then
-                  return Step;
+               if Next.Kind /= Success then
+                  return Next;
                end if;
                declare
                   J11 : constant Real := (A1 - F1) / H;

@@ -66,13 +66,18 @@ is
       Incipient  : in out N.Real_Array;
       Summary    : out Envelope_Summary) return Error
    is
-      Count : constant Positive := M.Count (Mix);
-      Dim   : constant Positive := Count + 2;
+      Count                                                 :
+        constant Positive := M.Count (Mix);
+      Dim                                                   :
+        constant Positive := Count + 2;
       subtype Vec is N.Real_Array (1 .. Dim);
       subtype Nvec is N.Real_Array (1 .. Count);
-      Eps      : constant Real := Ops.Epsilon;
-      Dew_Side : constant Boolean := Options.Branch = Dew;
-      Matrix   : N.Real_Array (1 .. Dim * Dim) := [others => 0.0];
+      Eps                                                   : constant Real :=
+        Ops.Epsilon;
+      Dew_Side                                              :
+        constant Boolean := Options.Branch = Dew;
+      Matrix                                                :
+        N.Real_Array (1 .. Dim * Dim) := [others => 0.0];
       R, Trial, Trial_R, Step_Vec, Pivot, Q, Tangent, Saved : Vec :=
         [others => 0.0];
 
@@ -122,14 +127,16 @@ is
                return Zv.Fault;
             end if;
             declare
-               Check : constant Error := F.Ln_Phi (Mix, X, T, P, Zl.Value, Mw, Pl);
+               Check : constant Error :=
+                 F.Ln_Phi (Mix, X, T, P, Zl.Value, Mw, Pl);
             begin
                if Check.Kind /= Success then
                   return Check;
                end if;
             end;
             declare
-               Check : constant Error := F.Ln_Phi (Mix, Y, T, P, Zv.Value, Mw, Pv);
+               Check : constant Error :=
+                 F.Ln_Phi (Mix, Y, T, P, Zv.Value, Mw, Pv);
             begin
                if Check.Kind /= Success then
                   return Check;
@@ -389,10 +396,10 @@ is
       end Jacobian;
 
       --  Newton correction at the fixed coordinate Coord = Target.
-      function Correct (Qv : in out Vec; Coord : Positive; Target : Real)
-        return Error;
-      function Correct (Qv : in out Vec; Coord : Positive; Target : Real)
-        return Error
+      function Correct
+        (Qv : in out Vec; Coord : Positive; Target : Real) return Error;
+      function Correct
+        (Qv : in out Vec; Coord : Positive; Target : Real) return Error
       is
          Tol   : constant Real := 4096.0 * Eps;
          Point : Envelope_Point;
@@ -412,8 +419,7 @@ is
                   Accepted : Boolean := False;
                begin
                   if Err_Norm <= Tol then
-                     if Norm_Of (Qv (1 .. Count))
-                       <= Ops.Sqrt (Ops.Sqrt (Eps))
+                     if Norm_Of (Qv (1 .. Count)) <= Ops.Sqrt (Ops.Sqrt (Eps))
                        and then Ops.Abs_Of (Point.Z_Vapor - Point.Z_Liquid)
                                 <= Ops.Sqrt (Eps)
                      then
@@ -460,15 +466,11 @@ is
       --  Unit tangent at Qv, signed to follow Previous; Best is its
       --  largest coordinate.
       function Tangent_At
-        (Qv       : Vec;
-         Previous : Vec;
-         Coord    : Positive;
-         Best     : out Positive) return Error;
+        (Qv : Vec; Previous : Vec; Coord : Positive; Best : out Positive)
+         return Error;
       function Tangent_At
-        (Qv       : Vec;
-         Previous : Vec;
-         Coord    : Positive;
-         Best     : out Positive) return Error
+        (Qv : Vec; Previous : Vec; Coord : Positive; Best : out Positive)
+         return Error
       is
          Point : Envelope_Point;
          Oth   : Nvec;
@@ -500,8 +502,7 @@ is
          begin
             for I in Tangent'Range loop
                Tangent (I) := Tangent (I) / Scale;
-               if Ops.Abs_Of (Tangent (I)) >= Ops.Abs_Of (Tangent (Best))
-               then
+               if Ops.Abs_Of (Tangent (I)) >= Ops.Abs_Of (Tangent (Best)) then
                   Best := I;
                end if;
             end loop;
@@ -537,15 +538,12 @@ is
                   end if;
                   declare
                      Target : constant Real := Q (Coord);
+                     Check  : constant Error := Correct (Q, Coord, Target);
                   begin
-                     declare
-                        Check : constant Error := Correct (Q, Coord, Target);
+                     if Check.Kind /= Success then
+                        return Check;
+                     end if;
                   end;
-                     begin
-                        if Check.Kind /= Success then
-                           return Check;
-                        end if;
-                     end;
                end;
             else
                Saved := Tangent;
@@ -586,8 +584,7 @@ is
                end if;
             end;
             for I in 1 .. Count loop
-               Incipient (Incipient'First + Index * Count + I - 1) :=
-                 Oth (I);
+               Incipient (Incipient'First + Index * Count + I - 1) := Oth (I);
             end loop;
             Out_Points (Out_Points'First + Index) := Point;
             if Point.T > Max_T then
@@ -643,8 +640,7 @@ is
          return Invalid ("work", Short);
       end if;
       return
-        Run
-          (Mix, Z, Sum.Value, T0, Options, Out_Points, Incipient, Summary);
+        Run (Mix, Z, Sum.Value, T0, Options, Out_Points, Incipient, Summary);
    end Phase_Envelope_With_Options;
 
    function Phase_Envelope
