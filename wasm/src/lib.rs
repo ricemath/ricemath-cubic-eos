@@ -5,13 +5,15 @@ pub mod uncertain;
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_cubic_eos::alpha::{self as am, AlphaForm, Conditions};
+use ricemath_cubic_eos::envelope::{
+    self, EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions,
+};
+use ricemath_cubic_eos::flash_energy::{self, EnergyFlashInput, IdealGasCp};
 use ricemath_cubic_eos::mixing_ge::{self, KijModel, MixtureGe};
 use ricemath_cubic_eos::{
     Component, Error, Family, Float, MIX_WORK, Mixture, Phase, eos, flash, fugacity, mixing,
     rachford_rice, residual, roots, volume, wilson,
 };
-use ricemath_cubic_eos::envelope::{self, EnvelopeBranch, EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions};
-use ricemath_cubic_eos::flash_energy::{self, EnergyFlashInput, IdealGasCp};
 use ricemath_cubic_eos_capi::{
     RmCubiceosErrorDetail, family as c_family, fault_of, phase as c_phase,
 };
