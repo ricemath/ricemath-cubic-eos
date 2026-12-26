@@ -189,6 +189,9 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and required Errors rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "every public function shows its sources and its method (bibliography register check)"
+python3 -I tools/bibliography.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

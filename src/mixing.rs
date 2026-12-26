@@ -65,6 +65,11 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// [`Self::components`] exposes the checked component inputs.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixturenew`.
+    /// - This crate defines the method; see the method page.
     pub fn new(family: Family, comps: &'a [Component<T>], kij: &'a [T]) -> Result<Self, Error> {
         if comps.is_empty() {
             return Err(Error::InvalidInput {
@@ -117,6 +122,11 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// [`crate::z_phase`] selects a phase root; [`Self::components`] returns component data.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixture-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn family(&self) -> Family {
         self.family
@@ -145,6 +155,11 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// [`Self::count`] returns the slice length; [`mixture_params`] computes mixture parameters.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixture-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn components(&self) -> &'a [Component<T>] {
         self.comps
@@ -173,6 +188,11 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// [`Self::components`] returns the component slice; [`mixture_params`] uses `n` fractions.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixture-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn count(&self) -> usize {
         self.comps.len()
@@ -202,6 +222,11 @@ impl<'a, T: Float> Mixture<'a, T> {
     /// [`Self::new`] validates the interaction table; [`Self::count`] gives its dimension.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixture-accessors`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn kij(&self, i: usize, j: usize) -> T {
         self.kij
@@ -249,6 +274,11 @@ impl<T: Float> MixParams<T> {
     /// from the reduced parameters.
     ///
     /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/mixing.md#mixparamsreduced`.
+    /// - This crate defines the method; see the method page.
     #[must_use]
     pub fn reduced(&self, t: T, p: T) -> Reduced<T> {
         let rt = gas::<T>() * t;
@@ -306,6 +336,10 @@ impl<T: Float> MixParams<T> {
 /// [`crate::pure_da_dt`] computes the pure-component temperature derivative.
 ///
 /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+///
+/// # References
+///
+/// Method: `docs/methods/mixing.md#mixture_params`.
 pub fn mixture_params<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -394,6 +428,10 @@ pub fn mixture_params<T: Float>(
 /// ```
 ///
 /// Further reading: [Combining rules](https://en.wikipedia.org/wiki/Combining_rules).
+///
+/// # References
+///
+/// Method: `docs/methods/mixing.md#mixture_d2a_dt2`.
 pub fn mixture_d2a_dt2<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],

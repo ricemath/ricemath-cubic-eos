@@ -97,6 +97,10 @@ use crate::uncertain::{
 /// [`crate::ln_phi_shift`] gives the additive volume-translation correction.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#ln_phi`.
 pub fn ln_phi<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -188,6 +192,10 @@ fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
 /// [`stability_test`] searches Wilson trials; [`ln_phi`] evaluates fugacity coefficients.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#tangent_plane_distance`.
 pub fn tangent_plane_distance<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -314,6 +322,10 @@ fn stability_trial<T: Float>(
 /// [`crate::flash::pt_flash`] computes a phase split.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#stability_test`.
 pub fn stability_test<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -373,6 +385,10 @@ pub fn stability_test<T: Float>(
 /// [`saturation_temperature`] inverts pressure; [`saturation_z`] gives both phase roots.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#saturation_pressure`.
 pub fn saturation_pressure<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -473,6 +489,10 @@ pub fn saturation_pressure<T: Float>(
 /// [`saturation_pressure`] returns the corresponding pressure.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#saturation_z`.
 pub fn saturation_z<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -512,6 +532,10 @@ pub fn saturation_z<T: Float>(
 /// [`saturation_pressure`] is the forward calculation; [`saturation_z`] gives phase roots.
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#saturation_temperature`.
 pub fn saturation_temperature<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -596,6 +620,10 @@ pub const SATURATION_WORK: usize = MIX_WORK + 3;
 /// [`dew_pressure`], [`ln_phi`] and [`saturation_pressure`].
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#bubble_pressure`.
 pub fn bubble_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -620,6 +648,10 @@ pub fn bubble_pressure<T: Float>(
 /// [`bubble_pressure`], [`ln_phi`] and [`saturation_pressure`].
 ///
 /// Further reading: [Fugacity](https://en.wikipedia.org/wiki/Fugacity).
+///
+/// # References
+///
+/// Method: `docs/methods/fugacity.md#dew_pressure`.
 pub fn dew_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     y: &[T],
@@ -946,6 +978,10 @@ fn sat_comp<T: Float>(x: &[T; 4]) -> crate::eos::Component<T> {
 /// # See also
 ///
 /// The plain function [`saturation_pressure`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_pressure`]; no separate source.
 pub fn saturation_pressure_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -983,6 +1019,10 @@ pub fn saturation_pressure_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function [`saturation_pressure`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_pressure`]; no separate source.
 pub fn saturation_pressure_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,
@@ -1049,6 +1089,10 @@ fn zfield<T: Float>(
 /// # See also
 ///
 /// The plain function [`saturation_z`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_z`]; no separate source.
 pub fn saturation_z_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -1091,6 +1135,10 @@ pub fn saturation_z_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function [`saturation_z`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_z`]; no separate source.
 pub fn saturation_z_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,
@@ -1164,6 +1212,10 @@ fn sat_temp_point(
 /// # See also
 ///
 /// The plain function [`saturation_temperature`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_temperature`]; no separate source.
 pub fn saturation_temperature_propagate<T: Float>(
     family: crate::eos::Family,
     x: [T; 4],
@@ -1221,6 +1273,10 @@ pub fn saturation_temperature_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function [`saturation_temperature`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`saturation_temperature`]; no separate source.
 pub fn saturation_temperature_u<T: Float>(
     family: crate::eos::Family,
     tc: Measured<T>,

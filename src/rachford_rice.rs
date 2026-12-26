@@ -99,6 +99,12 @@ fn check_k<T: Float>(k: &[T], n: usize) -> Result<(), Error> {
 /// [`crate::pt_flash`] determines equilibrium K values from a mixture state.
 ///
 /// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
+///
+/// # References
+///
+/// Method: `docs/methods/rachford_rice.md#rachford_rice`.
+/// - Rachford, H. H. (1952), Procedure for Use of Electronic Digital Computers in Calculating Flash Vaporization Hydrocarbon Equilibrium; see-also; locator: missing; not read; the citation is as recalled.
+/// - This crate derives the method; see the method page.
 pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
     let sum = check_fractions("z", z, z.len())?;
     check_k(k, z.len())?;
@@ -201,6 +207,12 @@ pub fn rachford_rice<T: Float>(z: &[T], k: &[T]) -> Result<T, Error> {
 /// [`rachford_rice`] solves for the fraction; [`crate::pt_flash`] also determines equilibrium K values.
 ///
 /// Further reading: [Flash evaporation](https://en.wikipedia.org/wiki/Flash_evaporation).
+///
+/// # References
+///
+/// Method: `docs/methods/rachford_rice.md#phase_compositions`.
+/// - Rachford, H. H. (1952), Procedure for Use of Electronic Digital Computers in Calculating Flash Vaporization Hydrocarbon Equilibrium; see-also; locator: missing; not read; the citation is as recalled.
+/// - This crate derives the method; see the method page.
 pub fn phase_compositions<T: Float>(
     z: &[T],
     k: &[T],

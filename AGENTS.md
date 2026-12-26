@@ -6,6 +6,15 @@
 
 1. Read only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source
+   works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others),
+   a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula
+   and number to a source that was read; a number from memory is not a source. A free paper gives us the
+   formula, not the right to copy its text, tables or figures. Write "the formula is published in ..."; never
+   write that a paper makes a work public domain. A function whose only named source is a paid standard stays
+   in the gap list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25".
+   A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in
+   `docs/methods/`; `python3 -I tools/bibliography.py --check` (a step of `tools/gate.sh`) fails without them.
 2. mpmath, numpy and scipy (Python packages, BSD-3-Clause) are reference value sources only. The Python
    package `thermo` (MIT) is not installed and was not read; do not copy or port the code of `thermo`,
    `feos`, Clapeyron.jl or another equation-of-state library.

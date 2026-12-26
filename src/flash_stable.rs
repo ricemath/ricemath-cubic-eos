@@ -201,6 +201,10 @@ fn newton<T: Float>(
 /// original substitution method; [`ln_phi`] evaluates a specified phase.
 ///
 /// Further reading: [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
+///
+/// # References
+///
+/// Method: `docs/methods/flash_stable.md#pt_flash_stable`.
 pub fn pt_flash_stable<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

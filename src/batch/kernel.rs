@@ -20,6 +20,11 @@ use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
 /// [`m_factor_batch`](super::m_factor_batch) runs this kernel.
 ///
 /// Further reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Method: `docs/methods/kernel.md#batch_kernel`.
+/// - This crate defines the method; see the method page.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

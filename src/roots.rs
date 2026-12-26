@@ -120,6 +120,10 @@ pub struct Roots<T> {
 /// [`crate::pressure`] evaluates pressure from molar volume instead.
 ///
 /// Further reading: [Cubic equation](https://en.wikipedia.org/wiki/Cubic_equation).
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#z_roots`.
 pub fn z_roots<T: Float>(family: Family, a: T, b: T) -> Result<Roots<T>, Error> {
     if !(a.is_finite() && a >= T::ZERO) {
         return Err(Error::InvalidInput {
@@ -256,6 +260,10 @@ fn polish<T: Float>(mut z: T, c2: T, c1: T, c0: T) -> T {
 /// [`crate::MixParams::reduced`] converts mixture parameters.
 ///
 /// Further reading: [Cubic equation](https://en.wikipedia.org/wiki/Cubic_equation).
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#z_phase`.
 pub fn z_phase<T: Float>(family: Family, a: T, b: T, phase: Phase) -> Result<T, Error> {
     let roots = z_roots(family, a, b)?;
     let mut kept = roots.z.iter().take(roots.count).copied();
@@ -495,6 +503,10 @@ fn roots_core<T: Float>(
 /// # See also
 ///
 /// The plain function [`z_roots`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_roots`]; no separate source.
 pub fn z_roots_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -530,6 +542,10 @@ pub fn z_roots_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function [`z_roots`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_roots`]; no separate source.
 pub fn z_roots_u<T: Float>(
     family: Family,
     a: Measured<T>,
@@ -614,6 +630,10 @@ fn phase_core<T: Float>(
 /// # See also
 ///
 /// The plain function [`z_phase`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_phase`]; no separate source.
 pub fn z_phase_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -649,6 +669,10 @@ pub fn z_phase_propagate<T: Float>(
 /// # See also
 ///
 /// The plain function [`z_phase`] and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as [`z_phase`]; no separate source.
 pub fn z_phase_u<T: Float>(
     family: Family,
     a: Measured<T>,
