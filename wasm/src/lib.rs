@@ -409,6 +409,14 @@ fn dispatch_c<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
             put_n(out, s.iterations);
             put_all(out, &x); put_all(out, &y);
         }
+        _ => return dispatch_d::<T>(f, r, out),
+    }
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn dispatch_d<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
+    match f {
         49 | 50 => {
             mix!(r, m, n);
             let z = r.vec(n)?;
@@ -421,7 +429,7 @@ fn dispatch_c<T: Float>(f: usize, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
                 return Err(E::Core(Error::InvalidInput { name: "ideal", reason: "the length is not a positive multiple of n" }));
             }
             let ideal: Vec<IdealGasCp<'_, T>> = coefficients.chunks_exact(k / n).zip(reference.chunks_exact(4))
-                .map(|(c, q)| IdealGasCp { coefficients: c, t_ref: q[0], p_ref: q[1], h_ref: q[2], s_ref: q[3] }).collect();
+                .filter_map(|(c, q)| match *q { [t_ref, p_ref, h_ref, s_ref] => Some(IdealGasCp { coefficients: c, t_ref, p_ref, h_ref, s_ref }), _ => None }).collect();
             let (mut x, mut y) = (zeros(n), zeros(n));
             let input = EnergyFlashInput { p, target, t_min, t_max };
             let mut w = zeros(WORK * n);
