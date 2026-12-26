@@ -62,8 +62,7 @@ is
       declare
          Vm    : constant Real := Vol / Tot;
          P     : constant Real := N.Gas_Constant * T / Vm;
-         Fault : constant Error :=
-           F.Ln_Phi (Mix, Xs, T, P, 1.0, Mw, Dest);
+         Fault : constant Error := F.Ln_Phi (Mix, Xs, T, P, 1.0, Mw, Dest);
          Lp    : constant Real := Ops.Ln (P);
       begin
          if Fault.Kind /= Success then
@@ -177,17 +176,17 @@ is
       Mw           : in out N.Real_Array;
       Lambda, Cubi : out Real) return Error
    is
-      Count : constant Positive := Zc'Length;
+      Count                 : constant Positive := Zc'Length;
       subtype Vec is N.Real_Array (1 .. Count);
       subtype Mat is N.Real_Array (1 .. Count * Count);
       function Ix (R, C : Natural) return Natural
       is (R * Count + C + 1);
-      Z                      : constant Vec := Zc;
+      Z                     : constant Vec := Zc;
       Nv, Xs, M0, Mp, Mm, U : Vec := [others => 0.0];
-      S, Vecs                : Mat := [others => 0.0];
-      H0                     : constant Real := Ops.Cbrt (Ops.Epsilon);
-      K                      : Positive := 1;
-      Fault                  : Error := Done;
+      S, Vecs               : Mat := [others => 0.0];
+      H0                    : constant Real := Ops.Cbrt (Ops.Epsilon);
+      K                     : Positive := 1;
+      Fault                 : Error := Done;
    begin
       Lambda := 0.0;
       Cubi := 0.0;
@@ -253,13 +252,12 @@ is
             U (I) := U (I) * (Big_Sgn / Big_Rel);
          end loop;
          declare
-            Eps  : constant Real := Ops.Sqrt (Ops.Sqrt (Ops.Epsilon));
-            Sum  : Real := 0.0;
+            Eps : constant Real := Ops.Sqrt (Ops.Sqrt (Ops.Epsilon));
+            Sum : Real := 0.0;
          begin
             for Side in 1 .. 2 loop
                for I in Nv'Range loop
-                  Nv (I) :=
-                    Z (I) + (if Side = 1 then Eps else -Eps) * U (I);
+                  Nv (I) := Z (I) + (if Side = 1 then Eps else -Eps) * U (I);
                end loop;
                Fault :=
                  (if Side = 1
@@ -276,9 +274,7 @@ is
             for I in Z'Range loop
                Sum :=
                  Sum
-                 + U (I)
-                   * (Mp (I) - (M0 (I) + M0 (I)) + Mm (I))
-                   / (Eps * Eps);
+                 + U (I) * (Mp (I) - (M0 (I) + M0 (I)) + Mm (I)) / (Eps * Eps);
             end loop;
             if not Ops.Is_Finite (Eig) or else not Ops.Is_Finite (Sum) then
                return E.Nonfinite;
@@ -441,10 +437,9 @@ is
             end if;
          end;
          declare
-            T     : constant Real := Ops.Exp (X (1));
-            Vol   : constant Real := Ops.Exp (X (2));
-            P     : constant N.Scalar_Result :=
-              V.Pressure (Mix, Zc, T, Vol, Mw);
+            T   : constant Real := Ops.Exp (X (1));
+            Vol : constant Real := Ops.Exp (X (2));
+            P   : constant N.Scalar_Result := V.Pressure (Mix, Zc, T, Vol, Mw);
          begin
             if P.Kind /= Success then
                return P.Fault;
@@ -478,14 +473,12 @@ is
            T0 + M.Components (Mix) (I).Tc * Z (Z'First + I - 1) / Sum.Value;
       end loop;
       declare
-         Fault : constant Error :=
-           M.Mixture_Params (Mix, Z, T0, Work, Param);
+         Fault : constant Error := M.Mixture_Params (Mix, Z, T0, Work, Param);
       begin
          if Fault.Kind /= Success then
             return Fault;
          end if;
       end;
-      return
-        Critical_Point_From (Mix, Z, T0, 3.9 * Param.B, Work, Result);
+      return Critical_Point_From (Mix, Z, T0, 3.9 * Param.B, Work, Result);
    end Critical_Point;
 end Ricemath_Cubic_Eos.Critical;
