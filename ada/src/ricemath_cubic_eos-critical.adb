@@ -162,6 +162,27 @@ is
       end loop;
    end Jacobi;
 
+   --  Symmetrize the scaled Hessian S (Count by Count, row major) in place.
+   procedure Symmetrize
+     (S : in out N.Real_Array; Z : N.Real_Array; Count : Positive);
+   procedure Symmetrize
+     (S : in out N.Real_Array; Z : N.Real_Array; Count : Positive) is
+   begin
+      for I in 0 .. Count - 1 loop
+         for J in I .. Count - 1 loop
+            declare
+               W : constant Real :=
+                 (S (I * Count + J + 1) + S (J * Count + I + 1))
+                 * 0.5
+                 * Ops.Sqrt (Z (I + 1) * Z (J + 1));
+            begin
+               S (I * Count + J + 1) := W;
+               S (J * Count + I + 1) := W;
+            end;
+         end loop;
+      end loop;
+   end Symmetrize;
+
    --  Smallest eigenvalue of the scaled Hessian and the cubic form along it.
    function Residuals
      (Mix          : N.Mixture;
@@ -216,19 +237,7 @@ is
             end loop;
          end;
       end loop;
-      for I in 0 .. Count - 1 loop
-         for J in I .. Count - 1 loop
-            declare
-               W : constant Real :=
-                 (S (Ix (I, J)) + S (Ix (J, I)))
-                 * 0.5
-                 * Ops.Sqrt (Z (I + 1) * Z (J + 1));
-            begin
-               S (Ix (I, J)) := W;
-               S (Ix (J, I)) := W;
-            end;
-         end loop;
-      end loop;
+      Symmetrize (S, Z, Count);
       Jacobi (S, Vecs, Count);
       for I in 1 .. Count - 1 loop
          if S (Ix (I, I)) < S (Ix (K - 1, K - 1)) then
