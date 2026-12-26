@@ -22,7 +22,6 @@ is
    Done  : constant Error := (Success, 0, 0, "");
    Short : constant String := "the slice is too short";
 
-   function Check_Finite (Name : String; V : Real) return Error;
    function Check_Finite (Name : String; V : Real) return Error is
    begin
       if Ops.Is_Finite (V) then
@@ -34,7 +33,6 @@ is
    function First (A, B : Error) return Error
    is (if A.Kind /= Success then A else B);
 
-   function Check_Length (Name : String; Got, Need : Natural) return Error;
    function Check_Length (Name : String; Got, Need : Natural) return Error is
    begin
       if Got >= Need then
@@ -66,9 +64,6 @@ is
    end Check_Cp;
 
    --  Ideal-gas enthalpy or entropy of one component at T.
-   function Caloric
-     (Cp : Ideal_Cp; T : Real; Entropy : Boolean; Total : out Real)
-      return Error;
    function Caloric
      (Cp : Ideal_Cp; T : Real; Entropy : Boolean; Total : out Real)
       return Error
@@ -112,15 +107,6 @@ is
       Entropy : Boolean;
       Work    : in out N.Real_Array;
       X, Y    : in out N.Real_Array;
-      Result  : out Energy_Flash) return Error;
-   function Run
-     (Mix     : N.Mixture;
-      Z       : N.Real_Array;
-      Ideal   : Ideal_Cp_Array;
-      Input   : Energy_Input;
-      Entropy : Boolean;
-      Work    : in out N.Real_Array;
-      X, Y    : in out N.Real_Array;
       Result  : out Energy_Flash) return Error
    is
       Count : constant Natural := M.Count (Mix);
@@ -132,9 +118,6 @@ is
       is (Y (Y'First .. Y'First + Count - 1));
 
       --  Molar property of one phase of composition Q at root R.
-      function Phase_Property
-        (Q : N.Real_Array; T : Real; Root : Real; Total : out Real)
-         return Error;
       function Phase_Property
         (Q : N.Real_Array; T : Real; Root : Real; Total : out Real)
          return Error
@@ -184,8 +167,6 @@ is
       end Phase_Property;
 
       --  Property of the equilibrium state at T.
-      function State
-        (T : Real; Eq : out N.Flash; Total : out Real) return Error;
       function State
         (T : Real; Eq : out N.Flash; Total : out Real) return Error
       is

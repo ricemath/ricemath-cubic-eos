@@ -41,14 +41,6 @@ is
       Vol  : Real;
       Xs   : in out N.Real_Array;
       Mw   : in out N.Real_Array;
-      Dest : in out N.Real_Array) return Error;
-   function Chem
-     (Mix  : N.Mixture;
-      Nv   : N.Real_Array;
-      T    : Real;
-      Vol  : Real;
-      Xs   : in out N.Real_Array;
-      Mw   : in out N.Real_Array;
       Dest : in out N.Real_Array) return Error
    is
       Tot : Real := 0.0;
@@ -163,12 +155,6 @@ is
    end Jacobi;
 
    --  Smallest eigenvalue of the scaled Hessian and the cubic form along it.
-   function Residuals
-     (Mix          : N.Mixture;
-      Zc           : N.Real_Array;
-      T, Vol       : Real;
-      Mw           : in out N.Real_Array;
-      Lambda, Cubi : out Real) return Error;
    function Residuals
      (Mix          : N.Mixture;
       Zc           : N.Real_Array;
@@ -299,11 +285,6 @@ is
 
    type Pair is array (1 .. 2) of Real;
 
-   function Newton
-     (Mix : N.Mixture;
-      Zc  : N.Real_Array;
-      X   : in out Pair;
-      Mw  : in out N.Real_Array) return Error;
    function Newton
      (Mix : N.Mixture;
       Zc  : N.Real_Array;
