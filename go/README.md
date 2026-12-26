@@ -145,7 +145,7 @@ Each function has its own section. Use this table as an index.
 | [`PhFlash`](#phflash) | Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy. |
 | [`PsFlash`](#psflash) | Finds temperature and the liquid and vapor amounts from pressure and molar entropy. |
 
-Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options.
+Not in this language: deltas, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel.
 
 Go has no separate functions for these. The package keeps its number helpers private. Use the `math` package and the types `float32` and `float64`.
 
@@ -1898,4 +1898,65 @@ Open an issue at https://github.com/ricemath/ricemath-cubic-eos/issues.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+### PhaseEnvelope
+
+**In plain words:** Traces the bubble curve of a feed with the default step and one point for each entry of `out`.
+
+**Inputs:** `mix`, feed amounts `z`, start temperature `t0` in K, `work` of `EnvelopeWorkSize(n)` entries, `out` of `EnvelopePoint` and `incipient` with `n` entries for each point.
+
+**Result:** `EnvelopeSummary` with the written count and the sample indices of the highest temperature and pressure. `incipient` holds the incipient composition of each point.
+
+**It fails when:** An input or a slice is invalid (`ErrInvalidInput`) or a step does not converge (`ErrNoConvergence`). The summary then holds the valid prefix.
+
+**Method:** Continuation with a Newton corrector on the log K values, temperature and pressure.
+
+### PhaseEnvelopeWithOptions
+
+**In plain words:** Traces the bubble or the dew curve with a chosen step and number of points.
+
+**Inputs:** As `PhaseEnvelope`, and `EnvelopeOptions` with `Branch`, `Step` (finite, nonzero, at most 1 in size) and `Points` (positive).
+
+**Result:** As `PhaseEnvelope`.
+
+**It fails when:** As `PhaseEnvelope`; a bad `Step` or `Points` gives `ErrInvalidInput`.
+
+**Method:** As `PhaseEnvelope`.
+
+### CriticalPointOf
+
+**In plain words:** Finds the critical point of a feed from a default guess. The name `CriticalPointOf` avoids the type `CriticalPoint`.
+
+**Inputs:** `mix`, feed amounts `z` (all positive), `work` of `CriticalWorkSize(n)` entries.
+
+**Result:** `CriticalPoint` with `T` in K, `P` in Pa and `V` in m^3/mol.
+
+**It fails when:** An input is invalid (`ErrInvalidInput`) or the iteration fails (`ErrNoConvergence`).
+
+**Method:** Damped Newton on ln T and ln V for a zero smallest eigenvalue and a zero cubic form.
+
+### CriticalPointFrom
+
+**In plain words:** Finds the critical point of a feed from a temperature and volume guess.
+
+**Inputs:** As `CriticalPointOf`, and guess `t0` in K and `v0` in m^3/mol, both positive.
+
+**Result:** As `CriticalPointOf`.
+
+**It fails when:** As `CriticalPointOf`; a bad guess gives `ErrInvalidInput`.
+
+**Method:** As `CriticalPointOf`.
+
+### FullPhaseEnvelope
+
+**In plain words:** Traces the bubble and dew curves to the critical point and joins them into one curve.
+
+**Inputs:** As `PhaseEnvelopeWithOptions` with `FullEnvelopeOptions` (`Step` in (0, 1], `Points` for each branch). `out` and `incipient` need `2*Points+1` entries; `work` needs `FullEnvelopeWorkSize(n)`.
+
+**Result:** `FullEnvelopeSummary` with the written count, the critical index, the critical point and the refined points of highest temperature and pressure.
+
+**It fails when:** An input is invalid (`ErrInvalidInput`) or a branch does not reach the critical point (`ErrNoConvergence`).
+
+**Method:** Two continuations end at the critical point; a golden-section search refines the maxima.
 
