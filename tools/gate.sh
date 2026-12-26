@@ -521,6 +521,7 @@ node wasm/tests/methods.mjs target/wasm/fixture_results.tsv target/wasm/ricemath
 node wasm/tests/raw.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/uncertain.mjs tests/data/uncertain_reference.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
 node wasm/tests/alpha_functions.mjs tests/data/alpha.tsv target/wasm/ricemath_cubic_eos_wasm.wasm
+node wasm/tests/energy_envelope.mjs target/wasm/ricemath_cubic_eos_wasm.wasm
 node --test wasm/tests/readme.mjs target/wasm/ricemath_cubic_eos_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"

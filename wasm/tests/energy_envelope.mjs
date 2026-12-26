@@ -56,9 +56,9 @@ let envelopeRows = 0;
   const rows = (await lines("tests/data/envelope.tsv")).slice(1);
   for (const [type, precision, eps] of [["f64", "64", 2 ** -52], ["f32", "32", 2 ** -23]]) {
     const own = rows.filter(f => f[4] === precision);
-    for (const name of ["phase_envelope", "phase_envelope_with_options"]) for (const branch of ["0", "1"]) {
-      const group = own.filter(f => f[0] === name && (name === "phase_envelope" ? true : f[3] === branch));
-      if (name === "phase_envelope" && branch === "1") continue;
+    for (const key of [...new Set(own.map(f => `${f[0]} ${f[3]} ${f[1]}`))]) {
+      const [name, branch, fam] = key.split(" ");
+      const group = own.filter(f => f[0] === name && f[3] === branch && f[1] === fam);
       assert.ok(group.length >= 8, `${type} ${name} ${branch}`);
       group.sort((a, b) => num(a[5]) - num(b[5]));
       const first = group[0], c = cases.get(String(num(first[2]))), mix = mixOf(num(first[1]), c);
