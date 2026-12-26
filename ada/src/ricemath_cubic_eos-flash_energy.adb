@@ -191,6 +191,7 @@ is
         (T : Real; Eq : out N.Flash; Total : out Real) return Error
       is
          Liquid, Vapor : Real;
+         Fault         : Error := Done;
       begin
          Total := 0.0;
          Fault := Fl.Pt_Flash (Mix, Z, T, Input.P, Work, X, Y, Eq);
@@ -244,6 +245,7 @@ is
             Zl, Zv                        : N.Scalar_Result (Success, 0, 0) :=
               (Success, 0, 0, 0.0);
             Liq, Vap, Fraction, Tolerance : Real;
+            Fault                         : Error := Done;
          begin
             if Sat.Kind /= Success then
                return Sat.Fault;
@@ -279,17 +281,14 @@ is
                X (X'First + I) := Z (Z'First + I) / Sum;
                Y (Y'First + I) := X (X'First + I);
             end loop;
-            declare
-               Fault : constant Error := Phase_Property (Xs, T, Zl.Value, Liq);
-            begin
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
-               Fault := Phase_Property (Ys, T, Zv.Value, Vap);
-               if Fault.Kind /= Success then
-                  return Fault;
-               end if;
-            end;
+            Fault := Phase_Property (Xs, T, Zl.Value, Liq);
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+            Fault := Phase_Property (Ys, T, Zv.Value, Vap);
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
             Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=
               Eps64 * (abs Input.Target + abs Liq + abs Vap) / abs (Vap - Liq);
@@ -314,7 +313,8 @@ is
          Hi           : Real := Input.T_Max;
          Left, Right  : Real;
          Fl_Lo, Fl_Hi : N.Flash;
-         Rlo, Rhi     : Real;
+         Dome_Fault   : constant Error := Dome (Found);
+         Fault        : Error := Done;
          Dome_Fault   : constant Error := Dome (Found);
       begin
          if Dome_Fault.Kind /= Success or else Found then
@@ -379,7 +379,8 @@ is
               "caloric flash exceeded temperature resolution or 128 steps");
       end Solve;
 
-      Sum : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+      Sum   : constant N.Scalar_Result := E.Check_Fractions ("z", Z, Count);
+      Fault : Error := Done;
    begin
       Result := (0.0, (Single, 0.0, 0.0, 0.0, 0));
       if Sum.Kind /= Success then
