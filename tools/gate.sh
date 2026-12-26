@@ -365,6 +365,8 @@ cargo test --offline --locked $J --test ada_uncertain_alpha
 
 # ADA GATE BEGIN
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+# AUnit installs aunit.gpr in these folders; gprls does not search them by default.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 
 step "Ada: no Epsilon attribute (use Model_Epsilon, the machine epsilon)"
 ada_eps_hits=$(grep -rnE "'Epsilon([^A-Za-z0-9_]|$)" ada/ || true)
@@ -403,12 +405,24 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
-    gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
-  timeout 60 target/ada/bin/run_tests
-else
-  ada_skip AUnit
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "gate: ERROR: gprbuild is not installed; the Ada AUnit tests cannot run" >&2
+  exit 1
+fi
+if ! command -v gprls >/dev/null 2>&1 || ! gprls -P ada/tests/ada_tests.gpr >/dev/null 2>&1; then
+  echo "gate: ERROR: AUnit project aunit.gpr is not found (GPR_PROJECT_PATH=$GPR_PROJECT_PATH)" >&2
+  exit 1
+fi
+rm -rf "$ADA_BUILD_ROOT/tests"
+mkdir -p "$ADA_BUILD_ROOT"
+nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/ada_tests.gpr run_tests.adb
+ada_test_log="$ADA_BUILD_ROOT/run_tests.out"
+ada_test_status=0
+(cd ada/tests && timeout 60 "$ADA_BUILD_ROOT/bin/run_tests") >"$ada_test_log" 2>&1 || ada_test_status=$?
+cat "$ada_test_log"
+if [ "$ada_test_status" -ne 0 ]; then
+  echo "gate: ERROR: Ada AUnit tests failed (status $ada_test_status)" >&2
+  exit "$ada_test_status"
 fi
 # ADA GATE END
 
@@ -447,13 +461,14 @@ function run(available, extra = {}) {
 }
 const skip = (tool) => ['SKIPPED', tool].join(': ');
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'gprls'];
-test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', () => {
+test('Given no gprbuild, when Ada gate runs, then the AUnit step fails and names gprbuild', () => {
   const result = run(tools.filter((name) => name !== 'gprbuild'));
-  assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split('\n'), [
-    ...['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(skip),
-    'GATE GREEN',
+    ...['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'].map(skip),
   ]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /gprbuild is not installed/);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
 for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
   test(`Given no ${tool}, when Ada gate runs, then only that check skips`, () => {
@@ -463,10 +478,11 @@ for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
       [skip(tool)]);
   });
 }
-test('Given no AUnit project, when Ada gate runs, then AUnit skips', () => {
+test('Given no AUnit project, when Ada gate runs, then the step fails and names AUnit', () => {
   const result = run(tools, { AUNIT_STATUS: '1' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED.*AUnit/);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /AUnit project aunit\.gpr is not found/);
+  assert.doesNotMatch(result.stdout, /SKIPPED.*AUnit|GATE GREEN/);
   assert.doesNotMatch(result.stdout, /^TEST /m);
 });
 test('Given a build failure, when Ada gate runs, then it stops', () => {
@@ -481,7 +497,7 @@ test('Given installed Ada tools, when the gate runs, then all required checks ru
   assert.match(result.stdout, /FORMAT --no-project --check/);
   assert.match(result.stdout, /CHECK .*gnatcheck.rules/);
   assert.match(result.stdout, /PROVE .*--level=2 --mode=silver/);
-  assert.match(result.stdout, /TEST 60 target\/ada\/bin\/run_tests/);
+  assert.match(result.stdout, /TEST 60 .*target\/ada\/bin\/run_tests/);
 });
 test('Given public Rust constants, when Ada declarations are read, then values match', () => {
   const root = readFileSync('ada/src/ricemath_cubic_eos.ads', 'utf8');
