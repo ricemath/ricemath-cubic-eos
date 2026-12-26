@@ -75,7 +75,6 @@ is
       Matrix   : N.Real_Array (1 .. Dim * Dim) := [others => 0.0];
       R, Trial, Trial_R, Step_Vec, Pivot, Q, Tangent, Saved : Vec :=
         [others => 0.0];
-      Other    : Nvec := [others => 0.0];
 
       function Feed (I : Positive) return Real
       is (Z (Z'First + I - 1));
