@@ -252,7 +252,7 @@ pub fn ln_phi_shift<T: Float>(c: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Same method as [`ln_phi_shift`]; no separate source.
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_propagate<T: Float>(
     x: [T; 3],
     std_dev: [T; 3],
@@ -298,7 +298,7 @@ pub fn ln_phi_shift_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`ln_phi_shift`]; no separate source.
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_u<T: Float>(
     c: Measured<T>,
     t: Measured<T>,

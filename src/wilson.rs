@@ -653,7 +653,7 @@ fn exponent_d<const N: usize>(v: &[D<N>; N]) -> D<N> {
 ///
 /// # References
 ///
-/// Same method as [`wilson_k`]; no separate source.
+/// Same method as `wilson_k`; no separate source.
 pub fn wilson_k_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -699,7 +699,7 @@ pub fn wilson_k_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`wilson_k`]; no separate source.
+/// Same method as `wilson_k`; no separate source.
 pub fn wilson_k_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,
@@ -750,7 +750,7 @@ pub fn wilson_k_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`wilson_ln_k`]; no separate source.
+/// Same method as `wilson_ln_k`; no separate source.
 pub fn wilson_ln_k_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -796,7 +796,7 @@ pub fn wilson_ln_k_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`wilson_ln_k`]; no separate source.
+/// Same method as `wilson_ln_k`; no separate source.
 pub fn wilson_ln_k_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,
@@ -847,7 +847,7 @@ pub fn wilson_ln_k_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`wilson_pressure`]; no separate source.
+/// Same method as `wilson_pressure`; no separate source.
 pub fn wilson_pressure_propagate<T: Float>(
     x: [T; 4],
     std_dev: [T; 4],
@@ -898,7 +898,7 @@ pub fn wilson_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`wilson_pressure`]; no separate source.
+/// Same method as `wilson_pressure`; no separate source.
 pub fn wilson_pressure_u<T: Float>(
     tc: Measured<T>,
     pc: Measured<T>,

@@ -841,7 +841,7 @@ fn to_derivs_u<T: Float, const N: usize>(p: AlphaDerivsPropagated<T, N>) -> Alph
 ///
 /// # References
 ///
-/// Same method as [`alpha_derivs`]; no separate source.
+/// Same method as `alpha_derivs`; no separate source.
 pub fn alpha_derivs_propagate<T: Float>(
     form: AlphaForm<T>,
     x: [T; 2],
@@ -887,7 +887,7 @@ pub fn alpha_derivs_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`alpha_derivs`]; no separate source.
+/// Same method as `alpha_derivs`; no separate source.
 pub fn alpha_derivs_u<T: Float>(
     form: AlphaForm<T>,
     tc: Measured<T>,
@@ -952,7 +952,7 @@ fn ac_d<const N: usize>(family: Family, tc: D<N>, pc: D<N>) -> D<N> {
 ///
 /// # References
 ///
-/// Same method as [`pure_a_derivs`]; no separate source.
+/// Same method as `pure_a_derivs`; no separate source.
 pub fn pure_a_derivs_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1000,7 +1000,7 @@ pub fn pure_a_derivs_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_a_derivs`]; no separate source.
+/// Same method as `pure_a_derivs`; no separate source.
 pub fn pure_a_derivs_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1070,7 +1070,7 @@ fn single_5<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pressure_alpha`]; no separate source.
+/// Same method as `pressure_alpha`; no separate source.
 pub fn pressure_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1121,7 +1121,7 @@ pub fn pressure_alpha_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pressure_alpha`]; no separate source.
+/// Same method as `pressure_alpha`; no separate source.
 pub fn pressure_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1203,7 +1203,7 @@ fn reduced_d(family: Family, form: AlphaForm<f64>, v: &[D5; 5], hi: Option<bool>
 ///
 /// # References
 ///
-/// Same method as [`z_alpha`]; no separate source.
+/// Same method as `z_alpha`; no separate source.
 pub fn z_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1257,7 +1257,7 @@ pub fn z_alpha_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`z_alpha`]; no separate source.
+/// Same method as `z_alpha`; no separate source.
 pub fn z_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1342,7 +1342,7 @@ pub struct LnPhiAlphaPropagated<T> {
 ///
 /// # References
 ///
-/// Same method as [`ln_phi_alpha`]; no separate source.
+/// Same method as `ln_phi_alpha`; no separate source.
 pub fn ln_phi_alpha_propagate<T: Float>(
     family: Family,
     form: AlphaForm<T>,
@@ -1404,7 +1404,7 @@ pub fn ln_phi_alpha_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`ln_phi_alpha`]; no separate source.
+/// Same method as `ln_phi_alpha`; no separate source.
 pub fn ln_phi_alpha_u<T: Float>(
     family: Family,
     form: AlphaForm<T>,

@@ -506,7 +506,7 @@ fn roots_core<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`z_roots`]; no separate source.
+/// Same method as `z_roots`; no separate source.
 pub fn z_roots_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -545,7 +545,7 @@ pub fn z_roots_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`z_roots`]; no separate source.
+/// Same method as `z_roots`; no separate source.
 pub fn z_roots_u<T: Float>(
     family: Family,
     a: Measured<T>,
@@ -633,7 +633,7 @@ fn phase_core<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`z_phase`]; no separate source.
+/// Same method as `z_phase`; no separate source.
 pub fn z_phase_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -672,7 +672,7 @@ pub fn z_phase_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`z_phase`]; no separate source.
+/// Same method as `z_phase`; no separate source.
 pub fn z_phase_u<T: Float>(
     family: Family,
     a: Measured<T>,

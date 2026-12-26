@@ -335,7 +335,7 @@ def reference_lines(name: str, functions: Table, works: Table) -> list[str] | No
     if entry is None:
         return None
     if entry.get("kind") == "same-as":
-        return [f"Same method as [`{entry['of']}`]; no separate source."]
+        return [f"Same method as `{entry['of']}`; no separate source."]
     lines = [f"Method: `{entry['method']}`."]
     for ref in entry.get("refs", []):
         work = works[ref["work"]]

@@ -104,7 +104,7 @@ fn check(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErr
 ///
 /// # References
 ///
-/// Same method as [`m_factor`](crate::eos::m_factor); no separate source.
+/// Same method as `m_factor`; no separate source.
 pub fn m_factor_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -145,7 +145,7 @@ pub fn m_factor_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`alpha`](crate::eos::alpha); no separate source.
+/// Same method as `alpha`; no separate source.
 pub fn alpha_batch<T: Float>(
     family: Family,
     omega: &[T],
@@ -192,7 +192,7 @@ pub fn alpha_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`ln_phi_shift`](crate::volume::ln_phi_shift); no separate source.
+/// Same method as `ln_phi_shift`; no separate source.
 pub fn ln_phi_shift_batch<T: Float>(
     c: &[T],
     t: &[T],

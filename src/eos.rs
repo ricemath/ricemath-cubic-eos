@@ -672,7 +672,7 @@ pub(crate) fn omega_seam<const N: usize>(
 ///
 /// # References
 ///
-/// Same method as [`m_factor`]; no separate source.
+/// Same method as `m_factor`; no separate source.
 pub fn m_factor_propagate<T: Float>(
     family: Family,
     omega: [T; 1],
@@ -717,7 +717,7 @@ pub fn m_factor_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`m_factor`]; no separate source.
+/// Same method as `m_factor`; no separate source.
 pub fn m_factor_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -760,7 +760,7 @@ fn alpha_g(family: Family, w: f64, tr: f64, hi: bool) -> (f64, [f64; 2]) {
 ///
 /// # References
 ///
-/// Same method as [`alpha`]; no separate source.
+/// Same method as `alpha`; no separate source.
 pub fn alpha_propagate<T: Float>(
     family: Family,
     x: [T; 2],
@@ -808,7 +808,7 @@ pub fn alpha_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`alpha`]; no separate source.
+/// Same method as `alpha`; no separate source.
 pub fn alpha_u<T: Float>(
     family: Family,
     omega: Measured<T>,
@@ -926,7 +926,7 @@ fn pure_prop<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_a`]; no separate source.
+/// Same method as `pure_a`; no separate source.
 pub fn pure_a_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -964,7 +964,7 @@ pub fn pure_a_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_da_dt`]; no separate source.
+/// Same method as `pure_da_dt`; no separate source.
 pub fn pure_da_dt_propagate<T: Float>(
     family: Family,
     x: [T; 4],
@@ -1003,7 +1003,7 @@ pub fn pure_da_dt_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_a`]; no separate source.
+/// Same method as `pure_a`; no separate source.
 pub fn pure_a_u<T: Float>(
     family: Family,
     tc: Measured<T>,
@@ -1044,7 +1044,7 @@ pub fn pure_a_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_da_dt`]; no separate source.
+/// Same method as `pure_da_dt`; no separate source.
 pub fn pure_da_dt_u<T: Float>(
     family: Family,
     tc: Measured<T>,
@@ -1096,7 +1096,7 @@ fn split4<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_b`]; no separate source.
+/// Same method as `pure_b`; no separate source.
 pub fn pure_b_propagate<T: Float>(
     family: Family,
     x: [T; 3],
@@ -1152,7 +1152,7 @@ pub fn pure_b_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`pure_b`]; no separate source.
+/// Same method as `pure_b`; no separate source.
 pub fn pure_b_u<T: Float>(
     family: Family,
     tc: Measured<T>,
