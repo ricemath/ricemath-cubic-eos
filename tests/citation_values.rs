@@ -39,8 +39,8 @@ fn omega_closed_forms() {
     let c = 2.0_f64.cbrt();
     close(omega_b::<f64>(Family::Srk), (c - 1.0) / 3.0, 1e-14);
     close(omega_a::<f64>(Family::Srk), 1.0 / (9.0 * (c - 1.0)), 1e-14);
-    close(omega_b::<f64>(Family::Pr), 0.0777961, 1e-6);
-    close(omega_a::<f64>(Family::Pr), 0.4572355, 1e-7);
+    close(omega_b::<f64>(Family::Pr), 0.077_796_1, 1e-6);
+    close(omega_a::<f64>(Family::Pr), 0.457_235_5, 1e-7);
     let b = omega_b::<f64>(Family::Pr);
     assert!((64.0 * b * b * b + 6.0 * b * b + 12.0 * b - 1.0).abs() < 1e-14);
 }
