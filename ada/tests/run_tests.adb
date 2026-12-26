@@ -142,6 +142,7 @@ with Stability_Tests;
 with Pure_Saturation_Tests;
 with Mix_Saturation_Tests;
 with Flash_Stable_Tests;
+with Flash_Energy_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -155,6 +156,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Wilson_Flash_Tests.Test);
    package Fugacity_Caller is new AUnit.Test_Caller (Fugacity_Tests.Test);
    package Flash_Caller is new AUnit.Test_Caller (Flash_Tests.Test);
+   package Energy_Caller is new AUnit.Test_Caller (Flash_Energy_Tests.Test);
    package Alpha_Caller is new AUnit.Test_Caller (Alpha_Tests.Test);
    package Stability_Caller is new AUnit.Test_Caller (Stability_Tests.Test);
    package Fl_Stable_Caller is new AUnit.Test_Caller (Flash_Stable_Tests.Test);
@@ -243,6 +245,18 @@ procedure Run_Tests is
         (Flash_Caller.Create
            ("Given f32 flash rows, when replayed, then bounds hold",
             Flash_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Energy_Caller.Create
+           ("Given f64 PH and PS rows, when replayed, then bounds hold",
+            Flash_Energy_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (Energy_Caller.Create
+           ("Given f32 PH and PS rows, when replayed, then bounds hold",
+            Flash_Energy_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Energy_Caller.Create
+           ("Given a bad input, when PH flash is called, then it names it",
+            Flash_Energy_Tests.Invalid_Inputs'Access));
       Result.Add_Test
         (Alpha_Caller.Create
            ("Given f64 alpha rows, when replayed, then bounds hold",
