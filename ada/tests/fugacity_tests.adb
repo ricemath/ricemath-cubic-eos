@@ -144,7 +144,8 @@ package body Fugacity_Tests is
                      & Long_Float'Image (Long_Float (Dest (I)))
                      & Long_Float'Image (Long_Float (Other (I)))
                      & Long_Float'Image
-                       (Long_Float (abs (Dest (I) - Other (I)) / Ops.Epsilon)));
+                       (Long_Float (abs (Dest (I) - Other (I)))
+                        / Long_Float (Ops.Epsilon)));
                end if;
                Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
                Sum := Sum + X (I) / Total * Dest (I);
