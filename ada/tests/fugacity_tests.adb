@@ -140,7 +140,8 @@ package body Fugacity_Tests is
  & Natural'Image (I) & Real'Image (Z)
  & Real'Image (Dest (I))
  & Real'Image (Other (I))
- & Natural'Image (Code));
+ & Real'Image (abs (Dest (I) - Other (I)))
+ & Real'Image (Ops.Epsilon));
                Sum := Sum + X (I) / Total * Dest (I);
             end loop;
             Q :=
