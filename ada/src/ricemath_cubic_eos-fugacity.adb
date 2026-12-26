@@ -449,7 +449,9 @@ is
       Vapor := Rs.Z (Rs.Count);
       return (Success, 0, 0, "");
    end Liquid_Vapor;
-   function Saturation_Pressure
+   function Check_Saturation_Inputs
+     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result;
+   function Check_Saturation_Inputs
      (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
    is
       Check : constant Error := E.Check_Component (Comp);
@@ -475,6 +477,30 @@ is
          elsif Wp.Kind /= Success then
             return Wp;
          end if;
+      end;
+      return E.Value (0.0);
+   end Check_Saturation_Inputs;
+
+   function Bad_State (State : N.Reduced) return Boolean;
+   function Bad_State (State : N.Reduced) return Boolean
+   is (not Ops.Is_Finite (State.A)
+       or else not Ops.Is_Finite (State.B)
+       or else State.B <= 0.0);
+
+   function Saturation_Pressure
+     (Model : Family; Comp : N.Component; T : Real) return N.Scalar_Result
+   is
+      Inputs : constant N.Scalar_Result :=
+        Check_Saturation_Inputs (Model, Comp, T);
+   begin
+      if Inputs.Kind /= Success then
+         return Inputs;
+      end if;
+      declare
+         Av : constant N.Scalar_Result := E.Pure_A (Model, Comp, T);
+         Bv : constant N.Scalar_Result := E.Pure_B (Model, Comp);
+         Wp : constant N.Scalar_Result := W.Wilson_Pressure (Comp, T);
+      begin
          declare
             A_Pure : constant Real := Av.Value;
             B_Pure : constant Real := Bv.Value;
@@ -498,10 +524,7 @@ is
                   Zl, Zv : Real;
                   Rs     : N.Roots;
                begin
-                  if not Ops.Is_Finite (State.A)
-                    or else not Ops.Is_Finite (State.B)
-                    or else State.B <= 0.0
-                  then
+                  if Bad_State (State) then
                      return
                        E.From_Error
                          (Failure
@@ -813,7 +836,7 @@ is
       Scratch      : in out N.Real_Array;
       Fl, Fv       : in out N.Real_Array) return Error
    is
-      Fault : Error;
+      Fault : Error := (Success, 0, 0, "");
    begin
       if Dew then
          Fault := Phase_Phi (Mix, Part, T, P, Liquid, Scratch, Fl);
