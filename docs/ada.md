@@ -1007,7 +1007,7 @@ Run the Ada checks from the repository root with `tools/gate.sh`. The Ada steps 
 with warnings as errors, check the format, run `gnatcheck` and the SPARK proof, and run the AUnit tests
 for `Float` and `Long_Float`. The tests check that this page holds the example code and its output,
 that every public function has a section, and the fields of `ada/alire.toml`.
-A missing tool prints SKIPPED. Build output goes to `target/ada` (set `ADA_BUILD_ROOT` to change it).
+A missing gnatformat, gnatcheck or gnatprove prints SKIPPED. A missing gprbuild or AUnit project (`aunit.gpr`, searched in `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr`) fails the AUnit step and names the tool. The gate prints the count of the Ada tests that ran. Build output goes to `target/ada` (set `ADA_BUILD_ROOT` to change it).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

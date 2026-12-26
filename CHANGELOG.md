@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Gate: the Ada AUnit step finds `aunit.gpr` through `GPR_PROJECT_PATH`, runs from the repository root, keeps the test exit status, and fails (no SKIPPED) when gprbuild or AUnit is missing; no Ada library function changed.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on every task branch push; it cancels superseded runs except for tags and release branches.
 - Go: add `CriticalPoint`, `CriticalPointFrom`, `PhaseEnvelope`, `PhaseEnvelopeWithOptions` and `FullPhaseEnvelope` (`PhFlash` and `PsFlash` were there) with replay tests from `tests/data/critical_replay.tsv` and `tests/data/envelope.tsv`; Ada and Excel are still open for these functions.
 - WebAssembly: add `phFlash`, `psFlash`, `phaseEnvelope`, `phaseEnvelopeWithOptions`, `criticalPoint`, `criticalPointFrom` and `fullPhaseEnvelope` (module calls 49 to 55), replayed against `tests/data/flash_energy.tsv`, `flash_energy_f32.tsv`, `critical_replay.tsv` and `envelope.tsv`.
