@@ -3072,6 +3072,8 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 The calls above take plain numbers and do not change. If an input is a measured number, you can give its standard deviation and get the spread of the result. The plain call comes first and the uncertain call has the same name and the same argument order, with one measured number for each input.
 
+The measured-value types are shared by the ricemath libraries (`ricemath_core::measured`). `Measured::new` gives the shared error; `?` changes it into the `UncertainError` of this library. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 ```rust
 let a = eos::pure_a(eos::Family::Pr, &comp, 300.0)?;
 let t = Measured::new(300.0, 0.5)?;
@@ -4125,7 +4127,7 @@ Each plain function above keeps its form. The `_u` functions take one measured n
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
 
 <!-- bibliography:begin -->
-Sources: 121 public functions; 42 have a complete source and method; 79 are in the gap list. See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/bibliography/README.md).
+Sources: 117 public functions; 38 have a complete source and method; 79 are in the gap list. See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/bibliography/README.md).
 <!-- bibliography:end -->
 
 ---

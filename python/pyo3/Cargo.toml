@@ -14,6 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-cubic-eos = { path = "../.." }
 ricemath-cubic-eos-capi = { path = "../../capi" }
+ricemath-core = { path = "../../vendor/generated/num-core", version = "0.1.3" }
 pyo3 = { version = "=0.30.1", default-features = false, features = ["extension-module", "macros"] }
 
 [features]
@@ -60,3 +61,6 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }

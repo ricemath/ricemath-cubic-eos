@@ -10,6 +10,8 @@ The plain call keeps its signature, its type hints, its error messages and its r
 
 ## When to use an uncertain call
 
+The measured-value types are shared by the ricemath libraries (`ricemath_core::measured`). `Measured::new` gives the shared error; `?` changes it into the `UncertainError` of this library. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 Use it when each input has a known spread, for example a temperature that a sensor reads to within 0.5 K. The uncertain call gives the result and the spread of the result.
 
 ## What std_dev means

@@ -1,8 +1,4 @@
 Family::deltas	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 alpha	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
 alpha_batch	next part
 alpha_derivs	work not read (read: none, locator missing); closed when a source is read or a full derivation is written
