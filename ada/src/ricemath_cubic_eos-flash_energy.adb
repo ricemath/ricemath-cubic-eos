@@ -17,6 +17,8 @@ is
    package Rt is new Roots (Real, N);
    package Ops is new Float_Ops (Real);
 
+   use type N.Real_View;
+
    Done  : constant Error := (Success, 0, 0, "");
    Short : constant String := "the slice is too short";
 
@@ -267,7 +269,7 @@ is
             Red    : N.Reduced;
             Zl, Zv : N.Scalar_Result (Success, 0, 0) :=
               (Success, 0, 0, 0.0);
-            Liquid, Vapor, Fraction, Tolerance : Real;
+            Liq, Vap, Fraction, Tolerance : Real;
          begin
             if Sat.Kind /= Success then
                return Sat.Fault;
@@ -308,21 +310,21 @@ is
                Y (Y'First + I) := X (X'First + I);
             end loop;
             declare
-               Fault : Error := Phase_Property (Xs, T, Zl.Value, Liquid);
+               Fault : Error := Phase_Property (Xs, T, Zl.Value, Liq);
             begin
                if Fault.Kind /= Success then
                   return Fault;
                end if;
-               Fault := Phase_Property (Ys, T, Zv.Value, Vapor);
+               Fault := Phase_Property (Ys, T, Zv.Value, Vap);
                if Fault.Kind /= Success then
                   return Fault;
                end if;
             end;
-            Fraction := (Input.Target - Liquid) / (Vapor - Liquid);
+            Fraction := (Input.Target - Liq) / (Vap - Liq);
             Tolerance :=
               Eps64
-              * (abs Input.Target + abs Liquid + abs Vapor)
-              / abs (Vapor - Liquid);
+              * (abs Input.Target + abs Liq + abs Vap)
+              / abs (Vap - Liq);
             if Fraction >= -Tolerance and then Fraction <= 1.0 + Tolerance
             then
                Found := True;
