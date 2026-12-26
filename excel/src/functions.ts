@@ -906,7 +906,11 @@ export function critical_point_from(mix: Range, z: Range, t_guess: number, v_gue
   });
 }
 
-function pointRows(points: readonly number[], incipient: readonly number[], written: number): Range {
+function pointRows(
+  points: readonly number[],
+  incipient: readonly number[],
+  written: number,
+): Range {
   const n = written > 0 ? incipient.length / written : 0;
   return Array.from({ length: written }, (_, i): number[] => [
     ...points.slice(4 * i, 4 * i + 4),
@@ -947,7 +951,14 @@ export function phase_envelope_with_options(
   points: number,
 ): Range {
   return call(() => {
-    const r = engine().f64.phaseEnvelopeWithOptions(mixture(mix), z.flat(), t, branch, step, points);
+    const r = engine().f64.phaseEnvelopeWithOptions(
+      mixture(mix),
+      z.flat(),
+      t,
+      branch,
+      step,
+      points,
+    );
     return pointRows(r.points, r.incipient, r.written);
   });
 }
@@ -973,7 +984,10 @@ export function full_phase_envelope(
     const rows = pointRows(r.points, r.incipient, r.written);
     const width = Math.max(11, ...rows.map((row): number => row.length));
     const last = [...r.critical, ...r.max_temperature, ...r.max_pressure];
-    const pad = (row: number[]): number[] => [...row, ...Array<number>(width - row.length).fill(NaN)];
+    const pad = (row: number[]): number[] => [
+      ...row,
+      ...Array<number>(width - row.length).fill(NaN),
+    ];
     return [...rows.map(pad), pad(last)];
   });
 }
