@@ -815,3 +815,165 @@ export function pt_flash_stable(mix: Range, z: Range, t: number, p: number): Ran
     return [[r.phase, r.v, r.z_liquid, r.z_vapor, r.iterations, ...r.x, ...r.y]];
   });
 }
+
+function energyFlash(
+  ph: boolean,
+  [mix, z, cp, ref]: [Range, Range, Range, Range],
+  [p, target, tMin, tMax]: [number, number, number, number],
+): Range {
+  return call(() => {
+    const solve = ph ? engine().f64.phFlash : engine().f64.psFlash;
+    const r = solve(mixture(mix), z.flat(), cp.flat(), ref.flat(), p, target, tMin, tMax);
+    return [[r.t, r.phase, r.v, r.z_liquid, r.z_vapor, r.iterations, ...r.x, ...r.y]];
+  });
+}
+
+/** Solve temperature and phase equilibrium at fixed pressure and molar enthalpy.
+ * @customfunction PH_FLASH
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
+ * @param cp Ideal-gas Cp coefficients in J/mol/K, one row of three for each component.
+ * @param ref Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K.
+ * @param p Pressure in Pa, finite >0.
+ * @param h Target molar enthalpy in J/mol.
+ * @param t_min Lowest temperature to search in K, finite >0.
+ * @param t_max Highest temperature to search in K, finite, above t_min.
+ * @returns One row: T in K, phase, v, z_liquid, z_vapor, iterations, all x, all y.
+ */
+export function ph_flash(
+  mix: Range,
+  z: Range,
+  cp: Range,
+  ref: Range,
+  p: number,
+  h: number,
+  t_min: number,
+  t_max: number,
+): Range {
+  return energyFlash(true, [mix, z, cp, ref], [p, h, t_min, t_max]);
+}
+
+/** Solve temperature and phase equilibrium at fixed pressure and molar entropy.
+ * @customfunction PS_FLASH
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
+ * @param cp Ideal-gas Cp coefficients in J/mol/K, one row of three for each component.
+ * @param ref Reference values, one row of four for each component: T in K, P in Pa, enthalpy in J/mol, entropy in J/mol/K.
+ * @param p Pressure in Pa, finite >0.
+ * @param s Target molar entropy in J/mol/K.
+ * @param t_min Lowest temperature to search in K, finite >0.
+ * @param t_max Highest temperature to search in K, finite, above t_min.
+ * @returns One row: T in K, phase, v, z_liquid, z_vapor, iterations, all x, all y.
+ */
+export function ps_flash(
+  mix: Range,
+  z: Range,
+  cp: Range,
+  ref: Range,
+  p: number,
+  s: number,
+  t_min: number,
+  t_max: number,
+): Range {
+  return energyFlash(false, [mix, z, cp, ref], [p, s, t_min, t_max]);
+}
+
+/** Find the critical point of a mixture.
+ * @customfunction CRITICAL_POINT
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >0, one per component.
+ * @returns One row: T in K, P in Pa, V in m^3/mol.
+ */
+export function critical_point(mix: Range, z: Range): Range {
+  return call(() => {
+    const r = engine().f64.criticalPoint(mixture(mix), z.flat());
+    return [[r.t, r.p, r.v]];
+  });
+}
+
+/** Find the critical point of a mixture from an estimate.
+ * @customfunction CRITICAL_POINT_FROM
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >0, one per component.
+ * @param t_guess Start temperature in K, finite >0.
+ * @param v_guess Start volume in m^3/mol, finite >0.
+ * @returns One row: T in K, P in Pa, V in m^3/mol.
+ */
+export function critical_point_from(mix: Range, z: Range, t_guess: number, v_guess: number): Range {
+  return call(() => {
+    const r = engine().f64.criticalPointFrom(mixture(mix), z.flat(), t_guess, v_guess);
+    return [[r.t, r.p, r.v]];
+  });
+}
+
+function pointRows(points: readonly number[], incipient: readonly number[], written: number): Range {
+  const n = written > 0 ? incipient.length / written : 0;
+  return Array.from({ length: written }, (_, i): number[] => [
+    ...points.slice(4 * i, 4 * i + 4),
+    ...incipient.slice(i * n, (i + 1) * n),
+  ]);
+}
+
+/** Trace the bubble curve of a mixture for 8 points.
+ * @customfunction PHASE_ENVELOPE
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
+ * @param t Start temperature in K, finite >0.
+ * @returns 8 rows: T in K, P in Pa, Z liquid, Z vapor, then one incipient fraction for each component.
+ */
+export function phase_envelope(mix: Range, z: Range, t: number): Range {
+  return call(() => {
+    const r = engine().f64.phaseEnvelope(mixture(mix), z.flat(), t, 8);
+    return pointRows(r.points, r.incipient, r.written);
+  });
+}
+
+/** Trace a bubble or dew curve with a chosen branch, step and number of points.
+ * @customfunction PHASE_ENVELOPE_WITH_OPTIONS
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
+ * @param t Start temperature in K, finite >0.
+ * @param branch 0 for the bubble curve, 1 for the dew curve.
+ * @param step Largest step in the log coordinates, greater than 0 and at most 1.
+ * @param points Number of points, 1 to 1024.
+ * @returns One row for each point: T in K, P in Pa, Z liquid, Z vapor, then one incipient fraction for each component.
+ */
+export function phase_envelope_with_options(
+  mix: Range,
+  z: Range,
+  t: number,
+  branch: number,
+  step: number,
+  points: number,
+): Range {
+  return call(() => {
+    const r = engine().f64.phaseEnvelopeWithOptions(mixture(mix), z.flat(), t, branch, step, points);
+    return pointRows(r.points, r.incipient, r.written);
+  });
+}
+
+/** Join the bubble and dew curves of a mixture at its critical point.
+ * @customfunction FULL_PHASE_ENVELOPE
+ * @param mix Rows: family,tc,pc,omega, optional kij row.
+ * @param z Dimensionless amounts, finite >=0, finite positive sum, one per component.
+ * @param t Start temperature in K, finite >0.
+ * @param step Largest step in the log coordinates, greater than 0 and at most 1.
+ * @param points Largest number of points of each branch, 1 to 511.
+ * @returns One row for each point, then one last row with eleven values: the critical T, P and V, then T, P, Z liquid and Z vapor at the highest temperature and at the highest pressure.
+ */
+export function full_phase_envelope(
+  mix: Range,
+  z: Range,
+  t: number,
+  step: number,
+  points: number,
+): Range {
+  return call(() => {
+    const r = engine().f64.fullPhaseEnvelope(mixture(mix), z.flat(), t, step, points);
+    const rows = pointRows(r.points, r.incipient, r.written);
+    const width = Math.max(11, ...rows.map((row): number => row.length));
+    const last = [...r.critical, ...r.max_temperature, ...r.max_pressure];
+    const pad = (row: number[]): number[] => [...row, ...Array<number>(width - row.length).fill(NaN)];
+    return [...rows.map(pad), pad(last)];
+  });
+}
