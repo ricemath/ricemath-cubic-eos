@@ -10,6 +10,7 @@ package body Critical_Tests is
    package N is new Numerics (Long_Float);
    package M is new Mixing (Long_Float, N);
    package C is new Critical (Long_Float, N);
+   use type C.Critical_Result;
    subtype Vec is N.Real_Array;
    use type Vec;
    Cases : constant Table := Read ("tests/fixtures/cases.tsv");
@@ -120,7 +121,7 @@ package body Critical_Tests is
       Init : constant Error :=
         M.New_Mixture (Srk, Cs'Unchecked_Access, null, Mix);
       Work : Vec (1 .. C.Work_Size (Tc'Length)) := [others => 0.0];
-      Got  : C.Critical_Result;
+      Got  : C.Critical_Result := (0.0, 0.0, 0.0);
       Zero : constant Vec := [0.0] & Z (Z'First + 1 .. Z'Last);
    begin
       Assert (Init.Kind = Success, "mixture");
@@ -128,14 +129,17 @@ package body Critical_Tests is
         (C.Critical_Point_From (Mix, Z, -1.0, 1.0E-4, Work, Got).Kind
          = Invalid_Input,
          "guess");
+      Assert (Got = (0.0, 0.0, 0.0), "no result on a bad guess");
       Assert
         (C.Critical_Point (Mix, Z, Work (1 .. 3), Got)
          = Invalid ("work", "the slice is too short"),
          "short work");
+      Assert (Got = (0.0, 0.0, 0.0), "no result on short work");
       Assert
         (C.Critical_Point_From (Mix, Zero, 300.0, 1.0E-4, Work, Got)
          = Invalid ("z", "critical point needs positive amounts"),
          "zero amount");
+      Assert (Got = (0.0, 0.0, 0.0), "no result on error");
       Assert (C.Work_Size (Natural'Last) = Natural'Last, "overflow");
    end Invalid_Inputs;
 end Critical_Tests;
