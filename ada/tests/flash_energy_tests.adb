@@ -34,7 +34,9 @@ package body Flash_Energy_Tests is
                exit;
             end if;
          end loop;
-         if Cut = 0 then
+         if Text = "-" then
+            return [];
+         elsif Cut = 0 then
             return [Real (Number (Text))];
          end if;
          return
