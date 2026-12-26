@@ -207,8 +207,8 @@ fn pt_flash_fixed_point_conditions() {
     assert!(d.abs() < 1e-12);
 }
 
-/// `docs/methods/envelope.md#critical_point`: for one component the critical point is `Tc`, and
-/// the volume gives `Z_c` of the cubic's triple root.
+/// `docs/methods/envelope.md#critical_point_from`: for one component the critical point is the
+/// input `Tc` and `Pc` of the family (the triple root of the cubic).
 #[test]
 fn critical_point_of_pure_fluid() {
     let comps = pure();
@@ -217,4 +217,35 @@ fn critical_point_of_pure_fluid() {
     let cp = ricemath_cubic_eos::envelope::critical_point(&mix, &[1.0], &mut work).expect("cp");
     close(cp.t, comps[0].tc, 1e-5);
     close(cp.p, comps[0].pc, 1e-4);
+}
+
+/// `docs/methods/envelope.md#phase_envelope_with_options`: each sample solves
+/// `ln(y_i / z_i) + ln phi_i(V) - ln phi_i(L) = 0` with `sum y_i = 1`.
+#[test]
+fn phase_envelope_points_satisfy_equations() {
+    use ricemath_cubic_eos::envelope::{EnvelopePoint, phase_envelope};
+    let comps = [
+        Component { tc: 190.6, pc: 4.6e6, omega: 0.011 },
+        Component { tc: 369.8, pc: 4.25e6, omega: 0.152 },
+    ];
+    let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
+    let z = [0.5, 0.5];
+    let mut work = vec![0.0; 4096];
+    let mut pts = [EnvelopePoint { t: 0.0, p: 0.0, z_liquid: 0.0, z_vapor: 0.0 }; 4];
+    let mut inc = [0.0; 8];
+    let s = phase_envelope(&mix, &z, 250.0, &mut work, &mut pts, &mut inc).expect("envelope");
+    assert!(s.written >= 2);
+    for k in 0..s.written {
+        let y = &inc[2 * k..2 * k + 2];
+        let pt = pts[k];
+        close(y[0] + y[1], 1.0, 1e-8);
+        let (pl, pv) = (
+            ln_phi_of(&mix, &z, pt.t, pt.p, pt.z_liquid),
+            ln_phi_of(&mix, y, pt.t, pt.p, pt.z_vapor),
+        );
+        for i in 0..2 {
+            let r = (y[i] / z[i]).ln() + pv[i] - pl[i];
+            assert!(r.abs() < 1e-7, "{r}");
+        }
+    }
 }
