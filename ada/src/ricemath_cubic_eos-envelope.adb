@@ -204,13 +204,16 @@ is
          for I in Oth'Range loop
             Oth (I) := Oth (I) / Sum;
          end loop;
-         Fault :=
-           (if Dew_Side
-            then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point)
-            else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
-         if Fault.Kind /= Success then
-            return Fault;
-         end if;
+         declare
+            Fault : constant Error :=
+              (if Dew_Side
+               then Phases (Oth, Z, T, P, Mw, Pl, Pv, Point)
+               else Phases (Z, Oth, T, P, Mw, Pl, Pv, Point));
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
          for I in 1 .. Count loop
             Rv (I) := Qv (I) + Pv (I) - Pl (I);
             if not Ops.Is_Finite (Rv (I)) then
