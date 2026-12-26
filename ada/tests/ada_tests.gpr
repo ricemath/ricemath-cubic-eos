@@ -6,11 +6,5 @@ project Ada_Tests is
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/bin";
    for Main use ("run_tests.adb");
-   --  Keep the fixture spec, body and runner in one source file.
-   package Naming is
-      for Spec ("foundation_tests") use "run_tests.adb" at 1;
-      for Body ("foundation_tests") use "run_tests.adb" at 2;
-      for Body ("run_tests") use "run_tests.adb" at 3;
-   end Naming;
    package Compiler renames Ricemath_Cubic_Eos.Compiler;
 end Ada_Tests;

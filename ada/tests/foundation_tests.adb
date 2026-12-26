@@ -1,0 +1,116 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Ricemath_Cubic_Eos;
+
+package body Foundation_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Cubic_Eos;
+   procedure Version_Matches_Cargo (Object : in out Test) is
+      pragma Unreferenced (Object);
+      File  : Ada.Text_IO.File_Type;
+      Found : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Ada.Strings.Fixed.Index (Line, "version = ") = 1 then
+               Assert
+                 (Line = "version = """ & Version & """",
+                  "Version differs from Cargo.toml");
+               Found := True;
+               exit;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Found, "Cargo version missing");
+   end Version_Matches_Cargo;
+   procedure Error_Texts (Object : in out Test) is
+      pragma Unreferenced (Object);
+   begin
+      Assert
+        (Display (Invalid ("t", "r")) = "invalid input t: r",
+         "InvalidInput Display");
+      Assert
+        (Display (Failure (No_Value, "r")) = "no value: r", "NoValue Display");
+      Assert
+        (Display (Failure (No_Convergence, "r")) = "no convergence: r",
+         "NoConvergence Display");
+      Assert (Display (Invalid ("", "")) = "invalid input : ", "empty fields");
+      Assert (Display (Failure (No_Value, "")) = "no value: ", "empty reason");
+      Assert
+        (Display
+           (Error'
+              (Kind          => Success,
+               Name_Length   => 0,
+               Reason_Length => 0,
+               Reason        => ""))
+         = "",
+         "success has no error text");
+      Assert
+        (Display
+           (Batch_Error'
+              (Name_Length => 4, Name => "work", Expected => 6, Got => 2))
+         = "slice work: length 2 (need 6)",
+         "BatchError Display");
+   end Error_Texts;
+   generic
+      type Real is digits <>;
+   procedure Check_Numerics;
+   procedure Check_Numerics is
+      package N is new Ricemath_Cubic_Eos.Numerics (Real);
+      use type N.Iteration_Count;
+      C64 : constant Long_Float := 8.314_462_618_153_24;
+      C   : constant N.Component := (Tc => 1.0, Pc => 2.0, Omega => 0.0);
+      R   : constant N.Reduced := (A => 1.0, B => 2.0);
+      M   : constant N.Mix_Params := (A => 1.0, B => 2.0, Da_Dt => -1.0);
+      Z   : constant N.Roots := (Count => 1, Z => [1.0, 0.0, 0.0]);
+      F   : constant N.Flash :=
+        (Phase      => Two_Phase,
+         V          => 0.5,
+         Z_Liquid   => 0.1,
+         Z_Vapor    => 0.9,
+         Iterations => 2);
+      V   : constant N.Scalar_Result :=
+        (Kind => Success, Name_Length => 0, Reason_Length => 0, Value => 2.0);
+      E   : constant N.Scalar_Result :=
+        (Kind          => Invalid_Input,
+         Name_Length   => 1,
+         Reason_Length => 1,
+         Fault         => Invalid ("t", "r"));
+   begin
+      Assert
+        (N.Gas_Constant = Real'Machine (Real (C64)),
+         "gas constant rounding: "
+         & Real'Image (N.Gas_Constant)
+         & " expected "
+         & Real'Image (Real (C64)));
+      Assert
+        (C.Tc = R.A and M.B = R.B and Z.Z (1) = R.A,
+         "public parameter and root fields");
+      Assert (F.V = 0.5 and F.Iterations = 2, "flash fields");
+      Assert
+        (V.Value = 2.0 and Display (E.Fault) = "invalid input t: r",
+         "result variants");
+   end Check_Numerics;
+   procedure Check_Count (Actual, Expected : Natural);
+   procedure Check_Count (Actual, Expected : Natural) is
+   begin
+      Assert (Actual = Expected, "Rust work constant");
+   end Check_Count;
+   procedure Constants_And_Types (Object : in out Test) is
+      pragma Unreferenced (Object);
+      procedure Check_Float is new Check_Numerics (Float);
+      procedure Check_Long is new Check_Numerics (Long_Float);
+   begin
+      Check_Count (Mix_Work, 3);
+      Check_Count (Flash_Work, 6);
+      Check_Count (Saturation_Work, 6);
+      Check_Count (Chunk, 64);
+      Check_Float;
+      Check_Long;
+   end Constants_And_Types;
+end Foundation_Tests;
