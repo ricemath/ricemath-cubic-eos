@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with Fixture_Reader;
 with Replay_Helper;
 with Ricemath_Cubic_Eos.Float_Ops;
@@ -136,7 +137,7 @@ package body Fugacity_Tests is
             Good (5.0E6, Z, Scaled, Other);
             Sum := 0.0;
             for I in X'Range loop
-               Assert (Close (Dest (I), Other (I), 1024.0), "amount scaling");
+               Assert (Close (Dest (I), Other (I), 16.0), "amount scaling");
                Sum := Sum + X (I) / Total * Dest (I);
             end loop;
             Q :=
@@ -147,6 +148,8 @@ package body Fugacity_Tests is
               Q
               - E.Ln_Z_Minus_B (State, Z)
               - (State.A / State.B) * E.Log_Term (State, Model, Z);
+            Ada.Text_IO.Put_Line ("DBG code" & Code'Image & " z" & Z'Image
+  & " sum" & Sum'Image & " want" & Want'Image & " q" & Q'Image & " eps" & Ops.Epsilon'Image);
             Assert (Close (Sum, Want, 64.0), "weighted sum at arbitrary Z");
          end loop;
          if Code = 1 then
