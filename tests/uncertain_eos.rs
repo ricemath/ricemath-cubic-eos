@@ -161,7 +161,7 @@ fn bad_matrices_and_std_devs_are_refused() {
     ));
     assert!(alpha_propagate(Family::Pr, x, [0.1; 2], Some(&[[1.0, 1.0], [1.0, 1.0]])).is_ok());
     assert!(matches!(
-        Measured::new(1.0, -1.0),
+        Measured::new(1.0, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     assert!(Measured::new(1.0, f64::NAN).is_err());
@@ -391,7 +391,7 @@ mod roots_saturation {
             saturation_temperature_u(Family::Pr, e(190.6_f64), e(4.6e6), e(0.011), e(1e5)).unwrap();
         assert_eq!(t.std_dev, 0.0);
         assert!(matches!(
-            Measured::new(0.1_f64, -1.0),
+            Measured::new(0.1_f64, -1.0).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { .. })
         ));
         let bad = [0.3_f64, 0.03];
