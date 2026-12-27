@@ -193,7 +193,8 @@ UNSAFE_LINES = (
 )
 UNSAFE_MOD = (
     r'^#\[cfg\(feature = "simd"\)\]\n'
-    r'#\[cfg_attr\(\s*any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*'
+    r'#\[cfg_attr\(\s*(?:any\(target_arch = "x86_64", target_arch = "aarch64"\)'
+    r'|target_arch = "aarch64"),\s*'
     r'expect\(\s*unsafe_code,\s*reason = "[^"]*",?\s*\)\s*\)\]\nmod simd;$'
 )
 

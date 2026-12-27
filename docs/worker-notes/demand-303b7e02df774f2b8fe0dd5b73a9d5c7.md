@@ -1,0 +1,1 @@
+- gate fix: check_lints regex now accepts aarch64-only expect on mod simd (x86_64 kernels removed, no unsafe there). lint + self-test ok.
