@@ -20,8 +20,14 @@ def tree(folder: Path) -> str:
     """Return one line for each crate that the workspace in folder links."""
     return subprocess.run(
         [
-            "/usr/bin/env", "cargo", "tree", "--workspace", "--edges=normal,no-proc-macro",
-            "--prefix=none", "--locked", "--offline",
+            "/usr/bin/env",
+            "cargo",
+            "tree",
+            "--workspace",
+            "--edges=normal,no-proc-macro",
+            "--prefix=none",
+            "--locked",
+            "--offline",
         ],
         cwd=folder,
         capture_output=True,
@@ -34,7 +40,10 @@ def packages(folder: Path) -> list[dict]:
     """Return package entries of cargo metadata for the workspace in folder."""
     text = subprocess.run(
         ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
-        cwd=folder, capture_output=True, text=True, check=True,
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     return json.loads(text)["packages"]
 
@@ -46,11 +55,7 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
-        used = {
-            tuple(line.split()[:2])
-            for line in tree(lock.parent).splitlines()
-            if line.strip()
-        }
+        used = {tuple(line.split()[:2]) for line in tree(lock.parent).splitlines() if line.strip()}
         for package in packages(lock.parent):
             key = (package["name"], package["version"])
             own = package["source"] is None or package["name"].startswith("ricemath")
@@ -65,9 +70,7 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
 def licence_text(folder: Path, licence: str) -> str:
     """Return a crate licence text, choosing MIT when the declared licence includes MIT."""
     names = ("LICEN", "COPY", "NOTICE")
-    files = sorted(
-        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
-    )
+    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
     if not files:
         message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
         raise SystemExit(message)
