@@ -24,6 +24,7 @@ class CubicEosError(Exception):
     kind_name: str
     name: str
     reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Keep the status and the fields of `detail` that the call set."""
