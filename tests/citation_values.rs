@@ -250,6 +250,63 @@ fn critical_point_of_pure_fluid() {
     let cp = ricemath_cubic_eos::envelope::critical_point(&mix, &[1.0], &mut work).expect("cp");
     close(cp.t, comps[0].tc, 1e-5);
     close(cp.p, comps[0].pc, 1e-4);
+    // For a pure fluid, the null quadratic and cubic amount forms reduce to
+    // dP/dv = d2P/dv2 = 0. Differentiate the defining pressure analytically.
+    let mp = mixture_params(&mix, &[1.0], cp.t, &mut work).expect("params");
+    let (d1, d2) = Family::Pr.deltas::<f64>();
+    let denominator = (cp.v + d1 * mp.b) * (cp.v + d2 * mp.b);
+    let slope = 2.0 * cp.v + (d1 + d2) * mp.b;
+    let repulsive = R * cp.t / (cp.v - mp.b).powi(2);
+    let dp = -repulsive + mp.a * slope / denominator.powi(2);
+    let curvature = 2.0 * R * cp.t / (cp.v - mp.b).powi(3);
+    let d2p = curvature + 2.0 * mp.a / denominator.powi(2)
+        - 2.0 * mp.a * slope.powi(2) / denominator.powi(3);
+    assert!(dp.abs() < 1e-5 * repulsive);
+    assert!(d2p.abs() < 1e-4 * curvature);
+}
+
+/// Given a positive polynomial Cp and its integrated caloric targets, both energy flashes
+/// recover the temperature. This checks the starting equations of the caloric derivation.
+#[test]
+fn energy_flash_inverts_integrated_heat_capacity() {
+    use ricemath_cubic_eos::flash_energy::{EnergyFlashInput, IdealGasCp, ph_flash, ps_flash};
+    let comps = pure();
+    let mix = Mixture::new(Family::Pr, &comps, &[]).expect("mix");
+    let (t, p) = (320.0_f64, 2e5);
+    let ideal = [IdealGasCp {
+        coefficients: &[30.0, 0.01],
+        t_ref: 300.0,
+        p_ref: 1e5,
+        h_ref: 10.0,
+        s_ref: 2.0,
+    }];
+    let mut work = [0.0; 12];
+    let z = root_of(&mix, &[1.0], t, p, Phase::Stable);
+    let h = 10.0
+        + 30.0 * (t - 300.0)
+        + 0.01 * (t * t - 300.0 * 300.0) / 2.0
+        + residual_enthalpy(&mix, &[1.0], t, p, z, &mut work).expect("h");
+    let s = 2.0 + 30.0 * (t / 300.0).ln() + 0.01 * (t - 300.0) - R * (p / 1e5).ln()
+        + residual_entropy(&mix, &[1.0], t, p, z, &mut work).expect("s");
+    for (solve, target) in [ph_flash, ps_flash].into_iter().zip([h, s]) {
+        let input = EnergyFlashInput {
+            p,
+            target,
+            t_min: 280.0,
+            t_max: 370.0,
+        };
+        let result = solve(
+            &mix,
+            &[1.0],
+            &ideal,
+            input,
+            &mut work,
+            &mut [0.0],
+            &mut [0.0],
+        )
+        .expect("energy flash");
+        close(result.t, t, 1e-9);
+    }
 }
 
 /// `docs/methods/envelope.md#phase_envelope_with_options`: each sample solves
