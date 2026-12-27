@@ -4,7 +4,7 @@ What each function calculates and what the code does. The sources are in `docs/b
 
 ## batch_kernel
 
-Returns the name of the lane kernel in use: `"avx2"` or `"neon"` when the feature `simd` is on and the processor has it (`crate::simd::active()`; `"neon"` on aarch64, else `"avx2"`), otherwise `"scalar"`. It calculates nothing; it reads a compile-time feature and one run-time check. No range, no errors.
+Returns the name of the lane kernel in use: `"neon"` when the feature `simd` is on and the target is aarch64 (`crate::simd::active()`), otherwise `"scalar"`. x86-64 has no AVX2 kernel: each one was slower than the plain loop (`docs/benchmarks.md`). It calculates nothing; it reads a compile-time feature and one run-time check. No range, no errors.
 
 ## force_scalar_kernel
 

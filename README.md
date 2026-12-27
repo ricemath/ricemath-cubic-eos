@@ -45,9 +45,9 @@ Enable the feature in `Cargo.toml`:
 ricemath-cubic-eos = { version = "0.1", features = ["simd"] }
 ```
 
-The `simd` feature is off by default. It gives the batch functions AVX2 kernels on
-x86-64 with `std` and AVX2 support, and NEON kernels on ARM64.
-Other targets use the scalar kernels. On x86-64, a build without `std` also uses them.
+The `simd` feature is off by default. It gives the batch functions NEON kernels on ARM64.
+x86-64 and other targets use the scalar kernels: every AVX2 kernel was slower than the plain loop
+and was removed (see `docs/benchmarks.md`).
 The batch functions are `batch::m_factor_batch`, `batch::alpha_batch` and
 `batch::ln_phi_shift_batch`. They support `f32` and `f64`.
 Each result has the same bits as the scalar functions. Errors also match for each element.
