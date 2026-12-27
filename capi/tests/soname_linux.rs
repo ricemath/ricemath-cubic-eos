@@ -30,7 +30,13 @@ fn built_library() -> PathBuf {
     run(Command::new(cargo)
         .current_dir(&root)
         .env("CARGO_TARGET_DIR", &target)
-        .args(["build", "--offline", "-p", "ricemath-cubic-eos-capi", "--lib"]));
+        .args([
+            "build",
+            "--offline",
+            "-p",
+            "ricemath-cubic-eos-capi",
+            "--lib",
+        ]));
     let lib = target.join("debug").join(LIB_FILE);
     assert!(lib.is_file(), "missing {}", lib.display());
     lib
