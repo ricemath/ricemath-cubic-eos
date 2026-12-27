@@ -190,3 +190,64 @@ fn the_page_check_passes_and_its_self_test_passes() {
         );
     }
 }
+
+const USER_GUIDES: &[&str] = &[
+    "cobol/README.md",
+    "docs/excel-xll.md",
+    "docs/excel.md",
+    "docs/matlab.md",
+];
+
+#[test]
+fn given_language_guides_when_read_then_build_words_stay_in_technical_notes() {
+    for page in USER_GUIDES {
+        let text = read(page);
+        let mut fenced = false;
+        for line in text.lines().take_while(|line| *line != "## Technical notes") {
+            if line.trim_start().starts_with("```") {
+                fenced = !fenced;
+            }
+            if fenced {
+                continue;
+            }
+            let plain = line.replace(['*', '`'], "").to_lowercase();
+            for word in [
+                "the gate", "gate.sh", "gate green", "owner step", "owner check",
+                "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+            ] {
+                assert!(!plain.contains(word), "{page}: {line}");
+            }
+        }
+    }
+}
+
+#[test]
+fn given_language_guides_when_scanned_then_work_headings_are_absent() {
+    for page in USER_GUIDES {
+        let text = read(page);
+        for line in text.lines() {
+            assert!(
+                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
+                    .contains(&line),
+                "{page}: {line}"
+            );
+            if line.starts_with('#') {
+                assert!(!line.to_lowercase().contains("(owner steps)"), "{page}: {line}");
+            }
+        }
+    }
+}
+
+#[test]
+fn given_language_guides_when_read_then_notes_and_footer_finish_the_page() {
+    for page in USER_GUIDES {
+        let text = read(page);
+        let (_, notes) = text.split_once("\n## Technical notes\n").unwrap();
+        assert!(!notes.lines().any(|line| line.starts_with("## ")), "{page}");
+        let (_, footer) = notes.split_once("\n---\n").unwrap();
+        assert!(footer.contains("Copyright (c) 2026"), "{page}");
+        let (_, tail) = footer.split_once("at your option.").unwrap();
+        let tail = tail.trim();
+        assert!(tail.is_empty() || tail == "<!-- user-page -->", "{page}: {tail}");
+    }
+}

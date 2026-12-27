@@ -2,3 +2,4 @@ Update the four named language pages so installation and use come first.
 Move build validation details into Technical notes and preserve commands and examples.
 Adjust existing text expectations and run the page checks and focused language tests.
 The full gate is deferred to the factory as required by the session budget.
+Read the repository rules and the four pages; existing notes cover three pages, while XLL lacks notes and a footer. Added focused Rust assertions before editing the pages.
