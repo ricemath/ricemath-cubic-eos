@@ -28,7 +28,6 @@ pub(crate) fn active() -> bool {
     !FORCE_SCALAR.load(Ordering::Relaxed)
 }
 
-
 #[cfg(target_arch = "aarch64")]
 fn widen<T: Float>(a: &[T]) -> [f64; CHUNK] {
     let mut w = [0.0; CHUNK];
