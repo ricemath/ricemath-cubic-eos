@@ -61,6 +61,7 @@
    needs scratch space takes a caller `work` slice). Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module, at the WebAssembly boundary) use `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `forbid(unsafe_code)` without the feature `simd`; with it, the one exception is `mod simd;` (AVX2 kernels, `src/simd/`).
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+5a. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the row
    that makes it.
 7. Start with the failing test. A new test must fail without the code of its row.

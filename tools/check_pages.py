@@ -16,14 +16,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     )
 )
@@ -50,6 +50,7 @@ LANGUAGE_FUNCTIONS = {
     "r/README.md": ALPHA_GROUP | {"pt_flash_stable"},
     "cobol/README.md": ALPHA_GROUP | {"pt_flash_stable"},
 }
+IN_PREPARATION = "<!-- package: in preparation -->"
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -100,6 +101,8 @@ def page_errors(name: str, text: str, canonical: dict[str, str]) -> list[str]:
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in main.lower())
     if name in {"under-construction.md", "numbers-with-an-uncertainty.md"}:
+        return errors
+    if IN_PREPARATION in text.splitlines():
         return errors
     return errors + function_errors(main, canonical)
 
@@ -167,7 +170,8 @@ def check(root: Path) -> list[str]:
     paths = [root / path for path in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md", "csharp/README.md",
-              "r/README.md", "cobol/README.md")]
+              "r/README.md", "cobol/README.md", "kotlin/README.md", "php/README.md",
+              "swift/README.md", "vb/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     paths += sorted((root / "docs/guide").glob("*.md"))
     rust_only = {heading for heading, body in blocks
@@ -216,6 +220,12 @@ def self_test() -> None:
     assert not page_errors("test.md", go_omitted, canonical)
     assert not page_errors("old.md", "Unmarked page", canonical)
     assert not page_errors("under-construction.md", LANGUAGES + "\n" + FOOTER, canonical)
+    preparing = page.replace("### RafterLength", "Text.").replace("Tells you", "x")
+    assert any("missing function" in f for f in page_errors("README.md", preparing, canonical))
+    marked = preparing.replace("Text.", f"{IN_PREPARATION}\nText.")
+    assert not page_errors("README.md", marked, canonical)
+    assert any("Release notes" in f for f in
+               page_errors("README.md", marked.replace("## Release notes", ""), canonical))
     duplicate = page.replace("## Release notes", "### rafter_length\n\n## Release notes")
     assert any("duplicate" in fault for fault in page_errors("test.md", duplicate, canonical))
     early_notes = page.replace("### RafterLength", "## Technical notes\n\n### RafterLength")

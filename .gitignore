@@ -38,3 +38,7 @@ octave-workspace
 /docs/git-msg.txt
 
 /python/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
