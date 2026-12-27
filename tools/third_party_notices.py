@@ -55,7 +55,7 @@ def licence_text(folder: Path, licence: str) -> str:
     files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
     if not files:
         raise SystemExit(f"third_party_notices: {folder.name} has no licence file; add its text by hand")
-    if licence == "MIT":
+    if "MIT" in licence:
         mit = [p for p in files if "MIT" in p.name.upper()]
         if not mit and folder.name == "libm":
             return (folder / "LICENSE.txt").read_text(encoding="utf-8").split("\n------------------------------------------------------------------------------", 1)[0].strip()
