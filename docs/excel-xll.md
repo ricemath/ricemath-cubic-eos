@@ -6,6 +6,7 @@ The main page, with a section for every function, is [Excel](excel.md). This pag
 
 The native add-in supports **64-bit Excel for Windows only**.
 It is not published. The XLL is never code-signed.
+Build it with the commands in [Technical notes](#build), then load it in Excel.
 
 ### Unblock and load
 
@@ -144,16 +145,6 @@ These are native Excel error values. The XLL does not attach the C error detail
 struct or an Office.js hover message to the cell. Supply numeric cells in ranges;
 text, blank and error cells are rejected rather than silently converted to numbers.
 
-## The declarations
-
-[excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) contains our own interoperability
-text based on facts from the public Excel C API reference, as recorded in
-[PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file is in the tree or fetched by
-the build. The declarations use the repository's MIT OR Apache-2.0 licence, not an
-SDK licence or a copied SDK header. Compile-time size checks pin the x64 layout:
-8-byte pointers, 2-byte XCHAR, 32-byte XLOPER12 and xltype at offset 24. The harness
-also checks callback numbers and registrations against its host simulation.
-
 ## Alpha, excess-Gibbs and kij functions
 
 Each range is one row of numbers. All ranges hold plain numbers; a text cell gives `#VALUE!`.
@@ -234,6 +225,16 @@ ALPHA(2,0.01142,-1) #NUM!
 ```
 
 ## Technical notes
+
+### The declarations
+
+[excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) contains our own interoperability
+text based on facts from the public Excel C API reference, as recorded in
+[PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file is in the tree or fetched by
+the build. The declarations use the repository's MIT OR Apache-2.0 licence, not an
+SDK licence or a copied SDK header. Compile-time size checks pin the x64 layout:
+8-byte pointers, 2-byte XCHAR, 32-byte XLOPER12 and xltype at offset 24. The harness
+also checks callback numbers and registrations against its host simulation.
 
 The local build and
 Wine harness are present; the harness simulates Excel callbacks and does not certify
