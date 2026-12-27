@@ -66,10 +66,6 @@ status +0000000000 vapor fraction 00000000.2745
 status +0000001281 for T = 0 (invalid input)
 ```
 
-`tests/functions.cob` (with `tests/rmfn.c`) replays all rows of these functions in `tests/data/` and
-the value rows in `tests/` at the bounds of the Rust tests, with the rows of invalid input; its output is
-`FUNCTIONS OK`. `tools/gate.sh` runs `tests/run.sh`, and it fails when `cobc` (GnuCOBOL 3 or later) is missing.
-
 ## Functions
 
 Each section gives the call, the inputs with their units and limits, the result and the errors.
@@ -765,6 +761,10 @@ jump. The copybooks are written by `python3 tools/gen_cobol_uncertain.py`.
 - 0.1.2: this page has a section for each function of the C library that COBOL can call.
 
 ## Technical notes
+
+`tests/functions.cob` (with `tests/rmfn.c`) replays all rows of these functions in `tests/data/` and
+the value rows in `tests/` at the bounds of the Rust tests, with the rows of invalid input; its output is
+`FUNCTIONS OK`. `tools/gate.sh` runs `tests/run.sh`, and it fails when `cobc` (GnuCOBOL 3 or later) is missing.
 
 `tests/reference.cob` replays every row of `tests/data/alpha.tsv` and `tests/data/mixing_ge.tsv` (read in place) at the
 tolerance of the Rust tests (1e-9 relative), checks `kij_value` against A + B T + C / T, checks that `pt_flash_stable`
