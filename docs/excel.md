@@ -21,7 +21,7 @@ There are two ways to add the functions to Excel. Pick one. Do not load both, be
 - **Supported versions:** Excel with custom functions and the shared runtime (add-in); 64-bit Excel for Windows (XLL).
 
 ### Build and sideload the Office add-in
-These are **owner steps**, separate from the gate's local build and tests. Sideloading requires an
+Do these steps by hand on your computer. Sideloading requires an
 Excel host that supports custom functions and shared runtime, and a trusted local HTTPS certificate.
 The checked manifest URLs are placeholders for local sideloading, not a deployed service.
 
@@ -35,11 +35,9 @@ The checked manifest URLs are placeholders for local sideloading, not a deployed
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-3. Serve `target/excel/dist` as the HTTPS document root on `localhost:3000`, with an owner-managed server and trusted certificate. The page is `https://localhost:3000/excel/src/functions.html`; metadata is `/excel/generated/functions.json`, registration is `/excel/src/register.js`, and wasm is `/excel/src/ricemath_cubic_eos_wasm.wasm`. Build the wasm module before sideloading.
-4. In a supporting Excel host use **Insert > Add-ins > Upload My Add-in**, select `target/excel/dist/excel/manifest.xml`, then enter `=CUBICEOS.OMEGA_A(2)` in a cell. Upload depends on the host and organization policy; the gate does not test it.
-5. The online `office-addin-manifest validate` check is an owner step with separate tooling and network access. The gate does not run it.
-
-The gate does not start an HTTPS server, upload a manifest or publish an add-in.
+3. Serve `target/excel/dist` as the HTTPS document root on `localhost:3000`, with a server that you manage and trusted certificate. The page is `https://localhost:3000/excel/src/functions.html`; metadata is `/excel/generated/functions.json`, registration is `/excel/src/register.js`, and wasm is `/excel/src/ricemath_cubic_eos_wasm.wasm`. Build the wasm module before sideloading.
+4. In a supporting Excel host use **Insert > Add-ins > Upload My Add-in**, select `target/excel/dist/excel/manifest.xml`, then enter `=CUBICEOS.OMEGA_A(2)` in a cell. Upload depends on the host and organization policy.
+5. You can run the online `office-addin-manifest validate` check with separate tooling and network access.
 
 ## Quick start
 Type these formulas in cells. Separators can differ by locale. Component constants are example inputs, not a property table. The last two rows show errors.
