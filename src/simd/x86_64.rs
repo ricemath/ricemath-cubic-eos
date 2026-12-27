@@ -1,13 +1,16 @@
 //! AVX2 kernels. Four `f64` lanes per step; each lane does the operations of the scalar code in
-//! the same order (no fused multiply-add). `single` rounds like the `f32` code. The caller checks
-//! AVX2 first and handles the lanes after the returned count with the scalar function.
+//! the same order (no fused multiply-add). The caller checks AVX2 first and handles the lanes
+//! after the returned count with the scalar function.
+//!
+//! Only the `f64` root kernel of `alpha` is here: measured, it beats the plain loop at 1000
+//! elements. The kernels of `m_factor`, `ln_phi_shift` and `f32` `alpha` did not (see
+//! `docs/benchmarks.md`), so they are removed and those batches use the scalar kernel.
 
 use crate::Family;
 use core::arch::x86_64::{
-    __m128, __m256d, _CMP_GT_OQ, _mm_add_ps, _mm_div_ps, _mm_mul_ps, _mm_set1_ps, _mm_sqrt_ps,
-    _mm_sub_ps, _mm_xor_ps, _mm256_add_pd, _mm256_blendv_pd, _mm256_cmp_pd, _mm256_cvtpd_ps,
-    _mm256_cvtps_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_mul_pd, _mm256_set1_pd,
-    _mm256_setzero_pd, _mm256_sqrt_pd, _mm256_storeu_pd, _mm256_sub_pd, _mm256_xor_pd,
+    __m256d, _CMP_GT_OQ, _mm256_add_pd, _mm256_blendv_pd, _mm256_cmp_pd, _mm256_loadu_pd,
+    _mm256_mul_pd, _mm256_set1_pd, _mm256_setzero_pd, _mm256_sqrt_pd, _mm256_storeu_pd,
+    _mm256_sub_pd,
 };
 
 #[target_feature(enable = "avx2")]
@@ -58,27 +61,9 @@ fn m_poly(family: Family, w: __m256d) -> __m256d {
     }
 }
 
-#[target_feature(enable = "avx2")]
-fn m_factor_k(family: Family, single: bool, omega: &[f64], out: &mut [f64]) -> usize {
-    let mut done = 0;
-    for (o, r) in omega.chunks_exact(4).zip(out.chunks_exact_mut(4)) {
-        let m = m_poly(family, ld(o));
-        st(
-            r,
-            if single {
-                _mm256_cvtps_pd(_mm256_cvtpd_ps(m))
-            } else {
-                m
-            },
-        );
-        done += 4;
-    }
-    done
-}
-
 /// `s = 1 + m (1 - sqrt(tr))`; the caller squares it after the check `s > 0`.
 #[target_feature(enable = "avx2")]
-fn root_k(family: Family, single: bool, omega: &[f64], tr: &[f64], out: &mut [f64]) -> usize {
+fn root_k(family: Family, omega: &[f64], tr: &[f64], out: &mut [f64]) -> usize {
     let mut done = 0;
     for ((o, t), r) in omega
         .chunks_exact(4)
@@ -87,73 +72,16 @@ fn root_k(family: Family, single: bool, omega: &[f64], tr: &[f64], out: &mut [f6
     {
         let m = m_poly(family, ld(o));
         let t = ld(t);
-        let s = if single {
-            let one = _mm_set1_ps(1.0);
-            let root: __m128 = _mm_sqrt_ps(_mm256_cvtpd_ps(t));
-            let s = _mm_add_ps(one, _mm_mul_ps(_mm256_cvtpd_ps(m), _mm_sub_ps(one, root)));
-            _mm256_cvtps_pd(s)
-        } else {
-            let one = _mm256_set1_pd(1.0);
-            _mm256_add_pd(one, _mm256_mul_pd(m, _mm256_sub_pd(one, _mm256_sqrt_pd(t))))
-        };
+        let one = _mm256_set1_pd(1.0);
+        let s = _mm256_add_pd(one, _mm256_mul_pd(m, _mm256_sub_pd(one, _mm256_sqrt_pd(t))));
         st(r, s);
         done += 4;
     }
     done
 }
 
-/// `-(c p) / (R t)`.
-#[target_feature(enable = "avx2")]
-fn shift_k(single: bool, gas: f64, c: &[f64], t: &[f64], p: &[f64], out: &mut [f64]) -> usize {
-    let mut done = 0;
-    let lanes = c
-        .chunks_exact(4)
-        .zip(t.chunks_exact(4))
-        .zip(p.chunks_exact(4));
-    for (((c, t), p), r) in lanes.zip(out.chunks_exact_mut(4)) {
-        let (c, t, p) = (ld(c), ld(t), ld(p));
-        let v = if single {
-            let g = _mm256_cvtpd_ps(_mm256_set1_pd(gas));
-            let n = _mm_xor_ps(
-                _mm_mul_ps(_mm256_cvtpd_ps(c), _mm256_cvtpd_ps(p)),
-                _mm_set1_ps(-0.0),
-            );
-            _mm256_cvtps_pd(_mm_div_ps(n, _mm_mul_ps(g, _mm256_cvtpd_ps(t))))
-        } else {
-            let n = _mm256_xor_pd(_mm256_mul_pd(c, p), _mm256_set1_pd(-0.0));
-            _mm256_div_pd(n, _mm256_mul_pd(_mm256_set1_pd(gas), t))
-        };
-        st(r, v);
-        done += 4;
-    }
-    done
-}
-
-// The safe entry points: the caller (`super::active`) has checked AVX2.
-pub(super) fn m_factor(family: Family, single: bool, omega: &[f64], out: &mut [f64]) -> usize {
+// The safe entry point: the caller (`super::active`) has checked AVX2.
+pub(super) fn root(family: Family, omega: &[f64], tr: &[f64], out: &mut [f64]) -> usize {
     // SAFETY: `super::active` returned true, so the processor has AVX2.
-    unsafe { m_factor_k(family, single, omega, out) }
-}
-
-pub(super) fn root(
-    family: Family,
-    single: bool,
-    omega: &[f64],
-    tr: &[f64],
-    out: &mut [f64],
-) -> usize {
-    // SAFETY: `super::active` returned true, so the processor has AVX2.
-    unsafe { root_k(family, single, omega, tr, out) }
-}
-
-pub(super) fn shift(
-    single: bool,
-    gas: f64,
-    c: &[f64],
-    t: &[f64],
-    p: &[f64],
-    out: &mut [f64],
-) -> usize {
-    // SAFETY: `super::active` returned true, so the processor has AVX2.
-    unsafe { shift_k(single, gas, c, t, p, out) }
+    unsafe { root_k(family, omega, tr, out) }
 }

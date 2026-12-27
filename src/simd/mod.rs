@@ -7,8 +7,11 @@ mod aarch64;
 mod x86_64;
 
 use crate::batch::CHUNK;
+#[cfg(target_arch = "aarch64")]
 use crate::eos::gas;
-use crate::{Error, Family, Float, alpha, ln_phi_shift, m_factor};
+#[cfg(target_arch = "aarch64")]
+use crate::{ln_phi_shift, m_factor};
+use crate::{Error, Family, Float, alpha};
 use core::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(target_arch = "aarch64")]
@@ -20,13 +23,7 @@ use x86_64 as arch;
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod arch {
     use crate::Family;
-    pub(super) fn m_factor(_: Family, _: bool, _: &[f64], _: &mut [f64]) -> usize {
-        0
-    }
-    pub(super) fn root(_: Family, _: bool, _: &[f64], _: &[f64], _: &mut [f64]) -> usize {
-        0
-    }
-    pub(super) fn shift(_: bool, _: f64, _: &[f64], _: &[f64], _: &[f64], _: &mut [f64]) -> usize {
+    pub(super) fn root(_: Family, _: &[f64], _: &[f64], _: &mut [f64]) -> usize {
         0
     }
 }
@@ -55,6 +52,18 @@ pub(crate) fn active() -> bool {
     }
 }
 
+/// True when the AVX2 or NEON kernel of `m_factor` and `ln_phi_shift` runs. On x86-64 these
+/// kernels were slower than the plain loop and are removed (`docs/benchmarks.md`).
+pub(crate) fn lanes_active() -> bool {
+    cfg!(target_arch = "aarch64") && active()
+}
+
+/// True when the kernel of `alpha` for the type `T` runs. On x86-64 only the `f64` kernel is
+/// faster than the plain loop.
+pub(crate) fn alpha_active<T: Float>() -> bool {
+    active() && (cfg!(target_arch = "aarch64") || !single::<T>())
+}
+
 fn widen<T: Float>(a: &[T]) -> [f64; CHUNK] {
     let mut w = [0.0; CHUNK];
     for (d, s) in w.iter_mut().zip(a) {
@@ -75,6 +84,7 @@ fn pos<T: Float>(v: T) -> bool {
     v.is_finite() && v > T::ZERO
 }
 
+#[cfg(target_arch = "aarch64")]
 pub(crate) fn m_factor_lanes<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) {
     let (w, mut v) = (widen(omega), [0.0; CHUNK]);
     let done = arch::m_factor(family, single::<T>(), &w, &mut v);
@@ -93,7 +103,10 @@ pub(crate) fn alpha_lanes<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     let (w, t, mut v) = (widen(omega), widen(tr), [0.0; CHUNK]);
+    #[cfg(target_arch = "aarch64")]
     let done = arch::root(family, single::<T>(), &w, &t, &mut v);
+    #[cfg(not(target_arch = "aarch64"))]
+    let done = arch::root(family, &w, &t, &mut v);
     for (i, ((o, t), r)) in omega.iter().zip(tr).zip(out).enumerate() {
         let s = T::from_f64(v.get(i).copied().unwrap_or(0.0));
         *r = if i < done && omega_ok(*o) && pos(*t) && s > T::ZERO {
@@ -104,6 +117,7 @@ pub(crate) fn alpha_lanes<T: Float>(
     }
 }
 
+#[cfg(target_arch = "aarch64")]
 pub(crate) fn ln_phi_shift_lanes<T: Float>(
     c: &[T],
     t: &[T],

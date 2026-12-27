@@ -40,7 +40,7 @@ pub fn batch_kernel() -> &'static str {
 
 pub(super) fn m_factor_lanes<T: Float>(family: Family, omega: &[T], out: &mut [Result<T, Error>]) {
     #[cfg(feature = "simd")]
-    if crate::simd::active() {
+    if crate::simd::lanes_active() {
         return crate::simd::m_factor_lanes(family, omega, out);
     }
     for (o, r) in omega.iter().zip(out) {
@@ -55,7 +55,7 @@ pub(super) fn alpha_lanes<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     #[cfg(feature = "simd")]
-    if crate::simd::active() {
+    if crate::simd::alpha_active::<T>() {
         return crate::simd::alpha_lanes(family, omega, tr, out);
     }
     for ((o, t), r) in omega.iter().zip(tr).zip(out) {
@@ -70,7 +70,7 @@ pub(super) fn ln_phi_shift_lanes<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     #[cfg(feature = "simd")]
-    if crate::simd::active() {
+    if crate::simd::lanes_active() {
         return crate::simd::ln_phi_shift_lanes(c, t, p, out);
     }
     for (((c, t), p), r) in c.iter().zip(t).zip(p).zip(out) {
