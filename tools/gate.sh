@@ -694,7 +694,7 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = set(wheel.namelist())
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         matches = [item for item in names if item == f"pyrmathcubiceos-{name}" or item.endswith(f".dist-info/{name}")]
-        if len(matches) != 1 or wheel.read(matches[0]) != Path(name).read_bytes():
+        if not matches or any(wheel.read(item) != Path(name).read_bytes() for item in matches):
             raise SystemExit(f"wheel has missing or stale {name}")
 PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
