@@ -55,14 +55,19 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
             key = (package["name"], package["version"])
             own = package["source"] is None or package["name"].startswith("ricemath")
             if not own and (key[0], "v" + key[1]) in used:
-                found[key] = (package["license"] or "see the text", Path(package["manifest_path"]).parent)
+                found[key] = (
+                    package["license"] or "see the text",
+                    Path(package["manifest_path"]).parent,
+                )
     return found
 
 
 def licence_text(folder: Path, licence: str) -> str:
     """Return a crate licence text, choosing MIT when the declared licence includes MIT."""
     names = ("LICEN", "COPY", "NOTICE")
-    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
+    files = sorted(
+        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
+    )
     if not files:
         message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
         raise SystemExit(message)
@@ -70,7 +75,9 @@ def licence_text(folder: Path, licence: str) -> str:
         mit = [p for p in files if "MIT" in p.name.upper()]
         if not mit and folder.name == "libm":
             text = (folder / "LICENSE.txt").read_text(encoding="utf-8")
-            return text.split("\n------------------------------------------------------------------------------", 1)[0].strip()
+            separator = "\n" + "-" * 78
+            notice = text.split(separator, 1)[0]
+            return notice.strip()
         files = mit or files
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
 
