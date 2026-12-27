@@ -8,7 +8,7 @@ version = "0.1.2"
 description = "Calculate the pressure, volume and liquid-vapor split of gases and liquids with cubic equations of state."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["equation of state", "cubic equation of state", "Peng-Robinson", "Soave-Redlich-Kwong", "van der Waals", "vapor-liquid equilibrium", "flash calculation", "fugacity", "thermodynamics", "chemical engineering"]

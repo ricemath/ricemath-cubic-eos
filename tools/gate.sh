@@ -50,6 +50,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party licence texts are current"
+python3 -I tools/third_party_notices.py --check
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JSWORKFLOW'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -674,6 +677,7 @@ grep -q 'Type completeness score: 100%' target/python/verifytypes.txt || { cat t
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   WHEELS=(target/wheels/pyrmathcubiceos-0.1.2-py3-none-*.whl)
   [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"
@@ -682,6 +686,18 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   wheel_list=$(python3 -I -m zipfile -l "${WHEELS[0]}")
   grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' <<<"$wheel_list" \
     || fail "the wheel ${WHEELS[0]} has no pyrmathcubiceos/_lib/ C library"
+  python3 -I - "${WHEELS[0]}" <<'PYWHEELNOTICE'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [item for item in names if item == f"pyrmathcubiceos-{name}" or item.endswith(f".dist-info/licenses/{name}")]
+        if not matches or any(wheel.read(item) != Path(name).read_bytes() for item in matches):
+            raise SystemExit(f"wheel has missing or stale {name}")
+PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
   mkdir -p target/wheel-run
