@@ -42,9 +42,6 @@ jobs:
           - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Copy package licence files
-        shell: bash
-        run: cp LICENSE-MIT LICENSE-APACHE NOTICE python/
       # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
       - name: Build and test the wheel in the image
         if: matrix.image != ''
@@ -54,6 +51,7 @@ jobs:
           PRE: ${{ matrix.pre }}
           IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
         run: |
+          bash tools/python/stage_licences.sh
           script="$RUNNER_TEMP/wheel-in-image.sh"
           cat > "$script" <<'SH'
           set -euxo pipefail
@@ -73,6 +71,7 @@ jobs:
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
             -e IMAGE_RUSTFLAGS -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
+          python3 -I tools/python/check_wheel_licences.py wheelhouse
       # macOS and Windows: build on the runner with setuptools, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: matrix.image == ''
@@ -90,8 +89,10 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
           RUSTUP_TOOLCHAIN: stable
         run: |
+          bash tools/python/stage_licences.sh
           python -m pip install setuptools wheel pytest
           python -m pip wheel --no-deps --no-build-isolation -w wheelhouse ./python
+          python3 -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash

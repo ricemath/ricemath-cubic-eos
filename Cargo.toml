@@ -21,7 +21,7 @@ include = [
     "!/tests/readme_for_users.rs", "!/tests/r_uncertain.rs", "!/tests/sverif.rs",
     "!/tests/uncertain_docs_python_r.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/repo_pages_python.rs", "!/tests/matlab_uncertain.rs",
-    "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/c-archives/**",
+    "!/tests/wheel_licences.rs", "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/c-archives/**",
     "!/tests/sverif/**", "!/tests/data/plain_api.txt", "!/vendor/**",
     "!/examples/validation_report.rs",
 ]
