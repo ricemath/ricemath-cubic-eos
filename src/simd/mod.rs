@@ -54,8 +54,9 @@ pub(crate) fn active() -> bool {
 
 /// True when the AVX2 or NEON kernel of `m_factor` and `ln_phi_shift` runs. On x86-64 these
 /// kernels were slower than the plain loop and are removed (`docs/benchmarks.md`).
+#[cfg(target_arch = "aarch64")]
 pub(crate) fn lanes_active() -> bool {
-    cfg!(target_arch = "aarch64") && active()
+    active()
 }
 
 /// True when the kernel of `alpha` for the type `T` runs. On x86-64 only the `f64` kernel is
