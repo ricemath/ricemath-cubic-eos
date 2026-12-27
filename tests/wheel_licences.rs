@@ -103,7 +103,7 @@ fn a_build_step_without_the_check_call_is_refused() {
 fn a_check_after_the_upload_is_refused() {
     let text = workflow_text();
     let check_line = text.lines().find(|line| line.contains(CHECK)).expect("a check call");
-    let without = text.replacen(&format!("{check_line}\n"), "", 1);
+    let without = text.replace(&format!("{check_line}\n"), "");
     let marker = "\n  # The artifacts";
     let at = without.find(marker).expect("the sdist comment after the wheels job");
     let changed = format!("{}\n{}{}", &without[..at], check_line, &without[at..]);
