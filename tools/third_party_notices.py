@@ -19,8 +19,14 @@ The permission notice is the MIT text of LICENSE-MIT."""
 def tree(folder: Path) -> str:
     """Return one line for each crate that the workspace in folder links."""
     return subprocess.run(
-        ["/usr/bin/env", "cargo", "tree", "--workspace", "--edges=normal,no-proc-macro", "--prefix=none", "--locked", "--offline"],
-        cwd=folder, capture_output=True, text=True, check=True,
+        [
+            "/usr/bin/env", "cargo", "tree", "--workspace", "--edges=normal,no-proc-macro",
+            "--prefix=none", "--locked", "--offline",
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
 
 
@@ -40,7 +46,11 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
-        used = {tuple(line.split()[:2]) for line in tree(lock.parent).splitlines() if line.strip()}
+        used = {
+            tuple(line.split()[:2])
+            for line in tree(lock.parent).splitlines()
+            if line.strip()
+        }
         for package in packages(lock.parent):
             key = (package["name"], package["version"])
             own = package["source"] is None or package["name"].startswith("ricemath")
@@ -54,11 +64,13 @@ def licence_text(folder: Path, licence: str) -> str:
     names = ("LICEN", "COPY", "NOTICE")
     files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
     if not files:
-        raise SystemExit(f"third_party_notices: {folder.name} has no licence file; add its text by hand")
+        message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
+        raise SystemExit(message)
     if "MIT" in licence:
         mit = [p for p in files if "MIT" in p.name.upper()]
         if not mit and folder.name == "libm":
-            return (folder / "LICENSE.txt").read_text(encoding="utf-8").split("\n------------------------------------------------------------------------------", 1)[0].strip()
+            text = (folder / "LICENSE.txt").read_text(encoding="utf-8")
+            return text.split("\n------------------------------------------------------------------------------", 1)[0].strip()
         files = mit or files
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
 
