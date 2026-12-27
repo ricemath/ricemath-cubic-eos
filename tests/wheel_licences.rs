@@ -15,7 +15,9 @@ fn workflow_text() -> String {
 
 /// The text of the job `wheels`: from its header to the header of the next job.
 fn wheels_job(text: &str) -> &str {
-    let start = text.find("\n  wheels:\n").expect("the workflow has a wheels job");
+    let start = text
+        .find("\n  wheels:\n")
+        .expect("the workflow has a wheels job");
     let rest = &text[start + 1..];
     let end = rest.find("\n  sdist:\n").unwrap_or(rest.len());
     &rest[..end]
@@ -61,10 +63,14 @@ fn licence_errors(text: &str) -> Vec<String> {
         let name = step.first().copied().unwrap_or("").trim().to_owned();
         let staged = step.iter().position(|line| line.contains(STAGE));
         if !staged.is_some_and(|stage| stage < build) {
-            errors.push(format!("build step `{name}` must call {STAGE} before its build"));
+            errors.push(format!(
+                "build step `{name}` must call {STAGE} before its build"
+            ));
         }
         if !step.iter().skip(build).any(|line| line.contains(CHECK)) {
-            errors.push(format!("build step `{name}` must call {CHECK} after its build"));
+            errors.push(format!(
+                "build step `{name}` must call {CHECK} after its build"
+            ));
         }
     }
     errors
@@ -79,7 +85,9 @@ fn every_wheel_build_step_stages_and_checks_its_licences() {
 #[test]
 fn source_package_job_does_not_call_the_stage_script() {
     let text = workflow_text();
-    let start = text.find("\n  sdist:\n").expect("the workflow has an sdist job");
+    let start = text
+        .find("\n  sdist:\n")
+        .expect("the workflow has an sdist job");
     assert!(!text[start..].contains(STAGE));
 }
 
@@ -88,7 +96,10 @@ fn a_build_step_without_the_stage_call_is_refused() {
     let changed = workflow_text().replacen(&format!("bash {STAGE}"), "echo skipped", 1);
     assert_ne!(changed, workflow_text());
     let errors = licence_errors(&changed);
-    assert!(errors.iter().any(|error| error.contains("must call")), "{errors:?}");
+    assert!(
+        errors.iter().any(|error| error.contains("must call")),
+        "{errors:?}"
+    );
 }
 
 #[test]
@@ -102,11 +113,21 @@ fn a_build_step_without_the_check_call_is_refused() {
 #[test]
 fn a_check_after_the_upload_is_refused() {
     let text = workflow_text();
-    let check_line = text.lines().find(|line| line.contains(CHECK)).expect("a check call");
+    let check_line = text
+        .lines()
+        .find(|line| line.contains(CHECK))
+        .expect("a check call");
     let without = text.replace(&format!("{check_line}\n"), "");
     let marker = "\n  # The artifacts";
-    let at = without.find(marker).expect("the sdist comment after the wheels job");
+    let at = without
+        .find(marker)
+        .expect("the sdist comment after the wheels job");
     let changed = format!("{}\n{}{}", &without[..at], check_line, &without[at..]);
     let errors = licence_errors(&changed);
-    assert!(errors.iter().any(|error| error.contains("before the upload")), "{errors:?}");
+    assert!(
+        errors
+            .iter()
+            .any(|error| error.contains("before the upload")),
+        "{errors:?}"
+    );
 }
