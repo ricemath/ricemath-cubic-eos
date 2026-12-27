@@ -19,7 +19,12 @@ _MASK = {1: "expected", 2: "found", 4: "index", 8: "expected_value", 16: "found_
 class CubicEosError(Exception):
     """A C call returned a status other than 0."""
 
-    kind = 0
+    status: int
+    kind: int = 0
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Keep the status and the fields of `detail` that the call set."""
