@@ -50,6 +50,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party licence texts are current"
+python3 -I tools/third_party_notices.py --check
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JSWORKFLOW'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
