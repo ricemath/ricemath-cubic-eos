@@ -247,7 +247,7 @@ test('Given the gate checkout, when inspected, then it fetches full history and 
 test('Given gate-setup.sh, when inspected, then it installs no tool or language', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   assert.doesNotMatch(setup, /apt-get|apt |sudo|rustup|npm |npm$|go install|\bpip\b|python3 -m|install |curl |wget /m);
-  assert.match(setup, /^cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
+  assert.match(setup, /^\s*cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
 });
 
 const repoRoot = new URL('../..', import.meta.url).pathname;
