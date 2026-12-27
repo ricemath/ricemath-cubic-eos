@@ -685,6 +685,18 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   wheel_list=$(python3 -I -m zipfile -l "${WHEELS[0]}")
   grep -q ' *pyrmathcubiceos/_lib/libricemath_cubic_eos_capi\.so ' <<<"$wheel_list" \
     || fail "the wheel ${WHEELS[0]} has no pyrmathcubiceos/_lib/ C library"
+  python3 -I - "${WHEELS[0]}" <<'PYWHEELNOTICE'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [item for item in names if item == f"pyrmathcubiceos-{name}" or item.endswith(f".dist-info/{name}")]
+        if len(matches) != 1 or wheel.read(matches[0]) != Path(name).read_bytes():
+            raise SystemExit(f"wheel has missing or stale {name}")
+PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
   mkdir -p target/wheel-run
