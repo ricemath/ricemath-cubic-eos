@@ -693,7 +693,7 @@ from pathlib import Path
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = set(wheel.namelist())
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        matches = [item for item in names if item == f"pyrmathcubiceos-{name}" or item.endswith(f".dist-info/{name}")]
+        matches = [item for item in names if item == f"pyrmathcubiceos-{name}" or item.endswith(f".dist-info/licenses/{name}")]
         if not matches or any(wheel.read(item) != Path(name).read_bytes() for item in matches):
             raise SystemExit(f"wheel has missing or stale {name}")
 PYWHEELNOTICE
