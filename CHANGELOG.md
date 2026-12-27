@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (`libricemath_cubic_eos_capi.so` on Linux, `@rpath/libricemath_cubic_eos_capi.dylib` on macOS), so a program linked with it starts on another machine; the release archives are checked for this and run from a folder with no build folder.
 - Release wheels: every wheel build step of `wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE first (`tools/python/stage_licences.sh`), and each wheel job checks its wheels for the licence files before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow without them.
 - Gate and release CI test the crate package as a user gets it: `include` leaves out the tests that read repository files or start python3 (they still run in the repository), the gate unpacks the package and runs `cargo test --offline` there with no python3, node or git, and `release-ci.yml` does the same on each platform.
 - Gate: the Ada `gnatcheck` step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on `PATH` when the folder exists (SKIPPED stays only when the tool is still missing), uses absolute rule and output paths, and fails with the findings on any non-zero exit. `ada/gnatcheck.rules` spells `+RGoto_Statements`. Seven subprograms (`Critical.Residuals`, `Flash.Pt_Flash_Stable`, `Fugacity.Saturation_Pressure`, `Fugacity.Mix_Pressure`, `Uncertain_Alpha.Compute`, `Uncertain_Eos.Compute`, `Wilson.Saturation_Temperature`) are split into private helpers to meet the limit 20; no result, tolerance or public name changed.

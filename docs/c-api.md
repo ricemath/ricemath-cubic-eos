@@ -36,6 +36,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_cubic_eos_capi -
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
+The shared library names itself by its file name, not by the build folder, so a program finds it through the library path or an rpath set at link time. Copy the library to a standard folder, or set `-Wl,-rpath` to its folder, and the program starts after the build folder is gone.
+
 For firmware, see the notes at the end of this page.
 
 ## Quick start
