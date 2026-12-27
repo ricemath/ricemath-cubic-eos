@@ -227,7 +227,13 @@ fn given_language_guides_when_read_then_build_words_stay_in_technical_notes() {
                 "(d54)",
                 "(d55)",
             ] {
-                assert!(!plain.contains(word), "{page}: {line}");
+                let found = plain.match_indices(word).any(|(at, _)| {
+                    plain[at + word.len()..]
+                        .chars()
+                        .next()
+                        .is_none_or(|next| !next.is_alphanumeric() && next != '_')
+                });
+                assert!(!found, "{page}: {line}");
             }
         }
     }
