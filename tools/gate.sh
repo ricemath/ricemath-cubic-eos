@@ -677,6 +677,7 @@ grep -q 'Type completeness score: 100%' target/python/verifytypes.txt || { cat t
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   WHEELS=(target/wheels/pyrmathcubiceos-0.1.2-py3-none-*.whl)
   [ "${#WHEELS[@]}" -eq 1 ] && [ -f "${WHEELS[0]}" ] || fail "expected exactly one pyrmathcubiceos-0.1.2-py3-none-*.whl in target/wheels"

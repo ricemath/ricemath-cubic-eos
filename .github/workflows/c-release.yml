@@ -99,6 +99,7 @@ jobs:
           cp capi/include/"$LIB_HEADER" "$package/include/"
           cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
+          cmp NOTICE "$package/NOTICE"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
             cp "target/$TARGET/release/$STATIC" "$package/lib/"
