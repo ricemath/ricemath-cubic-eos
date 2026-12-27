@@ -22,11 +22,10 @@ pub(crate) fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
 
-/// True when the SIMD kernels run: NEON (ARM64), not forced off. On x86-64 no AVX2 kernel is
-/// left: each one was slower than the plain loop (`docs/benchmarks.md`), so this is false there.
-/// On a target with no kernel the hook `force_scalar` has no effect.
+/// True when the NEON kernels run (ARM64), not forced off.
+#[cfg(target_arch = "aarch64")]
 pub(crate) fn active() -> bool {
-    cfg!(target_arch = "aarch64") && !FORCE_SCALAR.load(Ordering::Relaxed)
+    !FORCE_SCALAR.load(Ordering::Relaxed)
 }
 
 

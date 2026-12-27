@@ -156,7 +156,7 @@ fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
 
-/// With the feature, the AVX2 kernel (when the processor has it) and the forced scalar kernel
+/// With the feature, the SIMD kernel (NEON on ARM64; x86-64 has none) and the forced scalar kernel
 /// both give the bits of the scalar functions.
 #[cfg(feature = "simd")]
 #[test]
@@ -165,7 +165,7 @@ fn both_kernels_match_scalar() {
     #[cfg(target_arch = "aarch64")]
     let (fast, name) = (true, "neon");
     #[cfg(not(target_arch = "aarch64"))]
-    let (fast, name) = (std::arch::is_x86_feature_detected!("avx2"), "avx2");
+    let (fast, name) = (false, "scalar");
     run::<f64>();
     run::<f32>();
     assert_eq!(batch_kernel(), if fast { name } else { "scalar" });

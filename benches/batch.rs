@@ -198,6 +198,7 @@ mod timing {
     #[ignore = "timings require an explicit release-mode run"]
     fn measure_batches() -> Result<(), Box<dyn core::error::Error>> {
         force_scalar_kernel(false);
+        #[cfg(target_arch = "aarch64")]
         assert_ne!(batch_kernel(), "scalar", "a SIMD processor is required");
         let mut writer = io::stdout().lock();
         writeln!(writer, "Kernel: {}", batch_kernel())?;
