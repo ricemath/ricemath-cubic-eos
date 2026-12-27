@@ -4,3 +4,4 @@ Adjust existing text expectations and run the page checks and focused language t
 The full gate is deferred to the factory as required by the session budget.
 Read the repository rules and the four pages; existing notes cover three pages, while XLL lacks notes and a footer. Added focused Rust assertions before editing the pages.
 The three new Rust assertions failed on the original text as intended. Updated all four pages and the Excel test title; page checker and its self-test now pass. Running Rust documentation tests and building wasm for the Node documentation tests.
+The documentation example tests passed. The word assertion initially matched “gateway”; corrected it to require a word boundary. Preservation comparison found that the provided base has literal truncated lines, so checking the actual diff and unchanged blocks rather than inventing missing base text.
