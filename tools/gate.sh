@@ -666,6 +666,11 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so" RICEMATH_CUBIC_EOS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: public types are complete (pyright --verifytypes, 100 percent)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type completeness step cannot be skipped)"
+PYTHONPATH=python pyright --verifytypes pyrmathcubiceos --ignoreexternal > target/python/verifytypes.txt 2>&1 || { cat target/python/verifytypes.txt; fail "pyright --verifytypes failed"; }
+grep -q 'Type completeness score: 100%' target/python/verifytypes.txt || { cat target/python/verifytypes.txt; fail "pyrmathcubiceos public types are not 100 percent complete"; }
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
