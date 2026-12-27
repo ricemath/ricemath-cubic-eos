@@ -468,6 +468,7 @@ impl<T: Float> Newton<'_, T> {
 /// # References
 ///
 /// Method: `docs/methods/envelope.md#phase_envelope`.
+/// - This crate derives the method; see the method page.
 pub fn phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -521,6 +522,7 @@ pub fn phase_envelope<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/envelope.md#phase_envelope_with_options`.
+/// - This crate derives the method; see the method page.
 pub fn phase_envelope_with_options<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1080,6 +1082,7 @@ fn newton_critical<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/envelope.md#critical_point`.
+/// - This crate derives the method; see the method page.
 pub fn critical_point<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1127,6 +1130,7 @@ pub fn critical_point<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/envelope.md#critical_point_from`.
+/// - This crate derives the method; see the method page.
 pub fn critical_point_from<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -1340,6 +1344,7 @@ fn too_short(name: &'static str, written: usize) -> EnvelopeError {
 /// # References
 ///
 /// Method: `docs/methods/envelope.md#full_phase_envelope`.
+/// - This crate derives the method; see the method page.
 pub fn full_phase_envelope<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

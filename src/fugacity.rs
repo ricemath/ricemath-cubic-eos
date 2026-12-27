@@ -101,6 +101,7 @@ use crate::uncertain::{
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#ln_phi`.
+/// - This crate derives the method; see the method page.
 pub fn ln_phi<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -196,6 +197,7 @@ fn feed_potential<T: Float>(z: &[T], sum: T, d: &mut [T]) {
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#tangent_plane_distance`.
+/// - This crate derives the method; see the method page.
 pub fn tangent_plane_distance<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -326,6 +328,7 @@ fn stability_trial<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#stability_test`.
+/// - This crate derives the method; see the method page.
 pub fn stability_test<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],
@@ -389,6 +392,7 @@ pub fn stability_test<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#saturation_pressure`.
+/// - This crate derives the method; see the method page.
 pub fn saturation_pressure<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -493,6 +497,7 @@ pub fn saturation_pressure<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#saturation_z`.
+/// - This crate derives the method; see the method page.
 pub fn saturation_z<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -536,6 +541,7 @@ pub fn saturation_z<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#saturation_temperature`.
+/// - This crate derives the method; see the method page.
 pub fn saturation_temperature<T: Float>(
     family: crate::eos::Family,
     comp: &crate::eos::Component<T>,
@@ -624,6 +630,7 @@ pub const SATURATION_WORK: usize = MIX_WORK + 3;
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#bubble_pressure`.
+/// - This crate derives the method; see the method page.
 pub fn bubble_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     x: &[T],
@@ -652,6 +659,7 @@ pub fn bubble_pressure<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fugacity.md#dew_pressure`.
+/// - This crate derives the method; see the method page.
 pub fn dew_pressure<T: Float>(
     mix: &Mixture<'_, T>,
     y: &[T],

@@ -205,6 +205,7 @@ fn newton<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/flash_stable.md#pt_flash_stable`.
+/// - This crate derives the method; see the method page.
 pub fn pt_flash_stable<T: Float>(
     mix: &Mixture<'_, T>,
     z: &[T],

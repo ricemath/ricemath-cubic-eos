@@ -37,3 +37,6 @@ public function has no entry and is not in the gap list, a complete function is 
 not in `first-gaps.txt`, a name does not exist in `src/`, a ref names no work, `via` or a heading is missing, a
 direct or via ref has no locator, a spec citation of a registered work has no `work:` key or reads more than the
 register, or a written file differs from what `--write` gives. Tests: `tests/bibliography/main.rs`.
+
+Closing a gap also changes the generated counts in `README.md`. Keep that counts update with the
+register and method changes: restoring the previous counts makes `--check` fail.
