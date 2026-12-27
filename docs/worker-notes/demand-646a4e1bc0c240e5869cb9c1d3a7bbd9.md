@@ -3,3 +3,4 @@ Move build validation details into Technical notes and preserve commands and exa
 Adjust existing text expectations and run the page checks and focused language tests.
 The full gate is deferred to the factory as required by the session budget.
 Read the repository rules and the four pages; existing notes cover three pages, while XLL lacks notes and a footer. Added focused Rust assertions before editing the pages.
+The three new Rust assertions failed on the original text as intended. Updated all four pages and the Excel test title; page checker and its self-test now pass. Running Rust documentation tests and building wasm for the Node documentation tests.

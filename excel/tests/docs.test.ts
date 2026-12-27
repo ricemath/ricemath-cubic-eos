@@ -54,7 +54,7 @@ await test("Given a changed output line, when compared, then failure names that 
   }, /example output line/);
 });
 
-await test("Given the guide, when inspected, then sections, owner steps and every id exist", (): void => {
+await test("Given the guide, when inspected, then sections, install steps and every id exist", (): void => {
   for (const section of [
     "Install",
     "Quick start",

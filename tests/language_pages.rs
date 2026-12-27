@@ -203,7 +203,10 @@ fn given_language_guides_when_read_then_build_words_stay_in_technical_notes() {
     for page in USER_GUIDES {
         let text = read(page);
         let mut fenced = false;
-        for line in text.lines().take_while(|line| *line != "## Technical notes") {
+        for line in text
+            .lines()
+            .take_while(|line| *line != "## Technical notes")
+        {
             if line.trim_start().starts_with("```") {
                 fenced = !fenced;
             }
@@ -212,8 +215,17 @@ fn given_language_guides_when_read_then_build_words_stay_in_technical_notes() {
             }
             let plain = line.replace(['*', '`'], "").to_lowercase();
             for word in [
-                "the gate", "gate.sh", "gate green", "owner step", "owner check",
-                "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+                "the gate",
+                "gate.sh",
+                "gate green",
+                "owner step",
+                "owner check",
+                "the owner",
+                "owner decision",
+                "later task",
+                "later row",
+                "(d54)",
+                "(d55)",
             ] {
                 assert!(!plain.contains(word), "{page}: {line}");
             }
@@ -227,12 +239,21 @@ fn given_language_guides_when_scanned_then_work_headings_are_absent() {
         let text = read(page);
         for line in text.lines() {
             assert!(
-                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
-                    .contains(&line),
+                ![
+                    "## Status",
+                    "## Lint and tests",
+                    "## Lint",
+                    "## Tests",
+                    "## Test"
+                ]
+                .contains(&line),
                 "{page}: {line}"
             );
             if line.starts_with('#') {
-                assert!(!line.to_lowercase().contains("(owner steps)"), "{page}: {line}");
+                assert!(
+                    !line.to_lowercase().contains("(owner steps)"),
+                    "{page}: {line}"
+                );
             }
         }
     }
@@ -248,6 +269,9 @@ fn given_language_guides_when_read_then_notes_and_footer_finish_the_page() {
         assert!(footer.contains("Copyright (c) 2026"), "{page}");
         let (_, tail) = footer.split_once("at your option.").unwrap();
         let tail = tail.trim();
-        assert!(tail.is_empty() || tail == "<!-- user-page -->", "{page}: {tail}");
+        assert!(
+            tail.is_empty() || tail == "<!-- user-page -->",
+            "{page}: {tail}"
+        );
     }
 }

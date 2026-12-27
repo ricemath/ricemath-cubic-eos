@@ -2,12 +2,26 @@
 
 The main page, with a section for every function, is [Excel](excel.md). This page keeps the XLL install and technical text.
 
-## Status
+## Install
 
-The native add-in supports **64-bit Excel for Windows only**. It is not signed and not
-published. Under owner decision D55, the XLL is never code-signed. The local build and
-Wine harness are present; the harness simulates Excel callbacks and does not certify
-installation in an actual Excel host.
+The native add-in supports **64-bit Excel for Windows only**.
+It is not published. The XLL is never code-signed.
+
+### Unblock and load
+
+Do these steps by hand on your Windows computer:
+
+1. Copy the XLL to a trusted folder that you control for add-ins. Load only a file
+   whose origin you trust; keep it at a stable path.
+2. The add-in is never signed. Right-click the downloaded `.xll` file, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK** before adding it.
+   If Unblock is absent, Windows may not have marked that copy as downloaded.
+3. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow your
+   organization's policy; a managed installation may need administrator approval.
+4. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At **Manage**,
+   choose **Excel Add-ins**, select **Go**, then **Browse** to the XLL. Enable its
+   checkbox and select **OK**. Unload the Office.js route first if it is active.
+5. Enter `=CUBICEOS.OMEGA_A(2)` to check the installation.
 
 ## Which route
 
@@ -130,48 +144,6 @@ These are native Excel error values. The XLL does not attach the C error detail
 struct or an Office.js hover message to the cell. Supply numeric cells in ranges;
 text, blank and error cells are rejected rather than silently converted to numbers.
 
-## Build
-
-Run from the repository root. Owner prerequisites are mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust `x86_64-pc-windows-gnu` target and Wine for the harness. Install tools outside
-the checkout. The project command is:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps build the static C library and link the add-in and harness. Output is
-`target/xll/ricemath_cubiceos.xll`; the test executable is `target/xll/harness.exe`.
-The gate obtains native libraries from Rust rather than hard-coding a platform list:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cubic-eos-capi
-NATIVE=$(nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cubic-eos-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^note: native-static-libs: //p')
-XLL_LIB=target/x86_64-pc-windows-gnu/release/libricemath_cubic_eos_capi.a
-XLL_FLAGS='-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src'
-mkdir -p target/xll
-nice -n 10 x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_cubiceos.xll
-nice -n 10 x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-```
-
-There is no signing step or certificate placeholder in the build.
-
-## Install and unblock
-
-These are **owner steps** on Windows, outside the gate:
-
-1. Copy the XLL to an owner-controlled trusted folder for add-ins. Load only a file
-   whose origin you trust; keep it at a stable path.
-2. The add-in is never signed (D55). Right-click the downloaded `.xll` file, select
-   **Properties**, tick **Unblock**, then select **Apply** and **OK** before adding it.
-   If Unblock is absent, Windows may not have marked that copy as downloaded.
-3. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow your
-   organization's policy; a managed installation may need administrator approval.
-4. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At **Manage**,
-   choose **Excel Add-ins**, select **Go**, then **Browse** to the XLL. Enable its
-   checkbox and select **OK**. Unload the Office.js route first if it is active.
-5. Enter `=CUBICEOS.OMEGA_A(2)` to check the installation.
-
 ## The declarations
 
 [excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) contains our own interoperability
@@ -181,18 +153,6 @@ the build. The declarations use the repository's MIT OR Apache-2.0 licence, not 
 SDK licence or a copied SDK header. Compile-time size checks pin the x64 layout:
 8-byte pointers, 2-byte XCHAR, 32-byte XLOPER12 and xltype at offset 24. The harness
 also checks callback numbers and registrations against its host simulation.
-
-## Lint and tests
-
-The gate's four XLL steps are `XLL: capi static library (windows-gnu)`, `XLL: cross build
-with -Werror`, `XLL: clang-tidy and cppcheck`, and `XLL: UDF harness under wine`.
-GCC uses the flags above. clang-tidy uses `excel-xll/.clang-tidy`, the mingw system
-headers, `--target=x86_64-w64-mingw32 -std=c11` and both project include directories.
-cppcheck uses `--platform=win64 --enable=warning,style,performance,portability
---error-exitcode=1 --inline-suppr --std=c11` and the same include directories.
-Both inspect xll.c and harness.c, including the inline fixture replay and docs.h test code.
-Exceptions use only `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`.
 
 ## Alpha, excess-Gibbs and kij functions
 
@@ -205,24 +165,7 @@ An input that the library refuses gives `#NUM!`.
 - `forms` holds four numbers per component: `[code, f1, f2, f3]`. `x` holds the mole fractions.
 - `head` is `[method, family, Tc, Pc, omega, ...]` with method 0, 1 or 2. `k` is ka, kb and kc joined; each is the n by n matrix of kij = A + B t + C / t. `xg` is x, then ln gamma.
 - KIJ_VALUE: `k` is ka, kb and kc joined; n is the component count; i and j are the zero-based pair.
-- The example outputs of these twelve functions are not in this page yet: the run that wrote them could not start Wine. The harness replays `tests/data/alpha.tsv` at 1e-9 and compares the other four with the C export bit for bit.
-
-Run the harness after building, from the repository root:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
-  nice -n 10 wine target/xll/harness.exe target/xll/ricemath_cubiceos.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
-The harness checks 76 registrations, numeric bits and invalid inputs, replays the f64
-fixture results through exported UDFs, and checks this document's table and example.
-It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
-harness translation unit. A missing document, missing/duplicate function row or altered
-example causes failure; the first differing example line is printed. Missing optional
-tools print SKIPPED in the gate; full validation needs the prerequisites above.
-A successful project gate ends with `GATE GREEN`.
+- The example outputs of these twelve functions are not available on this page yet.
 
 ## Uncertainty
 
@@ -289,3 +232,71 @@ LN_PHI_SHIFT(1e-6,300,1e5) -4.00907850142e-05
 WILSON_K(comp,300,1e6) 33.3902626872
 ALPHA(2,0.01142,-1) #NUM!
 ```
+
+## Technical notes
+
+The local build and
+Wine harness are present; the harness simulates Excel callbacks and does not certify
+installation in an actual Excel host.
+
+The harness replays `tests/data/alpha.tsv` at 1e-9 and compares the other four with the C export bit for bit.
+
+### Build
+
+Run from the repository root. Prerequisites are mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target and Wine for the harness. Install tools outside
+the checkout. The project command is:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps build the static C library and link the add-in and harness. Output is
+`target/xll/ricemath_cubiceos.xll`; the test executable is `target/xll/harness.exe`.
+The gate obtains native libraries from Rust rather than hard-coding a platform list:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cubic-eos-capi
+NATIVE=$(nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cubic-eos-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/^note: native-static-libs: //p')
+XLL_LIB=target/x86_64-pc-windows-gnu/release/libricemath_cubic_eos_capi.a
+XLL_FLAGS='-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src'
+mkdir -p target/xll
+nice -n 10 x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_cubiceos.xll
+nice -n 10 x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+```
+
+There is no signing step or certificate placeholder in the build.
+
+### Lint and tests
+
+The gate's four XLL steps are `XLL: capi static library (windows-gnu)`, `XLL: cross build
+with -Werror`, `XLL: clang-tidy and cppcheck`, and `XLL: UDF harness under wine`.
+GCC uses the flags above. clang-tidy uses `excel-xll/.clang-tidy`, the mingw system
+headers, `--target=x86_64-w64-mingw32 -std=c11` and both project include directories.
+cppcheck uses `--platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11` and the same include directories.
+Both inspect xll.c and harness.c, including the inline fixture replay and docs.h test code.
+Exceptions use only `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+Run the harness after building, from the repository root:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-cubic-eos-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  nice -n 10 wine target/xll/harness.exe target/xll/ricemath_cubiceos.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The isolated Wine prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
+The harness checks 76 registrations, numeric bits and invalid inputs, replays the f64
+fixture results through exported UDFs, and checks this document's table and example.
+It skips f32 fixture rows because the XLL uses f64. docs.h is included in the single
+harness translation unit. A missing document, missing/duplicate function row or altered
+example causes failure; the first differing example line is printed. Missing optional
+tools print SKIPPED in the gate; full validation needs the prerequisites above.
+A successful project gate ends with `GATE GREEN`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.

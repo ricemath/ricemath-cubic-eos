@@ -13,14 +13,14 @@ The library has no table of substance properties.
 Use this page from MATLAB or Octave. The package name is `ricemath.cubiceos`. It is not in File Exchange or in the Octave package list. You build it from a checkout of this repository.
 
 ## Install
-- **Supported:** Octave 8.0.0 or newer on Linux, built with the commands below. MATLAB with a C compiler that `mex` can use. The gate does not run MATLAB.
+- **Supported:** Octave 8.0.0 or newer on Linux, built with the commands below. MATLAB with a C compiler that `mex` can use.
 - **You need:** Rust, Python 3, and `mkoctfile` (Octave) or `mex` (MATLAB).
 - **Package registries:** none. This package is only in this repository.
 - **Import line:** MATLAB and Octave have no import line. Add the folders to the path (see below). Then call `ricemath.cubiceos.<function>(...)`.
 
 ### Octave
 Run from the repository root, with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile` installed.
-These are the C-library and MEX build commands used by `tools/gate.sh`:
+Build the C library and MEX file with these commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cubic-eos-capi
@@ -60,14 +60,12 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 ```
 
 Use the same `addpath` calls as above. Adapt system libraries and archive naming for other
-platforms. The gate does not run MATLAB because no MATLAB licence is available. MATLAB `checkcode`
-is an owner step (D54); neither this command nor that check is claimed as validated by the gate.
+platforms. You can run MATLAB `checkcode` to check the code.
 Octave's `build_pkg` and `pkg` are for Octave only.
 
 ### What differs between MATLAB and Octave
 - Octave builds the MEX file with `mkoctfile`. MATLAB builds it with `mex`.
 - Only Octave has `build_pkg` and `pkg install`. MATLAB uses `addpath` only.
-- The gate runs Octave. It does not run MATLAB.
 
 ## Quick start
 This program gets results and then shows an error. The component constants are example inputs, not a property table.
