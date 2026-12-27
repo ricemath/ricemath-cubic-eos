@@ -30,9 +30,11 @@ def wheel_errors(wheel: Path, root: Path = ROOT) -> list[str]:
             copies = [item for item in names if item.endswith(f".dist-info/licenses/{name}")]
             if not copies:
                 errors.append(f"{wheel.name}: no .dist-info/licenses/{name}")
-            for copy in copies:
-                if normalised(archive.read(copy)) != expected:
-                    errors.append(f"{wheel.name}: {copy} differs from the root {name}")
+            errors.extend(
+                f"{wheel.name}: {copy} differs from the root {name}"
+                for copy in copies
+                if normalised(archive.read(copy)) != expected
+            )
     return errors
 
 
