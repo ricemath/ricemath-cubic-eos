@@ -62,7 +62,7 @@ fn licence_errors(text: &str) -> Vec<String> {
         };
         let name = step.first().copied().unwrap_or("").trim().to_owned();
         let staged = step.iter().position(|line| line.contains(STAGE));
-        if !staged.is_some_and(|stage| stage < build) {
+        if staged.is_none_or(|stage| stage >= build) {
             errors.push(format!(
                 "build step `{name}` must call {STAGE} before its build"
             ));
