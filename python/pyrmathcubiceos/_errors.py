@@ -19,7 +19,11 @@ _MASK = {1: "expected", 2: "found", 4: "index", 8: "expected_value", 16: "found_
 class CubicEosError(Exception):
     """A C call returned a status other than 0."""
 
-    kind = 0
+    status: int
+    kind: int = 0
+    kind_name: str
+    name: str
+    reason: str
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Keep the status and the fields of `detail` that the call set."""
@@ -28,7 +32,7 @@ class CubicEosError(Exception):
         self.kind_name = KIND_NAMES.get(self.kind, "unknown")
         self.name = detail.field.decode("utf-8", "replace")
         self.reason = detail.reason.decode("utf-8", "replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position: int | None = (status >> 8) - 1 if status >= 256 else None
         for bit, field in _MASK.items():
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
