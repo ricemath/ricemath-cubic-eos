@@ -109,7 +109,7 @@ func jacobi[T Float](a, v []T, n int) {
 }
 
 // criticalResiduals gives the smallest eigenvalue of the scaled Hessian and the cubic form along it.
-func criticalResiduals[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T, error) {
+func criticalResiduals[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (eig, cub T, failure error) {
 	n := len(w.z)
 	h0 := cbrt(epsilon[T]())
 	chemAt := func(dst []T) error { return chem(mix, w.nv, t, vol, w.xs, w.mw, dst) }
@@ -140,7 +140,7 @@ func criticalResiduals[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T
 
 // criticalCubic diagonalises the scaled Hessian in w.s and gives its smallest eigenvalue and the
 // cubic form along the matching eigenvector.
-func criticalCubic[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (T, T, error) {
+func criticalCubic[T Float](mix *Mixture[T], t, vol T, w *critWork[T]) (eig, cub T, failure error) {
 	n := len(w.z)
 	chemAt := func(dst []T) error { return chem(mix, w.nv, t, vol, w.xs, w.mw, dst) }
 	jacobi(w.s, w.vecs, n)
@@ -292,7 +292,7 @@ func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (Cri
 			return CriticalResult[T]{}, &InvalidInputError{"z", "critical point needs positive amounts"}
 		}
 	}
-	if err := firstError(checkPositive("guess", t0), checkPositive("guess", v0)); err != nil {
+	if err = firstError(checkPositive("guess", t0), checkPositive("guess", v0)); err != nil {
 		return CriticalResult[T]{}, err
 	}
 	w, err := splitCritical(work, n)
@@ -303,7 +303,7 @@ func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (Cri
 		w.z[i] = v / sum
 	}
 	x := [2]T{ln(t0), ln(v0)}
-	if err := newtonCritical(mix, &x, w); err != nil {
+	if err = newtonCritical(mix, &x, w); err != nil {
 		return CriticalResult[T]{}, err
 	}
 	t, v := exp(x[0]), exp(x[1])

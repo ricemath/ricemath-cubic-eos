@@ -93,7 +93,7 @@ func TestFullPhaseEnvelope(t *testing.T) {
 		for _, nb := range []int{k - 1, k + 1} {
 			d := math.Abs(math.Log(points[nb].T/s.Critical.T)) + math.Abs(math.Log(points[nb].P/s.Critical.P))
 			if d > 8*step {
-				t.Fatalf("neighbour %d at %v", nb, d)
+				t.Fatalf("neighbor %d at %v", nb, d)
 			}
 		}
 		for _, p := range points[:s.Written] {

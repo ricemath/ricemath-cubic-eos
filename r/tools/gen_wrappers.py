@@ -375,12 +375,14 @@ def energy(name: str) -> tuple[str, list[str], str]:
     formals = _ENERGY_FORMALS[name]
     sexps = ", ".join("SEXP a_" + f for f in formals)
     head = [f"SEXP rm_r_{name}({sexps}) {{", "  rm_cubiceos_error_detail detail;", "  int32_t rc;",
-            "  mixture_t m_mixture = get_mixture(a_mixture);", "  size_t n = m_mixture.m.comps_len;",
+            "  mixture_t m_mixture = get_mixture(a_mixture);",
+            "  size_t n = m_mixture.m.comps_len;",
             "  size_t z_len;", '  const double *z = get_vec(a_z, "z", &z_len);']
     call = ["&m_mixture.m", "z", "z_len"]
     for f in formals[2:]:
         if f in {"coefficients", "reference"}:
-            head += [f"  size_t {f}_len;", f'  const double *{f} = get_vec(a_{f}, "{f}", &{f}_len);']
+            head += [f"  size_t {f}_len;",
+                     f'  const double *{f} = get_vec(a_{f}, "{f}", &{f}_len);']
             call += [f, f"{f}_len"]
         elif f == "npoints":
             head.append('  size_t npoints = get_size(a_npoints, "npoints");')
@@ -413,7 +415,8 @@ def energy(name: str) -> tuple[str, list[str], str]:
     else:
         full = name == "full_phase_envelope"
         extra = ["npoints, "] if name != "phase_envelope" else []
-        body = ["  if (npoints > 100000) {", '    Rf_error("npoints must be a whole number from 1 through 100000");',
+        body = ["  if (npoints > 100000) {",
+                '    Rf_error("npoints must be a whole number from 1 through 100000");',
                 "  }", f"  size_t total = {'2 * npoints + 1' if full else 'npoints'};",
                 "  double *points = (double *)R_alloc(4 * total + 1, sizeof(double));",
                 "  double *incipient = (double *)R_alloc(n * total + 1, sizeof(double));",
@@ -426,8 +429,10 @@ def energy(name: str) -> tuple[str, list[str], str]:
                 "  SEXP pm = PROTECT(allocMatrix(REALSXP, (int)w, 4));",
                 "  SEXP im = PROTECT(allocMatrix(REALSXP, (int)w, (int)n));",
                 "  for (size_t r = 0; r < w; ++r) {",
-                "    for (size_t c = 0; c < 4; ++c) {\n      REAL(pm)[r + c * w] = points[4 * r + c];\n    }".replace("\\n", "\n"),
-                "    for (size_t c = 0; c < n; ++c) {\n      REAL(im)[r + c * w] = incipient[n * r + c];\n    }".replace("\\n", "\n"),
+                "    for (size_t c = 0; c < 4; ++c) {\n"
+                "      REAL(pm)[r + c * w] = points[4 * r + c];\n    }".replace("\\n", "\n"),
+                "    for (size_t c = 0; c < n; ++c) {\n"
+                "      REAL(im)[r + c * w] = incipient[n * r + c];\n    }".replace("\\n", "\n"),
                 "  }"]
         count = 7 if full else 5
         body += [f"  SEXP res = PROTECT(allocVector(VECSXP, {count}));",
@@ -442,9 +447,11 @@ def energy(name: str) -> tuple[str, list[str], str]:
             entries += [("max_temperature_index", "ScalarReal((double)sizes[1] + 1.0)"),
                         ("max_pressure_index", "ScalarReal((double)sizes[2] + 1.0)")]
     for k, (label, make) in enumerate(entries):
-        body += [f"  SET_VECTOR_ELT(res, {k}, {make});", f'  SET_STRING_ELT(names, {k}, mkChar("{label}"));']
+        body += [f"  SET_VECTOR_ELT(res, {k}, {make});",
+                 f'  SET_STRING_ELT(names, {k}, mkChar("{label}"));']
     unprotect = 4 if "envelope" in name else 2
-    body += ["  setAttrib(res, R_NamesSymbol, names);", f"  UNPROTECT({unprotect});", "  return res;", "}"]
+    body += ["  setAttrib(res, R_NamesSymbol, names);",
+             f"  UNPROTECT({unprotect});", "  return res;", "}"]
     args = ", ".join(formals)
     dots = "".join(f", {f}" for f in formals)
     r_code = f"{name} <- function({args}) {{\n  .rm_result(.Call(C_rm_r_{name}{dots}))\n}}\n"
