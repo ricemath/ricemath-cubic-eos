@@ -13,3 +13,7 @@ Derivation: for a stable phase `(dh/dT)_P = Cp > 0` (the `Cp` of a stable phase,
 As `ph_flash`, with an entropy target in J/(mol K). Ideal part: `s_i = s_ref + a_0 ln(T / Tr) + sum_(k>=1) a_k (T^k - Tr^k) / k`; ideal mixture `s = sum q_i [s_i - R ln(q_i P / Pr_i)]`, zero fractions contribute zero; the residual entropy of each phase (`residual_entropy`) is added. Bisection in temperature inverts the total.
 
 Derivation: as for `ph_flash` with `(ds/dT)_P = Cp / T > 0`, so `s(T)` at constant `P` is increasing and a bracket on `T` finds the root. Ideal part: `s_i = s_ref + integral from Tr to T of Cp_i / T' dT'` (`a_0 ln(T / Tr) + sum a_k (T^k - Tr^k) / k`), the pressure term `-R ln(P / Pr_i)` and the mixing term `-R sum q_i ln q_i` (zero fractions contribute zero), together `s = sum q_i [s_i - R ln(q_i P / Pr_i)]`; the residual part is `residual_entropy` of each phase.
+
+The test `energy_flash_inverts_integrated_heat_capacity` in `tests/citation_values.rs`
+forms both targets from the explicit integrals of `Cp = 30 + 0.01 T`, adds the
+residual terms, and checks that both inversions recover the chosen temperature.
