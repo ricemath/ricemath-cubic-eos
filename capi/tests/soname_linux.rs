@@ -12,7 +12,11 @@ fn manifest_dir() -> PathBuf {
 }
 
 fn run(cmd: &mut Command) -> String {
-    let out = cmd.output().expect("command must start");
+    let started = cmd.output();
+    assert!(started.is_ok(), "command must start: {started:?}");
+    let Ok(out) = started else {
+        return String::new();
+    };
     assert!(
         out.status.success(),
         "command failed: {:?}\n{}",
@@ -63,7 +67,8 @@ fn soname_is_the_short_name() {
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = built_library();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
-    std::fs::create_dir_all(&dir).expect("create folder");
+    let made = std::fs::create_dir_all(&dir);
+    assert!(made.is_ok(), "create folder: {made:?}");
     let exe = dir.join("smoke");
     let smoke = manifest_dir().join("tests").join("smoke.c");
     let include = manifest_dir().join("include");
