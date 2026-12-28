@@ -231,7 +231,7 @@ test('Given the gate job, when inspected, then it runs in the shared image by it
   const image = workflow.match(/^ {4}container:\n {6}image: (\S+)$/m);
   assert.ok(image, 'gate job must declare a container image');
   assert.match(image[1], /^ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/);
-  assert.equal(image[1], 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046');
+  assert.equal(image[1], 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9');
   assert.doesNotMatch(workflow, /ricemath-gate:(?!.*@sha256)/);
 });
 
