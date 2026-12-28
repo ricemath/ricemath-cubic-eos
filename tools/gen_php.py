@@ -77,6 +77,7 @@ def read_headers() -> list[str]:
 
 def parse_param(text: str) -> Param:
     """Read one C parameter."""
+    text = text.strip()
     const = text.startswith("const ")
     body = text.removeprefix("const ").strip()
     pointer = "*" in body

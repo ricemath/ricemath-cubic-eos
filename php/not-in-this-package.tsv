@@ -1,0 +1,16 @@
+# function<TAB>reason. A C function without a PHP call is listed here.
+rm_cubiceos_ge_params	The header does not state the number of its result values.
+rm_cubiceos_ge_params_f32	The header does not state the number of its result values.
+rm_cubiceos_ph_flash	It needs caller buffers of sizes that depend on the call; use the C library.
+rm_cubiceos_ph_flash_f32	It needs caller buffers of sizes that depend on the call; use the C library.
+rm_cubiceos_ps_flash	It needs caller buffers of sizes that depend on the call; use the C library.
+rm_cubiceos_ps_flash_f32	It needs caller buffers of sizes that depend on the call; use the C library.
+rm_cubiceos_phase_envelope	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_phase_envelope_f32	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_phase_envelope_with_options	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_phase_envelope_with_options_f32	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_full_phase_envelope	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_full_phase_envelope_f32	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_error_kind	A status code never goes back to the caller; the exception holds the kind.
+rm_cubiceos_error_kind_name	A status code never goes back to the caller; the exception holds the kind.
+rm_cubiceos_phase_envelope_size	The caller chooses the size of its point buffers; use the C library.
