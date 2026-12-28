@@ -1,0 +1,50 @@
+# function<TAB>reason. A C function without a Kotlin call is listed here.
+rm_cubiceos_alpha_derivs_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_alpha_derivs_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_alpha_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_alpha_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_critical_point_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_critical_point_from_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_error_kind	They turn a status code into a kind or a name. A status code never goes back to the caller; the exception holds the kind instead.
+rm_cubiceos_error_kind_name	They turn a status code into a kind or a name. A status code never goes back to the caller; the exception holds the kind instead.
+rm_cubiceos_full_phase_envelope_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_ln_phi_alpha_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_ln_phi_alpha_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_ln_phi_shift_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_ln_phi_shift_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_m_factor_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_m_factor_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_note_text	A note comes back in the warnings of UncertainResult, so no call turns a note code into text.
+rm_cubiceos_ph_flash_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_phase_envelope_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_phase_envelope_size	The methods size their own buffers, so this call has no Kotlin call.
+rm_cubiceos_phase_envelope_with_options_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_pressure_alpha_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pressure_alpha_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_ps_flash_f32	The Java method takes double only, so the f32 form has no Kotlin call.
+rm_cubiceos_pure_a_derivs_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_a_derivs_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_a_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_a_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_b_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_b_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_da_dt_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_pure_da_dt_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_pressure_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_pressure_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_temperature_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_temperature_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_z_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_saturation_z_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_k_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_k_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_ln_k_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_ln_k_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_pressure_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_wilson_pressure_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_alpha_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_alpha_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_phase_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_phase_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_roots_f32_u	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
+rm_cubiceos_z_roots_propagate_f32	The Java package has the uncertain form in double only, so this Float form has no Kotlin call.
