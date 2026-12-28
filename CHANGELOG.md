@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- The workflow `.github/workflows/nuget.yml` builds and tests the NuGet package `RiceMath.CubicEos` and uploads it as the artifact `nuget-package`; it publishes nothing and holds no NuGet key. It starts on a `v*` tag, a push to `nuget/**` or a manual run. The package is not on nuget.org yet; the upload is done by `ricemath/ricemath-publish`.
+
 - Pages for Kotlin, PHP, Swift and Visual Basic say the package is in preparation; the Languages line links them, and the gate has a step for each.
 - Feature `simd`: the AVX2 kernels are removed. Measured, none was faster than the plain loop (up to 2.6 times slower). On x86-64 the batch functions use the scalar kernel and `batch_kernel()` returns `"scalar"`; NEON kernels on ARM64 stay. Results do not change.
 - C library: the shared library names itself (`libricemath_cubic_eos_capi.so` on Linux, `@rpath/libricemath_cubic_eos_capi.dylib` on macOS), so a program linked with it starts on another machine; the release archives are checked for this and run from a folder with no build folder.
