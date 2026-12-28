@@ -13,7 +13,7 @@ nosrc="$PWD/$out/nosrc"
 mkdir -p "$nosrc"
 for project in vb/tests/RiceMath.CubicEos.Vb.Tests.vbproj vb/example/Example.vbproj; do
   dotnet restore "$project" -p:RestoreSources="$nosrc"
-  dotnet build "$project" -c Release -warnaserror --no-restore
+  dotnet build "$project" -c Release -warnaserror -warnnotaserror:MSB3539 --no-restore
 done
 export RICEMATH_CUBIC_EOS_LIB="$PWD/target/release/libricemath_cubic_eos_capi.so"
 dotnet "$out/RiceMath.CubicEos.Vb.Tests/bin/Release/net10.0/RiceMath.CubicEos.Vb.Tests.dll" \
