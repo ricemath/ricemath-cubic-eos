@@ -1330,28 +1330,28 @@ public func lnPhiShiftPropagate(value: [Float], stdDev: [Float], corr: [[Float]]
 public func zRootsPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Double](repeating: 0, count: 1)
-    var outStdDev = [Double](repeating: 0, count: 1)
-    var outGrad = [Double](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Double](repeating: 0, count: 3)
+    var outStdDev = [Double](repeating: 0, count: 3)
+    var outGrad = [Double](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_z_roots_propagate(family.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_z_roots_propagate_f32`.
 public func zRootsPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Float](repeating: 0, count: 1)
-    var outStdDev = [Float](repeating: 0, count: 1)
-    var outGrad = [Float](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Float](repeating: 0, count: 3)
+    var outStdDev = [Float](repeating: 0, count: 3)
+    var outGrad = [Float](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_z_roots_propagate_f32(family.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_z_phase_propagate`.
@@ -1386,56 +1386,56 @@ public func zPhasePropagate(family: Family, phase: Phase, value: [Float], stdDev
 public func alphaDerivsPropagate(form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Double](repeating: 0, count: 1)
-    var outStdDev = [Double](repeating: 0, count: 1)
-    var outGrad = [Double](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Double](repeating: 0, count: 3)
+    var outStdDev = [Double](repeating: 0, count: 3)
+    var outGrad = [Double](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_alpha_derivs_propagate(form, f1, f2, f3, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_alpha_derivs_propagate_f32`.
 public func alphaDerivsPropagate(form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Float](repeating: 0, count: 1)
-    var outStdDev = [Float](repeating: 0, count: 1)
-    var outGrad = [Float](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Float](repeating: 0, count: 3)
+    var outStdDev = [Float](repeating: 0, count: 3)
+    var outGrad = [Float](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_alpha_derivs_propagate_f32(form, f1, f2, f3, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_pure_a_derivs_propagate`.
 public func pureADerivsPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Double](repeating: 0, count: 1)
-    var outStdDev = [Double](repeating: 0, count: 1)
-    var outGrad = [Double](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Double](repeating: 0, count: 3)
+    var outStdDev = [Double](repeating: 0, count: 3)
+    var outGrad = [Double](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_pure_a_derivs_propagate(family.rawValue, form, f1, f2, f3, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_pure_a_derivs_propagate_f32`.
 public func pureADerivsPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Float](repeating: 0, count: 1)
-    var outStdDev = [Float](repeating: 0, count: 1)
-    var outGrad = [Float](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Float](repeating: 0, count: 3)
+    var outStdDev = [Float](repeating: 0, count: 3)
+    var outGrad = [Float](repeating: 0, count: 3 * count)
+    var outNote = [Int32](repeating: 0, count: 3)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_pure_a_derivs_propagate_f32(family.rawValue, form, f1, f2, f3, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<3).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_pressure_alpha_propagate`.
@@ -1498,28 +1498,28 @@ public func zAlphaPropagate(family: Family, form: Int32, f1: Float, f2: Float, f
 public func lnPhiAlphaPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Double](repeating: 0, count: 1)
-    var outStdDev = [Double](repeating: 0, count: 1)
-    var outGrad = [Double](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Double](repeating: 0, count: 2)
+    var outStdDev = [Double](repeating: 0, count: 2)
+    var outGrad = [Double](repeating: 0, count: 2 * count)
+    var outNote = [Int32](repeating: 0, count: 2)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_ln_phi_alpha_propagate(family.rawValue, form, f1, f2, f3, phase.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<2).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_ln_phi_alpha_propagate_f32`.
 public func lnPhiAlphaPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Float](repeating: 0, count: 1)
-    var outStdDev = [Float](repeating: 0, count: 1)
-    var outGrad = [Float](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Float](repeating: 0, count: 2)
+    var outStdDev = [Float](repeating: 0, count: 2)
+    var outGrad = [Float](repeating: 0, count: 2 * count)
+    var outNote = [Int32](repeating: 0, count: 2)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_ln_phi_alpha_propagate_f32(family.rawValue, form, f1, f2, f3, phase.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<2).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_saturation_pressure_propagate`.
@@ -1554,28 +1554,28 @@ public func saturationPressurePropagate(family: Family, value: [Float], stdDev: 
 public func saturationZPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Double](repeating: 0, count: 1)
-    var outStdDev = [Double](repeating: 0, count: 1)
-    var outGrad = [Double](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Double](repeating: 0, count: 2)
+    var outStdDev = [Double](repeating: 0, count: 2)
+    var outGrad = [Double](repeating: 0, count: 2 * count)
+    var outNote = [Int32](repeating: 0, count: 2)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_saturation_z_propagate(family.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<2).map { Uncertain(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_saturation_z_propagate_f32`.
 public func saturationZPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
-    var outValue = [Float](repeating: 0, count: 1)
-    var outStdDev = [Float](repeating: 0, count: 1)
-    var outGrad = [Float](repeating: 0, count: 1 * count)
-    var outNote = [Int32](repeating: 0, count: 1)
+    var outValue = [Float](repeating: 0, count: 2)
+    var outStdDev = [Float](repeating: 0, count: 2)
+    var outGrad = [Float](repeating: 0, count: 2 * count)
+    var outNote = [Int32](repeating: 0, count: 2)
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_saturation_z_propagate_f32(family.rawValue, value, stdDev, flatCorr, &outValue, &outStdDev, &outGrad, &outNote, &detail)
     try checkStatus(status, detail)
-    return (0..<1).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
+    return (0..<2).map { UncertainF32(value: outValue[$0], stdDev: outStdDev[$0], note: Note(code: outNote[$0]), gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }
 }
 
 /// Calls `rm_cubiceos_saturation_temperature_propagate`.

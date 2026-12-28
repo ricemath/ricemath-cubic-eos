@@ -442,7 +442,7 @@ def plan_propagate(func: CFunc, params: list[CParam]) -> Plan:
             continue
         if not param.is_pointer:
             plan_scalar(plan, param, single)
-    outputs = UNCERTAIN_OUT.get(func.base, 1)
+    outputs = UNCERTAIN_OUT.get(func.base.removesuffix("_propagate"), 1)
     plan.sig += [f"value: [{real}]", f"stdDev: [{real}]", f"corr: [[{real}]]? = nil"]
     plan.pre += [
         "let count = value.count",
