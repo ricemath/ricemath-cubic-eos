@@ -49,9 +49,6 @@ HEADER = (
 PREFIX = "rm_cubiceos_"
 SIGNATURE = re.compile(r"^(?:const )?(int32_t|char \*|const char \*)\s*(rm_cubiceos_\w+)\((.*)\);$")
 ENUMS = {"family": "Family", "phase": "Phase"}
-INT_SCALARS = {"form": "Int32", "method": "Int32", "branch": "Int32"}
-SIZE_SCALARS = {"n", "i", "j", "points", "npoints"}
-STRUCT_IN = {"mix_params": "MixParams"}
 STRUCT_OUT = {"flash": "Flash", "mix_params": "MixParams", "reduced_values": "Reduced",
               "roots": "Roots"}
 ARRAY_OUT = {"alpha_derivs": 3, "pure_a_derivs": 3, "ge_params": 2, "critical_point": 3,
@@ -294,8 +291,8 @@ def plan_input_pointer(plan: Plan, param: CParam, *, single: bool) -> None:
         plan.sig.append(f"{name}: Mixture{suffix}")
         plan.args.append("mp")
         plan.mixture = True
-        plan.decode.append(f"let {name} = try r.mixture{suffix}()")
-        plan.decode.append(f"let n = {name}.comps.count")
+        plan.decode.extend((f"let {name} = try r.mixture{suffix}()",
+                            f"let n = {name}.comps.count"))
     elif target.startswith("rm_cubiceos_component") and target.endswith("_u"):
         plan.sig.append(f"{name}: MeasuredComponent{suffix}")
         plan.pre.append(f"var c_{name} = {name}.c")
@@ -328,8 +325,8 @@ def plan_comps(plan: Plan, param: CParam, *, single: bool) -> None:
     plan.sig.append(f"{name}: [Component{suffix}]")
     plan.pre.append(f"let c_{name} = {name}.map {{ $0.c }}")
     plan.args.append(f"c_{name}")
-    plan.decode.append(f"let {name} = try r.components{suffix}()")
-    plan.decode.append(f"let n = {name}.count")
+    plan.decode.extend((f"let {name} = try r.components{suffix}()",
+                        f"let n = {name}.count"))
 
 
 def plan_output(plan: Plan, param: CParam, *, single: bool) -> None:
@@ -788,8 +785,8 @@ def render_replay(plans: list[Plan]) -> str:
         if key in done:
             continue
         done.add(key)
-        out.append(f'        case ("{func.base}", {str(func.single).lower()}):')
-        out.append(decode_call(plan))
+        out.extend((f'        case ("{func.base}", {str(func.single).lower()}):',
+                    decode_call(plan)))
     out += ["        default: return nil", "        }", "    }", "}\n"]
     return "\n".join(out)
 
@@ -809,8 +806,8 @@ def render_uncertain_replay(plans: list[Plan]) -> str:
                   "f3": "a.f3", "phase": "a.phase", "value": "a.value", "stdDev": "a.stdDev",
                   "corr": "nil"}
         args = ", ".join(f"{label}: {values[label]}" for label in labels)
-        out.append(f'        case "{func.base.removesuffix("_propagate")}":')
-        out.append(f"            return try {func.swift_name}({args})")
+        out.extend((f'        case "{func.base.removesuffix("_propagate")}":',
+                    f"            return try {func.swift_name}({args})"))
     out += ["        default: return nil", "        }", "    }", "}\n"]
     return "\n".join(out)
 
@@ -859,15 +856,6 @@ def render_table(funcs: list[CFunc], sections: dict[str, tuple[str, str]]) -> st
         inputs, output = sections.get(name, ("see the page of the function", "see the page"))
         rows.append(f"| `{name}` | {forms(groups[name])} | {cell(inputs)} | {cell(output)} |")
     return "\n".join(rows)
-
-
-def replace_table(page: str, table: str) -> str:
-    """Put the table between the two marker comments of the page."""
-    start = page.find(BEGIN)
-    stop = page.find(END)
-    if start < 0 or stop < start:
-        fail("swift/README.md has no table marker comments")
-    return page[:start + len(BEGIN)] + "\n" + table + "\n" + page[stop:]
 
 
 def canonical_blocks(text: str) -> dict[str, str]:
@@ -953,23 +941,29 @@ def build() -> dict[Path, str]:
                        "here.\n" + "\n".join(sorted(rows)) + "\n")
     sections = page_sections(JAVA_PAGE.read_text(encoding="utf-8"))
     table = render_table(wrapped, sections)
-    page = replace_table(PAGE.read_text(encoding="utf-8"), table)
+    page = replace_between(PAGE.read_text(encoding="utf-8"), BEGIN, END, table)
     files[PAGE] = replace_between(page, SEC_BEGIN, SEC_END, render_sections(plans))
     return files
 
 
-def main() -> None:
-    """Write the files, or with --check compare them with the disk."""
-    files = build()
+def differing(files: dict[Path, str], *, check: bool) -> list[str]:
+    """Write the files, or in check mode list the ones that differ from the disk."""
     bad = []
     for path, text in files.items():
         current = path.read_text(encoding="utf-8") if path.exists() else None
-        if "--check" in sys.argv[1:]:
-            if current != text:
-                bad.append(str(path.relative_to(ROOT)))
-        elif current != text:
+        if current == text:
+            continue
+        if check:
+            bad.append(str(path.relative_to(ROOT)))
+        else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+    return bad
+
+
+def main() -> None:
+    """Write the files, or with --check compare them with the disk."""
+    bad = differing(build(), check="--check" in sys.argv[1:])
     if bad:
         message = "files differ from the generator output: " + ", ".join(bad)
         fail(message)
