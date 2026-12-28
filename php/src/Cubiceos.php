@@ -232,7 +232,7 @@ final class Cubiceos
     ];
 
     /** The call description of each wrapped function. */
-    private const SPECS = [
+    public const SPECS = [
         'rm_cubiceos_ln_phi' => ['fn' => 'rm_cubiceos_ln_phi', 'ret' => 'code', 'k' => 1, 'args' => [['mixture', 'rm_cubiceos_mixture', 'rm_cubiceos_component', 'double'], ['reals', 'double', 'x'], ['len'], ['real'], ['real'], ['real'], ['outr', 'double', 'out', 'n'], ['len'], ['detail']]],
         'rm_cubiceos_ln_phi_f32' => ['fn' => 'rm_cubiceos_ln_phi_f32', 'ret' => 'code', 'k' => 1, 'args' => [['mixture', 'rm_cubiceos_mixture_f32', 'rm_cubiceos_component_f32', 'float'], ['reals', 'float', 'x'], ['len'], ['real'], ['real'], ['real'], ['outr', 'float', 'out', 'n'], ['len'], ['detail']]],
         'rm_cubiceos_residual_enthalpy' => ['fn' => 'rm_cubiceos_residual_enthalpy', 'ret' => 'code', 'k' => 1, 'args' => [['mixture', 'rm_cubiceos_mixture', 'rm_cubiceos_component', 'double'], ['reals', 'double', 'x'], ['len'], ['real'], ['real'], ['real'], ['out1', 'double', 'out', 1], ['detail']]],

@@ -390,7 +390,7 @@ def render_class(wrappers: list[Wrapper], lines: list[str]) -> str:
         "\n    /** The C function and the PHP method of each wrapped function. */",
         "    public const FUNCTIONS = [\n" + "\n".join(table) + "\n    ];\n",
         "    /** The call description of each wrapped function. */",
-        "    private const SPECS = [\n" + "\n".join(specs) + "\n    ];\n",
+        "    public const SPECS = [\n" + "\n".join(specs) + "\n    ];\n",
     ]
     body.extend(render_method(w) for w in wrappers)
     return head + "\n".join(body) + "}\n"
