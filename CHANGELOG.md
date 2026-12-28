@@ -6,6 +6,7 @@
 ## Unreleased
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say the package is in preparation; the Languages line links them, and the gate has a step for each.
+- Feature `simd`: the AVX2 kernels are removed. Measured, none was faster than the plain loop (up to 2.6 times slower). On x86-64 the batch functions use the scalar kernel and `batch_kernel()` returns `"scalar"`; NEON kernels on ARM64 stay. Results do not change.
 - C library: the shared library names itself (`libricemath_cubic_eos_capi.so` on Linux, `@rpath/libricemath_cubic_eos_capi.dylib` on macOS), so a program linked with it starts on another machine; the release archives are checked for this and run from a folder with no build folder.
 - Release wheels: every wheel build step of `wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE first (`tools/python/stage_licences.sh`), and each wheel job checks its wheels for the licence files before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow without them.
 - Gate and release CI test the crate package as a user gets it: `include` leaves out the tests that read repository files or start python3 (they still run in the repository), the gate unpacks the package and runs `cargo test --offline` there with no python3, node or git, and `release-ci.yml` does the same on each platform.
@@ -70,7 +71,7 @@
 - Use four f32 lanes or two f64 lanes in the ARM64 NEON batch kernels.
 - Require ARM64 cross tools and run NEON tests in the gate.
 
-- Turn on the cargo feature `simd` for AVX2 kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
+- Turn on the cargo feature `simd` for kernels of the batch functions. They give the same bits as the scalar kernels. The feature is off by default.
 - The feature `simd` also has NEON kernels for ARM64. They give the same bits as the scalar kernels.
 
 ## 0.1.2 — Rust and Python — 2026-12-14
