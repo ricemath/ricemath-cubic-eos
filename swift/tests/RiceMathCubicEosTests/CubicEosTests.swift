@@ -83,7 +83,9 @@ final class CubicEosTests: XCTestCase {
         var noData: Set<String> = []
         for line in rows {
             let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-            if f[0] == "END" { declared = Int(f[1].trimmingCharacters(in: .whitespaces)) ?? -1 }
+            if line.hasPrefix("END ") {
+                declared = Int(line.dropFirst(4).trimmingCharacters(in: .whitespaces)) ?? -1
+            }
             if f[0] != "R" { continue }
             total += 1
             let single = f[1] == "f32"
@@ -115,7 +117,6 @@ final class CubicEosTests: XCTestCase {
         for name in names.sorted() where noData.contains(name) {
             print("replay: no replay data for \(name): the fixture rows have no input that the wrapper decodes")
         }
-        for name in names where !noData.contains(name) { _ = name }
         XCTAssertEqual(bad, 0)
         XCTAssertGreaterThan(replayed, 0)
         XCTAssertEqual(declared, total, "the number of rows is not the declared number")
