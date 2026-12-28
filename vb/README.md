@@ -162,6 +162,11 @@ Not in Visual Basic: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm
 | `mixtureCheck` | `CubicEos.MixtureCheck(mixture As Mixture(Of Double))` |
 | `ph_flash` | `CubicEos.PhFlash(mixture As Mixture(Of Double), z As Double(), coefficients As Double(), reference As Double(), p As Double, target As Double, tMin As Double, tMax As Double)` |
 | `ps_flash` | `CubicEos.PsFlash(mixture As Mixture(Of Double), z As Double(), coefficients As Double(), reference As Double(), p As Double, target As Double, tMin As Double, tMax As Double)` |
+| `critical_point` | `CubicEos.CriticalPoint(mixture As Mixture(Of Double), z As Double())` |
+| `critical_point_from` | `CubicEos.CriticalPointFrom(mixture As Mixture(Of Double), z As Double(), tGuess As Double, vGuess As Double)` |
+| `phase_envelope` | `CubicEos.PhaseEnvelope(mixture As Mixture(Of Double), z As Double(), t As Double, points As Integer)` |
+| `phase_envelope_with_options` | `CubicEos.PhaseEnvelopeWithOptions(mixture As Mixture(Of Double), z As Double(), t As Double, branch As EnvelopeBranch, step As Double, points As Integer)` |
+| `full_phase_envelope` | `CubicEos.FullPhaseEnvelope(mixture As Mixture(Of Double), z As Double(), t As Double, step As Double, npoints As Integer)` |
 
 ### omega_a
 **Visual Basic:** `CubicEos.OmegaA(family As Family)` returns `Double`  
@@ -635,6 +640,68 @@ Not in Visual Basic: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm
 
 **Method:** Integrates Cp/T with ideal mixing entropy, adds residual entropy, and bisects temperature around PT flash. Pure coexistence uses a saturation lever rule.
 
+
+### critical_point
+**Visual Basic:** `CubicEos.CriticalPoint(mixture As Mixture(Of Double), z As Double())` returns `CriticalValues` (T, P, V); only the `Double` form is offered  
+**In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
+
+
+**Inputs:** A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally.
+
+**Result:** A `CriticalPoint` with temperature in K, pressure in Pa and molar volume in m³/mol.
+
+**It fails when:** Feed amounts or scratch are invalid, arithmetic has no finite value, or the critical-point iteration does not converge.
+
+**Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
+### critical_point_from
+**Visual Basic:** `CubicEos.CriticalPointFrom(mixture As Mixture(Of Double), z As Double(), tGuess As Double, vGuess As Double)` returns `CriticalValues`; only the `Double` form is offered  
+**In plain words:** Finds the critical point of a mixture from your temperature and volume estimate.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries.
+
+**Result:** Critical temperature in K, pressure in Pa and molar volume in m³/mol. Numerical differences limit relative accuracy to about the square root of machine epsilon.
+
+**It fails when:** Feed amounts, the estimate or scratch are invalid, arithmetic has no finite value, or the damped Newton iteration does not converge.
+
+**Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
+### phase_envelope
+**Visual Basic:** `CubicEos.PhaseEnvelope(mixture As Mixture(Of Double), z As Double(), t As Double, points As Integer)` returns `PhaseEnvelopeResult`; only the `Double` form is offered  
+**In plain words:** Follows a chosen number of points where a fixed liquid mixture begins to form vapor.
+
+
+**Inputs:** A mixture, feed amounts, seed temperature in K, scratch with `(n+2)^2+8*(n+2)+7*n` entries, a point buffer, and a flat composition buffer. Feed amounts must be finite, nonnegative, with positive finite sum. Temperature must be finite and positive.
+
+**Result:** Bubble points with temperature in K, pressure in Pa, dimensionless phase roots, and normalized vapor compositions. The summary marks the highest temperature and pressure among returned samples only. It does not locate a critical point or the global extrema of an envelope.
+
+**It fails when:** Inputs or scratch are invalid, output space runs out, the seed cannot converge, or regular continuation fails. The error gives the number of complete points written.
+
+**Method:** Newton correction of equal fugacities, with a step in the fastest changing log coordinate. The plain call fills the point buffer with a positive step of 1/32. See `phase_envelope_with_options` for branch and step choices.
+
+### phase_envelope_with_options
+**Visual Basic:** `CubicEos.PhaseEnvelopeWithOptions(mixture As Mixture(Of Double), z As Double(), t As Double, branch As EnvelopeBranch, step As Double, points As Integer)` returns `PhaseEnvelopeResult`; only the `Double` form is offered  
+**In plain words:** Follows part of a bubble or dew curve, with a chosen direction, step size and number of points.
+
+
+**Inputs:** The same buffers and seed as `phase_envelope`, plus `EnvelopeOptions` with a branch, positive point count, and finite nonzero signed step with absolute value at most one. Each point requires n entries in the composition buffer.
+
+**Result:** A regular segment of the chosen branch, incipient compositions and indices of sampled maxima. Positive step initially raises temperature; negative step initially lowers it. No critical point or global extrema are certified.
+
+**It fails when:** An argument is invalid, either output buffer is exhausted, or the Newton solver reaches a singular or nonconvergent boundary. The error preserves the count and prefix of complete samples.
+
+**Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
+### full_phase_envelope
+**Visual Basic:** `CubicEos.FullPhaseEnvelope(mixture As Mixture(Of Double), z As Double(), t As Double, step As Double, npoints As Integer)` returns `FullPhaseEnvelopeResult`; only the `Double` form is offered  
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+
+**Inputs:** A mixture, positive feed amounts, a finite positive seed temperature in K below the critical point where both branches converge, and `FullEnvelopeOptions` with a finite positive step at most one and a positive point limit per branch. Scratch needs `full_envelope_work_size(n)` entries; output space needs `2*points+1` points and `n` composition entries per point.
+
+**Result:** Bubble samples, one critical point with identical phase roots and feed composition, then dew samples in reverse order toward the seed. The summary gives the written count, critical index and point, and refined temperature and pressure maxima in K and Pa.
+
+**It fails when:** Inputs or buffers are invalid, the critical-point solve fails, either branch cannot reach the critical neighbourhood within its point limit, or extremum refinement fails. Errors include a count of complete samples written.
+
+**Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
 
 
 Not in this language: deltas, family, components, count, kij, log_term, ln_z_minus_b, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, from_f64, to_f64, abs, sqrt, cbrt, exp, ln, ln_1p, cos, acos, mul_add, is_finite.
