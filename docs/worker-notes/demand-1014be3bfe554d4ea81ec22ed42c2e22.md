@@ -4,3 +4,4 @@ t1: read Java pkg, CoverageTest. Plan: gen_kotlin.py emits wrappers+page table; 
 t2: wrote tools/gen_kotlin.py; next compile wrapper, tests, gate, page
 t3: TestMain.kt compiles; next tsv, gate.sh, page
 t4: tsv, replay pass in kotlin. next: example, gate.sh, page sections
+t5: page written, check_pages ok; running kotlin/gate.sh, lint
