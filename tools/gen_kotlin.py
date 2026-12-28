@@ -118,9 +118,13 @@ def parse_methods(source: str) -> list[Method]:
 
 def kdoc_line(entry: str) -> str:
     """Turn one Javadoc line into a KDoc line."""
-    entry = re.sub(r"\{@link ([\w.#]+)\}", r"[\1]", entry)
-    entry = re.sub(r"\{@code ([^}]*)\}", r"`\1`", entry)
-    return entry.replace("<p>", "").replace("</p>", "").strip()
+    linked = re.sub(r"\{@link ([\w.#]+)\}", r"[\1]", entry)
+    return (
+        re.sub(r"\{@code ([^}]*)\}", r"`\1`", linked)
+        .replace("<p>", "")
+        .replace("</p>", "")
+        .strip()
+    )
 
 
 def kdoc(entries: list[str], fallback: str, indent: str = "") -> str:
