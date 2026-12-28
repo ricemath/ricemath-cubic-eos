@@ -88,6 +88,8 @@ function flatten(mixed $result): array
         return array_merge($out, $v['x'], $v['y']);
     }
     $out = [];
+    // The Java records list the single numbers first, then the arrays.
+    $v = array_filter($v, 'is_scalar') + array_filter($v, 'is_array');
     foreach ($v as $name => $part) {
         if ($name === 'k') {
             continue;
