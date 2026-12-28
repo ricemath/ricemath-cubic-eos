@@ -336,11 +336,9 @@ def plan_output(plan: Plan, param: CParam, *, single: bool) -> None:
     elif name == "sizes":
         plan.pre.append("var sizes = [Int](repeating: 0, count: 2)")
         plan.args.append("&sizes")
-    elif name in {"out", "tm", "t_out"} and func.base not in ARRAY_OUT and not any(
-            p.name == "out_len" for p in func.params) and func.base != "stability_test":
-        plan.pre.append(f"var {sname}: {real} = 0")
-        plan.args.append(f"&{sname}")
-    elif name in {"tm", "t_out"}:
+    elif name in {"tm", "t_out"} or (
+            name == "out" and func.base not in ARRAY_OUT
+            and not any(p.name == "out_len" for p in func.params)):
         plan.pre.append(f"var {sname}: {real} = 0")
         plan.args.append(f"&{sname}")
     else:
@@ -462,8 +460,7 @@ def render_function(plan: Plan) -> str:
     call = f"{func.cname}({', '.join([*plan.args, '&detail'])})"
     status = f"mixture.withC {{ mp in {call} }}" if plan.mixture else call
     lines = [f"/// Calls `{func.cname}`.",
-             f"public func {plan.name}"
-             f"({', '.join(plan.sig)}) throws -> {plan.ret} {{"]
+             f"public func {plan.name}({', '.join(plan.sig)}) throws -> {plan.ret} {{"]
     lines += [f"    {line}" for line in plan.pre]
     lines += ["    var detail = rm_cubiceos_error_detail()", f"    let status = {status}",
               "    try checkStatus(status, detail)"]
@@ -603,7 +600,7 @@ func checkStatus(_ status: Int32, _ detail: rm_cubiceos_error_detail) throws {
 }
 """
 
-TYPES_PER = """/// One component: critical temperature in K, critical pressure in Pa, acentric factor.
+TYPES_PER = """/// One component: tc in K, pc in Pa, omega with no unit.
 public struct Component{S}: Sendable, Equatable {
     public var tc: {T}
     public var pc: {T}
@@ -739,7 +736,8 @@ def render_flat() -> str:
             body = sub(flat_text(name, fields), single=single)
             if name == "EnergyFlash":
                 body = "[Double(t)] + flash.flat"
-            out.append(f"extension {name}{suffix}: Flat {{\n    var flat: [Double] {{ {body} }}\n}}\n")
+            out.append(f"extension {name}{suffix}: Flat {{\n"
+                       f"    var flat: [Double] {{ {body} }}\n}}\n")
     return "\n".join(out)
 
 
@@ -756,8 +754,8 @@ def render_replay(plans: list[Plan]) -> str:
     """Write the dispatch table of the replay of the plain results."""
     out = [HEADER, "import RiceMathCubicEos\n",
            "enum ReplayTable {",
-           "    static func call(_ name: String, single: Bool, _ r: inout Reader) throws "
-           "-> [Double]? {",
+           ("    static func call(_ name: String, single: Bool, _ r: inout Reader) throws "
+            "-> [Double]? {"),
            "        switch (name, single) {"]
     done = set()
     for plan in plans:

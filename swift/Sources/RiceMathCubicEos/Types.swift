@@ -112,7 +112,7 @@ func checkStatus(_ status: Int32, _ detail: rm_cubiceos_error_detail) throws {
                         position: place >= 0 ? place : nil, field: field, reason: reason)
 }
 
-/// One component: critical temperature in K, critical pressure in Pa, acentric factor.
+/// One component: tc in K, pc in Pa, omega with no unit.
 public struct Component: Sendable, Equatable {
     public var tc: Double
     public var pc: Double
@@ -349,7 +349,7 @@ public struct CriticalPoint: Sendable, Equatable {
     }
 }
 
-/// One component: critical temperature in K, critical pressure in Pa, acentric factor.
+/// One component: tc in K, pc in Pa, omega with no unit.
 public struct ComponentF32: Sendable, Equatable {
     public var tc: Float
     public var pc: Float
