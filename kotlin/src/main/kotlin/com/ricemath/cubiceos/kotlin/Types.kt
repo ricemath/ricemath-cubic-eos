@@ -27,9 +27,6 @@ public typealias CubicEosException = com.ricemath.cubiceos.CubicEosException
 /** The type `ErrorKind` of the Java package. */
 public typealias ErrorKind = com.ricemath.cubiceos.ErrorKind
 
-/** The type `Cubiceos` of the Java class `Cubiceos`. */
-public typealias Cubiceos = JavaCubiceos.Cubiceos
-
 /** The type `Component` of the Java class `Cubiceos`. */
 public typealias Component = JavaCubiceos.Component
 

@@ -219,8 +219,7 @@ public fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(va
 
 def base_name(method: Method) -> str:
     """Return the function name without the F32 and Propagate endings."""
-    name = method.name.removesuffix("F32").removesuffix("Propagate")
-    return name
+    return method.name.removesuffix("F32").removesuffix("Propagate")
 
 
 def forms(group: list[Method]) -> str:
@@ -284,7 +283,7 @@ def build() -> dict[Path, str]:
     """Make the text of every file that this tool owns."""
     source = JAVA.read_text(encoding="utf-8")
     methods = parse_methods(source)
-    nested = [m[1] for m in map(NESTED.match, source.splitlines()) if m]
+    nested = [m[1] for m in map(NESTED.match, source.splitlines()) if m and m[1] != "Cubiceos"]
     if not methods:
         fail("no Java method was found")
     files = {
