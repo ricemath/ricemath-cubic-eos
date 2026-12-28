@@ -455,3 +455,448 @@ def plan_propagate(func: CFunc, params: list[CParam]) -> Plan:
                  "stdDev: outStdDev[$0], note: Note(code: outNote[$0]), "
                  "gradient: Array(outGrad[($0 * count)..<(($0 + 1) * count)])) }")
     return plan
+
+
+def render_function(plan: Plan) -> str:
+    """Write one Swift wrapper function."""
+    func = plan.func
+    call = f"{func.cname}({', '.join([*plan.args, '&detail'])})"
+    status = f"mixture.withC {{ mp in {call} }}" if plan.mixture else call
+    lines = [f"/// Calls `{func.cname}`.",
+             f"public func {func.swift_name}{'Propagate' if func.propagate else ''}"
+             f"({', '.join(plan.sig)}) throws -> {plan.ret} {{"]
+    lines += [f"    {line}" for line in plan.pre]
+    lines += ["    var detail = rm_cubiceos_error_detail()", f"    let status = {status}",
+              "    try checkStatus(status, detail)"]
+    if plan.expr:
+        lines.append(f"    return {plan.expr}")
+    lines.append("}\n")
+    return "\n".join(lines)
+
+
+def render_functions(plans: list[Plan]) -> str:
+    """Write the file of wrapper functions."""
+    out = [HEADER, "import CRiceMathCubicEos\n"]
+    out.extend(render_function(plan) for plan in plans)
+    return "\n".join(out)
+
+
+def render_struct(name: str, fields: list[tuple[str, str]], single: bool) -> str:
+    """Write one result struct for one precision."""
+    suffix = "F32" if single else ""
+    typed = [(label, sub(kind, single)) for label, kind in fields]
+    lines = [f"/// The result type `{name}{suffix}`.",
+             f"public struct {name}{suffix}: Sendable, Equatable {{"]
+    lines += [f"    public let {label}: {kind}" for label, kind in typed]
+    params = ", ".join(f"{label}: {kind}" for label, kind in typed)
+    lines.append(f"    public init({params}) {{")
+    lines += [f"        self.{label} = {label}" for label, _ in typed]
+    lines += ["    }", "}\n"]
+    return "\n".join(lines)
+
+
+TYPES_FIXED = """/// The model family.
+public enum Family: Int32, Sendable, CaseIterable {
+    case vanDerWaals = 0, srk = 1, pr = 2, pr78 = 3
+}
+
+/// The phase that a call must give.
+public enum Phase: Int32, Sendable, CaseIterable {
+    case liquid = 0, vapor = 1, stable = 2
+}
+
+/// The phase that a flash found.
+public enum FlashPhase: Int32, Sendable {
+    case liquid = 0, vapor = 1, twoPhase = 2, single = 3, unknown = -1
+
+    /// Make a phase from a code of the C library.
+    public init(code: Int32) {
+        self = FlashPhase(rawValue: code) ?? .unknown
+    }
+}
+
+/// The kind of an error.
+public enum ErrorKind: Int32, Sendable {
+    case invalidInput = 1, noValue = 2, noConvergence = 3, nullPointer = 4, panic = 5
+    case unknownError = 6, badStdDev = 7, badCorrelation = 8, unavailable = 9
+
+    /// Make a kind from a status code.
+    public init(status: Int32) {
+        self = ErrorKind(rawValue: rm_cubiceos_error_kind(status)) ?? .unknownError
+    }
+}
+
+/// An error of the C library.
+public struct CubicEosError: Error, Sendable, CustomStringConvertible {
+    /// The kind of the error.
+    public let kind: ErrorKind
+    /// The status code of the C library.
+    public let status: Int32
+    /// The position of the argument in the call, from zero, or nil.
+    public let position: Int?
+    /// The name of the input that the library rejects, or an empty text.
+    public let field: String
+    /// The reason in words.
+    public let reason: String
+
+    public var description: String {
+        let name = String(cString: rm_cubiceos_error_kind_name(status))
+        return "\\(name): \\(field) \\(reason)"
+    }
+}
+
+/// A note about a result with a standard deviation.
+public enum Note: Sendable, Equatable {
+    case normal
+    case nearLimit(input: Int?)
+    case unavailable(input: Int?)
+    case other(code: Int32)
+
+    /// Make a note from a code of the C library.
+    public init(code: Int32) {
+        let input: Int? = code >> 8 > 0 ? Int(code >> 8) - 1 : nil
+        switch code & 255 {
+        case 0: self = .normal
+        case Int32(RM_CUBICEOS_NOTE_NEAR_LIMIT): self = .nearLimit(input: input)
+        case Int32(RM_CUBICEOS_NOTE_UNAVAILABLE): self = .unavailable(input: input)
+        default: self = .other(code: code)
+        }
+    }
+
+    /// The note in words.
+    public var text: String {
+        switch self {
+        case .normal: return String(cString: rm_cubiceos_note_text(0))
+        case .nearLimit(let input): return noteText(RM_CUBICEOS_NOTE_NEAR_LIMIT, input)
+        case .unavailable(let input): return noteText(RM_CUBICEOS_NOTE_UNAVAILABLE, input)
+        case .other(let code): return String(cString: rm_cubiceos_note_text(code))
+        }
+    }
+}
+
+func noteText(_ kind: Int32, _ input: Int?) -> String {
+    String(cString: rm_cubiceos_note_text(kind + 256 * Int32((input ?? -1) + 1)))
+}
+
+/// The version of the C library.
+public func libraryVersion() -> String {
+    String(cString: rm_cubiceos_version())
+}
+
+/// The largest number of components of a mixture.
+public let maxComponents = Int(RM_CUBICEOS_MAX_COMPONENTS)
+
+/// The gas constant in J/(mol K).
+public let gasConstant: Double = RM_CUBICEOS_GAS_CONSTANT
+
+func checkStatus(_ status: Int32, _ detail: rm_cubiceos_error_detail) throws {
+    if status == 0 { return }
+    var copy = detail
+    let field = withUnsafePointer(to: &copy.field) {
+        $0.withMemoryRebound(to: CChar.self, capacity: 32) { String(cString: $0) }
+    }
+    let reason = withUnsafePointer(to: &copy.reason) {
+        $0.withMemoryRebound(to: CChar.self, capacity: 128) { String(cString: $0) }
+    }
+    let place = Int(status >> 8) - 1
+    throw CubicEosError(kind: ErrorKind(status: status), status: status,
+                        position: place >= 0 ? place : nil, field: field, reason: reason)
+}
+"""
+
+TYPES_PER = """/// One component: critical temperature in K, critical pressure in Pa, acentric factor.
+public struct Component{S}: Sendable, Equatable {
+    public var tc: {T}
+    public var pc: {T}
+    public var omega: {T}
+
+    public init(tc: {T}, pc: {T}, omega: {T}) {
+        self.tc = tc
+        self.pc = pc
+        self.omega = omega
+    }
+
+    var c: rm_cubiceos_component{c} { rm_cubiceos_component{c}(tc: tc, pc: pc, omega: omega) }
+}
+
+/// A mixture: a family, its components and the interaction parameters, n by n, row by row.
+public struct Mixture{S}: Sendable, Equatable {
+    public var family: Family
+    public var comps: [Component{S}]
+    public var kij: [{T}]
+
+    public init(family: Family, comps: [Component{S}], kij: [{T}] = []) {
+        self.family = family
+        self.comps = comps
+        self.kij = kij
+    }
+
+    func withC<R>(_ body: (UnsafePointer<rm_cubiceos_mixture{c}>) throws -> R) rethrows -> R {
+        let cComps = comps.isEmpty ? [Component{S}(tc: 0, pc: 0, omega: 0).c] : comps.map { $0.c }
+        return try cComps.withUnsafeBufferPointer { cp in
+            try kij.withUnsafeBufferPointer { kp in
+                let mix = rm_cubiceos_mixture{c}(comps: cp.baseAddress, comps_len: comps.count,
+                                                 kij: kp.baseAddress, kij_len: kij.count,
+                                                 family: family.rawValue)
+                return try withUnsafePointer(to: mix) { try body($0) }
+            }
+        }
+    }
+}
+
+/// A number with a standard deviation. The standard deviation is zero for an exact number.
+public struct Measured{S}: Sendable, Equatable {
+    public var value: {T}
+    public var stdDev: {T}
+
+    public init(_ value: {T}, stdDev: {T} = 0) {
+        self.value = value
+        self.stdDev = stdDev
+    }
+
+    var c: rm_measured{m} { rm_measured{m}(value: value, std_dev: stdDev) }
+}
+
+/// A component with measured numbers.
+public struct MeasuredComponent{S}: Sendable, Equatable {
+    public var tc: Measured{S}
+    public var pc: Measured{S}
+    public var omega: Measured{S}
+
+    public init(tc: Measured{S}, pc: Measured{S}, omega: Measured{S}) {
+        self.tc = tc
+        self.pc = pc
+        self.omega = omega
+    }
+
+    var c: rm_cubiceos_component{u} {
+        rm_cubiceos_component{u}(tc: tc.c, pc: pc.c, omega: omega.c)
+    }
+}
+
+/// A result with a standard deviation, a note and the gradient with respect to the inputs.
+public struct Uncertain{S}: Sendable, Equatable {
+    public let value: {T}
+    public let stdDev: {T}
+    public let note: Note
+    public let gradient: [{T}]
+
+    public init(value: {T}, stdDev: {T}, note: Note, gradient: [{T}] = []) {
+        self.value = value
+        self.stdDev = stdDev
+        self.note = note
+        self.gradient = gradient
+    }
+
+    init(c: rm_measured_out{m}) {
+        self.init(value: c.value, stdDev: c.std_dev, note: Note(code: c.note))
+    }
+
+    /// True when the output has a value.
+    public var isAvailable: Bool {
+        if case .unavailable = note { return false }
+        return !value.isNaN
+    }
+}
+
+extension MixParams{S} {
+    var c: rm_cubiceos_mix_params{c} { rm_cubiceos_mix_params{c}(a: a, b: b, da_dt: daDt) }
+}
+"""
+
+
+def render_types() -> str:
+    """Write the file of types."""
+    out = [HEADER, "import CRiceMathCubicEos\n", TYPES_FIXED]
+    for single in (False, True):
+        text = TYPES_PER.replace("{c}", "_f32" if single else "")
+        text = text.replace("{m}", "_f32" if single else "")
+        text = text.replace("{u}", "_f32_u" if single else "_u")
+        out.append(sub(text, single))
+        out.extend(render_struct(name, fields, single) for name, fields in STRUCTS.items())
+    return "\n".join(out)
+
+
+def flat_text(name: str, fields: list[tuple[str, str]]) -> str:
+    """Write the flat list of one result struct, as the Java replay writes it."""
+    body = FLAT.get(name)
+    if body is None:
+        parts = []
+        for label, kind in fields:
+            if label == "k":
+                continue
+            parts.append(f"[Double({label})]" if not kind.startswith("[")
+                         else f"{label}.map {{ Double($0) }}")
+        body = " + ".join(parts)
+    return body
+
+
+def render_flat() -> str:
+    """Write the replay helpers that flatten a result."""
+    out = [HEADER, "import RiceMathCubicEos\n"]
+    for single in (False, True):
+        suffix = "F32" if single else ""
+        for name, fields in STRUCTS.items():
+            body = sub(flat_text(name, fields), single)
+            if name == "EnergyFlash":
+                body = "[Double(t)] + flash.flat"
+            out.append(f"extension {name}{suffix}: Flat {{\n    var flat: [Double] {{ {body} }}\n}}\n")
+    return "\n".join(out)
+
+
+def decode_call(plan: Plan) -> str:
+    """Write the replay lines that decode the arguments and call the wrapper."""
+    labels = [item.split(":")[0] for item in plan.sig]
+    args = ", ".join(f"{label}: {label}" for label in labels)
+    lines = [f"            {line}" for line in plan.decode]
+    lines.append(f"            return flatten(try {plan.func.swift_name}({args}))")
+    return "\n".join(lines)
+
+
+def render_replay(plans: list[Plan]) -> str:
+    """Write the dispatch table of the replay of the plain results."""
+    out = [HEADER, "import RiceMathCubicEos\n",
+           "enum ReplayTable {",
+           "    static func call(_ name: String, single: Bool, _ r: inout Reader) throws "
+           "-> [Double]? {",
+           "        switch (name, single) {"]
+    done = set()
+    for plan in plans:
+        func = plan.func
+        if func.uncertain or func.propagate or not plan.replay:
+            continue
+        key = (func.base, func.single)
+        if key in done:
+            continue
+        done.add(key)
+        out.append(f'        case ("{func.base}", {str(func.single).lower()}):')
+        out.append(decode_call(plan))
+    out += ["        default: return nil", "        }", "    }", "}\n"]
+    return "\n".join(out)
+
+
+def render_uncertain_replay(plans: list[Plan]) -> str:
+    """Write the dispatch table of the replay of the propagate calls."""
+    out = [HEADER, "import RiceMathCubicEos\n", "enum UncertainTable {",
+           "    // swiftlint:disable:next function_parameter_count",
+           "    static func call(_ name: String, _ a: UncertainArgs) throws -> [Uncertain]? {",
+           "        switch name {"]
+    for plan in plans:
+        func = plan.func
+        if not func.propagate or func.single:
+            continue
+        labels = [item.split(":")[0] for item in plan.sig]
+        values = {"family": "a.family", "form": "a.form", "f1": "a.f1", "f2": "a.f2",
+                  "f3": "a.f3", "phase": "a.phase", "value": "a.value", "stdDev": "a.stdDev",
+                  "corr": "nil"}
+        args = ", ".join(f"{label}: {values[label]}" for label in labels)
+        out.append(f'        case "{func.base}":')
+        out.append(f"            return try {func.swift_name}Propagate({args})")
+    out += ["        default: return nil", "        }", "    }", "}\n"]
+    return "\n".join(out)
+
+
+def forms(group: list[CFunc]) -> str:
+    """List the forms that a group of functions has."""
+    found = []
+    for func in group:
+        if func.propagate:
+            label = "propagate"
+        elif func.uncertain:
+            label = "uncertain"
+        else:
+            label = "Float" if func.single else "Double"
+        if func.single and label in {"propagate", "uncertain"}:
+            label = f"{label} Float"
+        if label not in found:
+            found.append(label)
+    return ", ".join(found)
+
+
+def page_sections(text: str) -> dict[str, tuple[str, str]]:
+    """Read the inputs and the result of each function section of the Java page."""
+    result: dict[str, tuple[str, str]] = {}
+    for block in re.split(r"(?m)^### ", text)[1:]:
+        call = re.search(r"\*\*Java:\*\* `Cubiceos\.(\w+)\(", block)
+        inputs = re.search(r"\*\*Inputs:\*\* (.*)", block)
+        output = re.search(r"\*\*Result:\*\* (.*)", block)
+        if call and inputs and output:
+            result.setdefault(call[1].removesuffix("F32"), (inputs[1], output[1]))
+    return result
+
+
+def cell(text: str) -> str:
+    """Make text safe for a table cell."""
+    return text.replace("|", "/").strip()
+
+
+def render_table(funcs: list[CFunc], sections: dict[str, tuple[str, str]]) -> str:
+    """Write the function table: one line for each function."""
+    groups: dict[str, list[CFunc]] = {}
+    for func in funcs:
+        key = func.swift_name + ("Propagate" if func.propagate else "")
+        groups.setdefault(camel(func.base) if not func.propagate else key, []).append(func)
+    rows = ["| Function | Forms | Inputs, with units | Result, with unit |", "|---|---|---|---|"]
+    for name in sorted(groups):
+        lookup = name.removesuffix("Propagate")
+        inputs, output = sections.get(lookup, ("see the page of the function", "see the page"))
+        if name.endswith("Propagate"):
+            inputs = f"{cell(inputs)}, with a standard deviation for each input"
+            output = f"{cell(output)}, with standard deviation, note and gradient"
+        rows.append(f"| `{name}` | {forms(groups[name])} | {cell(inputs)} | {cell(output)} |")
+    return "\n".join(rows)
+
+
+def replace_table(page: str, table: str) -> str:
+    """Put the table between the two marker comments of the page."""
+    start = page.find(BEGIN)
+    stop = page.find(END)
+    if start < 0 or stop < start:
+        fail("swift/README.md has no table marker comments")
+    return page[:start + len(BEGIN)] + "\n" + table + "\n" + page[stop:]
+
+
+def build() -> dict[Path, str]:
+    """Make the text of every file that this tool owns."""
+    funcs = parse_headers()
+    if not funcs:
+        fail("no C function was found")
+    wrapped = [f for f in funcs if f.base not in NOT_WRAPPED]
+    plans = [plan_function(f) for f in wrapped if f.cname != f"{PREFIX}version"
+             and not f.cname.endswith("note_text")]
+    files = {
+        OUT / "Types.swift": render_types(),
+        OUT / "Functions.swift": render_functions(plans),
+        TESTS / "Flat.swift": render_flat(),
+        TESTS / "ReplayTable.swift": render_replay(plans),
+        TESTS / "UncertainTable.swift": render_uncertain_replay(plans),
+    }
+    rows = [f"{PREFIX}{f.base}{'_f32' if f.single else ''}\t{NOT_WRAPPED[f.base]}"
+            for f in funcs if f.base in NOT_WRAPPED]
+    files[NOT_HERE] = ("# function<TAB>reason. A C function without a Swift call is listed "
+                       "here.\n" + "\n".join(sorted(rows)) + "\n")
+    sections = page_sections(JAVA_PAGE.read_text(encoding="utf-8"))
+    table = render_table(wrapped, sections)
+    files[PAGE] = replace_table(PAGE.read_text(encoding="utf-8"), table)
+    return files
+
+
+def main() -> None:
+    """Write the files, or with --check compare them with the disk."""
+    files = build()
+    bad = []
+    for path, text in files.items():
+        current = path.read_text(encoding="utf-8") if path.exists() else None
+        if "--check" in sys.argv[1:]:
+            if current != text:
+                bad.append(str(path.relative_to(ROOT)))
+        elif current != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    if bad:
+        message = "files differ from the generator output: " + ", ".join(bad)
+        fail(message)
+
+
+if __name__ == "__main__":
+    main()
