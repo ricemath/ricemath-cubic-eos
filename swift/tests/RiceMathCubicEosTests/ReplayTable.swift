@@ -9,71 +9,91 @@ enum ReplayTable {
         switch (name, single) {
         case ("ln_phi", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let z = Double(r.next())
+            _ = n
             return flatten(try lnPhi(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("ln_phi", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let z = Float(r.next())
+            _ = n
             return flatten(try lnPhi(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_enthalpy", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let z = Double(r.next())
+            _ = n
             return flatten(try residualEnthalpy(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_enthalpy", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let z = Float(r.next())
+            _ = n
             return flatten(try residualEnthalpy(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_entropy", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let z = Double(r.next())
+            _ = n
             return flatten(try residualEntropy(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_entropy", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let z = Float(r.next())
+            _ = n
             return flatten(try residualEntropy(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_gibbs", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let z = Double(r.next())
+            _ = n
             return flatten(try residualGibbs(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("residual_gibbs", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let z = Float(r.next())
+            _ = n
             return flatten(try residualGibbs(mixture: mixture, x: x, t: t, p: p, z: z))
         case ("pressure", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let v = Double(r.next())
+            _ = n
             return flatten(try pressure(mixture: mixture, x: x, t: t, v: v))
         case ("pressure", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let v = Float(r.next())
+            _ = n
             return flatten(try pressure(mixture: mixture, x: x, t: t, v: v))
         case ("phase_compositions", false):
             let n = Int(r.next())
@@ -91,115 +111,151 @@ enum ReplayTable {
             return flatten(try phaseCompositions(z: z, k: k, v: v))
         case ("tangent_plane_distance", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let w = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
+            _ = n
             return flatten(try tangentPlaneDistance(mixture: mixture, z: z, w: w, t: t, p: p))
         case ("tangent_plane_distance", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let w = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
+            _ = n
             return flatten(try tangentPlaneDistance(mixture: mixture, z: z, w: w, t: t, p: p))
         case ("stability_test", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
+            _ = n
             return flatten(try stabilityTest(mixture: mixture, z: z, t: t, p: p))
         case ("stability_test", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
+            _ = n
             return flatten(try stabilityTest(mixture: mixture, z: z, t: t, p: p))
         case ("pt_flash", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
+            _ = n
             return flatten(try ptFlash(mixture: mixture, z: z, t: t, p: p))
         case ("pt_flash", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
+            _ = n
             return flatten(try ptFlash(mixture: mixture, z: z, t: t, p: p))
         case ("pt_flash_stable", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
+            _ = n
             return flatten(try ptFlashStable(mixture: mixture, z: z, t: t, p: p))
         case ("pt_flash_stable", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
+            _ = n
             return flatten(try ptFlashStable(mixture: mixture, z: z, t: t, p: p))
         case ("mixture_pressure_alpha", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let forms = r.array(Double.self, n)
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let v = Double(r.next())
+            _ = n
             return flatten(try mixturePressureAlpha(mixture: mixture, forms: forms, x: x, t: t, v: v))
         case ("mixture_pressure_alpha", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let forms = r.array(Float.self, n)
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let v = Float(r.next())
+            _ = n
             return flatten(try mixturePressureAlpha(mixture: mixture, forms: forms, x: x, t: t, v: v))
         case ("mixture_z_alpha", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let forms = r.array(Double.self, n)
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let phase = try Phase(code: Int32(r.next()))
+            _ = n
             return flatten(try mixtureZAlpha(mixture: mixture, forms: forms, x: x, t: t, p: p, phase: phase))
         case ("mixture_z_alpha", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let forms = r.array(Float.self, n)
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let phase = try Phase(code: Int32(r.next()))
+            _ = n
             return flatten(try mixtureZAlpha(mixture: mixture, forms: forms, x: x, t: t, p: p, phase: phase))
         case ("mixture_ln_phi_alpha", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let forms = r.array(Double.self, n)
             let x = r.array(Double.self, n)
             let t = Double(r.next())
             let p = Double(r.next())
             let phase = try Phase(code: Int32(r.next()))
+            _ = n
             return flatten(try mixtureLnPhiAlpha(mixture: mixture, forms: forms, x: x, t: t, p: p, phase: phase))
         case ("mixture_ln_phi_alpha", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let forms = r.array(Float.self, n)
             let x = r.array(Float.self, n)
             let t = Float(r.next())
             let p = Float(r.next())
             let phase = try Phase(code: Int32(r.next()))
+            _ = n
             return flatten(try mixtureLnPhiAlpha(mixture: mixture, forms: forms, x: x, t: t, p: p, phase: phase))
         case ("mixture_check", false):
             let mixture = try r.mixture()
+            let n = mixture.count
+            _ = n
             return flatten(try mixtureCheck(mixture: mixture))
         case ("mixture_check", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
+            _ = n
             return flatten(try mixtureCheck(mixture: mixture))
         case ("mixture_params", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
+            _ = n
             return flatten(try mixtureParams(mixture: mixture, x: x, t: t))
         case ("mixture_params", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
+            _ = n
             return flatten(try mixtureParams(mixture: mixture, x: x, t: t))
         case ("z_roots", false):
             let family = try Family(code: Int32(r.next()))
@@ -347,13 +403,17 @@ enum ReplayTable {
             return flatten(try lnPhiShift(c: c, t: t, p: p))
         case ("mixture_d2a_dt2", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
+            _ = n
             return flatten(try mixtureD2aDt2(mixture: mixture, x: x, t: t))
         case ("mixture_d2a_dt2", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
+            _ = n
             return flatten(try mixtureD2aDt2(mixture: mixture, x: x, t: t))
         case ("wilson_bubble_pressure", false):
             let n = Int(r.next())
@@ -487,26 +547,35 @@ enum ReplayTable {
             return flatten(try saturationTemperature(family: family, comp: comp, p: p))
         case ("bubble_pressure", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let x = r.array(Double.self, n)
             let t = Double(r.next())
+            _ = n
             return flatten(try bubblePressure(mixture: mixture, x: x, t: t))
         case ("bubble_pressure", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let x = r.array(Float.self, n)
             let t = Float(r.next())
+            _ = n
             return flatten(try bubblePressure(mixture: mixture, x: x, t: t))
         case ("dew_pressure", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let y = r.array(Double.self, n)
             let t = Double(r.next())
+            _ = n
             return flatten(try dewPressure(mixture: mixture, y: y, t: t))
         case ("dew_pressure", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let y = r.array(Float.self, n)
             let t = Float(r.next())
+            _ = n
             return flatten(try dewPressure(mixture: mixture, y: y, t: t))
         case ("ph_flash", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let coefficients = r.array(Double.self, n)
             let reference = r.array(Double.self, n)
@@ -514,9 +583,11 @@ enum ReplayTable {
             let target = Double(r.next())
             let tMin = Double(r.next())
             let tMax = Double(r.next())
+            _ = n
             return flatten(try phFlash(mixture: mixture, z: z, coefficients: coefficients, reference: reference, p: p, target: target, tMin: tMin, tMax: tMax))
         case ("ph_flash", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let coefficients = r.array(Float.self, n)
             let reference = r.array(Float.self, n)
@@ -524,9 +595,11 @@ enum ReplayTable {
             let target = Float(r.next())
             let tMin = Float(r.next())
             let tMax = Float(r.next())
+            _ = n
             return flatten(try phFlash(mixture: mixture, z: z, coefficients: coefficients, reference: reference, p: p, target: target, tMin: tMin, tMax: tMax))
         case ("ps_flash", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let coefficients = r.array(Double.self, n)
             let reference = r.array(Double.self, n)
@@ -534,9 +607,11 @@ enum ReplayTable {
             let target = Double(r.next())
             let tMin = Double(r.next())
             let tMax = Double(r.next())
+            _ = n
             return flatten(try psFlash(mixture: mixture, z: z, coefficients: coefficients, reference: reference, p: p, target: target, tMin: tMin, tMax: tMax))
         case ("ps_flash", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let coefficients = r.array(Float.self, n)
             let reference = r.array(Float.self, n)
@@ -544,26 +619,35 @@ enum ReplayTable {
             let target = Float(r.next())
             let tMin = Float(r.next())
             let tMax = Float(r.next())
+            _ = n
             return flatten(try psFlash(mixture: mixture, z: z, coefficients: coefficients, reference: reference, p: p, target: target, tMin: tMin, tMax: tMax))
         case ("critical_point", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
+            _ = n
             return flatten(try criticalPoint(mixture: mixture, z: z))
         case ("critical_point", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
+            _ = n
             return flatten(try criticalPoint(mixture: mixture, z: z))
         case ("critical_point_from", false):
             let mixture = try r.mixture()
+            let n = mixture.count
             let z = r.array(Double.self, n)
             let tGuess = Double(r.next())
             let vGuess = Double(r.next())
+            _ = n
             return flatten(try criticalPointFrom(mixture: mixture, z: z, tGuess: tGuess, vGuess: vGuess))
         case ("critical_point_from", true):
             let mixture = try r.mixtureF32()
+            let n = mixture.count
             let z = r.array(Float.self, n)
             let tGuess = Float(r.next())
             let vGuess = Float(r.next())
+            _ = n
             return flatten(try criticalPointFrom(mixture: mixture, z: z, tGuess: tGuess, vGuess: vGuess))
         default: return nil
         }

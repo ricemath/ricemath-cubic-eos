@@ -272,6 +272,7 @@ def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
         plan.args.append("mp")
         plan.mixture = True
         plan.decode.append(f"let {name} = try r.mixture{suffix}()")
+        plan.decode.append(f"let n = {name}.count")
     elif target.startswith("rm_cubiceos_component") and target.endswith("_u"):
         plan.sig.append(f"{name}: MeasuredComponent{suffix}")
         plan.pre.append(f"var c_{name} = {name}.c")
@@ -463,7 +464,7 @@ def render_function(plan: Plan) -> str:
     call = f"{func.cname}({', '.join([*plan.args, '&detail'])})"
     status = f"mixture.withC {{ mp in {call} }}" if plan.mixture else call
     lines = [f"/// Calls `{func.cname}`.",
-             f"public func {func.swift_name}{'Propagate' if func.propagate else ''}"
+             f"public func {func.swift_name}"
              f"({', '.join(plan.sig)}) throws -> {plan.ret} {{"]
     lines += [f"    {line}" for line in plan.pre]
     lines += ["    var detail = rm_cubiceos_error_detail()", f"    let status = {status}",
@@ -790,8 +791,8 @@ def render_uncertain_replay(plans: list[Plan]) -> str:
                   "f3": "a.f3", "phase": "a.phase", "value": "a.value", "stdDev": "a.stdDev",
                   "corr": "nil"}
         args = ", ".join(f"{label}: {values[label]}" for label in labels)
-        out.append(f'        case "{func.base}":')
-        out.append(f"            return try {func.swift_name}Propagate({args})")
+        out.append(f'        case "{func.base.removesuffix("_propagate")}":')
+        out.append(f"            return try {func.swift_name}({args})")
     out += ["        default: return nil", "        }", "    }", "}\n"]
     return "\n".join(out)
 
@@ -834,15 +835,10 @@ def render_table(funcs: list[CFunc], sections: dict[str, tuple[str, str]]) -> st
     """Write the function table: one line for each function."""
     groups: dict[str, list[CFunc]] = {}
     for func in funcs:
-        key = func.swift_name + ("Propagate" if func.propagate else "")
-        groups.setdefault(camel(func.base) if not func.propagate else key, []).append(func)
+        groups.setdefault(camel(func.base.removesuffix("_propagate")), []).append(func)
     rows = ["| Function | Forms | Inputs, with units | Result, with unit |", "|---|---|---|---|"]
     for name in sorted(groups):
-        lookup = name.removesuffix("Propagate")
-        inputs, output = sections.get(lookup, ("see the page of the function", "see the page"))
-        if name.endswith("Propagate"):
-            inputs = f"{cell(inputs)}, with a standard deviation for each input"
-            output = f"{cell(output)}, with standard deviation, note and gradient"
+        inputs, output = sections.get(name, ("see the page of the function", "see the page"))
         rows.append(f"| `{name}` | {forms(groups[name])} | {cell(inputs)} | {cell(output)} |")
     return "\n".join(rows)
 

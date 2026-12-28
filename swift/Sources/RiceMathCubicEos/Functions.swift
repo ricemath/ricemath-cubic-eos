@@ -1075,7 +1075,7 @@ public func criticalPointFrom(mixture: MixtureF32, z: [Float], tGuess: Float, vG
 }
 
 /// Calls `rm_cubiceos_m_factor_propagate`.
-public func mFactorPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func mFactorPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1089,7 +1089,7 @@ public func mFactorPropagatePropagate(family: Family, value: [Double], stdDev: [
 }
 
 /// Calls `rm_cubiceos_m_factor_propagate_f32`.
-public func mFactorPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func mFactorPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1103,7 +1103,7 @@ public func mFactorPropagatePropagate(family: Family, value: [Float], stdDev: [F
 }
 
 /// Calls `rm_cubiceos_alpha_propagate`.
-public func alphaPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func alphaPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1117,7 +1117,7 @@ public func alphaPropagatePropagate(family: Family, value: [Double], stdDev: [Do
 }
 
 /// Calls `rm_cubiceos_alpha_propagate_f32`.
-public func alphaPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func alphaPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1131,7 +1131,7 @@ public func alphaPropagatePropagate(family: Family, value: [Float], stdDev: [Flo
 }
 
 /// Calls `rm_cubiceos_pure_a_propagate`.
-public func pureAPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func pureAPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1145,7 +1145,7 @@ public func pureAPropagatePropagate(family: Family, value: [Double], stdDev: [Do
 }
 
 /// Calls `rm_cubiceos_pure_a_propagate_f32`.
-public func pureAPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func pureAPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1159,7 +1159,7 @@ public func pureAPropagatePropagate(family: Family, value: [Float], stdDev: [Flo
 }
 
 /// Calls `rm_cubiceos_pure_da_dt_propagate`.
-public func pureDaDtPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func pureDaDtPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1173,7 +1173,7 @@ public func pureDaDtPropagatePropagate(family: Family, value: [Double], stdDev: 
 }
 
 /// Calls `rm_cubiceos_pure_da_dt_propagate_f32`.
-public func pureDaDtPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func pureDaDtPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1187,7 +1187,7 @@ public func pureDaDtPropagatePropagate(family: Family, value: [Float], stdDev: [
 }
 
 /// Calls `rm_cubiceos_pure_b_propagate`.
-public func pureBPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func pureBPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1201,7 +1201,7 @@ public func pureBPropagatePropagate(family: Family, value: [Double], stdDev: [Do
 }
 
 /// Calls `rm_cubiceos_pure_b_propagate_f32`.
-public func pureBPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func pureBPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1215,7 +1215,7 @@ public func pureBPropagatePropagate(family: Family, value: [Float], stdDev: [Flo
 }
 
 /// Calls `rm_cubiceos_wilson_k_propagate`.
-public func wilsonKPropagatePropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func wilsonKPropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1229,7 +1229,7 @@ public func wilsonKPropagatePropagate(value: [Double], stdDev: [Double], corr: [
 }
 
 /// Calls `rm_cubiceos_wilson_k_propagate_f32`.
-public func wilsonKPropagatePropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func wilsonKPropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1243,7 +1243,7 @@ public func wilsonKPropagatePropagate(value: [Float], stdDev: [Float], corr: [[F
 }
 
 /// Calls `rm_cubiceos_wilson_ln_k_propagate`.
-public func wilsonLnKPropagatePropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func wilsonLnKPropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1257,7 +1257,7 @@ public func wilsonLnKPropagatePropagate(value: [Double], stdDev: [Double], corr:
 }
 
 /// Calls `rm_cubiceos_wilson_ln_k_propagate_f32`.
-public func wilsonLnKPropagatePropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func wilsonLnKPropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1271,7 +1271,7 @@ public func wilsonLnKPropagatePropagate(value: [Float], stdDev: [Float], corr: [
 }
 
 /// Calls `rm_cubiceos_wilson_pressure_propagate`.
-public func wilsonPressurePropagatePropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func wilsonPressurePropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1285,7 +1285,7 @@ public func wilsonPressurePropagatePropagate(value: [Double], stdDev: [Double], 
 }
 
 /// Calls `rm_cubiceos_wilson_pressure_propagate_f32`.
-public func wilsonPressurePropagatePropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func wilsonPressurePropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1299,7 +1299,7 @@ public func wilsonPressurePropagatePropagate(value: [Float], stdDev: [Float], co
 }
 
 /// Calls `rm_cubiceos_ln_phi_shift_propagate`.
-public func lnPhiShiftPropagatePropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func lnPhiShiftPropagate(value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1313,7 +1313,7 @@ public func lnPhiShiftPropagatePropagate(value: [Double], stdDev: [Double], corr
 }
 
 /// Calls `rm_cubiceos_ln_phi_shift_propagate_f32`.
-public func lnPhiShiftPropagatePropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func lnPhiShiftPropagate(value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1327,7 +1327,7 @@ public func lnPhiShiftPropagatePropagate(value: [Float], stdDev: [Float], corr: 
 }
 
 /// Calls `rm_cubiceos_z_roots_propagate`.
-public func zRootsPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func zRootsPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1341,7 +1341,7 @@ public func zRootsPropagatePropagate(family: Family, value: [Double], stdDev: [D
 }
 
 /// Calls `rm_cubiceos_z_roots_propagate_f32`.
-public func zRootsPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func zRootsPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1355,7 +1355,7 @@ public func zRootsPropagatePropagate(family: Family, value: [Float], stdDev: [Fl
 }
 
 /// Calls `rm_cubiceos_z_phase_propagate`.
-public func zPhasePropagatePropagate(family: Family, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func zPhasePropagate(family: Family, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1369,7 +1369,7 @@ public func zPhasePropagatePropagate(family: Family, phase: Phase, value: [Doubl
 }
 
 /// Calls `rm_cubiceos_z_phase_propagate_f32`.
-public func zPhasePropagatePropagate(family: Family, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func zPhasePropagate(family: Family, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1383,7 +1383,7 @@ public func zPhasePropagatePropagate(family: Family, phase: Phase, value: [Float
 }
 
 /// Calls `rm_cubiceos_alpha_derivs_propagate`.
-public func alphaDerivsPropagatePropagate(form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func alphaDerivsPropagate(form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1397,7 +1397,7 @@ public func alphaDerivsPropagatePropagate(form: Int32, f1: Double, f2: Double, f
 }
 
 /// Calls `rm_cubiceos_alpha_derivs_propagate_f32`.
-public func alphaDerivsPropagatePropagate(form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func alphaDerivsPropagate(form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1411,7 +1411,7 @@ public func alphaDerivsPropagatePropagate(form: Int32, f1: Float, f2: Float, f3:
 }
 
 /// Calls `rm_cubiceos_pure_a_derivs_propagate`.
-public func pureADerivsPropagatePropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func pureADerivsPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1425,7 +1425,7 @@ public func pureADerivsPropagatePropagate(family: Family, form: Int32, f1: Doubl
 }
 
 /// Calls `rm_cubiceos_pure_a_derivs_propagate_f32`.
-public func pureADerivsPropagatePropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func pureADerivsPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1439,7 +1439,7 @@ public func pureADerivsPropagatePropagate(family: Family, form: Int32, f1: Float
 }
 
 /// Calls `rm_cubiceos_pressure_alpha_propagate`.
-public func pressureAlphaPropagatePropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func pressureAlphaPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1453,7 +1453,7 @@ public func pressureAlphaPropagatePropagate(family: Family, form: Int32, f1: Dou
 }
 
 /// Calls `rm_cubiceos_pressure_alpha_propagate_f32`.
-public func pressureAlphaPropagatePropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func pressureAlphaPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1467,7 +1467,7 @@ public func pressureAlphaPropagatePropagate(family: Family, form: Int32, f1: Flo
 }
 
 /// Calls `rm_cubiceos_z_alpha_propagate`.
-public func zAlphaPropagatePropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func zAlphaPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1481,7 +1481,7 @@ public func zAlphaPropagatePropagate(family: Family, form: Int32, f1: Double, f2
 }
 
 /// Calls `rm_cubiceos_z_alpha_propagate_f32`.
-public func zAlphaPropagatePropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func zAlphaPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1495,7 +1495,7 @@ public func zAlphaPropagatePropagate(family: Family, form: Int32, f1: Float, f2:
 }
 
 /// Calls `rm_cubiceos_ln_phi_alpha_propagate`.
-public func lnPhiAlphaPropagatePropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func lnPhiAlphaPropagate(family: Family, form: Int32, f1: Double, f2: Double, f3: Double, phase: Phase, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1509,7 +1509,7 @@ public func lnPhiAlphaPropagatePropagate(family: Family, form: Int32, f1: Double
 }
 
 /// Calls `rm_cubiceos_ln_phi_alpha_propagate_f32`.
-public func lnPhiAlphaPropagatePropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func lnPhiAlphaPropagate(family: Family, form: Int32, f1: Float, f2: Float, f3: Float, phase: Phase, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1523,7 +1523,7 @@ public func lnPhiAlphaPropagatePropagate(family: Family, form: Int32, f1: Float,
 }
 
 /// Calls `rm_cubiceos_saturation_pressure_propagate`.
-public func saturationPressurePropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func saturationPressurePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1537,7 +1537,7 @@ public func saturationPressurePropagatePropagate(family: Family, value: [Double]
 }
 
 /// Calls `rm_cubiceos_saturation_pressure_propagate_f32`.
-public func saturationPressurePropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func saturationPressurePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1551,7 +1551,7 @@ public func saturationPressurePropagatePropagate(family: Family, value: [Float],
 }
 
 /// Calls `rm_cubiceos_saturation_z_propagate`.
-public func saturationZPropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func saturationZPropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1565,7 +1565,7 @@ public func saturationZPropagatePropagate(family: Family, value: [Double], stdDe
 }
 
 /// Calls `rm_cubiceos_saturation_z_propagate_f32`.
-public func saturationZPropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func saturationZPropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
@@ -1579,7 +1579,7 @@ public func saturationZPropagatePropagate(family: Family, value: [Float], stdDev
 }
 
 /// Calls `rm_cubiceos_saturation_temperature_propagate`.
-public func saturationTemperaturePropagatePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
+public func saturationTemperaturePropagate(family: Family, value: [Double], stdDev: [Double], corr: [[Double]]? = nil) throws -> [Uncertain] {
     let count = value.count
     let flatCorr: [Double]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Double](repeating: 0, count: 1)
@@ -1593,7 +1593,7 @@ public func saturationTemperaturePropagatePropagate(family: Family, value: [Doub
 }
 
 /// Calls `rm_cubiceos_saturation_temperature_propagate_f32`.
-public func saturationTemperaturePropagatePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
+public func saturationTemperaturePropagate(family: Family, value: [Float], stdDev: [Float], corr: [[Float]]? = nil) throws -> [UncertainF32] {
     let count = value.count
     let flatCorr: [Float]? = corr.map { $0.flatMap { $0 } }
     var outValue = [Float](repeating: 0, count: 1)
