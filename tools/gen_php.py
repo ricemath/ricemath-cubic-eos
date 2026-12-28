@@ -160,8 +160,8 @@ def camel(text: str) -> str:
 def base_name(name: str) -> str:
     """Return the function name without the prefix and the form endings."""
     base = name.removeprefix(PREFIX)
-    for ending in ("_u", "_propagate", "_f32"):
-        for _ in range(3):
+    for _ in range(3):
+        for ending in ("_u", "_f32", "_propagate"):
             base = base.removesuffix(ending)
     return base
 
@@ -210,28 +210,31 @@ def out_size(function: str, name: str) -> str:
 def classify_pointer(function: CFunction, index: int, structs: dict) -> list | None:
     """Return the argument token of a pointer parameter, or None when it is not known."""
     param = function.params[index]
-    short = base_name(function.name)
-    after = function.params[index + 1] if index + 1 < len(function.params) else None
-    ctype = param.ctype
     if function.name.endswith(("_propagate", "_propagate_f32")):
         return propagate_token(param)
+    ctype = param.ctype
     if ctype.startswith("rm_cubiceos_mixture"):
-        return ["mixture", ctype, ctype.replace("mixture", "component"), REAL_TYPES[ "_f32" in ctype]]
-    if ctype.startswith("rm_cubiceos_component"):
-        if "_u" in ctype[len("rm_cubiceos_component"):] or ctype.endswith("_u"):
-            return ["mcomp", ctype]
-        has_len = after is not None and after.name.endswith("_len")
-        return ["comps", ctype, param.name] if has_len else ["comp", ctype]
-    if ctype.startswith("rm_measured_out"):
-        return ["mout", ctype, param.name, OUT_COUNT.get(short, 1)]
+        return ["mixture", ctype, ctype.replace("mixture", "component"), REAL_TYPES["_f32" in ctype]]
+    if ctype.startswith(("rm_cubiceos_component", "rm_measured_out")):
+        return component_token(function, index)
     if ctype in structs:
-        fields = structs[ctype]
-        if param.const:
-            return ["sin", ctype, param.name, fields]
-        return ["outs", ctype, param.name, fields]
+        return ["sin" if param.const else "outs", ctype, param.name, structs[ctype]]
     if ctype in REAL_TYPES:
-        return real_pointer(function, index, short)
+        return real_pointer(function, index, base_name(function.name))
     return None
+
+
+def component_token(function: CFunction, index: int) -> list:
+    """Return the token of a pointer to a component or to measured outputs."""
+    param = function.params[index]
+    ctype = param.ctype
+    if ctype.startswith("rm_measured_out"):
+        return ["mout", ctype, param.name, OUT_COUNT.get(base_name(function.name), 1)]
+    if ctype.endswith("_u"):
+        return ["mcomp", ctype]
+    after = function.params[index + 1] if index + 1 < len(function.params) else None
+    has_len = after is not None and after.name.endswith("_len")
+    return ["comps", ctype, param.name] if has_len else ["comp", ctype]
 
 
 def real_pointer(function: CFunction, index: int, short: str) -> list:
@@ -258,7 +261,7 @@ def propagate_token(param: Param) -> list | None:
 def classify(function: CFunction, structs: dict) -> list | None:
     """Return the token list of a function, or None when a parameter has an unknown shape."""
     tokens: list = []
-    for index, param in enumerate(function.params):
+    for index in range(len(function.params)):
         token = classify_param(function, index, structs)
         if token is None:
             return None
@@ -311,16 +314,12 @@ def php_return(function: CFunction, tokens: list) -> str:
     outs = [t for t in tokens if t[0] in OUT_KINDS]
     if any(t[0] == "pout" for t in outs):
         return "Propagated"
-    if not outs:
-        return "void"
-    if len(outs) > 1:
-        return "Result"
-    kind = outs[0][0]
-    if kind == "out1":
-        return "float" if outs[0][3] == 1 else "array"
-    if kind == "mout":
-        return "UncertainResult" if outs[0][3] == 1 else "array"
-    return "array" if kind == "outr" else "Result"
+    if len(outs) != 1:
+        return "void" if not outs else "Result"
+    kind, many = outs[0][0], outs[0][-1] != 1
+    types = {"out1": "array" if many else "float", "outr": "array", "outs": "Result",
+             "mout": "array" if many else "UncertainResult"}
+    return types[kind]
 
 
 OUT_KINDS = ("out1", "outr", "outs", "mout", "pout")
@@ -481,8 +480,8 @@ def render_sections(wrappers: list[Wrapper], blocks: dict[str, str]) -> str:
         if wrapper is None:
             continue
         out.append(f"### {heading}\n\n**PHP:** `Cubiceos::{signature(wrapper)}`\n")
-        for label in ("In plain words", "Inputs", "Result", "It fails when", "Method"):
-            out.append(f"**{label}:** {labelled(body, label)}\n")
+        labels = ("In plain words", "Inputs", "Result", "It fails when", "Method")
+        out.extend(f"**{label}:** {labelled(body, label)}\n" for label in labels)
     return "\n".join(out)
 
 
