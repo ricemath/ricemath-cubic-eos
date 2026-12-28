@@ -1,0 +1,6 @@
+module CRiceMathCubicEos [system] {
+    header "../../../capi/include/ricemath_cubiceos.h"
+    header "../../../capi/include/ricemath_cubic_eos_uncertain.h"
+    link "ricemath_cubic_eos_capi"
+    export *
+}
