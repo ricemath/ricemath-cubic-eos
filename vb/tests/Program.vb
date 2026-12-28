@@ -67,9 +67,17 @@ Module Program
         Return part
     End Function
 
+    ' The first number is a family only for some functions; others start with a temperature.
+    Private Function FamilyOf(a As Double()) As Family
+        If a.Length > 0 AndAlso a(0) >= 0.0 AndAlso a(0) <= 3.0 Then
+            Return CType(CInt(a(0)), Family)
+        End If
+        Return Family.VanDerWaals
+    End Function
+
     ' The forms: numbers only (ZPhase), array (RachfordRice), structure (ZRoots, PureA with a Component).
     Private Function Call64([function] As Integer, a As Double()) As Double()
-        Dim family As Family = If(a.Length > 0, CType(CInt(a(0)), Family), Family.VanDerWaals)
+        Dim family As Family = FamilyOf(a)
         Select Case [function]
             Case 4
                 Return {CubicEos.PureA(family, New Component(Of Double)(a(1), a(2), a(3)), a(4))}
@@ -95,7 +103,7 @@ Module Program
     ' The Single form.
     Private Function Call32([function] As Integer, d As Double()) As Double()
         Dim a As Single() = d.Select(Function(v) CSng(v)).ToArray()
-        Dim family As Family = If(a.Length > 0, CType(CInt(a(0)), Family), Family.VanDerWaals)
+        Dim family As Family = FamilyOf(a)
         Select Case [function]
             Case 3
                 Return {CDbl(CubicEos.Alpha(family, a(1), a(2)))}
