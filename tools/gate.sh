@@ -984,6 +984,9 @@ awk '/^```csharp$/ { block=1; next } block && /^```$/ { exit } block { print }' 
 bash csharp/pack.sh linux-x64 "$PWD/target/release/libricemath_cubic_eos_capi.so" target/csharp/fixture_results.tsv
 grep -q 'tags: \["v\*"\]' .github/workflows/nuget.yml || fail "nuget.yml must publish on a v* tag only"
 if grep -Eq 'uses:[[:space:]]+ricemath/' .github/workflows/nuget.yml; then fail "nuget.yml names a workflow of another repository"; fi
+grep -q 'branches: \["nuget/\*\*"\]' .github/workflows/nuget.yml || fail "nuget.yml must start on a push to nuget/**"
+if grep -Eq 'NUGET_API_KEY|^  publish:|nuget push|environment: nuget' .github/workflows/nuget.yml; then fail "nuget.yml must publish nothing and hold no NuGet key"; fi
+grep -q 'name: nuget-package' .github/workflows/nuget.yml || fail "nuget.yml must upload the artifact nuget-package"
 
 # R: build and install the package from r/ into a temporary library against the C library, then run testthat.
 step "R: install r/ into a temporary library and run all testthat tests"

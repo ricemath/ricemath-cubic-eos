@@ -1,11 +1,13 @@
-# Publishes csharp/src/ as the NuGet package RiceMath.CubicEos, with the C library for each platform.
-# A tag v<version> publishes from the environment nuget. A manual run builds and tests only.
+# Builds and tests the NuGet package RiceMath.CubicEos, with the C library for each platform.
+# It publishes nothing: ricemath/ricemath-publish uploads the artifact nuget-package.
+# A tag v<version> or a push to nuget/** builds and tests; a manual run does the same.
 # The package has the C library in runtimes/<rid>/native/ for linux-x64, linux-arm64, osx-x64, osx-arm64
 # and win-x64. win-arm64 is not built (the C archives workflow has no such target).
 name: nuget
 on:
   push:
     tags: ["v*"]
+    branches: ["nuget/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -109,30 +111,3 @@ jobs:
         run: |
           dotnet --version
           bash csharp/replay-package.sh target/csharp/fixture_results.tsv
-  publish:
-    needs: replay
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
-    runs-on: ubuntu-24.04
-    environment: nuget
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: nuget-package
-          path: target/csharp/pkg
-      - name: Publish to NuGet unless this version is there
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if test -z "${NUGET_API_KEY}"; then
-            echo "::error::the secret NUGET_API_KEY is not set in the environment nuget; nothing was published"
-            exit 1
-          fi
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.cubiceos/${version}/ricemath.cubiceos.nuspec")
-          if test "${status}" = "200"; then
-            echo "RiceMath.CubicEos ${version} is already on NuGet; nothing to do"
-            exit 0
-          fi
-          dotnet nuget push "target/csharp/pkg/RiceMath.CubicEos.${version}.nupkg" \
-            --api-key "${NUGET_API_KEY}" --source https://api.nuget.org/v3/index.json --skip-duplicate
