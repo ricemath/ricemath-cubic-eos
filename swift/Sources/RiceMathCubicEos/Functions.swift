@@ -524,7 +524,7 @@ public func omegaA(family: Family) throws -> Double {
 }
 
 /// Calls `rm_cubiceos_omega_a_f32`.
-public func omegaA(family: Family) throws -> Float {
+public func omegaAF32(family: Family) throws -> Float {
     var out: Float = 0
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_omega_a_f32(family.rawValue, &out, &detail)
@@ -542,7 +542,7 @@ public func omegaB(family: Family) throws -> Double {
 }
 
 /// Calls `rm_cubiceos_omega_b_f32`.
-public func omegaB(family: Family) throws -> Float {
+public func omegaBF32(family: Family) throws -> Float {
     var out: Float = 0
     var detail = rm_cubiceos_error_detail()
     let status = rm_cubiceos_omega_b_f32(family.rawValue, &out, &detail)

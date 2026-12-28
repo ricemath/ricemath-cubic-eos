@@ -172,6 +172,7 @@ class Plan:
     expr: str = ""
     decode: list[str] = field(default_factory=list)
     replay: bool = True
+    name: str = ""
 
 
 def fail(text: str) -> None:
@@ -244,7 +245,7 @@ def plan_scalar(plan: Plan, param: CParam, single: bool) -> None:
     if ctype == "int32_t" and name in ENUMS:
         plan.sig.append(f"{name}: {ENUMS[name]}")
         plan.args.append(f"{name}.rawValue")
-        plan.decode.append(f"let {name} = try {ENUMS[name]}(code: Int32(r.next()))")
+        plan.decode.append(f"let {name} = try r.enumValue({ENUMS[name]}.self)")
     elif ctype == "int32_t":
         plan.sig.append(f"{name}: Int32")
         plan.args.append(name)
@@ -272,7 +273,7 @@ def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
         plan.args.append("mp")
         plan.mixture = True
         plan.decode.append(f"let {name} = try r.mixture{suffix}()")
-        plan.decode.append(f"let n = {name}.count")
+        plan.decode.append(f"let n = {name}.comps.count")
     elif target.startswith("rm_cubiceos_component") and target.endswith("_u"):
         plan.sig.append(f"{name}: MeasuredComponent{suffix}")
         plan.pre.append(f"var c_{name} = {name}.c")
@@ -350,7 +351,7 @@ def plan_output(plan: Plan, param: CParam, single: bool) -> None:
 
 def plan_function(func: CFunc) -> Plan:
     """Make the plan of one wrapper from the C signature."""
-    plan = Plan(func)
+    plan = Plan(func, name=func.swift_name)
     single = func.single
     params = [p for p in func.params if p.ctype != "rm_cubiceos_error_detail *"]
     names = {p.name: p.sname for p in params if p.is_pointer}
@@ -370,7 +371,9 @@ def plan_function(func: CFunc) -> Plan:
             plan_output(plan, param, single)
     plan.pre = [re.sub(r"\{N:(\w+)\}", lambda m: length_of(func, m[1]), line)
                 for line in plan.pre]
-    if plan.sig and plan.sig[0].split(": ")[1].startswith("["):
+    if func.single and not any(t in text for text in plan.sig for t in ("Float", "F32")):
+        plan.name += "F32"
+    if plan.decode and ".array(" in plan.decode[0]:
         plan.decode.insert(0, "let n = Int(r.next())")
     if any(line.startswith("let n =") for line in plan.decode):
         plan.decode.append("_ = n")
@@ -428,7 +431,7 @@ def finish_result(plan: Plan) -> None:
 
 def plan_propagate(func: CFunc, params: list[CParam]) -> Plan:
     """Make the plan of a propagate wrapper."""
-    plan = Plan(func)
+    plan = Plan(func, name=func.swift_name)
     single = func.single
     real = "Float" if single else "Double"
     suffix = "F32" if single else ""
@@ -464,7 +467,7 @@ def render_function(plan: Plan) -> str:
     call = f"{func.cname}({', '.join([*plan.args, '&detail'])})"
     status = f"mixture.withC {{ mp in {call} }}" if plan.mixture else call
     lines = [f"/// Calls `{func.cname}`.",
-             f"public func {func.swift_name}"
+             f"public func {plan.name}"
              f"({', '.join(plan.sig)}) throws -> {plan.ret} {{"]
     lines += [f"    {line}" for line in plan.pre]
     lines += ["    var detail = rm_cubiceos_error_detail()", f"    let status = {status}",
@@ -750,7 +753,7 @@ def decode_call(plan: Plan) -> str:
     labels = [item.split(":")[0] for item in plan.sig]
     args = ", ".join(f"{label}: {label}" for label in labels)
     lines = [f"            {line}" for line in plan.decode]
-    lines.append(f"            return flatten(try {plan.func.swift_name}({args}))")
+    lines.append(f"            return flatten(try {plan.name}({args}))")
     return "\n".join(lines)
 
 
