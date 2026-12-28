@@ -312,7 +312,7 @@ def php_return(function: CFunction, tokens: list) -> str:
     """Return the PHP return type of a wrapper."""
     if function.returns != "int32_t":
         return "string"
-    outs = [t for t in tokens if t[0] in OUT_KINDS]
+    outs = [t for t in tokens if t[0] in OUT_KINDS and t[2:3] != ["work"]]
     if any(t[0] == "pout" for t in outs):
         return "Propagated"
     if len(outs) != 1:

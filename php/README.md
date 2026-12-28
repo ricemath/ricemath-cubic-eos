@@ -316,7 +316,7 @@ The table has one line for each function. The `float` and uncertain forms share 
 
 ### mixture_d2a_dt2
 
-**PHP:** `Cubiceos::mixtureD2aDt2(Mixture $mixture, array $x, float $t): Result`
+**PHP:** `Cubiceos::mixtureD2aDt2(Mixture $mixture, array $x, float $t): float`
 
 **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
 

@@ -23,7 +23,7 @@ function parseBits(string $text): array
         return [];
     }
 
-    return array_map(static fn (string $h): float => unpack('d', pack('P', (int) hexdec($h)))[1], explode(',', $text));
+    return array_map(static fn (string $h): float => unpack('E', (string) hex2bin(str_pad($h, 16, '0', STR_PAD_LEFT)))[1], explode(',', $text));
 }
 
 /** Decode the inputs of one call, in the order of the parameters, as the Java replay does. */

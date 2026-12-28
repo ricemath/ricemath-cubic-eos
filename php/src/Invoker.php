@@ -266,7 +266,9 @@ final class Invoker
             $count = $this->size($token[3]);
             $data = $this->ffi->new($token[1] . '[' . max(1, $count) . ']');
             $this->last = $count;
-            $this->outs[] = [$kind, $token[2], [$data, $count]];
+            if ($token[2] !== 'work') {
+                $this->outs[] = [$kind, $token[2], [$data, $count]];
+            }
             $this->c[] = $data;
         } elseif ($kind === 'out1') {
             $data = $this->ffi->new($token[1] . '[8]');

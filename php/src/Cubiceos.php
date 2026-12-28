@@ -874,13 +874,13 @@ final class Cubiceos
     }
 
     /** Call `rm_cubiceos_mixture_d2a_dt2` of the C library. */
-    public static function mixtureD2aDt2(Mixture $mixture, array $x, float $t): Result
+    public static function mixtureD2aDt2(Mixture $mixture, array $x, float $t): float
     {
         return Invoker::call(self::SPECS['rm_cubiceos_mixture_d2a_dt2'], [$mixture, $x, $t]);
     }
 
     /** Call `rm_cubiceos_mixture_d2a_dt2_f32` of the C library. */
-    public static function mixtureD2aDt2F32(Mixture $mixture, array $x, float $t): Result
+    public static function mixtureD2aDt2F32(Mixture $mixture, array $x, float $t): float
     {
         return Invoker::call(self::SPECS['rm_cubiceos_mixture_d2a_dt2_f32'], [$mixture, $x, $t]);
     }
