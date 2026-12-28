@@ -85,9 +85,14 @@ private fun coverage() {
     val wrappers = wrapperFunctions()
     var failures = 0
     for (fn in functions) {
-        val f32 = fn.endsWith("_f32")
-        val base = camel((if (f32) fn.dropLast(4) else fn).removePrefix("rm_cubiceos_"))
-        val found = wrappers.any { (it.name == base || it.name == base + "F32") && (it.f32 == f32 || base == "version") }
+        val uncertain = fn.endsWith("_u") && !fn.endsWith("_f32_u")
+        val f32 = fn.endsWith("_f32") || fn.endsWith("_f32_u")
+        val stem = if (uncertain) fn.dropLast(2) else fn
+        val base = camel((if (f32) stem.replace("_f32", "") else stem).removePrefix("rm_cubiceos_"))
+        val found = wrappers.any {
+            (it.name == base || it.name == base + "F32") &&
+                (if (uncertain) it.signature.contains("Measured") else (it.f32 == f32 || base == "version"))
+        }
         if (!found && fn !in reasons) {
             System.err.println("no Kotlin call and no line in kotlin/not-in-this-package.tsv: $fn")
             failures++
