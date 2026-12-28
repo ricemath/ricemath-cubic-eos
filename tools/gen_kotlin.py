@@ -168,10 +168,12 @@ def render_functions(methods: list[Method]) -> str:
     """Write the file of wrapper functions."""
     out = [HEADER, "package com.ricemath.cubiceos.kotlin\n",
            "import com.ricemath.cubiceos.Cubiceos as JavaCubiceos\n"]
-    out.append("/** The largest number of components of a mixture. */")
-    out.append("public const val MAX_COMPONENTS: Int = JavaCubiceos.MAX_COMPONENTS\n")
-    out.append("/** The gas constant in J/(mol K). */")
-    out.append("public const val GAS_CONSTANT: Double = JavaCubiceos.GAS_CONSTANT\n")
+    out.extend((
+        "/** The largest number of components of a mixture. */",
+        "public const val MAX_COMPONENTS: Int = JavaCubiceos.MAX_COMPONENTS\n",
+        "/** The gas constant in J/(mol K). */",
+        "public const val GAS_CONSTANT: Double = JavaCubiceos.GAS_CONSTANT\n",
+    ))
     out.extend(render_method(method) for method in methods)
     return "\n".join(out)
 
@@ -181,11 +183,15 @@ def render_types(nested: list[str]) -> str:
     out = [HEADER, "package com.ricemath.cubiceos.kotlin\n",
            "import com.ricemath.cubiceos.Cubiceos as JavaCubiceos\n"]
     for name in TOP_LEVEL:
-        out.append(f"/** The type `{name}` of the Java package. */")
-        out.append(f"public typealias {name} = com.ricemath.cubiceos.{name}\n")
+        out.extend((
+            f"/** The type `{name}` of the Java package. */",
+            f"public typealias {name} = com.ricemath.cubiceos.{name}\n",
+        ))
     for name in nested:
-        out.append(f"/** The type `{name}` of the Java class `Cubiceos`. */")
-        out.append(f"public typealias {name} = JavaCubiceos.{name}\n")
+        out.extend((
+            f"/** The type `{name}` of the Java class `Cubiceos`. */",
+            f"public typealias {name} = JavaCubiceos.{name}\n",
+        ))
     out.append(BUILDERS)
     return "\n".join(out)
 
