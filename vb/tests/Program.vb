@@ -103,7 +103,7 @@ Module Program
     ' The Single form.
     Private Function Call32([function] As Integer, d As Double()) As Double()
         Dim a As Single() = d.Select(Function(v) CSng(v)).ToArray()
-        Dim family As Family = FamilyOf(a)
+        Dim family As Family = FamilyOf(d)
         Select Case [function]
             Case 3
                 Return {CDbl(CubicEos.Alpha(family, a(1), a(2)))}
