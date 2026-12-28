@@ -19,6 +19,28 @@ TESTS = ROOT / "swift/tests/RiceMathCubicEosTests"
 NOT_HERE = ROOT / "swift/not-in-this-package.tsv"
 BEGIN = "<!-- swift-function-table:begin -->"
 END = "<!-- swift-function-table:end -->"
+SEC_BEGIN = "<!-- swift-function-sections:begin -->"
+SEC_END = "<!-- swift-function-sections:end -->"
+FUNCTIONS_PAGE = ROOT / "docs/pages/functions.md"
+LABELS = ("Inputs", "Result", "It fails when", "Method")
+OMITTED = {
+    "deltas", "family", "components", "count", "kij", "log_term", "ln_z_minus_b",
+    "m_factor_batch", "alpha_batch", "ln_phi_shift_batch", "force_scalar_kernel", "from_f64",
+    "to_f64", "abs", "sqrt", "cbrt", "exp", "ln", "ln_1p", "cos", "acos", "mul_add",
+    "is_finite", "phase_envelope", "phase_envelope_with_options", "full_phase_envelope",
+}
+NEW_SECTION = (
+    "**Swift:** `Mixture(family: Family, comps: [Component], kij: [Double] = [])`\n\n"
+    "**In plain words:** {plain}\n\n"
+    "**Inputs:** `family` (no unit): any Family choice. `comps` (components): at least one; "
+    "each has finite tc > 0 K, pc > 0 Pa, and omega in [-1, 3]. `kij` (1): empty for zeros, "
+    "or n * n finite entries, row by row.\n\n"
+    "**Result:** A `Mixture` value. A call that uses it checks it again.\n\n"
+    "**It fails when:** Components are empty, a component is invalid, or kij breaks a stated "
+    "rule. The call that uses the mixture throws the error.\n\n"
+    "**Method:** Keeps the family, the components and the interaction table; the C library "
+    "checks them in each call.\n"
+)
 HEADER = (
     "// DO NOT EDIT. This file is written by tools/gen_swift.py from the C headers.\n"
     "// Change the headers or the tool, then run the tool again.\n"
@@ -848,6 +870,68 @@ def replace_table(page: str, table: str) -> str:
     return page[:start + len(BEGIN)] + "\n" + table + "\n" + page[stop:]
 
 
+def canonical_blocks(text: str) -> dict[str, str]:
+    """Read the function sections of the reference page, outside code blocks."""
+    text = re.sub(r"(?ms)^(`{3,}|~{3,})[^\n]*\n.*?^\1[^\n]*$", "", text)
+    return {head.strip(): body for head, body in
+            re.findall(r"(?m)^### (.+)\n([\s\S]*?)(?=^#{1,3} |\Z)", text)}
+
+
+def label_text(body: str, label: str) -> str:
+    """Read the text after one bold label of a function section."""
+    found = re.search(rf"\*\*{label}:\*\*[ \t]*(.+)", body)
+    return found[1].strip() if found else ""
+
+
+def java_blocks(text: str) -> dict[str, str]:
+    """Read the function sections of the Java page by name."""
+    return canonical_blocks(text)
+
+
+def signature(plan: Plan) -> str:
+    """Write the Swift signature of a plain wrapper."""
+    return f"{plan.name}({', '.join(plan.sig)}) throws -> {plan.ret}"
+
+
+def render_sections(plans: list[Plan]) -> str:
+    """Write one section for each function that the package wraps."""
+    reference = canonical_blocks(FUNCTIONS_PAGE.read_text(encoding="utf-8"))
+    java = java_blocks(JAVA_PAGE.read_text(encoding="utf-8"))
+    plain = {p.func.base: p for p in plans
+             if not (p.func.single or p.func.uncertain or p.func.propagate)}
+    out = []
+    for heading, body in reference.items():
+        words = plain_text(body)
+        if heading == "new":
+            out.append(f"### new\n\n{NEW_SECTION.format(plain=words)}")
+            continue
+        if heading in OMITTED or heading not in plain:
+            continue
+        lines = [f"### {heading}\n", f"**Swift:** `{signature(plain[heading])}`\n",
+                 f"**In plain words:** {words}\n"]
+        for label in LABELS:
+            text = label_text(java.get(heading, ""), label) or label_text(body, label)
+            lines.append(f"**{label}:** {text}\n")
+        out.append("\n".join(lines))
+    return "\n".join(out)
+
+
+def plain_text(body: str) -> str:
+    """Read the paragraph after the plain words label."""
+    found = re.search(r"\*\*In plain words:\*\*[ \t]*\n?([^\n]+(?:\n(?!\n|\*\*)[^\n]+)*)", body)
+    return " ".join(found[1].split()) if found else ""
+
+
+def replace_between(page: str, begin: str, end: str, text: str) -> str:
+    """Put text between two marker comments of the page."""
+    start = page.find(begin)
+    stop = page.find(end)
+    if start < 0 or stop < start:
+        message = f"swift/README.md has no marker {begin}"
+        fail(message)
+    return page[:start + len(begin)] + "\n" + text + "\n" + page[stop:]
+
+
 def build() -> dict[Path, str]:
     """Make the text of every file that this tool owns."""
     funcs = parse_headers()
@@ -869,7 +953,8 @@ def build() -> dict[Path, str]:
                        "here.\n" + "\n".join(sorted(rows)) + "\n")
     sections = page_sections(JAVA_PAGE.read_text(encoding="utf-8"))
     table = render_table(wrapped, sections)
-    files[PAGE] = replace_table(PAGE.read_text(encoding="utf-8"), table)
+    page = replace_table(PAGE.read_text(encoding="utf-8"), table)
+    files[PAGE] = replace_between(page, SEC_BEGIN, SEC_END, render_sections(plans))
     return files
 
 
