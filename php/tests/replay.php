@@ -135,6 +135,7 @@ function replayRows(string $file, string $librs): void
             $skipped[$c] = $reasons[$c] ?? 'no PHP call';
             continue;
         }
+        $GLOBALS['replayed'][$c] = true;
         $want = parseBits($f[5]);
         $status = (int) $f[6];
         try {
@@ -287,14 +288,22 @@ function replayUncertain(string $file): void
         }
         $w = sqrt($var);
         check(abs($r->stdDev - $w) <= 1e-5 * $w + 1e-14, "stdDev {$r->stdDev} vs {$w} for {$id}");
+        $GLOBALS['replayed']['rm_cubiceos_' . $name . '_u'] = true;
+        $GLOBALS['replayed']['rm_cubiceos_' . $name . '_propagate'] = true;
         $count++;
     }
     check($count >= 380, "only {$count} uncertainty rows replayed");
     echo "replay: uncertainty, {$count} rows agree (value, standard deviation, gradient)\n";
 }
 
+$replayed = [];
 $argv = $_SERVER['argv'];
 check(count($argv) >= 4, 'usage: replay.php fixture_results.tsv wasm/src/lib.rs uncertain_reference.tsv');
 replayStable();
 replayRows($argv[1], $argv[2]);
 replayUncertain($argv[3]);
+foreach (array_keys(Cubiceos::FUNCTIONS) as $name) {
+    if (!isset($replayed[$name])) {
+        echo "no replay data for {$name}: the data has no row for this function or form\n";
+    }
+}
