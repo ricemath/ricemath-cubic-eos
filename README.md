@@ -14,7 +14,7 @@ The library has no table of substance properties.
 - No memory allocation: you supply all work and output slices. A slice borrows a sequence of values.
 - No unsafe code with the default features.
 - `f32` and `f64` give about seven and sixteen significant digits. The sealed `Float` trait supplies their number operations. You cannot implement it for other types.
-- Same bits on every platform: logarithms, roots and other elementary math use `libm`, the only dependency.
+- Same bits on every platform: logarithms, roots and other elementary math use `libm`. The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`, for the measured-value and fraction types used by the uncertain API.
 - No component data: the caller supplies all component constants.
 
 ## Install
@@ -2960,7 +2960,7 @@ Use `f32` or `f64` through the sealed `Float` trait; an `_f32` or `_f64` input l
 the type. The crate allocates nothing. Mixture, fugacity and residual work slices need
 `MIX_WORK × n` entries; flash needs `FLASH_WORK × n`. Component output slices need at least n.
 For `no_std`, use `default-features = false` in the dependency.
-All transcendental math uses `libm`, the only library dependency.
+All transcendental math uses `libm`. The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`, for the measured-value and fraction types used by the uncertain API.
 
 `Float` supplies `from_f64`, `to_f64`, `abs`, `sqrt`, `cbrt`, `exp`, `ln`, `ln_1p`, `cos`, `acos`, `mul_add` and `is_finite`. For `f64`, the inherent method wins on a plain call. Use `Float::sqrt(x)` or `<f32 as Float>::from_f64(v)` to call the trait method.
 

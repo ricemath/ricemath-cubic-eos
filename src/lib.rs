@@ -59,7 +59,9 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a function
 //! that needs scratch space takes a caller `work` slice. All transcendental math goes through
-//! `libm`, so results are the same bits on every platform.
+//! `libm`, so results are the same bits on every platform. The crate has two dependencies:
+//! `libm` for the elementary functions, and `ricemath-core` for the measured-value and
+//! fraction types used by the uncertain API.
 //!
 //! ```
 //! use ricemath_cubic_eos::{Component, Family, Mixture, mixture_params, MIX_WORK};
