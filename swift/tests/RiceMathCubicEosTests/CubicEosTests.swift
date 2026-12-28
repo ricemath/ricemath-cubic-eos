@@ -81,6 +81,7 @@ final class CubicEosTests: XCTestCase {
         XCTAssertFalse(names.isEmpty, "no function names in wasm/src/lib.rs")
         var declared = -1, total = 0, replayed = 0, rejected = 0, bad = 0
         var noData: Set<String> = []
+        var seen: Set<String> = []
         for line in rows {
             let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             if line.hasPrefix("END ") {
@@ -90,6 +91,7 @@ final class CubicEosTests: XCTestCase {
             total += 1
             let single = f[1] == "f32"
             let name = names[Int(f[2]) ?? 0]
+            seen.insert(name)
             var reader = Reader(values: hexValues(f[4]))
             let want = hexValues(f[5])
             let status = Int32(f[6]) ?? 0
@@ -114,8 +116,8 @@ final class CubicEosTests: XCTestCase {
                 }
             }
         }
-        for name in names.sorted() where noData.contains(name) {
-            print("replay: no replay data for \(name): the fixture rows have no input that the wrapper decodes")
+        for name in names.sorted() where noData.contains(name) || !seen.contains(name) {
+            print("replay: no replay data for \(name): the fixture file has no row for it")
         }
         XCTAssertEqual(bad, 0)
         XCTAssertGreaterThan(replayed, 0)
