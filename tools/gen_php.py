@@ -39,7 +39,6 @@ NOT_WRAPPED = (
     ("ge_params", "The header does not state the number of its result values."),
     ("error_kind", "A status code never goes back to the caller; the exception holds the kind."),
 )
-SUFFIXES = (("_propagate", "propagate"), ("_u", "uncertain"))
 
 
 @dataclass
@@ -405,10 +404,11 @@ def render_declarations(lines: list[str], functions: list[CFunction]) -> str:
         if match and match[3] not in seen:
             seen.add(match[3])
             out.append(line)
-    out.extend(
-        line for line in lines if FUNCTION.match(line) and FUNCTION.match(line)[2]
-        in {f.name for f in functions}
-    )
+    names = {f.name for f in functions}
+    for line in lines:
+        found = FUNCTION.match(line)
+        if found and found[2] in names:
+            out.append(line)
     return "\n".join(out) + "\n"
 
 
@@ -440,7 +440,7 @@ def split_functions(
     for function in functions:
         reason = why_not_wrapped(function.name)
         tokens = classify(function, structs) if reason is None else None
-        if reason is None and tokens is None:
+        if reason is tokens is None:
             reason = "A parameter has a shape that this package does not wrap; use the C library."
         if reason is not None or tokens is None:
             skipped.append((function.name, reason or ""))
@@ -535,22 +535,21 @@ def build() -> dict[Path, str]:
     return files
 
 
-def main() -> None:
-    """Write the files, or with --check compare them with the disk."""
-    files = build()
-    bad = []
-    for path, text in files.items():
-        current = path.read_text(encoding="utf-8") if path.exists() else None
-        if "--check" in sys.argv[1:]:
-            if current != text:
-                bad.append(str(path.relative_to(ROOT)))
-        elif current != text:
+def run() -> None:
+    """Write the generated files, or with --check compare them with the disk."""
+    check = "--check" in sys.argv[1:]
+    stale = []
+    for path, text in build().items():
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            continue
+        stale.append(str(path.relative_to(ROOT)))
+        if not check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
-    if bad:
-        message = "files differ from the generator output: " + ", ".join(bad)
+    if check and stale:
+        message = "files differ from the generator output: " + ", ".join(stale)
         fail(message)
 
 
 if __name__ == "__main__":
-    main()
+    run()
