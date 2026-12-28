@@ -214,7 +214,8 @@ def classify_pointer(function: CFunction, index: int, structs: dict) -> list | N
         return propagate_token(param)
     ctype = param.ctype
     if ctype.startswith("rm_cubiceos_mixture"):
-        return ["mixture", ctype, ctype.replace("mixture", "component"), REAL_TYPES["_f32" in ctype]]
+        real = REAL_TYPES["_f32" in ctype]
+        return ["mixture", ctype, ctype.replace("mixture", "component"), real]
     if ctype.startswith(("rm_cubiceos_component", "rm_measured_out")):
         return component_token(function, index)
     if ctype in structs:
