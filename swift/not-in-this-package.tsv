@@ -1,0 +1,10 @@
+# function<TAB>reason. A C function without a Swift call is listed here.
+rm_cubiceos_error_kind	A status code never goes back to the caller; the error value holds the kind.
+rm_cubiceos_error_kind_name	A status code never goes back to the caller; the error value has its name.
+rm_cubiceos_full_phase_envelope	The result has lists of points of variable length; this release has no type for it.
+rm_cubiceos_full_phase_envelope_f32	The result has lists of points of variable length; this release has no type for it.
+rm_cubiceos_phase_envelope	The result has lists of points of variable length; this release has no type for it.
+rm_cubiceos_phase_envelope_f32	The result has lists of points of variable length; this release has no type for it.
+rm_cubiceos_phase_envelope_size	It sizes the buffers of the envelope calls, which this release does not wrap.
+rm_cubiceos_phase_envelope_with_options	The result has lists of points of variable length; this release has no type for it.
+rm_cubiceos_phase_envelope_with_options_f32	The result has lists of points of variable length; this release has no type for it.
