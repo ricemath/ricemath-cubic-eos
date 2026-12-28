@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/cubic-eos",
+    "description": "PHP package over the C library of ricemath-cubic-eos: cubic equations of state, with the FFI extension.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\CubicEos\\": "src/"
+        }
+    }
+}
