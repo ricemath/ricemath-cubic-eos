@@ -3,3 +3,4 @@ t1: read Java pkg, CoverageTest. Plan: gen_kotlin.py emits wrappers+page table; 
 - 2026-12-28T01:02:54Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-1014be3bfe554d4ea81ec22ed42c2e22.md.
 t2: wrote tools/gen_kotlin.py; next compile wrapper, tests, gate, page
 t3: TestMain.kt compiles; next tsv, gate.sh, page
+t4: tsv, replay pass in kotlin. next: example, gate.sh, page sections
