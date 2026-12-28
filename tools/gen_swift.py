@@ -208,7 +208,7 @@ def parse_headers() -> list[CFunc]:
     return found
 
 
-def sub(text: str, single: bool) -> str:
+def sub(text: str, *, single: bool) -> str:
     """Put the real type name and the type suffix into a template."""
     real = "Float" if single else "Double"
     return (text.replace("{T_D}", "Double").replace("{T}", real)
@@ -238,7 +238,7 @@ def length_expr(func: CFunc, name: str, names: dict[str, str]) -> str:
     return special.get(name, "0")
 
 
-def plan_scalar(plan: Plan, param: CParam, single: bool) -> None:
+def plan_scalar(plan: Plan, param: CParam, *, single: bool) -> None:
     """Plan a parameter that is passed by value."""
     name, ctype = param.sname, param.ctype
     real = "Float" if single else "Double"
@@ -263,7 +263,7 @@ def plan_scalar(plan: Plan, param: CParam, single: bool) -> None:
         plan.decode.append(f"let {name} = {real}(r.next())")
 
 
-def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
+def plan_input_pointer(plan: Plan, param: CParam, *, single: bool) -> None:
     """Plan a const pointer parameter."""
     name, target = param.sname, param.target
     real = "Float" if single else "Double"
@@ -299,7 +299,7 @@ def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
         plan.args.append(name)
 
 
-def plan_comps(plan: Plan, param: CParam, single: bool) -> None:
+def plan_comps(plan: Plan, param: CParam, *, single: bool) -> None:
     """Plan an array of components."""
     suffix = "F32" if single else ""
     name = param.sname
@@ -310,12 +310,11 @@ def plan_comps(plan: Plan, param: CParam, single: bool) -> None:
     plan.decode.append(f"let n = {name}.count")
 
 
-def plan_output(plan: Plan, param: CParam, single: bool) -> None:
+def plan_output(plan: Plan, param: CParam, *, single: bool) -> None:
     """Plan a pointer that the call writes."""
     func, name, target = plan.func, param.name, param.target
     sname = param.sname
     real = "Float" if single else "Double"
-    count = count_expr(func)
     if target.startswith("rm_cubiceos_error_detail"):
         return
     if target.startswith("rm_measured_out"):
@@ -338,7 +337,7 @@ def plan_output(plan: Plan, param: CParam, single: bool) -> None:
         plan.pre.append("var sizes = [Int](repeating: 0, count: 2)")
         plan.args.append("&sizes")
     elif name in {"out", "tm", "t_out"} and func.base not in ARRAY_OUT and not any(
-            p.name == "out_len" for p in func.params) and func.base not in {"stability_test"}:
+            p.name == "out_len" for p in func.params) and func.base != "stability_test":
         plan.pre.append(f"var {sname}: {real} = 0")
         plan.args.append(f"&{sname}")
     elif name in {"tm", "t_out"}:
@@ -362,13 +361,13 @@ def plan_function(func: CFunc) -> Plan:
         if param.ctype == "size_t" and name.endswith("_len"):
             plan.args.append(length_expr(func, name, names))
         elif not param.is_pointer:
-            plan_scalar(plan, param, single)
+            plan_scalar(plan, param, single=single)
         elif param.target.startswith("rm_cubiceos_component") and name == "comps":
-            plan_comps(plan, param, single)
+            plan_comps(plan, param, single=single)
         elif param.is_const:
-            plan_input_pointer(plan, param, single)
+            plan_input_pointer(plan, param, single=single)
         else:
-            plan_output(plan, param, single)
+            plan_output(plan, param, single=single)
     plan.pre = [re.sub(r"\{N:(\w+)\}", lambda m: length_of(func, m[1]), line)
                 for line in plan.pre]
     if func.single and not any(t in text for text in plan.sig for t in ("Float", "F32")):
@@ -418,10 +417,7 @@ def finish_result(plan: Plan) -> None:
                            lambda m: m[1] + suffix + "(", plan.expr)
     elif not plan.expr:
         outs = [p for p in func.params if p.is_pointer and not p.is_const and p.name == "out"]
-        if outs and func.base in ARRAY_OUT:
-            plan.ret = f"[{'Float' if func.single else 'Double'}]"
-            plan.expr = "out"
-        elif outs and any(p.name == "out_len" for p in func.params):
+        if outs and (func.base in ARRAY_OUT or any(p.name == "out_len" for p in func.params)):
             plan.ret = f"[{'Float' if func.single else 'Double'}]"
             plan.expr = "out"
         elif outs:
@@ -437,11 +433,10 @@ def plan_propagate(func: CFunc, params: list[CParam]) -> Plan:
     suffix = "F32" if single else ""
     plan.replay = False
     for param in params:
-        name = param.name
         if param.name in {"value", "std_dev", "corr"}:
             continue
         if not param.is_pointer:
-            plan_scalar(plan, param, single)
+            plan_scalar(plan, param, single=single)
     outputs = UNCERTAIN_OUT.get(func.base.removesuffix("_propagate"), 1)
     plan.sig += [f"value: [{real}]", f"stdDev: [{real}]", f"corr: [[{real}]]? = nil"]
     plan.pre += [
@@ -485,10 +480,10 @@ def render_functions(plans: list[Plan]) -> str:
     return "\n".join(out)
 
 
-def render_struct(name: str, fields: list[tuple[str, str]], single: bool) -> str:
+def render_struct(name: str, fields: list[tuple[str, str]], *, single: bool) -> str:
     """Write one result struct for one precision."""
     suffix = "F32" if single else ""
-    typed = [(label, sub(kind, single)) for label, kind in fields]
+    typed = [(label, sub(kind, single=single)) for label, kind in fields]
     lines = [f"/// The result type `{name}{suffix}`.",
              f"public struct {name}{suffix}: Sendable, Equatable {{"]
     lines += [f"    public let {label}: {kind}" for label, kind in typed]
@@ -716,8 +711,8 @@ def render_types() -> str:
         text = TYPES_PER.replace("{c}", "_f32" if single else "")
         text = text.replace("{m}", "_f32" if single else "")
         text = text.replace("{u}", "_f32_u" if single else "_u")
-        out.append(sub(text, single))
-        out.extend(render_struct(name, fields, single) for name, fields in STRUCTS.items())
+        out.append(sub(text, single=single))
+        out.extend(render_struct(name, fields, single=single) for name, fields in STRUCTS.items())
     return "\n".join(out)
 
 
@@ -741,7 +736,7 @@ def render_flat() -> str:
     for single in (False, True):
         suffix = "F32" if single else ""
         for name, fields in STRUCTS.items():
-            body = sub(flat_text(name, fields), single)
+            body = sub(flat_text(name, fields), single=single)
             if name == "EnergyFlash":
                 body = "[Double(t)] + flash.flat"
             out.append(f"extension {name}{suffix}: Flat {{\n    var flat: [Double] {{ {body} }}\n}}\n")
