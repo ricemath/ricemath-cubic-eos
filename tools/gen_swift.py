@@ -53,8 +53,8 @@ RESULTS = {
              "phase: FlashPhase(code: out.phase), iterations: Int(out.iterations), x: x, y: y)",
     "mix_params": "MixParams(a: out.a, b: out.b, daDt: out.da_dt)",
     "reduced_values": "Reduced(a: out.a, b: out.b)",
-    "roots": "Roots(count: Int(out.count), z: Array(withUnsafeBytes(of: out.z) { "
-             "$0.bindMemory(to: {T}.self).prefix(Int(out.count)) }))",
+    "roots": "Roots(count: Int(out.count), z: withUnsafeBytes(of: out.z) { "
+             "Array($0.bindMemory(to: {T}.self).prefix(Int(out.count))) })",
 }
 # Result types made from the output variables of one call: name, type, expression.
 SPECIAL = {
@@ -101,6 +101,11 @@ class CParam:
 
     ctype: str
     name: str
+
+    @property
+    def sname(self) -> str:
+        """Return the Swift name of the parameter."""
+        return camel(self.name)
 
     @property
     def is_pointer(self) -> bool:
@@ -234,7 +239,7 @@ def length_expr(func: CFunc, name: str, names: dict[str, str]) -> str:
 
 def plan_scalar(plan: Plan, param: CParam, single: bool) -> None:
     """Plan a parameter that is passed by value."""
-    name, ctype = param.name, param.ctype
+    name, ctype = param.sname, param.ctype
     real = "Float" if single else "Double"
     if ctype == "int32_t" and name in ENUMS:
         plan.sig.append(f"{name}: {ENUMS[name]}")
@@ -259,7 +264,7 @@ def plan_scalar(plan: Plan, param: CParam, single: bool) -> None:
 
 def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
     """Plan a const pointer parameter."""
-    name, target = param.name, param.target
+    name, target = param.sname, param.target
     real = "Float" if single else "Double"
     suffix = "F32" if single else ""
     if target.startswith("rm_cubiceos_mixture"):
@@ -295,7 +300,7 @@ def plan_input_pointer(plan: Plan, param: CParam, single: bool) -> None:
 def plan_comps(plan: Plan, param: CParam, single: bool) -> None:
     """Plan an array of components."""
     suffix = "F32" if single else ""
-    name = param.name
+    name = param.sname
     plan.sig.append(f"{name}: [Component{suffix}]")
     plan.pre.append(f"let c_{name} = {name}.map {{ $0.c }}")
     plan.args.append(f"c_{name}")
@@ -306,6 +311,7 @@ def plan_comps(plan: Plan, param: CParam, single: bool) -> None:
 def plan_output(plan: Plan, param: CParam, single: bool) -> None:
     """Plan a pointer that the call writes."""
     func, name, target = plan.func, param.name, param.target
+    sname = param.sname
     real = "Float" if single else "Double"
     count = count_expr(func)
     if target.startswith("rm_cubiceos_error_detail"):
@@ -331,16 +337,14 @@ def plan_output(plan: Plan, param: CParam, single: bool) -> None:
         plan.args.append("&sizes")
     elif name in {"out", "tm", "t_out"} and func.base not in ARRAY_OUT and not any(
             p.name == "out_len" for p in func.params) and func.base not in {"stability_test"}:
-        var = camel(name)
-        plan.pre.append(f"var {var}: {real} = 0")
-        plan.args.append(f"&{var}")
-    elif name == "tm" or name == "t_out":
-        var = camel(name)
-        plan.pre.append(f"var {var}: {real} = 0")
-        plan.args.append(f"&{var}")
+        plan.pre.append(f"var {sname}: {real} = 0")
+        plan.args.append(f"&{sname}")
+    elif name in {"tm", "t_out"}:
+        plan.pre.append(f"var {sname}: {real} = 0")
+        plan.args.append(f"&{sname}")
     else:
-        plan.pre.append(f"var {name} = [{real}](repeating: 0, count: {{N:{name}}})")
-        plan.args.append(f"&{name}")
+        plan.pre.append(f"var {sname} = [{real}](repeating: 0, count: {{N:{name}}})")
+        plan.args.append(f"&{sname}")
 
 
 def plan_function(func: CFunc) -> Plan:
@@ -348,7 +352,7 @@ def plan_function(func: CFunc) -> Plan:
     plan = Plan(func)
     single = func.single
     params = [p for p in func.params if p.ctype != "rm_cubiceos_error_detail *"]
-    names = {p.name: p.name for p in params if p.is_pointer}
+    names = {p.name: p.sname for p in params if p.is_pointer}
     if func.propagate:
         return plan_propagate(func, params)
     for param in params:
@@ -363,12 +367,12 @@ def plan_function(func: CFunc) -> Plan:
             plan_input_pointer(plan, param, single)
         else:
             plan_output(plan, param, single)
-    plan.pre = [line.replace(f"{{N:{p.name}}}", length_of(func, p.name))
-                for line in plan.pre for p in [CParam("", "")]]
     plan.pre = [re.sub(r"\{N:(\w+)\}", lambda m: length_of(func, m[1]), line)
                 for line in plan.pre]
-    plan.args = [arg if arg.startswith("&") or "." in arg or arg == "mp" else arg
-                 for arg in plan.args]
+    if plan.sig and plan.sig[0].split(": ")[1].startswith("["):
+        plan.decode.insert(0, "let n = Int(r.next())")
+    if any(line.startswith("let n =") for line in plan.decode):
+        plan.decode.append("_ = n")
     finish_result(plan)
     return plan
 
@@ -380,6 +384,11 @@ def length_of(func: CFunc, name: str) -> str:
     if name == "work":
         return f"3 * {count_expr(func)}"
     return count_expr(func)
+
+
+def struct_key(param: CParam) -> str:
+    """Return the short name of the C struct that a pointer points to."""
+    return param.target.removeprefix(PREFIX).removesuffix("_f32")
 
 
 def finish_result(plan: Plan) -> None:
@@ -396,11 +405,10 @@ def finish_result(plan: Plan) -> None:
         plan.expr = plan.expr.replace("FlashPhase" + suffix, "FlashPhase")
         if func.base in {"pt_flash", "pt_flash_stable", "ph_flash", "ps_flash"}:
             plan.expr = plan.expr.replace("x: x, y: y", "x: x, y: y")
-    elif any(p.target in STRUCT_OUT and not p.is_const for p in func.params if p.is_pointer):
-        out = next(p for p in func.params if p.is_pointer and p.target in STRUCT_OUT)
-        kind = STRUCT_OUT[out.target.removeprefix(PREFIX).removesuffix("_f32")]
-        plan.ret = kind + suffix
-        text = RESULTS[out.target.removeprefix(PREFIX).removesuffix("_f32")]
+    elif any(struct_key(p) in STRUCT_OUT for p in func.params if not p.is_const):
+        out = next(p for p in func.params if struct_key(p) in STRUCT_OUT and not p.is_const)
+        plan.ret = STRUCT_OUT[struct_key(out)] + suffix
+        text = RESULTS[struct_key(out)]
         plan.expr = text.replace("{T}", "Float" if func.single else "Double")
         plan.expr = re.sub(r"\b(Flash|MixParams|Reduced|Roots)\(",
                            lambda m: m[1] + suffix + "(", plan.expr)
@@ -434,14 +442,13 @@ def plan_propagate(func: CFunc, params: list[CParam]) -> Plan:
     plan.sig += [f"value: [{real}]", f"stdDev: [{real}]", f"corr: [[{real}]]? = nil"]
     plan.pre += [
         "let count = value.count",
-        f"let flatCorr: [{real}] = corr?.flatMap {{ $0 }} ?? []",
+        f"let flatCorr: [{real}]? = corr.map {{ $0.flatMap {{ $0 }} }}",
         f"var outValue = [{real}](repeating: 0, count: {outputs})",
         f"var outStdDev = [{real}](repeating: 0, count: {outputs})",
         f"var outGrad = [{real}](repeating: 0, count: {outputs} * count)",
         "var outNote = [Int32](repeating: 0, count: " + str(outputs) + ")",
     ]
-    head = [a for a in plan.args]
-    plan.args = head + ["value", "stdDev", "corr == nil ? nil : flatCorr",
+    plan.args = [*plan.args, "value", "stdDev", "flatCorr",
                         "&outValue", "&outStdDev", "&outGrad", "&outNote"]
     plan.ret = f"[Uncertain{suffix}]"
     plan.expr = (f"(0..<{outputs}).map {{ Uncertain{suffix}(value: outValue[$0], "
