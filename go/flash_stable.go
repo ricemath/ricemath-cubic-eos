@@ -29,7 +29,7 @@ func stableEvaluate[T Float](mix *Mixture[T], z []T, t, p T, u, r, work, x, y []
 	if err != nil {
 		return Flash[T]{}, err
 	}
-	if err = PhaseCompositions(z, k, v, x, y); err != nil {
+	if err := PhaseCompositions(z, k, v, x, y); err != nil {
 		return Flash[T]{}, err
 	}
 	lp, err := MixtureParams(mix, x, t, mw)
@@ -50,7 +50,7 @@ func stableEvaluate[T Float](mix *Mixture[T], z []T, t, p T, u, r, work, x, y []
 	if err != nil {
 		return Flash[T]{}, err
 	}
-	if err = firstError(LnPhi(mix, x, t, p, zl, mw, pl), LnPhi(mix, y, t, p, zv, mw, pv)); err != nil {
+	if err := firstError(LnPhi(mix, x, t, p, zl, mw, pl), LnPhi(mix, y, t, p, zv, mw, pv)); err != nil {
 		return Flash[T]{}, err
 	}
 	for i := range r {
