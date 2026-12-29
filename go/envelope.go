@@ -82,7 +82,7 @@ func (c *envCurve[T]) evaluate(q, r, work []T) (EnvelopePoint[T], error) {
 	if err != nil {
 		return zero, err
 	}
-	if err = firstError(checkPositive("t", t), checkPositive("p", p)); err != nil {
+	if err := firstError(checkPositive("t", t), checkPositive("p", p)); err != nil {
 		return zero, err
 	}
 	mw, other, pl, pv := work[:3*n], work[3*n:4*n], work[4*n:5*n], work[5*n:6*n]
