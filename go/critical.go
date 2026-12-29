@@ -292,8 +292,8 @@ func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (Cri
 			return CriticalResult[T]{}, &InvalidInputError{"z", "critical point needs positive amounts"}
 		}
 	}
-	if err := firstError(checkPositive("guess", t0), checkPositive("guess", v0)); err != nil {
-		return CriticalResult[T]{}, err
+	if guessErr := firstError(checkPositive("guess", t0), checkPositive("guess", v0)); guessErr != nil {
+		return CriticalResult[T]{}, guessErr
 	}
 	w, err := splitCritical(work, n)
 	if err != nil {
@@ -303,8 +303,8 @@ func CriticalPointFrom[T Float](mix *Mixture[T], z []T, t0, v0 T, work []T) (Cri
 		w.z[i] = v / sum
 	}
 	x := [2]T{ln(t0), ln(v0)}
-	if err := newtonCritical(mix, &x, w); err != nil {
-		return CriticalResult[T]{}, err
+	if newtonErr := newtonCritical(mix, &x, w); newtonErr != nil {
+		return CriticalResult[T]{}, newtonErr
 	}
 	t, v := exp(x[0]), exp(x[1])
 	p, err := Pressure(mix, w.z, t, v, w.mw)
