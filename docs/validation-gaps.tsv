@@ -1,0 +1,18 @@
+# function	reason (a function with no rows in docs/validation-report.json; the generator of the report takes functions with a reference table only)
+batch_kernel	helper of the batch functions: no reference rows; compared bit for bit with the scalar kernel in tests/batch.rs
+deltas	method of Family: no number argument, gives two constants of the family
+error_kind	C-only helper: whole numbers only, maps an error code
+error_kind_name	C-only helper: gives a text
+force_scalar_kernel	switch of the batch kernel: no numbers, no result value
+ge_ln_phi	C name of ln_phi_ge: no reference rows of its own
+ge_params	C name of the excess-Gibbs parameter functions: no reference rows of its own
+kij_value	C name of the method KijModel::value: no reference rows of its own
+ln_z_minus_b	method of Reduced: checked by the fugacity rows of ln_phi
+log_term	method of Reduced: checked by the fugacity rows of ln_phi
+mixture_check	C-only check of a mixture: gives an error code only
+new	constructor: no calculation, gives a checked record
+note_text	C-only helper: gives a text
+phase_envelope_size	C-only size helper: exact whole numbers
+reduced	method of the parameter records: checked by the rows of mixture_params and ln_phi
+value	method of KijModel: checked by the rows of the excess-Gibbs functions
+version	gives a text

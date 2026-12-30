@@ -394,3 +394,7 @@ fn empty_and_wrong_length_lists() {
 // not here: phase_envelope_size: C-only size helper
 // not here: omega_a: takes a family only, no number argument
 // not here: omega_b: takes a family only, no number argument
+// not here: deltas: method of Family, no number argument
+// not here: ln_z_minus_b: method of Reduced, gives a bare number; its callers check the inputs
+// not here: log_term: method of Reduced, gives a bare number; its callers check the inputs
+// not here: reduced: method of the parameter records, gives a bare number pair; its callers check the inputs

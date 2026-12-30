@@ -126,3 +126,16 @@ fn scanner_distinguishes_methods_and_ignores_comments() {
         Some("pubfnscalar<T:Float>(x:T,)->T")
     );
 }
+
+// Given Cargo.toml, when the libm line is read, then the version is exact: all ricemath libraries share one libm.
+#[test]
+fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
+    let manifest = fs::read_to_string("Cargo.toml")?;
+    let line = manifest
+        .lines()
+        .find(|line| line.starts_with("libm"))
+        .ok_or("no libm line")?;
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!manifest.contains("force-soft-floats"));
+    Ok(())
+}
