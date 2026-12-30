@@ -19,7 +19,7 @@ def agrees(seen: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Tell whether the import left the lock as it was; a free-threaded Python has none at all."""
     before, after = seen
     if free_threaded:
-        return before is False and after is False
+        return not (before or after)
     return before == after
 
 
