@@ -1,6 +1,7 @@
 """The import of the package does not switch the global interpreter lock on or off."""
 
 import json
+import os
 import subprocess
 import sys
 import sysconfig
