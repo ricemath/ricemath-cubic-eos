@@ -49,12 +49,9 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
     check(name, a, call, false);
 }
 
-/// Second form of `run`: a NaN in the result is permitted. Reason: the documentation of the PT flash
-/// functions says that the single-phase result has a NaN vapor fraction. Input NaN is still an error.
-fn run_nan_result<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    check(name, a, call, true);
-}
-
+/// The one form of `run` with a flag. A NaN in the result is permitted only where the flag is set. Reason:
+/// the documentation of the PT flash functions says that the single-phase result has a NaN vapor fraction.
+/// A NaN in the input is an error in both forms.
 fn check<R: Debug, E: Debug>(
     name: &str,
     a: &[f64],
@@ -234,7 +231,6 @@ fn flash_functions_with_a_nan_result() {
         let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
         pt_flash_stable(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
     }, true);
-    let _ = run_nan_result::<(), ()>;
 }
 
 #[test]
@@ -275,10 +271,6 @@ fn energy_flash_and_envelope_functions() {
         IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
         IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
     ];
-    {
-        let mut w = vec![0.0; critical_work_size(2)];
-        eprintln!("CP {:?}", critical_point(&mix, &[0.4, 0.6], &mut w));
-    }
     sweeps! {
         ph_flash(z = 0.4, p = 1.0e6, h = -3000.0, lo = 150.0, hi = 400.0) => {
             let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
@@ -294,9 +286,9 @@ fn energy_flash_and_envelope_functions() {
             let mut w = vec![0.0; critical_work_size(2)];
             critical_point(&mix, &[z, 1.0 - z], &mut w)
         };
-        critical_point_from(z = 0.4, t = 250.0, p = 5.0e6) => {
+        critical_point_from(z = 0.4, t = 270.0, v = 1.2e-4) => {
             let mut w = vec![0.0; critical_work_size(2)];
-            critical_point_from(&mix, &[z, 1.0 - z], (t, p), &mut w)
+            critical_point_from(&mix, &[z, 1.0 - z], (t, v), &mut w)
         };
     }
     for z in SPECIAL {
