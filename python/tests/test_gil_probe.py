@@ -14,7 +14,13 @@ PROBE = Path(__file__).resolve().with_name("gil_probe.py")
 def test_import_keeps_the_lock_state() -> None:
     """Given a fresh process, the lock is the same before and after the import."""
     done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+        [sys.executable, "gil_probe.py"],
+        cwd=PROBE.parent,
+        env=os.environ | {"PYTHONPATH": str(PROBE.parents[1])},
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
     )
     seen = json.loads(done.stdout.strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
