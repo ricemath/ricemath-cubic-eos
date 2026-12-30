@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | feos, Clapeyron.jl | - | - | not read | named only in the overlap check of `PLAN.md`; not read, not called |
 | Michelsen, M. L. and Mollerup, J. M., Thermodynamic Models: Fundamentals and Computational Aspects | any edition | copyright | not read | named by the plan row; the flash and Rachford-Rice methods as recalled (`read: none`) |
 | Soave (1972); Peng and Robinson (1976); Robinson and Peng (1978, GPA RR-28); Peneloux, Rauzy and Freze (1982); Wilson (1968); Rachford and Rice (1952) | as published | copyright | not read | the forms and constants as the seed author recalls them (`read: none`) |
+<!-- parts -->
 
 Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4) were installed in the oracle environment
 of the owner. The generator calls these packages for values. Their source code was not read.

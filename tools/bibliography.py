@@ -17,8 +17,7 @@ READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 READ_WORDS = {
     "direct": "read directly",
     "via": "read through another work",
@@ -295,7 +294,9 @@ def check(root: Path) -> list[str]:
         return errors
     for target, text in render(ctx).items():
         path = root / target
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        if target in MADE:
+            path.write_text(text, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
             errors.append(f"{target}: differs from the generated text; {GEN_HINT}")
     return errors
 
@@ -378,30 +379,6 @@ def work_page(works: Table, functions: Table) -> str:
     return "\n".join(page)
 
 
-def readme_text(ctx: Table) -> str:
-    """Return the README with the counts block."""
-    public, functions = ctx["public"], ctx["functions"]
-    done = sum(1 for n in public if complete(n, functions, ctx["root"]))
-    line = (
-        f"Sources: {len(public)} public functions; {done} have a complete source and method; "
-        f"{len(public) - done} are in the gap list. "
-        "See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/"
-        "blob/main/docs/pages/bibliography.md) "
-        "and [the register](https://github.com/ricemath/ricemath-cubic-eos/"
-        "blob/main/docs/bibliography/README.md)."
-    )
-    block = f"{BEGIN}\n{line}\n{END}"
-    readme = (ctx["root"] / "README.md").read_text(encoding="utf-8")
-    if BEGIN in readme:
-        return re.sub(
-            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, readme, flags=re.DOTALL
-        )
-    if "\n---\n**[" in readme:
-        head, tail = readme.split("\n---\n**[", 1)
-        return head.rstrip("\n") + "\n\n" + block + "\n\n---\n**[" + tail
-    return readme.rstrip("\n") + "\n\n" + block + "\n"
-
-
 def sources_line(name: str, ctx: Table) -> str | None:
     """Return the Sources line of a function page section, or None."""
     entry = covered(name, ctx["functions"])
@@ -475,7 +452,6 @@ def render(ctx: Table) -> dict[str, str]:
             bibtex(k, w) + "\n" for k, w in sorted(works.items())
         ),
         "docs/pages/bibliography.md": work_page(works, functions),
-        "README.md": readme_text(ctx),
     }
     page = functions_page(ctx)
     if page is not None:
