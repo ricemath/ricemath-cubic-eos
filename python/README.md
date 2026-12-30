@@ -2917,7 +2917,7 @@ The nominal result of the measured call has the same bits as the plain result. I
 
 ## Release notes
 
-The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 - **Unreleased:** Each function has its own section on this page, with inputs, units, results, errors, an example and the method. Read the [function reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md) for the plain words of all functions.
 - **0.1.1 (2026-12-13):** First release on PyPI, as `pyrmathcubiceos`. It has 64-bit and 32-bit calculations. A failed call raises an error with the details of the cause.

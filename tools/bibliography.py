@@ -391,7 +391,8 @@ def sources_line(name: str, ctx: Table) -> str | None:
         for r in entry.get("refs", [])
     )
     refs = refs or f"this crate, kind {entry['kind']}"
-    return f"**Sources:** {refs}. Method: [{entry['method']}]({entry['method']})."
+    method = entry["method"]
+    return f"**Sources:** {refs}. Method: [{method}](../{method.removeprefix('docs/')})."
 
 
 def functions_page(ctx: Table) -> str | None:

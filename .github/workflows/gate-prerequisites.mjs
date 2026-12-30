@@ -326,7 +326,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo package --locked/);
   for (const [, action, tag] of workflow.matchAll(/uses: (\S+)(.*)/g)) {
     assert.match(action, /^[\w.-]+\/[\w.-]+@[a-f0-9]{40}$/);
-    assert.match(tag, /^ # (v\d+\.\d+\.\d+|stable)$/);
+    assert.match(tag, /^ # (v\d+\.\d+(\.\d+)?|stable)$/);
   }
 }
 

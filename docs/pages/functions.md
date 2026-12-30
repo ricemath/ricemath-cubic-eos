@@ -365,7 +365,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Selects the family constant and rounds it to the chosen precision.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#omega_a](docs/methods/eos.md#omega_a).
+**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#omega_a](../methods/eos.md#omega_a).
 
 ### omega_b
 **In plain words:** Gives the fixed scale for co-volume in your chosen model. Use it when you build a parameter calculation.
@@ -382,7 +382,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Selects the family constant and rounds it to the chosen precision.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#omega_b](docs/methods/eos.md#omega_b).
+**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#omega_b](../methods/eos.md#omega_b).
 
 ### m_factor
 **In plain words:** Tells you how strongly the model changes attraction with temperature for this substance. Use it to inspect the temperature rule.
@@ -399,7 +399,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Evaluates the family polynomial in f64 and rounds once; PR78 changes its rule above omega = 0.491.
 
-**Sources:** Soave, G. (1972), none; Peng, D. Y. (1976), none. Method: [docs/methods/eos.md#m_factor](docs/methods/eos.md#m_factor).
+**Sources:** Soave, G. (1972), none; Peng, D. Y. (1976), none. Method: [docs/methods/eos.md#m_factor](../methods/eos.md#m_factor).
 
 ### alpha
 **In plain words:** Tells you how much to change attraction at a chosen temperature. Use it when you need the multiplier alone.
@@ -416,7 +416,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Squares the temperature root factor.
 
-**Sources:** Soave, G. (1972), none; Peng, D. Y. (1976), none. Method: [docs/methods/eos.md#alpha](docs/methods/eos.md#alpha).
+**Sources:** Soave, G. (1972), none; Peng, D. Y. (1976), none. Method: [docs/methods/eos.md#alpha](../methods/eos.md#alpha).
 
 ### pure_a
 **In plain words:** Finds how strongly one substance attracts itself at a temperature. Use it to prepare a model for a pure fluid.
@@ -433,7 +433,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Scales the critical attraction parameter by alpha.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/eos.md#pure_a](docs/methods/eos.md#pure_a).
+**Sources:** this crate, kind definition. Method: [docs/methods/eos.md#pure_a](../methods/eos.md#pure_a).
 
 ### pure_da_dt
 **In plain words:** Finds how fast attraction changes as you heat one substance. Use it to calculate residual heat properties.
@@ -450,7 +450,7 @@ Call `deltas` as a method on a Family value.
 
 **Method:** Differentiates the attraction rule analytically.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#pure_da_dt](docs/methods/eos.md#pure_da_dt).
+**Sources:** this crate, kind derived. Method: [docs/methods/eos.md#pure_da_dt](../methods/eos.md#pure_da_dt).
 
 ### pure_b
 **In plain words:** Finds the model space taken by particles of one substance. Use it to prepare a pure-fluid calculation.
@@ -474,7 +474,7 @@ Call `family`, `components`, `count` and `kij` on a Mixture value.
 Call `reduced` on MixParams, and the two logarithm methods on Reduced.
 Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate root.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/eos.md#pure_b](docs/methods/eos.md#pure_b).
+**Sources:** this crate, kind definition. Method: [docs/methods/eos.md#pure_b](../methods/eos.md#pure_b).
 
 ### new
 **In plain words:** Checks your substance data and makes a mixture that other functions can use. Call it before you calculate mixture properties.
@@ -566,7 +566,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Uses the van der Waals one-fluid mixing rule with geometric-mean attraction and supplied interactions.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/mixing.md#mixture_params](docs/methods/mixing.md#mixture_params).
+**Sources:** this crate, kind derived. Method: [docs/methods/mixing.md#mixture_params](../methods/mixing.md#mixture_params).
 
 ### mixture_d2a_dt2
 **In plain words:** Finds how the temperature rate of attraction itself changes. Use it when a calculation needs a second temperature derivative.
@@ -583,7 +583,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Differentiates the one-fluid attraction sum twice at fixed composition.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/mixing.md#mixture_d2a_dt2](docs/methods/mixing.md#mixture_d2a_dt2).
+**Sources:** this crate, kind derived. Method: [docs/methods/mixing.md#mixture_d2a_dt2](../methods/mixing.md#mixture_d2a_dt2).
 
 ### reduced
 **In plain words:** Converts mixture values into the scale used by the root solvers. Use it with the same temperature that made the mixture values.
@@ -647,7 +647,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Solves the cubic, recovers the smaller roots by deflation, and refines the roots with Newton steps.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/roots.md#z_roots](docs/methods/roots.md#z_roots).
+**Sources:** this crate, kind derived. Method: [docs/methods/roots.md#z_roots](../methods/roots.md#z_roots).
 
 ### z_phase
 **In plain words:** Finds the volume state for liquid, vapor or the lowest-energy root. Use it when you need one state for a property calculation.
@@ -664,7 +664,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Selects from z_roots by size or residual Gibbs energy.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/roots.md#z_phase](docs/methods/roots.md#z_phase).
+**Sources:** this crate, kind derived. Method: [docs/methods/roots.md#z_phase](../methods/roots.md#z_phase).
 
 ### pressure
 **In plain words:** Finds the pressure of a mixture when you know its temperature and the space per mole. Use it for a volume state you already have.
@@ -681,7 +681,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Evaluates the chosen cubic pressure model without volume translation.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/volume.md#pressure](docs/methods/volume.md#pressure).
+**Sources:** this crate, kind derived. Method: [docs/methods/volume.md#pressure](../methods/volume.md#pressure).
 
 ### translated_volume
 **In plain words:** Adjusts the model volume with shifts that you supply. Use it when you have volume corrections for your substances.
@@ -698,7 +698,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Subtracts the composition-weighted shift from v.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/volume.md#translated_volume](docs/methods/volume.md#translated_volume).
+**Sources:** this crate, kind definition. Method: [docs/methods/volume.md#translated_volume](../methods/volume.md#translated_volume).
 
 ### ln_phi_shift
 **In plain words:** Finds the change to a component fugacity coefficient caused by a volume shift. Add it to that component's unshifted log coefficient.
@@ -717,7 +717,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ## Fugacity and residual properties
 
-**Sources:** this crate, kind derived. Method: [docs/methods/volume.md#ln_phi_shift](docs/methods/volume.md#ln_phi_shift).
+**Sources:** this crate, kind derived. Method: [docs/methods/volume.md#ln_phi_shift](../methods/volume.md#ln_phi_shift).
 
 ### ln_phi
 **In plain words:** Finds how each substance departs from ideal-gas behavior in one phase. Use it to compare the tendency of substances to move between liquid and vapor.
@@ -742,7 +742,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Uses the derivative of residual Helmholtz energy with stable logarithms.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#ln_phi](docs/methods/fugacity.md#ln_phi).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#ln_phi](../methods/fugacity.md#ln_phi).
 
 ### residual_enthalpy
 **In plain words:** Finds the energy correction to an ideal-gas heat calculation. Add it to the ideal-gas enthalpy at the same temperature and pressure.
@@ -766,7 +766,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Combines the cubic residual-property terms with stable logarithms.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_enthalpy](docs/methods/residual.md#residual_enthalpy).
+**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_enthalpy](../methods/residual.md#residual_enthalpy).
 
 ### residual_entropy
 **In plain words:** Finds the entropy correction to an ideal-gas calculation. Add it to ideal-gas entropy at the same temperature and pressure.
@@ -790,7 +790,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Combines the cubic residual-property terms with stable logarithms.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_entropy](docs/methods/residual.md#residual_entropy).
+**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_entropy](../methods/residual.md#residual_entropy).
 
 ### residual_gibbs
 **In plain words:** Finds the energy correction used to compare phase states. Use it with the ideal-gas Gibbs energy at the same temperature and pressure.
@@ -816,7 +816,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 ## Phase amounts from supplied ratios
 
-**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_gibbs](docs/methods/residual.md#residual_gibbs).
+**Sources:** this crate, kind derived. Method: [docs/methods/residual.md#residual_gibbs](../methods/residual.md#residual_gibbs).
 
 ### rachford_rice
 **In plain words:** Finds the share of a feed that becomes vapor for K values you already know. Use it to solve the amount balance without a full fluid model.
@@ -833,7 +833,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 
 **Method:** Solves the Rachford-Rice balance with guarded Newton steps and bisection.
 
-**Sources:** Rachford, H. H. (1952), none. Method: [docs/methods/rachford_rice.md#rachford_rice](docs/methods/rachford_rice.md#rachford_rice).
+**Sources:** Rachford, H. H. (1952), none. Method: [docs/methods/rachford_rice.md#rachford_rice](../methods/rachford_rice.md#rachford_rice).
 
 ### phase_compositions
 **In plain words:** Finds what is in the liquid and vapor when their relative amounts are known. Use it after solving for the vapor share.
@@ -855,7 +855,7 @@ Import `mixture_d2a_dt2` from `mixing`; `mixture_params` is also at the crate ro
 These functions are in `wilson`.
 Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
-**Sources:** Rachford, H. H. (1952), none. Method: [docs/methods/rachford_rice.md#phase_compositions](docs/methods/rachford_rice.md#phase_compositions).
+**Sources:** Rachford, H. H. (1952), none. Method: [docs/methods/rachford_rice.md#phase_compositions](../methods/rachford_rice.md#phase_compositions).
 
 ### wilson_k
 **In plain words:** Estimates how much a substance favors vapor over liquid. Use it as a quick starting ratio for a flash.
@@ -872,7 +872,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
-**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_k](docs/methods/wilson.md#wilson_k).
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_k](../methods/wilson.md#wilson_k).
 
 ### wilson_ln_k
 **In plain words:** Estimates the vapor-to-liquid ratio on a logarithmic scale. Use it to start a flash that updates log ratios.
@@ -889,7 +889,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
-**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_ln_k](docs/methods/wilson.md#wilson_ln_k).
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_ln_k](../methods/wilson.md#wilson_ln_k).
 
 ### wilson_pressure
 **In plain words:** Estimates the pressure where a pure substance can change between liquid and vapor. Use it as a starting pressure for a more detailed model.
@@ -906,7 +906,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Uses the Wilson correlation from supplied critical properties and omega.
 
-**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_pressure](docs/methods/wilson.md#wilson_pressure).
+**Sources:** this crate, kind published. Method: [docs/methods/wilson.md#wilson_pressure](../methods/wilson.md#wilson_pressure).
 
 ### wilson_bubble_pressure
 **In plain words:** Estimates the pressure where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
@@ -923,7 +923,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Combines pure Wilson pressures with composition weights.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_pressure](docs/methods/wilson.md#wilson_bubble_pressure).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_pressure](../methods/wilson.md#wilson_bubble_pressure).
 
 ### wilson_bubble_temperature
 **In plain words:** Estimates the temperature where the first vapor forms from a liquid. Use it for a quick estimate before a full equilibrium calculation.
@@ -940,7 +940,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_temperature](docs/methods/wilson.md#wilson_bubble_temperature).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_bubble_temperature](../methods/wilson.md#wilson_bubble_temperature).
 
 ### wilson_dew_pressure
 **In plain words:** Estimates the pressure where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
@@ -957,7 +957,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Combines pure Wilson pressures with composition weights.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_pressure](docs/methods/wilson.md#wilson_dew_pressure).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_pressure](../methods/wilson.md#wilson_dew_pressure).
 
 ### wilson_dew_temperature
 **In plain words:** Estimates the temperature where the first liquid forms from a vapor. Use it for a quick estimate before a full equilibrium calculation.
@@ -974,7 +974,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Solves the Wilson phase balance in inverse temperature with guarded Newton steps and bisection.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_temperature](docs/methods/wilson.md#wilson_dew_temperature).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_dew_temperature](../methods/wilson.md#wilson_dew_temperature).
 
 ### wilson_vapor_fraction
 **In plain words:** Estimates the vapor share from temperature, pressure and substance data. Use it when a quick split estimate is enough.
@@ -991,7 +991,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 
 **Method:** Computes Wilson K values, then solves the Rachford-Rice balance.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_vapor_fraction](docs/methods/wilson.md#wilson_vapor_fraction).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_vapor_fraction](../methods/wilson.md#wilson_vapor_fraction).
 
 ### wilson_flash
 **In plain words:** Estimates the vapor share and the contents of both phases. Use it for a quick separation estimate without an EOS equilibrium solve.
@@ -1020,7 +1020,7 @@ Only `wilson_k`, `wilson_ln_k` and `wilson_pressure` are also at the crate root.
 Import `pt_flash` from the crate root.
 Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_flash](docs/methods/wilson.md#wilson_flash).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/wilson.md#wilson_flash](../methods/wilson.md#wilson_flash).
 
 ### pt_flash
 **In plain words:** Finds how a feed divides into liquid and vapor at a set pressure and temperature. Use it to estimate a separator outlet.
@@ -1044,7 +1044,7 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
 **Method:** Starts with Wilson log K values and updates them by successive substitution of phase fugacity coefficients.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/flash.md#pt_flash](docs/methods/flash.md#pt_flash).
+**Sources:** this crate, kind derived. Method: [docs/methods/flash.md#pt_flash](../methods/flash.md#pt_flash).
 
 ### tangent_plane_distance
 **In plain words:** Tests whether a proposed composition has an energy advantage over the feed. Use a negative result as evidence that the feed can separate.
@@ -1068,7 +1068,7 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
 **Method:** Compares the feed and trial using stable-root log fugacity coefficients.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#tangent_plane_distance](docs/methods/fugacity.md#tangent_plane_distance).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#tangent_plane_distance](../methods/fugacity.md#tangent_plane_distance).
 
 ### stability_test
 **In plain words:** Checks two trial splits for evidence that the feed can separate. Use it before accepting a single-phase state.
@@ -1096,7 +1096,7 @@ Import `tangent_plane_distance` and `stability_test` from `fugacity`.
 
 Import these functions from `fugacity`.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#stability_test](docs/methods/fugacity.md#stability_test).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#stability_test](../methods/fugacity.md#stability_test).
 
 ### saturation_pressure
 **In plain words:** Finds the pressure where a pure substance has liquid and vapor together. Use it at a temperature below its critical temperature.
@@ -1113,7 +1113,7 @@ Import these functions from `fugacity`.
 
 **Method:** Balances liquid and vapor fugacity with guarded Newton steps in log pressure.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_pressure](docs/methods/fugacity.md#saturation_pressure).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_pressure](../methods/fugacity.md#saturation_pressure).
 
 ### saturation_z
 **In plain words:** Finds the liquid and vapor volume factors where a pure substance boils. Use it when you need both saturated volumes.
@@ -1130,7 +1130,7 @@ Import these functions from `fugacity`.
 
 **Method:** Solves saturation pressure, then selects the smallest and largest roots.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_z](docs/methods/fugacity.md#saturation_z).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_z](../methods/fugacity.md#saturation_z).
 
 ### saturation_temperature
 **In plain words:** Finds the boiling temperature of a pure substance at a pressure. Use it below the critical pressure.
@@ -1147,7 +1147,7 @@ Import these functions from `fugacity`.
 
 **Method:** Solves the saturation pressure relation with guarded Newton steps in temperature.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_temperature](docs/methods/fugacity.md#saturation_temperature).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#saturation_temperature](../methods/fugacity.md#saturation_temperature).
 
 ### bubble_pressure
 **In plain words:** Finds the pressure where the first vapor forms from a liquid mixture. Use it to locate the start of a phase change at a set temperature.
@@ -1164,7 +1164,7 @@ Import these functions from `fugacity`.
 
 **Method:** Starts from Wilson estimates and updates pressure and phase ratios to equalize fugacities.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#bubble_pressure](docs/methods/fugacity.md#bubble_pressure).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#bubble_pressure](../methods/fugacity.md#bubble_pressure).
 
 ### dew_pressure
 **In plain words:** Finds the pressure where the first liquid forms from a vapor mixture. Use it to locate the start of a phase change at a set temperature.
@@ -1185,7 +1185,7 @@ Import these functions from `fugacity`.
 
 These functions are in `batch`. Each takes slices and fills a slice of results. Each lane gives the same bits as the single-value function.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#dew_pressure](docs/methods/fugacity.md#dew_pressure).
+**Sources:** this crate, kind derived. Method: [docs/methods/fugacity.md#dew_pressure](../methods/fugacity.md#dew_pressure).
 
 ### m_factor_batch
 **In plain words:** Runs `m_factor` for many acentric factors in one call. Use it when you have a list of components.
@@ -1258,7 +1258,7 @@ These functions are in `batch`. Each takes slices and fills a slice of results. 
 These are methods of the Float trait.
 Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64(value)`.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/kernel.md#force_scalar_kernel](docs/methods/kernel.md#force_scalar_kernel).
+**Sources:** this crate, kind definition. Method: [docs/methods/kernel.md#force_scalar_kernel](../methods/kernel.md#force_scalar_kernel).
 
 ### from_f64
 **In plain words:** Converts a number to the precision used by your calculation. Use it when a generic function needs a constant.
@@ -1459,7 +1459,7 @@ Use `Float::method(value)` or a qualified call such as `<f32 as Float>::from_f64
 
 **Availability:** Rust, Go, Ada, C, C#, Java, Python, Perl, MATLAB, R, Fortran, COBOL and Excel (XLL) (C: `rm_cubiceos_ph_flash`).
 
-**Sources:** this crate, kind derived. Method: [docs/methods/flash_energy.md#ph_flash](docs/methods/flash_energy.md#ph_flash).
+**Sources:** this crate, kind derived. Method: [docs/methods/flash_energy.md#ph_flash](../methods/flash_energy.md#ph_flash).
 
 ### ps_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar entropy.
@@ -1514,7 +1514,7 @@ Overflow and inner EOS errors pass through; unresolved caloric residuals return
 searched globally. The embedded Flash iteration count is zero for pure saturation.
 See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/flash_energy.md#ps_flash](docs/methods/flash_energy.md#ps_flash).
+**Sources:** this crate, kind derived. Method: [docs/methods/flash_energy.md#ps_flash](../methods/flash_energy.md#ps_flash).
 
 ### pt_flash_stable
 
@@ -1544,7 +1544,7 @@ let result = pt_flash_stable(&mix, &[1.0], 300.0, 1e5,
 assert!(result.v.is_nan());
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/flash_stable.md#pt_flash_stable](docs/methods/flash_stable.md#pt_flash_stable).
+**Sources:** this crate, kind derived. Method: [docs/methods/flash_stable.md#pt_flash_stable](../methods/flash_stable.md#pt_flash_stable).
 
 ### phase_envelope
 
@@ -1575,7 +1575,7 @@ let summary = phase_envelope(&mix, &[1.0], 140.0, &mut [0.0; 40],
 assert_eq!(summary.written, 4);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#phase_envelope](docs/methods/envelope.md#phase_envelope).
+**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#phase_envelope](../methods/envelope.md#phase_envelope).
 
 ### phase_envelope_with_options
 
@@ -1595,7 +1595,7 @@ assert_eq!(summary.written, 4);
 
 **Method:** Uses the same continuation equations as `phase_envelope`; selecting `EnvelopeBranch::Dew` fixes the vapor feed instead of the liquid feed. The derivation is in `src/envelope.rs`.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#phase_envelope_with_options](docs/methods/envelope.md#phase_envelope_with_options).
+**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#phase_envelope_with_options](../methods/envelope.md#phase_envelope_with_options).
 
 ### critical_work_size
 
@@ -1615,7 +1615,7 @@ assert_eq!(summary.written, 4);
 
 **Method:** Computes `2*n*n + 10*n` with saturating integer arithmetic.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/envelope.md#critical_work_size](docs/methods/envelope.md#critical_work_size).
+**Sources:** this crate, kind definition. Method: [docs/methods/envelope.md#critical_work_size](../methods/envelope.md#critical_work_size).
 
 ### critical_point
 
@@ -1635,7 +1635,7 @@ assert_eq!(summary.written, 4);
 
 **Method:** Starts at the feed-weighted component critical temperature and a volume of 3.9 times the mixture covolume, then calls `critical_point_from`.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#critical_point](docs/methods/envelope.md#critical_point).
+**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#critical_point](../methods/envelope.md#critical_point).
 
 ### critical_point_from
 
@@ -1655,7 +1655,7 @@ assert_eq!(summary.written, 4);
 
 **Method:** Solves for a zero smallest eigenvalue of the scaled chemical-potential derivative matrix and a zero cubic derivative along its null direction, using Newton steps in log temperature and log volume.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#critical_point_from](docs/methods/envelope.md#critical_point_from).
+**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#critical_point_from](../methods/envelope.md#critical_point_from).
 
 ### full_envelope_work_size
 
@@ -1675,7 +1675,7 @@ assert_eq!(summary.written, 4);
 
 **Method:** Takes the larger of `critical_work_size(n)` and `(n+2)^2 + 8*(n+2) + 7*n`.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/envelope.md#full_envelope_work_size](docs/methods/envelope.md#full_envelope_work_size).
+**Sources:** this crate, kind definition. Method: [docs/methods/envelope.md#full_envelope_work_size](../methods/envelope.md#full_envelope_work_size).
 
 ### full_phase_envelope
 
@@ -1699,7 +1699,7 @@ assert_eq!(summary.written, 4);
 
 Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a MixtureGe.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#full_phase_envelope](docs/methods/envelope.md#full_phase_envelope).
+**Sources:** this crate, kind derived. Method: [docs/methods/envelope.md#full_phase_envelope](../methods/envelope.md#full_phase_envelope).
 
 ### value
 
@@ -1737,7 +1737,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **Method:** a = sum x_i x_j (1 - k_ij) sqrt(a_i a_j); b = sum x_i b_i.
 
-**Sources:** this crate, kind definition. Method: [docs/methods/mixing_ge.md#vdw_asym_params](docs/methods/mixing_ge.md#vdw_asym_params).
+**Sources:** this crate, kind definition. Method: [docs/methods/mixing_ge.md#vdw_asym_params](../methods/mixing_ge.md#vdw_asym_params).
 
 ### huron_vidal_params
 
@@ -1757,7 +1757,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **Method:** b = sum x_i b_i and a / b = sum x_i a_i / b_i - gE / L; the derivation is in the module doc.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/mixing_ge.md#huron_vidal_params](docs/methods/mixing_ge.md#huron_vidal_params).
+**Sources:** this crate, kind derived. Method: [docs/methods/mixing_ge.md#huron_vidal_params](../methods/mixing_ge.md#huron_vidal_params).
 
 ### wong_sandler_params
 
@@ -1777,7 +1777,7 @@ Import from `mixing_ge`. Call `value` on a KijModel; `new` makes a KijModel or a
 
 **Method:** b = Q / (1 - D) and a = D b R T; the derivation is in the module doc.
 
-**Sources:** this crate, kind algorithm. Method: [docs/methods/mixing_ge.md#wong_sandler_params](docs/methods/mixing_ge.md#wong_sandler_params).
+**Sources:** this crate, kind algorithm. Method: [docs/methods/mixing_ge.md#wong_sandler_params](../methods/mixing_ge.md#wong_sandler_params).
 
 ### ln_phi_ge
 
@@ -1804,7 +1804,7 @@ Redlich-Kwong 1949 model. Twu and Mathias-Copeman parameters are caller inputs;
 there is no parameter table. Each example shows a plain call. To choose another
 alpha form, replace `AlphaForm::Rk1949` with its parameterized variant.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/mixing_ge.md#ln_phi_ge](docs/methods/mixing_ge.md#ln_phi_ge).
+**Sources:** this crate, kind derived. Method: [docs/methods/mixing_ge.md#ln_phi_ge](../methods/mixing_ge.md#ln_phi_ge).
 
 ### alpha_derivs
 
@@ -1831,7 +1831,7 @@ assert_eq!(d.value, 1.0);
 assert!((d.d1 + 0.5 / 190.0).abs() < 1e-15);
 ```
 
-**Sources:** Redlich, O. (1949), none; Mathias, P. M. (1983), none. Method: [docs/methods/alpha.md#alpha_derivs](docs/methods/alpha.md#alpha_derivs).
+**Sources:** Redlich, O. (1949), none; Mathias, P. M. (1983), none. Method: [docs/methods/alpha.md#alpha_derivs](../methods/alpha.md#alpha_derivs).
 
 ### pure_a_derivs
 
@@ -1861,7 +1861,7 @@ let a = pure_a(Family::Srk, &c, c.tc).unwrap();
 assert!((d.value - a).abs() <= 1e-12 * a);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#pure_a_derivs](docs/methods/alpha.md#pure_a_derivs).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#pure_a_derivs](../methods/alpha.md#pure_a_derivs).
 
 ### pressure_alpha
 
@@ -1890,7 +1890,7 @@ let p = pressure_alpha(Family::Srk, AlphaForm::Rk1949, &c, 250.0,
 assert!(p > 0.0);
 ```
 
-**Sources:** this crate, kind definition. Method: [docs/methods/alpha.md#pressure_alpha](docs/methods/alpha.md#pressure_alpha).
+**Sources:** this crate, kind definition. Method: [docs/methods/alpha.md#pressure_alpha](../methods/alpha.md#pressure_alpha).
 
 ### z_alpha
 
@@ -1919,7 +1919,7 @@ let z = z_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0, 1e5,
 assert!(z > 0.9 && z < 1.0);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#z_alpha](docs/methods/alpha.md#z_alpha).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#z_alpha](../methods/alpha.md#z_alpha).
 
 ### ln_phi_alpha
 
@@ -1948,7 +1948,7 @@ let (lp, z) = ln_phi_alpha(Family::Srk, AlphaForm::Rk1949, &c, 300.0,
 assert!(lp < 0.0 && lp > -0.1 && z < 1.0);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#ln_phi_alpha](docs/methods/alpha.md#ln_phi_alpha).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#ln_phi_alpha](../methods/alpha.md#ln_phi_alpha).
 
 ### mixture_pressure_alpha
 
@@ -1984,7 +1984,7 @@ let p = mixture_pressure_alpha(&mix, &forms, &[0.4, 0.6], 300.0, 1e-3,
 assert!(p > 0.0);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_pressure_alpha](docs/methods/alpha.md#mixture_pressure_alpha).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_pressure_alpha](../methods/alpha.md#mixture_pressure_alpha).
 
 ### mixture_z_alpha
 
@@ -2017,7 +2017,7 @@ let z = mixture_z_alpha(&mix, &[AlphaForm::Rk1949], &[1.0], &cond, &mut
 assert!(z > 0.9 && z < 1.0);
 ```
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_z_alpha](docs/methods/alpha.md#mixture_z_alpha).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_z_alpha](../methods/alpha.md#mixture_z_alpha).
 
 ### mixture_ln_phi_alpha
 
@@ -2064,7 +2064,7 @@ Every function on this page that has no `_u` form takes plain numbers only. The 
 
 Each plain function above keeps its form. These functions are for a caller who also knows the standard deviation of an input. Each `_u` function takes one measured number (value and standard deviation) for each real input, in the order of the plain function. Each `_propagate` function takes arrays of values and standard deviations, an optional correlation matrix, and also returns the full gradient. The value of the result has the same bits as the plain result. A warning `near_limit` means that the value plus or minus 2 standard deviations leaves the range of an input, or comes close to a place where the formula changes (corner). At a jump of the formula the output is unavailable: a function with one output gives an error. Functions of the groups roots, alpha, volume, wilson and fugacity follow in later rows.
 
-**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_ln_phi_alpha](docs/methods/alpha.md#mixture_ln_phi_alpha).
+**Sources:** this crate, kind derived. Method: [docs/methods/alpha.md#mixture_ln_phi_alpha](../methods/alpha.md#mixture_ln_phi_alpha).
 
 ### exact
 
