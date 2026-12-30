@@ -4,8 +4,8 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_cubic_eos::alpha::{
-    AlphaForm, Conditions, alpha_derivs, ln_phi_alpha, mixture_ln_phi_alpha, mixture_pressure_alpha,
-    mixture_z_alpha, pressure_alpha, pure_a_derivs, z_alpha,
+    AlphaForm, Conditions, alpha_derivs, ln_phi_alpha, mixture_ln_phi_alpha,
+    mixture_pressure_alpha, mixture_z_alpha, pressure_alpha, pure_a_derivs, z_alpha,
 };
 use ricemath_cubic_eos::envelope::{
     EnvelopeOptions, EnvelopePoint, FullEnvelopeOptions, critical_point, critical_point_from,
@@ -66,7 +66,10 @@ fn check<R: Debug, E: Debug>(
             "{name}{a:?}: NaN was accepted"
         );
         let text = format!("{value:?}");
-        assert!(nan_result || !text.contains("NaN"), "{name}{a:?} gave {text}");
+        assert!(
+            nan_result || !text.contains("NaN"),
+            "{name}{a:?} gave {text}"
+        );
     }
 }
 
@@ -223,14 +226,24 @@ fn flash_functions_with_a_nan_result() {
     let comps = binary();
     let kij = [0.0, 0.02, 0.02, 0.0];
     let mix = Mixture::new(PR, &comps, &kij).unwrap();
-    sweep_with("pt_flash", [0.4, 200.0, 1.0e6], |[z, t, p]| {
-        let (mut w, mut x, mut y) = ([0.0; 128], [0.0; 2], [0.0; 2]);
-        pt_flash(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
-    }, true);
-    sweep_with("pt_flash_stable", [0.4, 200.0, 1.0e6], |[z, t, p]| {
-        let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
-        pt_flash_stable(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
-    }, true);
+    sweep_with(
+        "pt_flash",
+        [0.4, 200.0, 1.0e6],
+        |[z, t, p]| {
+            let (mut w, mut x, mut y) = ([0.0; 128], [0.0; 2], [0.0; 2]);
+            pt_flash(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
+        },
+        true,
+    );
+    sweep_with(
+        "pt_flash_stable",
+        [0.4, 200.0, 1.0e6],
+        |[z, t, p]| {
+            let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
+            pt_flash_stable(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
+        },
+        true,
+    );
 }
 
 #[test]
@@ -266,8 +279,20 @@ fn energy_flash_and_envelope_functions() {
     let mix = Mixture::new(PR, &comps, &kij).unwrap();
     let cp = [30.0];
     let ideal = [
-        IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
-        IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
+        IdealGasCp {
+            coefficients: &cp,
+            t_ref: 298.15,
+            p_ref: 1.0e5,
+            h_ref: 0.0,
+            s_ref: 0.0,
+        },
+        IdealGasCp {
+            coefficients: &cp,
+            t_ref: 298.15,
+            p_ref: 1.0e5,
+            h_ref: 0.0,
+            s_ref: 0.0,
+        },
     ];
     sweeps! {
         ph_flash(z = 0.4, p = 1.0e6, h = -3000.0, lo = 150.0, hi = 400.0) => {
@@ -289,6 +314,13 @@ fn energy_flash_and_envelope_functions() {
             critical_point_from(&mix, &[z, 1.0 - z], (t, v), &mut w)
         };
     }
+}
+
+#[test]
+fn envelope_functions() {
+    let comps = binary();
+    let kij = [0.0, 0.02, 0.02, 0.0];
+    let mix = Mixture::new(PR, &comps, &kij).unwrap();
     for z in SPECIAL {
         let mut w = vec![0.0; 4096];
         let mut out = [EnvelopePoint::<f64>::default(); 4];
@@ -298,17 +330,47 @@ fn energy_flash_and_envelope_functions() {
             phase_envelope(&mix, &[z, 1.0 - z], 200.0, &mut w, &mut out, &mut inc)
         });
         run("phase_envelope_with_options", &a, || {
-            let options = EnvelopeOptions { step: z, ..EnvelopeOptions::default() };
-            phase_envelope_with_options(&mix, &[0.4, 0.6], 200.0, options, &mut w, &mut out, &mut inc)
+            let options = EnvelopeOptions {
+                step: z,
+                ..EnvelopeOptions::default()
+            };
+            phase_envelope_with_options(
+                &mix,
+                &[0.4, 0.6],
+                200.0,
+                options,
+                &mut w,
+                &mut out,
+                &mut inc,
+            )
         });
         let mut w = vec![0.0; full_envelope_work_size(2).max(4096)];
         run("full_phase_envelope", &a, || {
             let options = FullEnvelopeOptions { step: z, points: 4 };
-            full_phase_envelope(&mix, &[0.4, 0.6], 200.0, options, &mut w, &mut out, &mut inc)
+            full_phase_envelope(
+                &mix,
+                &[0.4, 0.6],
+                200.0,
+                options,
+                &mut w,
+                &mut out,
+                &mut inc,
+            )
         });
         run("full_phase_envelope", &a, || {
-            let options = FullEnvelopeOptions { step: 0.1, points: 4 };
-            full_phase_envelope(&mix, &[z, 1.0 - z], 200.0, options, &mut w, &mut out, &mut inc)
+            let options = FullEnvelopeOptions {
+                step: 0.1,
+                points: 4,
+            };
+            full_phase_envelope(
+                &mix,
+                &[z, 1.0 - z],
+                200.0,
+                options,
+                &mut w,
+                &mut out,
+                &mut inc,
+            )
         });
     }
 }
@@ -345,7 +407,10 @@ fn excess_gibbs_functions() {
 fn whole_number_helpers() {
     for n in [0, 1, 2, usize::MAX, usize::MAX / 2, 1 << 40] {
         let r = catch_unwind(|| (critical_work_size(n), full_envelope_work_size(n)));
-        assert!(r.is_ok(), "panic in critical_work_size or full_envelope_work_size({n})");
+        assert!(
+            r.is_ok(),
+            "panic in critical_work_size or full_envelope_work_size({n})"
+        );
     }
 }
 
@@ -358,23 +423,51 @@ fn empty_and_wrong_length_lists() {
     let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
     let lists: [&[f64]; 4] = [&[], &[0.5], &[0.2, 0.3, 0.5], &[0.4, 0.6, 0.0, 0.0, 0.0]];
     for l in lists {
-        run("mixture_params", l, || mixture_params(&mix, l, 200.0, &mut w));
+        run("mixture_params", l, || {
+            mixture_params(&mix, l, 200.0, &mut w)
+        });
         run("pressure", l, || pressure(&mix, l, 200.0, 1.0e-3, &mut w));
-        run("pt_flash", l, || pt_flash(&mix, l, 200.0, 1.0e6, &mut w, &mut x, &mut y));
+        run("pt_flash", l, || {
+            pt_flash(&mix, l, 200.0, 1.0e6, &mut w, &mut x, &mut y)
+        });
         run("rachford_rice", l, || rachford_rice(l, &[3.0, 0.2]));
         run("rachford_rice", l, || rachford_rice(&[0.4, 0.6], l));
-        run("translated_volume", l, || translated_volume(l, &[1.0e-6, 2.0e-6], 1.0e-3));
-        run("wilson_bubble_pressure", l, || wilson_bubble_pressure(&comps, l, 200.0));
-        run("wilson_dew_temperature", l, || wilson_dew_temperature(&comps, l, 1.0e6));
+        run("translated_volume", l, || {
+            translated_volume(l, &[1.0e-6, 2.0e-6], 1.0e-3)
+        });
+        run("wilson_bubble_pressure", l, || {
+            wilson_bubble_pressure(&comps, l, 200.0)
+        });
+        run("wilson_dew_temperature", l, || {
+            wilson_dew_temperature(&comps, l, 1.0e6)
+        });
         run("phase_compositions", l, || {
-            phase_compositions(&[0.4, 0.6], &[3.0, 0.2], 0.3, &mut x, &mut y[..l.len().min(2)])
+            phase_compositions(
+                &[0.4, 0.6],
+                &[3.0, 0.2],
+                0.3,
+                &mut x,
+                &mut y[..l.len().min(2)],
+            )
         });
     }
     let mut short = [0.0; 1];
-    run("mixture_params", &[], || mixture_params(&mix, &[0.4, 0.6], 200.0, &mut short));
-    run("ln_phi", &[], || ln_phi(&mix, &[0.4, 0.6], 200.0, 1.0e6, 0.9, &mut w, &mut short));
+    run("mixture_params", &[], || {
+        mixture_params(&mix, &[0.4, 0.6], 200.0, &mut short)
+    });
+    run("ln_phi", &[], || {
+        ln_phi(&mix, &[0.4, 0.6], 200.0, 1.0e6, 0.9, &mut w, &mut short)
+    });
     run("pt_flash", &[], || {
-        pt_flash(&mix, &[0.4, 0.6], 200.0, 1.0e6, &mut short, &mut [0.0; 1], &mut [0.0; 1])
+        pt_flash(
+            &mix,
+            &[0.4, 0.6],
+            200.0,
+            1.0e6,
+            &mut short,
+            &mut [0.0; 1],
+            &mut [0.0; 1],
+        )
     });
     let none: [Component<f64>; 0] = [];
     run("Mixture::new", &[], || Mixture::new(PR, &none, &[]));

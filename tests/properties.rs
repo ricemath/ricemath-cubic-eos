@@ -47,8 +47,16 @@ fn close_to_scale(what: &str, got: f64, want: f64, scale: f64, tolerance: f64) {
 
 fn binary(w1: f64, w2: f64) -> [Component<f64>; 2] {
     [
-        Component { tc: 190.0, pc: 4.6e6, omega: w1 },
-        Component { tc: 305.0, pc: 4.9e6, omega: w2 },
+        Component {
+            tc: 190.0,
+            pc: 4.6e6,
+            omega: w1,
+        },
+        Component {
+            tc: 305.0,
+            pc: 4.9e6,
+            omega: w2,
+        },
     ]
 }
 
@@ -56,7 +64,12 @@ fn binary(w1: f64, w2: f64) -> [Component<f64>; 2] {
 fn alpha_is_one_at_the_critical_temperature_and_falls_with_temperature() {
     law(1, [(0.0, 1.0), (0.5, 0.99)], |[w, tr]| {
         for family in [Family::Srk, PR, Family::Pr78] {
-            close("alpha at Tr = 1", alpha(family, w, 1.0).unwrap(), 1.0, 1e-12);
+            close(
+                "alpha at Tr = 1",
+                alpha(family, w, 1.0).unwrap(),
+                1.0,
+                1e-12,
+            );
             let low = alpha(family, w, tr).unwrap();
             let high = alpha(family, w, tr + 0.01).unwrap();
             assert!(low > high, "alpha does not fall at {w} {tr}");
@@ -66,13 +79,21 @@ fn alpha_is_one_at_the_critical_temperature_and_falls_with_temperature() {
 
 #[test]
 fn pure_a_scales_with_the_square_of_the_critical_temperature_over_pressure() {
-    law(2, [(100.0, 400.0), (1.0e6, 8.0e6), (-0.2, 0.9), (1.1, 2.0)], |[tc, pc, w, k]| {
-        let one = Component { tc, pc, omega: w };
-        let two = Component { tc: tc * k, pc: pc * k, omega: w };
-        let a1 = pure_a(PR, &one, 0.8 * tc).unwrap();
-        let a2 = pure_a(PR, &two, 0.8 * tc * k).unwrap();
-        close("a at equal reduced state", a2, a1 * k, 1e-12);
-    });
+    law(
+        2,
+        [(100.0, 400.0), (1.0e6, 8.0e6), (-0.2, 0.9), (1.1, 2.0)],
+        |[tc, pc, w, k]| {
+            let one = Component { tc, pc, omega: w };
+            let two = Component {
+                tc: tc * k,
+                pc: pc * k,
+                omega: w,
+            };
+            let a1 = pure_a(PR, &one, 0.8 * tc).unwrap();
+            let a2 = pure_a(PR, &two, 0.8 * tc * k).unwrap();
+            close("a at equal reduced state", a2, a1 * k, 1e-12);
+        },
+    );
 }
 
 #[test]
@@ -85,24 +106,40 @@ fn alpha_form_rk_matches_the_closed_form() {
 
 #[test]
 fn a_root_of_the_cubic_gives_back_the_pressure() {
-    law(4, [(250.0, 400.0), (1.0e5, 5.0e6), (0.0, 0.3)], |[t, p, w]| {
-        let comps = [Component { tc: 190.0, pc: 4.6e6, omega: w }];
-        let mix = Mixture::new(PR, &comps, &[]).unwrap();
-        let r = mixture_params(&mix, &[1.0], t, &mut [0.0; 8]).unwrap().reduced(t, p);
-        let z = z_phase(PR, r.a, r.b, Phase::Vapor).unwrap();
-        let v = z * GAS_CONSTANT * t / p;
-        let mut work = [0.0; 8];
-        let back = pressure(&mix, &[1.0], t, v, &mut work).unwrap();
-        close("pressure", back, p, 1e-9);
-    });
+    law(
+        4,
+        [(250.0, 400.0), (1.0e5, 5.0e6), (0.0, 0.3)],
+        |[t, p, w]| {
+            let comps = [Component {
+                tc: 190.0,
+                pc: 4.6e6,
+                omega: w,
+            }];
+            let mix = Mixture::new(PR, &comps, &[]).unwrap();
+            let r = mixture_params(&mix, &[1.0], t, &mut [0.0; 8])
+                .unwrap()
+                .reduced(t, p);
+            let z = z_phase(PR, r.a, r.b, Phase::Vapor).unwrap();
+            let v = z * GAS_CONSTANT * t / p;
+            let mut work = [0.0; 8];
+            let back = pressure(&mix, &[1.0], t, v, &mut work).unwrap();
+            close("pressure", back, p, 1e-9);
+        },
+    );
 }
 
 #[test]
 fn the_liquid_root_is_not_above_the_vapor_root() {
     law(5, [(100.0, 180.0), (1.0e5, 3.0e6)], |[t, p]| {
-        let comps = [Component { tc: 190.0, pc: 4.6e6, omega: 0.01 }];
+        let comps = [Component {
+            tc: 190.0,
+            pc: 4.6e6,
+            omega: 0.01,
+        }];
         let mix = Mixture::new(PR, &comps, &[]).unwrap();
-        let r = mixture_params(&mix, &[1.0], t, &mut [0.0; 8]).unwrap().reduced(t, p);
+        let r = mixture_params(&mix, &[1.0], t, &mut [0.0; 8])
+            .unwrap()
+            .reduced(t, p);
         let roots = z_roots(PR, r.a, r.b).unwrap();
         let liquid = z_phase(PR, r.a, r.b, Phase::Liquid).unwrap();
         let vapor = z_phase(PR, r.a, r.b, Phase::Vapor).unwrap();
@@ -112,50 +149,75 @@ fn the_liquid_root_is_not_above_the_vapor_root() {
 
 #[test]
 fn the_mixture_does_not_depend_on_the_order_of_the_components() {
-    law(6, [(0.4, 0.99), (150.0, 300.0), (-0.1, 0.5), (0.0, 0.9)], |[x, t, w, k]| {
-        let a = binary(0.01, w);
-        let b = [a[1], a[0]];
-        let (kij, same) = ([0.0, 0.05 * k, 0.05 * k, 0.0], [0.0, 0.05 * k, 0.05 * k, 0.0]);
-        let one = Mixture::new(PR, &a, &kij).unwrap();
-        let two = Mixture::new(PR, &b, &same).unwrap();
-        let (mut w1, mut w2) = ([0.0; 16], [0.0; 16]);
-        let p1 = mixture_params(&one, &[x, 1.0 - x], t, &mut w1).unwrap();
-        let p2 = mixture_params(&two, &[1.0 - x, x], t, &mut w2).unwrap();
-        close("a", p1.a, p2.a, 1e-12);
-        close("b", p1.b, p2.b, 1e-12);
-    });
+    law(
+        6,
+        [(0.4, 0.99), (150.0, 300.0), (-0.1, 0.5), (0.0, 0.9)],
+        |[x, t, w, k]| {
+            let a = binary(0.01, w);
+            let b = [a[1], a[0]];
+            let (kij, same) = (
+                [0.0, 0.05 * k, 0.05 * k, 0.0],
+                [0.0, 0.05 * k, 0.05 * k, 0.0],
+            );
+            let one = Mixture::new(PR, &a, &kij).unwrap();
+            let two = Mixture::new(PR, &b, &same).unwrap();
+            let (mut w1, mut w2) = ([0.0; 16], [0.0; 16]);
+            let p1 = mixture_params(&one, &[x, 1.0 - x], t, &mut w1).unwrap();
+            let p2 = mixture_params(&two, &[1.0 - x, x], t, &mut w2).unwrap();
+            close("a", p1.a, p2.a, 1e-12);
+            close("b", p1.b, p2.b, 1e-12);
+        },
+    );
 }
 
 #[test]
 fn the_gibbs_energy_is_enthalpy_minus_temperature_times_entropy() {
-    law(7, [(0.1, 0.9), (320.0, 450.0), (1.0e5, 2.0e6)], |[x, t, p]| {
-        let comps = binary(0.01, 0.1);
-        let mix = Mixture::new(PR, &comps, &[0.0, 0.02, 0.02, 0.0]).unwrap();
-        let xs = [x, 1.0 - x];
-        let red = mixture_params(&mix, &xs, t, &mut [0.0; 16]).unwrap().reduced(t, p);
-        let z = z_phase(PR, red.a, red.b, Phase::Vapor).unwrap();
-        let mut w = [0.0; 16];
-        let h = residual_enthalpy(&mix, &xs, t, p, z, &mut w).unwrap();
-        let s = residual_entropy(&mix, &xs, t, p, z, &mut w).unwrap();
-        let g = residual_gibbs(&mix, &xs, t, p, z, &mut w).unwrap();
-        close_to_scale("g", g, h - t * s, h.abs() + (t * s).abs(), 1e-9);
-    });
+    law(
+        7,
+        [(0.1, 0.9), (320.0, 450.0), (1.0e5, 2.0e6)],
+        |[x, t, p]| {
+            let comps = binary(0.01, 0.1);
+            let mix = Mixture::new(PR, &comps, &[0.0, 0.02, 0.02, 0.0]).unwrap();
+            let xs = [x, 1.0 - x];
+            let red = mixture_params(&mix, &xs, t, &mut [0.0; 16])
+                .unwrap()
+                .reduced(t, p);
+            let z = z_phase(PR, red.a, red.b, Phase::Vapor).unwrap();
+            let mut w = [0.0; 16];
+            let h = residual_enthalpy(&mix, &xs, t, p, z, &mut w).unwrap();
+            let s = residual_entropy(&mix, &xs, t, p, z, &mut w).unwrap();
+            let g = residual_gibbs(&mix, &xs, t, p, z, &mut w).unwrap();
+            close_to_scale("g", g, h - t * s, h.abs() + (t * s).abs(), 1e-9);
+        },
+    );
 }
 
 #[test]
 fn the_mole_fraction_sum_of_ln_phi_is_the_residual_gibbs_energy_over_rt() {
-    law(8, [(0.1, 0.9), (320.0, 450.0), (1.0e5, 2.0e6)], |[x, t, p]| {
-        let comps = binary(0.01, 0.1);
-        let mix = Mixture::new(PR, &comps, &[0.0, 0.02, 0.02, 0.0]).unwrap();
-        let xs = [x, 1.0 - x];
-        let red = mixture_params(&mix, &xs, t, &mut [0.0; 16]).unwrap().reduced(t, p);
-        let z = z_phase(PR, red.a, red.b, Phase::Vapor).unwrap();
-        let (mut w, mut out) = ([0.0; 16], [0.0; 2]);
-        ln_phi(&mix, &xs, t, p, z, &mut w, &mut out).unwrap();
-        let g = residual_gibbs(&mix, &xs, t, p, z, &mut w).unwrap();
-        let sum = x * out[0] + (1.0 - x) * out[1];
-        close_to_scale("sum x ln phi", sum, g / (GAS_CONSTANT * t), sum.abs() + 1.0, 1e-9);
-    });
+    law(
+        8,
+        [(0.1, 0.9), (320.0, 450.0), (1.0e5, 2.0e6)],
+        |[x, t, p]| {
+            let comps = binary(0.01, 0.1);
+            let mix = Mixture::new(PR, &comps, &[0.0, 0.02, 0.02, 0.0]).unwrap();
+            let xs = [x, 1.0 - x];
+            let red = mixture_params(&mix, &xs, t, &mut [0.0; 16])
+                .unwrap()
+                .reduced(t, p);
+            let z = z_phase(PR, red.a, red.b, Phase::Vapor).unwrap();
+            let (mut w, mut out) = ([0.0; 16], [0.0; 2]);
+            ln_phi(&mix, &xs, t, p, z, &mut w, &mut out).unwrap();
+            let g = residual_gibbs(&mix, &xs, t, p, z, &mut w).unwrap();
+            let sum = x * out[0] + (1.0 - x) * out[1];
+            close_to_scale(
+                "sum x ln phi",
+                sum,
+                g / (GAS_CONSTANT * t),
+                sum.abs() + 1.0,
+                1e-9,
+            );
+        },
+    );
 }
 
 #[test]
@@ -173,22 +235,40 @@ fn the_rachford_rice_root_gives_phases_that_sum_to_one() {
 
 #[test]
 fn the_volume_shift_is_linear_in_its_arguments() {
-    law(10, [(0.0, 1.0), (1.0e-6, 5.0e-6), (1.0e-6, 5.0e-6), (1.0e-3, 1.0e-2), (1.0, 10.0)], |[x, c1, c2, v, k]| {
-        let xs = [x, 1.0 - x];
-        let base = translated_volume(&xs, &[c1, c2], v).unwrap();
-        let scaled = translated_volume(&xs, &[k * c1, k * c2], k * v).unwrap();
-        close("scale law", scaled, k * base, 1e-12);
-    });
+    law(
+        10,
+        [
+            (0.0, 1.0),
+            (1.0e-6, 5.0e-6),
+            (1.0e-6, 5.0e-6),
+            (1.0e-3, 1.0e-2),
+            (1.0, 10.0),
+        ],
+        |[x, c1, c2, v, k]| {
+            let xs = [x, 1.0 - x];
+            let base = translated_volume(&xs, &[c1, c2], v).unwrap();
+            let scaled = translated_volume(&xs, &[k * c1, k * c2], k * v).unwrap();
+            close("scale law", scaled, k * base, 1e-12);
+        },
+    );
 }
 
 #[test]
 fn the_wilson_ln_k_is_the_logarithm_of_the_wilson_k() {
-    law(11, [(150.0, 400.0), (1.0e5, 5.0e6), (0.0, 0.5)], |[t, p, w]| {
-        let comp = Component { tc: 305.0, pc: 4.9e6, omega: w };
-        let k = wilson_k(&comp, t, p).unwrap();
-        let ln = wilson_ln_k(&comp, t, p).unwrap();
-        close_to_scale("ln k", ln, k.ln(), ln.abs() + 1.0, 1e-12);
-    });
+    law(
+        11,
+        [(150.0, 400.0), (1.0e5, 5.0e6), (0.0, 0.5)],
+        |[t, p, w]| {
+            let comp = Component {
+                tc: 305.0,
+                pc: 4.9e6,
+                omega: w,
+            };
+            let k = wilson_k(&comp, t, p).unwrap();
+            let ln = wilson_ln_k(&comp, t, p).unwrap();
+            close_to_scale("ln k", ln, k.ln(), ln.abs() + 1.0, 1e-12);
+        },
+    );
 }
 
 #[test]
