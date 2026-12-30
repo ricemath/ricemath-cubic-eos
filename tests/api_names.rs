@@ -74,7 +74,7 @@ fn missing(text: &str) -> Vec<String> {
 fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
     let report = read("docs/validation-report.json") + &read("docs/validation-gaps.tsv");
     for (what, text) in [
-        ("tests/plain_api_unchanged.rs", read("tests/plain_api_unchanged.rs") + &read("tests/plain_support/mod.rs")),
+        ("tests/plain_api_unchanged.rs", read("tests/plain_api_unchanged.rs") + &read("tests/plain_support/mod.rs") + &read("tests/data/plain_api.txt")),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
         ("the validation report", report),
     ] {
