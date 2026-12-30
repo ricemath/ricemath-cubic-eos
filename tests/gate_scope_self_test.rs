@@ -1,8 +1,9 @@
-// Runs the self-test of tools/gate_scope.py. The crate package has no tools/ folder, so the test
-// passes with a message when python3 or the file is not there.
+//! Runs the self-test of tools/gate_scope.py. The crate package has no tools/ folder, so the test
+//! passes with a message when python3 or the file is not there.
 use std::path::Path;
 use std::process::Command;
 
+/// The self-test of the gate scope passes.
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
