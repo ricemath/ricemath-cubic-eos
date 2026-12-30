@@ -839,7 +839,7 @@ return `NoValue` (pure coexistence has a separate saturation/lever-rule path).
 Overflow and inner EOS errors pass through; unresolved caloric residuals return
 `NoConvergence`. Mixtures inherit PT flash limitations. Multiple roots are not
 searched globally. The embedded Flash iteration count is zero for pure saturation.
-See [the expansion note](../expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
+See [the expansion note](../docs/expansion/x58-ph-flash-ps-flash.md) for signatures and limits.
 ### critical_point
 **Kotlin:** `criticalPoint(mixture: Mixture, z: DoubleArray): CriticalPoint` (t, p, v); only the `double` form is offered  
 **In plain words:** Finds the temperature, pressure and molar volume where the two phases of a mixture become identical.
