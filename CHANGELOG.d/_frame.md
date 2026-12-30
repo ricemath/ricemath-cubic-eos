@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - The workflow `.github/workflows/nuget.yml` builds and tests the NuGet package `RiceMath.CubicEos` and uploads it as the artifact `nuget-package`; it publishes nothing and holds no NuGet key. It starts on a `v*` tag, a push to `nuget/**` or a manual run. The package is not on nuget.org yet; the upload is done by `ricemath/ricemath-publish`.
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say the package is in preparation; the Languages line links them, and the gate has a step for each.

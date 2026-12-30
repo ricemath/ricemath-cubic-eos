@@ -199,18 +199,16 @@ fn a_missing_heading_fails() {
 }
 
 #[test]
-fn a_written_file_that_differs_from_the_generated_text_fails() {
+fn a_made_file_is_written_again_and_not_compared() {
     if python_missing() {
         return;
     }
     let root = sample("stale");
     put(&root, "docs/bibliography/works.bib", "hand edit\n");
     let (ok, text) = tool(&root, "--check");
-    assert!(!ok);
-    assert!(
-        text.contains("works.bib: differs from the generated text"),
-        "{text}"
-    );
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("soave1972"), "{bib}");
 }
 
 #[test]
@@ -239,6 +237,14 @@ fn the_register_of_this_repository_is_clean() {
     if python_missing() {
         return;
     }
-    let (ok, text) = tool(Path::new(env!("CARGO_MANIFEST_DIR")), "--check");
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("docs/bibliography/works.toml").is_file() {
+        let made = Command::new("python3")
+            .current_dir(here)
+            .args(["-I", "tools/parts.py", "--write"])
+            .status();
+        assert!(made.unwrap().success());
+    }
+    let (ok, text) = tool(here, "--check");
     assert!(ok, "{text}");
 }

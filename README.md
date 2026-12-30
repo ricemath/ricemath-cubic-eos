@@ -4126,9 +4126,7 @@ Each plain function above keeps its form. The `_u` functions take one measured n
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
 
-<!-- bibliography:begin -->
-Sources: 117 public functions; 89 have a complete source and method; 28 are in the gap list. See [the bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/bibliography/README.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

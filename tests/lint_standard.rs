@@ -130,6 +130,21 @@ fn gate_runs_all_lint_steps() {
     assert!(gate.contains("python3 -I tools/lint/check_lints.py --self-test"));
 }
 
+/// The text of a joined file, made at run time by `tools/parts.py`.
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "tools/parts.py", "--show", name])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
 /// Given the report example, when checked, then it needs no lint exceptions.
 #[test]
 fn validation_report_has_no_lint_exceptions() {
@@ -141,7 +156,7 @@ fn validation_report_has_no_lint_exceptions() {
         "0\n\n"
     );
     assert!(
-        !include_str!("../tools/lint/baseline.txt")
+        !joined("tools/lint/baseline.txt")
             .lines()
             .any(|line| line.starts_with("examples/validation_report.rs "))
     );
