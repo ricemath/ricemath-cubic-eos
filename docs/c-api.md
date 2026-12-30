@@ -3282,7 +3282,7 @@ The C library has no release of its own yet. It is in this repository only, at v
 - Build the C static or shared library from a checkout, with f64 and f32 calculations.
 - Read error details for invalid inputs and failed calculations through a caller-owned struct.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

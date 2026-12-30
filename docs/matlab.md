@@ -1290,7 +1290,7 @@ Every result comes from the same Rust core through the C library, also in single
 - **Method:** Solves the critical conditions, continues each equal-fugacity branch toward that point, joins them, and refines interior sampled maxima between neighbouring points with golden-section search. Near the critical singularity, continuation stops within one step of the critical point, or within eight steps if the corrector fails.
 
 ## Release notes
-No MATLAB or Octave release exists. The package is in this repository only. Changes of the shared library are in the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+No MATLAB or Octave release exists. The package is in this repository only. Changes of the shared library are in the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 - Unreleased: this page has a section for every function.
 

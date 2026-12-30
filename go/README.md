@@ -1939,7 +1939,7 @@ The Go functions above take plain numbers and do not change. A function with the
 
 ## Release notes
 
-Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
+Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).
 
 - **Go 0.1.2:** the first Go version. It is on proxy.golang.org as v0.1.2, so `go get ricemath.com/cubic-eos@v0.1.2` works; it can also be built from a checkout. It holds the family constants, pure and mixture parameters, compressibility roots, fugacity coefficients, residual properties, saturation points, stability tests, the Rachford-Rice solver, Wilson estimates and the pressure-temperature flash. Errors use the sentinels `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence`.
 - **Calculations, from Rust 0.1.1 (2026-12-08):** the same calculations as the Rust crate of version 0.1.1.

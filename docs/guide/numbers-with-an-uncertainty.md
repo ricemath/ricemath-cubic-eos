@@ -163,7 +163,7 @@ The spread of the result comes from the first derivatives of the function at the
 
 ## Release notes
 
-This page is new. The newest release notes are in the [CHANGELOG](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+This page is new. The newest release notes are in the [CHANGELOG](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

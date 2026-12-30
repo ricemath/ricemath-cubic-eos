@@ -1677,7 +1677,7 @@ The tests of the library compared 23 functions, in f64 and in f32, with referenc
 - Use f64 or f32 calculations with caller-owned arrays.
 - See the [WebAssembly guide](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/wasm.md) for examples.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

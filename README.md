@@ -2982,7 +2982,7 @@ These are measurements on test cases. They are not global accuracy guarantees. N
 
 ## Sources
 
-The methods are the cubic equations of state of van der Waals, Soave (SRK) and Peng and Robinson (PR and PR78), the Peneloux volume shift, the Wilson K-value estimate, the Rachford-Rice equation, successive substitution for the flash, textbook cubic-root solutions and van der Waals one-fluid mixing. The code was written new from these formulas as the authors recalled them. No book or paper was read, and no code of another library was ported. Reference values for the tests come from the Python packages mpmath, numpy and scipy, which the authors called but did not read. [PROVENANCE.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/PROVENANCE.md) has the citation table with a Read column, and [NOTICE](https://github.com/ricemath/ricemath-cubic-eos/blob/main/NOTICE) has the licence notices.
+The methods are the cubic equations of state of van der Waals, Soave (SRK) and Peng and Robinson (PR and PR78), the Peneloux volume shift, the Wilson K-value estimate, the Rachford-Rice equation, successive substitution for the flash, textbook cubic-root solutions and van der Waals one-fluid mixing. The code was written new from these formulas as the authors recalled them. No book or paper was read, and no code of another library was ported. Reference values for the tests come from the Python packages mpmath, numpy and scipy, which the authors called but did not read. [PROVENANCE.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/PROVENANCE.d/_frame.md) has the citation table with a Read column, and [NOTICE](https://github.com/ricemath/ricemath-cubic-eos/blob/main/NOTICE) has the licence notices.
 
 ### ph_flash
 **In plain words:** Finds temperature and the liquid and vapor amounts from pressure and molar enthalpy.
@@ -3114,7 +3114,7 @@ The value of the uncertain result has the same bits as the plain result. Read [N
   The core allocates no memory and uses caller-owned work slices.
 - Choose either the MIT licence or Apache Licence 2.0.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
@@ -4126,7 +4126,7 @@ Each plain function above keeps its form. The `_u` functions take one measured n
 
 **Method:** Variance = sum of g[i] g[j] u[i] u[j] r[i][j].
 
-The [bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

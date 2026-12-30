@@ -1109,7 +1109,7 @@ arrays or callbacks are not in scope; they are listed in `docs/uncertainty-scope
 The add-in calls the same Rust core as the other languages, through WebAssembly. The tests replay the shared cases through the add-in code and compare the numbers bit for bit. The largest difference is zero bits. The examples show 12 significant digits. Excel cell formats can show fewer.
 
 ## Release notes
-No Excel release exists. Both add-ins are in this repository only. Changes of the shared library are in the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.md).
+No Excel release exists. Both add-ins are in this repository only. Changes of the shared library are in the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md).
 
 - Unreleased: this page has a section for every function.
 
