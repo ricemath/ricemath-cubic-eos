@@ -7,6 +7,16 @@ use std::fs;
 #[path = "plain_support/mod.rs"]
 mod plain_api;
 
+// not here: error_kind: C-only helper of the error code, no numbers
+// not here: error_kind_name: C-only helper of the error code, gives a text
+// not here: ge_ln_phi: C name of ln_phi_ge, pinned under that name
+// not here: ge_params: C name of the excess-Gibbs parameter functions, pinned under their names
+// not here: kij_value: C name of the method KijModel::value
+// not here: mixture_check: C-only check of a mixture; Mixture::new is the Rust form
+// not here: note_text: C-only helper, gives a text
+// not here: phase_envelope_size: C-only size helper, whole numbers only
+// not here: version: gives a text
+
 fn mismatches(
     pins: &str,
     current: &BTreeMap<String, String>,
@@ -115,4 +125,17 @@ fn scanner_distinguishes_methods_and_ignores_comments() {
         found.get("rust::example::scalar").map(String::as_str),
         Some("pubfnscalar<T:Float>(x:T,)->T")
     );
+}
+
+// Given Cargo.toml, when the libm line is read, then the version is exact: all ricemath libraries share one libm.
+#[test]
+fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
+    let manifest = fs::read_to_string("Cargo.toml")?;
+    let line = manifest
+        .lines()
+        .find(|line| line.starts_with("libm"))
+        .ok_or("no libm line")?;
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!manifest.contains("force-soft-floats"));
+    Ok(())
 }
