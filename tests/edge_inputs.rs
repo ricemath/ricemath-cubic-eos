@@ -46,6 +46,21 @@ const SPECIAL: [f64; 12] = [
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    check(name, a, call, false);
+}
+
+/// Second form of `run`: a NaN in the result is permitted. Reason: the documentation of the PT flash
+/// functions says that the single-phase result has a NaN vapor fraction. Input NaN is still an error.
+fn run_nan_result<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    check(name, a, call, true);
+}
+
+fn check<R: Debug, E: Debug>(
+    name: &str,
+    a: &[f64],
+    call: impl FnOnce() -> Result<R, E>,
+    nan_result: bool,
+) {
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
@@ -54,7 +69,7 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
             "{name}{a:?}: NaN was accepted"
         );
         let text = format!("{value:?}");
-        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+        assert!(nan_result || !text.contains("NaN"), "{name}{a:?} gave {text}");
     }
 }
 
@@ -64,6 +79,15 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
+    sweep_with(name, good, call, false);
+}
+
+fn sweep_with<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+    nan_result: bool,
+) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
     for i in 0..N {
         for j in i..N {
@@ -72,7 +96,7 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    run(name, &a, || call(a));
+                    check(name, &a, || call(a), nan_result);
                 }
             }
         }
@@ -198,19 +222,27 @@ fn mixture_functions() {
 }
 
 #[test]
+fn flash_functions_with_a_nan_result() {
+    let comps = binary();
+    let kij = [0.0, 0.02, 0.02, 0.0];
+    let mix = Mixture::new(PR, &comps, &kij).unwrap();
+    sweep_with("pt_flash", [0.4, 200.0, 1.0e6], |[z, t, p]| {
+        let (mut w, mut x, mut y) = ([0.0; 128], [0.0; 2], [0.0; 2]);
+        pt_flash(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
+    }, true);
+    sweep_with("pt_flash_stable", [0.4, 200.0, 1.0e6], |[z, t, p]| {
+        let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
+        pt_flash_stable(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
+    }, true);
+    let _ = run_nan_result::<(), ()>;
+}
+
+#[test]
 fn flash_and_phase_functions() {
     let comps = binary();
     let kij = [0.0, 0.02, 0.02, 0.0];
     let mix = Mixture::new(PR, &comps, &kij).unwrap();
     sweeps! {
-        pt_flash(z = 0.4, t = 200.0, p = 1.0e6) => {
-            let (mut w, mut x, mut y) = ([0.0; 128], [0.0; 2], [0.0; 2]);
-            pt_flash(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
-        };
-        pt_flash_stable(z = 0.4, t = 200.0, p = 1.0e6) => {
-            let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
-            pt_flash_stable(&mix, &[z, 1.0 - z], t, p, &mut w, &mut x, &mut y)
-        };
         rachford_rice(z = 0.4, k1 = 3.0, k2 = 0.2) => rachford_rice(&[z, 1.0 - z], &[k1, k2]);
         phase_compositions(z = 0.4, k1 = 3.0, k2 = 0.2, v = 0.3) => {
             let (mut x, mut y) = ([0.0; 2], [0.0; 2]);
@@ -243,6 +275,10 @@ fn energy_flash_and_envelope_functions() {
         IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
         IdealGasCp { coefficients: &cp, t_ref: 298.15, p_ref: 1.0e5, h_ref: 0.0, s_ref: 0.0 },
     ];
+    {
+        let mut w = vec![0.0; critical_work_size(2)];
+        eprintln!("CP {:?}", critical_point(&mix, &[0.4, 0.6], &mut w));
+    }
     sweeps! {
         ph_flash(z = 0.4, p = 1.0e6, h = -3000.0, lo = 150.0, hi = 400.0) => {
             let (mut w, mut x, mut y) = ([0.0; 256], [0.0; 2], [0.0; 2]);
@@ -348,7 +384,7 @@ fn empty_and_wrong_length_lists() {
     run("mixture_params", &[], || mixture_params(&mix, &[0.4, 0.6], 200.0, &mut short));
     run("ln_phi", &[], || ln_phi(&mix, &[0.4, 0.6], 200.0, 1.0e6, 0.9, &mut w, &mut short));
     run("pt_flash", &[], || {
-        pt_flash(&mix, &[0.4, 0.6], 200.0, 1.0e6, &mut short, &mut short.clone(), &mut short.clone())
+        pt_flash(&mix, &[0.4, 0.6], 200.0, 1.0e6, &mut short, &mut [0.0; 1], &mut [0.0; 1])
     });
     let none: [Component<f64>; 0] = [];
     run("Mixture::new", &[], || Mixture::new(PR, &none, &[]));
