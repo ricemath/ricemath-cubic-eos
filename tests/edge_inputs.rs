@@ -236,8 +236,6 @@ fn flash_functions_with_a_nan_result() {
 #[test]
 fn flash_and_phase_functions() {
     let comps = binary();
-    let kij = [0.0, 0.02, 0.02, 0.0];
-    let mix = Mixture::new(PR, &comps, &kij).unwrap();
     sweeps! {
         rachford_rice(z = 0.4, k1 = 3.0, k2 = 0.2) => rachford_rice(&[z, 1.0 - z], &[k1, k2]);
         phase_compositions(z = 0.4, k1 = 3.0, k2 = 0.2, v = 0.3) => {

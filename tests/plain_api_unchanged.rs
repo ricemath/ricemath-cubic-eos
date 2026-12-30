@@ -7,6 +7,16 @@ use std::fs;
 #[path = "plain_support/mod.rs"]
 mod plain_api;
 
+// not here: error_kind: C-only helper of the error code, no numbers
+// not here: error_kind_name: C-only helper of the error code, gives a text
+// not here: ge_ln_phi: C name of ln_phi_ge, pinned under that name
+// not here: ge_params: C name of the excess-Gibbs parameter functions, pinned under their names
+// not here: kij_value: C name of the method KijModel::value
+// not here: mixture_check: C-only check of a mixture; Mixture::new is the Rust form
+// not here: note_text: C-only helper, gives a text
+// not here: phase_envelope_size: C-only size helper, whole numbers only
+// not here: version: gives a text
+
 fn mismatches(
     pins: &str,
     current: &BTreeMap<String, String>,
