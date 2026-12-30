@@ -172,6 +172,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # bash -c gives no BASH_SOURCE: the shorter gate takes its folder from $0, the path of gate.sh.
+    short = short.replace("${BASH_SOURCE[0]%/*}", "${0%/*}")
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
