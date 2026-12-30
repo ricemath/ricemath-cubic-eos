@@ -15,8 +15,9 @@ def enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def agrees(before: bool, after: bool, free_threaded: bool) -> bool:
+def agrees(seen: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Tell whether the import left the lock as it was; a free-threaded Python has none at all."""
+    before, after = seen
     if free_threaded:
         return before is False and after is False
     return before == after

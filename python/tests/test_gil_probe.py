@@ -18,17 +18,17 @@ def test_import_keeps_the_lock_state() -> None:
     )
     seen = json.loads(done.stdout.strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert agrees(seen["before"], seen["after"], free)
+    assert agrees((seen["before"], seen["after"]), free_threaded=free)
     if free:
         assert seen == {"before": False, "after": False}
 
 
 def test_agrees_with_a_wrong_pair() -> None:
     """Given a pair that changed, or a lock on a free-threaded Python, the compare says no."""
-    assert agrees(True, True, False)
-    assert agrees(False, False, False)
-    assert not agrees(False, True, False)
-    assert not agrees(True, False, False)
-    assert agrees(False, False, True)
-    assert not agrees(True, True, True)
-    assert not agrees(False, True, True)
+    assert agrees((True, True), free_threaded=False)
+    assert agrees((False, False), free_threaded=False)
+    assert not agrees((False, True), free_threaded=False)
+    assert not agrees((True, False), free_threaded=False)
+    assert agrees((False, False), free_threaded=True)
+    assert not agrees((True, True), free_threaded=True)
+    assert not agrees((False, True), free_threaded=True)
