@@ -1,3 +1,0 @@
-CUBICEOS-REPOSITORY-BASICS: fix S603 in make_sbom.py with a literal command list
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
