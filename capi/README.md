@@ -46,4 +46,3 @@ The [number form exceptions](../docs/c-number-form-coverage.md) name each indexe
 without these forms and its reason. Input arrays and structures retain the types
 of the present binding; the ratio and integer forms for those inputs are absent.
 A `-` in [the shared index](../docs/number-forms.tsv) never adds a new C form.
-

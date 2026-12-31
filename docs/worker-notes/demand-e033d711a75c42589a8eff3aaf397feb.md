@@ -39,3 +39,9 @@ Running all C page examples, existing f32/f64 fixture replay, and the eight focu
 A host no_std cdylib check requires a panic handler and is not the supported firmware route. Running the gate's thumbv7em-none-eabihf static-library check instead; no source change is needed for the host-only error.
 
 The C page examples passed, including the new Number types example; the former section-name failure was fixed and its focused test passes. Nine numeric-form tests, original fixture replays, API-name and language-parity tests, generator checks and lint checks pass. Full gate is deferred to the factory by instruction.
+
+Final: generated ten C ratio/i64 exports, retained native float forms, documented indexed exceptions, updated downstream coverage, and verified focused tests and all requested lint commands. The firmware staticlib check passed. Factory must run the complete gate.
+
+The C page coverage test treated new forms as separate functions needing repeated sections. Updated it to share the plain section only when the plain declaration exists, as required by the task.
+
+Final whitespace check is clean; C page section coverage passes after the form-aware adjustment.
