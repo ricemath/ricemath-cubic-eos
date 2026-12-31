@@ -4,7 +4,6 @@ import json
 from importlib import resources
 from pathlib import Path
 
-
 SOURCE = Path(__file__).resolve().parents[2] / "docs" / "assistant" / "functions.json"
 
 
