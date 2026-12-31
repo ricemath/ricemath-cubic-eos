@@ -414,3 +414,26 @@ for (const review of [false, true]) {
     assert.doesNotMatch(result.stdout + result.stderr, /== |unexpected cargo invocation|GATE GREEN/);
   });
 }
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given no ${tool}, when the standalone ${folder} check runs, then it fails and names it`, () => {
+    const script = new URL(`../../${folder}/gate.sh`, import.meta.url);
+    const result = spawnSync('/bin/bash', [script.pathname], {
+      encoding: 'utf8', timeout: 5000, env: { PATH: '/nonexistent' },
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+    assert.doesNotMatch(readFileSync(script, 'utf8'), /SKIPPED/);
+  });
+}
+
+test('Given no Ruff, when its diagnostic collector runs, then the check fails and names it', () => {
+  const python = spawnSync('/bin/sh', ['-c', 'command -v python3'], { encoding: 'utf8' });
+  assert.equal(python.status, 0, python.stderr);
+  const result = spawnSync(python.stdout.trim(), ['-I', '-c',
+    'import pathlib, runpy; runpy.run_path("tools/lint/check_lints.py")["ruff_pairs"](pathlib.Path("."))'], {
+    cwd: repoRoot, encoding: 'utf8', timeout: 5000, env: { PATH: '/nonexistent' },
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /MISSING TOOL: ruff/);
+});
