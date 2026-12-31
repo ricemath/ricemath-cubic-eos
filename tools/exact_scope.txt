@@ -1,0 +1,16 @@
+src/alpha.rs
+src/batch/kernel.rs
+src/batch.rs
+src/dual.rs
+src/error.rs
+src/flash_energy.rs
+src/flash_stable.rs
+src/float.rs
+src/lib.rs
+src/mixing_ge.rs
+src/mixing.rs
+src/number.rs
+src/rachford_rice.rs
+src/residual.rs
+src/simd/mod.rs
+src/volume.rs
