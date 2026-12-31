@@ -1,2 +1,3 @@
 - Complete number-form lists for alpha, envelope, eos, flash, flash_energy, flash_stable, fugacity, mixing, mixing_ge, rachford_rice, residual, roots, volume and wilson. Generate supported ratio adapters and their agreement tests; record unsupported adapters without changing plain APIs or fixtures.
 - Keep generated adapters under their plain functions' documentation and citations, with a regression test that still rejects uncited handwritten functions.
+- Exempt generated number-form adapters from the README function index check while continuing to require entries for hand-written functions.
