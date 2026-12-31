@@ -18,7 +18,7 @@ const tools = [
   'pyright', 'maturin', 'pkg-config', 'gofmt', 'bash', 'sh', 'git', 'nice',
   'find', 'sort', 'grep', 'sed', 'awk', 'cat', 'cp', 'rm', 'mkdir', 'mktemp',
   'tar', 'timeout', 'tee', 'touch', 'cut', 'head', 'tail', 'wc', 'diff',
-  'dirname', 'readlink', 'chmod',
+  'dirname', 'readlink', 'chmod', 'env',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
@@ -86,7 +86,7 @@ for (const target of targets) {
 test('Given failing rustup, when the gate runs, then it reports the listing failure', () => {
   failsEarly({ rustupFails: true }, 'MISSING TOOL: Rust targets (listing failed)');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath', 'numpy', 'scipy', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
   test(`Given missing ${module}, when the gate runs, then it names the module`, () => {
     failsEarly({ module }, `MISSING TOOL: ${module}`);
   });

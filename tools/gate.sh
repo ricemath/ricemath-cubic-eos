@@ -51,7 +51,7 @@ require_tools() {
     done
   fi
   if command -v python3 >/dev/null 2>&1; then
-    for module in pytest setuptools wheel pip venv mpmath numpy scipy; do
+    for module in pytest setuptools wheel pip venv mpmath; do
       if ! python3 -c "import $module" 2>/dev/null; then
         printf 'MISSING TOOL: %s (Python module)\n' "$module" >&2; missing=1
       fi
@@ -90,7 +90,7 @@ require_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports
   R Rscript gprbuild gprls gnatformat gnatprove gnatcheck gfortran fpm \
   javac java javadoc jar dotnet kotlinc php swift pyright maturin pkg-config gofmt \
   bash sh git nice find sort grep sed awk cat cp rm mkdir mktemp tar timeout tee \
-  touch cut head tail wc diff dirname readlink chmod
+  touch cut head tail wc diff dirname readlink chmod env
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
