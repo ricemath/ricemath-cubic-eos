@@ -33,3 +33,5 @@ Shared number-form index remains current and unchanged; all fixture checks pass.
 Workspace clippy passed with warnings denied. Checking C99/C++ header syntax, actual dynamic exports, PHP coverage, and no_std C compilation.
 
 All generated number-form artifacts now carry @generated on their first line. Final generator checks, ruff, rustfmt and lint-standard checks pass. Waiting for C page-example verification.
+
+Running all C page examples, existing f32/f64 fixture replay, and the eight focused number-form tests after strict test-lint fixes.
