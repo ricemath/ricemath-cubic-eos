@@ -116,7 +116,7 @@ done
   const result = spawnSync("/bin/bash", ["-c", script], {
     cwd,
     encoding: "utf8",
-    env: { ...process.env, PATH: emptyBin },
+    env: { PATH: emptyBin, HOME: cwd },
   });
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /gate: ERROR: MISSING TOOL: tsc/);
