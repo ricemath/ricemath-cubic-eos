@@ -214,21 +214,43 @@ fn invalid_codes_and_kij_shape() {
         m.family = family;
         let (mut out, mut d) = (7.0, dirty());
         // SAFETY: the mixture, input and output pointers borrow live arrays of stated lengths.
-        let status = unsafe { c::rm_cubiceos_pressure(&raw const m, z.as_ptr(), n, 300.0, 0.01, &raw mut out, &raw mut d) };
+        let status = unsafe {
+            c::rm_cubiceos_pressure(
+                &raw const m,
+                z.as_ptr(),
+                n,
+                300.0,
+                0.01,
+                &raw mut out,
+                &raw mut d,
+            )
+        };
         assert_eq!(c::rm_cubiceos_error_kind(status), 1);
         assert_eq!(text(&d.field), "family");
         assert_eq!(out.to_bits(), 7.0_f64.to_bits());
     }
     let mut m = mix(&comps);
-    m.kij = kij.as_ptr(); m.kij_len = kij.len();
+    m.kij = kij.as_ptr();
+    m.kij_len = kij.len();
     let (mut out, mut d) = (7.0, dirty());
     // SAFETY: every pointer borrows a live array of its stated length.
-    let status = unsafe { c::rm_cubiceos_pressure(&raw const m, z.as_ptr(), n, 300.0, 0.01, &raw mut out, &raw mut d) };
+    let status = unsafe {
+        c::rm_cubiceos_pressure(
+            &raw const m,
+            z.as_ptr(),
+            n,
+            300.0,
+            0.01,
+            &raw mut out,
+            &raw mut d,
+        )
+    };
     assert_eq!(c::rm_cubiceos_error_kind(status), 1);
     assert_eq!(text(&d.field), "kij");
     for phase in [-1, 3, i32::MAX] {
         // SAFETY: output and optional detail point to distinct live structs.
-        let status = unsafe { c::rm_cubiceos_z_phase(2, 0.1, 0.01, phase, &raw mut out, &raw mut d) };
+        let status =
+            unsafe { c::rm_cubiceos_z_phase(2, 0.1, 0.01, phase, &raw mut out, &raw mut d) };
         assert_eq!(c::rm_cubiceos_error_kind(status), 1);
         assert_eq!(text(&d.field), "phase");
     }
