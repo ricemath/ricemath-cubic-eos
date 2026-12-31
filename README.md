@@ -2958,8 +2958,8 @@ Model validity ranges are documented in [spec/](https://github.com/ricemath/rice
 
 Each plain function `name` takes `f64`; `name_f32` takes `f32` and rounds the result one time;
 `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example,
-`omega_a(Family::Pr)` returns `0.4572355289213822`, `omega_a_f32(Family::Pr)` returns
-`0.45723553`, and `m_factor_u(Family::Pr, Measured::new(0.0, 0.1)?)` returns a measured
+`omega_a(Family::Pr)` returns `0.4572355289213822`, `m_factor_f32(Family::Pr, 0.0_f32)` returns
+`0.37464`, and `eos::m_factor_u(Family::Pr, Measured::new(0.0_f64, 0.1)?)` returns a measured
 value centered at `0.37464`. `ln_phi_shift_ratio((3, 100_000), 300, 100_000)` returns the exact
 fraction `-250_000_000_000/207_861_565_453_831`. A ratio form keeps an exact result when its
 formula uses only integer arithmetic and whole powers; other ratio forms return an `f64`. A 64-bit integer that
