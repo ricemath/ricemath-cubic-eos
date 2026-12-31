@@ -1,0 +1,1 @@
+- Add `tools/gen_number_forms.py`: writes the `_f32` and `_ratio` forms of each public function and their list (`--write`, `--check`, `--join`); the gate step "Number forms" runs `--check`. No list or form is written yet.
