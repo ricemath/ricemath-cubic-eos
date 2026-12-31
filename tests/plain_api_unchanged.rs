@@ -139,3 +139,43 @@ fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
     assert!(!manifest.contains("force-soft-floats"));
     Ok(())
 }
+
+// Repository lists are excluded from the crate archive, as is this test target.
+/// Given each assigned module, when its list is read, then each missing form has a reason.
+#[test]
+fn assigned_lists_have_examples_and_reasons() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for module in [
+        "alpha",
+        "envelope",
+        "eos",
+        "flash",
+        "flash_energy",
+        "flash_stable",
+        "fugacity",
+        "mixing",
+        "mixing_ge",
+        "rachford_rice",
+        "residual",
+        "roots",
+        "volume",
+        "wilson",
+    ] {
+        let list =
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        let mut count = 0;
+        for line in list.lines().skip(1).filter(|line| !line.starts_with('#')) {
+            let cells: Vec<_> = line.split('\t').collect();
+            assert_eq!(cells.len(), 9, "{module}: {line}");
+            assert!(!cells.contains(&"?"), "{module}: {line}");
+            if cells[2..6].contains(&"-") {
+                assert!(!cells[8].is_empty(), "missing reason: {module}: {line}");
+            }
+            if cells[4] != "-" {
+                assert!(!cells[7].is_empty(), "missing example: {module}: {line}");
+            }
+            count += 1;
+        }
+        assert!(count > 0, "empty list: {module}");
+    }
+}

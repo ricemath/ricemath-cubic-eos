@@ -913,6 +913,11 @@ pub fn wilson_pressure_u<T: Float>(
     .map(|p| p.output)
 }
 
+#[rustfmt::skip]
+#[path = "generated/wilson.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::exponent;

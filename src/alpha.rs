@@ -1433,3 +1433,8 @@ pub fn ln_phi_alpha_u<T: Float>(
         z: to_u(r.z),
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/alpha.rs"]
+mod forms;
+pub use forms::*;

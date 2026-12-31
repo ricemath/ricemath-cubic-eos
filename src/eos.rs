@@ -1162,6 +1162,11 @@ pub fn pure_b_u<T: Float>(
     pure_b_propagate(family, x, u, None).map(|p| p.output)
 }
 
+#[rustfmt::skip]
+#[path = "generated/eos.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Family, Reduced, m_of};

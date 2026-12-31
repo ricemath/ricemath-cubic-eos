@@ -172,17 +172,46 @@ fn readme_has_task_sections_in_order() {
     }
 }
 
+fn generated_number_form(source: &str, name: &str) -> bool {
+    (name.ends_with("_f32") || name.ends_with("_ratio"))
+        && source.lines().any(|line| {
+            line.strip_prefix("pub fn ")
+                .and_then(|signature| signature.split(['<', '(']).next())
+                == Some(name)
+        })
+}
+
+#[test]
+fn readme_exemption_requires_a_generated_number_form() {
+    // Given generated source, when names are checked, then only its number forms are exempt.
+    let source = "pub fn alpha_ratio<A: ExactNumber>(a: A) {}\npub fn alpha_f32(a: f32) {}\npub fn alpha(a: f64) {}";
+    assert!(generated_number_form(source, "alpha_ratio"));
+    assert!(generated_number_form(source, "alpha_f32"));
+    assert!(!generated_number_form(source, "alpha"));
+    assert!(!generated_number_form(source, "handwritten_ratio"));
+    assert!(!generated_number_form(source, "alpha_u_f32"));
+}
+
 #[test]
 fn readme_indexes_every_root_function_with_units() {
     // Given root re-exports, when each function is looked up, then its list item has units.
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    let generated = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+        .expect("generated number-form directory is present")
+        .map(|entry| {
+            std::fs::read_to_string(entry.expect("generated source entry").path())
+                .expect("generated source is readable")
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     let mut count = 0;
     for export in root.split("\npub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let names = statement.rsplit("::").next().unwrap_or_default();
         for name in names.split(['{', '}', ',', ' ', '\n']) {
-            if name.starts_with(char::is_lowercase) {
+            // Generated adapters inherit their plain function's documentation.
+            if name.starts_with(char::is_lowercase) && !generated_number_form(&generated, name) {
                 let prefix = format!("- [`{name}`](#{name}): ");
                 let row = readme.lines().find(|line| line.starts_with(&prefix));
                 assert!(row.is_some(), "missing function item: {name}");
