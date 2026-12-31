@@ -80,4 +80,12 @@ fn public_ratio_forms_accept_integer_widths_and_fractions() {
     assert!(wilson_ln_k_ratio(&comp, 300_i64, 100_000_i32).is_ok());
     assert!(wilson_pressure_ratio(&comp, 300_i32).is_ok());
     assert!(ricemath_cubic_eos::ln_phi_shift_ratio((3, 100_000), 300_i32, 100_000_i64).is_ok());
+    // Given c = R and t = p = 1, the exact formula cancels to -1.
+    let exact: Fraction = ricemath_cubic_eos::ln_phi_shift_ratio(
+        (831_446_261_815_324_i64, 100_000_000_000_000_i64),
+        1_i32,
+        1_i64,
+    )
+    .unwrap();
+    assert_eq!(exact, Fraction::new(-1, 1).unwrap());
 }
