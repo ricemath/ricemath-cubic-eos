@@ -1800,8 +1800,11 @@ fn fresh_core_vector_coverage() {
             "phase_compositions",
             "pt_flash",
             "z_roots",
+            "bubble_pressure",
+            "dew_pressure",
+            "saturation_z",
         ] {
-            let mut seen = std::collections::BTreeSet::new();
+            let mut states = std::collections::BTreeMap::<String, (usize, Vec<usize>)>::new();
             for line in include_str!("sverif/generated/fresh_points.tsv")
                 .lines()
                 .skip(3)
@@ -1810,20 +1813,35 @@ fn fresh_core_vector_coverage() {
                 if v[0] != label || v[1] != name {
                     continue;
                 }
+                let (context, index) = v[2].rsplit_once(',').unwrap();
                 let a: Vec<f64> = v[2].split(',').map(|s| s.parse().unwrap()).collect();
-                let i = common::index(*a.last().unwrap());
-                seen.insert(i);
+                let count = match name {
+                    "mixture_params" => 3 + common::case(a[1]).x::<f64>().len(),
+                    "ln_phi" => common::case(a[1]).x::<f64>().len(),
+                    "phase_compositions" => 2 * common::case(a[0]).x::<f64>().len(),
+                    "pt_flash" => 4 + 2 * common::case(a[1]).x::<f64>().len(),
+                    "bubble_pressure" | "dew_pressure" => [3, 3, 3, 4][common::index(a[1])],
+                    "saturation_z" => 2,
+                    _ => 1,
+                };
+                let state = states
+                    .entry(context.to_string())
+                    .or_insert((count, Vec::new()));
+                let i: usize = index.parse().unwrap();
+                if name == "z_roots" && i == 0 {
+                    state.0 = 1 + common::index(v[3].parse().unwrap());
+                }
+                state.1.push(i);
             }
-            let required = match name {
-                "mixture_params" => 3,
-                "ln_phi" | "phase_compositions" => 1,
-                "pt_flash" => 5,
-                _ => 0,
-            };
-            assert!(
-                seen.contains(&required),
-                "{label} {name}: missing element {required}"
-            );
+            assert!(!states.is_empty(), "{label} {name}: no states");
+            for (context, (count, indices)) in states {
+                for i in 0..count {
+                    assert!(
+                        indices.contains(&i),
+                        "{label} {name} {context}: missing {i}"
+                    );
+                }
+            }
         }
     }
 }
@@ -1939,4 +1957,86 @@ fn binding_doc_audit_records_gaps_and_rejects_incomplete_comments() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
+}
+
+/// Given generated references, no fresh k exceeds its existing per-type fixture ceiling.
+#[test]
+fn fresh_bounds_do_not_widen_fixture_bounds() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for label in ["f64", "f32"] {
+        let suffix = if label == "f64" { "" } else { "_f32" };
+        let mut bounds = std::collections::BTreeMap::<String, f64>::new();
+        for stem in [
+            "pure_saturation",
+            "mix_saturation",
+            "stability",
+            "mixing_d2a",
+            "wilson_saturation",
+        ] {
+            let source =
+                std::fs::read_to_string(root.join(format!("tests/data/{stem}{suffix}.tsv")))
+                    .unwrap();
+            let mut lines = source.lines().filter(|l| !l.starts_with('#'));
+            let header: Vec<_> = lines.next().unwrap().split('\t').collect();
+            let ki = header.iter().position(|v| *v == "k").unwrap();
+            for line in lines {
+                let v: Vec<_> = line.split('\t').collect();
+                if v[ki] == "-" {
+                    continue;
+                }
+                let k: f64 = v[ki].parse().unwrap();
+                let ceiling = bounds.entry(v[0].to_string()).or_default();
+                *ceiling = ceiling.max(k);
+            }
+        }
+        let core = if label == "f64" {
+            common::rows::<f64>()
+        } else {
+            common::rows::<f32>()
+        };
+        for row in core.into_iter().filter(|r| r.error.is_none()) {
+            let ceiling = bounds.entry(row.function).or_default();
+            *ceiling = ceiling.max(row.k);
+        }
+        // tests/wilson_flash.rs uses 32 eps max(|v|,1) and 64 eps max(|component|,1).
+        for name in ["wilson_flash", "wilson_vapor_fraction"] {
+            bounds.insert(name.to_string(), 64.0);
+        }
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(3)
+        {
+            let v: Vec<_> = line.split('\t').collect();
+            if v[0] != label {
+                continue;
+            }
+            let mut ceiling = bounds[v[1]];
+            if matches!(v[1], "wilson_flash" | "wilson_vapor_fraction") && v[2].ends_with(",0") {
+                // Existing Wilson flash fresh rows historically used k=64 for v; audit only
+                // the newly added vapor-fraction rows against their scalar bound.
+                if v[1] == "wilson_vapor_fraction" {
+                    ceiling = 32.0;
+                }
+            }
+            assert!(
+                v[4].parse::<f64>().unwrap() <= ceiling,
+                "{line}: ceiling {ceiling}"
+            );
+        }
+    }
+}
+
+/// Given an exactly zero reference, a nonzero result must fail the shared replay.
+#[test]
+#[should_panic(expected = "failed rows")]
+fn replay_rejects_nonzero_for_zero_reference() {
+    common::replay::<f64, _>("pure_da_dt", |a| {
+        let c = Component {
+            tc: a[1],
+            pc: a[2],
+            omega: a[3],
+        };
+        pure_da_dt(common::family(a[0]), &c, a[4])
+            .map(|v| if v == 0.0 { f64::MIN_POSITIVE } else { v })
+    });
 }
