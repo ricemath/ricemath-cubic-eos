@@ -46,6 +46,7 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     let one = "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
     fs::write(&source, one).unwrap();
     assert!(tool(&root, &["--write", "a"]).0);
+    assert!(tool(&root, &["--write", "a"]).0);
     assert_eq!(
         tool(&root, &["--check"]),
         (
