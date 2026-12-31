@@ -29,3 +29,7 @@ Generator checks and the language parity self-test pass for all 13 language fold
 Split exact-result and single-precision overflow into their own test to meet the 80-line limit. Running the required workspace clippy check.
 
 Shared number-form index remains current and unchanged; all fixture checks pass. No full gate was run under the session restriction.
+
+Workspace clippy passed with warnings denied. Checking C99/C++ header syntax, actual dynamic exports, PHP coverage, and no_std C compilation.
+
+All generated number-form artifacts now carry @generated on their first line. Final generator checks, ruff, rustfmt and lint-standard checks pass. Waiting for C page-example verification.

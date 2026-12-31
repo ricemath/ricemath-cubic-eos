@@ -166,7 +166,7 @@ def render() -> dict[str, str]:
     rust = [f"// {MARK}", HELPERS]
     header = [f"/* {MARK} */", "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"]
     page = [
-        "<!-- C number form coverage: generated -->",
+        f"<!-- {MARK} -->",
         "| Function | Forms absent in C | Reason |",
         "| --- | --- | --- |",
     ]
