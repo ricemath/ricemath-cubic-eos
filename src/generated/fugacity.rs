@@ -134,4 +134,68 @@ pub fn dew_pressure_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn ln_phi_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(ln_phi_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::ln_phi(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, 1.0, &mut work_f64, &mut out_f64));
+        let big = ln_phi_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn tangent_plane_distance_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(tangent_plane_distance_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], &[1_i64], 300_i64, 100_000_i64, &mut work_f64, &mut [0.0; 64]), super::super::tangent_plane_distance(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], &[1.0], 300.0, 100_000.0, &mut work_f64));
+        let big = tangent_plane_distance_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], &[1_i64], 300_i64, 100_000_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn stability_test_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(stability_test_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::stability_test(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, &mut work_f64, &mut out_f64));
+        let big = stability_test_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn saturation_pressure_forms() {
+        assert_eq!(saturation_pressure_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150_i64), super::super::saturation_pressure(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150.0));
+        let big = saturation_pressure_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn saturation_z_forms() {
+        assert_eq!(saturation_z_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150_i64), super::super::saturation_z(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150.0));
+        let big = saturation_z_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn saturation_temperature_forms() {
+        assert_eq!(saturation_temperature_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 100_000_i64), super::super::saturation_temperature(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 100_000.0));
+        let big = saturation_temperature_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn bubble_pressure_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(bubble_pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 150_i64, &mut work_f64, &mut y_f64, &mut [0.0; 64]), super::super::bubble_pressure(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 150.0, &mut work_f64, &mut y_f64));
+        let big = bubble_pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 150_i64, &mut work_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn dew_pressure_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(dew_pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 150_i64, &mut work_f64, &mut x_f64, &mut [0.0; 64]), super::super::dew_pressure(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 150.0, &mut work_f64, &mut x_f64));
+        let big = dew_pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 150_i64, &mut work_f64, &mut x_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
 }

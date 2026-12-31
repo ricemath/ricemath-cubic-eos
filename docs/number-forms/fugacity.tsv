@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ln_phi	yes	native	-	rounded	yes		?	?
-tangent_plane_distance	yes	native	-	rounded	yes		?	?
-stability_test	yes	native	-	rounded	yes		?	?
-saturation_pressure	yes	native	yes	rounded	yes		?	
-saturation_z	yes	native	yes	rounded	yes		?	
-saturation_temperature	yes	native	yes	rounded	yes		?	
-bubble_pressure	yes	native	-	rounded	yes		?	?
-dew_pressure	yes	native	-	rounded	yes		?	?
+ln_phi	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 1e5, 1.0, &mut [0.0; 128], &mut [0.0; 1]	uncertain: to do
+tangent_plane_distance	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], &[1.0], 300.0, 1e5, &mut [0.0; 128]	uncertain: to do
+stability_test	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 1e5, &mut [0.0; 128], &mut [0.0; 1]	uncertain: to do
+saturation_pressure	yes	native	yes	rounded	yes		crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150.0	
+saturation_z	yes	native	yes	rounded	yes		crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 150.0	
+saturation_temperature	yes	native	yes	rounded	yes		crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 1e5	
+bubble_pressure	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 150.0, &mut [0.0; 128], &mut [0.0; 1]	uncertain: to do
+dew_pressure	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 150.0, &mut [0.0; 128], &mut [0.0; 1]	uncertain: to do

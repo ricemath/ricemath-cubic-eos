@@ -137,30 +137,69 @@ mod tests {
     use super::*;
 
     #[test]
+    fn wilson_k_forms() {
+        assert_eq!(wilson_k_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64, 100_000_i64), super::super::wilson_k(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 100_000.0));
+        let big = wilson_k_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64, 100_000_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn wilson_ln_k_forms() {
+        assert_eq!(wilson_ln_k_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64, 100_000_i64), super::super::wilson_ln_k(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 100_000.0));
+        let big = wilson_ln_k_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64, 100_000_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn wilson_pressure_forms() {
+        assert_eq!(wilson_pressure_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::wilson_pressure(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
+        let big = wilson_pressure_ratio(&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
     fn wilson_bubble_pressure_forms() {
-        assert_eq!(wilson_bubble_pressure_ratio(&[c], &[2_i64], 300_i64, &mut [0.0; 64]), super::super::wilson_bubble_pressure(&[c], &[2.0], 300.0));
-        let big = wilson_bubble_pressure_ratio(&[c], &[9_007_199_254_740_993_i64], 300_i64, &mut [0.0; 64]);
+        assert_eq!(wilson_bubble_pressure_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, &mut [0.0; 64]), super::super::wilson_bubble_pressure(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0));
+        let big = wilson_bubble_pressure_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn wilson_dew_pressure_forms() {
-        assert_eq!(wilson_dew_pressure_ratio(&[c], &[2_i64], 300_i64, &mut [0.0; 64]), super::super::wilson_dew_pressure(&[c], &[2.0], 300.0));
-        let big = wilson_dew_pressure_ratio(&[c], &[9_007_199_254_740_993_i64], 300_i64, &mut [0.0; 64]);
+        assert_eq!(wilson_dew_pressure_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, &mut [0.0; 64]), super::super::wilson_dew_pressure(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0));
+        let big = wilson_dew_pressure_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("y")));
     }
 
     #[test]
     fn wilson_bubble_temperature_forms() {
-        assert_eq!(wilson_bubble_temperature_ratio(&[c], &[1_i64], 4_000_000_i64, &mut [0.0; 64]), super::super::wilson_bubble_temperature(&[c], &[1.0], 4_000_000.0));
-        let big = wilson_bubble_temperature_ratio(&[c], &[9_007_199_254_740_993_i64], 4_000_000_i64, &mut [0.0; 64]);
+        assert_eq!(wilson_bubble_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 100_000_i64, &mut [0.0; 64]), super::super::wilson_bubble_temperature(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 100_000.0));
+        let big = wilson_bubble_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 100_000_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn wilson_dew_temperature_forms() {
-        assert_eq!(wilson_dew_temperature_ratio(&[c], &[1_i64], 4_000_000_i64, &mut [0.0; 64]), super::super::wilson_dew_temperature(&[c], &[1.0], 4_000_000.0));
-        let big = wilson_dew_temperature_ratio(&[c], &[9_007_199_254_740_993_i64], 4_000_000_i64, &mut [0.0; 64]);
+        assert_eq!(wilson_dew_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 100_000_i64, &mut [0.0; 64]), super::super::wilson_dew_temperature(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 100_000.0));
+        let big = wilson_dew_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 100_000_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn wilson_vapor_fraction_forms() {
+        let (mut k_f64, mut k_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(wilson_vapor_fraction_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, 100_000_i64, &mut k_f64, &mut [0.0; 64]), super::super::wilson_vapor_fraction(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 100_000.0, &mut k_f64));
+        let big = wilson_vapor_fraction_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut k_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn wilson_flash_forms() {
+        let (mut k_f64, mut k_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(wilson_flash_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, 100_000_i64, &mut k_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::wilson_flash(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 100_000.0, &mut k_f64, &mut x_f64, &mut y_f64));
+        let big = wilson_flash_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut k_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
     }
 }

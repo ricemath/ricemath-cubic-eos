@@ -40,4 +40,19 @@ pub fn mixture_d2a_dt2_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn mixture_params_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(mixture_params_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, &mut work_f64, &mut [0.0; 64]), super::super::mixture_params(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, &mut work_f64));
+        let big = mixture_params_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mixture_d2a_dt2_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(mixture_d2a_dt2_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, &mut work_f64, &mut [0.0; 64]), super::super::mixture_d2a_dt2(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, &mut work_f64));
+        let big = mixture_d2a_dt2_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

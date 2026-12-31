@@ -62,4 +62,27 @@ pub fn residual_gibbs_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn residual_enthalpy_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(residual_enthalpy_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]), super::super::residual_enthalpy(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, 1.0, &mut work_f64));
+        let big = residual_enthalpy_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn residual_entropy_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(residual_entropy_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]), super::super::residual_entropy(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, 1.0, &mut work_f64));
+        let big = residual_entropy_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn residual_gibbs_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(residual_gibbs_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]), super::super::residual_gibbs(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, 1.0, &mut work_f64));
+        let big = residual_gibbs_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, 1_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

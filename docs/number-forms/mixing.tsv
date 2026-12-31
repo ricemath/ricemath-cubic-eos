@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mixture_params	yes	native	-	rounded	yes		?	?
-mixture_d2a_dt2	yes	native	-	rounded	yes		?	?
+mixture_params	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, &mut [0.0; 128]	uncertain: to do
+mixture_d2a_dt2	yes	native	-	rounded	yes		&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, &mut [0.0; 128]	uncertain: to do

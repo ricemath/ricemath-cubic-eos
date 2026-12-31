@@ -27,4 +27,13 @@ pub fn pt_flash_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn pt_flash_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(pt_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, 100_000_i64, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::pt_flash(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 100_000.0, &mut work_f64, &mut x_f64, &mut y_f64));
+        let big = pt_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

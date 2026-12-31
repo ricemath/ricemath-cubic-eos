@@ -46,4 +46,23 @@ pub fn ps_flash_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn ph_flash_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(ph_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::ph_flash(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64));
+        let big = ph_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn ps_flash_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(ps_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::ps_flash(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64));
+        let big = ps_flash_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], &[IdealGasCp { coefficients: &[30.0], t_ref: 300.0, p_ref: 1e5, h_ref: 0.0, s_ref: 0.0 }], EnergyFlashInput { p: 1e5, target: 0.0, t_min: 250.0, t_max: 400.0 }, &mut work_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

@@ -44,4 +44,13 @@ mod tests {
     fn rachford_rice_forms() {
         assert_eq!(rachford_rice_ratio(&[(1, 2), (1, 2)], &[(2, 1), (1, 2)], &mut [0.0; 64]), super::super::rachford_rice(&[0.5, 0.5], &[2.0, 0.5]));
     }
+
+    #[test]
+    fn phase_compositions_forms() {
+        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(phase_compositions_ratio(&[1_i64], &[1_i64], (1, 40), &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::phase_compositions(&[1.0], &[1.0], 0.025, &mut x_f64, &mut y_f64));
+        let big = phase_compositions_ratio(&[9_007_199_254_740_993_i64], &[1_i64], (1, 40), &mut x_f64, &mut y_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

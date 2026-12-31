@@ -136,4 +136,57 @@ mod tests {
         let big = alpha_derivs_ratio(AlphaForm::Rk1949, 9_007_199_254_740_993_i64, 190_i64);
         assert_eq!(big.err(), Some(number::refused("tc")));
     }
+
+    #[test]
+    fn pure_a_derivs_forms() {
+        assert_eq!(pure_a_derivs_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::pure_a_derivs(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
+        let big = pure_a_derivs_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn pressure_alpha_forms() {
+        assert_eq!(pressure_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64, (1, 40)), super::super::pressure_alpha(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 0.025));
+        let big = pressure_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64, (1, 40));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn z_alpha_forms() {
+        assert_eq!(z_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64, 100_000_i64, crate::Phase::Vapor), super::super::z_alpha(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 100_000.0, crate::Phase::Vapor));
+        let big = z_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64, 100_000_i64, crate::Phase::Vapor);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn ln_phi_alpha_forms() {
+        assert_eq!(ln_phi_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64, 100_000_i64, crate::Phase::Vapor), super::super::ln_phi_alpha(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 100_000.0, crate::Phase::Vapor));
+        let big = ln_phi_alpha_ratio(crate::Family::Pr, AlphaForm::Rk1949, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64, 100_000_i64, crate::Phase::Vapor);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn mixture_pressure_alpha_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(mixture_pressure_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1_i64], 300_i64, (1, 40), &mut work_f64, &mut [0.0; 64]), super::super::mixture_pressure_alpha(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1.0], 300.0, 0.025, &mut work_f64));
+        let big = mixture_pressure_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[9_007_199_254_740_993_i64], 300_i64, (1, 40), &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mixture_z_alpha_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(mixture_z_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1_i64], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64, &mut [0.0; 64]), super::super::mixture_z_alpha(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1.0], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64));
+        let big = mixture_z_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[9_007_199_254_740_993_i64], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mixture_ln_phi_alpha_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(mixture_ln_phi_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1_i64], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::mixture_ln_phi_alpha(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[1.0], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64, &mut out_f64));
+        let big = mixture_ln_phi_alpha_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[AlphaForm::Rk1949], &[9_007_199_254_740_993_i64], &Conditions { t: 300.0, p: 1e5, phase: crate::Phase::Vapor }, &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-vdw_asym_params	yes	native	-	rounded	yes		?	?
-huron_vidal_params	yes	native	-	rounded	yes		?	?
-wong_sandler_params	yes	native	-	rounded	yes		?	?
-ln_phi_ge	yes	native	-	rounded	yes		?	?
+vdw_asym_params	yes	native	-	rounded	yes		&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut [0.0; 128]	uncertain: to do
+huron_vidal_params	yes	native	-	rounded	yes		&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, 0.0, &[0.0], &mut [0.0; 128]	uncertain: to do
+wong_sandler_params	yes	native	-	rounded	yes		&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, 0.0, &[0.0], &mut [0.0; 128]	uncertain: to do
+ln_phi_ge	yes	native	-	rounded	yes		&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &vdw_asym_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut [0.0; 4]).unwrap(), 300.0, 1e5, 1.0, &[0.0, 0.0, 0.0, 0.0], &mut [0.0; 1]	uncertain: to do

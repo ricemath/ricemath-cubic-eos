@@ -81,4 +81,35 @@ pub fn ln_phi_ge_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn vdw_asym_params_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(vdw_asym_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1_i64], 300_i64, &mut work_f64, &mut [0.0; 64]), super::super::vdw_asym_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut work_f64));
+        let big = vdw_asym_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn huron_vidal_params_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(huron_vidal_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1_i64], 300_i64, 0_i64, &[0_i64], &mut work_f64, &mut [0.0; 64]), super::super::huron_vidal_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, 0.0, &[0.0], &mut work_f64));
+        let big = huron_vidal_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 0_i64, &[0_i64], &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn wong_sandler_params_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(wong_sandler_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1_i64], 300_i64, 0_i64, &[0_i64], &mut work_f64, &mut [0.0; 64]), super::super::wong_sandler_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, 0.0, &[0.0], &mut work_f64));
+        let big = wong_sandler_params_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, 0_i64, &[0_i64], &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn ln_phi_ge_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(ln_phi_ge_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &vdw_asym_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut [0.0; 4]).unwrap(), 300_i64, 100_000_i64, 1_i64, &[0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::ln_phi_ge(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &vdw_asym_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut [0.0; 4]).unwrap(), 300.0, 100_000.0, 1.0, &[0.0, 0.0, 0.0, 0.0], &mut out_f64));
+        let big = ln_phi_ge_ratio(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &vdw_asym_params(&MixtureGe::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], KijModel::new(1, &[], &[], &[]).unwrap()).unwrap(), &[1.0], 300.0, &mut [0.0; 4]).unwrap(), 9_007_199_254_740_993_i64, 100_000_i64, 1_i64, &[0_i64, 0_i64, 0_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

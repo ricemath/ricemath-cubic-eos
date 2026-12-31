@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-wilson_k	yes	native	yes	rounded	yes		?	
-wilson_ln_k	yes	native	yes	rounded	yes		?	
-wilson_pressure	yes	native	yes	rounded	yes		?	
-wilson_bubble_pressure	yes	native	-	rounded	yes		&[c], &[2.0], 300.0	?
-wilson_dew_pressure	yes	native	-	rounded	yes		&[c], &[2.0], 300.0	?
-wilson_bubble_temperature	yes	native	-	rounded	yes		&[c], &[1.0], 4e6	?
-wilson_dew_temperature	yes	native	-	rounded	yes		&[c], &[1.0], 4e6	?
-wilson_vapor_fraction	yes	native	-	rounded	yes		?	?
-wilson_flash	yes	native	-	rounded	yes		?	?
+wilson_k	yes	native	yes	rounded	yes		&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 1e5	
+wilson_ln_k	yes	native	yes	rounded	yes		&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0, 1e5	
+wilson_pressure	yes	native	yes	rounded	yes		&crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0	
+wilson_bubble_pressure	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0	uncertain: to do
+wilson_dew_pressure	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0	uncertain: to do
+wilson_bubble_temperature	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 1e5	uncertain: to do
+wilson_dew_temperature	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 1e5	uncertain: to do
+wilson_vapor_fraction	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 1e5, &mut [0.0; 1]	uncertain: to do
+wilson_flash	yes	native	-	rounded	yes		&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 1e5, &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do

@@ -95,4 +95,46 @@ pub fn full_phase_envelope_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn phase_envelope_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut incipient_f64, mut incipient_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(phase_envelope_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]), super::super::phase_envelope(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64));
+        let big = phase_envelope_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn phase_envelope_with_options_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut incipient_f64, mut incipient_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(phase_envelope_with_options_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, EnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]), super::super::phase_envelope_with_options(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, EnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64));
+        let big = phase_envelope_with_options_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, EnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn critical_point_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(critical_point_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], &mut work_f64, &mut [0.0; 64]), super::super::critical_point(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], &mut work_f64));
+        let big = critical_point_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn critical_point_from_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(critical_point_from_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], (190.6, 0.0001), &mut work_f64, &mut [0.0; 64]), super::super::critical_point_from(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], (190.6, 0.0001), &mut work_f64));
+        let big = critical_point_from_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], (190.6, 0.0001), &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn full_phase_envelope_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        let (mut incipient_f64, mut incipient_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(full_phase_envelope_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, FullEnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]), super::super::full_phase_envelope(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, FullEnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64));
+        let big = full_phase_envelope_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, FullEnvelopeOptions::default(), &mut work_f64, &mut [EnvelopePoint::default(); 2], &mut incipient_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

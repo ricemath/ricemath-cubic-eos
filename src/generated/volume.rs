@@ -54,6 +54,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn pressure_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 128], [0.0; 128]);
+        assert_eq!(pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1_i64], 300_i64, (1, 40), &mut work_f64, &mut [0.0; 64]), super::super::pressure(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[1.0], 300.0, 0.025, &mut work_f64));
+        let big = pressure_ratio(&crate::Mixture::new(crate::Family::Pr, &[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[]).unwrap(), &[9_007_199_254_740_993_i64], 300_i64, (1, 40), &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn translated_volume_forms() {
         assert_eq!(translated_volume_ratio(&[(1, 5), (4, 5)], &[0_i64, 0_i64], (3, 20_000), &mut [0.0; 64]), super::super::translated_volume(&[0.2, 0.8], &[0.0, 0.0], 0.000_15));
     }

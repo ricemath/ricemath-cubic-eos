@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-omega_a	yes	native	-	-	-			no real parameter
-omega_b	yes	native	-	-	-			no real parameter
+omega_a	yes	native	-	-	-			ratio: no real parameter; uncertain: family selects a fixed model constant
+omega_b	yes	native	-	-	-			ratio: no real parameter; uncertain: family selects a fixed model constant
 m_factor	yes	native	yes	rounded	yes		Family::Pr, 0.0_f64	
 alpha	yes	native	yes	rounded	yes		Family::Pr, 0.2_f64, 1.0	
-pure_a	yes	native	yes	rounded	yes		?	
-pure_da_dt	yes	native	yes	rounded	yes		?	
-pure_b	yes	native	yes	-	-			?
+pure_a	yes	native	yes	rounded	yes		crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0	
+pure_da_dt	yes	native	yes	rounded	yes		crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0	
+pure_b	yes	native	yes	-	-			ratio: no scalar real parameter; component data keep their native type
