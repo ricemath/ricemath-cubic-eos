@@ -9,3 +9,5 @@ Implemented generated scalar ratio/i64 exports, exact checked ratio output, null
 The first compile exposed the alpha-derivative adapter tuple signature and redundant qualification lint; the generator now follows both.
 
 Added scalar examples for every newly generated form and native float counterparts, plus invalid denominators, large integers, exact output overflow, nulls, and float overflow tests.
+
+Language generators now omit new ratio/i64 forms with a named reason, and PHP declarations and Python linker exports are regenerated. Corrected an invalid b=0 test input to b=1.
