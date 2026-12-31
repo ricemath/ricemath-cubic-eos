@@ -2036,3 +2036,31 @@ fn replay_rejects_nonzero_for_zero_reference() {
             .map(|v| if v == 0.0 { f64::MIN_POSITIVE } else { v })
     });
 }
+
+/// Given the historical open findings, every no/SKIPPED statement has a repair or limit entry.
+#[test]
+fn followup_ledger_covers_open_report_rows() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    let ledger = followups
+        .split("## Repair evidence from CUBICEOS-SVERIF-FIX-OPEN-FINDINGS")
+        .nth(1)
+        .unwrap();
+    let mut count = 0;
+    for line in report
+        .lines()
+        .filter(|l| l.contains("| no |") || l.contains("| SKIPPED |"))
+    {
+        let id = line.split('|').nth(1).unwrap().trim();
+        assert!(
+            ledger.lines().any(|l| l.starts_with(&format!("| {id} |"))),
+            "unaccounted finding: {id}"
+        );
+        count += 1;
+    }
+    assert!(count > 20);
+    for id in ["F1", "F2", "F3", "F4"] {
+        assert!(ledger.contains(id), "unaccounted finding: {id}");
+    }
+    assert!(ledger.contains("remains open") && ledger.contains("cannot be closed"));
+}
