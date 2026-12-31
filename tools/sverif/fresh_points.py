@@ -152,7 +152,7 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
                 of = float(ov)
                 xs = f"{float(xv):.17g}" if abs(float(xv) - of) <= 1e-9 * max(abs(of), 1) else "-"
                 out.append(f"{label}\twilson_flash\t{key},{t:.17g},{p:.17g},{i}\t"
-                           f"{of:.17g}\t64\t{xs}\t-")
+                           f"{of:.17g}\t{32 if i == 0 else 64}\t{xs}\t-")
     vapor = []
     for text in out:
         cells = text.split("\t")

@@ -2012,11 +2012,7 @@ fn fresh_bounds_do_not_widen_fixture_bounds() {
             }
             let mut ceiling = bounds[v[1]];
             if matches!(v[1], "wilson_flash" | "wilson_vapor_fraction") && v[2].ends_with(",0") {
-                // Existing Wilson flash fresh rows historically used k=64 for v; audit only
-                // the newly added vapor-fraction rows against their scalar bound.
-                if v[1] == "wilson_vapor_fraction" {
-                    ceiling = 32.0;
-                }
+                ceiling = 32.0;
             }
             assert!(
                 v[4].parse::<f64>().unwrap() <= ceiling,
