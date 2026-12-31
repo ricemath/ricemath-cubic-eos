@@ -25,3 +25,7 @@ All new scalar examples and integer edge cases are tested; checking every header
 Strict clippy required one unsafe operation per block and shorter tests. Split the example checks by function and use the existing style of a documented test-call macro.
 
 Generator checks and the language parity self-test pass for all 13 language folders. Checking repository API-name/coverage tests and fixture integrity.
+
+Split exact-result and single-precision overflow into their own test to meet the 80-line limit. Running the required workspace clippy check.
+
+Shared number-form index remains current and unchanged; all fixture checks pass. No full gate was run under the session restriction.
