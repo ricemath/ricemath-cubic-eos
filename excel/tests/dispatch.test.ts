@@ -103,8 +103,8 @@ await test("Given absent tools, when the Excel gate runs, then it fails without 
   const before = await readFile(source, "utf8");
   const emptyBin = path.join(cwd, "empty-bin");
   await mkdir(emptyBin);
-  const fail = gate.match(/^fail\(\) \{[^\n]+\}$/m)?.[0];
-  const requireTool = gate.match(/^require_tool\(\) \{\n[\s\S]*?^\}/m)?.[0];
+  const fail = /^fail\(\) \{[^\n]+\}$/m.exec(gate)?.[0];
+  const requireTool = /^require_tool\(\) \{\n[\s\S]*?^\}/m.exec(gate)?.[0];
   assert.ok(fail, "gate must define fail");
   assert.ok(requireTool, "gate must define require_tool");
   const helpers = `${fail}\n${requireTool}`;
