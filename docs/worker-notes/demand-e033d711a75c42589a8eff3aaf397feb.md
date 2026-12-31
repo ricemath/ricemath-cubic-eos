@@ -5,3 +5,5 @@ I will run focused Rust/C/generator/lint checks; the full gate belongs to the fa
 Initial coverage test added; it must fail before the C form generator exists. Scalar-only form exports will use the existing panic guard and detail writer.
 
 Implemented generated scalar ratio/i64 exports, exact checked ratio output, null handling, and an index-derived exception page. Next: edge/example tests and language coverage integration.
+
+The first compile exposed the alpha-derivative adapter tuple signature and redundant qualification lint; the generator now follows both.

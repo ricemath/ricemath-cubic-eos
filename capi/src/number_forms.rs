@@ -75,7 +75,7 @@ pub unsafe extern "C" fn rm_cubiceos_alpha_derivs_ratio(form: i32, f1: RmRatio, 
         let tc = real(tc, "tc")?;
         let t = real(t, "t")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_alpha_derivs::<f64>(form, f1, f2, f3, tc, t, out) }
+        unsafe { a_alpha_derivs::<f64>((form, f1, f2, f3), tc, t, out) }
     });
     finish(result, detail)
 }
@@ -102,7 +102,7 @@ pub unsafe extern "C" fn rm_cubiceos_alpha_derivs_i64(form: i32, f1: i64, f2: i6
         let t = RmRatio { num: t, den: 1 };
         let t = real(t, "t")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_alpha_derivs::<f64>(form, f1, f2, f3, tc, t, out) }
+        unsafe { a_alpha_derivs::<f64>((form, f1, f2, f3), tc, t, out) }
     });
     finish(result, detail)
 }
@@ -120,7 +120,7 @@ pub unsafe extern "C" fn rm_cubiceos_m_factor_ratio(family: i32, omega: RmRatio,
         }
         let omega = real(omega, "omega")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_m_factor::<f64>(family, omega, out) }
+        unsafe { a_m_factor::<f64>(family, omega, out) }
     });
     finish(result, detail)
 }
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn rm_cubiceos_m_factor_i64(family: i32, omega: i64, out: 
         let omega = RmRatio { num: omega, den: 1 };
         let omega = real(omega, "omega")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_m_factor::<f64>(family, omega, out) }
+        unsafe { a_m_factor::<f64>(family, omega, out) }
     });
     finish(result, detail)
 }
@@ -158,7 +158,7 @@ pub unsafe extern "C" fn rm_cubiceos_alpha_ratio(family: i32, omega: RmRatio, tr
         let omega = real(omega, "omega")?;
         let tr = real(tr, "tr")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_alpha::<f64>(family, omega, tr, out) }
+        unsafe { a_alpha::<f64>(family, omega, tr, out) }
     });
     finish(result, detail)
 }
@@ -179,7 +179,7 @@ pub unsafe extern "C" fn rm_cubiceos_alpha_i64(family: i32, omega: i64, tr: i64,
         let tr = RmRatio { num: tr, den: 1 };
         let tr = real(tr, "tr")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_alpha::<f64>(family, omega, tr, out) }
+        unsafe { a_alpha::<f64>(family, omega, tr, out) }
     });
     finish(result, detail)
 }
@@ -198,7 +198,7 @@ pub unsafe extern "C" fn rm_cubiceos_z_roots_ratio(family: i32, a: RmRatio, b: R
         let a = real(a, "a")?;
         let b = real(b, "b")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_z_roots::<f64>(family, a, b, out) }
+        unsafe { a_z_roots::<f64>(family, a, b, out) }
     });
     finish(result, detail)
 }
@@ -219,7 +219,7 @@ pub unsafe extern "C" fn rm_cubiceos_z_roots_i64(family: i32, a: i64, b: i64, ou
         let b = RmRatio { num: b, den: 1 };
         let b = real(b, "b")?;
         // SAFETY: pointers are non-null and valid by the export contract.
-        unsafe { adapters::a_z_roots::<f64>(family, a, b, out) }
+        unsafe { a_z_roots::<f64>(family, a, b, out) }
     });
     finish(result, detail)
 }
@@ -238,7 +238,7 @@ pub unsafe extern "C" fn rm_cubiceos_ln_phi_shift_ratio(c: RmRatio, t: RmRatio, 
         let c = fraction(c, "c")?;
         let t = fraction(t, "t")?;
         let p = fraction(p, "p")?;
-        let value = result_ratio(ricemath_cubic_eos::volume::ln_phi_shift_ratio(c, t, p)?)?;
+        let value = result_ratio(volume::ln_phi_shift_ratio(c, t, p)?)?;
         // SAFETY: out is non-null and valid by the export contract.
         unsafe { out.write(value) };
         Ok(())
@@ -263,7 +263,7 @@ pub unsafe extern "C" fn rm_cubiceos_ln_phi_shift_i64(c: i64, t: i64, p: i64, ou
         let t = fraction(t, "t")?;
         let p = RmRatio { num: p, den: 1 };
         let p = fraction(p, "p")?;
-        let value = result_ratio(ricemath_cubic_eos::volume::ln_phi_shift_ratio(c, t, p)?)?;
+        let value = result_ratio(volume::ln_phi_shift_ratio(c, t, p)?)?;
         // SAFETY: out is non-null and valid by the export contract.
         unsafe { out.write(value) };
         Ok(())

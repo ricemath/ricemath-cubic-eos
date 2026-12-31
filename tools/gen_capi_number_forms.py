@@ -86,13 +86,15 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
             lines.append(f'        let {n} = {"fraction" if exact else "real"}({n}, "{n}")?;')
     if exact:
         args = ", ".join(n for n, k in params if k == "real")
-        lines.extend([f"        let value = result_ratio(ricemath_cubic_eos::{row['module']}::{row['function']}_ratio({args})?)?;",
+        lines.extend([f"        let value = result_ratio({row['module']}::{row['function']}_ratio({args})?)?;",
                       "        // SAFETY: out is non-null and valid by the export contract.",
                       "        unsafe { out.write(value) };", "        Ok(())"])
     else:
         args = ", ".join(n for n, _ in params)
+        if adapter == "a_alpha_derivs":
+            args = "(form, f1, f2, f3), tc, t, out"
         lines.extend(["        // SAFETY: pointers are non-null and valid by the export contract.",
-                      f"        unsafe {{ adapters::{adapter}::<f64>({args}) }}"])
+                      f"        unsafe {{ {adapter}::<f64>({args}) }}"])
     lines.extend(["    });", "    finish(result, detail)", "}"])
     decl = ", ".join(f"{C_TYPES[t]} {n}" for n, t in types)
     return "\n".join(lines), f"int32_t {name}({decl}, rm_cubiceos_error_detail *detail);"
