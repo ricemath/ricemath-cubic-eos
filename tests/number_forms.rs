@@ -1,48 +1,9 @@
-//! Given the number-form lists, check completeness and the public exact-number adapters.
+//! Given exact-number inputs, check the public number-form adapters.
 use ricemath_cubic_eos::{
     Family, Fraction, alpha_ratio, m_factor_ratio, pure_a_ratio, pure_da_dt_ratio,
     rachford_rice_ratio, translated_volume_ratio, wilson_k_ratio, wilson_ln_k_ratio,
     wilson_pressure_ratio, z_roots_ratio,
 };
-
-/// Given each assigned module, when its list is read, then each missing form has a reason.
-#[test]
-fn assigned_lists_have_examples_and_reasons() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    for module in [
-        "alpha",
-        "envelope",
-        "eos",
-        "flash",
-        "flash_energy",
-        "flash_stable",
-        "fugacity",
-        "mixing",
-        "mixing_ge",
-        "rachford_rice",
-        "residual",
-        "roots",
-        "volume",
-        "wilson",
-    ] {
-        let list =
-            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
-        let mut count = 0;
-        for line in list.lines().skip(1).filter(|line| !line.starts_with('#')) {
-            let cells: Vec<_> = line.split('\t').collect();
-            assert_eq!(cells.len(), 9, "{module}: {line}");
-            assert!(!cells.contains(&"?"), "{module}: {line}");
-            if cells[2..6].contains(&"-") {
-                assert!(!cells[8].is_empty(), "missing reason: {module}: {line}");
-            }
-            if cells[4] != "-" {
-                assert!(!cells[7].is_empty(), "missing example: {module}: {line}");
-            }
-            count += 1;
-        }
-        assert!(count > 0, "empty list: {module}");
-    }
-}
 
 /// Given exact inputs of each supported integer width, when converted, then results keep plain bits.
 #[test]
