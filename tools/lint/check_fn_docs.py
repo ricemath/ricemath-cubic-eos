@@ -118,6 +118,9 @@ def main() -> int:
     """Check every Rust file recursively under the crate source directory."""
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation and citations of the plain function.
+        if (ROOT / "src/generated") in path.parents:
+            continue
         errors.extend(
             check_source(path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix())
         )
