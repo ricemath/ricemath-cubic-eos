@@ -1,1 +1,38 @@
-how tight does a fluid hold together	pure_a
+What share of my feed becomes vapor if I know the K values	rachford_rice
+At what temperature does a liquid mixture start to boil, as a quick estimate	wilson_bubble_temperature
+How does a feed split into liquid and vapor at a set temperature and pressure	pt_flash
+Will my mixture stay one phase or will it split	stability_test
+What is the boiling point of a pure substance at normal atmosphere	saturation_temperature
+How much vapor pressure does a pure substance have at a given temperature	saturation_pressure
+How hard does the gas push on the tank wall for a given temperature and molar volume	pressure
+At what level does the first vapor bubble appear when I lower the load on a liquid mixture	bubble_pressure
+When does the first drop of liquid form from a cooling vapor mixture	dew_pressure
+Where do the liquid and vapor of a blend become identical	critical_point
+Draw the whole bubble and dew diagram with cricondenbar and cricondentherm	full_phase_envelope
+What is the temperature after a compressor when I know the outlet entropy	ps_flash
+What is the temperature of a stream when I know its enthalpy and pressure	ph_flash
+What heat correction does a real gas need on top of the ideal gas enthalpy	residual_enthalpy
+What entropy correction does a real gas need on top of the ideal gas value	residual_entropy
+What free energy correction does a real gas need	residual_gibbs
+What liquid and vapor volumes does the cubic equation allow	z_roots
+How do I apply a Peneloux volume correction to a mixture	translated_volume
+What interaction parameter between two components do I get at a temperature	kij_value
+How do I mix with the Huron-Vidal rule from an excess Gibbs energy	ge_params
+What is the quick Wilson estimate of the K value of one substance	wilson_k
+At what temperature does a vapor mixture start to condense, as a quick estimate	wilson_dew_temperature
+Give me a rough separator split without solving the full model	wilson_flash
+How much space do the molecules of a pure substance take	pure_b
+What is the energy gain of a trial composition against the feed	tangent_plane_distance
+What combined attraction and co-volume does a mixture have	mixture_params
+What is the fugacity coefficient of each substance in a phase	ln_phi
+How much does the attraction multiplier of a substance change with temperature	alpha_derivs
+What is the temperature sensitivity factor m of a substance	m_factor
+Refine the critical point of a mixture from my own guess	critical_point_from
+Trace the dew curve of a mixture from a starting temperature	phase_envelope_with_options
+Trace the bubble curve of a mixture from a starting temperature	phase_envelope
+What are the liquid and vapor compositions when I know the K values and the vapor share	phase_compositions
+What is the rough pressure where a liquid mixture starts to boil	wilson_bubble_pressure
+What is the rough pressure where a vapor mixture starts to condense	wilson_dew_pressure
+What is a starting vapor pressure of one pure substance from its critical data	wilson_pressure
+Split a feed into liquid and vapor with a stability check first	pt_flash_stable
+What are the saturated liquid and vapor Z values of a pure substance	saturation_z

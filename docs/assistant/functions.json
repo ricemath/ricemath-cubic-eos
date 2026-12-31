@@ -100,7 +100,7 @@
   },
   {
    "function": "alpha_derivs",
-   "summary": "Attraction multiplier and its two temperature slopes for a chosen alpha form",
+   "summary": "Change of the attraction multiplier of a substance with temperature: value and two slopes",
    "other_names": [
     "alpha derivatives",
     "Twu alpha",
@@ -4770,7 +4770,7 @@
   },
   {
    "function": "pt_flash_stable",
-   "summary": "Liquid and vapor split of a feed at a set temperature and pressure after a stability check",
+   "summary": "Liquid and vapor split of a feed at set temperature and pressure, with a stability check first",
    "other_names": [
     "stable flash",
     "flash with stability test",
