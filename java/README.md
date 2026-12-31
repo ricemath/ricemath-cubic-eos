@@ -1048,3 +1048,5 @@ Newton steps. The trials do not prove global stability. The split has a 500-step
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cubic-eos/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Not in Java: `rm_cubiceos_alpha_derivs_ratio`, `rm_cubiceos_alpha_derivs_i64`, `rm_cubiceos_m_factor_ratio`, `rm_cubiceos_m_factor_i64`, `rm_cubiceos_alpha_ratio`, `rm_cubiceos_alpha_i64`, `rm_cubiceos_z_roots_ratio`, `rm_cubiceos_z_roots_i64`, `rm_cubiceos_ln_phi_shift_ratio`, `rm_cubiceos_ln_phi_shift_i64`: the forms of this language come with its own task.

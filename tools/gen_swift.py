@@ -925,6 +925,11 @@ def build() -> dict[Path, str]:
     funcs = parse_headers()
     if not funcs:
         fail("no C function was found")
+    names = {f.cname for f in funcs}
+    for f in funcs:
+        ending = re.search(r"_(ratio|i64)$", f.cname)
+        if ending and f.cname[:ending.start()] in names:
+            NOT_WRAPPED[f.base] = "the forms of this language come with its own task"
     wrapped = [f for f in funcs if f.base not in NOT_WRAPPED]
     plans = [plan_function(f) for f in wrapped if f.cname != f"{PREFIX}version"
              and not f.cname.endswith("note_text")]

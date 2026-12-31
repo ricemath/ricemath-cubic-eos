@@ -4,6 +4,9 @@ test_that("every function of the C header is exported", {
   header <- readLines(file.path(include, "ricemath_cubiceos.h"))
   names <- sub("^int32_t rm_cubiceos_([a-z0-9_]+)\\(.*$", "\\1",
                grep("^int32_t rm_cubiceos_", header, value = TRUE))
+  # The forms of this language come with its own task; only exempt a known plain name.
+  forms <- grepl("_(ratio|i64)$", names) & sub("_(ratio|i64)$", "", names) %in% names
+  names <- names[!forms]
   # The size helper is for callers of the C library; R sizes its buffers itself.
   later <- "phase_envelope_size"
   names <- setdiff(names[!grepl("_f32$", names)], c("error_kind", later))

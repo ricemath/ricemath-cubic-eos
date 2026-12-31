@@ -56,8 +56,8 @@ fn scalar_examples_match_plain_functions_and_exact_ratios() {
         assert_eq!(rm_cubiceos_z_roots(2, 0.0, 0.125, &mut roots, null_mut()), 0);
         assert_eq!(rm_cubiceos_z_roots_ratio(2, q(0, 1), q(1, 8), &mut roots_ratio, null_mut()), 0);
         assert_eq!(roots, roots_ratio);
-        assert_eq!(rm_cubiceos_z_roots_i64(2, 0, 0, &mut roots_ratio, null_mut()), 0);
-        assert_eq!(roots_ratio.z[0], 1.0);
+        assert_eq!(rm_cubiceos_z_roots_i64(2, 0, 1, &mut roots_ratio, null_mut()), 0);
+        assert_eq!(roots_ratio.z[0], 2.0);
         assert_eq!(rm_cubiceos_z_roots_f32(2, 0.0, 0.125, &mut roots_single, null_mut()), 0);
         assert_eq!(roots.count, roots_single.count);
         assert_eq!(roots.z[0], f64::from(roots_single.z[0]));
