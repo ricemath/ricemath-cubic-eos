@@ -210,6 +210,14 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_of_the_same_value_are_equal() {
+        let third = Fraction::new(1, 3).unwrap();
+        assert_eq!((1_i64, 3_i64).to_fraction(), Some(third));
+        assert_eq!(Fraction::new(1, 3).unwrap().to_fraction(), Some(third));
+        assert_eq!((1_i64, 0_i64).to_fraction(), None);
+    }
+
+    #[test]
     fn exact_arithmetic_and_its_limits() {
         let of = |n, d| Fraction::new(n, d).unwrap();
         assert_eq!(of(1, 3).checked_add(of(1, 6)), Some(of(1, 2)));
