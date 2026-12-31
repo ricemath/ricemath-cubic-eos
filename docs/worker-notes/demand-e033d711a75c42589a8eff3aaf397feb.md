@@ -21,3 +21,5 @@ Added an independent Rust coverage test: every non-dash indexed form must be dec
 Removed an unused generated Float import found by strict compilation; continuing focused fixture, coverage, and lint checks.
 
 All new scalar examples and integer edge cases are tested; checking every header-reading generator and all 13 language coverage scans.
+
+Strict clippy required one unsafe operation per block and shorter tests. Split the example checks by function and use the existing style of a documented test-call macro.
