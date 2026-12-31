@@ -1913,3 +1913,16 @@ fn fresh_extended_function_coverage() {
         }
     }
 }
+
+/// Given incomplete binding comments, when audited, the missing labels remain visible.
+#[test]
+fn binding_doc_audit_records_gaps_and_rejects_incomplete_comments() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let script = "import runpy; a=runpy.run_path('tools/sverif/binding_docs.py'); assert a['missing']('Returns a value.') == ['units', 'range', 'errors', 'example']; assert a['missing']('Units: Pa. Range: positive. Errors: invalid input. Example: call().') == []; assert len(a['inventory']('a.h', 'int rm_cubiceos_bare(double x);')) == 1; assert len(a['inventory']('a.d.ts', '  bare(x: number): number;')) == 1; assert len(a['inventory']('a.pyi', 'def bare(x: float) -> float: ...')) == 1; assert len(a['inventory']('a.go', 'func Bare(x float64) float64 {')) == 1";
+    let result = std::process::Command::new("python3").args(["-I", "-c", script])
+        .current_dir(root).output().unwrap();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/binding_docs.py"]).current_dir(root).output().unwrap();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+}
