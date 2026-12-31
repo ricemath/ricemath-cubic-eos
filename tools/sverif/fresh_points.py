@@ -159,6 +159,8 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
         args = cells[2].split(",")
         if int(args[3]) <= len(dict(mixture_cases(typ))[int(args[0])]["tc"]):
             cells[1] = "wilson_vapor_fraction"
+            if int(args[3]) == 0:
+                cells[4] = "32"
             vapor.append("\t".join(cells))
     return out + vapor
 

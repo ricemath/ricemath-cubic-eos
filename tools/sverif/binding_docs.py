@@ -50,7 +50,8 @@ def report() -> str:
             "The audit requires explicit units, range, errors and example labels in the",
             "adjacent declaration comment. A gap can also mean that information is in a",
             "shared manual or runtime docstring; this lexical audit does not resolve those links.",
-            "It inventories callables, not fields, types or constants. It does not execute examples.",
+            "It inventories callables, not fields, types or constants.",
+            "It does not execute examples.",
             "These limits leave D6.1, D6.2 and D6.5 open pending semantic review.", "",
             "| Declaration | Missing adjacent labels |", "|---|---|"]
     for path in paths:
@@ -69,7 +70,8 @@ def main() -> None:
     if args.write:
         path.write_text(text)
     elif not path.exists() or path.read_text() != text:
-        raise SystemExit("binding documentation inventory is stale; run with --write")
+        msg = "binding documentation inventory is stale; run with --write"
+        raise SystemExit(msg)
     print("binding documentation inventory matches declarations (gaps are recorded, not waived)")
 
 

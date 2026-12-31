@@ -40,6 +40,10 @@ def pure_rows(g: object, typ: type, label: str) -> list[str]:
                            for a, b in zip(oracle, other, strict=True))
                 p = float(typ(oracle[0]))
                 inverse = s.reference((family, comp), t, p, inverse=True)[0]
+            with g.mpmath.workdps(60):
+                inverse_check = s.reference((family, comp), t, p, inverse=True)[0]
+            with g.mpmath.workdps(90):
+                assert abs(inverse - inverse_check) <= abs(inverse) * g.mpmath.mpf("1e-40")
             gap = float(other[2] - other[1])
             for name, arg, i, value in (
                     ("saturation_pressure", t, 0, other[0]),
