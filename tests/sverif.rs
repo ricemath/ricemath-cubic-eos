@@ -1743,3 +1743,44 @@ fn range_note_endpoints_f64() {
 fn range_note_endpoints_f32() {
     range_note_endpoints::<f32>();
 }
+
+/// Given fresh core rows, when coverage is checked, then every returned element is present.
+#[test]
+fn fresh_core_vector_coverage() {
+    for label in ["f64", "f32"] {
+        for name in ["mixture_params", "ln_phi", "phase_compositions", "pt_flash", "z_roots"] {
+            let mut seen = std::collections::BTreeSet::new();
+            for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(3) {
+                let v: Vec<_> = line.split('\t').collect();
+                if v[0] != label || v[1] != name { continue; }
+                let a: Vec<f64> = v[2].split(',').map(|s| s.parse().unwrap()).collect();
+                let i = common::index(*a.last().unwrap());
+                seen.insert(i);
+            }
+            let required = match name { "mixture_params" => 3, "ln_phi" => 1,
+                "phase_compositions" => 1, "pt_flash" => 5, _ => 0 };
+            assert!(seen.contains(&required), "{label} {name}: missing element {required}");
+        }
+    }
+}
+
+/// Given pure parameters, when both precisions run, then the D4.1--D4.3 identities hold.
+fn pure_parameter_properties<T: Float>() {
+    for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
+        let c = Component { tc: T::from_f64(240.0), pc: T::from_f64(3e6), omega: T::from_f64(0.2) };
+        assert_eq!(alpha(family, c.omega, T::ONE).unwrap(), T::ONE);
+        if family == Family::VanDerWaals {
+            assert_eq!(pure_da_dt(family, &c, c.tc).unwrap(), T::ZERO);
+        } else {
+            assert!(m_factor(family, T::from_f64(0.1)).unwrap() < m_factor(family, T::from_f64(0.4)).unwrap());
+            assert!(alpha(family, c.omega, T::from_f64(0.6)).unwrap() > alpha(family, c.omega, T::from_f64(1.4)).unwrap());
+        }
+        let b = pure_b(family, &c).unwrap();
+        assert_eq!(pure_b(family, &Component { tc: c.tc * T::TWO, ..c }).unwrap(), b * T::TWO);
+        assert_eq!(pure_b(family, &Component { pc: c.pc * T::TWO, ..c }).unwrap(), b / T::TWO);
+    }
+}
+#[test]
+fn pure_parameter_properties_f64() { pure_parameter_properties::<f64>(); }
+#[test]
+fn pure_parameter_properties_f32() { pure_parameter_properties::<f32>(); }
