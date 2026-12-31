@@ -48,7 +48,8 @@ def candidates(g: ModuleType, name: str) -> list:
                       "pt_flash": lambda row=row: 4 + 2 * len(g.CASES[int(row[1])]["x"])}
             count = counts[name]() if name in counts else 1
             if name == "z_roots":
-                count = 1 + len(g.F.roots_o(int(row[0]), g.F.m(row[1]), g.F.m(row[2])))
+                count = 1 + sum(z > g.F.m(row[2]) for z in
+                                g.F.roots_o(int(row[0]), g.F.m(row[1]), g.F.m(row[2])))
             for i in range(count):
                 item = list(row)
                 if name in counts or name == "z_roots":

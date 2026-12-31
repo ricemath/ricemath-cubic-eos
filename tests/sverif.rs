@@ -21,7 +21,7 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             match name {
                 "saturation_pressure" => saturation_pressure(f(), &c, a[4]),
                 "saturation_temperature" => saturation_temperature(f(), &c, a[4]),
-                _ => Ok(ricemath_cubic_eos::fugacity::saturation_z(f(), &c, a[4])?[common::index(a[5].to_f64())]),
+                _ => Ok(saturation_z(f(), &c, a[4])?[common::index(a[5].to_f64())]),
             }
         }
         "bubble_pressure" | "dew_pressure" => {

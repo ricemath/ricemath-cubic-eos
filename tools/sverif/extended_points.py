@@ -15,9 +15,9 @@ def bound(stem: str, name: str, label: str, column: int) -> int:
                if v[0] == name and v[column] != "-")
 
 
-def row(label: str, name: str, args: list, value: object, k: int, *,
-        scale: float | None = None) -> str:
+def row(label: str, name: str, args: list, value: object, limits: tuple) -> str:
     """Serialize a computed reference; retain a conditioning scale when needed."""
+    k, scale = limits
     return (f"{label}\t{name}\t" + ",".join(f"{float(v):.17g}" for v in args)
             + f"\t{float(value):.17g}\t{k}\t-\t"
             + ("-" if scale is None else f"{scale:.17g}"))
@@ -47,7 +47,7 @@ def pure_rows(g: object, typ: type, label: str) -> list[str]:
                     ("saturation_z", t, 1, other[2]),
                     ("saturation_temperature", p, 0, inverse)):
                 out.append(row(label, name, [family, *comp, arg, i], value,
-                               bound("pure_saturation", name, label, 10), scale=abs(float(value)) / gap))
+                               (bound("pure_saturation", name, label, 10), abs(float(value)) / gap)))
     return out
 
 
@@ -68,7 +68,7 @@ def rr_rows(g: object, typ: type, label: str) -> list[str]:
         fixture = (ROOT / f"tests/fixtures/values{suffix}.tsv").read_text().splitlines()
         k = max(int(v[11]) for v in (r.split("\t") for r in fixture)
                 if v[0] == "rachford_rice" and v[8] == "-")
-        out.append(row(label, "rachford_rice", [cid, z[0]], s, k))
+        out.append(row(label, "rachford_rice", [cid, z[0]], s, (k, None)))
     return out
 
 
@@ -92,7 +92,7 @@ def mixture_rows(g: object, typ: type, label: str) -> list[str]:
                            for a, b in zip(o, other, strict=True))
             for i, value in enumerate(other):
                 out.append(row(label, name, [family, j, t, i], value,
-                               bound("mix_saturation", name, label, 6)))
+                               (bound("mix_saturation", name, label, 6), None)))
     return out
 
 
@@ -122,7 +122,7 @@ def stability_rows(g: object, typ: type, label: str) -> list[str]:
                                                       zip(trial, state.d, strict=True)))
                     name = "stability_test" if stability else "tangent_plane_distance"
                     out.append(row(label, name, [*args, 0], other,
-                                   bound("stability", name, label, 8), scale=scale))
+                                   (bound("stability", name, label, 8), scale)))
             finally:
                 s.CASES[cid] = original
     return out
