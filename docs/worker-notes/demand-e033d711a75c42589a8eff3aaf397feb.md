@@ -35,3 +35,7 @@ Workspace clippy passed with warnings denied. Checking C99/C++ header syntax, ac
 All generated number-form artifacts now carry @generated on their first line. Final generator checks, ruff, rustfmt and lint-standard checks pass. Waiting for C page-example verification.
 
 Running all C page examples, existing f32/f64 fixture replay, and the eight focused number-form tests after strict test-lint fixes.
+
+A host no_std cdylib check requires a panic handler and is not the supported firmware route. Running the gate's thumbv7em-none-eabihf static-library check instead; no source change is needed for the host-only error.
+
+The C page examples passed, including the new Number types example; the former section-name failure was fixed and its focused test passes. Nine numeric-form tests, original fixture replays, API-name and language-parity tests, generator checks and lint checks pass. Full gate is deferred to the factory by instruction.
