@@ -162,7 +162,7 @@ fn assigned_lists_have_examples_and_reasons() {
         "wilson",
     ] {
         let list =
-            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+            fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
         let mut count = 0;
         for line in list.lines().skip(1).filter(|line| !line.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();
@@ -179,4 +179,3 @@ fn assigned_lists_have_examples_and_reasons() {
         assert!(count > 0, "empty list: {module}");
     }
 }
-
