@@ -503,28 +503,7 @@ else
   ada_skip gnatformat
 fi
 
-step "Ada: gnatcheck"
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
-fi
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  # The rules file is read relative to the project folder (ada/), so give absolute paths.
-  rm -f ada/gnatcheck.out target/ada/gnatcheck.out
-  mkdir -p target/ada
-  ada_check_status=0
-  nice -n 10 gnatcheck -P ada/ricemath_cubic_eos.gpr -U -o="$PWD/target/ada/gnatcheck.out" \
-    -rules -from="$PWD/ada/gnatcheck.rules" || ada_check_status=$?
-  if [ "$ada_check_status" -ne 0 ]; then
-    echo "gate: ERROR: gnatcheck exit code $ada_check_status; findings and messages follow" >&2
-    for f in ada/gnatcheck.out target/ada/gnatcheck.out; do
-      if [ -s "$f" ]; then cat "$f" >&2; fi
-    done
-    exit 1
-  fi
-else
-  ada_skip gnatcheck
-fi
+# Ada gnatcheck runs in tools/lint.sh (the step "Lint of the other languages").
 
 step "Ada: SPARK silver proof, level 2"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
