@@ -93,3 +93,10 @@ Proof: `pyright tools/sverif/extended_points.py tools/sverif/fresh_points.py`
 reports zero errors, warnings and informations; `refurb` on the same two files
 exits 0, and `ruff check --config tools/lint/ruff.toml` on them passes.
 The original files fail those checks with 29 type errors and three Refurb findings.
+Focused Rust regression proof for this repair:
+`mw-test --full tests/sverif.rs tests/replay_guard.rs` exits 0;
+`sverif` reports 52 passed, zero failed and zero ignored (1.15 seconds).
+Fixture manifest and spec checks pass as well. The full gate remains for the factory.
+Regenerating with the existing artifact date through `fresh_points.generate`
+produces byte-identical `tests/sverif/generated/fresh_points.tsv`; the post-check
+repairs change no reference input, output or bound.
