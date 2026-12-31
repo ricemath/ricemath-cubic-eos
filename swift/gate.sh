@@ -2,7 +2,7 @@
 # Swift package: generator check, build, tests and the example of swift/README.md.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 fail() { echo "Swift gate: $1" >&2; exit 1; }
 python3 -I tools/gen_swift.py --check
 cargo build --release --offline --locked -p ricemath-cubic-eos-capi

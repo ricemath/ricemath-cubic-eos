@@ -426,6 +426,11 @@ fn oracle_ln_phi_routes_agree_off_root() {
     for r in rows.iter().take(4) {
         // The fixture row (on the root): route O, rounded once, reproduces the stored reference.
         let Some((o, rel)) = oracle_ln_phi(&r.args) else {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: python3 or mpmath"
+            );
             eprintln!("SKIPPED: python3 or mpmath not installed");
             return;
         };
