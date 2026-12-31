@@ -107,8 +107,10 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
         "/// Pointers follow the plain C function contract; detail may be null.",
         "#[unsafe(no_mangle)]",
         "#[rustfmt::skip]",
-        f'pub unsafe extern "C" fn {name}({signature}, '
-        "detail: *mut RmCubiceosErrorDetail) -> i32 {",
+        (
+            f'pub unsafe extern "C" fn {name}({signature}, '
+            "detail: *mut RmCubiceosErrorDetail) -> i32 {"
+        ),
         f"    let result = run(&[{names}], || {{",
     ]
     for n, t in types:
@@ -116,8 +118,10 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
             lines.extend(
                 [
                     f"        if {n}.is_null() {{",
-                    f'            return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, "{n}", '
-                    '"the pointer is null"));',
+                    (
+                        f'            return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, "{n}", '
+                        '"the pointer is null"));'
+                    ),
                     "        }",
                 ]
             )
@@ -130,8 +134,10 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
         args = ", ".join(n for n, k in params if k == "real")
         lines.extend(
             [
-                f"        let value = result_ratio({row['module']}::"
-                f"{row['function']}_ratio({args})?)?;",
+                (
+                    f"        let value = result_ratio({row['module']}::"
+                    f"{row['function']}_ratio({args})?)?;"
+                ),
                 "        // SAFETY: out is non-null and valid by the export contract.",
                 "        unsafe { out.write(value) };",
                 "        Ok(())",
