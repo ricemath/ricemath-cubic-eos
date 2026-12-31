@@ -9,6 +9,8 @@
 //! substitution. Every function is generic over the sealed trait [`Float`] and returns a
 //! value or an [`Error`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The core functions listed above are available at the crate root and through their
 //! modules. `PLAN.md` in the repository describes the scope and validation routes.
 //!
@@ -93,6 +95,7 @@ pub mod flash_stable;
 pub mod fugacity;
 pub mod mixing;
 pub mod mixing_ge;
+mod number;
 pub mod rachford_rice;
 pub mod residual;
 pub mod roots;
@@ -113,6 +116,7 @@ pub use eos::{Component, Family, GAS_CONSTANT, Phase, Reduced};
 pub use error::Error;
 pub use float::Float;
 pub use mixing::{MIX_WORK, MixParams, Mixture};
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the release 0.1 core functions and result types. The extension
 // functions (stability, saturation, Wilson bubble, dew and flash, `mixture_d2a_dt2`) stay
