@@ -538,7 +538,10 @@ fi
 step "Ada: gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
@@ -556,7 +559,6 @@ command() {
 nice() { shift 2; "$@"; }
 gprbuild() { echo "BUILD $*"; return "$BUILD_STATUS"; }
 gnatformat() { echo "FORMAT $*"; }
-gnatcheck() { echo "CHECK $*"; }
 gnatprove() { echo "PROVE $*"; }
 gprls() { return "$AUNIT_STATUS"; }
 timeout() { echo "TEST $*"; }
@@ -569,17 +571,17 @@ function run(available, extra = {}) {
   });
 }
 const skip = (tool) => ['SKIPPED', tool].join(': ');
-const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'gprls'];
+const tools = ['gprbuild', 'gnatformat', 'gnatprove', 'gprls'];
 test('Given no gprbuild, when Ada gate runs, then the AUnit step fails and names gprbuild', () => {
   const result = run(tools.filter((name) => name !== 'gprbuild'));
   assert.deepEqual(result.stdout.trim().split('\n'), [
-    ...['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'].map(skip),
+    ...['gprbuild', 'gnatformat', 'gnatprove'].map(skip),
   ]);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /gprbuild is not installed/);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
-for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
+for (const tool of ['gnatformat', 'gnatprove']) {
   test(`Given no ${tool}, when Ada gate runs, then only that check skips`, () => {
     const result = run(tools.filter((name) => name !== tool));
     assert.equal(result.status, 0, result.stderr);
@@ -604,10 +606,44 @@ test('Given installed Ada tools, when the gate runs, then all required checks ru
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
   assert.match(result.stdout, /FORMAT --no-project --check/);
-  assert.match(result.stdout, /CHECK .*gnatcheck.rules/);
   assert.match(result.stdout, /PROVE .*--level=2 --mode=silver/);
   assert.match(result.stdout, /TEST 60 .*target\/ada\/bin\/run_tests/);
 });
+function runAdaLint(checkStatus) {
+  const root = mkdtempSync(join(tmpdir(), 'ada-lint-'));
+  try {
+    for (const folder of ['tools', 'ada', 'bin']) mkdirSync(join(root, folder));
+    copyFileSync('tools/lint.sh', join(root, 'tools/lint.sh'));
+    copyFileSync('ada/gnatcheck.rules', join(root, 'ada/gnatcheck.rules'));
+    // Isolate PATH so an installed gnatcheck cannot hide a missing-tool failure.
+    for (const tool of ['dirname', 'mktemp', 'grep', 'cat', 'touch', 'rm']) {
+      const found = spawnSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' });
+      assert.equal(found.status, 0, found.stderr);
+      symlinkSync(found.stdout.trim(), join(root, 'bin', tool));
+    }
+    if (checkStatus !== null) {
+      const checker = join(root, 'bin/gnatcheck');
+      writeFileSync(checker, `#!/bin/sh\necho "CHECK $*"\nexit ${checkStatus}\n`);
+      chmodSync(checker, 0o755);
+    }
+    return spawnSync('/bin/sh', ['tools/lint.sh', 'ada'], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+      env: { ...process.env, HOME: root, PATH: join(root, 'bin') },
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+for (const status of [null, 1, 0]) {
+  test(`Given gnatcheck status ${status}, when Ada lint runs, then it reports the result`, () => {
+    const result = runAdaLint(status);
+    assert.equal(result.status, status === 0 ? 0 : 1, result.stderr);
+    assert.match(result.stdout, /lint: ada is done/);
+    if (status === null) assert.match(result.stdout, /gnatcheck: not found/);
+    else assert.match(result.stdout, /CHECK -P ada\/ricemath_cubic_eos\.gpr -U .*gnatcheck.rules/);
+    if (status !== 0) assert.match(result.stdout, /lint: ada has findings/);
+  });
+}
 test('Given public Rust constants, when Ada declarations are read, then values match', () => {
   const root = readFileSync('ada/src/ricemath_cubic_eos.ads', 'utf8');
   for (const [rustPath, rustName, adaName] of [
