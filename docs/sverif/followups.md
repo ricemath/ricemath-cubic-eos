@@ -83,3 +83,13 @@ Focused validation commands: `cargo test --offline --locked -j 2 --test sverif -
 `python3 -I tools/check_specs.py`; `ruff check --config tools/lint/ruff.toml tools/sverif`;
 `GOLANGCI_LINT_CACHE="$PWD/target/golangci-sverif" sh tools/lint.sh go`.
 The whole gate is reserved for the factory by the work packet; no GATE GREEN is asserted here.
+
+Author post-check repair: repaired the 29 Pyright diagnostics in
+`tools/sverif/extended_points.py` by typing loaded oracle modules as `ModuleType`
+and serialized numeric values as `SupportsFloat`, following the existing loader
+contract in `fresh_points.py`. Repaired the three Refurb findings with
+`itemgetter(0)` and `row.copy()`. No lint exception or numerical bound changed.
+Proof: `pyright tools/sverif/extended_points.py tools/sverif/fresh_points.py`
+reports zero errors, warnings and informations; `refurb` on the same two files
+exits 0, and `ruff check --config tools/lint/ruff.toml` on them passes.
+The original files fail those checks with 29 type errors and three Refurb findings.
