@@ -248,3 +248,19 @@ fn the_register_of_this_repository_is_clean() {
     let (ok, text) = tool(here, "--check");
     assert!(ok, "{text}");
 }
+
+/// Given generated forms, when citations are checked, then only their plain functions need entries.
+#[test]
+fn generated_forms_inherit_plain_citations() {
+    if python_missing() {
+        return;
+    }
+    let root = sample("generated_forms");
+    put(&root, "src/generated/nested/forms.rs", "pub fn alpha_ratio() {}\n");
+    let (ok, text) = tool(&root, "--check");
+    assert!(ok, "generated forms inherit citations: {text}");
+    put(&root, "src/handwritten.rs", "pub fn gamma_ratio() {}\n");
+    let (ok, text) = tool(&root, "--check");
+    assert!(!ok);
+    assert!(text.contains("gamma_ratio: no entry"), "{text}");
+}

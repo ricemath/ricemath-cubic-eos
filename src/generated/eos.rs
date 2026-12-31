@@ -68,15 +68,15 @@ mod tests {
 
     #[test]
     fn pure_a_forms() {
-        assert_eq!(pure_a_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::pure_a(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
-        let big = pure_a_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(pure_a_ratio(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::pure_a(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
+        let big = pure_a_ratio(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn pure_da_dt_forms() {
-        assert_eq!(pure_da_dt_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::pure_da_dt(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
-        let big = pure_da_dt_ratio(crate::Family::Pr, &crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
+        assert_eq!(pure_da_dt_ratio(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300_i64), super::super::pure_da_dt(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 300.0));
+        let big = pure_da_dt_ratio(Family::Pr, &Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 }
