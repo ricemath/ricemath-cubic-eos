@@ -1,0 +1,3 @@
+Investigate missing_tool_fails and the Perl gate failure after the base merge.
+Keep the task scope to gate prerequisite detection and its regression tests.
+Run focused Rust tests and affected gate checks; the full gate is reserved for the factory.
