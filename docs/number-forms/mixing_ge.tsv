@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+vdw_asym_params	yes	native	-	rounded	yes		?	?
+huron_vidal_params	yes	native	-	rounded	yes		?	?
+wong_sandler_params	yes	native	-	rounded	yes		?	?
+ln_phi_ge	yes	native	-	rounded	yes		?	?

@@ -488,6 +488,11 @@ pub fn mixture_d2a_dt2<T: Float>(
     value(result)
 }
 
+#[rustfmt::skip]
+#[path = "generated/mixing.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{MIX_WORK, Mixture, mixture_params};

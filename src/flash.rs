@@ -307,3 +307,8 @@ pub fn pt_flash<T: Float>(
         reason: "PT flash exceeded 500 steps",
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/flash.rs"]
+mod forms;
+pub use forms::*;

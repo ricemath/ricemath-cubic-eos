@@ -404,3 +404,8 @@ pub fn ps_flash<T: Float>(
         y,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/flash_energy.rs"]
+mod forms;
+pub use forms::*;

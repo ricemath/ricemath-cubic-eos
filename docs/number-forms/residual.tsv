@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+residual_enthalpy	yes	native	-	rounded	yes		?	?
+residual_entropy	yes	native	-	rounded	yes		?	?
+residual_gibbs	yes	native	-	rounded	yes		?	?

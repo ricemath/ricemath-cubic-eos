@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pressure	yes	native	-	rounded	yes		?	?
+translated_volume	yes	native	-	rounded	yes		&[0.2_f64, 0.8], &[0.0, 0.0], 1.5e-4	?
+ln_phi_shift	yes	native	yes	rounded	yes		3e-5_f64, 300.0, 1e5	

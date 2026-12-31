@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ln_phi	yes	native	-	rounded	yes		?	?
+tangent_plane_distance	yes	native	-	rounded	yes		?	?
+stability_test	yes	native	-	rounded	yes		?	?
+saturation_pressure	yes	native	yes	rounded	yes		?	
+saturation_z	yes	native	yes	rounded	yes		?	
+saturation_temperature	yes	native	yes	rounded	yes		?	
+bubble_pressure	yes	native	-	rounded	yes		?	?
+dew_pressure	yes	native	-	rounded	yes		?	?

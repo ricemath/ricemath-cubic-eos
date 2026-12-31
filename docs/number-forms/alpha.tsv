@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+alpha_derivs	yes	native	yes	rounded	yes		AlphaForm::Rk1949, 190.0_f64, 190.0	
+pure_a_derivs	yes	native	yes	rounded	yes		?	
+pressure_alpha	yes	native	yes	rounded	yes		?	
+z_alpha	yes	native	yes	rounded	yes		?	
+ln_phi_alpha	yes	native	yes	rounded	yes		?	
+mixture_pressure_alpha	yes	native	-	rounded	yes		?	?
+mixture_z_alpha	yes	native	-	rounded	yes		?	?
+mixture_ln_phi_alpha	yes	native	-	rounded	yes		?	?

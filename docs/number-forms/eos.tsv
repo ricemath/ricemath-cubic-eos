@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+omega_a	yes	native	-	-	-			no real parameter
+omega_b	yes	native	-	-	-			no real parameter
+m_factor	yes	native	yes	rounded	yes		Family::Pr, 0.0_f64	
+alpha	yes	native	yes	rounded	yes		Family::Pr, 0.2_f64, 1.0	
+pure_a	yes	native	yes	rounded	yes		?	
+pure_da_dt	yes	native	yes	rounded	yes		?	
+pure_b	yes	native	yes	-	-			?

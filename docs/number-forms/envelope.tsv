@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+phase_envelope	yes	native	-	rounded	yes		?	?
+phase_envelope_with_options	yes	native	-	rounded	yes		?	?
+critical_work_size	-	-	-	-	-			no real number
+critical_point	yes	native	-	rounded	yes		?	?
+critical_point_from	yes	native	-	rounded	yes		?	?
+full_envelope_work_size	-	-	-	-	-			no real number
+full_phase_envelope	yes	native	-	rounded	yes		?	?
