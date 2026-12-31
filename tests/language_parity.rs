@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const HEADER: &str = "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
+const HEADER: &str =
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
 fn tree(name: &str) -> Option<PathBuf> {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_language_functions.py");
@@ -13,15 +14,19 @@ fn tree(name: &str) -> Option<PathBuf> {
         return None;
     }
     let root = std::env::temp_dir().join(format!("rm_language_gaps_{name}_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
     for folder in ["capi/include", "go", "java"] {
         fs::create_dir_all(root.join(folder)).unwrap();
     }
+    fs::write(root.join("go/api.go"), "").unwrap();
+    fs::write(root.join("java/api.java"), "").unwrap();
     fs::write(
         root.join("capi/include/demo.h"),
         "void rm_demo_alpha(void);\nvoid rm_demo_beta(void);\n",
-    ).unwrap();
+    )
+    .unwrap();
     Some(root)
 }
 
@@ -30,8 +35,12 @@ fn run(root: &Path, args: &[&str]) -> (bool, String) {
         .arg("-I")
         .arg(root.join("tools/check_language_functions.py"))
         .args(args)
-        .output().unwrap();
-    (out.status.success(), String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned())
+        .output()
+        .unwrap();
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned(),
+    )
 }
 
 fn good(root: &Path, args: &[&str]) {
@@ -45,12 +54,19 @@ fn text(root: &Path, path: &str) -> String {
 
 #[test]
 fn given_two_languages_when_initializing_then_each_has_a_sorted_file() {
-    let Some(root) = tree("initialize") else { return };
+    let Some(root) = tree("initialize") else {
+        return;
+    };
     let (ok, message) = run(&root, &[]);
-    assert!(!ok && message.contains("go: alpha is absent") && message.contains("java: alpha is absent"));
+    assert!(
+        !ok && message.contains("go: alpha is absent") && message.contains("java: alpha is absent")
+    );
     good(&root, &["--write"]);
     for language in ["go", "java"] {
-        assert_eq!(text(&root, &format!("tools/language_gaps/{language}.txt")), format!("{HEADER}alpha\nbeta\n"));
+        assert_eq!(
+            text(&root, &format!("tools/language_gaps/{language}.txt")),
+            format!("{HEADER}alpha\nbeta\n")
+        );
     }
     good(&root, &[]);
     fs::remove_dir_all(root).unwrap();
@@ -67,7 +83,10 @@ fn given_present_function_when_writing_then_only_its_language_file_changes() {
     let (ok, message) = run(&root, &[]);
     assert!(!ok && message.contains("go: alpha is there: run --write"));
     good(&root, &["--write"]);
-    assert_eq!(text(&root, "tools/language_gaps/go.txt"), format!("{HEADER}beta\n"));
+    assert_eq!(
+        text(&root, "tools/language_gaps/go.txt"),
+        format!("{HEADER}beta\n")
+    );
     assert_eq!(fs::read(&other).unwrap(), bytes);
     assert_eq!(fs::metadata(&other).unwrap().modified().unwrap(), modified);
     fs::write(root.join("go/api.go"), "alpha beta").unwrap();
@@ -85,7 +104,10 @@ fn given_present_function_when_writing_then_only_its_language_file_changes() {
     fs::write(root.join("java/api.java"), "").unwrap();
     let (ok, message) = run(&root, &["--write"]);
     assert!(!ok && message.contains("java: alpha is absent"));
-    assert_eq!(text(&root, "tools/language_gaps/java.txt"), format!("{HEADER}beta\n"));
+    assert_eq!(
+        text(&root, "tools/language_gaps/java.txt"),
+        format!("{HEADER}beta\n")
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -109,7 +131,11 @@ fn given_invalid_gap_files_when_checking_or_writing_then_errors_are_preserved() 
         assert!(message.contains("python3 -I tools/check_language_functions.py --write"));
     }
     fs::remove_file(old).unwrap();
-    fs::write(root.join("tools/language_gaps/go.txt"), format!("{HEADER}alpha: go\n")).unwrap();
+    fs::write(
+        root.join("tools/language_gaps/go.txt"),
+        format!("{HEADER}alpha: go\n"),
+    )
+    .unwrap();
     let (ok, message) = run(&root, &[]);
     assert!(!ok && message.contains("go.txt"));
     fs::remove_dir_all(root).unwrap();
@@ -117,23 +143,50 @@ fn given_invalid_gap_files_when_checking_or_writing_then_errors_are_preserved() 
 
 #[test]
 fn given_exceptions_when_checking_then_invalid_reasons_and_unused_rows_still_fail() {
-    let Some(root) = tree("exceptions") else { return };
+    let Some(root) = tree("exceptions") else {
+        return;
+    };
     good(&root, &["--write"]);
     fs::create_dir_all(root.join("docs")).unwrap();
-    fs::write(root.join("docs/language-coverage.md"), "| go | alpha | later |\n").unwrap();
+    fs::write(
+        root.join("docs/language-coverage.md"),
+        "| go | alpha | later |\n",
+    )
+    .unwrap();
     let (ok, message) = run(&root, &[]);
     assert!(!ok && message.contains("this is no reason: later"));
-    fs::write(root.join("docs/language-coverage.md"), "| go | gamma | no equivalent type |\n").unwrap();
+    fs::write(
+        root.join("docs/language-coverage.md"),
+        "| go | gamma | no equivalent type |\n",
+    )
+    .unwrap();
     let (ok, message) = run(&root, &[]);
     assert!(!ok && message.contains("the exception is not necessary"));
     fs::remove_dir_all(root).unwrap();
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let out = Command::new("git").arg("-C").arg(root)
-        .args(["-c", "user.name=Gap test", "-c", "user.email=gap@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
-        .args(args).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&[out.stdout, out.stderr].concat()));
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "-c",
+            "user.name=Gap test",
+            "-c",
+            "user.email=gap@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&[out.stdout, out.stderr].concat())
+    );
 }
 
 #[test]
@@ -159,7 +212,10 @@ fn given_independent_languages_when_merging_then_both_completions_survive() {
     git(&root, &["commit", "-qm", "Complete alpha in Java"]);
     git(&root, &["merge", "--no-edit", "go-completion"]);
     for language in ["go", "java"] {
-        assert_eq!(text(&root, &format!("tools/language_gaps/{language}.txt")), format!("{HEADER}beta\n"));
+        assert_eq!(
+            text(&root, &format!("tools/language_gaps/{language}.txt")),
+            format!("{HEADER}beta\n")
+        );
     }
     good(&root, &[]);
     fs::remove_dir_all(root).unwrap();
