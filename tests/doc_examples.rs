@@ -31,6 +31,54 @@ fn clear_printed() {
     PRINTED.with(|printed| printed.borrow_mut().clear());
 }
 
+fn worked_page_blocks(heading: &str) -> (String, String) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        println!("docs/pages is not in this unpacked crate; skip worked-page check");
+        return (String::new(), String::new());
+    }
+    let page = std::fs::read_to_string(folder.join("examples.md"))
+        .expect("worked examples page is present");
+    let marker = format!("\n{heading}\n");
+    let start = page.find(&marker).expect("worked example heading is present");
+    let section = page[start + marker.len()..]
+        .split("\n## ")
+        .next()
+        .unwrap_or_default();
+    let rust = section
+        .split("```rust\n")
+        .nth(1)
+        .unwrap_or_default()
+        .split("\n```")
+        .next()
+        .unwrap_or_default();
+    let printed = section
+        .split("```text\n")
+        .nth(1)
+        .unwrap_or_default()
+        .split("\n```")
+        .next()
+        .unwrap_or_default();
+    (rust.to_string(), printed.to_string())
+}
+
+macro_rules! worked_example {
+    ($heading:literal, $test:ident, { $($body:tt)* }) => {
+        #[test]
+        fn $test() -> Result<(), ricemath_cubic_eos::Error> {
+            clear_printed();
+            { $($body)* }
+            let (code, result) = worked_page_blocks($heading);
+            if !code.is_empty() {
+                assert_eq!(compact(&code), compact(stringify!($($body)*)), "worked page code differs");
+                assert_eq!(printed_text().trim_end(), result.trim_end(), "worked page result differs");
+            }
+            Ok(())
+        }
+    };
+}
+
 /// Find the code block and the printed-result block of one README section.
 fn readme_blocks(heading: &str) -> (String, String) {
     let readme = include_str!("../README.md");
@@ -445,6 +493,36 @@ fn guide_pages_and_readme_links_resolve() -> std::io::Result<()> {
     }
     Ok(())
 }
+
+worked_example!("## Estimate attraction for one substance", worked_attraction, {
+    use ricemath_cubic_eos as eos;
+    let methane = eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 };
+    let a = eos::pure_a(eos::Family::Pr, &methane, 250.0).unwrap();
+    println!("{a:.6}");
+});
+
+worked_example!("## Compare component fugacity in a mixture", worked_fugacity, {
+    use ricemath_cubic_eos as eos;
+    let comps = [
+        eos::Component { tc: 190.564_f64, pc: 4.5992e6, omega: 0.01142 },
+        eos::Component { tc: 425.125, pc: 3.796e6, omega: 0.201 },
+    ];
+    let mix = eos::Mixture::new(eos::Family::Pr, &comps, &[]).unwrap();
+    let mut work = [0.0; 2 * eos::MIX_WORK];
+    let mut out = [0.0; 2];
+    eos::ln_phi(&mix, &[0.4, 0.6], 250.0, 3e6, 0.9, &mut work, &mut out).unwrap();
+    println!("{:.6} {:.5}", out[0], out[1]);
+});
+
+worked_example!("## Find the gas share from known K values", worked_phase_split, {
+    use ricemath_cubic_eos as eos;
+    let feed = [0.5_f64, 0.5];
+    let k = [2.0, 0.5];
+    let v = eos::rachford_rice(&feed, &k).unwrap();
+    let (mut liquid, mut gas) = ([0.0; 2], [0.0; 2]);
+    eos::phase_compositions(&feed, &k, v, &mut liquid, &mut gas).unwrap();
+    println!("v={v:.1}, x={:.6} {:.6}, y={:.6} {:.6}", liquid[0], liquid[1], gas[0], gas[1]);
+});
 
 // ---- README examples (generated blocks) ----
 
