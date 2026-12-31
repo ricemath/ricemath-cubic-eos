@@ -692,6 +692,11 @@ pub fn z_phase_u<T: Float>(
     .map(|p| p.output)
 }
 
+#[rustfmt::skip]
+#[path = "generated/roots.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{largest, polish};

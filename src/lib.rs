@@ -131,6 +131,13 @@ pub use roots::{Roots, z_phase, z_roots};
 pub use volume::{ln_phi_shift, pressure, translated_volume};
 pub use wilson::{wilson_k, wilson_ln_k, wilson_pressure};
 
+// Exact-number forms of the core functions that support generated adapters.
+pub use eos::{alpha_ratio, m_factor_ratio, pure_a_ratio, pure_da_dt_ratio};
+pub use rachford_rice::rachford_rice_ratio;
+pub use roots::z_roots_ratio;
+pub use volume::{ln_phi_shift_ratio, translated_volume_ratio};
+pub use wilson::{wilson_k_ratio, wilson_ln_k_ratio, wilson_pressure_ratio};
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

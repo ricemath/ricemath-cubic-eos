@@ -312,3 +312,8 @@ pub fn ln_phi_shift_u<T: Float>(
     )
     .map(|p| p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/volume.rs"]
+mod forms;
+pub use forms::*;

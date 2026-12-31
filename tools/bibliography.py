@@ -36,6 +36,9 @@ def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
     """Return {name: (file, line)} of the public functions of src/."""
     found: dict[str, tuple[Path, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation and citations of the plain function.
+        if (root / "src/generated") in path.parents:
+            continue
         lines = path.read_text(encoding="utf-8").splitlines()
         types = set(re.findall(r"^pub (?:struct|enum) (\w+)", "\n".join(lines), re.MULTILINE))
         owner = None

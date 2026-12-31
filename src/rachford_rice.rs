@@ -243,3 +243,8 @@ pub fn phase_compositions<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/rachford_rice.rs"]
+mod forms;
+pub use forms::*;
