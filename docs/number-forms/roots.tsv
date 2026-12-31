@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 z_roots	yes	native	yes	rounded	yes		Family::Pr, 0.0_f64, 0.125	
-z_phase	yes	native	yes	rounded	yes		Family::Pr, 0.0_f64, 0.125, Phase::Stable	
+z_phase	yes	native	yes	-	-		Family::Pr, 0.0_f64, 0.125, Phase::Stable	ratio: generated signature uses Phase without importing it

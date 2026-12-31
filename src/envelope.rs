@@ -1552,8 +1552,3 @@ fn envelope_extrema<T: Float>(
 fn at_usize(a: &[usize], i: usize) -> usize {
     a.get(i).copied().unwrap_or(0)
 }
-
-#[rustfmt::skip]
-#[path = "generated/envelope.rs"]
-mod forms;
-pub use forms::*;

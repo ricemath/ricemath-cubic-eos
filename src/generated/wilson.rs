@@ -96,42 +96,6 @@ pub fn wilson_dew_temperature_ratio(
     super::wilson_dew_temperature(comps, y_f64, number::real(p, "p")?)
 }
 
-/// [`wilson_vapor_fraction`](super::wilson_vapor_fraction) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn wilson_vapor_fraction_ratio(
-    comps: &[Component<f64>],
-    z: &[impl ExactNumber],
-    t: impl ExactNumber,
-    p: impl ExactNumber,
-    k: &mut [f64],
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (z_f64, _work) = number::fill(z, work, "z")?;
-    super::wilson_vapor_fraction(comps, z_f64, number::real(t, "t")?, number::real(p, "p")?, k)
-}
-
-/// [`wilson_flash`](super::wilson_flash) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn wilson_flash_ratio(
-    comps: &[Component<f64>],
-    z: &[impl ExactNumber],
-    t: impl ExactNumber,
-    p: impl ExactNumber,
-    k: &mut [f64],
-    x: &mut [f64],
-    y: &mut [f64],
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (z_f64, _work) = number::fill(z, work, "z")?;
-    super::wilson_flash(comps, z_f64, number::real(t, "t")?, number::real(p, "p")?, k, x, y)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -183,23 +147,5 @@ mod tests {
         assert_eq!(wilson_dew_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 100_000_i64, &mut [0.0; 64]), super::super::wilson_dew_temperature(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 100_000.0));
         let big = wilson_dew_temperature_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 100_000_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("y")));
-    }
-
-    #[test]
-    fn wilson_vapor_fraction_forms() {
-        let (mut k_f64, mut k_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(wilson_vapor_fraction_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, 100_000_i64, &mut k_f64, &mut [0.0; 64]), super::super::wilson_vapor_fraction(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 100_000.0, &mut k_f64));
-        let big = wilson_vapor_fraction_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut k_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("z")));
-    }
-
-    #[test]
-    fn wilson_flash_forms() {
-        let (mut k_f64, mut k_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut x_f64, mut x_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut y_f64, mut y_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(wilson_flash_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1_i64], 300_i64, 100_000_i64, &mut k_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]), super::super::wilson_flash(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[1.0], 300.0, 100_000.0, &mut k_f64, &mut x_f64, &mut y_f64));
-        let big = wilson_flash_ratio(&[crate::Component { tc: 190.6, pc: 4.6e6, omega: 0.011 }], &[9_007_199_254_740_993_i64], 300_i64, 100_000_i64, &mut k_f64, &mut x_f64, &mut y_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("z")));
     }
 }

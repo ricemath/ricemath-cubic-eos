@@ -257,8 +257,3 @@ pub fn residual_gibbs<T: Float>(
     let s = terms(mix, x, t, p, z, work)?;
     value((s.rt * (z - T::ONE) - (s.params.a * s.log) / s.params.b) - s.rt * s.ln_z_minus_b)
 }
-
-#[rustfmt::skip]
-#[path = "generated/residual.rs"]
-mod forms;
-pub use forms::*;

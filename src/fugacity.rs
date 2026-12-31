@@ -1306,11 +1306,6 @@ pub fn saturation_temperature_u<T: Float>(
     saturation_temperature_propagate(family, x, u, None).map(|r| r.output)
 }
 
-#[rustfmt::skip]
-#[path = "generated/fugacity.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::{stability_trial, stable_phi};

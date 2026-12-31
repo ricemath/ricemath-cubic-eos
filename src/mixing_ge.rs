@@ -722,8 +722,3 @@ pub fn ln_phi_ge<T: Float>(
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/mixing_ge.rs"]
-mod forms;
-pub use forms::*;

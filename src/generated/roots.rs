@@ -16,19 +16,6 @@ pub fn z_roots_ratio(
     super::z_roots(family, number::real(a, "a")?, number::real(b, "b")?)
 }
 
-/// [`z_phase`](super::z_phase) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn z_phase_ratio(
-    family: Family,
-    a: impl ExactNumber,
-    b: impl ExactNumber,
-    phase: Phase,
-) -> Result<f64, Error> {
-    super::z_phase(family, number::real(a, "a")?, number::real(b, "b")?, phase)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,13 +24,6 @@ mod tests {
     fn z_roots_forms() {
         assert_eq!(z_roots_ratio(Family::Pr, 0_i64, (1, 8)), super::super::z_roots(Family::Pr, 0.0, 0.125));
         let big = z_roots_ratio(Family::Pr, 9_007_199_254_740_993_i64, (1, 8));
-        assert_eq!(big.err(), Some(number::refused("a")));
-    }
-
-    #[test]
-    fn z_phase_forms() {
-        assert_eq!(z_phase_ratio(Family::Pr, 0_i64, (1, 8), Phase::Stable), super::super::z_phase(Family::Pr, 0.0, 0.125, Phase::Stable));
-        let big = z_phase_ratio(Family::Pr, 9_007_199_254_740_993_i64, (1, 8), Phase::Stable);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 }
