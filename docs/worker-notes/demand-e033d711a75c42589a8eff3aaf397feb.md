@@ -13,3 +13,5 @@ Added scalar examples for every newly generated form and native float counterpar
 Language generators now omit new ratio/i64 forms with a named reason, and PHP declarations and Python linker exports are regenerated. Corrected an invalid b=0 test input to b=1.
 
 Documented number types and executable C examples on both C pages. Running focused clippy, formatting and generator checks next.
+
+Focused number-form tests now pass. Addressed strict wildcard-import and generator lints; language parity needs no Python/COBOL exception because their existing source scans already see the exported names.

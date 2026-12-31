@@ -11,6 +11,7 @@ use ricemath_cubic_eos::{
 };
 
 mod energy_envelope;
+#[rustfmt::skip]
 mod number_forms;
 pub use number_forms::*;
 /// Uncertainty propagation exports.
