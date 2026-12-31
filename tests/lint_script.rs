@@ -49,7 +49,10 @@ fn make_repo(name: &str, script: &Path) -> Option<(PathBuf, String)> {
         ("perlcritic", "perl"),
         ("podchecker", "perl"),
     ] {
-        let body = format!("#!/bin/sh\n[ ! -e \"{}/fail-{marker}\" ] || {{ echo finding >&2; exit 1; }}\n", dir.display());
+        let body = format!(
+            "#!/bin/sh\n[ ! -e \"{}/fail-{marker}\" ] || {{ echo finding >&2; exit 1; }}\n",
+            dir.display()
+        );
         fs::write(bin.join(tool), body).expect("fake tool");
         let _ = Command::new("chmod").arg("+x").arg(bin.join(tool)).output();
     }
@@ -60,7 +63,12 @@ fn make_repo(name: &str, script: &Path) -> Option<(PathBuf, String)> {
     }
     run(&dir, "git", &["add", "-A"], &path);
     run(&dir, "git", &["commit", "-q", "-m", "start"], &path);
-    run(&dir, "git", &["update-ref", "refs/remotes/origin/main", "HEAD"], &path);
+    run(
+        &dir,
+        "git",
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+        &path,
+    );
     Some((dir, path))
 }
 
@@ -68,7 +76,11 @@ fn lint(dir: &Path, path: &str, args: &[&str]) -> (bool, String) {
     let mut all = vec!["tools/lint.sh"];
     all.extend_from_slice(args);
     let out = run(dir, "sh", &all, path);
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.success(), text)
 }
 
@@ -76,7 +88,9 @@ fn lint(dir: &Path, path: &str, args: &[&str]) -> (bool, String) {
 #[test]
 fn clean_branch_lints_nothing() {
     let Some(script) = script_path() else { return };
-    let Some((dir, path)) = make_repo("clean", &script) else { return };
+    let Some((dir, path)) = make_repo("clean", &script) else {
+        return;
+    };
     let (ok, text) = lint(&dir, &path, &[]);
     assert!(ok, "{text}");
     assert!(!text.contains("lint:"), "{text}");
@@ -86,7 +100,9 @@ fn clean_branch_lints_nothing() {
 #[test]
 fn new_file_lints_only_its_language() {
     let Some(script) = script_path() else { return };
-    let Some((dir, path)) = make_repo("new", &script) else { return };
+    let Some((dir, path)) = make_repo("new", &script) else {
+        return;
+    };
     fs::write(dir.join("perl/lib/B.pm"), "1;\n").expect("new file");
     let (ok, text) = lint(&dir, &path, &[]);
     assert!(ok, "{text}");
@@ -98,7 +114,9 @@ fn new_file_lints_only_its_language() {
 #[test]
 fn finding_exits_one_and_names_language() {
     let Some(script) = script_path() else { return };
-    let Some((dir, path)) = make_repo("red", &script) else { return };
+    let Some((dir, path)) = make_repo("red", &script) else {
+        return;
+    };
     fs::write(dir.join("fail-go"), "").expect("marker");
     fs::write(dir.join("go/b.go"), "package a\n").expect("new file");
     let (ok, text) = lint(&dir, &path, &[]);
@@ -111,7 +129,9 @@ fn finding_exits_one_and_names_language() {
 #[test]
 fn missing_tool_fails() {
     let Some(script) = script_path() else { return };
-    let Some((dir, path)) = make_repo("missing", &script) else { return };
+    let Some((dir, path)) = make_repo("missing", &script) else {
+        return;
+    };
     let _ = fs::remove_file(dir.join("fakebin/perlcritic"));
     let (ok, text) = lint(&dir, &path, &["perl"]);
     assert!(!ok, "{text}");
