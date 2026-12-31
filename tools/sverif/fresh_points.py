@@ -5,6 +5,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import sys
+import runpy
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -41,7 +42,18 @@ def candidates(g: ModuleType, name: str) -> list:
         row = [*raw[:3], 1] if name == "z_roots" else list(raw)
         row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
-            selected.append(tuple(row))
+            counts = {"mixture_params": lambda: 3 + len(g.CASES[int(row[1])]["x"]),
+                      "ln_phi": lambda: len(g.CASES[int(row[1])]["x"]),
+                      "phase_compositions": lambda: 2 * len(g.CASES[int(row[0])]["x"]),
+                      "pt_flash": lambda: 4 + 2 * len(g.CASES[int(row[1])]["x"])}
+            count = counts[name]() if name in counts else 1
+            if name == "z_roots":
+                count = 1 + len(g.F.roots_o(int(row[0]), g.F.m(row[1]), g.F.m(row[2])))
+            for i in range(count):
+                item = list(row)
+                if name in counts or name == "z_roots":
+                    item[-1] = i
+                selected.append(tuple(item))
     return selected
 
 
@@ -82,6 +94,8 @@ def generate(g: ModuleType, date: str) -> None:
         lines.extend(wilson_flash_rows(g, typ, label))
         lines.extend(wilson_saturation_rows(g, typ, label))
         lines.extend(d2a_rows(g, typ, label))
+        extended = runpy.run_path(str(Path(__file__).with_name("extended_points.py")))
+        lines.extend(extended["generate"](g, typ, label))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
 
 
@@ -138,7 +152,14 @@ def wilson_flash_rows(g: ModuleType, typ: type, label: str) -> list[str]:
                 xs = f"{float(xv):.17g}" if abs(float(xv) - of) <= 1e-9 * max(abs(of), 1) else "-"
                 out.append(f"{label}\twilson_flash\t{key},{t:.17g},{p:.17g},{i}\t"
                            f"{of:.17g}\t64\t{xs}\t-")
-    return out
+    vapor = []
+    for text in out:
+        cells = text.split("\t")
+        args = cells[2].split(",")
+        if int(args[3]) <= len(dict(mixture_cases(typ))[int(args[0])]["tc"]):
+            cells[1] = "wilson_vapor_fraction"
+            vapor.append("\t".join(cells))
+    return out + vapor
 
 
 def fixture_k(name: str, label: str) -> int:
