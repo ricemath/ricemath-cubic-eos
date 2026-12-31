@@ -1,5 +1,6 @@
 // Overloads that take measured numbers. The plain methods in CubicEos.g.cs do not change.
 namespace RiceMath.CubicEos;
+
 public static unsafe partial class CubicEos
 {
     /// <summary>The propagate form of <c>m_factor_propagate</c>.</summary>
