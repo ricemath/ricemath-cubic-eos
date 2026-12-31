@@ -2,12 +2,12 @@
 # Kotlin package: generator check, compile, tests and the example of kotlin/README.md.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 fail() { echo "Kotlin gate: $1" >&2; exit 1; }
-command -v javac >/dev/null 2>&1 || fail "javac is absent"
-command -v java >/dev/null 2>&1 || fail "java is absent"
+command -v javac >/dev/null 2>&1 || fail "MISSING TOOL: javac"
+command -v java >/dev/null 2>&1 || fail "MISSING TOOL: java"
 stdlib="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib/kotlin-stdlib.jar"
-[ -f "$stdlib" ] || fail "kotlin-stdlib.jar is not in ../lib beside kotlinc"
+[ -f "$stdlib" ] || fail "MISSING TOOL: kotlin-stdlib.jar"
 python3 -I tools/gen_kotlin.py --check
 cargo build --release --offline --locked -p ricemath-cubic-eos-capi
 out=target/kotlin
