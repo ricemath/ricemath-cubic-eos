@@ -617,19 +617,23 @@ function runAdaLint(checkStatus) {
     copyFileSync('ada/gnatcheck.rules', join(root, 'ada/gnatcheck.rules'));
     // Isolate PATH so an installed gnatcheck cannot hide a missing-tool failure.
     for (const tool of ['dirname', 'mktemp', 'grep', 'cat', 'touch', 'rm']) {
-      const found = spawnSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' });
+      const found = spawnSync('/bin/sh', ['-c', `command -v ${tool}`], {
+        encoding: 'utf8', env: { PATH: '/usr/bin:/bin' },
+      });
       assert.equal(found.status, 0, found.stderr);
       symlinkSync(found.stdout.trim(), join(root, 'bin', tool));
     }
     if (checkStatus !== null) {
       const checker = join(root, 'bin/gnatcheck');
-      writeFileSync(checker, `#!/bin/sh\necho "CHECK $*"\nexit ${checkStatus}\n`);
+      writeFileSync(checker, `#!/bin/sh\necho "CHECK $*" > "$HOME/check-args"\nexit ${checkStatus}\n`);
       chmodSync(checker, 0o755);
     }
-    return spawnSync('/bin/sh', ['tools/lint.sh', 'ada'], {
+    const result = spawnSync('/bin/sh', ['tools/lint.sh', 'ada'], {
       cwd: root, encoding: 'utf8', timeout: 5000,
       env: { ...process.env, HOME: root, PATH: join(root, 'bin') },
     });
+    result.checkArgs = checkStatus === null ? '' : readFileSync(join(root, 'check-args'), 'utf8');
+    return result;
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -640,7 +644,7 @@ for (const status of [null, 1, 0]) {
     assert.equal(result.status, status === 0 ? 0 : 1, result.stderr);
     assert.match(result.stdout, /lint: ada is done/);
     if (status === null) assert.match(result.stdout, /gnatcheck: not found/);
-    else assert.match(result.stdout, /CHECK -P ada\/ricemath_cubic_eos\.gpr -U .*gnatcheck.rules/);
+    else assert.match(result.checkArgs, /CHECK -P ada\/ricemath_cubic_eos\.gpr -U .*gnatcheck.rules/);
     if (status !== 0) assert.match(result.stdout, /lint: ada has findings/);
   });
 }
