@@ -1,0 +1,2 @@
+- Reject out-of-range family codes in the Go `NewMixture` constructor with `InvalidInputError` naming `family`; previously construction succeeded and subsequent family lookup could panic.
+- Expand independent verification with generated fresh Rachford-Rice, Wilson vapor-fraction, pure/mixture saturation and stability rows, vector-element replay, both-precision parameter properties, extended Go fixture replay and malformed binding calls. Record remaining documentation audit limits explicitly.
