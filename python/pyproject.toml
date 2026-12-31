@@ -47,4 +47,4 @@ packages = ["pyrmathcubiceos"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-pyrmathcubiceos = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi"]
+pyrmathcubiceos = ["_lib/*", "py.typed", "__init__.pyi", "_native_pyo3.pyi", "assistant.json"]
