@@ -200,3 +200,36 @@ fn malformed_shapes() {
     assert_eq!(short_out, (1 + 256 * 6, "out".to_owned()));
     assert_eq!(short_trial, (1 + 256 * 4, "w".to_owned()));
 }
+
+/// Given invalid protocol codes and kij shapes, C returns a named input error.
+#[test]
+fn invalid_codes_and_kij_shape() {
+    let cs = case(2);
+    let comps = comps(&cs, |v| v);
+    let z = field(&cs, "x");
+    let n = comps.len();
+    let kij = [0.0; 1];
+    for family in [-1, 4, i32::MAX] {
+        let mut m = mix(&comps);
+        m.family = family;
+        let (mut out, mut d) = (7.0, dirty());
+        // SAFETY: the mixture, input and output pointers borrow live arrays of stated lengths.
+        let status = unsafe { c::rm_cubiceos_pressure(&raw const m, z.as_ptr(), n, 300.0, 0.01, &raw mut out, &raw mut d) };
+        assert_eq!(c::rm_cubiceos_error_kind(status), 1);
+        assert_eq!(text(&d.field), "family");
+        assert_eq!(out.to_bits(), 7.0_f64.to_bits());
+    }
+    let mut m = mix(&comps);
+    m.kij = kij.as_ptr(); m.kij_len = kij.len();
+    let (mut out, mut d) = (7.0, dirty());
+    // SAFETY: every pointer borrows a live array of its stated length.
+    let status = unsafe { c::rm_cubiceos_pressure(&raw const m, z.as_ptr(), n, 300.0, 0.01, &raw mut out, &raw mut d) };
+    assert_eq!(c::rm_cubiceos_error_kind(status), 1);
+    assert_eq!(text(&d.field), "kij");
+    for phase in [-1, 3, i32::MAX] {
+        // SAFETY: output and optional detail point to distinct live structs.
+        let status = unsafe { c::rm_cubiceos_z_phase(2, 0.1, 0.01, phase, &raw mut out, &raw mut d) };
+        assert_eq!(c::rm_cubiceos_error_kind(status), 1);
+        assert_eq!(text(&d.field), "phase");
+    }
+}

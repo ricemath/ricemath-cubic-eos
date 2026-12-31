@@ -1822,3 +1822,23 @@ fn pure_parameter_properties<T: Float>() {
 fn pure_parameter_properties_f64() { pure_parameter_properties::<f64>(); }
 #[test]
 fn pure_parameter_properties_f32() { pure_parameter_properties::<f32>(); }
+
+/// Given the missing-function inventory, both precisions must have fresh references.
+#[test]
+fn fresh_extended_function_coverage() {
+    for label in ["f64", "f32"] {
+        for name in ["rachford_rice", "wilson_vapor_fraction", "saturation_pressure",
+            "saturation_temperature", "saturation_z", "bubble_pressure", "dew_pressure",
+            "tangent_plane_distance", "stability_test"] {
+            let rows: Vec<_> = include_str!("sverif/generated/fresh_points.tsv").lines().skip(3)
+                .map(|l| l.split('\t').collect::<Vec<_>>())
+                .filter(|v| v[0] == label && v[1] == name).collect();
+            assert!(!rows.is_empty(), "{label}: {name} has no fresh reference");
+            if name == "saturation_z" {
+                for i in ["0", "1"] {
+                    assert!(rows.iter().any(|v| v[2].ends_with(&format!(",{i}"))));
+                }
+            }
+        }
+    }
+}
