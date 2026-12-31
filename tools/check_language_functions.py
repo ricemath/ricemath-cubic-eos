@@ -9,7 +9,6 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -115,7 +114,7 @@ def exceptions(root: Path) -> list[Row]:
     path = root / TABLE
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = [[c.strip(" `") for c in x.strip("| ").split("|", 2)] for x in text.splitlines()]
-    return [(r[0], r[1], r[2]) for r in rows if len(r) == len(Row.__args__) and r[0] in LANGUAGES]
+    return [(r[0], r[1], r[2]) for r in rows if len(r) == 3 and r[0] in LANGUAGES]
 
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
@@ -168,11 +167,41 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def dynamic_names(library: Path) -> set[str]:
+    """Return the `rm_` names that an ELF64 little-endian library defines in .dynsym."""
+    data = library.read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        sys.exit(f"{library}: not an ELF64 little-endian library")
+    shoff, shentsize, shnum = (
+        int.from_bytes(data[o : o + n], "little") for o, n in ((40, 8), (58, 2), (60, 2))
+    )
+    sections = []
+    for i in range(shnum):
+        base = shoff + i * shentsize
+        kind = int.from_bytes(data[base + 4 : base + 8], "little")
+        offset, size, link = (
+            int.from_bytes(data[base + o : base + o + n], "little")
+            for o, n in ((24, 8), (32, 8), (40, 4))
+        )
+        sections.append((kind, offset, size, link))
+    found: set[str] = set()
+    for kind, offset, size, link in sections:
+        if kind != 11:  # SHT_DYNSYM
+            continue
+        strings = sections[link][1]
+        for pos in range(offset, offset + size, 24):
+            name = int.from_bytes(data[pos : pos + 4], "little")
+            index = int.from_bytes(data[pos + 6 : pos + 8], "little")
+            end = data.index(b"\0", strings + name)
+            text = data[strings + name : end].decode("ascii", errors="replace")
+            if index != 0 and text.startswith("rm_"):
+                found.add(text)
+    return found
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    there = dynamic_names(Path(library))
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
