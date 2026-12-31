@@ -23,3 +23,5 @@ Removed an unused generated Float import found by strict compilation; continuing
 All new scalar examples and integer edge cases are tested; checking every header-reading generator and all 13 language coverage scans.
 
 Strict clippy required one unsafe operation per block and shorter tests. Split the example checks by function and use the existing style of a documented test-call macro.
+
+Generator checks and the language parity self-test pass for all 13 language folders. Checking repository API-name/coverage tests and fixture integrity.

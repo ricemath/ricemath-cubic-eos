@@ -348,6 +348,10 @@ fn invalid_numbers_preserve_outputs_and_report_the_argument() {
         0
     );
     assert_eq!(detail.code, 0);
+}
+
+#[test]
+fn exact_and_single_overflow_preserve_outputs() {
     let mut exact = q(7, 11);
     let code = call!(c::rm_cubiceos_ln_phi_shift_i64(
         1,
