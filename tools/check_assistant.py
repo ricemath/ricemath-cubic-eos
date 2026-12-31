@@ -96,10 +96,9 @@ def same(a: object, b: object) -> bool:
 
 def kinds_of(function: Function) -> dict[str, object]:
     """Return the record class of each argument that is a record or a list of records."""
-    package = sys.modules[sys.argv[1]]
-    one, many = getattr(package, "Component"), "comps"  # noqa: B009
-    kinds: dict[str, object] = {n: getattr(package, c) for n, c in RECORDS.items()}
-    kinds[many] = list[one]  # type: ignore[valid-type]
+    package = vars(sys.modules[sys.argv[1]])
+    kinds: dict[str, object] = {n: package[c] for n, c in RECORDS.items()}
+    kinds["comps"] = list[package["Component"]]
     return {k: v for k, v in kinds.items() if k in inspect.signature(function).parameters}
 
 
