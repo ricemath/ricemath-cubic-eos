@@ -1,8 +1,9 @@
 """Run Python blocks on the worked examples page and compare their output."""
 
-import os
+import code as code_interpreter
+import contextlib
+import io
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,23 +24,20 @@ def examples(page: str) -> list[tuple[str, str, str]]:
 def main() -> int:
     """Run every complete example and compare stdout with its result block."""
     page = Path("docs/pages/examples.md").read_text(encoding="utf-8")
+    sys.path.insert(0, str(Path("python").resolve()))
     items = examples(page)
     if len(items) < 3:
         print("document_examples: need at least three complete examples", file=sys.stderr)
         return 1
     for heading, code, expected in items:
-        run = subprocess.run(
-            [sys.executable, "-c", code],
-            capture_output=True,
-            check=False,
-            env=os.environ.copy(),
-            text=True,
-            timeout=30,
-        )
-        actual = run.stdout.rstrip("\n")
-        if run.returncode != 0 or actual != expected:
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            incomplete = code_interpreter.InteractiveInterpreter().runsource(code, symbol="exec")
+        actual = stdout.getvalue().rstrip("\n")
+        if incomplete or stderr.getvalue() or actual != expected:
             print(f"document_examples: {heading}: output mismatch", file=sys.stderr)
-            print(run.stderr, file=sys.stderr, end="")
+            print(stderr.getvalue(), file=sys.stderr, end="")
             print(f"expected: {expected!r}; got: {actual!r}", file=sys.stderr)
             return 1
     print(f"document_examples: {len(items)} Python examples passed")
