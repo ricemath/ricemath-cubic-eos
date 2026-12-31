@@ -141,4 +141,5 @@ fn missing_tool_fails() {
     let (ok, text) = lint(&dir, &path, &["perl"]);
     assert!(!ok, "{text}");
     assert!(text.contains("lint: perl has findings"), "{text}");
+    assert!(text.contains("MISSING TOOL: perlcritic"), "{text}");
 }

@@ -8,7 +8,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         .is_ok_and(|o| o.status.success());
     assert!(
         starts || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
-        "MISSING TOOL: {program}"
+        "the gate needs {program}"
     );
     if !starts {
         eprintln!("SKIP: {program} is not installed");

@@ -679,7 +679,7 @@ for (const status of [null, 1, 0]) {
     const result = runAdaLint(status);
     assert.equal(result.status, status === 0 ? 0 : 1, result.stderr);
     assert.match(result.stdout, /lint: ada is done/);
-    if (status === null) assert.match(result.stdout, /gnatcheck: not found/);
+    if (status === null) assert.match(result.stdout, /MISSING TOOL: gnatcheck/);
     else assert.match(result.checkArgs, /CHECK -P ada\/ricemath_cubic_eos\.gpr -U .*gnatcheck.rules/);
     if (status !== 0) assert.match(result.stdout, /lint: ada has findings/);
   });
