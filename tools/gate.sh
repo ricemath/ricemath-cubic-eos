@@ -32,7 +32,7 @@ require_tools() {
         esac
       done
     else
-      printf 'MISSING TOOL: Rust targets (rustup target list --installed failed)\n' >&2
+      printf 'MISSING TOOL: Rust targets (listing failed)\n' >&2
       missing=1
     fi
   fi

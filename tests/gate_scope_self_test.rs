@@ -15,6 +15,11 @@ fn gate_scope_self_test_passes() {
     let python = match Command::new("python3").arg("--version").output() {
         Ok(out) if out.status.success() => "python3",
         _ => {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: python3"
+            );
             println!("skipped: python3 is not installed");
             return;
         }

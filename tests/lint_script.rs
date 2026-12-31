@@ -58,6 +58,11 @@ fn make_repo(name: &str, script: &Path) -> Option<(PathBuf, String)> {
     }
     let path = format!("{}:/usr/bin:/bin", bin.display());
     if !run(&dir, "git", &["init", "-q"], &path).status.success() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: git"
+        );
         println!("skipped: git is not installed");
         return None;
     }

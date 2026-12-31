@@ -32,6 +32,11 @@ fn library(root: &Path) -> Option<PathBuf> {
 #[test]
 fn python_measured_scalar_scenarios_pass() {
     if Command::new("python3").arg("-V").output().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3"
+        );
         eprintln!("SKIPPED: python3 is not installed");
         return;
     }

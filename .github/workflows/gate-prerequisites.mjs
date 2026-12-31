@@ -84,7 +84,7 @@ for (const target of targets) {
   });
 }
 test('Given failing rustup, when the gate runs, then it reports the listing failure', () => {
-  failsEarly({ rustupFails: true }, 'MISSING TOOL: Rust targets (rustup target list --installed failed)');
+  failsEarly({ rustupFails: true }, 'MISSING TOOL: Rust targets (listing failed)');
 });
 for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath', 'numpy', 'scipy', 'testthat', 'codetools', 'aunit', 'ffi', '@types/node', 'typescript-eslint']) {
   test(`Given missing ${module}, when the gate runs, then it names the module`, () => {

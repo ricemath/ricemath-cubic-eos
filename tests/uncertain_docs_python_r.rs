@@ -113,6 +113,11 @@ fn library() -> Option<PathBuf> {
 #[test]
 fn documented_python_example_prints_the_documented_lines() {
     if Command::new("python3").arg("-V").output().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3"
+        );
         eprintln!("SKIPPED: python3 is not installed");
         return;
     }
@@ -148,6 +153,11 @@ fn documented_python_example_prints_the_documented_lines() {
 #[test]
 fn functions_outside_the_table_have_plain_and_measured_coverage() {
     if Command::new("python3").arg("-V").output().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3"
+        );
         eprintln!("SKIPPED: python3 is not installed");
         return;
     }
