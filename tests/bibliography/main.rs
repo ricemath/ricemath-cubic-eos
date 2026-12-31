@@ -256,7 +256,11 @@ fn generated_forms_inherit_plain_citations() {
         return;
     }
     let root = sample("generated_forms");
-    put(&root, "src/generated/nested/forms.rs", "pub fn alpha_ratio() {}\n");
+    put(
+        &root,
+        "src/generated/nested/forms.rs",
+        "pub fn alpha_ratio() {}\n",
+    );
     let (ok, text) = tool(&root, "--check");
     assert!(ok, "generated forms inherit citations: {text}");
     put(&root, "src/handwritten.rs", "pub fn gamma_ratio() {}\n");
