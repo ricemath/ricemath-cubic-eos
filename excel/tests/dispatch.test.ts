@@ -91,8 +91,6 @@ const excelGate = gate.slice(
 const disable = "eslint-" + "disable";
 const gatePrelude = `set -euo pipefail
 step() { echo "$*"; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
-rustup() { return 1; }
 `;
 
 await test("Given absent tools, when the Excel gate runs, then it fails without writes", async (): Promise<void> => {
@@ -105,7 +103,11 @@ await test("Given absent tools, when the Excel gate runs, then it fails without 
   const before = await readFile(source, "utf8");
   const emptyBin = path.join(cwd, "empty-bin");
   await mkdir(emptyBin);
-  const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in"));
+  const fail = gate.match(/^fail\(\) \{[^\n]+\}$/m)?.[0];
+  const requireTool = gate.match(/^require_tool\(\) \{\n[\s\S]*?^\}/m)?.[0];
+  assert.ok(fail, "gate must define fail");
+  assert.ok(requireTool, "gate must define require_tool");
+  const helpers = `${fail}\n${requireTool}`;
   const script = `${gatePrelude}${helpers}
 for tool in tsc prettier eslint; do
   require_tool "$tool"
@@ -117,7 +119,7 @@ done
     env: { ...process.env, PATH: emptyBin },
   });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /gate: ERROR: required tool tsc is not installed/);
+  assert.match(result.stderr, /gate: ERROR: MISSING TOOL: tsc/);
   assert.doesNotMatch(`${result.stdout}${result.stderr}`, /SKIPPED|GATE GREEN/);
   assert.deepEqual(await readdir(path.join(cwd, "excel")), ["valid.ts"]);
   assert.equal(await readFile(source, "utf8"), before);

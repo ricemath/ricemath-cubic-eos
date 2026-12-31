@@ -1,0 +1,1 @@
+- Repair the Excel missing-tool regression harness to extract complete shell helpers and require the current `MISSING TOOL` diagnostic.
