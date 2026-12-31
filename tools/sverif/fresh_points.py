@@ -4,8 +4,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import importlib.util
-import sys
 import runpy
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -42,10 +42,10 @@ def candidates(g: ModuleType, name: str) -> list:
         row = [*raw[:3], 1] if name == "z_roots" else list(raw)
         row[positions[name]] = row[positions[name]] * 1.00037 + 0.0000001
         if g.F.check(name, row) is None and g.keep(name, tuple(row)):
-            counts = {"mixture_params": lambda: 3 + len(g.CASES[int(row[1])]["x"]),
-                      "ln_phi": lambda: len(g.CASES[int(row[1])]["x"]),
-                      "phase_compositions": lambda: 2 * len(g.CASES[int(row[0])]["x"]),
-                      "pt_flash": lambda: 4 + 2 * len(g.CASES[int(row[1])]["x"])}
+            counts = {"mixture_params": lambda row=row: 3 + len(g.CASES[int(row[1])]["x"]),
+                      "ln_phi": lambda row=row: len(g.CASES[int(row[1])]["x"]),
+                      "phase_compositions": lambda row=row: 2 * len(g.CASES[int(row[0])]["x"]),
+                      "pt_flash": lambda row=row: 4 + 2 * len(g.CASES[int(row[1])]["x"])}
             count = counts[name]() if name in counts else 1
             if name == "z_roots":
                 count = 1 + len(g.F.roots_o(int(row[0]), g.F.m(row[1]), g.F.m(row[2])))

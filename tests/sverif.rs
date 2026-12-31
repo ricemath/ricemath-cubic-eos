@@ -11,6 +11,42 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let f = || common::family(a[0].to_f64());
     let comp = |offset| Component { tc: a[offset], pc: a[offset + 1], omega: a[offset + 2] };
     match name {
+        "rachford_rice" => {
+            let c = common::case(a[0].to_f64());
+            let mut x = c.x::<T>(); x[0] = a[1];
+            ricemath_cubic_eos::rachford_rice(&x, &c.k::<T>())
+        }
+        "saturation_pressure" | "saturation_temperature" | "saturation_z" => {
+            let c = comp(1);
+            match name {
+                "saturation_pressure" => saturation_pressure(f(), &c, a[4]),
+                "saturation_temperature" => saturation_temperature(f(), &c, a[4]),
+                _ => Ok(ricemath_cubic_eos::fugacity::saturation_z(f(), &c, a[4])?[common::index(a[5].to_f64())]),
+            }
+        }
+        "bubble_pressure" | "dew_pressure" => {
+            let c = common::case(3.0);
+            let (lo, hi) = [(0, 2), (1, 3), (2, 4), (1, 4)][common::index(a[1].to_f64())];
+            let comps = c.comps::<T>()[lo..hi].to_vec();
+            let mix = Mixture::new(f(), &comps, &[])?;
+            let n = comps.len();
+            let mut work = vec![T::ZERO; 6*n]; let mut out = vec![T::ZERO; n];
+            let solve = if name == "bubble_pressure" { bubble_pressure } else { dew_pressure };
+            let p = solve(&mix, &vec![T::ONE; n], a[2], &mut work, &mut out)?;
+            Ok(core::iter::once(p).chain(out).nth(common::index(a[3].to_f64())).unwrap())
+        }
+        "tangent_plane_distance" | "stability_test" => {
+            let c = common::case(a[1].to_f64());
+            let comps = c.comps::<T>(); let kij = c.kij::<T>();
+            let mix = Mixture::new(f(), &comps, &kij)?;
+            let x = c.x::<T>(); let mut work = vec![T::ZERO; 6*x.len()];
+            if name == "stability_test" {
+                stability_test(&mix, &x, a[2], a[3], &mut work, &mut vec![T::ZERO; x.len()])
+            } else {
+                let w: Vec<_> = x.iter().rev().copied().collect();
+                tangent_plane_distance(&mix, &x, &w, a[2], a[3], &mut work)
+            }
+        }
         "m_factor" => m_factor(f(), a[1]),
         "alpha" => alpha(f(), a[1], a[2]),
         "pure_a" => pure_a(f(), &comp(1), a[4]),
@@ -34,12 +70,14 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             phase_compositions(&c.x::<T>(), &c.k::<T>(), a[1], &mut x, &mut y)?;
             Ok(x.into_iter().chain(y).nth(common::index(a[2].to_f64())).unwrap())
         }
-        "wilson_flash" => {
+        "wilson_flash" | "wilson_vapor_fraction" => {
             let c = common::case(a[0].to_f64());
             let comps = c.comps::<T>();
             let n = comps.len();
             let (mut k, mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
-            let v = ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?;
+            let v = if name == "wilson_flash" {
+                ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?
+            } else { ricemath_cubic_eos::wilson::wilson_vapor_fraction(&comps, &c.x::<T>(), a[1], a[2], &mut k)? };
             let i = common::index(a[3].to_f64());
             Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
         }
@@ -61,7 +99,7 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn scale(name: &str, o: f64, column: Option<&str>) -> f64 {
     if let Some(s) = column.filter(|s| *s != "-") {
         s.parse().unwrap()
-    } else if name == "wilson_flash" {
+    } else if matches!(name, "wilson_flash" | "wilson_vapor_fraction") {
         o.abs().max(1.0)
     } else {
         o.abs()

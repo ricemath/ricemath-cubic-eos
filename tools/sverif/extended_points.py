@@ -15,7 +15,7 @@ def bound(stem: str, name: str, label: str, column: int) -> int:
                if v[0] == name and v[column] != "-")
 
 
-def row(label: str, name: str, args: list, value: object, k: int,
+def row(label: str, name: str, args: list, value: object, k: int, *,
         scale: float | None = None) -> str:
     """Serialize a computed reference; retain a conditioning scale when needed."""
     return (f"{label}\t{name}\t" + ",".join(f"{float(v):.17g}" for v in args)
@@ -47,7 +47,7 @@ def pure_rows(g: object, typ: type, label: str) -> list[str]:
                     ("saturation_z", t, 1, other[2]),
                     ("saturation_temperature", p, 0, inverse)):
                 out.append(row(label, name, [family, *comp, arg, i], value,
-                               bound("pure_saturation", name, label, 10), abs(float(value)) / gap))
+                               bound("pure_saturation", name, label, 10), scale=abs(float(value)) / gap))
     return out
 
 
@@ -122,7 +122,7 @@ def stability_rows(g: object, typ: type, label: str) -> list[str]:
                                                       zip(trial, state.d, strict=True)))
                     name = "stability_test" if stability else "tangent_plane_distance"
                     out.append(row(label, name, [*args, 0], other,
-                                   bound("stability", name, label, 8), scale))
+                                   bound("stability", name, label, 8), scale=scale))
             finally:
                 s.CASES[cid] = original
     return out
@@ -130,4 +130,5 @@ def stability_rows(g: object, typ: type, label: str) -> list[str]:
 
 def generate(g: object, typ: type, label: str) -> list[str]:
     """Collect fresh independent references for the missing functions."""
-    return pure_rows(g, typ, label) + rr_rows(g, typ, label) + mixture_rows(g, typ, label) + stability_rows(g, typ, label)
+    return (pure_rows(g, typ, label) + rr_rows(g, typ, label)
+            + mixture_rows(g, typ, label) + stability_rows(g, typ, label))
