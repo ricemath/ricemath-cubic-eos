@@ -1,0 +1,4264 @@
+{
+ "library": "pyrmathcubiceos",
+ "groups": [
+  {
+   "id": "pure",
+   "title": "Pure-substance model parameters"
+  },
+  {
+   "id": "mixing",
+   "title": "Mixture parameters"
+  },
+  {
+   "id": "volume",
+   "title": "Volumes, pressure and phase roots"
+  },
+  {
+   "id": "fugacity",
+   "title": "Fugacity and residual properties"
+  },
+  {
+   "id": "wilson",
+   "title": "Wilson quick estimates"
+  },
+  {
+   "id": "flash",
+   "title": "Phase split by flash"
+  },
+  {
+   "id": "stability",
+   "title": "Stability tests"
+  },
+  {
+   "id": "saturation",
+   "title": "Saturation points and first drops or bubbles"
+  },
+  {
+   "id": "alpha",
+   "title": "Choice of alpha form"
+  },
+  {
+   "id": "ge",
+   "title": "Excess-Gibbs mixing rules"
+  },
+  {
+   "id": "energy",
+   "title": "Flashes at a given enthalpy or entropy"
+  },
+  {
+   "id": "critical",
+   "title": "Critical point and phase envelope"
+  }
+ ],
+ "functions": [
+  {
+   "function": "alpha",
+   "summary": "Attraction multiplier alpha of one substance at a reduced temperature",
+   "other_names": [
+    "alpha function",
+    "Soave alpha",
+    "temperature correction of attraction"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "omega",
+     "unit": "1",
+     "meaning": "acentric factor of the substance"
+    },
+    {
+     "name": "tr",
+     "unit": "1",
+     "meaning": "reduced temperature, T divided by the critical temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "attraction multiplier"
+    }
+   ],
+   "forms": [
+    "alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "omega": 0.2,
+     "tr": 0.8
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "alpha_derivs",
+   "summary": "Attraction multiplier and its two temperature slopes for a chosen alpha form",
+   "other_names": [
+    "alpha derivatives",
+    "Twu alpha",
+    "Mathias-Copeman alpha",
+    "alpha and slopes"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "form",
+     "unit": "1",
+     "meaning": "alpha form code: 0 Redlich-Kwong, 1 Twu, 2 Mathias-Copeman"
+    },
+    {
+     "name": "f1",
+     "unit": "1",
+     "meaning": "first parameter of the alpha form (Twu L or Mathias-Copeman c1)"
+    },
+    {
+     "name": "f2",
+     "unit": "1",
+     "meaning": "second parameter of the alpha form (Twu M or Mathias-Copeman c2)"
+    },
+    {
+     "name": "f3",
+     "unit": "1",
+     "meaning": "third parameter of the alpha form (Twu N or Mathias-Copeman c3)"
+    },
+    {
+     "name": "tc",
+     "unit": "K",
+     "meaning": "critical temperature of the substance"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "alpha"
+    },
+    {
+     "name": "d1",
+     "unit": "1/K",
+     "meaning": "first derivative"
+    },
+    {
+     "name": "d2",
+     "unit": "1/K2",
+     "meaning": "second derivative"
+    }
+   ],
+   "forms": [
+    "alpha_derivs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "form": 0,
+     "f1": 0.0,
+     "f2": 0.0,
+     "f3": 0.0,
+     "tc": 425.125,
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "bubble_pressure",
+   "summary": "Pressure at which the first vapor bubble forms in a liquid mixture",
+   "other_names": [
+    "bubble point pressure",
+    "boiling start pressure",
+    "first bubble",
+    "BUBBLEP"
+   ],
+   "group": "saturation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the liquid"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; no input value"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "incipient vapor mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "bubble pressure; the call writes the vapor composition y"
+    }
+   ],
+   "forms": [
+    "bubble_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "critical_point",
+   "summary": "Critical temperature, pressure and molar volume of a mixture",
+   "other_names": [
+    "critical temperature of a mixture",
+    "pseudo critical point",
+    "Tc Pc of a blend",
+    "where the phases become identical"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "t in K, p in Pa, v in m3/mol"
+    }
+   ],
+   "forms": [
+    "critical_point_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "critical_point_from",
+   "summary": "Critical temperature, pressure and molar volume of a mixture from a starting guess",
+   "other_names": [
+    "critical point with a guess",
+    "refine the critical point",
+    "critical point near a guess"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t_guess",
+     "unit": "K",
+     "meaning": "starting temperature"
+    },
+    {
+     "name": "v_guess",
+     "unit": "m3/mol",
+     "meaning": "starting molar volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "t in K, p in Pa, v in m3/mol"
+    }
+   ],
+   "forms": [
+    "critical_point_from_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t_guess": 400.0,
+     "v_guess": 0.0002
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "dew_pressure",
+   "summary": "Pressure at which the first liquid drop forms in a vapor mixture",
+   "other_names": [
+    "dew point pressure",
+    "condensation start pressure",
+    "first drop",
+    "DEWP"
+   ],
+   "group": "saturation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "mole fractions of the vapor"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; no input value"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "incipient liquid mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "dew pressure; the call writes the liquid composition x"
+    }
+   ],
+   "forms": [
+    "dew_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "y": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "full_phase_envelope",
+   "summary": "Whole phase envelope of a mixture, bubble and dew curves joined at the critical point",
+   "other_names": [
+    "complete envelope",
+    "PT diagram",
+    "cricondentherm",
+    "cricondenbar",
+    "bubble and dew curve together"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "starting temperature below the critical temperature"
+    },
+    {
+     "name": "step",
+     "unit": "1",
+     "meaning": "step size along the curve; the sign sets the direction"
+    },
+    {
+     "name": "npoints",
+     "unit": "count",
+     "meaning": "largest number of points"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "points, critical point and the highest temperature and pressure"
+    }
+   ],
+   "forms": [
+    "full_phase_envelope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 250.0,
+     "step": 0.03125,
+     "npoints": 400
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ge_ln_phi",
+   "summary": "Log fugacity coefficients from an excess Gibbs energy mixing rule",
+   "other_names": [
+    "fugacity with Huron-Vidal",
+    "fugacity with Wong-Sandler",
+    "G excess fugacity coefficients"
+   ],
+   "group": "ge",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "mixing rule code: 0 van der Waals, 1 Huron-Vidal, 2 Wong-Sandler"
+    },
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "A part of kij = A + B t + C / t, n by n list"
+    },
+    {
+     "name": "kb",
+     "unit": "1/K",
+     "meaning": "B part of kij, n by n list"
+    },
+    {
+     "name": "kc",
+     "unit": "K",
+     "meaning": "C part of kij, n by n list"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    },
+    {
+     "name": "ge",
+     "unit": "J/mol",
+     "meaning": "excess Gibbs energy of the mixture"
+    },
+    {
+     "name": "ln_gamma",
+     "unit": "1",
+     "meaning": "natural logarithm of the activity coefficient of each substance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ln_phi",
+     "unit": "1",
+     "meaning": "natural logarithm of the fugacity coefficient of each substance"
+    }
+   ],
+   "forms": [
+    "ge_ln_phi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "method": 1,
+     "family": 2,
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "ka": [
+      0.0,
+      0.02,
+      0.02,
+      0.0
+     ],
+     "kb": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kc": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 250.0,
+     "p": 1000000.0,
+     "phase": 1,
+     "ge": -150.0,
+     "ln_gamma": [
+      0.1,
+      0.05
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ge_params",
+   "summary": "Mixture attraction a and co-volume b from an excess Gibbs energy mixing rule",
+   "other_names": [
+    "Huron-Vidal mixing",
+    "Wong-Sandler mixing",
+    "excess Gibbs mixing rule",
+    "G excess mixture parameters"
+   ],
+   "group": "ge",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "mixing rule code: 0 van der Waals, 1 Huron-Vidal, 2 Wong-Sandler"
+    },
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "A part of kij = A + B t + C / t, n by n list"
+    },
+    {
+     "name": "kb",
+     "unit": "1/K",
+     "meaning": "B part of kij, n by n list"
+    },
+    {
+     "name": "kc",
+     "unit": "K",
+     "meaning": "C part of kij, n by n list"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "ge",
+     "unit": "J/mol",
+     "meaning": "excess Gibbs energy of the mixture"
+    },
+    {
+     "name": "ln_gamma",
+     "unit": "1",
+     "meaning": "natural logarithm of the activity coefficient of each substance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a_b",
+     "unit": "list",
+     "meaning": "mixture a in Pa m6/mol2 and b in m3/mol"
+    }
+   ],
+   "forms": [
+    "ge_params_f32"
+   ],
+   "example": {
+    "arguments": {
+     "method": 1,
+     "family": 2,
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "ka": [
+      0.0,
+      0.02,
+      0.02,
+      0.0
+     ],
+     "kb": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kc": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 250.0,
+     "ge": -150.0,
+     "ln_gamma": [
+      0.1,
+      0.05
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kij_value",
+   "summary": "Binary interaction parameter of one pair of substances at a temperature",
+   "other_names": [
+    "kij",
+    "binary interaction coefficient",
+    "interaction parameter",
+    "k12"
+   ],
+   "group": "ge",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "count",
+     "meaning": "number of substances"
+    },
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "A part of kij = A + B t + C / t, n by n list"
+    },
+    {
+     "name": "kb",
+     "unit": "1/K",
+     "meaning": "B part of kij, n by n list"
+    },
+    {
+     "name": "kc",
+     "unit": "K",
+     "meaning": "C part of kij, n by n list"
+    },
+    {
+     "name": "i",
+     "unit": "index",
+     "meaning": "row of the pair, from 0"
+    },
+    {
+     "name": "j",
+     "unit": "index",
+     "meaning": "column of the pair, from 0"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kij",
+     "unit": "1",
+     "meaning": "interaction parameter A + B t + C / t"
+    }
+   ],
+   "forms": [
+    "kij_value_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 2,
+     "ka": [
+      0.0,
+      0.02,
+      0.02,
+      0.0
+     ],
+     "kb": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kc": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "i": 0,
+     "j": 1,
+     "t": 300.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ln_phi",
+   "summary": "Log fugacity coefficient of each substance in one phase of a mixture",
+   "other_names": [
+    "fugacity coefficient",
+    "phi",
+    "chemical potential departure",
+    "departure from ideal gas"
+   ],
+   "group": "fugacity",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the phase"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor of the phase"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; unused by this call"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "list of n numbers, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ln_phi",
+     "unit": "1",
+     "meaning": "none; the call writes the natural logarithms of the fugacity coefficients to out"
+    }
+   ],
+   "forms": [
+    "ln_phi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "z": 0.9,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "out": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ln_phi_alpha",
+   "summary": "Log fugacity coefficient and Z of one pure substance with a chosen alpha form",
+   "other_names": [
+    "pure fugacity coefficient",
+    "ln phi with Twu alpha",
+    "pure fugacity"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "form",
+     "unit": "1",
+     "meaning": "alpha form code: 0 Redlich-Kwong, 1 Twu, 2 Mathias-Copeman"
+    },
+    {
+     "name": "f1",
+     "unit": "1",
+     "meaning": "first parameter of the alpha form (Twu L or Mathias-Copeman c1)"
+    },
+    {
+     "name": "f2",
+     "unit": "1",
+     "meaning": "second parameter of the alpha form (Twu M or Mathias-Copeman c2)"
+    },
+    {
+     "name": "f3",
+     "unit": "1",
+     "meaning": "third parameter of the alpha form (Twu N or Mathias-Copeman c3)"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ln_phi",
+     "unit": "1",
+     "meaning": "natural logarithm of the fugacity coefficient"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor"
+    }
+   ],
+   "forms": [
+    "ln_phi_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "form": 0,
+     "f1": 0.0,
+     "f2": 0.0,
+     "f3": 0.0,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0,
+     "p": 1000000.0,
+     "phase": 0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ln_phi_shift",
+   "summary": "Change of the log fugacity coefficient of one substance caused by its volume shift",
+   "other_names": [
+    "Peneloux fugacity correction",
+    "volume shift fugacity",
+    "shifted fugacity coefficient"
+   ],
+   "group": "fugacity",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "m3/mol",
+     "meaning": "volume shift of the substance"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "d_ln_phi",
+     "unit": "1",
+     "meaning": "term to add to ln phi"
+    }
+   ],
+   "forms": [
+    "ln_phi_shift_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c": 1e-06,
+     "t": 300.0,
+     "p": 1000000.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "m_factor",
+   "summary": "Temperature-sensitivity factor m of one substance in the equation of state",
+   "other_names": [
+    "kappa",
+    "m parameter",
+    "Soave m",
+    "alpha slope factor"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "omega",
+     "unit": "1",
+     "meaning": "acentric factor of the substance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "factor m"
+    }
+   ],
+   "forms": [
+    "m_factor_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "omega": 0.2
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "mixture_d2a_dt2",
+   "summary": "Second derivative of the mixture attraction against temperature",
+   "other_names": [
+    "d2a/dT2",
+    "curvature of a with temperature",
+    "second temperature derivative of a"
+   ],
+   "group": "mixing",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; no input value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "d2a_dt2",
+     "unit": "Pa m6/(mol2 K2)",
+     "meaning": "second derivative of a with respect to temperature"
+    }
+   ],
+   "forms": [
+    "mixture_d2a_dt2_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mixture_ln_phi_alpha",
+   "summary": "Log fugacity coefficients of a mixture with an alpha form for each substance",
+   "other_names": [
+    "mixture fugacity with Twu alpha",
+    "fugacity with chosen alpha",
+    "mixed fluid fugacity"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "forms",
+     "unit": "1",
+     "meaning": "alpha form and its three parameters for each substance, four numbers each"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "the compressibility factor and the log fugacity coefficient of each substance"
+    }
+   ],
+   "forms": [
+    "mixture_ln_phi_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "forms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "phase": 1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mixture_params",
+   "summary": "Attraction a, co-volume b and slope of a for a whole mixture at a temperature",
+   "other_names": [
+    "mixing rule",
+    "one-fluid mixing",
+    "mixture a and b",
+    "van der Waals mixing"
+   ],
+   "group": "mixing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; no input value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a",
+     "unit": "Pa m6/mol2",
+     "meaning": "mixture attraction"
+    },
+    {
+     "name": "b",
+     "unit": "m3/mol",
+     "meaning": "mixture co-volume"
+    },
+    {
+     "name": "da_dt",
+     "unit": "Pa m6/(mol2 K)",
+     "meaning": "derivative of a with respect to temperature"
+    }
+   ],
+   "forms": [
+    "mixture_params_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mixture_pressure_alpha",
+   "summary": "Pressure of a mixture at a molar volume with an alpha form for each substance",
+   "other_names": [
+    "mixture pressure with Twu alpha",
+    "pressure with chosen alpha",
+    "mixed fluid pressure"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "forms",
+     "unit": "1",
+     "meaning": "alpha form and its three parameters for each substance, four numbers each"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "v",
+     "unit": "m3/mol",
+     "meaning": "molar volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure; a model value can be negative"
+    }
+   ],
+   "forms": [
+    "mixture_pressure_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "forms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "v": 0.002
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mixture_z_alpha",
+   "summary": "Compressibility factor of a mixture with an alpha form for each substance",
+   "other_names": [
+    "mixture Z with Twu alpha",
+    "Z with chosen alpha",
+    "mixed fluid Z factor"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "forms",
+     "unit": "1",
+     "meaning": "alpha form and its three parameters for each substance, four numbers each"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor"
+    }
+   ],
+   "forms": [
+    "mixture_z_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "forms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "phase": 1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "omega_a",
+   "summary": "Fixed attraction constant of a cubic equation of state family",
+   "other_names": [
+    "omega a",
+    "attraction constant",
+    "Omega_a of Peng-Robinson",
+    "equation of state constant"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "omega_a",
+     "unit": "1",
+     "meaning": "attraction constant of the family"
+    }
+   ],
+   "forms": [
+    "omega_a_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "omega_b",
+   "summary": "Fixed co-volume constant of a cubic equation of state family",
+   "other_names": [
+    "omega b",
+    "co-volume constant",
+    "Omega_b of Peng-Robinson",
+    "size constant of the molecule"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "omega_b",
+     "unit": "1",
+     "meaning": "co-volume constant of the family"
+    }
+   ],
+   "forms": [
+    "omega_b_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ph_flash",
+   "summary": "Temperature and phase split of a feed from its pressure and enthalpy",
+   "other_names": [
+    "PH flash",
+    "enthalpy flash",
+    "isenthalpic flash",
+    "temperature from enthalpy",
+    "heat balance flash"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "coefficients",
+     "unit": "J/(mol K)",
+     "meaning": "ideal-gas heat capacity polynomial of each substance, three numbers each"
+    },
+    {
+     "name": "reference",
+     "unit": "mixed",
+     "meaning": "per substance: reference T in K, P in Pa, enthalpy in J/mol, entropy in J/(mol K)"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "target",
+     "unit": "J/mol",
+     "meaning": "molar enthalpy to reach"
+    },
+    {
+     "name": "t_min",
+     "unit": "K",
+     "meaning": "lowest temperature to search"
+    },
+    {
+     "name": "t_max",
+     "unit": "K",
+     "meaning": "highest temperature to search"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "temperature t in K, flash record with v, z_liquid, z_vapor, phase and iterations, and x and y"
+    }
+   ],
+   "forms": [
+    "ph_flash_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "coefficients": [
+      30.0,
+      0.01,
+      1e-05,
+      35.0,
+      0.01,
+      1e-05
+     ],
+     "reference": [
+      300.0,
+      100000.0,
+      0.0,
+      0.0,
+      300.0,
+      100000.0,
+      100.0,
+      1.0
+     ],
+     "p": 2000000.0,
+     "target": -4000.0,
+     "t_min": 250.0,
+     "t_max": 400.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "phase_compositions",
+   "summary": "Liquid and vapor compositions from a feed, K values and a vapor share",
+   "other_names": [
+    "phase split compositions",
+    "liquid and vapor mole fractions",
+    "x and y from K"
+   ],
+   "group": "flash",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "K values, vapor mole fraction divided by liquid mole fraction of each substance"
+    },
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "vapor fraction of the feed"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "liquid mole fractions, written by the call"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "vapor mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none; the call writes x and y"
+    }
+   ],
+   "forms": [
+    "phase_compositions_f32"
+   ],
+   "example": {
+    "arguments": {
+     "z": [
+      0.5,
+      0.5
+     ],
+     "k": [
+      2.0,
+      0.5
+     ],
+     "v": 0.4,
+     "x": [
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "phase_envelope",
+   "summary": "Bubble curve of a mixture as a list of temperature and pressure points",
+   "other_names": [
+    "bubble curve",
+    "PT envelope",
+    "boiling curve of a mixture",
+    "phase boundary"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "starting temperature below the critical temperature"
+    },
+    {
+     "name": "points",
+     "unit": "count",
+     "meaning": "number of points to trace"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "points with t in K and p in Pa, incipient compositions and the indices of the maxima"
+    }
+   ],
+   "forms": [
+    "phase_envelope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 250.0,
+     "points": 5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "phase_envelope_with_options",
+   "summary": "Bubble or dew curve segment of a mixture with a chosen direction and step",
+   "other_names": [
+    "dew curve",
+    "dew point line",
+    "phase boundary segment",
+    "trace the envelope"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "starting temperature"
+    },
+    {
+     "name": "branch",
+     "unit": "1",
+     "meaning": "curve code: 0 bubble, 1 dew"
+    },
+    {
+     "name": "step",
+     "unit": "1",
+     "meaning": "step size along the curve; the sign sets the direction"
+    },
+    {
+     "name": "points",
+     "unit": "count",
+     "meaning": "number of points to trace"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "points with t in K and p in Pa, incipient compositions and the indices of the maxima"
+    }
+   ],
+   "forms": [
+    "phase_envelope_with_options_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 250.0,
+     "branch": 1,
+     "step": 0.03125,
+     "points": 5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pressure",
+   "summary": "Pressure of a mixture in a vessel from temperature and molar volume",
+   "other_names": [
+    "equation of state pressure",
+    "pressure from volume",
+    "tank pressure",
+    "PVT pressure"
+   ],
+   "group": "volume",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "v",
+     "unit": "m3/mol",
+     "meaning": "molar volume"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; unused by this call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure; a model value can be negative"
+    }
+   ],
+   "forms": [
+    "pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "v": 0.002,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pressure_alpha",
+   "summary": "Pressure of one pure substance at a molar volume with a chosen alpha form",
+   "other_names": [
+    "pressure with Twu alpha",
+    "pressure with Mathias-Copeman",
+    "pure fluid pressure"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "form",
+     "unit": "1",
+     "meaning": "alpha form code: 0 Redlich-Kwong, 1 Twu, 2 Mathias-Copeman"
+    },
+    {
+     "name": "f1",
+     "unit": "1",
+     "meaning": "first parameter of the alpha form (Twu L or Mathias-Copeman c1)"
+    },
+    {
+     "name": "f2",
+     "unit": "1",
+     "meaning": "second parameter of the alpha form (Twu M or Mathias-Copeman c2)"
+    },
+    {
+     "name": "f3",
+     "unit": "1",
+     "meaning": "third parameter of the alpha form (Twu N or Mathias-Copeman c3)"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "v",
+     "unit": "m3/mol",
+     "meaning": "molar volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure; a model value can be negative"
+    }
+   ],
+   "forms": [
+    "pressure_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "form": 0,
+     "f1": 0.0,
+     "f2": 0.0,
+     "f3": 0.0,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0,
+     "v": 0.0002
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ps_flash",
+   "summary": "Temperature and phase split of a feed from its pressure and entropy",
+   "other_names": [
+    "PS flash",
+    "entropy flash",
+    "isentropic flash",
+    "temperature from entropy",
+    "compressor outlet flash"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "coefficients",
+     "unit": "J/(mol K)",
+     "meaning": "ideal-gas heat capacity polynomial of each substance, three numbers each"
+    },
+    {
+     "name": "reference",
+     "unit": "mixed",
+     "meaning": "per substance: reference T in K, P in Pa, enthalpy in J/mol, entropy in J/(mol K)"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "target",
+     "unit": "J/(mol K)",
+     "meaning": "molar entropy to reach"
+    },
+    {
+     "name": "t_min",
+     "unit": "K",
+     "meaning": "lowest temperature to search"
+    },
+    {
+     "name": "t_max",
+     "unit": "K",
+     "meaning": "highest temperature to search"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "record",
+     "meaning": "temperature t in K, flash record with v, z_liquid, z_vapor, phase and iterations, and x and y"
+    }
+   ],
+   "forms": [
+    "ps_flash_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "coefficients": [
+      30.0,
+      0.01,
+      1e-05,
+      35.0,
+      0.01,
+      1e-05
+     ],
+     "reference": [
+      300.0,
+      100000.0,
+      0.0,
+      0.0,
+      300.0,
+      100000.0,
+      100.0,
+      1.0
+     ],
+     "p": 2000000.0,
+     "target": 0.0,
+     "t_min": 250.0,
+     "t_max": 400.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pt_flash",
+   "summary": "Liquid and vapor split of a feed at a set temperature and pressure",
+   "other_names": [
+    "isothermal flash",
+    "TP flash",
+    "PT flash",
+    "separator split",
+    "vapor liquid equilibrium",
+    "successive substitution"
+   ],
+   "group": "flash",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 6 * n numbers, written by the call; no input value"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "liquid mole fractions, written by the call"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "vapor mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flash",
+     "unit": "record",
+     "meaning": "vapor fraction v, liquid z_liquid, vapor z_vapor, phase code, iteration count; the call writes x and y"
+    }
+   ],
+   "forms": [
+    "pt_flash_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pt_flash_stable",
+   "summary": "Liquid and vapor split of a feed at a set temperature and pressure after a stability check",
+   "other_names": [
+    "stable flash",
+    "flash with stability test",
+    "robust PT flash",
+    "isothermal flash with stability"
+   ],
+   "group": "flash",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 6 * n numbers, written by the call; no input value"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "liquid mole fractions, written by the call"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "vapor mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flash",
+     "unit": "record",
+     "meaning": "vapor fraction v, liquid z_liquid, vapor z_vapor, phase code, iteration count; the call writes x and y"
+    }
+   ],
+   "forms": [
+    "pt_flash_stable_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pure_a",
+   "summary": "Attraction parameter a of one pure substance at a temperature",
+   "other_names": [
+    "energy parameter a",
+    "pure fluid attraction",
+    "a of a pure component"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a",
+     "unit": "Pa m6/mol2",
+     "meaning": "attraction parameter"
+    }
+   ],
+   "forms": [
+    "pure_a_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "pure_a_derivs",
+   "summary": "Attraction of one substance and its two temperature slopes for a chosen alpha form",
+   "other_names": [
+    "a and its derivatives",
+    "attraction derivatives",
+    "pure a with Twu alpha"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "form",
+     "unit": "1",
+     "meaning": "alpha form code: 0 Redlich-Kwong, 1 Twu, 2 Mathias-Copeman"
+    },
+    {
+     "name": "f1",
+     "unit": "1",
+     "meaning": "first parameter of the alpha form (Twu L or Mathias-Copeman c1)"
+    },
+    {
+     "name": "f2",
+     "unit": "1",
+     "meaning": "second parameter of the alpha form (Twu M or Mathias-Copeman c2)"
+    },
+    {
+     "name": "f3",
+     "unit": "1",
+     "meaning": "third parameter of the alpha form (Twu N or Mathias-Copeman c3)"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a",
+     "unit": "Pa m6/mol2",
+     "meaning": "attraction"
+    },
+    {
+     "name": "d1",
+     "unit": "Pa m6/(mol2 K)",
+     "meaning": "first derivative"
+    },
+    {
+     "name": "d2",
+     "unit": "Pa m6/(mol2 K2)",
+     "meaning": "second derivative"
+    }
+   ],
+   "forms": [
+    "pure_a_derivs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "form": 0,
+     "f1": 0.0,
+     "f2": 0.0,
+     "f3": 0.0,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pure_b",
+   "summary": "Co-volume b, the model space taken by the molecules of one pure substance",
+   "other_names": [
+    "covolume",
+    "excluded volume",
+    "molecular size parameter",
+    "b of a pure component"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "b",
+     "unit": "m3/mol",
+     "meaning": "co-volume"
+    }
+   ],
+   "forms": [
+    "pure_b_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "pure_da_dt",
+   "summary": "Slope of the attraction parameter of one pure substance against temperature",
+   "other_names": [
+    "da/dT",
+    "temperature derivative of a",
+    "attraction slope"
+   ],
+   "group": "pure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "da_dt",
+     "unit": "Pa m6/(mol2 K)",
+     "meaning": "derivative of a with respect to temperature"
+    }
+   ],
+   "forms": [
+    "pure_da_dt_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rachford_rice",
+   "summary": "Vapor share of a feed from known K values, the Rachford-Rice solution",
+   "other_names": [
+    "Rachford Rice equation",
+    "flash balance",
+    "split fraction from K values",
+    "vapor fraction from K"
+   ],
+   "group": "flash",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "K values, vapor mole fraction divided by liquid mole fraction of each substance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "vapor fraction; outside 0 to 1 means a negative flash"
+    }
+   ],
+   "forms": [
+    "rachford_rice_f32"
+   ],
+   "example": {
+    "arguments": {
+     "z": [
+      0.5,
+      0.5
+     ],
+     "k": [
+      2.0,
+      0.5
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "residual_enthalpy",
+   "summary": "Residual enthalpy of a mixture phase, the correction to the ideal-gas enthalpy",
+   "other_names": [
+    "enthalpy departure",
+    "real gas enthalpy correction",
+    "H residual",
+    "excess enthalpy of a gas"
+   ],
+   "group": "fugacity",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the phase"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor of the phase"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; unused by this call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h_res",
+     "unit": "J/mol",
+     "meaning": "residual enthalpy"
+    }
+   ],
+   "forms": [
+    "residual_enthalpy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "z": 0.9,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "residual_entropy",
+   "summary": "Residual entropy of a mixture phase, the correction to the ideal-gas entropy",
+   "other_names": [
+    "entropy departure",
+    "real gas entropy correction",
+    "S residual"
+   ],
+   "group": "fugacity",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the phase"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor of the phase"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; unused by this call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "s_res",
+     "unit": "J/(mol K)",
+     "meaning": "residual entropy"
+    }
+   ],
+   "forms": [
+    "residual_entropy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "z": 0.9,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "residual_gibbs",
+   "summary": "Residual Gibbs energy of a mixture phase, the correction to the ideal-gas value",
+   "other_names": [
+    "Gibbs energy departure",
+    "free energy correction",
+    "G residual"
+   ],
+   "group": "fugacity",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the phase"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor of the phase"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 3 * n numbers, written by the call; unused by this call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "g_res",
+     "unit": "J/mol",
+     "meaning": "residual Gibbs energy"
+    }
+   ],
+   "forms": [
+    "residual_gibbs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "z": 0.9,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saturation_pressure",
+   "summary": "Vapor pressure of a pure substance at a temperature from the equation of state",
+   "other_names": [
+    "boiling pressure",
+    "vapor pressure",
+    "saturation pressure",
+    "Psat",
+    "equal fugacity pressure"
+   ],
+   "group": "saturation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p_sat",
+     "unit": "Pa",
+     "meaning": "saturation pressure"
+    }
+   ],
+   "forms": [
+    "saturation_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saturation_temperature",
+   "summary": "Boiling temperature of a pure substance at a pressure from the equation of state",
+   "other_names": [
+    "boiling point",
+    "normal boiling point",
+    "saturation temperature",
+    "Tsat",
+    "condensation temperature"
+   ],
+   "group": "saturation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "t_sat",
+     "unit": "K",
+     "meaning": "saturation temperature"
+    }
+   ],
+   "forms": [
+    "saturation_temperature_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "p": 100000.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saturation_z",
+   "summary": "Liquid and vapor compressibility factors of a pure substance at saturation",
+   "other_names": [
+    "saturated volumes",
+    "Z at boiling",
+    "saturated liquid and vapor Z",
+    "saturation volumes"
+   ],
+   "group": "saturation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z_liquid",
+     "unit": "1",
+     "meaning": "liquid compressibility factor"
+    },
+    {
+     "name": "z_vapor",
+     "unit": "1",
+     "meaning": "vapor compressibility factor"
+    }
+   ],
+   "forms": [
+    "saturation_z_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stability_test",
+   "summary": "Check whether a feed is stable as one phase, with two trial compositions",
+   "other_names": [
+    "phase stability",
+    "will it split",
+    "is the mixture single phase",
+    "stability analysis",
+    "Michelsen stability"
+   ],
+   "group": "stability",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 6 * n numbers, written by the call; no input value"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "trial composition, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tpd",
+     "unit": "1",
+     "meaning": "smaller trial value; negative means unstable; the call writes the trial composition to out"
+    }
+   ],
+   "forms": [
+    "stability_test_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "out": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tangent_plane_distance",
+   "summary": "Energy gain of a trial composition against the feed, tangent plane distance",
+   "other_names": [
+    "TPD",
+    "Michelsen tangent plane",
+    "phase split test value",
+    "energy advantage of a new phase"
+   ],
+   "group": "stability",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mix",
+     "unit": "mixture",
+     "meaning": "record of family, comps (list of components) and kij (list, empty for all zero)"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "w",
+     "unit": "1",
+     "meaning": "mole fractions of the trial phase"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "work",
+     "unit": "temporary values",
+     "meaning": "scratch list of at least 5 * n numbers, written by the call; no input value"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tpd",
+     "unit": "1",
+     "meaning": "tangent plane distance; negative means the feed can separate"
+    }
+   ],
+   "forms": [
+    "tangent_plane_distance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mix": {
+      "family": 2,
+      "comps": [
+       {
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+       },
+       {
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201
+       }
+      ],
+      "kij": []
+     },
+     "z": [
+      0.5,
+      0.5
+     ],
+     "w": [
+      0.9,
+      0.1
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "work": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "translated_volume",
+   "summary": "Molar volume shifted by the Peneloux volume corrections of the substances",
+   "other_names": [
+    "Peneloux shift",
+    "volume translation",
+    "corrected liquid volume",
+    "volume shift"
+   ],
+   "group": "volume",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the mixture"
+    },
+    {
+     "name": "c",
+     "unit": "m3/mol",
+     "meaning": "volume shift of each substance"
+    },
+    {
+     "name": "v",
+     "unit": "m3/mol",
+     "meaning": "molar volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v_shifted",
+     "unit": "m3/mol",
+     "meaning": "shifted molar volume"
+    }
+   ],
+   "forms": [
+    "translated_volume_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      0.5,
+      0.5
+     ],
+     "c": [
+      1e-06,
+      2e-06
+     ],
+     "v": 0.001
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "wilson_bubble_pressure",
+   "summary": "Quick estimate of the pressure where a liquid mixture starts to boil",
+   "other_names": [
+    "Wilson bubble point pressure",
+    "rough boiling start pressure",
+    "BUBBLEP estimate"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the liquid"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "estimated bubble pressure"
+    }
+   ],
+   "forms": [
+    "wilson_bubble_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "wilson_bubble_temperature",
+   "summary": "Quick estimate of the temperature where a liquid mixture starts to boil",
+   "other_names": [
+    "Wilson bubble point temperature",
+    "rough boiling point of a mixture",
+    "BUBBLET estimate"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "mole fractions of the liquid"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "estimated bubble temperature"
+    }
+   ],
+   "forms": [
+    "wilson_bubble_temperature_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "x": [
+      0.5,
+      0.5
+     ],
+     "p": 1000000.0
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "wilson_dew_pressure",
+   "summary": "Quick estimate of the pressure where a vapor mixture starts to condense",
+   "other_names": [
+    "Wilson dew point pressure",
+    "rough condensation start pressure",
+    "DEWP estimate"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "mole fractions of the vapor"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "estimated dew pressure"
+    }
+   ],
+   "forms": [
+    "wilson_dew_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "y": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "wilson_dew_temperature",
+   "summary": "Quick estimate of the temperature where a vapor mixture starts to condense",
+   "other_names": [
+    "Wilson dew point temperature",
+    "rough dew point of a gas",
+    "DEWT estimate"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "mole fractions of the vapor"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "estimated dew temperature"
+    }
+   ],
+   "forms": [
+    "wilson_dew_temperature_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "y": [
+      0.5,
+      0.5
+     ],
+     "p": 1000000.0
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "wilson_flash",
+   "summary": "Quick estimate of the vapor share and both phase compositions of a feed",
+   "other_names": [
+    "Wilson flash",
+    "rough separator split",
+    "estimated liquid and vapor contents",
+    "quick flash"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "list of n numbers, written by the call with the K values"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "liquid mole fractions, written by the call"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "vapor mole fractions, written by the call"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "estimated vapor fraction; the call also writes k, x and y"
+    }
+   ],
+   "forms": [
+    "wilson_flash_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "k": [
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "wilson_k",
+   "summary": "Quick estimate of the K value, the vapor to liquid ratio, of one substance",
+   "other_names": [
+    "Wilson K value",
+    "equilibrium ratio",
+    "distribution coefficient",
+    "K factor",
+    "volatility ratio"
+   ],
+   "group": "wilson",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "K value"
+    }
+   ],
+   "forms": [
+    "wilson_k_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 300.0,
+     "p": 1000000.0
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "wilson_ln_k",
+   "summary": "Quick estimate of the natural log of the K value of one substance",
+   "other_names": [
+    "log K value",
+    "Wilson ln K",
+    "log equilibrium ratio"
+   ],
+   "group": "wilson",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ln_k",
+     "unit": "1",
+     "meaning": "natural logarithm of the K value"
+    }
+   ],
+   "forms": [
+    "wilson_ln_k_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 300.0,
+     "p": 1000000.0
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "wilson_pressure",
+   "summary": "Quick estimate of the vapor pressure of one pure substance at a temperature",
+   "other_names": [
+    "Wilson vapor pressure",
+    "approximate boiling pressure",
+    "starting vapor pressure",
+    "Lee-Kesler style estimate"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "p_sat",
+     "unit": "Pa",
+     "meaning": "estimated vapor pressure"
+    }
+   ],
+   "forms": [
+    "wilson_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 300.0
+    },
+    "result": null
+   },
+   "source": "published"
+  },
+  {
+   "function": "wilson_vapor_fraction",
+   "summary": "Quick estimate of the vapor share of a feed at a temperature and pressure",
+   "other_names": [
+    "Wilson flash fraction",
+    "rough vapor fraction",
+    "estimated gas share"
+   ],
+   "group": "wilson",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "comps",
+     "unit": "component",
+     "meaning": "list of the substances, each a record of tc in K, pc in Pa, omega"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "mole fractions of the feed"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "list of n numbers, written by the call with the K values"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "estimated vapor fraction; outside 0 to 1 means a negative flash"
+    }
+   ],
+   "forms": [
+    "wilson_vapor_fraction_f32"
+   ],
+   "example": {
+    "arguments": {
+     "comps": [
+      {
+       "tc": 190.564,
+       "pc": 4599200.0,
+       "omega": 0.01142
+      },
+      {
+       "tc": 425.125,
+       "pc": 3796000.0,
+       "omega": 0.201
+      }
+     ],
+     "z": [
+      0.5,
+      0.5
+     ],
+     "t": 300.0,
+     "p": 1000000.0,
+     "k": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "algorithm"
+  },
+  {
+   "function": "z_alpha",
+   "summary": "Compressibility factor of one pure substance with a chosen alpha form",
+   "other_names": [
+    "Z with Twu alpha",
+    "Z with Mathias-Copeman",
+    "pure Z factor"
+   ],
+   "group": "alpha",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "form",
+     "unit": "1",
+     "meaning": "alpha form code: 0 Redlich-Kwong, 1 Twu, 2 Mathias-Copeman"
+    },
+    {
+     "name": "f1",
+     "unit": "1",
+     "meaning": "first parameter of the alpha form (Twu L or Mathias-Copeman c1)"
+    },
+    {
+     "name": "f2",
+     "unit": "1",
+     "meaning": "second parameter of the alpha form (Twu M or Mathias-Copeman c2)"
+    },
+    {
+     "name": "f3",
+     "unit": "1",
+     "meaning": "third parameter of the alpha form (Twu N or Mathias-Copeman c3)"
+    },
+    {
+     "name": "comp",
+     "unit": "component",
+     "meaning": "record of the substance: tc in K, pc in Pa, omega without unit"
+    },
+    {
+     "name": "t",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor"
+    }
+   ],
+   "forms": [
+    "z_alpha_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "form": 0,
+     "f1": 0.0,
+     "f2": 0.0,
+     "f3": 0.0,
+     "comp": {
+      "tc": 425.125,
+      "pc": 3796000.0,
+      "omega": 0.201
+     },
+     "t": 350.0,
+     "p": 1000000.0,
+     "phase": 0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "z_phase",
+   "summary": "Compressibility factor of the liquid, the vapor or the stable phase",
+   "other_names": [
+    "Z factor",
+    "gas compressibility",
+    "liquid root",
+    "vapor root",
+    "choose a root"
+   ],
+   "group": "volume",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "reduced attraction parameter A of the equation"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "reduced co-volume parameter B of the equation"
+    },
+    {
+     "name": "phase",
+     "unit": "1",
+     "meaning": "phase code: 0 liquid, 1 vapor, 2 the stable one"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "compressibility factor"
+    }
+   ],
+   "forms": [
+    "z_phase_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "a": 0.3,
+     "b": 0.05,
+     "phase": 1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "z_roots",
+   "summary": "All compressibility factors that the cubic equation allows, one to three roots",
+   "other_names": [
+    "cubic roots",
+    "volume roots",
+    "compressibility roots",
+    "liquid and vapor volumes",
+    "solve the cubic"
+   ],
+   "group": "volume",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "model code: 0 van der Waals, 1 Soave-Redlich-Kwong, 2 Peng-Robinson, 3 PR78"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "reduced attraction parameter A of the equation"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "reduced co-volume parameter B of the equation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "count",
+     "unit": "1",
+     "meaning": "number of roots, 1 to 3"
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "roots in ascending order"
+    }
+   ],
+   "forms": [
+    "z_roots_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 2,
+     "a": 0.3,
+     "b": 0.05
+    },
+    "result": null
+   },
+   "source": "derivation"
+  }
+ ]
+}
