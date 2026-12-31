@@ -3085,6 +3085,8 @@ The value of the uncertain result has the same bits as the plain result. Read [N
 
 ## Release notes
 
+See [Worked examples](docs/pages/examples.md) for complete Rust and Python calculations.
+
 ### Next release
 
 - Read the new [function reference](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/pages/functions.md) for plain explanations,
