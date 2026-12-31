@@ -2,7 +2,13 @@
 from __future__ import annotations
 
 import sys
+from operator import itemgetter
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
+    from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +21,7 @@ def bound(stem: str, name: str, label: str, column: int) -> int:
                if v[0] == name and v[column] != "-")
 
 
-def row(label: str, name: str, args: list, value: object, limits: tuple) -> str:
+def row(label: str, name: str, args: list, value: SupportsFloat, limits: tuple) -> str:
     """Serialize a computed reference; retain a conditioning scale when needed."""
     k, scale = limits
     return (f"{label}\t{name}\t" + ",".join(f"{float(v):.17g}" for v in args)
@@ -23,7 +29,7 @@ def row(label: str, name: str, args: list, value: object, limits: tuple) -> str:
             + ("-" if scale is None else f"{scale:.17g}"))
 
 
-def pure_rows(g: object, typ: type, label: str) -> list[str]:
+def pure_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     """Solve equal Gibbs energies at 60 and 90 digits with unchanged gap scaling."""
     s = sys.modules["gen_pure_saturation"]
     out = []
@@ -56,7 +62,7 @@ def pure_rows(g: object, typ: type, label: str) -> list[str]:
     return out
 
 
-def rr_rows(g: object, typ: type, label: str) -> list[str]:
+def rr_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     """Perturb feed amounts (not K) and check independent Rachford-Rice equations."""
     out = []
     for cid in range(20, 27):
@@ -77,7 +83,7 @@ def rr_rows(g: object, typ: type, label: str) -> list[str]:
     return out
 
 
-def mixture_rows(g: object, typ: type, label: str) -> list[str]:
+def mixture_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     """Solve independent fugacity/normalization equations for every incipient element."""
     s = sys.modules["gen_mix_saturation"]
     out = []
@@ -101,7 +107,7 @@ def mixture_rows(g: object, typ: type, label: str) -> list[str]:
     return out
 
 
-def stability_rows(g: object, typ: type, label: str) -> list[str]:
+def stability_rows(g: ModuleType, typ: type, label: str) -> list[str]:
     """Check TPD and both Wilson stationary trials at two arbitrary precisions."""
     s = sys.modules["gen_stability"]
     out = []
@@ -116,12 +122,12 @@ def stability_rows(g: object, typ: type, label: str) -> list[str]:
                         state = s.State(args, g.mpmath.mpf)
                         w = list(reversed(state.z))
                         o, trial = (min((state.trial(vapor=v) for v in (True, False)),
-                                        key=lambda r: r[0]) if stability else (state.tpd(w), w))
+                                        key=itemgetter(0)) if stability else (state.tpd(w), w))
                     with g.mpmath.workdps(90):
                         state = s.State(args, g.mpmath.mpf)
                         w = list(reversed(state.z))
                         other, trial = (min((state.trial(vapor=v) for v in (True, False)),
-                                            key=lambda r: r[0]) if stability else (state.tpd(w), w))
+                                            key=itemgetter(0)) if stability else (state.tpd(w), w))
                         assert abs(o-other) <= g.mpmath.mpf("1e-40") * max(abs(other), 1)
                         scale = float(abs(other) + sum(abs(v*d) for v, d in
                                                       zip(trial, state.d, strict=True)))
@@ -133,7 +139,7 @@ def stability_rows(g: object, typ: type, label: str) -> list[str]:
     return out
 
 
-def generate(g: object, typ: type, label: str) -> list[str]:
+def generate(g: ModuleType, typ: type, label: str) -> list[str]:
     """Collect fresh independent references for the missing functions."""
     return (pure_rows(g, typ, label) + rr_rows(g, typ, label)
             + mixture_rows(g, typ, label) + stability_rows(g, typ, label))

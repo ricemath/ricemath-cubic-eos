@@ -51,7 +51,7 @@ def candidates(g: ModuleType, name: str) -> list:
                 with g.mpmath.workdps(80):
                     count = 1 + len(g.F.roots_o(int(row[0]), g.F.m(row[1]), g.F.m(row[2])))
             for i in range(count):
-                item = list(row)
+                item = row.copy()
                 if name in counts or name == "z_roots":
                     item[-1] = i
                 selected.append(tuple(item))
