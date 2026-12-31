@@ -47,7 +47,8 @@ def pure_rows(g: object, typ: type, label: str) -> list[str]:
                     ("saturation_z", t, 1, other[2]),
                     ("saturation_temperature", p, 0, inverse)):
                 out.append(row(label, name, [family, *comp, arg, i], value,
-                               (bound("pure_saturation", name, label, 10), abs(float(value)) / gap)))
+                               (bound("pure_saturation", name, label, 10),
+                                abs(float(value)) / gap)))
     return out
 
 
