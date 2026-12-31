@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 force_scalar_kernel	-	-	-	-	-			no real number
-m_factor_batch	yes	native	-	rounded	yes		Family::Pr, &[0.0, 0.1], &mut out	?
-alpha_batch	yes	native	-	rounded	yes		Family::Pr, &[0.2], &[1.0], &mut out	?
-ln_phi_shift_batch	yes	native	-	rounded	yes		&[3e-5], &[300.0], &[1e5], &mut out	?
+m_factor_batch	yes	native	-	rounded	yes		Family::Pr, &[0.0, 0.1], &mut out	batch lane results match the scalar f64 results
+alpha_batch	yes	native	-	rounded	yes		Family::Pr, &[0.2], &[1.0], &mut out	batch lane results match the scalar f64 results
+ln_phi_shift_batch	yes	native	-	rounded	yes		&[3e-5], &[300.0], &[1e5], &mut out	batch lane results match the scalar f64 results
