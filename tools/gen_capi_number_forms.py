@@ -24,7 +24,7 @@ C_TYPES = {
     "*mut RmCubiceosRoots<f64>": "rm_cubiceos_roots *",
 }
 HELPERS = """use super::{
-    Fail, Float, RM_CUBICEOS_INVALID_INPUT, RM_CUBICEOS_NO_VALUE,
+    Fail, RM_CUBICEOS_INVALID_INPUT, RM_CUBICEOS_NO_VALUE,
     RM_CUBICEOS_NULL_POINTER, RmCubiceosErrorDetail, RmCubiceosRoots,
     a_alpha, a_alpha_derivs, a_m_factor, a_z_roots, finish, run, volume,
 };
@@ -107,7 +107,8 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
         "/// Pointers follow the plain C function contract; detail may be null.",
         "#[unsafe(no_mangle)]",
         "#[rustfmt::skip]",
-        f'pub unsafe extern "C" fn {name}({signature}, detail: *mut RmCubiceosErrorDetail) -> i32 {{',
+        f'pub unsafe extern "C" fn {name}({signature}, '
+        "detail: *mut RmCubiceosErrorDetail) -> i32 {",
         f"    let result = run(&[{names}], || {{",
     ]
     for n, t in types:
@@ -115,7 +116,8 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
             lines.extend(
                 [
                     f"        if {n}.is_null() {{",
-                    f'            return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, "{n}", "the pointer is null"));',
+                    f'            return Err(Fail::At(RM_CUBICEOS_NULL_POINTER, "{n}", '
+                    '"the pointer is null"));',
                     "        }",
                 ]
             )
@@ -128,7 +130,8 @@ def wrapper(row: dict[str, str], binding: tuple, form: str) -> tuple[str, str]:
         args = ", ".join(n for n, k in params if k == "real")
         lines.extend(
             [
-                f"        let value = result_ratio({row['module']}::{row['function']}_ratio({args})?)?;",
+                f"        let value = result_ratio({row['module']}::"
+                f"{row['function']}_ratio({args})?)?;",
                 "        // SAFETY: out is non-null and valid by the export contract.",
                 "        unsafe { out.write(value) };",
                 "        Ok(())",
@@ -168,7 +171,8 @@ def render() -> dict[str, str]:
         binding = exports.get(name)
         if binding is None:
             page.append(
-                f"| `{name}` | f32, ratio, i64 | The present C binding has no plain entry point for this Rust function. |"
+                f"| `{name}` | f32, ratio, i64 | "
+                "The present C binding has no plain entry point for this Rust function. |"
             )
             continue
         _, params = binding
@@ -182,7 +186,8 @@ def render() -> dict[str, str]:
                 header.append(decl)
         else:
             why = (
-                "The present binding uses input arrays or structures; their storage keeps its native type without library allocation."
+                "The present binding uses input arrays or structures; "
+                "their storage keeps its native type without library allocation."
                 if row["ratio"] != "-"
                 else row["reason"]
             )

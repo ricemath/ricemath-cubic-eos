@@ -202,3 +202,29 @@ fn invalid_numbers_preserve_outputs_and_report_the_argument() {
         assert_eq!(single, 7.0);
     }
 }
+
+#[test]
+fn every_indexed_form_has_a_declaration_or_a_named_exception() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let index = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
+    let header = std::fs::read_to_string(root.join("capi/include/ricemath_cubiceos.h")).unwrap();
+    let page = std::fs::read_to_string(root.join("docs/c-number-form-coverage.md")).unwrap();
+    for line in index.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let name = fields[1];
+        let exception = page
+            .lines()
+            .find(|row| row.starts_with(&format!("| `{name}` |")));
+        for (column, form) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
+            if fields[column] == "-" {
+                assert!(!header.contains(&format!(" rm_cubiceos_{name}_{form}(")));
+                continue;
+            }
+            if !header.contains(&format!(" rm_cubiceos_{name}_{form}(")) {
+                let row = exception.unwrap_or_else(|| panic!("{name}_{form}: no named exception"));
+                assert!(row.split('|').nth(2).unwrap().contains(form), "{row}");
+                assert!(!row.split('|').nth(3).unwrap().trim().is_empty(), "{row}");
+            }
+        }
+    }
+}

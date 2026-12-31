@@ -15,3 +15,5 @@ Language generators now omit new ratio/i64 forms with a named reason, and PHP de
 Documented number types and executable C examples on both C pages. Running focused clippy, formatting and generator checks next.
 
 Focused number-form tests now pass. Addressed strict wildcard-import and generator lints; language parity needs no Python/COBOL exception because their existing source scans already see the exported names.
+
+Added an independent Rust coverage test: every non-dash indexed form must be declared or have a named reason, and dash forms may not be exported. Running original fixture replay alongside edge tests.
