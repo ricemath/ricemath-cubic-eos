@@ -15,7 +15,7 @@ import sys
 import typing
 from collections.abc import Callable
 from pathlib import Path
-from types import ModuleType
+from types import GenericAlias, ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
@@ -64,7 +64,8 @@ def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
     if isinstance(value, dict) and dataclasses.is_dataclass(kind):
         hints = typing.get_type_hints(kind)
-        return kind(**{k: build(hints.get(k), v) for k, v in value.items()})
+        make = typing.cast("Callable[..., object]", kind)
+        return make(**{k: build(hints.get(k), v) for k, v in value.items()})
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
@@ -98,7 +99,7 @@ def kinds_of(function: Function) -> dict[str, object]:
     """Return the record class of each argument that is a record or a list of records."""
     package = vars(sys.modules[sys.argv[1]])
     kinds: dict[str, object] = {n: package[c] for n, c in RECORDS.items()}
-    kinds["comps"] = list[package["Component"]]
+    kinds["comps"] = GenericAlias(list, (package["Component"],))
     return {k: v for k, v in kinds.items() if k in inspect.signature(function).parameters}
 
 
