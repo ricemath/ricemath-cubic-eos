@@ -1324,7 +1324,7 @@ C<ge_params($method, $family, $comps, $kij, $x, $t, $ge, $ln_gamma)>. Rule 0/1/2
 
 =head2 ge_ln_phi
 
-C<ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)>. The ge_params inputs plus pressure in Pa, phase 0/1/2 and n+1 output slots. The output array reference: n log fugacity coefficients followed by Z. Uses partial molar derivatives of the selected mixing rule. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+C<ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)>. The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. The output array reference: n log fugacity coefficients. Uses partial molar derivatives of the selected mixing rule. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
 
 =head1 ERRORS
 

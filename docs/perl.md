@@ -2440,17 +2440,17 @@ results.
 
 ### `ge_ln_phi`
 
-**In plain words:** The output array reference: n log fugacity coefficients followed by Z.
+**In plain words:** The output array reference: n log fugacity coefficients.
 
 **Call:** `ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)`.
 
-**Inputs:** The ge_params inputs plus pressure in Pa, phase 0/1/2 and n+1 output slots. Matrices are row-major arrays; empty matrices mean zero.
+**Inputs:** The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. Matrices are row-major arrays; empty matrices mean zero.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| method, family, comps, kij, x, t, p, phase, ge, ln_gamma, out | Perl numbers, arrays and hashes | SI | The ge_params inputs plus pressure in Pa, phase 0/1/2 and n+1 output slots. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
+| method, family, comps, kij, x, t, p, phase, ge, ln_gamma, out | Perl numbers, arrays and hashes | SI | The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
 
-**Result:** The output array reference: n log fugacity coefficients followed by Z.
+**Result:** The output array reference: n log fugacity coefficients.
 
 **Errors:** Invalid input throws `InvalidInput`; unavailable states throw `NoValue`.
 
