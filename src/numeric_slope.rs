@@ -6,7 +6,7 @@
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::uncertain::{Measured, Uncertain, Unavailable, UncertainError, Warning, WarningKind};
+use crate::uncertain::{Measured, Unavailable, Uncertain, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input (or of its standard deviation, if that is larger).
 const STEP: f64 = 1e-3;
@@ -140,11 +140,7 @@ pub(crate) fn scalar_u<T: Float, const N: usize>(
             warning: None,
         });
     }
-    let f = |a: &[f64; N]| {
-        plain(&a.map(T::from_f64))
-            .ok()
-            .map(|v| [v.to_f64()])
-    };
+    let f = |a: &[f64; N]| plain(&a.map(T::from_f64)).ok().map(|v| [v.to_f64()]);
     let ([s], warning) = std_devs(f, names, &xf, &uf)?;
     Ok(Uncertain {
         value,

@@ -44,6 +44,7 @@ use crate::eos::gas;
 use crate::error::{Error, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
 use crate::mixing::{MIX_WORK, MixParams, Mixture, mixture_params};
+use crate::uncertain::{Measured, Uncertain, UncertainError};
 
 struct Terms<T> {
     params: MixParams<T>,
@@ -256,4 +257,154 @@ pub fn residual_gibbs<T: Float>(
 ) -> Result<T, Error> {
     let s = terms(mix, x, t, p, z, work)?;
     value((s.rt * (z - T::ONE) - (s.params.a * s.log) / s.params.b) - s.rt * s.ln_z_minus_b)
+}
+
+/// `residual_enthalpy` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, residual::residual_enthalpy_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let e = Measured::exact;
+/// let r = residual_enthalpy_u(&mix, &[1.0], e(300.0), e(1e5), Measured::new(0.99, 0.001).unwrap(), &mut [0.0; 128]).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `residual_enthalpy` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `residual_enthalpy`; no separate source.
+pub fn residual_enthalpy_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    p: Measured<T>,
+    z: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let work = core::cell::RefCell::new(work);
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 3]| residual_enthalpy(mix, x, a[0], a[1], a[2], &mut work.borrow_mut()),
+        &["t", "p", "z"],
+        [t, p, z],
+    )
+}
+
+/// `residual_entropy` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, residual::residual_entropy_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let e = Measured::exact;
+/// let r = residual_entropy_u(&mix, &[1.0], e(300.0), e(1e5), Measured::new(0.99, 0.001).unwrap(), &mut [0.0; 128]).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `residual_entropy` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `residual_entropy`; no separate source.
+pub fn residual_entropy_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    p: Measured<T>,
+    z: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let work = core::cell::RefCell::new(work);
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 3]| residual_entropy(mix, x, a[0], a[1], a[2], &mut work.borrow_mut()),
+        &["t", "p", "z"],
+        [t, p, z],
+    )
+}
+
+/// `residual_gibbs` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, residual::residual_gibbs_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let e = Measured::exact;
+/// let r = residual_gibbs_u(&mix, &[1.0], e(300.0), e(1e5), Measured::new(0.99, 0.001).unwrap(), &mut [0.0; 128]).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `residual_gibbs` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `residual_gibbs`; no separate source.
+pub fn residual_gibbs_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    p: Measured<T>,
+    z: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let work = core::cell::RefCell::new(work);
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 3]| residual_gibbs(mix, x, a[0], a[1], a[2], &mut work.borrow_mut()),
+        &["t", "p", "z"],
+        [t, p, z],
+    )
 }
