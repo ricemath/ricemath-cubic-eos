@@ -7,3 +7,4 @@ Added C# and Fortran native size bindings, COBOL replay checks and call document
 Nine gaps are removed by the unchanged checker; C# builds. Running page/generator checks, parity tests and native language replays next.
 Page check required helper notes before the final Technical notes section; corrected. mw-test is incompatible with Rust arguments here, using the same focused cargo test directly.
 Coverage and page checks and self-tests pass; C# format passes. Native builds and language syntax/replay checks are in progress.
+Fortran replay passed 157 rows; COBOL energy replay passed 756 rows and error checks. Fixed an XLL test helper name caught by strict compilation; rerunning the cross build.
