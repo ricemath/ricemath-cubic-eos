@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// Functions that have a section on the function page and no reference rows. A function with
 /// reference rows does not go here. A function that fails its reference rows goes here with
 /// the words "open fault" and the numbers (none now).
-const NOT_IN_REPORT: [(&str, &str); 66] = [
+const NOT_IN_REPORT: [(&str, &str); 77] = [
     (
         "abs",
         "method of the Float number type; checked by property tests, no reference rows",
