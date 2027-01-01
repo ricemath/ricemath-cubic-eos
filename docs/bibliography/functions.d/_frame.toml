@@ -490,3 +490,47 @@ method = "docs/methods/kernel.md#force_scalar_kernel"
 ["ln_phi_shift_batch"]
 kind = "same-as"
 of = "ln_phi_shift"
+
+["pressure_u"]
+kind = "same-as"
+of = "pressure"
+
+["residual_enthalpy_u"]
+kind = "same-as"
+of = "residual_enthalpy"
+
+["residual_entropy_u"]
+kind = "same-as"
+of = "residual_entropy"
+
+["residual_gibbs_u"]
+kind = "same-as"
+of = "residual_gibbs"
+
+["mixture_d2a_dt2_u"]
+kind = "same-as"
+of = "mixture_d2a_dt2"
+
+["wilson_bubble_pressure_u"]
+kind = "same-as"
+of = "wilson_bubble_pressure"
+
+["wilson_dew_pressure_u"]
+kind = "same-as"
+of = "wilson_dew_pressure"
+
+["wilson_bubble_temperature_u"]
+kind = "same-as"
+of = "wilson_bubble_temperature"
+
+["wilson_dew_temperature_u"]
+kind = "same-as"
+of = "wilson_dew_temperature"
+
+["bubble_pressure_u"]
+kind = "same-as"
+of = "bubble_pressure"
+
+["dew_pressure_u"]
+kind = "same-as"
+of = "dew_pressure"

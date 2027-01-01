@@ -1,0 +1,1 @@
+- Add `_u` forms with a standard deviation for `pressure`, `residual_enthalpy`, `residual_entropy`, `residual_gibbs`, `mixture_d2a_dt2`, `bubble_pressure`, `dew_pressure` and the four Wilson saturation functions (slopes by central differences; a corner or a step gives an error). The other 15 functions of the group have a written reason in `docs/number-forms/`.

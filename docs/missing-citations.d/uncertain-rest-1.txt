@@ -1,0 +1,4 @@
+wilson_bubble_pressure_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_bubble_pressure
+wilson_bubble_temperature_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_bubble_temperature
+wilson_dew_pressure_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_dew_pressure
+wilson_dew_temperature_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_dew_temperature
