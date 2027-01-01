@@ -61,15 +61,15 @@ package body Critical_Tests is
           (1
            .. Natural'Max (Ev.Work_Size (Z'Length), C.Work_Size (Z'Length))) :=
           [others => 0.0];
-      Pts     : Ev.Point_Array (1 .. 801);
-      Inc     : Vec (1 .. 801 * Z'Length) := [others => 0.0];
+      Pts     : Ev.Point_Array (1 .. 2401);
+      Inc     : Vec (1 .. 2401 * Z'Length) := [others => 0.0];
       Summary : Ev.Full_Envelope_Summary;
       Fault   : constant Error :=
         Ev.Full_Phase_Envelope
           (Mix,
            Z,
-           Want (1) * 0.7,
-           (1.0 / 32.0, 400),
+           Want (1) * 0.5,
+           (1.0 / 32.0, 1200),
            Scratch,
            Pts,
            Inc,
