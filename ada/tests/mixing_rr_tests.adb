@@ -1006,7 +1006,8 @@ package body Mixing_Rr_Tests is
             Kb : constant N.Real_Array := [0.0, 1.0E-4, 1.0E-4, 0.0];
             No : constant N.Real_Array (1 .. 0) := [];
          begin
-            Check (abs (Kij_Value (Ka, Kb, No, 2, 0, 1, 300.0) - 0.13) < 1.0E-12);
+            Check
+              (abs (Kij_Value (Ka, Kb, No, 2, 0, 1, 300.0) - 0.13) < 1.0E-12);
             Check (Kij_Value (Ka, Kb, No, 2, 2, 0, 300.0) = 0.0);
             Check (Kij_Value (No, No, No, 2, 0, 1, 300.0) = 0.0);
          end;
