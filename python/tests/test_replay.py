@@ -207,7 +207,6 @@ def replay_line(line: Line) -> tuple[int, list[int], str]:
             got.extend(args[item])  # type: ignore[arg-type,index]
         else:
             got.extend(flat.get(type(returned), lambda r: [r])(returned))
-    got = [float(v) for v in got]
     return 0, [struct.unpack(">Q", struct.pack(">d", v))[0] for v in got], "-"
 
 

@@ -41,7 +41,7 @@ class L:
 
     def __sub__(self, other: object) -> "L":
         """Subtract a plain number: the derivatives stay."""
-        return L(self.val - float(other), dict(self.d))
+        return L(self.val - float(other), self.d.copy())
 
     def __rmul__(self, g: float) -> "L":
         """Scale the value and every derivative by `g`."""

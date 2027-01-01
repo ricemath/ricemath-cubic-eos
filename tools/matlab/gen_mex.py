@@ -104,8 +104,10 @@ def adapter(name: str, args: list, *, single: bool) -> str:
     if output:
         fields = ["count", "z"] if output == "roots" else ["a", "b"]
         quoted = ", ".join(f'"{f}"' for f in fields)
-        lines.append(f"    const char *fields[] = {{{quoted}}};")
-        lines.append("    mxArray *out = mxCreateStructMatrix(1, 1, 2, fields);")
+        lines.extend((
+            f"    const char *fields[] = {{{quoted}}};",
+            "    mxArray *out = mxCreateStructMatrix(1, 1, 2, fields);",
+        ))
         for field in fields:
             size = 3 if field == "z" else 1
             lines.append(f"    mxArray *{field} = mxCreateNumericMatrix(1, {size}, cls, mxREAL);")
