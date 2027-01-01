@@ -282,7 +282,7 @@ int main(int argc, char **argv) {
         check(e_load_case(2, &c));
         size_t n = e_mix(&c, RM_CUBICEOS_FAMILY_PR, values);
         XLOPER12 input = operand(values, n, cells);
-        XLOPER12 *valid = validate(&input);
+        const XLOPER12 *valid = validate(&input);
         check(valid->xltype == xltypeNum && valid->val.num == 0.0);
         cells[0].val.num = 9.0;
         check(validate(&input)->xltype == xltypeErr);

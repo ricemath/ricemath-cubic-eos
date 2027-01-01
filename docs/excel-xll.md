@@ -34,6 +34,11 @@ large sheets; no performance ratio is promised. Both routes register the same na
 
 ## Functions
 
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `CUBICEOS.MIXTURE_CHECK` | mixture range | 0 on success; cell error on invalid mixture |
+| `CUBICEOS.VERSION` | none | native library version text |
+
 All calculations use double precision. Arguments in the table are positional. The
 [C header](../capi/include/ricemath_cubiceos.h) describes the underlying C functions;
 every C name below has prefix `rm_cubiceos_`. There is no component database.
