@@ -23,6 +23,7 @@ from pyrmathcubiceos._functions import (
     Roots,
 )
 from pyrmathcubiceos._native import LibraryNotFoundError
+from pyrmathcubiceos._number_forms import _install
 from pyrmathcubiceos._uncertain import NearLimitWarning, UncertainRoots, UncertainTuple
 
 PUBLIC.update(_energy.build())
@@ -289,3 +290,6 @@ __all__ = [
     "z_roots",
     "z_roots_f32",
 ]
+
+# Dispatch plain inputs through the selected backend and retain explicit f32 aliases.
+globals().update(_install(_IMPL, _LAYER))

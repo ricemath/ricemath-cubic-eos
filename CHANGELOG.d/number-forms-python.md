@@ -1,0 +1,1 @@
+- Python functions select native f32 or checked scalar ratio forms from their input types, preserve plain backend results, and return Fraction for exact results.

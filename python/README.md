@@ -2826,10 +2826,41 @@ Python raises `TypeError` or `ValueError` as usual for a wrong argument type or 
 
 ## Number types
 
-- You can give numbers as Python `int` or `float`.
-- The functions without a suffix calculate in 64-bit floating point.
-- The `_f32` functions calculate in 32-bit floating point. Their results are Python `float` values.
-- A Python function gives the same bits as the Rust function of the same name.
+Use the same function name for Python floats, integers, fractions and NumPy `float32` values.
+All Python floats use the existing 64-bit calculation and give the same result bits as before.
+When every real input is a NumPy `float32`, the call uses the native 32-bit calculation.
+The package does not import NumPy. Existing explicit `_f32` names remain available.
+
+A scalar call with integers or `fractions.Fraction` values uses the ratio form where available.
+An exact result is a `Fraction`; a rounded result is a Python float or the existing result record.
+When a Python float is mixed with an integer or fraction, the call uses 64-bit floating point.
+Each integer must be exactly representable in that format; `2**53 + 1` raises an error.
+An exact scalar calculation can keep that integer if its inputs and result fit the signed
+64-bit numerator and denominator of the binding. A zero denominator is refused.
+Booleans are refused as real inputs. Out-of-range 32-bit inputs raise a numeric error.
+
+```python
+from fractions import Fraction
+import pyrmathcubiceos as eos
+
+print(eos.alpha(eos.Family.PR, 0.0, 1.0))
+print(eos.alpha(eos.Family.PR, 0, 1))
+print(eos.ln_phi_shift(Fraction(0), 300, 100000))
+```
+
+```text
+1.0
+1.0
+0
+```
+
+With NumPy already imported, `eos.alpha(eos.Family.PR, numpy.float32(0), numpy.float32(1))`
+returns `1.0` through the 32-bit calculation.
+
+Arrays and structures retain the storage types of the present binding. Their 32-bit calls
+remain available; their ratio and integer forms need ratio storage that this binding does not
+provide. The [form coverage table](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/python-number-form-coverage.md)
+names each unavailable form and its reason, including helpers with no Python entry point.
 
 ## Accuracy
 

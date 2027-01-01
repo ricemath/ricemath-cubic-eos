@@ -19,7 +19,7 @@ from types import GenericAlias, ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
-FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
+FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64")
 RECORDS = {"mix": "Mixture", "comp": "Component"}  # an argument of this name is a record
 FIELDS = {  # each field of an entry and its type
     "function": str,
