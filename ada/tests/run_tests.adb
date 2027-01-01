@@ -199,7 +199,7 @@ procedure Run_Tests is
             Flash_Stable_Tests.Replay_F32'Access));
       Result.Add_Test
         (Ge_Caller.Create
-           ("Given GE rows, when replayed, then parameters and fugacities agree",
+           ("Given GE rows, when replayed, then bounds hold",
             Ge_Tests.Replay'Access));
       Result.Add_Test
         (Ge_Caller.Create

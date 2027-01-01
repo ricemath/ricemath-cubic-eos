@@ -108,6 +108,114 @@ package body Ricemath_Cubic_Eos.Mixing_Ge is
              then Ops.Sqrt (Ai (I)) * Ops.Sqrt (Ai (J))
              else
                0.5 * ((Bi (I) - Ai (I) / Rtemp) + (Bi (J) - Ai (J) / Rtemp))));
+      function Check_Inputs return Error;
+      function Check_Inputs return Error is
+      begin
+         if Method /= Vdw then
+            if not Ops.Is_Finite (Ge) then
+               return Invalid ("ge", "must be finite");
+            elsif Ln_Gamma'Length /= Count then
+               return
+                 Invalid ("ln_gamma", "needs one entry for each component");
+            end if;
+            for V of Ln_Gamma loop
+               if not Ops.Is_Finite (V) then
+                  return Invalid ("ln_gamma", "must be finite");
+               end if;
+            end loop;
+         end if;
+         if Work'Length / 4 < Count then
+            return Invalid ("work", "the slice is too short");
+         end if;
+         return Done;
+      end Check_Inputs;
+      function Calculate return Error;
+      function Calculate return Error is
+      begin
+         D := (if Method = Vdw then 0.0 else -Ge / L);
+         for I in 1 .. Count loop
+            B := B + Fraction (I) * Bi (I);
+            D := D + Fraction (I) * Ai (I) / Bi (I);
+            for J in 1 .. Count loop
+               if Method /= Huron_Vidal then
+                  declare
+                     K : constant Real :=
+                       M.Kij_Value (Ka, Kb, Kc, Count, I - 1, J - 1, T);
+                  begin
+                     if not Ops.Is_Finite (K) or else K >= 1.0 then
+                        return
+                          Invalid ("kij", "k_ij(t) must be finite and < 1");
+                     end if;
+                  end;
+                  Q := Q + Fraction (I) * Fraction (J) * Cross (I, J);
+               end if;
+            end loop;
+         end loop;
+         if Method = Wong_Sandler then
+            D := D / Rtemp;
+            if not Ops.Is_Finite (D) or else D = 1.0 then
+               return E.Nonfinite;
+            end if;
+            B := Q / (1.0 - D);
+            A := D * B * Rtemp;
+         else
+            A := (if Method = Vdw then Q else B * D);
+         end if;
+         if not Ops.Is_Finite (A)
+           or else not Ops.Is_Finite (B)
+           or else A <= 0.0
+           or else B <= 0.0
+         then
+            return E.Nonfinite;
+         end if;
+         return Done;
+      end Calculate;
+      function Partials return Error;
+      function Partials return Error is
+      begin
+         for I in 1 .. Count loop
+            declare
+               Ab : Real := 0.0;
+               Bb : Real := Bi (I);
+            begin
+               if Method = Vdw then
+                  for J in 1 .. Count loop
+                     Ab :=
+                       Ab
+                       + Fraction (J)
+                         * (Cross (I, J) + Cross (I => J, J => I));
+                  end loop;
+               else
+                  declare
+                     Di : constant Real :=
+                       Ai (I)
+                       / Bi (I)
+                       - Rtemp * Ln_Gamma (Ln_Gamma'First + I - 1) / L;
+                     Qi : Real := -Q;
+                  begin
+                     if Method = Wong_Sandler then
+                        for J in 1 .. Count loop
+                           Qi :=
+                             Qi
+                             + Fraction (J)
+                               * (Cross (I, J) + Cross (I => J, J => I));
+                        end loop;
+                        Bb := B + (Qi - B * (1.0 - Di / Rtemp)) / (1.0 - D);
+                        Ab := Di * B + Rtemp * D * Bb;
+                     else
+                        Ab := Bi (I) * D + B * Di;
+                     end if;
+                  end;
+               end if;
+               if not Ops.Is_Finite (Ab) or else not Ops.Is_Finite (Bb) then
+                  return E.Nonfinite;
+               end if;
+               Work (Work'First + I - 1) := Ab;
+               Work (Work'First + Count + I - 1) := Bb;
+            end;
+         end loop;
+         return Done;
+      end Partials;
    begin
       Params := (0.0, 0.0, 0.0);
       if Sum.Kind /= Success then
@@ -121,96 +229,27 @@ package body Ricemath_Cubic_Eos.Mixing_Ge is
             return Fault;
          end if;
       end;
-      if Method /= Vdw then
-         if not Ops.Is_Finite (Ge) then
-            return Invalid ("ge", "must be finite");
-         elsif Ln_Gamma'Length /= Count then
-            return Invalid ("ln_gamma", "needs one entry for each component");
+      declare
+         Fault : constant Error := Check_Inputs;
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
          end if;
-         for V of Ln_Gamma loop
-            if not Ops.Is_Finite (V) then
-               return Invalid ("ln_gamma", "must be finite");
-            end if;
-         end loop;
-      end if;
-      if Work'Length / 4 < Count then
-         return Invalid ("work", "the slice is too short");
-      end if;
-      D := (if Method = Vdw then 0.0 else -Ge / L);
-      for I in 1 .. Count loop
-         B := B + Fraction (I) * Bi (I);
-         D := D + Fraction (I) * Ai (I) / Bi (I);
-         for J in 1 .. Count loop
-            if Method /= Huron_Vidal then
-               declare
-                  K : constant Real :=
-                    M.Kij_Value (Ka, Kb, Kc, Count, I - 1, J - 1, T);
-               begin
-                  if not Ops.Is_Finite (K) or else K >= 1.0 then
-                     return Invalid ("kij", "k_ij(t) must be finite and < 1");
-                  end if;
-               end;
-               Q := Q + Fraction (I) * Fraction (J) * Cross (I, J);
-            end if;
-         end loop;
-      end loop;
-      if Method = Wong_Sandler then
-         D := D / Rtemp;
-         if not Ops.Is_Finite (D) or else D = 1.0 then
-            return E.Nonfinite;
+      end;
+      declare
+         Fault : constant Error := Calculate;
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
          end if;
-         B := Q / (1.0 - D);
-         A := D * B * Rtemp;
-      else
-         A := (if Method = Vdw then Q else B * D);
-      end if;
-      if not Ops.Is_Finite (A)
-        or else not Ops.Is_Finite (B)
-        or else A <= 0.0
-        or else B <= 0.0
-      then
-         return E.Nonfinite;
-      end if;
-      for I in 1 .. Count loop
-         declare
-            Ab : Real := 0.0;
-            Bb : Real := Bi (I);
-         begin
-            if Method = Vdw then
-               for J in 1 .. Count loop
-                  Ab :=
-                    Ab
-                    + Fraction (J) * (Cross (I, J) + Cross (I => J, J => I));
-               end loop;
-            else
-               declare
-                  Di : constant Real :=
-                    Ai (I)
-                    / Bi (I)
-                    - Rtemp * Ln_Gamma (Ln_Gamma'First + I - 1) / L;
-                  Qi : Real := -Q;
-               begin
-                  if Method = Wong_Sandler then
-                     for J in 1 .. Count loop
-                        Qi :=
-                          Qi
-                          + Fraction (J)
-                            * (Cross (I, J) + Cross (I => J, J => I));
-                     end loop;
-                     Bb := B + (Qi - B * (1.0 - Di / Rtemp)) / (1.0 - D);
-                     Ab := Di * B + Rtemp * D * Bb;
-                  else
-                     Ab := Bi (I) * D + B * Di;
-                  end if;
-               end;
-            end if;
-            if not Ops.Is_Finite (Ab) or else not Ops.Is_Finite (Bb) then
-               return E.Nonfinite;
-            end if;
-            Work (Work'First + I - 1) := Ab;
-            Work (Work'First + Count + I - 1) := Bb;
-         end;
-      end loop;
+      end;
+      declare
+         Fault : constant Error := Partials;
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
       Params := (A, B, 0.0);
       return Done;
    end Ge_Params;
