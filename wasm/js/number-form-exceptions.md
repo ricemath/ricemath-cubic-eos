@@ -38,3 +38,10 @@
 - `family`: binding combines registry methods; use its existing f32 namespace.
 - `value`: binding combines registry methods; use its existing f32 namespace.
 - `value`: binding combines registry methods; use its existing f32 namespace.
+- `m_factor_batch`: the existing JavaScript binding has no separate method.
+- `alpha_batch`: the existing JavaScript binding has no separate method.
+- `ln_phi_shift_batch`: the existing JavaScript binding has no separate method.
+- `vdw_asym_params`: the existing JavaScript binding has no separate method.
+- `huron_vidal_params`: the existing JavaScript binding has no separate method.
+- `wong_sandler_params`: the existing JavaScript binding has no separate method.
+- `ln_phi_ge`: the existing JavaScript binding has no separate method.

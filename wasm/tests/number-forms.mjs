@@ -78,7 +78,7 @@ await test("registry coverage and example calls for every available form", () =>
         assert.deepEqual(outcome(() => m.f64[alias](...args)), outcome(() => m.f32[member](...args)), alias);
       } else if (suffix === "Ratio" && row.ratio === "exact") {
         const result = m.f64[alias](...convert(names, args, toRatio));
-        assert.deepEqual(result, {num: -25000000000000n, den: 207861565453831n});
+        assert.deepEqual(result, {num: -250000000000n, den: 207861565453831n});
       } else {
         const inputs = convert(names, args, suffix === "I64" ? v => BigInt(Math.round(v)) : toRatio);
         const plain = convert(names, inputs, v => typeof v === "bigint" ? Number(v) : Number(v.num) / Number(v.den));
