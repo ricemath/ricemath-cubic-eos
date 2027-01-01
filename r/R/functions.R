@@ -345,3 +345,7 @@ phase_envelope_with_options <- function(mixture, z, t, branch, step, npoints) {
 full_phase_envelope <- function(mixture, z, t, step, npoints) {
   .rm_result(.Call(C_rm_r_full_phase_envelope, mixture, z, t, step, npoints))
 }
+
+version <- function() {
+  .Call(C_rm_r_version)
+}

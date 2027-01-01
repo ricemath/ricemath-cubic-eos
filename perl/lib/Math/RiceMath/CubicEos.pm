@@ -64,6 +64,10 @@ my @TABLE = (
     [ 'mixture_z_alpha',        'm v v r r p',   'mix forms x t p phase',     'r' ],
     [ 'mixture_ln_phi_alpha',   'm v v r r p O', 'mix forms x t p phase out', 'vec' ],
     [ 'pt_flash_stable',        'm v r r o O',   'mix z t p x y',             'flash' ],
+    [ 'mixture_check', 'm', 'mix', 'none' ],
+    [ 'kij_value', 'n K n n r', 'n kij i j t', 'r' ],
+    [ 'ge_params', 'f f C K v r r v', 'method family comps kij x t ge ln_gamma', 'pair' ],
+    [ 'ge_ln_phi', 'f f C K v r r p r v O', 'method family comps kij x t p phase ge ln_gamma out', 'vec' ],
 );
 my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
 my %NUMBER     = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
@@ -116,6 +120,20 @@ my %MARSHAL = (
         my ( $call, $v ) = @_;
         return ( _ptr( $call, join q{}, map { _component( $call, $_ ) } @{$v} ), scalar @{$v} );
     },
+    K => sub {
+        my ( $call, $k ) = @_;
+        my @v = map { $k->{$_} // [] } qw( a b c );
+        my $n = 0;
+        for my $v (@v) { $n = @{$v} if @{$v} > $n; }
+        croak 'kij arrays must be empty or have equal lengths'
+            if grep { @{$_} && @{$_} != $n } @v;
+        return ( ( map { _ptr( $call, pack "$call->{fmt}*", @{$_} ? @{$_} : (0) x $n ) } @v ), $n );
+    },
+    n => sub {
+        my ( undef, $v ) = @_;
+        croak 'index must be a nonnegative integer' if $v < 0 || int($v) != $v;
+        return int $v;
+    },
     m => \&_mixture,
     v => \&_vector,
     w => \&_vector,
@@ -147,6 +165,7 @@ sub _result {
     for my $o ( @{ $call->{outs} } ) {
         @{ $o->[0] } = unpack "$call->{fmt}*", $call->{keep}[ $o->[1] ];
     }
+    return if $out eq 'none';
     if ( $out eq 'pair' ) { return [ unpack "$call->{fmt}*", $call->{keep}[ $call->{scalar} ] ] }
     if ( $out eq 'vec' )  { return $call->{outs}[0][0] }
     if ( $out eq 'flash' ) {
@@ -168,7 +187,7 @@ sub _new_out {
         $call->{scalar} = $#{ $call->{keep} };
         return $ptr;
     }
-    return if $out eq 'xy' || $out eq 'vec';
+    return if $out eq 'xy' || $out eq 'vec' || $out eq 'none';
     return Math::RiceMath::CubicEos::FFI::record_class( $out, $is_f32 )->new;
 }
 
@@ -358,6 +377,7 @@ sub _make {
 for my $row (@TABLE) {
     my ( $name, $kinds, $arg_names, $out ) = @{$row};
     for my $is_f32 ( 0, 1 ) {
+        next if $is_f32 && $name =~ /\A(?:mixture_check|kij_value|ge_params|ge_ln_phi)\z/xms;
         my $public = $name . ( $is_f32 ? '_f32' : q{} );
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
         *{$public} = _make( $name, $kinds, $arg_names, $out, $is_f32 );

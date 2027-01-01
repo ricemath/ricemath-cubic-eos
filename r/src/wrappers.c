@@ -1353,6 +1353,10 @@ SEXP rm_r_full_phase_envelope(SEXP a_mixture, SEXP a_z, SEXP a_t, SEXP a_step, S
   return res;
 }
 
+SEXP rm_r_version(void) {
+  return mkString(rm_cubiceos_version());
+}
+
 static int32_t prop_m_factor(const double *ex, const double *v, const double *s,
                            const double *c, double *ov, double *os, double *og,
                            int32_t *note, rm_cubiceos_error_detail *d) {
@@ -1613,6 +1617,7 @@ static const R_CallMethodDef call_methods[] = {
   {"rm_r_phase_envelope", (DL_FUNC)&rm_r_phase_envelope, 4},
   {"rm_r_phase_envelope_with_options", (DL_FUNC)&rm_r_phase_envelope_with_options, 6},
   {"rm_r_full_phase_envelope", (DL_FUNC)&rm_r_full_phase_envelope, 5},
+  {"rm_r_version", (DL_FUNC)&rm_r_version, 0},
   {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
   {"rm_r_note_text", (DL_FUNC)&rm_r_note_text, 1},
   {NULL, NULL, 0}
