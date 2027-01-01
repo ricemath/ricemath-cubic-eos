@@ -95,3 +95,19 @@ func TestKijValue(t *testing.T) {
 	_, err = KijValue(2, []float64{0.1, 0, 0, 0}, nil, nil, 0, 1, 300)
 	require(t, errors.As(err, &bad) && bad.Name == "kij_a", err)
 }
+
+// Given generated mixing-rule rows, when GeLnPhi runs, then all three outputs match.
+func TestGeLnPhiReplay(t *testing.T) {
+	for _, row := range dataTable(t, "mixing_ge.tsv").Rows {
+		if row[0] != "ln_phi_ge" { continue }
+		f := family(number(row[1]))
+		comps, k := geInputs[float64](int(number(row[2])), f)
+		x1, temp, p := number(row[5]), number(row[3]), number(row[4])
+		method := map[string]GeMethod{"vdw": GeVdwAsym, "hv": GeHuronVidal, "ws": GeWongSandler}[row[6]]
+		ge := GasConstant * temp * geMargules * x1 * (1-x1)
+		lng := []float64{geMargules*(1-x1)*(1-x1), geMargules*x1*x1}
+		out := make([]float64, 2)
+		z, err := GeLnPhi(method, f, comps, k, []float64{x1, 1-x1}, temp, p, PhaseVapor, ge, lng, out)
+		require(t, err == nil && geClose(out[0], number(row[7])) && geClose(out[1], number(row[8])) && geClose(z, number(row[9])), row, out, z, err)
+	}
+}
