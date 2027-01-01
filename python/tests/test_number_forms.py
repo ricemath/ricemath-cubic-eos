@@ -1,14 +1,17 @@
 """Type-directed scalar forms and preservation of the selected numeric backend."""
 
 import csv
+import dataclasses
 import inspect
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathcubiceos as eos
 import pytest
 from pyrmathcubiceos._number_forms_data import SPECS
+from test_replay import SPEC, build_arguments, load_lines
 
 
 def test_rounded_integer_rejects_loss() -> None:
@@ -111,3 +114,40 @@ def test_no_numpy_import(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delitem(sys.modules, "numpy", raising=False)
     assert eos.alpha(eos.Family.PR, 0.2, 1.0) == 1.0
     assert "numpy" not in sys.modules
+
+
+def test_all_native_forms_dispatch_from_fixture_examples() -> None:
+    """Given native fixture examples, when inputs are float32, then each plain name uses f32."""
+    np = pytest.importorskip("numpy")
+    lines, _ = load_lines()
+    seen = set()
+    for line in lines:
+        if line.precision != "f32" or line.status or line.name in seen:
+            continue
+        seen.add(line.name)
+        original = build_arguments(line.name, line.args)
+        narrowed = [_narrow(value, np.float32) for value in original]
+        got = getattr(eos, line.name)(*narrowed)
+        expected = getattr(eos, line.name + "_f32")(*original)
+        assert got == expected, line.name
+        for field in SPEC[line.name][1]:
+            if isinstance(field, int):
+                assert narrowed[field] == original[field], (line.name, field)
+    assert seen == set(SPEC)
+
+
+def _narrow(value: object, convert: Callable) -> object:
+    """Preserve records and codes while narrowing every real fixture input."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return dataclasses.replace(
+            value,
+            **{
+                field.name: _narrow(getattr(value, field.name), convert)
+                for field in dataclasses.fields(value)
+            },
+        )
+    if isinstance(value, list):
+        return [_narrow(item, convert) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_narrow(item, convert) for item in value)
+    return convert(value) if isinstance(value, float) else value
