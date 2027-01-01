@@ -120,6 +120,8 @@ Not in Java: `rm_cubiceos_error_kind` and `rm_cubiceos_error_kind_name`. They tu
 
 Not in Java: `rm_cubiceos_ph_flash_f32`, `rm_cubiceos_ps_flash_f32`, `rm_cubiceos_critical_point_f32`, `rm_cubiceos_critical_point_from_f32`, `rm_cubiceos_phase_envelope_f32`, `rm_cubiceos_phase_envelope_with_options_f32`, `rm_cubiceos_full_phase_envelope_f32` and `rm_cubiceos_phase_envelope_size`. The Java methods `phFlash`, `psFlash`, `criticalPoint`, `criticalPointFrom`, `phaseEnvelope`, `phaseEnvelopeWithOptions` and `fullPhaseEnvelope` take `double` only, so the `_f32` form has no method. The methods size their own buffers, so `rm_cubiceos_phase_envelope_size` has no method.
 
+Not in Java: `rm_cubiceos_alpha_derivs_ratio`, `rm_cubiceos_alpha_derivs_i64`, `rm_cubiceos_m_factor_ratio`, `rm_cubiceos_m_factor_i64`, `rm_cubiceos_alpha_ratio`, `rm_cubiceos_alpha_i64`, `rm_cubiceos_z_roots_ratio`, `rm_cubiceos_z_roots_i64`, `rm_cubiceos_ln_phi_shift_ratio`, `rm_cubiceos_ln_phi_shift_i64`: the forms of this language come with its own task.
+
 ## Uncertainty
 
 See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use this and what the standard deviation means.
@@ -1049,4 +1051,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in Java: `rm_cubiceos_alpha_derivs_ratio`, `rm_cubiceos_alpha_derivs_i64`, `rm_cubiceos_m_factor_ratio`, `rm_cubiceos_m_factor_i64`, `rm_cubiceos_alpha_ratio`, `rm_cubiceos_alpha_i64`, `rm_cubiceos_z_roots_ratio`, `rm_cubiceos_z_roots_i64`, `rm_cubiceos_ln_phi_shift_ratio`, `rm_cubiceos_ln_phi_shift_i64`: the forms of this language come with its own task.
