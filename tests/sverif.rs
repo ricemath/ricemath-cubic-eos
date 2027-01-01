@@ -2037,7 +2037,7 @@ fn replay_rejects_nonzero_for_zero_reference() {
     });
 }
 
-/// Given the historical open findings, every no/SKIPPED statement has a repair or limit entry.
+/// Given the current report, its open rows exactly match the ledger and determine its grade.
 #[test]
 fn followup_ledger_covers_open_report_rows() {
     let report = include_str!("../docs/sverif/report.md");
@@ -2046,21 +2046,44 @@ fn followup_ledger_covers_open_report_rows() {
         .split("## Repair evidence from CUBICEOS-SVERIF-FIX-OPEN-FINDINGS")
         .nth(1)
         .unwrap();
-    let mut count = 0;
-    for line in report
+    let open: std::collections::BTreeSet<_> = report
         .lines()
-        .filter(|l| l.contains("| no |") || l.contains("| SKIPPED |"))
-    {
-        let id = line.split('|').nth(1).unwrap().trim();
-        assert!(
-            ledger.lines().any(|l| l.starts_with(&format!("| {id} |"))),
-            "unaccounted finding: {id}"
-        );
-        count += 1;
-    }
-    assert!(count > 20);
+        .filter(|l| l.starts_with("| D") && (l.contains("| no |") || l.contains("| SKIPPED |")))
+        .map(|l| l.split('|').nth(1).unwrap().trim())
+        .collect();
+    let recorded: Vec<_> = ledger
+        .lines()
+        .filter(|l| l.starts_with("| D"))
+        .map(|l| l.split('|').nth(1).unwrap().trim())
+        .collect();
+    assert!(!open.is_empty());
+    assert_eq!(
+        open.len(),
+        recorded.len(),
+        "duplicate or missing ledger row"
+    );
+    assert_eq!(
+        open,
+        recorded.into_iter().collect(),
+        "stale open-row ledger"
+    );
     for id in ["F1", "F2", "F3", "F4"] {
         assert!(ledger.contains(id), "unaccounted finding: {id}");
     }
     assert!(ledger.contains("remains open") && ledger.contains("cannot be closed"));
+    let grade = report
+        .lines()
+        .filter(|l| l.starts_with('F') && l.contains(" — ") && !l.contains(" — closed"))
+        .map(|l| l.split(" — ").nth(1).unwrap())
+        .inspect(|g| assert!(matches!(*g, "A" | "B" | "C" | "D")))
+        .max()
+        .unwrap_or("A");
+    assert!(
+        report
+            .lines()
+            .last()
+            .unwrap()
+            .starts_with(&format!("SVERIF: {grade} "))
+    );
+    assert!(followups.contains(&format!("Grade {grade} remains")));
 }

@@ -19,6 +19,7 @@ with Flash_Stable_Tests;
 with Flash_Energy_Tests;
 with Critical_Tests;
 with Envelope_Tests;
+with Ge_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -41,6 +42,7 @@ procedure Run_Tests is
    package Mix_Sat_Caller is new AUnit.Test_Caller (Mix_Saturation_Tests.Test);
    package Pure_Sat_Caller is new
      AUnit.Test_Caller (Pure_Saturation_Tests.Test);
+   package Ge_Caller is new AUnit.Test_Caller (Ge_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -195,6 +197,18 @@ procedure Run_Tests is
         (Fl_Stable_Caller.Create
            ("Given f32 stable flash rows, when replayed, bounds hold",
             Flash_Stable_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (Ge_Caller.Create
+           ("Given GE rows, when replayed, then bounds hold",
+            Ge_Tests.Replay'Access));
+      Result.Add_Test
+        (Ge_Caller.Create
+           ("Given invalid GE inputs, when called, then errors name inputs",
+            Ge_Tests.Invalid_Inputs'Access));
+      Result.Add_Test
+        (Envelope_Caller.Create
+           ("Given bad full-envelope inputs, when called, then errors return",
+            Envelope_Tests.Full_Invalid_Inputs'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

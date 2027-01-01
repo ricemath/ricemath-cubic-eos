@@ -1,0 +1,1 @@
+- Ada: add `Mixing.Kij_Value` (the `kij_value` form `A + B*T + C/T`) with a test; add coverage rows for `mixture_check` and `phase_envelope_size`.
