@@ -4,3 +4,4 @@ Record reproducible evidence, preserve source limits, and update the grade witho
 Run focused verification checks; the factory owns the full gate run.
 Read the prior report and repair ledger; fresh vectors and new binding tests need reruns, while documentation and full comparison audits remain explicitly incomplete. Started focused Rust checks.
 Focused baseline passed: sverif 52 tests, C witness 4 tests, Go pure package tests, fixture/spec/basic checks, and binding documentation inventory. Inventory confirms 787 fresh rows per precision but fresh stability rows cover only SRK/PR; checking generator reproducibility next.
+Updated report statements from measured checks: closed six numerical/property/binding rows; retained B for 18 incomplete or skipped statements including the current-head factory gate. Replacing the obsolete historical follow-ups with current open work and an exact ledger check.
