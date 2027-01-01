@@ -279,6 +279,10 @@ def self_test() -> int:
     ]
     short, left_out = shorten(text, {RUST})
     errors += [f"rust scope leaves out {t}" for t in left_out if CORE.match(t)]
+    kept_titles = [t for t, _ in sections(text) if t and t not in left_out]
+    errors += [f"rust scope keeps {t}" for t in kept_titles if language(t)]
+    if not left_out:
+        errors.append("rust scope leaves out no language step")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
