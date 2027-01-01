@@ -17,7 +17,7 @@
 | D1.15 | SKIPPED | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. |
 | D1.16 | yes | Recheck 2: F3 closed. PLAN.md scope cuts no longer defer stability or saturation; tests/sverif.rs root_docs_and_plan_match_module_only_exports passes. |
 | D1.17 | yes | python3 -I tools/check_specs.py: 21 specs, 59 functions, 97 implemented, all consistent (recheck 5). |
-| D1.18 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe and selects no_std; Float uses libm; gate checks host and thumb builds. Accuracy table explicitly limits measurements to fixtures. |
+| D1.18 | yes | Recheck 5: cargo check --offline --locked -j 2 --no-default-features exits 0. Dependencies are libm and the owner-authorized num_core; src/lib.rs selects no_std and forbids unsafe without simd. Accuracy claims in PLAN.md are explicitly fixture-limited. |
 | D2.1 | no | F2: fresh_f64/f32 and pure_parameter_properties_f64/f32 pass. Constants have four family inputs, exhaustively replayed rather than novel. Fresh scalar sampling still lacks a complete range-end matrix for every component field. |
 | D2.2 | no | F2: fresh_f64/f32 and fresh_core_vector_coverage pass: 31 mixture_params rows per type include all sampled scalar/cross-sum outputs. Full fresh coverage of each scalar range end remains unproved. |
 | D2.3 | no | F2: fresh_f64/f32, fresh_core_vector_coverage and root_transitions_f64/f32 pass; 10 z_roots and 5 z_phase rows per type. Sampled root counts/elements are complete; full fresh range-end coverage remains unproved. |
@@ -94,11 +94,11 @@
 | D6.4 | yes | Recheck: F1 closed. src/eos.rs and src/wilson.rs module docs state the D45 rule (published coefficient formulas in f64, rounded once to T); tests/sverif.rs published_coefficients_round_once runs without ignore and passes. |
 | D6.5 | no | F2: current binding-doc-audit.md records missing adjacent examples. The audit does not execute examples or track example use of every public item; a complete per-item execution matrix remains open. |
 | D6.6 | yes | Recheck 2: F3 closed. PLAN.md scope cuts and src/lib.rs root docs agree with the module exports; tests/sverif.rs root_docs_and_plan_match_module_only_exports passes. |
-| D6.7 | yes | Cargo.toml: libm only; src/lib.rs forbids unsafe and selects no_std; Float uses libm; gate checks host and thumb builds. Accuracy table explicitly limits measurements to fixtures. |
+| D6.7 | yes | Recheck 5: cargo check --offline --locked -j 2 --no-default-features exits 0. Dependencies are libm and the owner-authorized num_core; src/lib.rs selects no_std and forbids unsafe without simd. Accuracy claims in PLAN.md are explicitly fixture-limited. |
 | D7.1 | yes | Recheck: F4 closed. tools/oracle/formulas.py vector_cached passes (t,p) as one tuple; tests/sverif.rs oracle_ln_phi_routes_agree_off_root ran routes O and S with mpmath installed (no SKIPPED line): 4 fixture rows bit-equal on the root, relative O/S difference at most 1e-40 on and off the root. References do not call Rust. |
 | D7.2 | no | F2: fresh_bounds_do_not_widen_fixture_bounds and replay_rejects_nonzero_for_zero_reference pass. This checks fresh per-function fixture ceilings and exact-zero rejection, not every numeric comparison in every spec test or row-specific scale. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
-| D7.4 | yes | Recheck 5: mw-test --full tests/sverif.rs tests/replay_guard.rs exits 0; sverif has 52 passed, 0 failed, 0 ignored before documentation updates. oracle_ln_phi_routes_agree_off_root executes with installed mpmath; no missing-reference skip. |
+| D7.4 | yes | Recheck 5: mw-test --full tests/sverif.rs tests/replay_guard.rs exits 0; sverif has 52 passed, 0 failed, 0 ignored on the initial focused run; rerun after documentation/test updates is recorded below. oracle_ln_phi_routes_agree_off_root executes with installed mpmath; no missing-reference skip. |
 | D7.5 | yes | Recheck 5 focused sverif suite takes 1.10 s; C witness suite 0.03 s and Go package 1.892 s. No service access, board reads or Petri changes. |
 | D7.6 | yes | dod.md unchanged: 102 unique statements, 114 lines, dated base header; mandatory worker record acknowledged. |
 | D7.7 | SKIPPED | Current-head full gate is reserved for the factory by this work packet. It was not run in this session; earlier GATE GREEN claims are historical, not evidence for this head. Focused command results are recorded below. |
@@ -128,6 +128,40 @@ The installed reference packages import with `python3 -I`: mpmath 1.3.0, numpy 2
 | `python3 -I tools/check_basics.py` | Exit 0; basics: ok. |
 | `python3 -I tools/sverif/binding_docs.py` | Exit 0; declaration inventory matches; gaps are recorded, not waived. |
 | `python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources` | Expected exit 2; PROVENANCE.md authorizes no external EOS source code. No source is read. |
+
+The fresh generator was rerun without writing any reference file, using the installed
+reference versions. All 1,574 numerical rows and the non-version header lines
+were byte-identical; only the date/version header was excluded. This reruns
+its high-precision agreement assertions without consulting the crate. Reproduce
+that check from the repository root with:
+
+```sh
+python3 -I - <<'PY'
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+s = runpy.run_path('tools/sverif/fresh_points.py')
+g = s['load']('gen_fixtures')
+for name in ('gen_mix_saturation', 'gen_mixing_d2a', 'gen_pure_saturation',
+             'gen_stability', 'gen_wilson_flash', 'gen_wilson_saturation'):
+    s['load'](name)
+p = Path('tests/sverif/generated/fresh_points.tsv').resolve()
+original = p.read_text()
+def check(path, text, *args, **kwargs):
+    assert path.resolve() == p
+    assert text.splitlines()[1:] == original.splitlines()[1:]
+    print('Fresh regeneration: 1574 numerical rows byte-identical; header versions excluded')
+    return len(text)
+with patch.object(Path, 'write_text', check):
+    s['generate'](g, '2026-12-31')
+PY
+```
+
+Additional focused checks: `mw-test --full tests/eos.rs` exits 0 (6 passed,
+0 failed/ignored, 0.16 s); `cargo check --offline --locked -j 2
+--no-default-features` exits 0. The current-ledger regression test checks exact
+set equality and absence of duplicate open rows, replacing its historical
+minimum-row count, and derives the final grade from the open findings.
 
 The lowest grade of the open findings is B (F2). Source limits remain explicit; passing sampled checks do not prove an untested boundary or documentation claim.
 
