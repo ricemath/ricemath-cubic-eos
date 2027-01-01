@@ -96,3 +96,11 @@ test("a line with the old repository name fails and the error names the line", (
   assert.throws(() => checkLines(bad), error => error.message.includes(`README line ${lines - 1}:`) && error.message.includes(OLD_NAME));
   assert.throws(() => checkLines("[x](docs/wasm.md)"), /does not start with https/);
 });
+
+// Each new form needs an executable example because bigint results cannot use JSON.stringify.
+test("number type examples print their documented results", () => {
+  const found = pairs(part("Number types"), "js");
+  assert.equal(found.length, 1);
+  for (const {code, out} of found)
+    assert.equal(runOnPackage('import { load } from "@ricemath/cubic-eos";\nconst m = await load();\n' + code), out);
+});

@@ -1673,11 +1673,17 @@ use bigint arithmetic and can exceed 64 bits. These forms reject zero temperatur
 the exact volume-shift formula. Units remain SI.
 
 ```js
-console.log(m.f64.alphaF32(2, 0.2, 1)); // 1
-console.log(m.f64.alphaI64(2, 0n, 1n)); // 1
-console.log(m.f64.alphaRatio(2, { num: 1n, den: 5n }, 1n)); // 1
+console.log(m.f64.alphaF32(2, 0.2, 1));
+console.log(m.f64.alphaI64(2, 0n, 1n));
+console.log(m.f64.alphaRatio(2, { num: 1n, den: 5n }, 1n));
 console.log(m.f64.lnPhiShiftRatio({ num: 3n, den: 100000n }, 300n, 100000n));
-// { num: -250000000000n, den: 207861565453831n }
+```
+
+```text
+1
+1
+1
+{ num: -250000000000n, den: 207861565453831n }
 ```
 
 A dash in the number-form registry means that form is unavailable. The following
