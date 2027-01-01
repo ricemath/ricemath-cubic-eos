@@ -54,9 +54,13 @@ stability_test	textbook two-trial test; no source read
 tangent_plane_distance	textbook concept; no source read; derivation not written
 translated_volume	next part
 wilson_bubble_pressure	next part
+wilson_bubble_pressure_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_bubble_pressure
 wilson_bubble_temperature	next part
+wilson_bubble_temperature_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_bubble_temperature
 wilson_dew_pressure	next part
+wilson_dew_pressure_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_dew_pressure
 wilson_dew_temperature	next part
+wilson_dew_temperature_u	algorithm of this crate; no source read; convergence not proved here; uncertainty form uses the same method as wilson_dew_temperature
 wilson_flash	next part
 wilson_k	next part
 wilson_k_propagate	next part

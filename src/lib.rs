@@ -96,6 +96,7 @@ pub mod fugacity;
 pub mod mixing;
 pub mod mixing_ge;
 mod number;
+mod numeric_slope;
 pub mod rachford_rice;
 pub mod residual;
 pub mod roots;

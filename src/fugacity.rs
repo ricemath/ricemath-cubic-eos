@@ -1306,6 +1306,114 @@ pub fn saturation_temperature_u<T: Float>(
     saturation_temperature_propagate(family, x, u, None).map(|r| r.output)
 }
 
+/// `bubble_pressure` for a measured temperature; the mixture and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences. A slope that is not single and
+/// finite gives an error and never a wrong number.
+///
+/// # Usage
+///
+/// Use this when `t` has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, uncertain::Measured};
+/// use ricemath_cubic_eos::fugacity::{bubble_pressure_u, SATURATION_WORK};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let r = bubble_pressure_u(&m, &[1.0], Measured::exact(140.0),
+///     &mut [0.0; SATURATION_WORK], &mut [0.0]).unwrap();
+/// assert_eq!(r.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `bubble_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `bubble_pressure`; no separate source.
+pub fn bubble_pressure_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    work: &mut [T],
+    y: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let bufs = core::cell::RefCell::new((work, y));
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| {
+            let (w, o) = &mut *bufs.borrow_mut();
+            bubble_pressure(mix, x, a[0], w, o)
+        },
+        &["t"],
+        [t],
+    )
+}
+
+/// `dew_pressure` for a measured temperature; the mixture and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences. A slope that is not single and
+/// finite gives an error and never a wrong number.
+///
+/// # Usage
+///
+/// Use this when `t` has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, uncertain::Measured};
+/// use ricemath_cubic_eos::fugacity::{dew_pressure_u, SATURATION_WORK};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let m = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let r = dew_pressure_u(&m, &[1.0], Measured::exact(140.0),
+///     &mut [0.0; SATURATION_WORK], &mut [0.0]).unwrap();
+/// assert_eq!(r.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `dew_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `dew_pressure`; no separate source.
+pub fn dew_pressure_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    y: &[T],
+    t: Measured<T>,
+    work: &mut [T],
+    x: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let bufs = core::cell::RefCell::new((work, x));
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| {
+            let (w, o) = &mut *bufs.borrow_mut();
+            dew_pressure(mix, y, a[0], w, o)
+        },
+        &["t"],
+        [t],
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::{stability_trial, stable_phi};

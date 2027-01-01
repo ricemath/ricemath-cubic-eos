@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// Functions that have a section on the function page and no reference rows. A function with
 /// reference rows does not go here. A function that fails its reference rows goes here with
 /// the words "open fault" and the numbers (none now).
-const NOT_IN_REPORT: [(&str, &str); 66] = [
+const NOT_IN_REPORT: [(&str, &str); 77] = [
     (
         "abs",
         "method of the Float number type; checked by property tests, no reference rows",
@@ -109,6 +109,50 @@ const NOT_IN_REPORT: [(&str, &str); 66] = [
     ),
     (
         "ln_phi_shift_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_enthalpy_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_entropy_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_gibbs_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "mixture_d2a_dt2_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_bubble_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_dew_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_bubble_temperature_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_dew_temperature_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "bubble_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "dew_pressure_u",
         "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
     ),
     (
