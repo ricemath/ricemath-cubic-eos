@@ -60,10 +60,16 @@ my @TABLE = (
     [ 'pressure_alpha',            'f f r r r c r r', 'family form f1 f2 f3 comp t v',   'r' ],
     [ 'z_alpha',      'f f r r r c r r p',       'family form f1 f2 f3 comp t p phase',     'r' ],
     [ 'ln_phi_alpha', 'f f r r r c r r p o',     'family form f1 f2 f3 comp t p phase out', 'vec' ],
-    [ 'mixture_pressure_alpha', 'm v v r r',     'mix forms x t v',           'r' ],
-    [ 'mixture_z_alpha',        'm v v r r p',   'mix forms x t p phase',     'r' ],
-    [ 'mixture_ln_phi_alpha',   'm v v r r p O', 'mix forms x t p phase out', 'vec' ],
-    [ 'pt_flash_stable',        'm v r r o O',   'mix z t p x y',             'flash' ],
+    [ 'mixture_pressure_alpha', 'm v v r r',     'mix forms x t v',              'r' ],
+    [ 'mixture_z_alpha',        'm v v r r p',   'mix forms x t p phase',        'r' ],
+    [ 'mixture_ln_phi_alpha',   'm v v r r p O', 'mix forms x t p phase out',    'vec' ],
+    [ 'pt_flash_stable',        'm v r r o O',   'mix z t p x y',                'flash' ],
+    [ 'mixture_check',          'm',             'mix',                          'none' ],
+    [ 'kij_value',              'n K n n r',     'n kij i j t',                  'r' ],
+    [ 'ge_params', 'f f C K v r r v', 'method family comps kij x t ge ln_gamma', 'pair' ],
+    [   'ge_ln_phi',                                           'f f C K v r r p r v O',
+        'method family comps kij x t p phase ge ln_gamma out', 'vec'
+    ],
 );
 my %EXTRA_KIND = ( 7 => 'bad_std_dev', 8 => 'bad_correlation', 9 => 'unavailable' );
 my %NUMBER     = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
@@ -116,6 +122,20 @@ my %MARSHAL = (
         my ( $call, $v ) = @_;
         return ( _ptr( $call, join q{}, map { _component( $call, $_ ) } @{$v} ), scalar @{$v} );
     },
+    K => sub {
+        my ( $call, $k ) = @_;
+        my @v = map { $k->{$_} // [] } qw( a b c );
+        my $n = 0;
+        for my $v (@v) { $n = @{$v} if @{$v} > $n; }
+        croak 'kij arrays must be empty or have equal lengths'
+            if grep { @{$_} && @{$_} != $n } @v;
+        return ( ( map { _ptr( $call, pack "$call->{fmt}*", @{$_} ? @{$_} : (0) x $n ) } @v ), $n );
+    },
+    n => sub {
+        my ( undef, $v ) = @_;
+        croak 'index must be a nonnegative integer' if $v < 0 || int($v) != $v;
+        return int $v;
+    },
     m => \&_mixture,
     v => \&_vector,
     w => \&_vector,
@@ -147,6 +167,7 @@ sub _result {
     for my $o ( @{ $call->{outs} } ) {
         @{ $o->[0] } = unpack "$call->{fmt}*", $call->{keep}[ $o->[1] ];
     }
+    return if $out eq 'none';
     if ( $out eq 'pair' ) { return [ unpack "$call->{fmt}*", $call->{keep}[ $call->{scalar} ] ] }
     if ( $out eq 'vec' )  { return $call->{outs}[0][0] }
     if ( $out eq 'flash' ) {
@@ -168,7 +189,7 @@ sub _new_out {
         $call->{scalar} = $#{ $call->{keep} };
         return $ptr;
     }
-    return if $out eq 'xy' || $out eq 'vec';
+    return if $out eq 'xy' || $out eq 'vec' || $out eq 'none';
     return Math::RiceMath::CubicEos::FFI::record_class( $out, $is_f32 )->new;
 }
 
@@ -358,6 +379,7 @@ sub _make {
 for my $row (@TABLE) {
     my ( $name, $kinds, $arg_names, $out ) = @{$row};
     for my $is_f32 ( 0, 1 ) {
+        next if $is_f32 && $name =~ /\A(?:mixture_check|kij_value|ge_params|ge_ln_phi)\z/xms;
         my $public = $name . ( $is_f32 ? '_f32' : q{} );
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
         *{$public} = _make( $name, $kinds, $arg_names, $out, $is_f32 );
@@ -1287,6 +1309,22 @@ C<full_phase_envelope($mix, $z, $t, $step, $npoints)>. Returns points, incipient
 =head2 full_phase_envelope_f32
 
 C<full_phase_envelope_f32> uses binary32. See L</full_phase_envelope>.
+
+=head2 mixture_check
+
+C<mixture_check($mix)>. A mixture hash reference with family, comps and optional kij. No value on success. Checks the mixture inputs through the C library. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+=head2 kij_value
+
+C<kij_value($n, $kij, $i, $j, $t)>. Component count, matrices a/b/c, zero-based pair indices and temperature in K. The dimensionless interaction value. Evaluates a + b*t + c/t. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+=head2 ge_params
+
+C<ge_params($method, $family, $comps, $kij, $x, $t, $ge, $ln_gamma)>. Rule 0/1/2, model, component array, matrices a/b/c, fractions, K, J/mol and log activity coefficients. An array reference [a, b] in Pa m^6/mol^2 and m^3/mol. Applies the selected van der Waals, Huron-Vidal or Wong-Sandler rule. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
+
+=head2 ge_ln_phi
+
+C<ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)>. The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. The output array reference: n log fugacity coefficients. Uses partial molar derivatives of the selected mixing rule. Invalid input throws C<InvalidInput>; unavailable states throw C<NoValue>.
 
 =head1 ERRORS
 

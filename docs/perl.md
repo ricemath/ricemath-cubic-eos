@@ -2366,6 +2366,90 @@ and the number fields `expected`, `found`, `index`, `expected_value` and `found_
 Use `field` to find the input that broke a limit.
 A wrong number of arguments is a Perl `croak`, not an error object.
 
+## Additional mixing functions
+
+### `mixture_check`
+
+**In plain words:** No value on success.
+
+**Call:** `mixture_check($mix)`.
+
+**Inputs:** A mixture hash reference with family, comps and optional kij. Matrices are row-major arrays; empty matrices mean zero.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| mix | Perl numbers, arrays and hashes | SI | A mixture hash reference with family, comps and optional kij. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
+
+**Result:** No value on success.
+
+**Errors:** Invalid input throws `InvalidInput`; unavailable states throw `NoValue`.
+
+**Example:** `mixture_check($mix)`.
+
+**Method:** Checks the mixture inputs through the C library.
+
+### `kij_value`
+
+**In plain words:** The dimensionless interaction value.
+
+**Call:** `kij_value($n, $kij, $i, $j, $t)`.
+
+**Inputs:** Component count, matrices a/b/c, zero-based pair indices and temperature in K. Matrices are row-major arrays; empty matrices mean zero.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| n, kij, i, j, t | Perl numbers, arrays and hashes | SI | Component count, matrices a/b/c, zero-based pair indices and temperature in K. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
+
+**Result:** The dimensionless interaction value.
+
+**Errors:** Invalid input throws `InvalidInput`; unavailable states throw `NoValue`.
+
+**Example:** `kij_value($n, $kij, $i, $j, $t)`.
+
+**Method:** Evaluates a + b*t + c/t.
+
+### `ge_params`
+
+**In plain words:** An array reference [a, b] in Pa m^6/mol^2 and m^3/mol.
+
+**Call:** `ge_params($method, $family, $comps, $kij, $x, $t, $ge, $ln_gamma)`.
+
+**Inputs:** Rule 0/1/2, model, component array, matrices a/b/c, fractions, K, J/mol and log activity coefficients. Matrices are row-major arrays; empty matrices mean zero.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| method, family, comps, kij, x, t, ge, ln_gamma | Perl numbers, arrays and hashes | SI | Rule 0/1/2, model, component array, matrices a/b/c, fractions, K, J/mol and log activity coefficients. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
+
+**Result:** An array reference [a, b] in Pa m^6/mol^2 and m^3/mol.
+
+**Errors:** Invalid input throws `InvalidInput`; unavailable states throw `NoValue`.
+
+**Example:** `ge_params($method, $family, $comps, $kij, $x, $t, $ge, $ln_gamma)`.
+
+**Method:** Applies the selected van der Waals, Huron-Vidal or Wong-Sandler rule.
+
+### `ge_ln_phi`
+
+**In plain words:** The output array reference: n log fugacity coefficients.
+
+**Call:** `ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)`.
+
+**Inputs:** The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. Matrices are row-major arrays; empty matrices mean zero.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| method, family, comps, kij, x, t, p, phase, ge, ln_gamma, out | Perl numbers, arrays and hashes | SI | The ge_params inputs plus pressure in Pa, phase 0/1/2 and n output slots. | finite values; positive temperature and pressure; fractions nonnegative with positive sum |
+
+**Result:** The output array reference: n log fugacity coefficients.
+
+**Errors:** Invalid input throws `InvalidInput`; unavailable states throw `NoValue`.
+
+**Example:** `ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)`.
+
+**Method:** Uses partial molar derivatives of the selected mixing rule.
+
+The envelope wrappers allocate their own C buffers and return Perl records.
+
 ## Number types
 
 All numbers in and out are Perl numbers. The normal functions use double precision (binary64).

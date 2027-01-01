@@ -1937,6 +1937,19 @@ Go results can differ from Rust results in the last bits. They are not bit-ident
 
 The Go functions above take plain numbers and do not change. A function with the suffix `U` takes a measured number (a value and a standard deviation) for each input, in the same order. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/guide/numbers-with-an-uncertainty.md) and the Go section of [docs/go.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/docs/go.md).
 
+### `GeLnPhi`
+
+`GeLnPhi(method, family, comps, kij, x, t, p, phase, ge, lnGamma, out)` writes the
+log fugacity coefficients to `out` and returns the selected dimensionless Z and an error.
+It accepts the inputs of `GeParams`, pressure `p` in Pa, a phase selector and at least
+one output entry per component. Invalid inputs return `InvalidInputError`; unavailable
+states return `NoValueError`. The partial molar mixing derivatives determine fugacity.
+
+The attraction derivative functions are named `PureADerivations`,
+`PureADerivationsPropagate` and `PureADerivationsU`. They return the attraction value,
+its two temperature derivatives, and, in the measured forms, their uncertainties.
+Go uses typed envelope point slices and `EnvelopeWorkSize` for scratch space.
+
 ## Release notes
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cubic-eos/blob/main/CHANGELOG.d/_frame.md) and the [Go changelog](https://github.com/ricemath/ricemath-cubic-eos/blob/main/go/CHANGELOG.md).

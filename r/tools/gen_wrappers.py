@@ -469,6 +469,8 @@ def generate() -> dict[str, str]:
             funcs.append((n, *build(n, p)))
         except ValueError:
             continue  # a parameter shape that the R binding does not wrap yet (later C exports)
+    funcs.append(("version", "SEXP rm_r_version(void) {\n  return mkString(rm_cubiceos_version());\n}\n", [],
+                  "version <- function() {\n  .Call(C_rm_r_version)\n}\n"))
     c = [f"/* {NOTE} */", _glue_text().PRELUDE]
     c += [text for _, text, _, _ in funcs]
     c += _propagate_glue()

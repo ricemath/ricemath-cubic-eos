@@ -57,13 +57,15 @@ is $report->{mismatches}, 0, 'every R line has equal status, bits, and detail fi
 is $report->{count}, $report->{end}, 'R count equals END';
 
 # The alpha-form and stable-flash functions are checked by perl/t/05-alpha.t;
-# the energy, critical and envelope functions by perl/t/06-energy.t.
+# the energy, critical and envelope functions by perl/t/06-energy.t;
+# the four mixing helpers by perl/t/07-mixing-ge.t.
 my %alpha_file = map { ( $_ => 1, "${_}_f32" => 1 ) } qw(
     alpha_derivs pure_a_derivs pressure_alpha z_alpha ln_phi_alpha
     mixture_pressure_alpha mixture_z_alpha mixture_ln_phi_alpha pt_flash_stable
     ph_flash ps_flash critical_point critical_point_from
     phase_envelope phase_envelope_with_options full_phase_envelope
 );
+$alpha_file{$_} = 1 for qw( ge_ln_phi ge_params kij_value mixture_check );
 is [ sort keys %{ $report->{seen} } ],
     [ sort grep { !$alpha_file{$_} } @Math::RiceMath::CubicEos::EXPORT_OK ],
     'every public function has a row';
