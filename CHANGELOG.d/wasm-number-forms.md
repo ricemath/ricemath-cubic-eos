@@ -1,0 +1,1 @@
+- JavaScript: generate F32, Ratio and I64 forms from the number-form registry, preserve bigint precision for exact formulas, and reject lossy integer conversion.

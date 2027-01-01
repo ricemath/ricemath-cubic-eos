@@ -1,3 +1,5 @@
+import type { NumberForms } from "./number-forms.js";
+export type { Ratio, RatioInput, RatioComponent, RatioValues, RatioAlphaForm, IntegerComponent, IntegerValues, IntegerAlphaForm } from "./number-forms.js";
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
 export class CubicEosError extends Error {
@@ -37,7 +39,7 @@ export type BubblePressure = Readonly<{ p: number; y: Values }>;
 export type DewPressure = Readonly<{ p: number; x: Values }>;
 export type Flash = Readonly<{ phase: number; v: number; z_liquid: number; z_vapor: number;
   iterations: number; x: Values; y: Values }>;
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: ArrayLike<number>): number[];
   omegaA(family: number): number;
   omegaB(family: number): number;
