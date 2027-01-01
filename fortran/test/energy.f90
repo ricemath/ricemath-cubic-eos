@@ -254,6 +254,10 @@ contains
         comps(i) = rm_cubiceos_component(tc(i), pc(i), omega(i))
       end do
       mixture = cubiceos_mixture_of(comps(1:n), int(num(f(2)), c_int32_t), kij(1:nkij))
+      stat = cubiceos_phase_envelope_size(int(n, c_size_t), int(NPOINTS, c_size_t), sizes(1:2), detail)
+      call expect(stat == CUBICEOS_OK, "envelope replay size status")
+      call expect(all(sizes(1:2) == [4_c_size_t * NPOINTS, int(n, c_size_t) * NPOINTS]), "replay lengths")
+
       if (trim(f(1)) == "phase_envelope") then
         stat = cubiceos_phase_envelope(mixture, z(1:n), 180.0_c_double, points, inc(1:n * NPOINTS), sizes, detail)
       else
