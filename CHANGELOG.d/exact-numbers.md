@@ -1,0 +1,1 @@
+- Add `tools/check_exact_numbers.py`, the scope `tools/exact_scope.txt` and the gate step `tools/gate.d/15-exact-numbers.sh`: new decimal literals in the scoped Rust files must be exact fractions or carry a `cited` or `exact-ok` mark.
