@@ -37,3 +37,81 @@ def test_float32_dispatch() -> None:
     assert eos.alpha(eos.Family.PR, np.float32(0.2), np.float32(0.9)) == eos.alpha_f32(
         eos.Family.PR, np.float32(0.2), np.float32(0.9)
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("m_factor", (eos.Family.PR, Fraction(0))),
+        ("alpha", (eos.Family.PR, Fraction(1, 5), Fraction(1))),
+        ("alpha_derivs", (0, Fraction(0), Fraction(0), Fraction(0), Fraction(190), Fraction(190))),
+        ("z_roots", (eos.Family.PR, Fraction(0), Fraction(1, 8))),
+        ("ln_phi_shift", (Fraction(3, 100000), Fraction(300), Fraction(100000))),
+    ],
+)
+def test_indexed_scalar_examples(name: str, args: tuple) -> None:
+    """Given each scalar example, when each supported form runs, then results agree."""
+    from pyrmathcubiceos._number_forms_data import SPECS
+
+    params, real, _, ratio = SPECS[name]
+    plain = tuple(float(x) if p in real else x for p, x in zip(params, args, strict=True))
+    got = getattr(eos, name)(*args)
+    want = eos._IMPL[name](*plain)
+    if ratio == "exact":
+        assert isinstance(got, Fraction)
+        assert float(got) == pytest.approx(want, rel=1e-15)
+    else:
+        assert got == want
+    integer_args = tuple(
+        int(x) if isinstance(x, Fraction) and x.denominator == 1 else x for x in args
+    )
+    assert getattr(eos, name)(*integer_args) == got
+    np = pytest.importorskip("numpy")
+    f32_args = tuple(np.float32(x) if p in real else x for p, x in zip(params, plain, strict=True))
+    assert getattr(eos, name)(*f32_args) == getattr(eos, name + "_f32")(*f32_args)
+
+
+def test_index_coverage() -> None:
+    """Given every index form, when audited, then a binding or a specific reason exists."""
+    import csv
+    from pathlib import Path
+
+    from pyrmathcubiceos._number_forms_data import SPECS
+
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "docs/python-number-form-coverage.md").read_text()
+    with (root / "docs/number-forms.tsv").open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    for row in rows:
+        name = row["function"]
+        if name not in SPECS:
+            assert f"| `{name}` | all |" in page
+            continue
+        assert callable(getattr(eos, name))
+        if row["f32"] != "-":
+            assert callable(getattr(eos, name + "_f32"))
+        if row["ratio"] != "-" and SPECS[name][3] == "-":
+            assert f"| `{name}` | ratio, integer |" in page
+
+
+def test_mixed_float_uses_plain_backend() -> None:
+    """Given mixed inputs, when called, then checked inputs use the original plain backend."""
+    assert eos.alpha(eos.Family.PR, 0, 1.0) == 1.0
+    assert isinstance(eos.ln_phi_shift(Fraction(0), 300.0, 100000), float)
+    with pytest.raises(ValueError, match="represented exactly"):
+        eos.alpha(eos.Family.PR, 0.2, Fraction(2**53 + 1))
+
+
+def test_float32_range_rejected() -> None:
+    """Given a finite input above f32 range, when an f32 call runs, then it fails."""
+    with pytest.raises((eos.CubicEosError, OverflowError)):
+        eos.alpha_f32(eos.Family.PR, 0.2, 1e40)
+
+
+def test_no_numpy_import(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given numpy is not loaded, when plain inputs run, then numpy remains unloaded."""
+    import sys
+
+    monkeypatch.delitem(sys.modules, "numpy", raising=False)
+    assert eos.alpha(eos.Family.PR, 0.2, 1.0) == 1.0
+    assert "numpy" not in sys.modules

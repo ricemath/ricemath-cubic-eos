@@ -6,11 +6,12 @@ import functools
 import inspect
 import math
 import sys
+import types
 from collections.abc import Callable
 from fractions import Fraction
 from typing import Any
 
-from pyrmathcubiceos._errors import check
+from pyrmathcubiceos._errors import CubicEosError, check
 from pyrmathcubiceos._functions import LIB, Roots
 from pyrmathcubiceos._native import STRUCTS, ErrorDetail
 from pyrmathcubiceos._number_forms_data import SPECS
@@ -102,7 +103,9 @@ def _ratio_call(
     return output.value
 
 
-def _wrap(name: str, implementations: dict[str, Any]) -> Callable[..., object]:
+def _wrap(
+    name: str, implementations: dict[str, Any], layer: types.ModuleType
+) -> Callable[..., object]:
     """Build one dispatcher while keeping the original signature and numeric backend."""
     plain = implementations[name]
     params, real, has_f32, ratio = SPECS[name]
@@ -127,7 +130,7 @@ def _wrap(name: str, implementations: dict[str, Any]) -> Callable[..., object]:
             for p in real
         )
         if scalar and ratio != "-" and not any(isinstance(x, float) for x in leaves):
-            return _ratio_call(name, params, real, bound.arguments, exact=ratio == "exact")
+            return _call_ratio(name, params, real, bound.arguments, layer, exact=ratio == "exact")
         for value in exact_inputs:
             _checked_float(value)
         if scalar:
@@ -140,6 +143,27 @@ def _wrap(name: str, implementations: dict[str, Any]) -> Callable[..., object]:
     return dispatch
 
 
-def _install(implementations: dict[str, Any]) -> dict[str, Any]:
+def _call_ratio(
+    name: str,
+    params: tuple[str, ...],
+    real: tuple[str, ...],
+    values: dict[str, Any],
+    layer: types.ModuleType,
+    *,
+    exact: bool,
+) -> object:
+    """Keep error classes and detail fields consistent with the selected backend."""
+    try:
+        return _ratio_call(name, params, real, values, exact=exact)
+    except CubicEosError as error:
+        kind = getattr(layer, type(error).__name__)
+        if kind is type(error):
+            raise
+        converted = kind(str(error))
+        converted.__dict__.update(error.__dict__)
+        raise converted from error
+
+
+def _install(implementations: dict[str, Any], layer: types.ModuleType) -> dict[str, Any]:
     """Wrap indexed names only; existing explicit f32 names keep their bindings."""
-    return {name: _wrap(name, implementations) for name in SPECS if name in implementations}
+    return {name: _wrap(name, implementations, layer) for name in SPECS if name in implementations}

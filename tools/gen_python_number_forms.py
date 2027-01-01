@@ -15,10 +15,14 @@ def render() -> dict[str, str]:
     tree = ast.parse((ROOT / "python/pyrmathcubiceos/__init__.pyi").read_text())
     signatures = {}
     for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name not in signatures:
-            signatures[node.name] = tuple(
+        if isinstance(node, ast.FunctionDef):
+            current = tuple(
                 (arg.arg, ast.unparse(arg.annotation) if arg.annotation else "")
                 for arg in node.args.args
+            )
+            previous = signatures.get(node.name, current)
+            signatures[node.name] = tuple(
+                (n, t + old) for (n, t), (_, old) in zip(current, previous, strict=True)
             )
     header = (ROOT / "capi/include/ricemath_cubiceos.h").read_text()
     with (ROOT / "docs/number-forms.tsv").open() as stream:
@@ -82,8 +86,7 @@ def _source(data: dict) -> str:
         source.extend(["", f"{suffix.upper()}_NAMES = ("])
         source.extend(f'    "{n}_{suffix}",' for n, s in data.items() if s[3] != "-")
         source.append(")")
-    formatted = "\n".join(source) + "\n"
-    return formatted
+    return "\n".join(source) + "\n"
 
 
 def main() -> None:

@@ -3,7 +3,7 @@
 `BACKEND` names the layer in use: `"pyrmathcubiceos._native_pyo3"` or `"ctypes"`.
 """
 
-from pyrmathcubiceos import _backend, _energy, _errors, _number_forms
+from pyrmathcubiceos import _backend, _energy, _errors
 from pyrmathcubiceos._energy import (
     CriticalPoint,
     EnergyFlash,
@@ -23,6 +23,7 @@ from pyrmathcubiceos._functions import (
     Roots,
 )
 from pyrmathcubiceos._native import LibraryNotFoundError
+from pyrmathcubiceos._number_forms import _install
 from pyrmathcubiceos._uncertain import NearLimitWarning, UncertainRoots, UncertainTuple
 
 PUBLIC.update(_energy.build())
@@ -291,4 +292,4 @@ __all__ = [
 ]
 
 # Dispatch plain inputs through the selected backend and retain explicit f32 aliases.
-globals().update(_number_forms._install(_IMPL))
+globals().update(_install(_IMPL, _LAYER))

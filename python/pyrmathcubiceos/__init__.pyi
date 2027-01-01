@@ -1,5 +1,5 @@
+import fractions
 import typing
-from fractions import Fraction
 
 from pyrmathcubiceos._energy import CriticalPoint as CriticalPoint
 from pyrmathcubiceos._energy import EnergyFlash as EnergyFlash
@@ -28,7 +28,7 @@ from pyrmathcubiceos._uncertain import UncertainTuple as UncertainTuple
 class _Float32(typing.Protocol):
     def __float__(self) -> float: ...
 
-_Real: typing.TypeAlias = float | int | Fraction | _Float32
+_Real: typing.TypeAlias = float | int | fractions.Fraction | _Float32
 
 class Measured(typing.Protocol):
     nominal: float
@@ -274,9 +274,11 @@ def pressure_f32(mix: Mixture, x: list[float], t: float, v: float, work: list[fl
 def translated_volume(x: list[float], c: list[float], v: _Real) -> float: ...
 def translated_volume_f32(x: list[float], c: list[float], v: float) -> float: ...
 @typing.overload
-def ln_phi_shift(c: int | Fraction, t: int | Fraction, p: int | Fraction) -> Fraction: ...
+def ln_phi_shift(
+    c: int | fractions.Fraction, t: int | fractions.Fraction, p: int | fractions.Fraction
+) -> fractions.Fraction: ...
 @typing.overload
-def ln_phi_shift(c: _Real, t: _Real, p: _Real) -> float: ...
+def ln_phi_shift(c: _Real, t: _Real, p: _Real) -> float | fractions.Fraction: ...
 @typing.overload
 def ln_phi_shift(c: _Real | Measured, t: _Real | Measured, p: _Real | Measured) -> object: ...
 @typing.overload
