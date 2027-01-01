@@ -41,6 +41,8 @@ export const roundedRatio = value => {
 /** Convert nested components and arrays at the JavaScript boundary. @param {any} value @param {(v: any) => any} convert @returns {any} */
 export const mapReal = (value, convert) => {
   if (Array.isArray(value)) return value.map(v => mapReal(v, convert));
+  if (ArrayBuffer.isView(value) && !(value instanceof DataView))
+    return Array.from(/** @type {any} */ (value), v => mapReal(v, convert));
   if (value && typeof value === "object" && "tc" in value)
     return {tc: convert(value.tc), pc: convert(value.pc), omega: convert(value.omega)};
   if (value && typeof value === "object" && "comps" in value)

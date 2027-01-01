@@ -384,7 +384,14 @@ export async function load(source) {
       };
       if (ratioForm !== "-") {
         functions[member + "Ratio"] = (...args) => {
-          if (ratioForm === "exact") return exactForms[name](...converted(args, inputRatio));
+          if (ratioForm === "exact") {
+            const exact = converted(args, inputRatio);
+            for (let i = 0; i < names.length; i++) {
+              if (["t", "p"].includes(names[i]) && exact[i].num <= 0n)
+                throw new CubicEosError(1, "invalid_input", names[i], "must be positive");
+            }
+            return exactForms[name](...exact);
+          }
           return unpack(name, call(name, pack(names, converted(args, roundedRatio))));
         };
         if (integerForm !== "-") functions[member + "I64"] = (...args) => {

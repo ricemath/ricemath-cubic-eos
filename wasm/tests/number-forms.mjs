@@ -109,7 +109,8 @@ await test("exact forms retain bigint precision and f32 reports overflowing inpu
   assert.equal(typeof exact.num, "bigint");
   assert.equal(exact.num * 831446261815324n * 300n,
     -9007199254740993n * 100000000000000n * exact.den);
-  assert.throws(() => m.f64.lnPhiShiftRatio(0n, 0n, 1n), RangeError);
+  for (const args of [[0n, 0n, 1n], [0n, -1n, 1n], [0n, 1n, 0n], [0n, 1n, -1n]])
+    assert.throws(() => m.f64.lnPhiShiftRatio(...args), {code: "invalid_input"});
   assert.throws(() => m.f64.alphaF32(2, 0, 1e40));
   assert.equal(m.f64.alphaF32(2, 0.2, 1), Math.fround(m.f64.alphaF32(2, 0.2, 1)));
 });
