@@ -172,7 +172,7 @@ m_factor invalid input omega: must be finite and in [-1, 3]
 
 ## Functions
 
-Not in this language: ge_params, ge_ln_phi, m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, full_phase_envelope, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
+Not in this language: m_factor_batch, alpha_batch, ln_phi_shift_batch, force_scalar_kernel, critical_point, critical_point_from, phase_envelope, phase_envelope_with_options, ph_flash, ps_flash.
 
 Each section gives the Ada call, the units, the errors and an example.
 A call that returns `Error` writes its results to `out` or `in out` parameters.
@@ -983,6 +983,30 @@ A successful result has a `Note`. `Near_Limit` means the interval of two standar
 deviations around an input leaves its range; `Input` names the input and `Image` prints
 `near_limit: <input>`. It is not an error. The example `ada/examples/uncertain_main.adb`
 also calls the plain functions with unqualified literals. Plain calls do not change.
+
+### ge_params
+
+**In plain words:** Evaluates the interaction coefficient at the supplied temperature.
+
+**Ada call:** `Mixing_Ge.Ge_Params`. Select `Vdw`, `Huron_Vidal` or `Wong_Sandler`. Supply components and the three interaction matrices, amounts, temperature, molar excess Gibbs energy and log activity coefficients. `Work` has four entries per component. `Params` receives A and B; Da_Dt is zero. Errors name components, matrices, x, t, ge, ln_gamma, work or kij; invalid mixed parameters give No_Value.
+
+### ge_ln_phi
+
+**In plain words:** Evaluates the interaction coefficient at the supplied temperature.
+
+**Ada call:** `Mixing_Ge.Ge_Ln_Phi`. Supply the same state as `Ge_Params`, pressure and phase. `Output` receives one log fugacity coefficient per component and `Z` receives the phase root. Errors include those of `Ge_Params`, positive pressure, short output and root selection.
+
+### full_phase_envelope
+
+**In plain words:** Joins the bubble and dew curves at the critical point and refines their highest temperature and pressure.
+
+**Ada call:** `Envelope.Full_Phase_Envelope`. Supply a checked mixture, positive amounts, seed temperature, `Full_Envelope_Options` and caller arrays. Work has at least `max(Envelope.Work_Size(n), Envelope.C.Work_Size(n))` entries. Output arrays have capacity for `2*Points+1` points and n fractions per point. `Full_Envelope_Summary` holds Written, the zero-based Critical_Index, Critical, Max_Temperature and Max_Pressure. Interior extrema are refined. An unsuccessful trace returns an error with the valid prefix count.
+
+### kij_value
+
+**In plain words:** Evaluates the interaction coefficient at the supplied temperature.
+
+**Ada call:** `Mixing.Kij_Value`. Supply Ka, Kb, Kc, component count, zero-based I and J, and positive temperature in K. The unchecked result is Ka + Kb*T + Kc/T; an index outside the matrix returns zero.
 
 ## Release notes
 

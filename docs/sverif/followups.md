@@ -1,102 +1,78 @@
-KEY_TAIL: SVERIF-FIX-R4-1-FRESH-SATURATION-STABILITY-RR
-TITLE: Fresh oracle rows for Rachford-Rice, saturation and stability
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F2 (D2.1 to D2.9, D2.12 to D2.15, D4.1 to D4.3). No ignored test to turn on. tests/sverif/generated/fresh_points.tsv has no row for rachford_rice, wilson_vapor_fraction, saturation_pressure, saturation_temperature, saturation_z, bubble_pressure, dew_pressure, tangent_plane_distance and stability_test. Extend tools/sverif/fresh_points.py to emit rows for these functions in f32 and f64, with O/S agreement checked before a row is written. Add a coverage test that each fresh function has rows on both sides of each spec range and for each vector element, and a both-type test for alpha = 1 at Tc, van der Waals da/dT = 0, the m and alpha monotonic groups and the b scaling with Tc/Pc. Keep the existing bounds; type no reference value.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given tools/sverif/fresh_points.py, when it runs with mpmath installed, then tests/sverif/generated/fresh_points.tsv has rows for rachford_rice, wilson_vapor_fraction, the three pure saturation functions, bubble_pressure, dew_pressure, tangent_plane_distance and stability_test in f32 and f64.
-2. Given the generated rows, when tests/sverif.rs fresh_f64 and fresh_f32 run, then every output element agrees with its reference within the unchanged fixture bound.
-3. Given the fresh rows of each function, when a tests/sverif.rs coverage test reads them, then each spec range end and each vector element has at least one row in each type.
-4. Given pure parameters in f32 and f64, when a tests/sverif.rs test evaluates alpha, pure_da_dt, m_factor and pure_b, then alpha = 1 at Tc, van der Waals da/dT = 0, m rises with omega, alpha falls with tr and b scales with Tc/Pc.
-5. Given the new tests, when `cargo test --offline --test sverif` runs, then each test finishes in under 5 seconds.
-KEY_TAIL: SVERIF-FIX-R4-2-GO-REPLAY-AND-MALFORMED-SHAPES
-TITLE: Go pure extended replay and malformed shapes in each binding
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F2 (D5.6, D5.11). No ignored test to turn on. The Go pure binding has no full f32 and f64 fixture replay of SaturationPressure, SaturationZ, SaturationTemperature, BubblePressure, DewPressure, TangentPlaneDistance and StabilityTest. Add that replay, and malformed-shape tests (wrong slice lengths, wrong kij size, bad family or phase code) in the C API, Go and Python bindings where they are not yet covered. Exclude absent or unfinished binding APIs.
-Files it may change: go/ test files, capi/tests/, python/tests/.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the Go pure binding, when its tests run, then the extended saturation and stability functions replay the fixtures in f32 and f64 within the fixture bounds.
-2. Given a malformed shape, when each present binding is called, then it returns its documented protocol error and does not panic.
-3. Given family and phase codes, component fields and the precision choice, when they round-trip through each present binding, then they agree with the core values.
-4. Given the new tests, when the gate runs them, then each test finishes in under 5 seconds.
-KEY_TAIL: SVERIF-FIX-R4-3-BINDING-DOCS-AND-TOLERANCE-AUDIT
-TITLE: Binding documentation, examples and tolerance audit
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F2 (D6.1, D6.2, D6.5, D7.2). No ignored test to turn on. tests/sverif.rs public_core_docs_have_units_range_errors_and_example audits only the core functions. Add an audit test for the public items of the C header, the wasm .d.ts, the Go packages and the Python .pyi: units, valid range, reachable errors and an example for each item, or an explicit not-applicable. Add a test that reads the bound of each numeric comparison in the named spec tests and checks that none exceeds its spec or generated per-type bound and that zero references use exact-zero replay. If an audit finds a gap, mark the test #[ignore] with the finding and do not fix the documentation in this row.
-Files it may change: tests/sverif.rs.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given each public binding item, when a tests/sverif.rs test reads its documentation, then units, valid range, errors and an example are present or marked not applicable.
-2. Given an incomplete binding doc comment, when the audit reads it, then the audit reports the gap.
-3. Given each numeric comparison in the spec tests, when a tests/sverif.rs test reads its tolerance, then none exceeds the spec or generated per-type bound and zero references use exact-zero replay.
-4. Given the new tests, when `cargo test --offline --test sverif` runs, then each test finishes in under 5 seconds.
+# Open verification follow-ups
+
+Recheck 5, 2026-12-31, base `f23958a1e908b3f68d59b01f14bbfb65ca738fb8`.
+Grade B remains because F2 is open. No implementation repair is made by this recheck.
+The definition of done remains unchanged.
+
+1. **Fresh coverage (D2.1–D2.6, D2.8–D2.9, D2.13–D2.15).**
+   Given the spec ranges and the fresh generator, when coverage is extended,
+   then both types cover each applicable scalar range end, every returned
+   element and all four families, or explicitly record mathematical exclusions.
+   Prove it with `tests/sverif.rs` fresh replay and coverage tests. In particular,
+   mixture saturation currently samples SRK/PR; stability samples SRK/PR and
+   omits fresh stationary trial-vector outputs. Existing bounds must not widen.
+   Constants have only four family inputs; exhaustive existing replay is the
+   applicable check, since novel family inputs do not exist.
+2. **Binding matrix (D5.11).** Given all five checklist bindings and both
+   precisions, when code/field/version and malformed-shape tests execute,
+   then each documented protocol error and round trip has named coverage.
+   Existing C witness, Go malformed-shape and Python shape checks pass, but
+   their presence is not a complete cross-binding matrix. Prove remaining
+   cases in the bindings' existing test language and files, without Python tests.
+3. **Binding documentation and examples (D6.1, D6.2, D6.5).** Given each
+   public item, when shared manuals, adjacent comments and executed examples
+   are checked, then units, valid ranges, normalization, slice sizes, output
+   meaning and reachable errors are accurate, and a successful example uses it.
+   `binding-doc-audit.md` is a current lexical inventory of callable gaps;
+   it neither resolves shared links nor inventories fields/types/constants nor
+   executes examples. Prove completeness through `tests/sverif.rs` and the
+   existing language example checks; an inventory passing is not completion.
+4. **Comparison audit (D7.2).** Given every numeric comparison in the spec
+   tests, when its tolerance and scale are checked, then it does not exceed
+   the applicable per-type bound, and exact-zero references reject nonzero
+   results. Prove it in `tests/sverif.rs`. Current guards check fresh function
+   ceilings and zero replay only; a source-level audit remains open.
+5. **Source-access limit (D1.15, F2 B).** No authorized upstream EOS
+   inventory is present. `PROVENANCE.md` records thermo, feos and Clapeyron.jl
+   as not read, and the upstream-source option rejects access. This cannot be
+   closed using a source the repository rules do not permit. Keep SKIPPED and
+   grade B unless an owner-authorized, licence-compatible source becomes
+   available. Do not fetch or infer an upstream inventory in this offline task.
+6. **Factory validation (D7.7).** Given this head, when the factory runs
+   `tools/gate.sh`, then it exits zero and ends `GATE GREEN`. This session is
+   expressly limited to focused tests. Current-head gate execution remains open;
+   earlier gate claims are historical evidence only.
+
+All new checks must finish in under one minute, use indexed/task-scoped reads
+if applicable, and preserve the Petri net. No source, numerical bound, fixture
+or implementation is changed to make a verification check pass.
 
 ## Repair evidence from CUBICEOS-SVERIF-FIX-OPEN-FINDINGS
 
-This is an evidence ledger, not a new verification grade. The report above is historical.
-No ignored test remains in `tests/sverif.rs`, `capi/tests/` or `wasm/tests/`.
-The rows below distinguish repairs from validation still required; an inventory of gaps
-is not proof that the documentation is complete.
+This is the current open-statement ledger. Each `no`/`SKIPPED` report row occurs
+exactly once below. Closed statement evidence is in the report table.
 
-| Finding / statement | Repair, evidence and remaining limit |
+| Finding / statement | Evidence and remaining limit |
 |---|---|
-| F1, F3, F4 | repaired previously; `published_coefficients_round_once`, `root_docs_and_plan_match_module_only_exports`, `oracle_ln_phi_routes_agree_off_root`, and both `mixture_critical` tests run without ignore in `cargo test --offline --locked -j 2 --test sverif`. No grade is assigned here. |
-| F2 | repaired in part by the numerical and binding tests below. The full documentation and comparison audit remains open. Historical missing-tool statements do not replace current test results. |
-| D1.15 | Reason this cannot be closed in this offline repository: no authorized upstream EOS source inventory is present. `PROVENANCE.md` marks thermo, feos and Clapeyron.jl not read. No external source was fetched or inferred. The local O/S equations and numpy/scipy are not an independent upstream EOS implementation. |
-| D2.1 | repaired: `pure_parameter_properties_f64/f32`, `published_coefficients_round_once`, and `fresh_f64/f32`. Constants have only four family inputs: existing replay covers every input, so a novel constant input cannot exist. Fresh samples do not establish an error bound over the entire finite domain. |
-| D2.2 | repaired for sampled states: `fresh_core_vector_coverage` now requires all mixture parameters and every cross-sum element for each sampled state; `fresh_f64/f32` replay them. A complete range-end matrix for every scalar dimension remains open. |
-| D2.3 | repaired for sampled states: fresh rows contain count and every returned root; `fresh_core_vector_coverage` checks every sampled root state. Both `root_transitions` tests cover ill-conditioned transitions separately. |
-| D2.4 | repaired for sampled states: every ln_phi element is emitted and replayed; `fresh_core_vector_coverage`, `fresh_f64/f32` and `oracle_ln_phi_routes_agree_off_root`. No upstream implementation is claimed. |
-| D2.5 | repaired for sampled states: `fresh_f64/f32` replay all three residual functions; both `low_pressure_limit` tests check the limiting behavior. A full multidimensional fresh boundary sweep remains open. |
-| D2.6 | repaired for sampled states: `fresh_f64/f32`, both `low_pressure_and_volumes` and both `range_note_endpoints` tests. The cancellation near v=b is intrinsic; existing fixture bounds were retained. |
-| D2.7 | repaired: fresh Rachford-Rice rows perturb the first feed amount in cases 20 through 26, preserving the original K extremes, and check the rational equation against its pole-cleared equation at 80 digits. All phase-composition elements are emitted. `fresh_f64/f32`, `fresh_extended_function_coverage`, `fresh_core_vector_coverage`. |
-| D2.8 | repaired for sampled states: fresh Wilson K, log K and pressure replay in `fresh_f64/f32`; coefficient precision and both-type properties remain tested. A fresh range-end matrix for every component field remains open. |
-| D2.9 | repaired for sampled states: fresh PT flash rows now include v, phase, both Z and every x/y element. `fresh_core_vector_coverage` and `fresh_f64/f32`; both `flash_classes` tests separately exercise phase classes and exhaustion. |
-| D2.12 | repaired: generated Wilson vapor-fraction rows include v and every K, in both types, checked by `fresh_extended_function_coverage` and `fresh_f64/f32`. Scalar k=32 and component k=64 use the existing Wilson fixture-test bounds, with max(abs(o),1) scaling. |
-| D2.13 | repaired for sampled states: all families at fresh reduced temperatures 0.37, 0.73 and 0.993; both saturation roots and the independently inverted rounded pressure are replayed. `fresh_extended_function_coverage`, `fresh_core_vector_coverage`, `fresh_f64/f32`. Equal-Gibbs references agree at 60/90 digits before writing. These are precision checks of the authorized equations, not independent published saturation data. |
-| D2.14 | repaired for sampled states: all four existing mixture subsets have fresh T, pressure and every incipient composition output in both types. `fresh_core_vector_coverage`, `fresh_extended_function_coverage`, `fresh_f64/f32`. References solve coupled fugacity and normalization equations, not the Rust successive-substitution code. |
-| D2.15 | repaired in part: fresh TPD and stability scalars in both types for SRK/PR and two feeds; `fresh_extended_function_coverage` and `fresh_f64/f32`. The stationary references agree at 60/90 digits with the existing 500-step cap. Fresh stability minimizer-vector bounds and every family/range endpoint remain open. |
-| D4.1 | repaired: `pure_parameter_properties_f64/f32` check alpha=1 at Tc and exact van der Waals da/dT=0. |
-| D4.2 | repaired: `pure_parameter_properties_f64/f32` check m increasing with omega and alpha decreasing with reduced temperature in the documented positive-m interval. No monotonicity outside that interval is asserted. |
-| D4.3 | repaired: `pure_parameter_properties_f64/f32` check doubling Tc doubles b and doubling Pc halves b exactly. |
-| D5.6 | repaired: `go/sverif_extended_test.go` `TestSverifExtendedF64/F32` replay pure saturation, mixture saturation and stability tables with unchanged scalar fixture bounds, including table error rows. Existing stability-vector comparisons are not newly certified. `go test -p 2 ./...` passes in go/. |
-| D5.11 | repaired in part: C `witness::invalid_codes_and_kij_shape` and `malformed_shapes`; Go `TestSverifMalformedShapes`; `node tools/sverif/python_shapes.mjs` checks Python short feed/trial, malformed kij, invalid family/phase, component fields and both precisions through the built C library. Go NewMixture previously accepted invalid family codes; it now returns InvalidInputError naming family. The new Go test failed before this code repair. Complete per-entry malformed-shape and round-trip coverage remains open. |
-| D6.1 | repaired audit inventory only: `binding_doc_audit_records_gaps_and_rejects_incomplete_comments` checks the reproducible declaration inventory in `binding-doc-audit.md`. Adjacent unit labels are missing from many declarations. Semantic review of shared manuals and runtime docstrings, plus type/field/constant coverage, remains open; the audit does not waive these gaps. |
-| D6.2 | repaired audit inventory only: the same test detects missing range/error labels and rejects an incomplete comment. Actual per-callable documentation completion remains open. |
-| D6.5 | repaired audit inventory only: the same inventory records missing adjacent examples. Execution and per-item coverage of binding examples remain open. |
-| D7.2 | repaired in part: `fresh_bounds_do_not_widen_fixture_bounds` compares each fresh k against the unchanged per-type fixture ceiling. `replay_rejects_nonzero_for_zero_reference` proves exact-zero replay rejects nonzero values. A source-level audit of every numerical comparison in the spec tests remains open; these tests certify only fresh-reference bounds and the common zero rule. |
-
-Focused validation commands: `cargo test --offline --locked -j 2 --test sverif --test replay_guard
--p ricemath-cubic-eos -p ricemath-cubic-eos-capi --test witness`; `go test -p 2 ./...` in go/;
-`node tools/sverif/python_shapes.mjs`; `python3 -I tools/check_fixtures.py`;
-`python3 -I tools/check_specs.py`; `ruff check --config tools/lint/ruff.toml tools/sverif`;
-`GOLANGCI_LINT_CACHE="$PWD/target/golangci-sverif" sh tools/lint.sh go`.
-The whole gate is reserved for the factory by the work packet; no GATE GREEN is asserted here.
-
-Author post-check repair: repaired the 29 Pyright diagnostics in
-`tools/sverif/extended_points.py` by typing loaded oracle modules as `ModuleType`
-and serialized numeric values as `SupportsFloat`, following the existing loader
-contract in `fresh_points.py`. Repaired the three Refurb findings with
-`itemgetter(0)` and `row.copy()`. No lint exception or numerical bound changed.
-Proof: `pyright tools/sverif/extended_points.py tools/sverif/fresh_points.py`
-reports zero errors, warnings and informations; `refurb` on the same two files
-exits 0, and `ruff check --config tools/lint/ruff.toml` on them passes.
-The original files fail those checks with 29 type errors and three Refurb findings.
-Focused Rust regression proof for this repair:
-`mw-test --full tests/sverif.rs tests/replay_guard.rs` exits 0;
-`sverif` reports 52 passed, zero failed and zero ignored (1.15 seconds).
-Fixture manifest and spec checks pass as well. The full gate remains for the factory.
-Regenerating with the existing artifact date through `fresh_points.generate`
-produces byte-identical `tests/sverif/generated/fresh_points.tsv`; the post-check
-repairs change no reference input, output or bound.
+| F1 | Closed: published_coefficients_round_once passes without ignore. |
+| F2 | B remains open for the coverage, documentation, comparison and source limits below. |
+| F3 | Closed: root_docs_and_plan_match_module_only_exports and extension_functions_by_module_path pass. |
+| F4 | Closed: oracle_ln_phi_routes_agree_off_root runs with mpmath and passes without SKIPPED. |
+| D1.15 | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. This cannot be closed using an unauthorized source. |
+| D2.1 | F2: fresh_f64/f32 and pure_parameter_properties_f64/f32 pass. Constants have four family inputs, exhaustively replayed rather than novel. Fresh scalar sampling still lacks a complete range-end matrix for every component field. |
+| D2.2 | F2: fresh_f64/f32 and fresh_core_vector_coverage pass: 31 mixture_params rows per type include all sampled scalar/cross-sum outputs. Full fresh coverage of each scalar range end remains unproved. |
+| D2.3 | F2: fresh_f64/f32, fresh_core_vector_coverage and root_transitions_f64/f32 pass; 10 z_roots and 5 z_phase rows per type. Sampled root counts/elements are complete; full fresh range-end coverage remains unproved. |
+| D2.4 | F2: fresh_f64/f32, fresh_core_vector_coverage and oracle_ln_phi_routes_agree_off_root pass; 15 ln_phi rows per type cover every sampled vector element. Full fresh range-end coverage remains unproved. |
+| D2.5 | F2: fresh_f64/f32 and low_pressure_limit_f64/f32 pass; 6 rows per residual function per type. A complete fresh multidimensional boundary sweep remains absent. |
+| D2.6 | F2: fresh_f64/f32, low_pressure_and_volumes_f64/f32 and range_note_endpoints_f64/f32 pass. Fresh pressure/volume/shift references are sampled, not a complete per-scalar range-end matrix. |
+| D2.8 | F2: fresh_f64/f32 pass for Wilson K/log K/pressure, 6 rows each per type; a fresh range-end matrix for each component field remains absent. |
+| D2.9 | F2: fresh_f64/f32, fresh_core_vector_coverage and flash_classes_f64/f32 pass: 64 fresh PT-flash rows per type include v, phase, both Z and all sampled x/y. Full fresh scalar range-end coverage remains unproved. |
+| D2.13 | F2: fresh_f64/f32, fresh_extended_function_coverage and fresh_core_vector_coverage pass: all four families at reduced T 0.37, 0.73, 0.993; pressure/inverse and both Z replay. Full fresh component-field range-end coverage remains absent. |
+| D2.14 | F2: fresh_f64/f32 and fresh_core_vector_coverage pass: 13 rows each for bubble/dew per type, all sampled incipient elements. Generator mixture_rows selects SRK/PR only; all-family fresh coverage and complete range ends remain open. |
+| D2.15 | F2: fresh_f64/f32 and fresh_extended_function_coverage pass: 4 fresh scalar rows each for TPD/stability per type, SRK/PR only. Fresh stability trial-vector outputs, other families and a complete range-end matrix remain absent. |
+| D5.11 | F2: C witness tests (4 passed), Go TestSverifMalformedShapes and node tools/sverif/python_shapes.mjs target/debug/libricemath_cubic_eos_capi.so pass. Round-trip/malformed-shape coverage is partial: Go witness uses f64, C added code/kij cases use f64, and no exhaustive every-binding/both-precision matrix is checked. |
+| D6.1 | F2: binding_doc_audit_records_gaps_and_rejects_incomplete_comments and python3 -I tools/sverif/binding_docs.py pass. binding-doc-audit.md records missing adjacent unit labels; shared-document links and noncallable items lack semantic audit. |
+| D6.2 | F2: the binding documentation inventory is current and its incomplete-comment witness passes. Missing range/error labels remain recorded; lexical inventory does not prove each callable documents normalization, sizes and output meaning. |
+| D6.5 | F2: current binding-doc-audit.md records missing adjacent examples. The audit does not execute examples or track example use of every public item; a complete per-item execution matrix remains open. |
+| D7.2 | F2: fresh_bounds_do_not_widen_fixture_bounds and replay_rejects_nonzero_for_zero_reference pass. This checks fresh per-function fixture ceilings and exact-zero rejection, not every numeric comparison in every spec test or row-specific scale. |
+| D7.7 | Current-head full gate is reserved for the factory by this work packet. It was not run in this session; earlier GATE GREEN claims are historical, not evidence for this head. Focused command results are recorded below. |

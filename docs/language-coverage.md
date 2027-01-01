@@ -7,6 +7,7 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -29,6 +30,10 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
+=======
+| ada | mixture_check | the name is Mixing.New_Mixture, which runs the check and returns the error |
+| ada | phase_envelope_size | an Ada array knows its length: Point_Array and Incipient are sized from the point count, and Envelope.Work_Size gives the work size; no flat buffer length is needed |
+>>>>>>> 803779a8b4dbd81a9c7f9fa2364692c6f051400c
 | excel | mixture_check | The wasm backend has no standalone mixture-validation export; its calculation calls validate mixture inputs and report cell errors. |
 | excel | phase_envelope_size | The wasm backend owns the envelope buffers and returns arrays; native caller buffer lengths are not exposed to worksheet functions. |
 | go | phase_envelope_size | Go uses typed point slices and EnvelopeWorkSize for scratch; it has no C flat-buffer layout to size. |

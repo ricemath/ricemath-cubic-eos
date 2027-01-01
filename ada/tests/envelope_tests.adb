@@ -191,4 +191,66 @@ package body Envelope_Tests is
          "z");
       Assert (Ev.Work_Size (Natural'Last) = Natural'Last, "overflow");
    end Invalid_Inputs;
+   procedure Full_Invalid_Inputs (Object : in out Test) is
+      pragma Unreferenced (Object);
+      package N is new Numerics (Long_Float);
+      package M is new Mixing (Long_Float, N);
+      package Ev is new Envelope (Long_Float, N);
+      Cs      : aliased constant N.Component_Array :=
+        [(190.564, 4.5992E6, 0.011), (425.125, 3.796E6, 0.201)];
+      Mix     : N.Mixture;
+      Init    : constant Error :=
+        M.New_Mixture (Pr, Cs'Unchecked_Access, null, Mix);
+      Work    : N.Real_Array (1 .. 100) := [others => 0.0];
+      Pts     : Ev.Point_Array (1 .. 3);
+      Inc     : N.Real_Array (1 .. 6) := [others => 0.0];
+      Summary : Ev.Full_Envelope_Summary;
+      function Check
+        (Z                : N.Real_Array;
+         T, Step          : Long_Float;
+         Points           : Natural;
+         Wlen, Plen, Ilen : Natural) return Error;
+      function Check
+        (Z                : N.Real_Array;
+         T, Step          : Long_Float;
+         Points           : Natural;
+         Wlen, Plen, Ilen : Natural) return Error is
+      begin
+         return
+           Ev.Full_Phase_Envelope
+             (Mix,
+              Z,
+              T,
+              (Step, Points),
+              Work (1 .. Wlen),
+              Pts (1 .. Plen),
+              Inc (1 .. Ilen),
+              Summary);
+      end Check;
+   begin
+      Assert (Init.Kind = Success, "mixture");
+      Assert
+        (Check ([0.4], 250.0, 0.1, 1, 100, 3, 6).Kind = Invalid_Input, "z");
+      Assert
+        (Check ([0.4, 0.6], 0.0, 0.1, 1, 100, 3, 6).Kind = Invalid_Input, "t");
+      Assert
+        (Check ([0.4, 0.6], 250.0, -0.1, 1, 100, 3, 6).Kind = Invalid_Input,
+         "step");
+      Assert
+        (Check ([0.4, 0.6], 250.0, 0.1, 0, 100, 3, 6).Kind = Invalid_Input,
+         "points");
+      Assert
+        (Check ([0.4, 0.6], 250.0, 0.1, 1, 1, 3, 6).Kind = Invalid_Input,
+         "work");
+      Assert
+        (Check ([0.4, 0.6], 250.0, 0.1, 1, 100, 2, 6).Kind = Invalid_Input,
+         "out");
+      Assert
+        (Check ([0.4, 0.6], 250.0, 0.1, 1, 100, 3, 1).Kind = Invalid_Input,
+         "incipient");
+      Assert (Summary.Written = 0, "no output on invalid inputs");
+      Assert
+        (Check ([0.4, 0.6], 250.0, 0.01, 1, 100, 3, 6).Kind = No_Convergence,
+         "one sample cannot reach critical target");
+   end Full_Invalid_Inputs;
 end Envelope_Tests;
