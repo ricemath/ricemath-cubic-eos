@@ -50,7 +50,13 @@ fn missing(header: &str, specs: &str) -> Vec<String> {
         let Some(name) = word.strip_prefix("rm_cubiceos_") else {
             continue;
         };
-        let skip = name.ends_with("_f32")
+        // The forms of this language come with its own task; exempt known plain names only.
+        let number_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|base| header.contains(&format!("rm_cubiceos_{base}(")))
+        });
+        let skip = number_form
+            || name.ends_with("_f32")
             || name.ends_with("_u")
             || name.ends_with("_propagate")
             || name.contains("_f32_")

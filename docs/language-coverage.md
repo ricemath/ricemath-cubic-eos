@@ -7,6 +7,28 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the forms of this language come with its own task |
+| go | *_ratio | the forms of this language come with its own task |
+| go | *_i64 | the forms of this language come with its own task |
+| ada | *_ratio | the forms of this language come with its own task |
+| ada | *_i64 | the forms of this language come with its own task |
+| r | *_ratio | the forms of this language come with its own task |
+| r | *_i64 | the forms of this language come with its own task |
+| java | *_ratio | the forms of this language come with its own task |
+| java | *_i64 | the forms of this language come with its own task |
+| csharp | *_ratio | the forms of this language come with its own task |
+| csharp | *_i64 | the forms of this language come with its own task |
+| fortran | *_ratio | the forms of this language come with its own task |
+| fortran | *_i64 | the forms of this language come with its own task |
+| perl | *_ratio | the forms of this language come with its own task |
+| perl | *_i64 | the forms of this language come with its own task |
+| matlab | *_ratio | the forms of this language come with its own task |
+| matlab | *_i64 | the forms of this language come with its own task |
+| excel | *_ratio | the forms of this language come with its own task |
+| excel | *_i64 | the forms of this language come with its own task |
+| excel-xll | *_ratio | the forms of this language come with its own task |
+| excel-xll | *_i64 | the forms of this language come with its own task |
 | ada | mixture_check | the name is Mixing.New_Mixture, which runs the check and returns the error |
 | ada | phase_envelope_size | an Ada array knows its length: Point_Array and Incipient are sized from the point count, and Envelope.Work_Size gives the work size; no flat buffer length is needed |
 | excel | mixture_check | The wasm backend has no standalone mixture-validation export; its calculation calls validate mixture inputs and report cell errors. |

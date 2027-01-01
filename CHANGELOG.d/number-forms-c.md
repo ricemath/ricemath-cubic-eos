@@ -1,0 +1,1 @@
+- Generate scalar C ratio and int64 forms from the number-form index, with checked exact results and documented aggregate exceptions.

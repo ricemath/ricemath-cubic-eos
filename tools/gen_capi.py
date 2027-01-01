@@ -188,6 +188,7 @@ def generate(source: str) -> str:
         except (KeyError, StopIteration, ParseError) as error:
             message = f"{line}\n{error}"
             raise ParseError(message) from error
+    result.append((ROOT / "capi/include/number_forms.inc").read_text(encoding="utf-8").rstrip())
     return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 

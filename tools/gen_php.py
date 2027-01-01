@@ -437,8 +437,12 @@ def split_functions(
     """Split the functions into wrapped ones and ones with a reason."""
     wrappers = []
     skipped = []
+    names = {f.name for f in functions}
     for function in functions:
         reason = why_not_wrapped(function.name)
+        ending = re.search(r"_(ratio|i64)$", function.name)
+        if ending and function.name[:ending.start()] in names:
+            reason = "the forms of this language come with its own task"
         tokens = classify(function, structs) if reason is None else None
         if reason is tokens is None:
             reason = "A parameter has a shape that this package does not wrap; use the C library."

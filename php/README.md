@@ -138,6 +138,10 @@ The table has one line for each function. The `float` and uncertain forms share 
 |---|---|---|---|
 | `alpha` | double, float, uncertain, propagate | `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. `tr` (1): finite temperature ratio T/Tc > 0; its root factor must be positive. | The dimensionless attraction multiplier. |
 | `alphaDerivs` | double, float, uncertain, propagate | `form`: `AlphaForm::Rk1949`, `Twu { l, m, n }`, or `MathiasCopeman { c1, c2, c3 }`, with finite dimensionless parameters; finite positive `tc` and `t` in K. | `AlphaDerivs` with dimensionless `value`, `d1` in 1/K and `d2` in 1/K². |
+| `alphaDerivsI64` | not in this package | see the function section | see the function section |
+| `alphaDerivsRatio` | not in this package | see the function section | see the function section |
+| `alphaI64` | not in this package | see the function section | see the function section |
+| `alphaRatio` | not in this package | see the function section | see the function section |
 | `bubblePressure` | double, float | `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least SATURATION_WORK * n entries, which is 6 * n. `y` (1): writable new-phase composition with at least n entries. | Pressure in Pa and the normalized new-phase composition in y. |
 | `criticalPoint` | double, float | A mixture, `n` finite positive feed amounts with a finite sum, and scratch with `critical_work_size(n)` entries. Feed amounts are normalized internally. | A `CriticalPoint` with temperature in K, pressure in Pa and molar volume in m³/mol. |
 | `criticalPointFrom` | double, float | A mixture, positive feed amounts, a finite positive `(temperature, molar volume)` estimate in K and m³/mol, and scratch with `critical_work_size(n)` entries. | Critical temperature in K, pressure in Pa and molar volume in m³/mol. Numerical differences limit relative accuracy to about the square root of machine epsilon. |
@@ -151,7 +155,11 @@ The table has one line for each function. The `float` and uncertain forms share 
 | `lnPhi` | double, float | see the function section | Writes n dimensionless natural logarithms of fugacity coefficients. |
 | `lnPhiAlpha` | double, float, uncertain, propagate | The same family, form, component, temperature in K, pressure in Pa and phase as `z_alpha`. | A pair `(ln_phi, z)` of dimensionless values. |
 | `lnPhiShift` | double, float, uncertain, propagate | `c` (m³/mol): finite component shift; either sign. `t` (K): finite temperature > 0. `p` (Pa): finite pressure > 0. | An additive dimensionless correction to ln phi. |
+| `lnPhiShiftI64` | not in this package | see the function section | see the function section |
+| `lnPhiShiftRatio` | not in this package | see the function section | see the function section |
 | `mFactor` | double, float, uncertain, propagate | `family` (no unit): any Family choice. `omega` (1): finite acentric factor in [-1, 3]. | The dimensionless factor m. |
+| `mFactorI64` | not in this package | see the function section | see the function section |
+| `mFactorRatio` | not in this package | see the function section | see the function section |
 | `mixtureCheck` | double, float | see the function section | see the function section |
 | `mixtureD2aDt2` | double, float | `mix` (no unit): a checked Mixture, made with new. `x` (1 or mol): composition with n finite entries >= 0 and a finite sum > 0. `t` (K): finite temperature > 0. `work` (temporary values): at least 3 * n entries (MIX_WORK * n). The root factor must be positive for every component. | The second derivative of a in Pa m⁶/(mol² K²). |
 | `mixtureLnPhiAlpha` | double, float | The mixture, forms, amounts, conditions and scratch of `mixture_z_alpha`, plus `out` with at least n entries. | Returns dimensionless Z and writes dimensionless ln phi for each component into `out`. |
@@ -199,6 +207,8 @@ The table has one line for each function. The `float` and uncertain forms share 
 | `zAlpha` | double, float, uncertain, propagate | `family`, `form`, valid component data, finite positive `t` in K and `p` in Pa, and `phase` (`Liquid`, `Vapor`, or `Stable`). | The dimensionless compressibility factor Z for the selected phase. |
 | `zPhase` | double, float, uncertain, propagate | `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. `phase` (no unit): Liquid for smallest root, Vapor for largest, or Stable for least residual Gibbs energy; first root wins a tie. | One dimensionless compressibility factor Z > B. |
 | `zRoots` | double, float, uncertain, propagate | `family` (no unit): any Family choice. `a` (1): finite reduced attraction A >= 0. `b` (1): finite reduced co-volume B > 0. | Roots with count from 1 to 3 and that many dimensionless Z values in ascending order; ignore unused slots. |
+| `zRootsI64` | not in this package | see the function section | see the function section |
+| `zRootsRatio` | not in this package | see the function section | see the function section |
 <!-- php-function-table:end -->
 
 <!-- php-function-sections:begin -->
