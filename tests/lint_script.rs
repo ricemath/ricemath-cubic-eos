@@ -29,6 +29,19 @@ fn run(dir: &Path, program: &str, args: &[&str], path: &str) -> Output {
         .expect("run command")
 }
 
+/// Supply shell utilities without exposing any installed language linters.
+fn isolated_path(bin: &Path) -> String {
+    for tool in [
+        "sh", "dirname", "mktemp", "rm", "grep", "cat", "touch", "git", "sort", "cut", "tee",
+    ] {
+        // Keep executables read-only during parallel setup and spawning: copying them can race
+        // with execution and report ETXTBSY. Links still expose only these selected utilities.
+        std::os::unix::fs::symlink(Path::new("/usr/bin").join(tool), bin.join(tool))
+            .expect("link shell utility");
+    }
+    bin.to_string_lossy().into_owned()
+}
+
 /// A repository with the script, the folders go/ and perl/, one commit and an origin ref at it.
 fn make_repo(name: &str, script: &Path) -> Option<(PathBuf, String)> {
     let dir = std::env::temp_dir().join(format!("lint_script_{}_{name}", std::process::id()));
@@ -56,8 +69,13 @@ fn make_repo(name: &str, script: &Path) -> Option<(PathBuf, String)> {
         fs::write(bin.join(tool), body).expect("fake tool");
         let _ = Command::new("chmod").arg("+x").arg(bin.join(tool)).output();
     }
-    let path = format!("{}:/usr/bin:/bin", bin.display());
+    let path = isolated_path(&bin);
     if !run(&dir, "git", &["init", "-q"], &path).status.success() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: git"
+        );
         println!("skipped: git is not installed");
         return None;
     }
@@ -136,4 +154,35 @@ fn missing_tool_fails() {
     let (ok, text) = lint(&dir, &path, &["perl"]);
     assert!(!ok, "{text}");
     assert!(text.contains("lint: perl has findings"), "{text}");
+    assert!(text.contains("MISSING TOOL: perlcritic"), "{text}");
+}
+
+/// Given all tools, when explicitly linting Perl, then the isolated tools pass.
+#[test]
+fn present_tools_pass() {
+    let Some(script) = script_path() else { return };
+    let Some((dir, path)) = make_repo("present", &script) else {
+        return;
+    };
+    let (ok, text) = lint(&dir, &path, &["perl"]);
+    assert!(ok, "{text}");
+    assert!(text.contains("lint: perl is done"), "{text}");
+    assert!(!text.contains("MISSING TOOL:"), "{text}");
+}
+
+/// Given two missing tools, when linting Perl, then both are named before linting.
+#[test]
+fn all_missing_tools_are_reported() {
+    let Some(script) = script_path() else { return };
+    let Some((dir, path)) = make_repo("missing_both", &script) else {
+        return;
+    };
+    fs::remove_file(dir.join("fakebin/perlcritic")).expect("remove fake perlcritic");
+    fs::remove_file(dir.join("fakebin/podchecker")).expect("remove fake podchecker");
+    let (ok, text) = lint(&dir, &path, &["perl"]);
+    assert!(!ok, "{text}");
+    for tool in ["perlcritic", "podchecker"] {
+        assert!(text.contains(&format!("MISSING TOOL: {tool}")), "{text}");
+    }
+    assert!(!text.contains("not found"), "{text}");
 }

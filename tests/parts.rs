@@ -10,6 +10,10 @@ fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join(".git").exists();
     assert!(tool.is_file() || !repository, "tools/parts.py is missing");
     let python = Command::new("python3").arg("--version").output();
+    assert!(
+        python.is_ok() || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "MISSING TOOL: python3"
+    );
     if !tool.is_file() || python.is_err() {
         return None;
     }

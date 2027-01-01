@@ -98,8 +98,8 @@
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node steps print SKIPPED
-   when the tool is missing.
+   --locked`. Its startup check names all missing programs, targets and modules as `MISSING TOOL: name`
+   and exits 1 before any build. A missing prerequisite never passes a gate step.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -185,3 +185,5 @@ Each public function with real numbers has the forms `name` (`f64`), `name_f32`,
 src/generated/ and the list to docs/number-forms/MODULE.tsv. Edit only the columns formula, example and reason of that list. Never
 edit a generated file. When you change a public function, run `--write` for its module, then `--join` when
 docs/number-forms.tsv exists.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
+A task that adds a source file with new functions adds its path to tools/exact_scope.txt.

@@ -12,6 +12,11 @@ const GAPS: &str = "alpha\twork not read\n";
 fn python_missing() -> bool {
     let missing = Command::new("python3").arg("-V").output().is_err();
     if missing {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3"
+        );
         eprintln!("SKIPPED: python3 is not installed");
     }
     missing
