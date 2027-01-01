@@ -112,6 +112,50 @@ const NOT_IN_REPORT: [(&str, &str); 66] = [
         "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
     ),
     (
+        "pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_enthalpy_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_entropy_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "residual_gibbs_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "mixture_d2a_dt2_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_bubble_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_dew_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_bubble_temperature_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "wilson_dew_temperature_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "bubble_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
+        "dew_pressure_u",
+        "uncertainty form: its value and gradient rows are checked by the uncertain tests, not by this report",
+    ),
+    (
         "ln_z_minus_b",
         "helper or accessor; checked by property tests, no reference rows",
     ),
