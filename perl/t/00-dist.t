@@ -51,7 +51,8 @@ if ( -f '../Cargo.toml' ) {
     ( my $have = $Math::RiceMath::CubicEos::VERSION ) =~ s/\Av//xms;
     is $have, $version, 'version matches Cargo.toml';
 }
-is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 106, 'the 53 functions and their f32 twins';
+is scalar @Math::RiceMath::CubicEos::EXPORT_OK, 110,
+    '53 functions with f32 twins and four mixing helpers';
 
 if ( -f '../Cargo.toml' ) {
     my $workflow = '../.github/workflows/cpan.yml';

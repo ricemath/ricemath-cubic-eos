@@ -75,3 +75,5 @@ UDF(critical_point_from, CRITICAL_POINT_FROM, QQBB, "Critical point from a start
 UDF(phase_envelope, PHASE_ENVELOPE, QQB, "Bubble curve of 8 points; args mix, z, start T in K. One row per point: T, P, Z liquid, Z vapor, incipient x.")
 UDF(phase_envelope_with_options, PHASE_ENVELOPE_WITH_OPTIONS, QQBBBB, "Bubble or dew curve; args mix, z, start T in K, branch 0 or 1, step, points. One row per point: T, P, Z liquid, Z vapor, incipient x.")
 UDF(full_phase_envelope, FULL_PHASE_ENVELOPE, QQBBB, "Both branches; args mix, z, start T in K, step, points of each branch. Rows as phase_envelope, then a row with the eleven values.")
+UDF(mixture_check, MIXTURE_CHECK, Q, "Validate a mixture range; returns 0 on success or a cell error on invalid input.")
+UDF(version, VERSION, N, "Return the native library version as text.")

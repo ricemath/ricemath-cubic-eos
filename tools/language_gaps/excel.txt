@@ -28,7 +28,6 @@ m_factor_f32
 m_factor_f32_u
 m_factor_propagate
 m_factor_propagate_f32
-mixture_check
 mixture_check_f32
 mixture_d2a_dt2_f32
 mixture_ln_phi_alpha_f32
@@ -40,7 +39,6 @@ omega_b_f32
 ph_flash_f32
 phase_compositions_f32
 phase_envelope_f32
-phase_envelope_size
 phase_envelope_with_options_f32
 pressure_alpha_f32
 pressure_alpha_f32_u

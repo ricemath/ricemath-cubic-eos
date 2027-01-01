@@ -95,3 +95,48 @@ func TestKijValue(t *testing.T) {
 	_, err = KijValue(2, []float64{0.1, 0, 0, 0}, nil, nil, 0, 1, 300)
 	require(t, errors.As(err, &bad) && bad.Name == "kij_a", err)
 }
+
+// Given generated mixing-rule rows, when GeLnPhi runs, then all three outputs match.
+func replayGeLnPhi[T Float](t *testing.T) {
+	t.Helper()
+	count := 0
+	for _, row := range dataTable(t, "mixing_ge.tsv").Rows {
+		if row[0] != "ln_phi_ge" {
+			continue
+		}
+		f := family(number(row[1]))
+		comps, k := geInputs[T](int(number(row[2])), f)
+		x1, temp, p := number(row[5]), T(number(row[3])), T(number(row[4]))
+		method := map[string]GeMethod{"vdw": GeVdwAsym, "hv": GeHuronVidal, "ws": GeWongSandler}[row[6]]
+		ge := T(GasConstant * number(row[3]) * geMargules * x1 * (1 - x1))
+		lng := []T{T(geMargules * (1 - x1) * (1 - x1)), T(geMargules * x1 * x1)}
+		out := make([]T, 2)
+		z, err := GeLnPhi(method, f, comps, k, []T{T(x1), T(1 - x1)}, temp, p, PhaseVapor, ge, lng, out)
+		require(t, err == nil && geClose(out[0], number(row[7])) && geClose(out[1], number(row[8])) && geClose(z, number(row[9])), row, out, z, err)
+		count++
+	}
+	require(t, count == 144, count)
+}
+
+func TestGeLnPhiReplayF64(t *testing.T) { replayGeLnPhi[float64](t) }
+func TestGeLnPhiReplayF32(t *testing.T) { replayGeLnPhi[float32](t) }
+
+// Given invalid state or output arguments, when called, then errors name the input.
+func TestGeLnPhiInvalidInput(t *testing.T) {
+	comps, k := geInputs[float64](0, FamilyPr)
+	for _, tc := range []struct {
+		p    float64
+		out  []float64
+		name string
+	}{
+		{-1, make([]float64, 2), "p"},
+		{math.NaN(), make([]float64, 2), "p"},
+		{1e6, make([]float64, 1), "out"},
+	} {
+		_, err := GeLnPhi(GeVdwAsym, FamilyPr, comps, k, []float64{0.5, 0.5}, 300, tc.p, PhaseVapor, 0, nil, tc.out)
+		var bad *InvalidInputError
+		require(t, errors.As(err, &bad) && bad.Name == tc.name, err)
+	}
+	_, err := GeLnPhi(GeVdwAsym, FamilyPr, comps, k, []float64{-1, 2}, 300, 1e6, PhaseVapor, 0, nil, make([]float64, 2))
+	require(t, err != nil, err)
+}

@@ -704,6 +704,12 @@ The measured call supports the operators `+`, `-` and `*` of your class. The nom
 
 For the test doubles that check these calls, read `r/tests/testthat/test-uncertain.R`.
 
+### version
+
+`version()` returns the version string of the loaded C library. It takes no inputs.
+Envelope functions allocate their own point and composition arrays, so callers do
+not need the C buffer-size helper.
+
 ## Release notes
 
 - 0.1.2: this page has a section for each function of the R package.

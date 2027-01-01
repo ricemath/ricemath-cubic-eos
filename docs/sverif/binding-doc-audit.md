@@ -419,6 +419,7 @@ These limits leave D6.1, D6.2 and D6.5 open pending semantic review.
 | `go/mixing_ge.go:53` `Value` | units, range, errors, example |
 | `go/mixing_ge.go:67` `KijValue` | units, range, errors, example |
 | `go/mixing_ge.go:99` `GeParams` | units, range, errors, example |
+| `go/mixing_ge.go:221` `GeLnPhi` | units, range, example |
 | `go/rachford_rice.go:34` `RachfordRice` | units, range, errors, example |
 | `go/rachford_rice.go:79` `PhaseCompositions` | units, range, errors, example |
 | `go/residual.go:28` `ResidualEnthalpy` | units, range, errors, example |

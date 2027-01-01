@@ -11,7 +11,6 @@ critical_point_f32
 critical_point_from_f32
 dew_pressure_f32
 full_phase_envelope_f32
-ge_ln_phi
 ge_ln_phi_f32
 ge_params_f32
 kij_value_f32
@@ -28,19 +27,15 @@ mixture_pressure_alpha_f32
 mixture_z_alpha_f32
 ph_flash_f32
 phase_envelope_f32
-phase_envelope_size
 phase_envelope_with_options_f32
 pressure_alpha_f32
 pressure_alpha_f32_u
 pressure_alpha_propagate_f32
 ps_flash_f32
 pt_flash_stable_f32
-pure_a_derivs
 pure_a_derivs_f32
 pure_a_derivs_f32_u
-pure_a_derivs_propagate
 pure_a_derivs_propagate_f32
-pure_a_derivs_u
 pure_a_f32_u
 pure_a_propagate_f32
 pure_b_f32_u
