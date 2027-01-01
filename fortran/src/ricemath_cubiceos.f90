@@ -191,6 +191,7 @@ module ricemath_cubiceos
   public :: cubiceos_mixture_of_f32
   public :: cubiceos_error_kind
   public :: cubiceos_error_kind_name
+  public :: cubiceos_phase_envelope_size
   public :: cubiceos_version
 public :: cubiceos_alpha_derivs
   public :: cubiceos_pure_a_derivs
@@ -233,6 +234,14 @@ public :: cubiceos_alpha_derivs
   public :: cubiceos_text
 
   interface
+    function c_cubiceos_phase_envelope_size(n, points, lengths, detail) &
+        bind(c, name="rm_cubiceos_phase_envelope_size") result(stat)
+      import :: c_size_t, c_int32_t, rm_cubiceos_error_detail
+      integer(c_size_t), value :: n, points
+      integer(c_size_t), intent(inout) :: lengths(2)
+      type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: stat
+    end function c_cubiceos_phase_envelope_size
     function c_cubiceos_ln_phi(mixture, x, x_len, t, p, z, out, out_len, detail) &
         bind(c, name="rm_cubiceos_ln_phi") result(stat)
       import
@@ -2409,6 +2418,16 @@ public :: cubiceos_alpha_derivs
   end interface
 ! END GENERATED UNCERTAIN SPEC
 contains
+  !> Required real buffer lengths for points and incipient compositions.
+  function cubiceos_phase_envelope_size(n, points, lengths, detail) result(stat)
+    integer(c_size_t), intent(in) :: n, points
+    integer(c_size_t), intent(inout) :: lengths(2)
+    type(rm_cubiceos_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: stat
+
+    stat = c_cubiceos_phase_envelope_size(n, points, lengths, detail)
+  end function cubiceos_phase_envelope_size
+
 
   !> A mixture that points to the caller's arrays. Keep them alive and unchanged.
   function cubiceos_mixture_of(comps, family, kij) result(mixture)

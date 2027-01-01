@@ -844,6 +844,10 @@ You can use the library under the MIT licence or the Apache Licence 2.0, at your
 
 Ask for help or report a fault in the [issue tracker](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
+## Validation and buffer helpers
+
+Call `cubiceos_phase_envelope_size(n, points, lengths, detail)` with `integer(c_size_t)` counts and a two-entry lengths array. On status 0, lengths contains the point and incipient real buffer lengths. Invalid counts, overflow and capacity violations return an error status without writing lengths.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -6,6 +6,9 @@ internal static unsafe partial class Native
 {
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_cubiceos_phase_envelope_size(nuint n, nuint points, nuint* lengths, void* detail);
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_cubiceos_ph_flash(void* mixture, double* z, nuint zLen, double* coefficients, nuint coefficientsLen, double* reference, nuint referenceLen, double p, double target, double tMin, double tMax, double* x, double* y, nuint xyLen, double* tOut, void* @out, void* detail);
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
