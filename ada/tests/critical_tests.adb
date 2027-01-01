@@ -98,7 +98,7 @@ package body Critical_Tests is
                        Ev.Full_Phase_Envelope
                          (Mix,
                           Z,
-                          250.0,
+                          Want (1) * 0.7,
                           (1.0 / 32.0, 400),
                           Scratch,
                           Pts,
