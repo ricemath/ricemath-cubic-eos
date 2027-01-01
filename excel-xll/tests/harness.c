@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[76];
+static unsigned seen[78];
 static int failures;
 static int callback_mode;
 static unsigned frees;
@@ -259,7 +259,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && info != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof names / sizeof *names; ++i) { check(seen[i] == 1); }
-    check(sizeof names / sizeof *names == 76);
+    check(sizeof names / sizeof *names == 78);
     check(frees == 1);
     if (open != NULL) {
         for (callback_mode = 1; callback_mode <= 3; ++callback_mode) { check(open() == 0); }
@@ -270,6 +270,24 @@ int main(int argc, char **argv) {
     alpha_checks(dll);
     uncertain_checks(dll);
     energy_checks(dll);
+    /* Given replay components, when validating a mixture, then status and version match native calls. */
+    typedef XLOPER12 *(WINAPI *Validate)(const XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Version)(void);
+    Validate validate = (Validate)(void (*)(void))GetProcAddress(dll, "xll_mixture_check");
+    Version version = (Version)(void (*)(void))GetProcAddress(dll, "xll_version");
+    check(validate != NULL && version != NULL);
+    if (version != NULL) { check(text_is(version(), rm_cubiceos_version())); }
+    if (validate != NULL) {
+        EnergyCase c = {0}; double values[40]; XLOPER12 cells[40];
+        check(e_case(2, &c));
+        size_t n = e_mix(&c, RM_CUBICEOS_FAMILY_PR, values);
+        XLOPER12 input = operand(values, n, cells);
+        XLOPER12 *valid = validate(&input);
+        check(valid->xltype == xltypeNum && valid->val.num == 0.0);
+        cells[0].val.num = 9.0;
+        check(validate(&input)->xltype == xltypeErr);
+        check(validate(NULL)->xltype == xltypeErr);
+    }
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

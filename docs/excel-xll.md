@@ -297,6 +297,12 @@ example causes failure; the first differing example line is printed. Missing opt
 tools print SKIPPED in the gate; full validation needs the prerequisites above.
 A successful project gate ends with `GATE GREEN`.
 
+## Validation and version
+
+`=CUBICEOS.MIXTURE_CHECK(mix)` validates the same mixture range used by the calculation functions. It calls `rm_cubiceos_mixture_check`, returns numeric 0 on success, and returns a cell error for invalid ranges, component fields or interactions.
+
+`=CUBICEOS.VERSION()` returns the native library version as text. It takes no arguments.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
