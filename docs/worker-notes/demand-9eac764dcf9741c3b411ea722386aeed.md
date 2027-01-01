@@ -10,3 +10,4 @@ Coverage and page checks and self-tests pass; C# format passes. Native builds an
 Fortran replay passed 157 rows; COBOL energy replay passed 756 rows and error checks. Fixed an XLL test helper name caught by strict compilation; rerunning the cross build.
 Parity tests pass (5); native replays pass. Strict XLL checking found a documentation array bound that must grow with the two added registrations; fixing and rerunning.
 C# replay suite all passed; Fortran now checks size per envelope data row, including rejected counts/capacity. XLL documentation counts and page order corrected; final replay and page regressions running.
+All Rust page regressions pass (9). XLL numeric/replay checks matched; fixed the harness expected signature for the new zero-argument VERSION registration and reran it.

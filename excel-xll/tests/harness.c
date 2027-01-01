@@ -57,7 +57,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
         (void)snprintf(id, sizeof id, "CUBICEOS.%s", ids[i]);
         if (!text_is(args[1], proc)) { continue; }
-        ++seen[i]; check(text_is(args[0], "test.xll")); check(text_is(args[2], types[i]));
+        ++seen[i]; check(text_is(args[0], "test.xll")); check(text_is(args[2], strcmp(names[i], "version") == 0 ? "Q$" : types[i]));
         check(text_is(args[3], id)); check(text_is(args[6], "ricemath cubiceos"));
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0);
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
@@ -296,6 +296,6 @@ int main(int argc, char **argv) {
     }
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL harness: 76 registrations, numeric bits and invalid inputs; %d failures\n", failures);
+    printf("XLL harness: 78 registrations, numeric bits and invalid inputs; %d failures\n", failures);
     return failures != 0;
 }
