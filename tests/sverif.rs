@@ -11,6 +11,34 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let f = || common::family(a[0].to_f64());
     let comp = |offset| Component { tc: a[offset], pc: a[offset + 1], omega: a[offset + 2] };
     match name {
+        "rachford_rice" => {
+            let c = common::case(a[0].to_f64());
+            let mut x = c.x::<T>(); x[0] = a[1];
+            ricemath_cubic_eos::rachford_rice(&x, &c.k::<T>())
+        }
+        "bubble_pressure" | "dew_pressure" => {
+            let c = common::case(3.0);
+            let (lo, hi) = [(0, 2), (1, 3), (2, 4), (1, 4)][common::index(a[1].to_f64())];
+            let comps = c.comps::<T>()[lo..hi].to_vec();
+            let mix = Mixture::new(f(), &comps, &[])?;
+            let n = comps.len();
+            let mut work = vec![T::ZERO; 6*n]; let mut out = vec![T::ZERO; n];
+            let solve = if name == "bubble_pressure" { bubble_pressure } else { dew_pressure };
+            let p = solve(&mix, &vec![T::ONE; n], a[2], &mut work, &mut out)?;
+            Ok(core::iter::once(p).chain(out).nth(common::index(a[3].to_f64())).unwrap())
+        }
+        "tangent_plane_distance" | "stability_test" => {
+            let c = common::case(a[1].to_f64());
+            let comps = c.comps::<T>(); let kij = c.kij::<T>();
+            let mix = Mixture::new(f(), &comps, &kij)?;
+            let x = c.x::<T>(); let mut work = vec![T::ZERO; 6*x.len()];
+            if name == "stability_test" {
+                stability_test(&mix, &x, a[2], a[3], &mut work, &mut vec![T::ZERO; x.len()])
+            } else {
+                let w: Vec<_> = x.iter().rev().copied().collect();
+                tangent_plane_distance(&mix, &x, &w, a[2], a[3], &mut work)
+            }
+        }
         "m_factor" => m_factor(f(), a[1]),
         "alpha" => alpha(f(), a[1], a[2]),
         "pure_a" => pure_a(f(), &comp(1), a[4]),
@@ -34,12 +62,14 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             phase_compositions(&c.x::<T>(), &c.k::<T>(), a[1], &mut x, &mut y)?;
             Ok(x.into_iter().chain(y).nth(common::index(a[2].to_f64())).unwrap())
         }
-        "wilson_flash" => {
+        "wilson_flash" | "wilson_vapor_fraction" => {
             let c = common::case(a[0].to_f64());
             let comps = c.comps::<T>();
             let n = comps.len();
             let (mut k, mut x, mut y) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
-            let v = ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?;
+            let v = if name == "wilson_flash" {
+                ricemath_cubic_eos::wilson::wilson_flash(&comps, &c.x::<T>(), a[1], a[2], &mut k, &mut x, &mut y)?
+            } else { ricemath_cubic_eos::wilson::wilson_vapor_fraction(&comps, &c.x::<T>(), a[1], a[2], &mut k)? };
             let i = common::index(a[3].to_f64());
             Ok(if i == 0 { v } else { k.into_iter().chain(x).chain(y).nth(i - 1).unwrap() })
         }
@@ -53,6 +83,22 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
                 _ => ricemath_cubic_eos::wilson::wilson_dew_temperature(&comps, &x, a[1]),
             }
         }
+        _ => saturation_value(name, a),
+    }
+}
+#[rustfmt::skip]
+fn saturation_value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+    let f = || common::family(a[0].to_f64());
+    let comp = |offset| Component { tc: a[offset], pc: a[offset + 1], omega: a[offset + 2] };
+    match name {
+        "saturation_pressure" | "saturation_temperature" | "saturation_z" => {
+            let c = comp(1);
+            match name {
+                "saturation_pressure" => saturation_pressure(f(), &c, a[4]),
+                "saturation_temperature" => saturation_temperature(f(), &c, a[4]),
+                _ => Ok(saturation_z(f(), &c, a[4])?[common::index(a[5].to_f64())]),
+            }
+        }
         _ => mixture_value(name, a),
     }
 }
@@ -61,7 +107,7 @@ fn evaluate<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn scale(name: &str, o: f64, column: Option<&str>) -> f64 {
     if let Some(s) = column.filter(|s| *s != "-") {
         s.parse().unwrap()
-    } else if name == "wilson_flash" {
+    } else if matches!(name, "wilson_flash" | "wilson_vapor_fraction") {
         o.abs().max(1.0)
     } else {
         o.abs()
@@ -1742,4 +1788,279 @@ fn range_note_endpoints_f64() {
 #[test]
 fn range_note_endpoints_f32() {
     range_note_endpoints::<f32>();
+}
+
+/// Given fresh core rows, when coverage is checked, then every returned element is present.
+#[test]
+fn fresh_core_vector_coverage() {
+    for label in ["f64", "f32"] {
+        for name in [
+            "mixture_params",
+            "ln_phi",
+            "phase_compositions",
+            "pt_flash",
+            "z_roots",
+            "bubble_pressure",
+            "dew_pressure",
+            "saturation_z",
+        ] {
+            let mut states = std::collections::BTreeMap::<String, (usize, Vec<usize>)>::new();
+            for line in include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(3)
+            {
+                let v: Vec<_> = line.split('\t').collect();
+                if v[0] != label || v[1] != name {
+                    continue;
+                }
+                let (context, index) = v[2].rsplit_once(',').unwrap();
+                let a: Vec<f64> = v[2].split(',').map(|s| s.parse().unwrap()).collect();
+                let count = match name {
+                    "mixture_params" => 3 + common::case(a[1]).x::<f64>().len(),
+                    "ln_phi" => common::case(a[1]).x::<f64>().len(),
+                    "phase_compositions" => 2 * common::case(a[0]).x::<f64>().len(),
+                    "pt_flash" => 4 + 2 * common::case(a[1]).x::<f64>().len(),
+                    "bubble_pressure" | "dew_pressure" => [3, 3, 3, 4][common::index(a[1])],
+                    "saturation_z" => 2,
+                    _ => 1,
+                };
+                let state = states
+                    .entry(context.to_string())
+                    .or_insert((count, Vec::new()));
+                let i: usize = index.parse().unwrap();
+                if name == "z_roots" && i == 0 {
+                    state.0 = 1 + common::index(v[3].parse().unwrap());
+                }
+                state.1.push(i);
+            }
+            assert!(!states.is_empty(), "{label} {name}: no states");
+            for (context, (count, indices)) in states {
+                for i in 0..count {
+                    assert!(
+                        indices.contains(&i),
+                        "{label} {name} {context}: missing {i}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Given pure parameters, when both precisions run, then the D4.1--D4.3 identities hold.
+fn pure_parameter_properties<T: Float>() {
+    for family in [Family::VanDerWaals, Family::Srk, Family::Pr, Family::Pr78] {
+        let c = Component {
+            tc: T::from_f64(240.0),
+            pc: T::from_f64(3e6),
+            omega: T::from_f64(0.2),
+        };
+        assert_eq!(alpha(family, c.omega, T::ONE).unwrap(), T::ONE);
+        if family == Family::VanDerWaals {
+            assert_eq!(pure_da_dt(family, &c, c.tc).unwrap(), T::ZERO);
+        } else {
+            assert!(
+                m_factor(family, T::from_f64(0.1)).unwrap()
+                    < m_factor(family, T::from_f64(0.4)).unwrap()
+            );
+            assert!(
+                alpha(family, c.omega, T::from_f64(0.6)).unwrap()
+                    > alpha(family, c.omega, T::from_f64(1.4)).unwrap()
+            );
+        }
+        let b = pure_b(family, &c).unwrap();
+        assert_eq!(
+            pure_b(
+                family,
+                &Component {
+                    tc: c.tc * T::TWO,
+                    ..c
+                }
+            )
+            .unwrap(),
+            b * T::TWO
+        );
+        assert_eq!(
+            pure_b(
+                family,
+                &Component {
+                    pc: c.pc * T::TWO,
+                    ..c
+                }
+            )
+            .unwrap(),
+            b / T::TWO
+        );
+    }
+}
+#[test]
+fn pure_parameter_properties_f64() {
+    pure_parameter_properties::<f64>();
+}
+#[test]
+fn pure_parameter_properties_f32() {
+    pure_parameter_properties::<f32>();
+}
+
+/// Given the missing-function inventory, both precisions must have fresh references.
+#[test]
+fn fresh_extended_function_coverage() {
+    for label in ["f64", "f32"] {
+        for name in [
+            "rachford_rice",
+            "wilson_vapor_fraction",
+            "saturation_pressure",
+            "saturation_temperature",
+            "saturation_z",
+            "bubble_pressure",
+            "dew_pressure",
+            "tangent_plane_distance",
+            "stability_test",
+        ] {
+            let rows: Vec<_> = include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(3)
+                .map(|l| l.split('\t').collect::<Vec<_>>())
+                .filter(|v| v[0] == label && v[1] == name)
+                .collect();
+            assert!(!rows.is_empty(), "{label}: {name} has no fresh reference");
+            if name == "saturation_z" {
+                for i in ["0", "1"] {
+                    assert!(rows.iter().any(|v| v[2].ends_with(&format!(",{i}"))));
+                }
+            }
+        }
+    }
+}
+
+/// Given incomplete binding comments, when audited, the missing labels remain visible.
+#[test]
+fn binding_doc_audit_records_gaps_and_rejects_incomplete_comments() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let script = "import runpy; a=runpy.run_path('tools/sverif/binding_docs.py'); assert a['missing']('Returns a value.') == ['units', 'range', 'errors', 'example']; assert a['missing']('Units: Pa. Range: positive. Errors: invalid input. Example: call().') == []; assert len(a['inventory']('a.h', 'int rm_cubiceos_bare(double x);')) == 1; assert len(a['inventory']('a.d.ts', '  bare(x: number): number;')) == 1; assert len(a['inventory']('a.pyi', 'def bare(x: float) -> float: ...')) == 1; assert len(a['inventory']('a.go', 'func Bare(x float64) float64 {')) == 1";
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/binding_docs.py"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+/// Given generated references, no fresh k exceeds its existing per-type fixture ceiling.
+#[test]
+fn fresh_bounds_do_not_widen_fixture_bounds() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for label in ["f64", "f32"] {
+        let suffix = if label == "f64" { "" } else { "_f32" };
+        let mut bounds = std::collections::BTreeMap::<String, f64>::new();
+        for stem in [
+            "pure_saturation",
+            "mix_saturation",
+            "stability",
+            "mixing_d2a",
+            "wilson_saturation",
+        ] {
+            let source =
+                std::fs::read_to_string(root.join(format!("tests/data/{stem}{suffix}.tsv")))
+                    .unwrap();
+            let mut lines = source.lines().filter(|l| !l.starts_with('#'));
+            let header: Vec<_> = lines.next().unwrap().split('\t').collect();
+            let ki = header.iter().position(|v| *v == "k").unwrap();
+            for line in lines {
+                let v: Vec<_> = line.split('\t').collect();
+                if v[ki] == "-" {
+                    continue;
+                }
+                let k: f64 = v[ki].parse().unwrap();
+                let ceiling = bounds.entry(v[0].to_string()).or_default();
+                *ceiling = ceiling.max(k);
+            }
+        }
+        let core = if label == "f64" {
+            common::rows::<f64>()
+        } else {
+            common::rows::<f32>()
+        };
+        for row in core.into_iter().filter(|r| r.error.is_none()) {
+            let ceiling = bounds.entry(row.function).or_default();
+            *ceiling = ceiling.max(row.k);
+        }
+        // tests/wilson_flash.rs uses 32 eps max(|v|,1) and 64 eps max(|component|,1).
+        for name in ["wilson_flash", "wilson_vapor_fraction"] {
+            bounds.insert(name.to_string(), 64.0);
+        }
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(3)
+        {
+            let v: Vec<_> = line.split('\t').collect();
+            if v[0] != label {
+                continue;
+            }
+            let mut ceiling = bounds[v[1]];
+            if matches!(v[1], "wilson_flash" | "wilson_vapor_fraction") && v[2].ends_with(",0") {
+                ceiling = 32.0;
+            }
+            assert!(
+                v[4].parse::<f64>().unwrap() <= ceiling,
+                "{line}: ceiling {ceiling}"
+            );
+        }
+    }
+}
+
+/// Given an exactly zero reference, a nonzero result must fail the shared replay.
+#[test]
+#[should_panic(expected = "failed rows")]
+fn replay_rejects_nonzero_for_zero_reference() {
+    common::replay::<f64, _>("pure_da_dt", |a| {
+        let c = Component {
+            tc: a[1],
+            pc: a[2],
+            omega: a[3],
+        };
+        pure_da_dt(common::family(a[0]), &c, a[4])
+            .map(|v| if v == 0.0 { f64::MIN_POSITIVE } else { v })
+    });
+}
+
+/// Given the historical open findings, every no/SKIPPED statement has a repair or limit entry.
+#[test]
+fn followup_ledger_covers_open_report_rows() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    let ledger = followups
+        .split("## Repair evidence from CUBICEOS-SVERIF-FIX-OPEN-FINDINGS")
+        .nth(1)
+        .unwrap();
+    let mut count = 0;
+    for line in report
+        .lines()
+        .filter(|l| l.contains("| no |") || l.contains("| SKIPPED |"))
+    {
+        let id = line.split('|').nth(1).unwrap().trim();
+        assert!(
+            ledger.lines().any(|l| l.starts_with(&format!("| {id} |"))),
+            "unaccounted finding: {id}"
+        );
+        count += 1;
+    }
+    assert!(count > 20);
+    for id in ["F1", "F2", "F3", "F4"] {
+        assert!(ledger.contains(id), "unaccounted finding: {id}");
+    }
+    assert!(ledger.contains("remains open") && ledger.contains("cannot be closed"));
 }
