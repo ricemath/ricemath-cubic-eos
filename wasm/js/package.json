@@ -7,7 +7,7 @@
   "main": "./cubic-eos.js",
   "types": "./cubic-eos.d.ts",
   "exports": { ".": { "types": "./cubic-eos.d.ts", "import": "./cubic-eos.js" } },
-  "files": ["cubic-eos.js", "cubic-eos.d.ts", "cubic-eos.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["cubic-eos.js", "cubic-eos.d.ts", "number-forms.js", "number-forms.d.ts", "number-exact.js", "number-runtime.js", "number-form-exceptions.md", "cubic-eos.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",

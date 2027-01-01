@@ -53,6 +53,9 @@ await test("Given part 2, when exports are inspected, then all 17 bindings exist
   assert.equal(pack(unpack("-")), "-");
   for (const name of added) assert.equal(typeof bindings[name], "function", name);
 });
+// Numeric worksheet cells use plain bindings; F32, Ratio and I64 are JavaScript number forms.
+const worksheetMember = (name: string): boolean =>
+  name !== "call" && !/(?:F32|Ratio|I64)$/.test(name);
 await test("Given native results, when bound functions replay, then bits and mapped errors match", async (t): Promise<void> => {
   const rows = await results();
   const wasm = process.env.RICEMATH_CUBIC_EOS_WASM;
@@ -67,7 +70,7 @@ await test("Given native results, when bound functions replay, then bits and map
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
     assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, member);
   }
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+  for (const member of Object.keys(wrapper.f64).filter(worksheetMember)) {
     requireBinding(member, bindings);
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     const missing = Object.fromEntries(
