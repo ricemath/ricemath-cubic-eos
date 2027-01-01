@@ -67,7 +67,8 @@ await test("Given native results, when bound functions replay, then bits and map
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
     assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, member);
   }
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+  // Number forms use JavaScript bigint and native single precision; worksheet numeric cells use the plain bindings.
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call" && !/(?:F32|Ratio|I64)$/.test(name))) {
     requireBinding(member, bindings);
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     const missing = Object.fromEntries(

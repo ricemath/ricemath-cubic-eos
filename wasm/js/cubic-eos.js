@@ -1,3 +1,7 @@
+import { numberForms } from "./number-forms.js";
+import { exactForms } from "./number-exact.js";
+import { inputRatio, roundedRatio, mapReal } from "./number-runtime.js";
+
 /** @typedef {{tc: number, pc: number, omega: number}} Component */
 /** @typedef {{family: number, comps: readonly Component[], kij?: readonly number[]}} Mixture */
 /** @typedef {number | readonly number[] | Component | readonly Component[] | Mixture} Argument */
@@ -354,6 +358,43 @@ export async function load(source) {
         const {plain, deviations, inputs} = flatten(names, args);
         return measuredResult(name, callMeasured(name, [...plain, ...deviations]), inputs, plain, call);
       };
+    }
+    for (const [member, name, params, singleForm, ratioForm, integerForm] of numberForms) {
+      const names = params.split(" ");
+      /** @param {any[]} args @param {(v: any) => any} convert */
+      const converted = (args, convert) => {
+        if (args.length !== names.length) throw new TypeError("wrong argument count");
+        return args.map((a, i) => {
+          if (["family", "phase", "method", "n", "i", "j", "points", "branch"].includes(names[i])) return a;
+          if (names[i] === "form") return [a[0], ...a.slice(1).map(convert)];
+          return mapReal(a, convert);
+        });
+      };
+      if (singleForm !== "-") functions[member + "F32"] = (...args) => {
+        const flat = pack(names, converted(args, Math.fround));
+        // Always use the native f32 kernel, including aliases in the f64 namespace.
+        const id = functionNames.indexOf(name), ptr = e.rm_cubiceos_wasm_args(flat.length);
+        if (!ptr) throw new CubicEosError(100, "bad_call");
+        new Float64Array(e.memory.buffer, ptr, flat.length).set(flat);
+        const status = e.rm_cubiceos_wasm_call_f32(id);
+        if (status !== 0) throw new CubicEosError(status, string(e.rm_cubiceos_wasm_status_name(status)),
+          string(e.rm_cubiceos_wasm_error_ptr() + 48, 32), string(e.rm_cubiceos_wasm_error_ptr() + 80, 128));
+        return unpack(name, Array.from(new Float64Array(e.memory.buffer,
+          e.rm_cubiceos_wasm_result_ptr(), e.rm_cubiceos_wasm_result_len())));
+      };
+      if (ratioForm !== "-") {
+        functions[member + "Ratio"] = (...args) => {
+          if (ratioForm === "exact") return exactForms[name](...converted(args, inputRatio));
+          return unpack(name, call(name, pack(names, converted(args, roundedRatio))));
+        };
+        if (integerForm !== "-") functions[member + "I64"] = (...args) => {
+          converted(args, v => {
+            if (typeof v !== "bigint") throw new TypeError("expected a signed 64-bit bigint");
+            return inputRatio(v);
+          });
+          return functions[member + "Ratio"](...args);
+        };
+      }
     }
     return Object.freeze(functions);
   };
