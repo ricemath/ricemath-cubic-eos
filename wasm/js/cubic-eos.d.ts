@@ -1,5 +1,5 @@
 import type { NumberForms } from "./number-forms.js";
-export type { Ratio, RatioInput, RatioComponent, RatioValues, RatioAlphaForm } from "./number-forms.js";
+export type { Ratio, RatioInput, RatioComponent, RatioValues, RatioAlphaForm, IntegerComponent, IntegerValues, IntegerAlphaForm } from "./number-forms.js";
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
 export class CubicEosError extends Error {

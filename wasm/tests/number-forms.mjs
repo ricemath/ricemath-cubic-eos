@@ -84,7 +84,7 @@ await test("registry coverage and example calls for every available form", () =>
         const plain = convert(names, inputs, v => typeof v === "bigint" ? Number(v) : Number(v.num) / Number(v.den));
         if (row.ratio === "exact") {
           const r = m.f64[alias](...inputs);
-          assert.equal(typeof r.num, "bigint");
+          assert.deepEqual(r, {num: 0n, den: 1n});
         } else assert.deepEqual(outcome(() => m.f64[alias](...inputs)), outcome(() => m.f64[member](...plain)), alias);
       }
     }
@@ -102,6 +102,8 @@ await test("rounded ratios reject inexact integers, bad denominators and out-of-
   assert.equal(m.f64.alphaRatio(2, 0n, {num: -1n, den: -1n}), m.f64.alpha(2, 0, 1));
   assert.throws(() => m.f64.alphaI64(2, 0n, {num: 1n, den: 1n}), TypeError);
   assert.throws(() => m.f64.alphaRatio(2, 0, 1n), TypeError);
+  assert.equal(m.f64.translatedVolumeRatio(new BigInt64Array([1n]), [0n], 1n), 1);
+  assert.equal(m.f64.translatedVolumeF32(new Float64Array([1]), [0], 1), 1);
 });
 
 await test("exact forms retain bigint precision and f32 reports overflowing inputs", () => {
