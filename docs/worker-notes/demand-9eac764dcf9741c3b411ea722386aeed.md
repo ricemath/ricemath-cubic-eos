@@ -9,3 +9,4 @@ Page check required helper notes before the final Technical notes section; corre
 Coverage and page checks and self-tests pass; C# format passes. Native builds and language syntax/replay checks are in progress.
 Fortran replay passed 157 rows; COBOL energy replay passed 756 rows and error checks. Fixed an XLL test helper name caught by strict compilation; rerunning the cross build.
 Parity tests pass (5); native replays pass. Strict XLL checking found a documentation array bound that must grow with the two added registrations; fixing and rerunning.
+C# replay suite all passed; Fortran now checks size per envelope data row, including rejected counts/capacity. XLL documentation counts and page order corrected; final replay and page regressions running.

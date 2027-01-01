@@ -77,7 +77,7 @@ MAIN.
         ADD 1 TO FAILS
     END-IF
 
-    *> Given invalid mixtures and counts, when checked, then errors leave lengths intact.
+    *> Given an invalid component, when checking its mixture, then validation fails.
     SET RM-MIX-COMPS TO ADDRESS OF RM-COMPONENT
     MOVE 1 TO RM-MIX-COMPS-LEN
     SET RM-MIX-KIJ TO NULL
