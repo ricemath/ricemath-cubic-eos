@@ -1,11 +1,6 @@
 import typing
 from fractions import Fraction
 
-class _Float32(typing.Protocol):
-    def __float__(self) -> float: ...
-
-_Real: typing.TypeAlias = float | int | Fraction | _Float32
-
 from pyrmathcubiceos._energy import CriticalPoint as CriticalPoint
 from pyrmathcubiceos._energy import EnergyFlash as EnergyFlash
 from pyrmathcubiceos._energy import EnvelopePoint as EnvelopePoint
@@ -29,6 +24,11 @@ from pyrmathcubiceos._native import LibraryNotFoundError as LibraryNotFoundError
 from pyrmathcubiceos._uncertain import NearLimitWarning as NearLimitWarning
 from pyrmathcubiceos._uncertain import UncertainRoots as UncertainRoots
 from pyrmathcubiceos._uncertain import UncertainTuple as UncertainTuple
+
+class _Float32(typing.Protocol):
+    def __float__(self) -> float: ...
+
+_Real: typing.TypeAlias = float | int | Fraction | _Float32
 
 class Measured(typing.Protocol):
     nominal: float

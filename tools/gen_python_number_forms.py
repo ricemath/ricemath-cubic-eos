@@ -51,6 +51,14 @@ def render() -> dict[str, str]:
                 f"| `{name}` | ratio, integer | "
                 "The number-form index defines no ratio or integer form. |"
             )
+    return {
+        "python/pyrmathcubiceos/_number_forms_data.py": _source(data),
+        "docs/python-number-form-coverage.md": "\n".join(page) + "\n",
+    }
+
+
+def _source(data: dict) -> str:
+    """Render declarations with deterministic layout using only the standard library."""
     source = [
         f"# {MARK}",
         '"""Dispatch declarations; public names retain their original spelling."""',
@@ -60,7 +68,9 @@ def render() -> dict[str, str]:
     for name, (params, real, f32, ratio) in sorted(data.items()):
         source.append(f"    {json.dumps(name)}: (")
         for names in (params, real):
-            if names:
+            if len(names) == 1:
+                source.append(f"        ({json.dumps(names[0])},),")
+            elif names:
                 source.extend(
                     ["        (", *(f"            {json.dumps(n)}," for n in names), "        ),"]
                 )
@@ -73,10 +83,7 @@ def render() -> dict[str, str]:
         source.extend(f'    "{n}_{suffix}",' for n, s in data.items() if s[3] != "-")
         source.append(")")
     formatted = "\n".join(source) + "\n"
-    return {
-        "python/pyrmathcubiceos/_number_forms_data.py": formatted,
-        "docs/python-number-form-coverage.md": "\n".join(page) + "\n",
-    }
+    return formatted
 
 
 def main() -> None:

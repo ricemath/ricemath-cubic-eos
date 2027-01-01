@@ -175,9 +175,7 @@ SPECS = {
             "family",
             "omega",
         ),
-        (
-            "omega",
-        ),
+        ("omega",),
         True,
         "rounded",
     ),
@@ -270,17 +268,13 @@ SPECS = {
         "-",
     ),
     "omega_a": (
-        (
-            "family",
-        ),
+        ("family",),
         (),
         True,
         "-",
     ),
     "omega_b": (
-        (
-            "family",
-        ),
+        ("family",),
         (),
         True,
         "-",
@@ -506,9 +500,7 @@ SPECS = {
             "family",
             "comp",
         ),
-        (
-            "comp",
-        ),
+        ("comp",),
         True,
         "-",
     ),
