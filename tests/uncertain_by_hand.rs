@@ -175,3 +175,25 @@ fn d2a_dt2_and_the_wilson_forms_match_a_wide_difference() {
         }
     }
 }
+
+#[test]
+fn bubble_and_dew_pressure_u_match_a_wide_difference() {
+    use ricemath_cubic_eos::fugacity::{
+        SATURATION_WORK, bubble_pressure, bubble_pressure_u, dew_pressure, dew_pressure_u,
+    };
+    let mix = Mixture::new(Family::Pr, &C2, &[]).unwrap();
+    let x = [0.4, 0.6];
+    let (t, s) = (220.0, 0.2);
+    let mut w = [0.0; SATURATION_WORK];
+    let mut o = [0.0; 2];
+    let plain_b =
+        |t: f64| bubble_pressure(&mix, &x, t, &mut [0.0; SATURATION_WORK], &mut [0.0; 2]).unwrap();
+    let plain_d =
+        |t: f64| dew_pressure(&mix, &x, t, &mut [0.0; SATURATION_WORK], &mut [0.0; 2]).unwrap();
+    let b = bubble_pressure_u(&mix, &x, Measured::new(t, s).unwrap(), &mut w, &mut o).unwrap();
+    assert_eq!(b.value.to_bits(), plain_b(t).to_bits());
+    close(b.std_dev, (diff(plain_b, t) * s).abs(), 1e-4);
+    let d = dew_pressure_u(&mix, &x, Measured::new(t, s).unwrap(), &mut w, &mut o).unwrap();
+    assert_eq!(d.value.to_bits(), plain_d(t).to_bits());
+    close(d.std_dev, (diff(plain_d, t) * s).abs(), 1e-4);
+}
