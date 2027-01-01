@@ -1159,6 +1159,10 @@ RICEMATH_CUBIC_EOS_WASM="$PWD/target/wasm/ricemath_cubic_eos_wasm.wasm" \
 The checks execute the example, compare every output line with the block below, and require a table entry for every generated id. A mutation check changes each
 output line in memory and verifies that the assertion names the differing line.
 
+## Validation and buffer helpers
+
+There is no standalone `mixture_check` worksheet function: the wasm calculation calls validate mixture inputs and map failures to cell errors. There is no `phase_envelope_size` worksheet function: wasm owns its envelope buffers and returns arrays, so native caller buffer lengths are not exposed.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

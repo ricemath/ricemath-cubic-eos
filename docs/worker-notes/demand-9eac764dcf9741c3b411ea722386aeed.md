@@ -3,3 +3,4 @@ Add only missing wrappers, replay coverage, or precise existing-name/technical-r
 Regenerate gap lists and run focused language and page checks; the factory runs the full gate.
 Checked existing calls and gap detection; next add size and mixture-check interfaces with focused replay coverage.
 - 2027-01-01T02:16:01Z launcher: no commit for 66 s; 253 s elapsed. Files changed so far: cobol/tests/energy.cob, csharp/tests/EnergyTests.cs, docs/worker-notes/demand-9eac764dcf9741c3b411ea722386aeed.md, fortran/test/energy.f90.
+Added C# and Fortran native size bindings, COBOL replay checks and call documentation, plus technical rows for the two wasm-only Excel gaps.

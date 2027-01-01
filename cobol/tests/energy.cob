@@ -370,7 +370,7 @@ REPLAY-ENVELOPE.
                 CALL "rm_cubiceos_phase_envelope_size" USING BY VALUE NC BY VALUE NPTS
                      BY REFERENCE SIZES BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
                 PERFORM CHECK-OK
-                IF SIZES(1) NOT = PLEN OR SIZES(2) NOT = ILEN
+                IF SZ(1) NOT = PLEN OR SZ(2) NOT = ILEN
                     DISPLAY "FAIL: envelope buffer lengths"
                     ADD 1 TO FAILS
                 END-IF

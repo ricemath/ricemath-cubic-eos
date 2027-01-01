@@ -7,6 +7,8 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | mixture_check | The wasm backend has no standalone mixture-validation export; its calculation calls validate mixture inputs and report cell errors. |
+| excel | phase_envelope_size | The wasm backend owns the envelope buffers and returns arrays; native caller buffer lengths are not exposed to worksheet functions. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

@@ -742,6 +742,10 @@ More on GitHub: https://github.com/ricemath/ricemath-cubic-eos/tree/main/csharp
 
 - The tests are a console program that returns a non-zero exit code on a failure. They replay the results of the library for every test row, check that every function of the header has a method or a reason on this page, check rejected input, and call the library from 4 threads.
 
+## Validation and buffer helpers
+
+Call `CubicEos.PhaseEnvelopeSize(n, points)` to get the required real buffer lengths as `(Points, Incipient)`. It calls `rm_cubiceos_phase_envelope_size`; invalid component counts, zero points, overflow and buffer capacity violations throw `CubicEosException`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
