@@ -124,6 +124,56 @@ pub fn pressure<T: Float>(
     value((gas::<T>() * t) / (v - b) - a / ((v + d1 * b) * (v + d2 * b)))
 }
 
+/// `pressure` for a measured temperature and molar volume; the mixture and `x` are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences (`t` and `v` only).
+///
+/// # Usage
+///
+/// Use this when `t` or `v` has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite (for example `v` at `b`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, volume::pressure_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let t = Measured::new(300.0, 0.5).unwrap();
+/// let v = Measured::exact(0.025);
+/// let p = pressure_u(&mix, &[1.0], t, v, &mut [0.0; 128]).unwrap();
+/// assert!(p.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `pressure`; no separate source.
+pub fn pressure_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    v: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let work = core::cell::RefCell::new(work);
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 2]| pressure(mix, x, a[0], a[1], &mut work.borrow_mut()),
+        &["t", "v"],
+        [t, v],
+    )
+}
+
 /// The translated molar volume `v_t = v - sum_i (x_i / sum(x)) c_i`, in m^3/mol.
 ///
 /// The sum of `x` and the sum of `(x_i / sum(x)) c_i` each run in index order from 0.

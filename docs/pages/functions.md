@@ -2724,6 +2724,226 @@ Each plain function above keeps its form. These functions are for a caller who a
 
 **Sources:** Same method as `ln_phi_shift`.
 
+### pressure_u
+
+**In plain words:** Gives the pressure from a measured temperature and molar volume with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`pressure`](#pressure), with a measured number for `t`, `v`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`, `v`; the other arguments as for `pressure`.
+
+**Result:** The value of `pressure`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `pressure`.
+
+### residual_enthalpy_u
+
+**In plain words:** Gives the residual enthalpy with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`residual_enthalpy`](#residual_enthalpy), with a measured number for `t`, `p`, `z`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`, `p`, `z`; the other arguments as for `residual_enthalpy`.
+
+**Result:** The value of `residual_enthalpy`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `residual_enthalpy`.
+
+### residual_entropy_u
+
+**In plain words:** Gives the residual entropy with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`residual_entropy`](#residual_entropy), with a measured number for `t`, `p`, `z`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`, `p`, `z`; the other arguments as for `residual_entropy`.
+
+**Result:** The value of `residual_entropy`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `residual_entropy`.
+
+### residual_gibbs_u
+
+**In plain words:** Gives the residual Gibbs energy with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`residual_gibbs`](#residual_gibbs), with a measured number for `t`, `p`, `z`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`, `p`, `z`; the other arguments as for `residual_gibbs`.
+
+**Result:** The value of `residual_gibbs`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `residual_gibbs`.
+
+### mixture_d2a_dt2_u
+
+**In plain words:** Gives the second temperature derivative of the mixture parameter a with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`mixture_d2a_dt2`](#mixture_d2a_dt2), with a measured number for `t`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`; the other arguments as for `mixture_d2a_dt2`.
+
+**Result:** The value of `mixture_d2a_dt2`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `mixture_d2a_dt2`.
+
+### wilson_bubble_pressure_u
+
+**In plain words:** Gives the Wilson bubble pressure with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`wilson_bubble_pressure`](#wilson_bubble_pressure), with a measured number for `t`; the components and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`; the other arguments as for `wilson_bubble_pressure`.
+
+**Result:** The value of `wilson_bubble_pressure`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `wilson_bubble_pressure`.
+
+### wilson_dew_pressure_u
+
+**In plain words:** Gives the Wilson dew pressure with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`wilson_dew_pressure`](#wilson_dew_pressure), with a measured number for `t`; the components and `y` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`; the other arguments as for `wilson_dew_pressure`.
+
+**Result:** The value of `wilson_dew_pressure`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `wilson_dew_pressure`.
+
+### wilson_bubble_temperature_u
+
+**In plain words:** Gives the Wilson bubble temperature with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`wilson_bubble_temperature`](#wilson_bubble_temperature), with a measured number for `p`; the components and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `p`; the other arguments as for `wilson_bubble_temperature`.
+
+**Result:** The value of `wilson_bubble_temperature`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `wilson_bubble_temperature`.
+
+### wilson_dew_temperature_u
+
+**In plain words:** Gives the Wilson dew temperature with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`wilson_dew_temperature`](#wilson_dew_temperature), with a measured number for `p`; the components and `y` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `p`; the other arguments as for `wilson_dew_temperature`.
+
+**Result:** The value of `wilson_dew_temperature`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `wilson_dew_temperature`.
+
+### bubble_pressure_u
+
+**In plain words:** Gives the bubble pressure with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`bubble_pressure`](#bubble_pressure), with a measured number for `t`; `mix` and `x` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`; the other arguments as for `bubble_pressure`.
+
+**Result:** The value of `bubble_pressure`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `bubble_pressure`.
+
+### dew_pressure_u
+
+**In plain words:** Gives the dew pressure with its uncertainty, for measured inputs.
+
+**More detail:** The standard deviation is first order for independent inputs, with slopes by central differences. Where a slope is not single and finite, the call gives an error and never a wrong number.
+
+**How it fits:** Same inputs as [`dew_pressure`](#dew_pressure), with a measured number for `t`; `mix` and `y` are exact.
+
+**Availability:** Rust only.
+
+**Inputs:** measured `t`; the other arguments as for `dew_pressure`.
+
+**Result:** The value of `dew_pressure`, bit for bit, with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, a standard deviation is bad, or a slope is not single and finite.
+
+**Method:** First-order propagation; slopes by central differences.
+
+**Sources:** Same method as `dew_pressure`.
+
 ### ln_phi_shift_propagate
 
 **In plain words:** Gives the same as `ln_phi_shift_u` from arrays, with a correlation matrix, and the gradient.

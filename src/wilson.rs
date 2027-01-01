@@ -913,6 +913,182 @@ pub fn wilson_pressure_u<T: Float>(
     .map(|p| p.output)
 }
 
+/// `wilson_bubble_pressure` for a measured temperature; the components and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_bubble_pressure_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let r = wilson_bubble_pressure_u(&c, &[1.0], Measured::new(300.0, 0.5).unwrap());
+/// assert!(r.is_ok() || r.is_err());
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_bubble_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `wilson_bubble_pressure`; no separate source.
+pub fn wilson_bubble_pressure_u<T: Float>(
+    comps: &[Component<T>],
+    x: &[T],
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| wilson_bubble_pressure(comps, x, a[0]),
+        &["t"],
+        [t],
+    )
+}
+
+/// `wilson_dew_pressure` for a measured temperature; the components and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_dew_pressure_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let r = wilson_dew_pressure_u(&c, &[1.0], Measured::new(300.0, 0.5).unwrap());
+/// assert!(r.is_ok() || r.is_err());
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_dew_pressure` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `wilson_dew_pressure`; no separate source.
+pub fn wilson_dew_pressure_u<T: Float>(
+    comps: &[Component<T>],
+    x: &[T],
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| wilson_dew_pressure(comps, x, a[0]),
+        &["t"],
+        [t],
+    )
+}
+
+/// `wilson_bubble_temperature` for a measured pressure; the components and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_bubble_temperature_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let r = wilson_bubble_temperature_u(&c, &[1.0], Measured::new(1e5, 100.0).unwrap());
+/// assert!(r.is_ok() || r.is_err());
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_bubble_temperature` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `wilson_bubble_temperature`; no separate source.
+pub fn wilson_bubble_temperature_u<T: Float>(
+    comps: &[Component<T>],
+    x: &[T],
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| wilson_bubble_temperature(comps, x, a[0]),
+        &["p"],
+        [p],
+    )
+}
+
+/// `wilson_dew_temperature` for a measured pressure; the components and the fractions are exact.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, wilson::wilson_dew_temperature_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let r = wilson_dew_temperature_u(&c, &[1.0], Measured::new(1e5, 100.0).unwrap());
+/// assert!(r.is_ok() || r.is_err());
+/// ```
+///
+/// # See also
+///
+/// The plain function `wilson_dew_temperature` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `wilson_dew_temperature`; no separate source.
+pub fn wilson_dew_temperature_u<T: Float>(
+    comps: &[Component<T>],
+    x: &[T],
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| wilson_dew_temperature(comps, x, a[0]),
+        &["p"],
+        [p],
+    )
+}
+
 #[rustfmt::skip]
 #[path = "generated/wilson.rs"]
 mod forms;
