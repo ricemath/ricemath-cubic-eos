@@ -4,7 +4,9 @@
 //! if the slope from the left, the slope from the right and two step widths agree. At a corner, a step or an
 //! infinite slope there is no result: a wrong number never comes out.
 
-use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
+use crate::error::Error;
+use crate::float::Float;
+use crate::uncertain::{Measured, Uncertain, Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input (or of its standard deviation, if that is larger).
 const STEP: f64 = 1e-3;
@@ -114,6 +116,41 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
     } else {
         Err(NO_SLOPE)
     }
+}
+
+/// A form with uncertainty for a plain function with `N` real inputs and one real result.
+///
+/// The value is the plain result, bit for bit. The standard deviation comes from `std_devs`.
+///
+/// # Errors
+/// The plain error as `UncertainError::Plain`, or no single finite slope.
+pub(crate) fn scalar_u<T: Float, const N: usize>(
+    plain: impl Fn(&[T; N]) -> Result<T, Error>,
+    names: &[&'static str; N],
+    inputs: [Measured<T>; N],
+) -> Result<Uncertain<T>, UncertainError> {
+    let x = inputs.map(|m| m.value());
+    let value = plain(&x)?;
+    let xf = x.map(Float::to_f64);
+    let uf = inputs.map(|m| m.std_dev().to_f64());
+    if uf.iter().all(|s| *s == 0.0) {
+        return Ok(Uncertain {
+            value,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    let f = |a: &[f64; N]| {
+        plain(&a.map(T::from_f64))
+            .ok()
+            .map(|v| [v.to_f64()])
+    };
+    let ([s], warning) = std_devs(f, names, &xf, &uf)?;
+    Ok(Uncertain {
+        value,
+        std_dev: T::from_f64(s),
+        warning,
+    })
 }
 
 #[cfg(test)]
