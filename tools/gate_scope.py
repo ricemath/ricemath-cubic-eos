@@ -101,7 +101,7 @@ def owner(name: str) -> str | None:
         return named(name)
     if name.startswith(NEUTRAL):
         return ""
-    if name.startswith("tests/") or name.startswith(PAGES):
+    if name.startswith(("tests/", *PAGES)):
         return RUST
     return None
 
