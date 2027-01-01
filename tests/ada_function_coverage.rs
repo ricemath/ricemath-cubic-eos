@@ -95,7 +95,9 @@ fn unexplained(list: Vec<String>) -> Vec<String> {
 fn every_c_function_is_in_ada() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("ada/src").is_dir() {
-        println!("Ada source tree absent from the packaged crate; coverage checked in the repository");
+        println!(
+            "Ada source tree absent from the packaged crate; coverage checked in the repository"
+        );
         return;
     }
     let header = fs::read_to_string(root.join("capi/include/ricemath_cubiceos.h")).expect("header");
@@ -115,7 +117,9 @@ fn every_c_function_is_in_ada() {
 fn a_folder_without_a_function_fails_and_names_it() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("ada/src").is_dir() {
-        println!("Ada source tree absent from the packaged crate; coverage checked in the repository");
+        println!(
+            "Ada source tree absent from the packaged crate; coverage checked in the repository"
+        );
         return;
     }
     let header = fs::read_to_string(root.join("capi/include/ricemath_cubiceos.h")).expect("header");
