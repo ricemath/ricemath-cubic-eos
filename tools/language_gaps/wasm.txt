@@ -3,8 +3,6 @@ alpha_derivs_f32_u
 alpha_derivs_u
 alpha_f32_u
 alpha_u
-ge_ln_phi_f32
-ge_params_f32
 kij_value_f32
 ln_phi_alpha_f32_u
 ln_phi_alpha_u

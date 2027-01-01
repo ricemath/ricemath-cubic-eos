@@ -24,8 +24,8 @@
 - `mixturePressureAlphaRatio` / `mixturePressureAlphaI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `mixtureZAlphaRatio` / `mixtureZAlphaI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `mixtureLnPhiAlphaRatio` / `mixtureLnPhiAlphaI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `geParams`: binding combines registry methods; use its existing f32 namespace.
-- `geLnPhi`: binding combines registry methods; use its existing f32 namespace.
+- `geParamsRatio` / `geParamsI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `geLnPhiRatio` / `geLnPhiI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `kijValue`: binding combines registry methods; use its existing f32 namespace.
 - `ptFlashStableRatio` / `ptFlashStableI64`: uncertain: list input, use Monte Carlo of the caller; the result has a phase class; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `phFlashRatio` / `phFlashI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors

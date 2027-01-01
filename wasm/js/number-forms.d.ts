@@ -94,6 +94,8 @@ export interface NumberForms {
   mixturePressureAlphaF32(mix: Mixture, forms: Values, x: Values, t: number, v: number): number;
   mixtureZAlphaF32(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): number;
   mixtureLnPhiAlphaF32(mix: Mixture, forms: Values, x: Values, t: number, p: number, phase: number): {readonly ln_phi: Values; readonly z: number};
+  geParamsF32(method: number, family: number, comps: readonly Component[], ka: Values, kb: Values, kc: Values, x: Values, t: number, ge: number, lg: Values): {readonly a: number; readonly b: number};
+  geLnPhiF32(method: number, family: number, comps: readonly Component[], ka: Values, kb: Values, kc: Values, x: Values, t: number, p: number, phase: number, ge: number, lg: Values): Values;
   ptFlashStableF32(mix: Mixture, z: Values, t: number, p: number): Flash;
   phFlashF32(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash;
   psFlashF32(mix: Mixture, z: Values, cp: Values, ref: Values, p: number, target: number, tMin: number, tMax: number): EnergyFlash;

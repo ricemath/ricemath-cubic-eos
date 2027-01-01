@@ -41,6 +41,8 @@ const examples = {
   phase_envelope: [mix, x, 300, 2], phase_envelope_with_options: [mix, x, 300, 0, 1, 2],
   critical_point: [mix, x], critical_point_from: [mix, x, 190.6, 0.0001],
   full_phase_envelope: [mix, x, 300, 1, 2],
+  ge_params: [0, 2, [comp], [], [], [], x, 300, 0, [0]],
+  ge_ln_phi: [0, 2, [comp], [], [], [], x, 300, 1e5, 1, 0, [0]],
 };
 const outcome = fn => {
   try { return {value: fn()}; }
@@ -61,7 +63,8 @@ const convert = (names, args, fn) => args.map((arg, i) => {
 
 await test("registry coverage and example calls for every available form", () => {
   for (const [, member, name, params] of bindings) {
-    const row = registry.find(r => r.function === name);
+    const registryName = {ge_params: "vdw_asym_params", ge_ln_phi: "ln_phi_ge"}[name] ?? name;
+    const row = registry.find(r => r.function === registryName);
     if (!row) { assert.ok(page.includes(`\`${member}\``), `${name} has a page reason`); continue; }
     assert.ok(examples[name], `example for ${name}`);
     const names = params.split(" "), args = examples[name];

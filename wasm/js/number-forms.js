@@ -361,6 +361,22 @@ export const numberForms = [
     "-"
   ],
   [
+    "geParams",
+    "ge_params",
+    "method family comps ka kb kc x t ge lg",
+    "native",
+    "-",
+    "-"
+  ],
+  [
+    "geLnPhi",
+    "ge_ln_phi",
+    "method family comps ka kb kc x t p phase ge lg",
+    "native",
+    "-",
+    "-"
+  ],
+  [
     "ptFlashStable",
     "pt_flash_stable",
     "mix z t p",

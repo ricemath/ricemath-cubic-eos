@@ -83,7 +83,12 @@ def generate() -> dict[Path, str]:
     signatures = dict(reversed(re.findall(r"^  (\w+)(\([^\n]+)", types, re.MULTILINE)))
     meta, declarations, exact, omitted = [], [], [], []
     for member, name, params in members:
-        row = rows.get(name)
+        # The generic GE binding chooses one of these registry functions by method code.
+        registry_name = {"ge_params": "vdw_asym_params", "ge_ln_phi": "ln_phi_ge"}.get(
+            name,
+            name,
+        )
+        row = rows.get(registry_name)
         if row is None:
             omitted.append(
                 f"`{member}`: binding combines registry methods; use its existing f32 namespace.",
