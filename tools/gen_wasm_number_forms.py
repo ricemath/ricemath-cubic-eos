@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate JavaScript number forms from the registry and existing binding signatures."""
 
 import ast
@@ -21,73 +20,130 @@ def expression(node: ast.AST) -> str:
     if isinstance(node, ast.BinOp):
         op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[type(node.op)]
         return f"{op}({expression(node.left)}, {expression(node.right)})"
-    raise ValueError(f"unsupported exact formula: {ast.dump(node)}")
+    message = f"unsupported exact formula: {ast.dump(node)}"
+    raise ValueError(message)
+
+
+def form_declarations(member: str, signature: str, row: dict[str, str]) -> list[str]:
+    """Translate the plain signature into available ratio and integer signatures."""
+    declarations = []
+    for column, suffix in (("ratio", "Ratio"), ("integer", "I64")):
+        if row[column] == "-":
+            continue
+        args, result = signature.split("): ", 1)
+        for old, new in (("Component", "RatioComponent"), ("Values", "RatioValues")):
+            args = args.replace(old, new)
+        args = re.sub(
+            r"(\w+): number",
+            lambda m: (
+                m[0]
+                if m[1]
+                in {
+                    "family",
+                    "phase",
+                    "method",
+                    "n",
+                    "i",
+                    "j",
+                }
+                else f"{m[1]}: RatioInput"
+            ),
+            args,
+        )
+        if "form:" in args:
+            args = args.replace("form: RatioValues", "form: RatioAlphaForm")
+        if row["ratio"] == "exact":
+            result = "Ratio;"
+        if suffix == "I64":
+            args = (
+                args.replace("RatioComponent", "IntegerComponent")
+                .replace(
+                    "RatioValues",
+                    "IntegerValues",
+                )
+                .replace("RatioAlphaForm", "IntegerAlphaForm")
+                .replace("RatioInput", "bigint")
+            )
+        declarations.append(f"  {member}{suffix}{args}): {result}")
+    return declarations
 
 
 def generate() -> dict[Path, str]:
     """Build generated metadata and declarations; no function inventory is maintained here."""
     source = (ROOT / "wasm/js/cubic-eos.js").read_text()
     types = (ROOT / "wasm/js/cubic-eos.d.ts").read_text()
-    rows = {r["function"]: r for r in csv.DictReader(
-        (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t",
-    )}
+    rows = {
+        r["function"]: r
+        for r in csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(),
+            delimiter="\t",
+        )
+    }
     members = re.findall(r'\["(\w+)", "(\w+)", "([\w ]+)"\]', source)
-    signatures = dict(re.findall(r"^  (\w+)(\([^\n]+)", types, re.MULTILINE))
-    # Prefer the first (plain) overload over a measured overload.
-    for name, signature in reversed(re.findall(r"^  (\w+)(\([^\n]+)", types, re.MULTILINE)):
-        signatures[name] = signature
+    signatures = dict(reversed(re.findall(r"^  (\w+)(\([^\n]+)", types, re.MULTILINE)))
     meta, declarations, exact, omitted = [], [], [], []
     for member, name, params in members:
         row = rows.get(name)
         if row is None:
-            omitted.append(f"`{member}`: binding combines registry methods; use its existing f32 namespace.")
+            omitted.append(
+                f"`{member}`: binding combines registry methods; use its existing f32 namespace.",
+            )
             continue
         meta.append([member, name, params, row["f32"], row["ratio"], row["integer"]])
         signature = signatures[member]
         if row["f32"] != "-":
             declarations.append(f"  {member}F32{signature}")
-        for column, suffix in (("ratio", "Ratio"), ("integer", "I64")):
-            if row[column] == "-":
-                continue
-            args, result = signature.split("): ", 1)
-            for old, new in (("Component", "RatioComponent"), ("Values", "RatioValues")):
-                args = args.replace(old, new)
-            args = re.sub(r"(\w+): number", lambda m: m[0] if m[1] in {
-                "family", "phase", "method", "n", "i", "j",
-            } else f"{m[1]}: RatioInput", args)
-            if "form:" in args:
-                args = args.replace("form: RatioValues", "form: RatioAlphaForm")
-            if row["ratio"] == "exact":
-                result = "Ratio;"
-            declarations.append(f"  {member}{suffix}{args}): {result}")
+        declarations.extend(form_declarations(member, signature, row))
         if row["ratio"] == "exact":
             names = [n for n in params.split() if n not in {"family", "phase"}]
             code = expression(ast.parse(row["formula"], mode="eval").body)
-            exact.append(f'  {name}: ({", ".join(names)}) => {code},')
+            exact.append(f"  {name}: ({', '.join(names)}) => {code},")
         if row["ratio"] == "-":
             omitted.append(f"`{member}Ratio` / `{member}I64`: {row['reason']}")
     metadata = MARK + "export const numberForms = " + json.dumps(meta, indent=2) + ";\n"
-    exact_code = MARK + 'import { ratio, add, sub, mul, div } from "./number-runtime.js";\n'
+    exact_code = MARK + 'import { ratio, sub, mul, div } from "./number-runtime.js";\n'
     exact_code += "/** @type {Record<string, (...args: any[]) => {num: bigint, den: bigint}>} */\n"
     exact_code += "export const exactForms = {\n" + "\n".join(exact) + "\n};\n"
     declaration = MARK + 'import type { Component, Values, Roots } from "./cubic-eos.js";\n'
     declaration += "export interface Ratio { readonly num: bigint; readonly den: bigint }\n"
     declaration += "export type RatioInput = bigint | Ratio;\n"
-    declaration += "export interface RatioComponent { tc: RatioInput; pc: RatioInput; omega: RatioInput }\n"
+    declaration += (
+        "export interface RatioComponent { tc: RatioInput; pc: RatioInput; omega: RatioInput }\n"
+    )
     declaration += "export type RatioValues = readonly RatioInput[];\n"
-    declaration += "export type RatioAlphaForm = readonly [number, RatioInput, RatioInput, RatioInput];\n"
+    declaration += (
+        "export type RatioAlphaForm = readonly [number, RatioInput, RatioInput, RatioInput];\n"
+    )
+    declaration += "export interface IntegerComponent { tc: bigint; pc: bigint; omega: bigint }\n"
+    declaration += "export type IntegerValues = readonly bigint[];\n"
+    declaration += "export type IntegerAlphaForm = readonly [number, bigint, bigint, bigint];\n"
     # Reuse result and argument types without weakening the original declarations.
     used = set(re.findall(r"\b[A-Z]\w*\b", "\n".join(declarations)))
-    local = {"Ratio", "RatioInput", "RatioComponent", "RatioValues", "RatioAlphaForm"}
-    declaration = re.sub(r"import type .*?;", "import type { " + ", ".join(sorted(used - local))
-                         + ' } from "./cubic-eos.js";', declaration, count=1)
+    local = {
+        "Ratio",
+        "RatioInput",
+        "RatioComponent",
+        "RatioValues",
+        "RatioAlphaForm",
+        "IntegerComponent",
+        "IntegerValues",
+        "IntegerAlphaForm",
+    }
+    declaration = re.sub(
+        r"import type .*?;",
+        "import type { " + ", ".join(sorted(used - local)) + ' } from "./cubic-eos.js";',
+        declaration,
+        count=1,
+    )
     declaration += "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n"
     omissions = "<!-- @generated by tools/gen_wasm_number_forms.py. Do not edit. -->\n"
     omissions += "\n".join("- " + line for line in omitted) + "\n"
-    return {ROOT / "wasm/js/number-forms.js": metadata,
-            ROOT / "wasm/js/number-exact.js": exact_code,
-            ROOT / "wasm/js/number-forms.d.ts": declaration,
-            ROOT / "wasm/js/number-form-exceptions.md": omissions}
+    return {
+        ROOT / "wasm/js/number-forms.js": metadata,
+        ROOT / "wasm/js/number-exact.js": exact_code,
+        ROOT / "wasm/js/number-forms.d.ts": declaration,
+        ROOT / "wasm/js/number-form-exceptions.md": omissions,
+    }
 
 
 def main() -> int:

@@ -45,7 +45,7 @@ const runOnPackage = code => {
   const pkgDir = join(dir, "node_modules/@ricemath/cubic-eos");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(pkgDir, { recursive: true });
-  for (const file of ["package.json", "cubic-eos.js", "cubic-eos.d.ts"]) copyFileSync(join(js, file), join(pkgDir, file));
+  for (const file of ["package.json", "cubic-eos.js", "cubic-eos.d.ts", "number-forms.js", "number-exact.js", "number-runtime.js", "number-forms.d.ts"]) copyFileSync(join(js, file), join(pkgDir, file));
   copyFileSync(wasm, join(pkgDir, "cubic-eos.wasm"));
   writeFileSync(join(dir, "example.mjs"), code);
   const out = execFileSync("node", ["example.mjs"], { cwd: dir, encoding: "utf8" });

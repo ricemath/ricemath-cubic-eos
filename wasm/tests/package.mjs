@@ -56,7 +56,7 @@ test("package.json is publishable and its version equals the root Cargo.toml ver
   const version = readFileSync(join(root, "Cargo.toml"), "utf8").match(/^version = "([^"]+)"/m)?.[1];
   assert.equal(pkg.version, version);
   assert.deepEqual([...pkg.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md",
-    "cubic-eos.d.ts", "cubic-eos.js", "cubic-eos.wasm"]);
+    "cubic-eos.d.ts", "cubic-eos.js", "cubic-eos.wasm", "number-forms.js", "number-exact.js", "number-runtime.js", "number-forms.d.ts", "number-form-exceptions.md"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
 });
 
