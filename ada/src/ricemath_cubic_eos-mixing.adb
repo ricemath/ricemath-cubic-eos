@@ -32,7 +32,8 @@ is
         (if I < Count and J < Count then I * Count + J else 0);
       function At_Entry (S : N.Real_Array) return Real
       is (if I < Count and J < Count and S'Length = Count * Count
-          then S (S'First + Idx) else 0.0);
+          then S (S'First + Idx)
+          else 0.0);
       Cv  : constant Real := At_Entry (Kc);
    begin
       if I >= Count or J >= Count then
