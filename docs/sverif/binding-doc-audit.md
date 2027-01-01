@@ -131,6 +131,16 @@ These limits leave D6.1, D6.2 and D6.5 open pending semantic review.
 | `capi/include/ricemath_cubiceos.h:203` `rm_cubiceos_error_kind_name` | units, range, errors, example |
 | `capi/include/ricemath_cubiceos.h:204` `rm_cubiceos_version` | units, range, errors, example |
 | `capi/include/ricemath_cubiceos.h:205` `rm_cubiceos_phase_envelope_size` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:208` `rm_cubiceos_alpha_derivs_ratio` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:209` `rm_cubiceos_alpha_derivs_i64` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:210` `rm_cubiceos_m_factor_ratio` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:211` `rm_cubiceos_m_factor_i64` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:212` `rm_cubiceos_alpha_ratio` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:213` `rm_cubiceos_alpha_i64` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:214` `rm_cubiceos_z_roots_ratio` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:215` `rm_cubiceos_z_roots_i64` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:216` `rm_cubiceos_ln_phi_shift_ratio` | units, range, errors, example |
+| `capi/include/ricemath_cubiceos.h:217` `rm_cubiceos_ln_phi_shift_i64` | units, range, errors, example |
 | `wasm/js/cubic-eos.d.ts:4` `constructor` | units, range, errors, example |
 | `wasm/js/cubic-eos.d.ts:41` `call` | units, range, errors, example |
 | `wasm/js/cubic-eos.d.ts:42` `omegaA` | units, range, errors, example |

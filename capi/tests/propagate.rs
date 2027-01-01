@@ -385,7 +385,17 @@ fn replay_matches_reference_file() {
 #[test]
 fn plain_header_is_byte_exact() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let plain = std::fs::read(format!("{root}/include/ricemath_cubiceos.h")).unwrap();
+    let header = std::fs::read_to_string(format!("{root}/include/ricemath_cubiceos.h")).unwrap();
+    let forms = std::fs::read_to_string(format!("{root}/include/number_forms.inc")).unwrap();
+    let footer = "#ifdef __cplusplus\n}\n#endif\n#endif\n";
+    // Only the generated number forms may extend the original header. Their
+    // contents are checked separately by gen_capi_number_forms.py --check.
+    let original = header
+        .strip_suffix(footer)
+        .unwrap()
+        .strip_suffix(forms.as_str())
+        .expect("number forms must be the final declarations before the footer");
+    let plain = format!("{original}{footer}").into_bytes();
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for b in &plain {
         h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);

@@ -14,3 +14,13 @@ rm_cubiceos_full_phase_envelope_f32	The caller chooses the size of its point buf
 rm_cubiceos_error_kind	A status code never goes back to the caller; the exception holds the kind.
 rm_cubiceos_error_kind_name	A status code never goes back to the caller; the exception holds the kind.
 rm_cubiceos_phase_envelope_size	The caller chooses the size of its point buffers; use the C library.
+rm_cubiceos_alpha_derivs_ratio	the forms of this language come with its own task
+rm_cubiceos_alpha_derivs_i64	the forms of this language come with its own task
+rm_cubiceos_m_factor_ratio	the forms of this language come with its own task
+rm_cubiceos_m_factor_i64	the forms of this language come with its own task
+rm_cubiceos_alpha_ratio	the forms of this language come with its own task
+rm_cubiceos_alpha_i64	the forms of this language come with its own task
+rm_cubiceos_z_roots_ratio	the forms of this language come with its own task
+rm_cubiceos_z_roots_i64	the forms of this language come with its own task
+rm_cubiceos_ln_phi_shift_ratio	the forms of this language come with its own task
+rm_cubiceos_ln_phi_shift_i64	the forms of this language come with its own task

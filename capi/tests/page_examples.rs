@@ -145,7 +145,12 @@ fn every_function_of_the_header_has_a_section() {
             .nth(1)
             .and_then(|rest| rest.split('(').next())
             .expect("name");
-        if name.ends_with("_f32") {
+        // Number forms share the plain section and the Number types section.
+        let number_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|base| header.contains(&format!("rm_cubiceos_{base}(")))
+        });
+        if name.ends_with("_f32") || number_form {
             continue;
         }
         assert!(

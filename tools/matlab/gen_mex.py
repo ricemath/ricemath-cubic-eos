@@ -55,6 +55,10 @@ def declarations() -> tuple[dict, list]:
     for name in re.findall(r"int32_t rm_cubiceos_(\w+)\(", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
+        ending = re.search(r"_(ratio|i64)$", name)
+        if ending and f"rm_cubiceos_{name[:ending.start()]}(" in header:
+            skipped.append(name)
+            continue
         if name in LATER:
             skipped.append(name)
             continue
