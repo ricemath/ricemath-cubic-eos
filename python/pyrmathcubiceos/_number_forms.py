@@ -104,11 +104,13 @@ def _ratio_call(
 
 
 def _wrap(
-    name: str, implementations: dict[str, Any], layer: types.ModuleType
+    name: str, implementations: dict[str, Any], layer: types.ModuleType, *, suffix: str = ""
 ) -> Callable[..., object]:
     """Build one dispatcher while keeping the original signature and numeric backend."""
-    plain = implementations[name]
-    params, real, has_f32, ratio = SPECS[name]
+    plain = implementations[name + suffix]
+    _, real, has_f32, ratio = SPECS[name]
+    if suffix:
+        has_f32, ratio = False, "-"
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
@@ -129,7 +131,7 @@ def _wrap(
             and not dataclasses.is_dataclass(bound.arguments[p])
             for p in real
         )
-        if scalar and ratio != "-" and not any(isinstance(x, float) for x in leaves):
+        if scalar and ratio != "-" and all(isinstance(x, (int, Fraction)) for x in leaves):
             return _call_ratio(name, bound.arguments, layer, exact=ratio == "exact")
         for value in exact_inputs:
             _checked_float(value)
@@ -165,4 +167,9 @@ def _call_ratio(
 
 def _install(implementations: dict[str, Any], layer: types.ModuleType) -> dict[str, Any]:
     """Wrap indexed names only; existing explicit f32 names keep their bindings."""
-    return {name: _wrap(name, implementations, layer) for name in SPECS if name in implementations}
+    return {
+        name + suffix: _wrap(name, implementations, layer, suffix=suffix)
+        for name in SPECS
+        for suffix in ("", "_f32")
+        if name + suffix in implementations
+    }
