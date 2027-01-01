@@ -36,6 +36,16 @@ internal static class EnergyTests
 
     internal static void Run(string root)
     {
+        // Given envelope rows, when sizing their buffers, then both required lengths agree.
+        foreach (string[] f in Rows(root, "envelope.tsv").Skip(1))
+        {
+            (Mixture<double> mix, double[] z) = Case(root, 2, Num(f[1]));
+            var lengths = CubicEos.PhaseEnvelopeSize((nuint)z.Length, 8);
+            Program.Check(lengths.Points == 4 * 8 && lengths.Incipient == (nuint)z.Length * 8, "envelope size replay");
+        }
+        Program.Assert<CubicEosException>(() => CubicEos.PhaseEnvelopeSize(0, 8));
+        Program.Assert<CubicEosException>(() => CubicEos.PhaseEnvelopeSize(2, 0));
+        Program.Assert<CubicEosException>(() => CubicEos.PhaseEnvelopeSize(2, nuint.MaxValue));
         Flash(root);
         Critical(root);
         Envelope(root);

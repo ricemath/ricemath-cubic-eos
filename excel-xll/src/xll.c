@@ -459,6 +459,29 @@ static XLOPER12 *dispatch(unsigned id, double a, double b, double c, double d,
 #define QQQQQQ(name, index) U_UDF(name, index, 6, a0, a1, a2, a3, a4, a5)
 #define QQQQQQQQ(name, index) U_UDF(name, index, 8, a0, a1, a2, a3, a4, a5, a6, a7)
 #define QQQQQQQQQ(name, index) U_UDF(name, index, 9, a0, a1, a2, a3, a4, a5, a6, a7, a8)
+/* These helpers use the native library directly and have no numeric dispatch id. */
+#define Q(name, index)
+#define N(name, index)
+__declspec(dllexport) XLOPER12 *WINAPI xll_mixture_check(const XLOPER12 *input);
+XLOPER12 *WINAPI xll_mixture_check(const XLOPER12 *input) {
+    Range q = {0}; rm_cubiceos_component comps[64] = {{0}}; rm_cubiceos_mixture mix = {0};
+    if (!range(input, &q) || !mixture(&q, &mix, comps)) { return finish(RM_CUBICEOS_INVALID_INPUT, 0.0); }
+    return finish(rm_cubiceos_mixture_check(&mix, NULL), 0.0);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    const char *version = rm_cubiceos_version();
+    size_t n = strlen(version);
+    if (n > 255U) { return finish(RM_CUBICEOS_NO_VALUE, 0.0); }
+    text[0] = (XCHAR)n;
+    for (size_t i = 0; i < n; ++i) { text[i + 1] = (unsigned char)version[i]; }
+    result.xltype = xltypeStr; result.val.str = text; return &result;
+}
+#define Q_TYPE "QQ$"
+#define Q_ARGS "mix"
+#define N_TYPE "Q$"
+#define N_ARGS ""
 #define UDF(name, id, shape, help) shape(name, INDEX_##name)
 enum {
 #undef UDF

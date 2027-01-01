@@ -19,6 +19,17 @@ public sealed record FullPhaseEnvelopeResult(EnvelopePoint[] Points, double[] In
 
 public static unsafe partial class CubicEos
 {
+    /// <summary>Returns the required real buffer lengths for points and incipient compositions.</summary>
+    public static (nuint Points, nuint Incipient) PhaseEnvelopeSize(nuint n, nuint points)
+    {
+        nuint* lengths = stackalloc nuint[2];
+        NativeErrorDetail detail = default;
+        int code = Native.rm_cubiceos_phase_envelope_size(n, points, lengths, &detail);
+        if (code != 0)
+            throw CubicEosException.FromStatus(code, &detail);
+        return (lengths[0], lengths[1]);
+    }
+
     private delegate int MixtureCall(NativeMixture* mixture, NativeErrorDetail* detail);
 
     // One helper holds the pinning of the mixture, so that each export needs only its own call.

@@ -1,0 +1,1 @@
+- Correct verification generator module and numeric annotations and simplify equivalent selection/copy operations; resolves 29 Pyright errors and three Refurb findings without changing numerical bounds.
