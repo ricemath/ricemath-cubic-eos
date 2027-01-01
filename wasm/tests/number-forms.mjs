@@ -13,7 +13,7 @@ const source = await readFile("wasm/js/cubic-eos.js", "utf8");
 const bindings = [...source.matchAll(/\["(\w+)", "(\w+)", "([\w ]+)"\]/g)];
 const page = await readFile("wasm/js/README.md", "utf8");
 const comp = {tc: 190.6, pc: 4.6e6, omega: 0.011}, mix = {family: 2, comps: [comp], kij: []};
-const form = [0, 0, 0, 0], x = [1], scratch = [];
+const form = [0, 0, 0, 0], x = [1];
 // Inputs of the registry examples, expressed in the package's existing argument layout.
 const examples = {
   omega_a: [2], omega_b: [2], m_factor: [2, 0], alpha: [2, 0.2, 1],
@@ -42,7 +42,6 @@ const examples = {
   critical_point: [mix, x], critical_point_from: [mix, x, 190.6, 0.0001],
   full_phase_envelope: [mix, x, 300, 1, 2],
 };
-void scratch;
 const outcome = fn => {
   try { return {value: fn()}; }
   catch (e) { return {error: e.code ?? e.message, input: e.input}; }

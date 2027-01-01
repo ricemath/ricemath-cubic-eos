@@ -21,3 +21,5 @@ const members = [...new Set([...(body + "\n" + forms).matchAll(/^  (\w+)\(/gm)].
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
 console.log(`types check: ${names(types).length} value exports, ${members.length} functions per precision`);
+
+await import("./number-forms.mjs");
