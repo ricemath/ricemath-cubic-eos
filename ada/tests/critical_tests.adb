@@ -49,6 +49,61 @@ package body Critical_Tests is
    end Vector;
    function Near (Got, Want : Long_Float) return Boolean
    is (abs (Got - Want) <= 1.0E-5 * abs Want);
+   --  Given full-envelope reference rows, when branches join, then the
+   --  critical endpoint, ordering, normalized fractions and maxima agree.
+   procedure Replay_Full
+     (Mix : N.Mixture; Z, Want : Vec; Got : out C.Critical_Result);
+   procedure Replay_Full
+     (Mix : N.Mixture; Z, Want : Vec; Got : out C.Critical_Result)
+   is
+      Scratch :
+        Vec
+          (1
+           .. Natural'Max (Ev.Work_Size (Z'Length), C.Work_Size (Z'Length))) :=
+          [others => 0.0];
+      Pts     : Ev.Point_Array (1 .. 801);
+      Inc     : Vec (1 .. 801 * Z'Length) := [others => 0.0];
+      Summary : Ev.Full_Envelope_Summary;
+      Fault   : constant Error :=
+        Ev.Full_Phase_Envelope
+          (Mix,
+           Z,
+           Want (1) * 0.7,
+           (1.0 / 32.0, 400),
+           Scratch,
+           Pts,
+           Inc,
+           Summary);
+      Total   : Long_Float := 0.0;
+   begin
+      Assert (Fault.Kind = Success, "full envelope " & Display (Fault));
+      Got := (Summary.Critical.T, Summary.Critical.P, Summary.Critical.V);
+      Assert
+        (Summary.Critical_Index > 0
+         and then Summary.Written > Summary.Critical_Index + 1,
+         "both branches");
+      for V of Z loop
+         Total := Total + V;
+      end loop;
+      for J in 0 .. Z'Length - 1 loop
+         Assert
+           (abs (Inc (1 + Summary.Critical_Index * Z'Length + J)
+                 - Z (Z'First + J) / Total)
+            <= Long_Float'Model_Epsilon,
+            "critical fractions equal normalized feed");
+      end loop;
+      Assert
+        (Pts (1 + Summary.Critical_Index).T = Got.T
+         and then Pts (1 + Summary.Critical_Index).Z_Liquid
+                  = Pts (1 + Summary.Critical_Index).Z_Vapor,
+         "joined critical sample");
+      for I in 1 .. Summary.Written loop
+         Assert
+           (Pts (I).T <= Summary.Max_Temperature.T
+            and then Pts (I).P <= Summary.Max_Pressure.P,
+            "refined maxima bound samples");
+      end loop;
+   end Replay_Full;
    --  Given the critical rows of the reference data, when Critical_Point
    --  and Critical_Point_From run, then T, P and V agree at 1e-5 relative.
    procedure Replay (Object : in out Test) is
@@ -61,70 +116,30 @@ package body Critical_Tests is
             in "critical_point" | "critical_point_from" | "full_phase_envelope"
          then
             declare
-               Code    : constant Natural := Natural (Number (Rows, Row, 3));
-               Tc      : constant Vec := Vector (Code, "tc");
-               Pc      : constant Vec := Vector (Code, "pc");
-               Om      : constant Vec := Vector (Code, "omega");
-               Cs      : aliased constant N.Component_Array :=
+               Code : constant Natural := Natural (Number (Rows, Row, 3));
+               Tc   : constant Vec := Vector (Code, "tc");
+               Pc   : constant Vec := Vector (Code, "pc");
+               Om   : constant Vec := Vector (Code, "omega");
+               Cs   : aliased constant N.Component_Array :=
                  [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-               Ks      : aliased constant Vec := Vector (Code, "kij");
-               Z       : constant Vec := Vector (Code, "x");
-               Mix     : N.Mixture;
-               Init    : constant Error :=
+               Ks   : aliased constant Vec := Vector (Code, "kij");
+               Z    : constant Vec := Vector (Code, "x");
+               Mix  : N.Mixture;
+               Init : constant Error :=
                  M.New_Mixture
                    (Family'Val (Natural (Number (Rows, Row, 2))),
                     Cs'Unchecked_Access,
                     Ks'Unchecked_Access,
                     Mix);
-               Work    : Vec (1 .. C.Work_Size (Tc'Length)) := [others => 0.0];
-               Want    : constant Vec :=
+               Work : Vec (1 .. C.Work_Size (Tc'Length)) := [others => 0.0];
+               Want : constant Vec :=
                  [Number (Rows, Row, 4),
                   Number (Rows, Row, 5),
                   Number (Rows, Row, 6)];
-               Pts     : Ev.Point_Array (1 .. 801);
-               Inc     : Vec (1 .. 801 * Tc'Length) := [others => 0.0];
-               Summary : Ev.Full_Envelope_Summary;
-               Got     : C.Critical_Result := (0.0, 0.0, 0.0);
+               Got  : C.Critical_Result := (0.0, 0.0, 0.0);
             begin
                if Field (Rows, Row, 1) = "full_phase_envelope" then
-                  declare
-                     Scratch :
-                       Vec
-                         (1
-                          .. Natural'Max
-                               (Ev.Work_Size (Tc'Length),
-                                C.Work_Size (Tc'Length))) := [others => 0.0];
-                     Fault   : constant Error :=
-                       Ev.Full_Phase_Envelope
-                         (Mix,
-                          Z,
-                          Want (1) * 0.7,
-                          (1.0 / 32.0, 400),
-                          Scratch,
-                          Pts,
-                          Inc,
-                          Summary);
-                  begin
-                     Assert
-                       (Fault.Kind = Success,
-                        "full envelope row"
-                        & Row'Image
-                        & " written"
-                        & Summary.Written'Image
-                        & " "
-                        & Display (Fault));
-                     Got :=
-                       (Summary.Critical.T,
-                        Summary.Critical.P,
-                        Summary.Critical.V);
-                     Assert
-                       (Summary.Written > Summary.Critical_Index + 1,
-                        "both branches");
-                     Assert
-                       (Summary.Max_Temperature.T >= Got.T
-                        and then Summary.Max_Pressure.P >= Got.P,
-                        "extrema include critical");
-                  end;
+                  Replay_Full (Mix, Z, Want, Got);
                else
                   declare
                      Fault : constant Error :=

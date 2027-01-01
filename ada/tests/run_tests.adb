@@ -205,6 +205,10 @@ procedure Run_Tests is
         (Ge_Caller.Create
            ("Given invalid GE inputs, when called, then errors name inputs",
             Ge_Tests.Invalid_Inputs'Access));
+      Result.Add_Test
+        (Envelope_Caller.Create
+           ("Given bad full-envelope inputs, when called, then errors return",
+            Envelope_Tests.Full_Invalid_Inputs'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
