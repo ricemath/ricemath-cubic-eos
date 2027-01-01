@@ -38,6 +38,11 @@ for my $line (@lines) {
     my $ge   = 8.31446261815324 * $t * 0.3 * $x1 * ( 1 - $x1 );
     my $lng  = [ 0.3 * ( 1 - $x1 )**2, 0.3 * $x1**2 ];
     my @args = ( $method{$rule}, $family, $pairs[$pair], $kij, $x, $t );
+    is mixture_check( { family => $family, comps => $pairs[$pair] } ), undef,
+        'mixture validation replay';
+    is kij_value( 2, $kij, 0, 1, $t ), 0.03 + 1e-4 * $t + 2 / $t,
+        'interaction value at reference temperature';
+
     if ( $op eq 'ln_phi_ge' ) {
         my $out = ge_ln_phi( @args, $p, 1, $ge, $lng, [ 0, 0 ] );
         ok !grep( { !close_to( $out->[$_], $want[$_] ) } 0 .. 1 ), 'fugacity replay';
