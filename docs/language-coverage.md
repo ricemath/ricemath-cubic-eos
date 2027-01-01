@@ -7,6 +7,14 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 
 | language | function | reason |
 | --- | --- | --- |
+| go | phase_envelope_size | Go uses typed point slices and EnvelopeWorkSize for scratch; it has no C flat-buffer layout to size. |
+| go | pure_a_derivs | the name is PureADerivations |
+| go | pure_a_derivs_propagate | the name is PureADerivationsPropagate |
+| go | pure_a_derivs_u | the name is PureADerivationsU |
+| java | phase_envelope_size | The methods allocate their own point and composition buffers, as documented in java/README.md. |
+| matlab | phase_envelope_size | The MEX gateway allocates point and composition buffers and returns MATLAB arrays; callers supply no C buffers. |
+| perl | phase_envelope_size | The envelope wrappers allocate point and composition buffers and return Perl records; callers supply no C buffers. |
+| r | phase_envelope_size | R allocates its envelope buffers internally, as documented by r/tests/testthat/test-functions.R. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
