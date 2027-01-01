@@ -1,6 +1,9 @@
 //! The `_u` forms of the functions with a struct or list input, against the analytic derivative
 //! or an independent wide central difference of the plain function.
 
+use ricemath_cubic_eos::fugacity::{
+    bubble_pressure, bubble_pressure_u, dew_pressure, dew_pressure_u,
+};
 use ricemath_cubic_eos::mixing::{mixture_d2a_dt2, mixture_d2a_dt2_u};
 use ricemath_cubic_eos::residual::{
     residual_enthalpy, residual_enthalpy_u, residual_entropy, residual_entropy_u, residual_gibbs,
@@ -32,6 +35,22 @@ const C2: [Component<f64>; 2] = [
         omega: 0.152,
     },
 ];
+
+type ResidualFn = fn(
+    &Mixture<'_, f64>,
+    &[f64],
+    f64,
+    f64,
+    f64,
+    &mut [f64],
+) -> Result<f64, ricemath_cubic_eos::Error>;
+type Plain = fn(&[Component<f64>], &[f64], f64) -> Result<f64, ricemath_cubic_eos::Error>;
+
+type Form = fn(
+    &[Component<f64>],
+    &[f64],
+    Measured<f64>,
+) -> Result<ricemath_cubic_eos::uncertain::Uncertain<f64>, UncertainError>;
 
 fn close(a: f64, b: f64, rel: f64) {
     assert!((a - b).abs() <= rel * b.abs(), "{a} vs {b}");
@@ -100,15 +119,7 @@ fn residuals_match_a_wide_difference_of_the_plain_function() {
     let (t, p, z) = (300.0, 2e6, 0.9);
     let (st, sp, sz) = (0.5, 1e3, 0.002);
     let mut w = [0.0; 256];
-    type Plain = fn(
-        &Mixture<'_, f64>,
-        &[f64],
-        f64,
-        f64,
-        f64,
-        &mut [f64],
-    ) -> Result<f64, ricemath_cubic_eos::Error>;
-    let plains: [Plain; 3] = [residual_enthalpy, residual_entropy, residual_gibbs];
+    let plains: [ResidualFn; 3] = [residual_enthalpy, residual_entropy, residual_gibbs];
     let forms = [residual_enthalpy_u, residual_entropy_u, residual_gibbs_u];
     for (plain, form) in plains.iter().zip(forms) {
         let r = form(
@@ -141,12 +152,6 @@ fn d2a_dt2_and_the_wilson_forms_match_a_wide_difference() {
     );
     close(r.std_dev, (d * 0.5).abs(), 1e-5);
 
-    type Plain = fn(&[Component<f64>], &[f64], f64) -> Result<f64, ricemath_cubic_eos::Error>;
-    type Form = fn(
-        &[Component<f64>],
-        &[f64],
-        Measured<f64>,
-    ) -> Result<ricemath_cubic_eos::uncertain::Uncertain<f64>, UncertainError>;
     let cases: [(Plain, Form, f64, f64); 4] = [
         (wilson_bubble_pressure, wilson_bubble_pressure_u, 200.0, 0.5),
         (wilson_dew_pressure, wilson_dew_pressure_u, 200.0, 0.5),
@@ -178,9 +183,6 @@ fn d2a_dt2_and_the_wilson_forms_match_a_wide_difference() {
 
 #[test]
 fn bubble_and_dew_pressure_u_match_a_wide_difference() {
-    use ricemath_cubic_eos::fugacity::{
-        bubble_pressure, bubble_pressure_u, dew_pressure, dew_pressure_u,
-    };
     let mix = Mixture::new(Family::Pr, &C2, &[]).unwrap();
     let x = [0.4, 0.6];
     let (t, s) = (220.0, 0.2);

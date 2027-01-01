@@ -261,6 +261,8 @@ pub fn residual_gibbs<T: Float>(
 
 /// `residual_enthalpy` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
 ///
+/// The inputs are `t` in K, `p` in Pa and the dimensionless `z`; the result is in the units of the plain function.
+///
 /// The value is the plain result bit for bit. The standard deviation is first order for
 /// independent inputs, with slopes by central differences.
 ///
@@ -311,6 +313,8 @@ pub fn residual_enthalpy_u<T: Float>(
 
 /// `residual_entropy` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
 ///
+/// The inputs are `t` in K, `p` in Pa and the dimensionless `z`; the result is in the units of the plain function.
+///
 /// The value is the plain result bit for bit. The standard deviation is first order for
 /// independent inputs, with slopes by central differences.
 ///
@@ -360,6 +364,8 @@ pub fn residual_entropy_u<T: Float>(
 }
 
 /// `residual_gibbs` for a measured temperature, pressure and compressibility; the mixture and `x` are exact.
+///
+/// The inputs are `t` in K, `p` in Pa and the dimensionless `z`; the result is in the units of the plain function.
 ///
 /// The value is the plain result bit for bit. The standard deviation is first order for
 /// independent inputs, with slopes by central differences.

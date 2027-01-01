@@ -491,6 +491,8 @@ pub fn mixture_d2a_dt2<T: Float>(
 
 /// `mixture_d2a_dt2` for a measured temperature; the mixture and `x` are exact.
 ///
+/// The input `t` is in K; the result is in the units of the plain function.
+///
 /// The value is the plain result bit for bit. The standard deviation is first order for
 /// independent inputs, with slopes by central differences.
 ///
