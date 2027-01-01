@@ -14,6 +14,8 @@ our $VERSION = 'v0.1.2';
 my $FFI;
 my %TYPE = (
     f => ['sint32'],
+    n => ['size_t'],
+    K => [ 'opaque', 'opaque', 'opaque', 'size_t' ],
     p => ['sint32'],
     c => ['opaque'],
     C => [ 'opaque', 'size_t' ],

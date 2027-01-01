@@ -762,6 +762,34 @@ jump. The copybooks are written by `python3 tools/gen_cobol_uncertain.py`.
 
 - 0.1.2: this page has a section for each function of the C library that COBOL can call.
 
+## Validation and buffer helpers
+
+Validate a populated `RM-MIXTURE` before calculations:
+
+```cobol
+CALL "rm_cubiceos_mixture_check" USING BY REFERENCE RM-MIXTURE
+    BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
+```
+
+Status 0 means the family, components and interaction table are valid; an invalid field returns an error status and detail.
+
+Query envelope buffer lengths with `BINARY-C-LONG UNSIGNED` counts `N` and `NPTS` and a two-entry table `LENGTHS`:
+
+```cobol
+CALL "rm_cubiceos_phase_envelope_size" USING BY VALUE N BY VALUE NPTS
+    BY REFERENCE LENGTHS BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
+```
+
+On status 0, LENGTHS contains the point and incipient real buffer lengths. Invalid counts, overflow and capacity violations return an error status without writing lengths.
+
+The version call returns a pointer to a library-owned null-terminated string, with no detail or status argument:
+
+```cobol
+CALL "rm_cubiceos_version" RETURNING VER-PTR
+```
+
+Declare `VER-PTR` as `USAGE POINTER`; do not free or modify the string.
+
 ## Technical notes
 
 `tests/functions.cob` (with `tests/rmfn.c`) replays all rows of these functions in `tests/data/` and
@@ -775,6 +803,7 @@ and `pt_flash` agree on a two-phase state, and sends one invalid input to each o
 the data files can be set with `RICEMATH_CUBIC_EOS_DATA`.
 
 The example output of these calls is the output of that test: `REFERENCE OK`.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -213,3 +213,69 @@ func geWongSandler[T Float](f Family, kij *KijModel[T], x []T, total, t, ge T, a
 	}
 	return GeValues[T]{a, b}, nil
 }
+
+// GeLnPhi writes n dimensionless log fugacity coefficients and returns Z for phase.
+// Inputs and errors are those of GeParams, followed by positive p (Pa), out length n,
+// and the root selection of ZPhase. The method uses the partial molar derivatives
+// of a and b from the mixing-rule formulas in src/mixing_ge.rs.
+func GeLnPhi[T Float](method GeMethod, f Family, comps []Component[T], kij *KijModel[T], x []T, t, p T, phase Phase, ge T, lnGamma, out []T) (T, error) {
+	params, err := GeParams(method, f, comps, kij, x, t, ge, lnGamma)
+	if err != nil {
+		return 0, err
+	}
+	if err = firstError(checkPositive("p", p), checkMinLen("out", len(out), len(comps))); err != nil {
+		return 0, err
+	}
+	rt := fromF64[T](GasConstant) * t
+	r := Reduced[T]{params.A * p / (rt * rt), params.B * p / rt}
+	z, err := ZPhase(f, r.A, r.B, phase)
+	if err != nil {
+		return 0, err
+	}
+	total, _ := checkFractions("x", x, len(comps))
+	ai, bi := make([]T, len(comps)), make([]T, len(comps))
+	for i := range comps {
+		ai[i], _ = PureA(f, &comps[i], t)
+		bi[i], _ = PureB(f, &comps[i])
+	}
+	d1, d2 := deltas[T](f)
+	q := T(r.B/(z-r.B)) - (r.A*z)/(T(z+T(d1*r.B))*T(z+T(d2*r.B)))
+	l, lzb := r.LogTerm(f, z), r.LnZMinusB(z)
+	for i := range comps {
+		abar, bbar := gePartials(method, f, kij, x, total, t, lnGamma, params, ai, bi, i)
+		br := bbar / params.B
+		out[i], err = value(T(T(br*q)-lzb) - T(T((r.A/r.B)*(abar/params.A-br))*l))
+		if err != nil {
+			return 0, err
+		}
+	}
+	return z, nil
+}
+
+func gePartials[T Float](method GeMethod, f Family, kij *KijModel[T], x []T, total, t T, lnGamma []T, params GeValues[T], ai, bi []T, i int) (T, T) {
+	if method == GeVdwAsym {
+		var abar T
+		for j, xj := range x {
+			kijv, _ := geKij(kij, i, j, t)
+			kjiv, _ := geKij(kij, j, i, t)
+			abar = T(abar) + T((xj/total)*sqrt(ai[i]*ai[j])*T(T(1-kijv)+T(1-kjiv)))
+		}
+		return abar, bi[i]
+	}
+	rt, l := fromF64[T](GasConstant)*t, geLConst[T](f)
+	if method == GeHuronVidal {
+		return T(bi[i]*(params.A/params.B)) + T(params.B*T(ai[i]/bi[i]-rt*lnGamma[i]/l)), bi[i]
+	}
+	d := params.A / (params.B * rt)
+	q := params.B * T(1-d)
+	qi := -q
+	for j, xj := range x {
+		kijv, _ := geKij(kij, i, j, t)
+		kjiv, _ := geKij(kij, j, i, t)
+		e := fromF64[T](0.5) * T(T(bi[i]-ai[i]/rt)+T(bi[j]-ai[j]/rt))
+		qi = T(qi) + T((xj/total)*T(T(e*T(1-kijv))+T(e*T(1-kjiv))))
+	}
+	di := T(ai[i]/(bi[i]*rt)) - lnGamma[i]/l
+	bbar := T(params.B) + T(T(qi-T(params.B*T(1-di)))/T(1-d))
+	return rt * T(T(di*params.B)+T(d*bbar)), bbar
+}

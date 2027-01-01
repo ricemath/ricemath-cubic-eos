@@ -16,6 +16,7 @@ t/03-part3.t
 t/04-uncertain.t
 t/05-alpha.t
 t/06-energy.t
+t/07-mixing-ge.t
 t/10-replay.t
 t/20-docs.t
 t/21-dist.t
