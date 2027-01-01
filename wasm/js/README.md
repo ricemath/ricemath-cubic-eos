@@ -1697,7 +1697,7 @@ WebAssembly boundary buffers; the core library allocates no new storage for thes
 - `pureBRatio` / `pureBI64`: ratio: no scalar real parameter; component data keep their native type
 - `mixtureParamsRatio` / `mixtureParamsI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `mixtureD2aDt2Ratio` / `mixtureD2aDt2I64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `phaseCompositionsRatio` / `phaseCompositionsI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `phaseCompositionsRatio` / `phaseCompositionsI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `residualEnthalpyRatio` / `residualEnthalpyI64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `residualEntropyRatio` / `residualEntropyI64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `residualGibbsRatio` / `residualGibbsI64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
@@ -1705,7 +1705,7 @@ WebAssembly boundary buffers; the core library allocates no new storage for thes
 - `pressureRatio` / `pressureI64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `wilsonVaporFractionRatio` / `wilsonVaporFractionI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `wilsonFlashRatio` / `wilsonFlashI64`: uncertain: list input, use Monte Carlo of the caller; the result has a phase class; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `lnPhiRatio` / `lnPhiI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `lnPhiRatio` / `lnPhiI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `tangentPlaneDistanceRatio` / `tangentPlaneDistanceI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `stabilityTestRatio` / `stabilityTestI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `saturationPressureRatio` / `saturationPressureI64`: ratio: generated module imports Component and Family from unavailable parent names
@@ -1715,18 +1715,18 @@ WebAssembly boundary buffers; the core library allocates no new storage for thes
 - `dewPressureRatio` / `dewPressureI64`: ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `ptFlashRatio` / `ptFlashI64`: uncertain: list input, use Monte Carlo of the caller; the result has a phase class; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `mixturePressureAlphaRatio` / `mixturePressureAlphaI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `mixtureZAlphaRatio` / `mixtureZAlphaI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `mixtureLnPhiAlphaRatio` / `mixtureLnPhiAlphaI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `mixtureZAlphaRatio` / `mixtureZAlphaI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `mixtureLnPhiAlphaRatio` / `mixtureLnPhiAlphaI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `geParamsRatio` / `geParamsI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `geLnPhiRatio` / `geLnPhiI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `geLnPhiRatio` / `geLnPhiI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `kijValue`: binding combines registry methods; use its existing f32 namespace.
 - `ptFlashStableRatio` / `ptFlashStableI64`: uncertain: list input, use Monte Carlo of the caller; the result has a phase class; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `phFlashRatio` / `phFlashI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `psFlashRatio` / `psFlashI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `phFlashRatio` / `phFlashI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `psFlashRatio` / `psFlashI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `phaseEnvelopeRatio` / `phaseEnvelopeI64`: uncertain: list input, use Monte Carlo of the caller; the result is a list of points; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `phaseEnvelopeWithOptionsRatio` / `phaseEnvelopeWithOptionsI64`: uncertain: list input, use Monte Carlo of the caller; the result is a list of points; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `criticalPointRatio` / `criticalPointI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
-- `criticalPointFromRatio` / `criticalPointFromI64`: uncertain: to do; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `criticalPointRatio` / `criticalPointI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
+- `criticalPointFromRatio` / `criticalPointFromI64`: uncertain: list input, use Monte Carlo of the caller; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `fullPhaseEnvelopeRatio` / `fullPhaseEnvelopeI64`: uncertain: list input, use Monte Carlo of the caller; the result is a list of points; ratio: generated tests leave unused mutable f32 scratch arrays and fail warnings-as-errors
 - `family`: binding combines registry methods; use its existing f32 namespace.
 - `value`: binding combines registry methods; use its existing f32 namespace.
