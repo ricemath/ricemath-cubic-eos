@@ -1116,6 +1116,10 @@ No Excel release exists. Both add-ins are in this repository only. Changes of th
 ## Help
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-cubic-eos/issues).
 
+## Validation and buffer helpers
+
+There is no standalone `mixture_check` worksheet function: the wasm calculation calls validate mixture inputs and map failures to cell errors. There is no `phase_envelope_size` worksheet function: wasm owns its envelope buffers and returns arrays, so native caller buffer lengths are not exposed.
+
 ## Technical notes
 ### How it works
 The manifest declares namespace `CUBICEOS`, the custom-functions metadata and a long-lived shared
@@ -1158,6 +1162,7 @@ RICEMATH_CUBIC_EOS_WASM="$PWD/target/wasm/ricemath_cubic_eos_wasm.wasm" \
 
 The checks execute the example, compare every output line with the block below, and require a table entry for every generated id. A mutation check changes each
 output line in memory and verifies that the assertion names the differing line.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
