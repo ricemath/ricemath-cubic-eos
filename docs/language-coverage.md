@@ -7,7 +7,6 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -30,7 +29,6 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
-=======
 | excel | mixture_check | The wasm backend has no standalone mixture-validation export; its calculation calls validate mixture inputs and report cell errors. |
 | excel | phase_envelope_size | The wasm backend owns the envelope buffers and returns arrays; native caller buffer lengths are not exposed to worksheet functions. |
 | go | phase_envelope_size | Go uses typed point slices and EnvelopeWorkSize for scratch; it has no C flat-buffer layout to size. |
@@ -41,7 +39,6 @@ check `tools/check_language_functions.py` compares the names and runs in the gat
 | matlab | phase_envelope_size | The MEX gateway allocates point and composition buffers and returns MATLAB arrays; callers supply no C buffers. |
 | perl | phase_envelope_size | The envelope wrappers allocate point and composition buffers and return Perl records; callers supply no C buffers. |
 | r | phase_envelope_size | R allocates its envelope buffers internally, as documented by r/tests/testthat/test-functions.R. |
->>>>>>> 373b0d14ed1bea1ef3297d425fe4a25e01480ef5
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
