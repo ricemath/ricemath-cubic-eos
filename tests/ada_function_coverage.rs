@@ -8,8 +8,11 @@ const EXCEPTIONS: [(&str, &str); 9] = [
     ("mix_params", "Ada name is Mixing.Mixture_Params"),
     ("reduced_values", "Ada name is Mixing.Reduced"),
     ("roots", "Ada name is Roots.Z_Roots"),
-    ("kij_value", "Ada name is Mixing.Kij"),
     ("mixture_check", "Ada checks in Mixing.New_Mixture"),
+    (
+        "phase_envelope_size",
+        "Ada sizes Point_Array and Incipient from its own types; Envelope.Work_Size gives the work size",
+    ),
     (
         "m_factor_batch",
         "Ada loops over Eos.M_Factor; no batch call",
@@ -27,13 +30,12 @@ const EXCEPTIONS: [(&str, &str); 9] = [
 
 /// Functions that the C library has and Ada does not have yet. Each is a row of the task
 /// CUBICEOS-FUNCTIONS-IN-ADA; the list shrinks as the Ada packages grow.
-const OPEN: [&str; 4] = [
+const OPEN: [&str; 3] = [
     // Not in the task list of 18; found by this test (excess Gibbs energy mixing).
     "ge_params",
     "ge_ln_phi",
     // C exports of the task CUBICEOS-ENERGY-FLASH-AND-PHASE-ENVELOPE-C-BINDINGS; Ada has the others; these remain open.
     "full_phase_envelope",
-    "phase_envelope_size",
 ];
 
 fn camel(name: &str) -> String {
