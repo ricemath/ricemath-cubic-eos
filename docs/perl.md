@@ -2366,17 +2366,7 @@ and the number fields `expected`, `found`, `index`, `expected_value` and `found_
 Use `field` to find the input that broke a limit.
 A wrong number of arguments is a Perl `croak`, not an error object.
 
-## Number types
-
-All numbers in and out are Perl numbers. The normal functions use double precision (binary64).
-The `_f32` functions convert to single precision (binary32), calculate in single precision,
-and return a Perl number.
-
-## Accuracy
-
-The functions call the same code as the Rust crate. Perl callers get the same bits, codes and detail
-fields as Rust callers. Single-precision results have fewer correct digits than double-precision
-results.
+## Additional mixing functions
 
 ### `mixture_check`
 
@@ -2459,6 +2449,18 @@ results.
 **Method:** Uses partial molar derivatives of the selected mixing rule.
 
 The envelope wrappers allocate their own C buffers and return Perl records.
+
+## Number types
+
+All numbers in and out are Perl numbers. The normal functions use double precision (binary64).
+The `_f32` functions convert to single precision (binary32), calculate in single precision,
+and return a Perl number.
+
+## Accuracy
+
+The functions call the same code as the Rust crate. Perl callers get the same bits, codes and detail
+fields as Rust callers. Single-precision results have fewer correct digits than double-precision
+results.
 
 ## Release notes
 
