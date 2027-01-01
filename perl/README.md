@@ -27,6 +27,18 @@ The file is `libricemath_cubic_eos_capi.so` on Linux,
 
 Run it with `RICEMATH_CUBICEOS_LIB` set.
 
+## Mixing functions
+
+- `mixture_check($mix)` validates a mixture hash and returns no value on success.
+- `kij_value($n, $kij, $i, $j, $t)` evaluates an asymmetric interaction pair at temperature in K.
+- `ge_params($method, $family, $comps, $kij, $x, $t, $ge, $ln_gamma)` returns `[a, b]` for mixing rule 0, 1 or 2.
+- `ge_ln_phi($method, $family, $comps, $kij, $x, $t, $p, $phase, $ge, $ln_gamma, $out)` fills the n+1 output slots with log fugacity coefficients and Z.
+
+`$kij` has optional row-major `a`, `b` and `c` arrays for `a + b*t + c/t`.
+Each array is empty or has the same length as the others. These four functions
+use double precision. Invalid inputs throw an error object.
+Envelope wrappers allocate their own buffers and return Perl records.
+
 ## More
 
 See [docs/perl.md](https://github.com/ricemath/ricemath-cubic-eos/blob/HEAD/docs/perl.md).

@@ -27,8 +27,10 @@ sub close_to {
 
 # Given generated mixing data, when each rule runs, then values and fugacities agree.
 open my $fh, '<', $path or croak "Cannot read reference data: $!";
+my @lines = <$fh>;
+close $fh or croak "Cannot close reference data: $!";
 my $count = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     next if $line =~ /\A(?:\#|function)/xms;
     chomp $line;
     my ( $op, $family, $pair, $t, $p, $x1, $rule, @want ) = split /\t/xms, $line;
@@ -46,7 +48,6 @@ while ( my $line = <$fh> ) {
     }
     $count++;
 }
-close $fh or croak "Cannot close reference data: $!";
 is $count, 288, 'all generated mixing rows replayed';
 
 # Given caller matrices, when a pair is read, then the temperature formula is used.
