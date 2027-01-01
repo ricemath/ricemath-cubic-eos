@@ -13,11 +13,8 @@ bubble_pressure_f32
 critical_point_f32
 critical_point_from_f32
 dew_pressure_f32
-full_phase_envelope
 full_phase_envelope_f32
-ge_ln_phi
 ge_ln_phi_f32
-ge_params
 ge_params_f32
 kij_value_f32
 ln_phi_alpha_f32
