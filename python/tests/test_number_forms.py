@@ -16,7 +16,7 @@ def test_exact_result() -> None:
     """Given rational inputs, when an exact form runs, then it returns a Fraction."""
     result = eos.ln_phi_shift(Fraction(3, 100000), 300, 100000)
     assert isinstance(result, Fraction)
-    assert result == -Fraction(3, 1) / (Fraction('8.31446261815324') * 300)
+    assert result == -Fraction(3, 1) / (Fraction("8.31446261815324") * 300)
 
 
 def test_bool_rejected() -> None:
@@ -33,7 +33,7 @@ def test_fraction_zero_denominator() -> None:
 
 def test_float32_dispatch() -> None:
     """Given only float32 real inputs, when called, then native f32 bits are returned."""
-    np = pytest.importorskip('numpy')
-    assert eos.alpha(eos.Family.PR, np.float32(.2), np.float32(.9)) == eos.alpha_f32(
-        eos.Family.PR, np.float32(.2), np.float32(.9)
+    np = pytest.importorskip("numpy")
+    assert eos.alpha(eos.Family.PR, np.float32(0.2), np.float32(0.9)) == eos.alpha_f32(
+        eos.Family.PR, np.float32(0.2), np.float32(0.9)
     )

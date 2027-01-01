@@ -3,7 +3,7 @@
 `BACKEND` names the layer in use: `"pyrmathcubiceos._native_pyo3"` or `"ctypes"`.
 """
 
-from pyrmathcubiceos import _backend, _energy, _errors
+from pyrmathcubiceos import _backend, _energy, _errors, _number_forms
 from pyrmathcubiceos._energy import (
     CriticalPoint,
     EnergyFlash,
@@ -289,3 +289,6 @@ __all__ = [
     "z_roots",
     "z_roots_f32",
 ]
+
+# Dispatch plain inputs through the selected backend and retain explicit f32 aliases.
+globals().update(_number_forms._install(_IMPL))

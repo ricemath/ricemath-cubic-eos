@@ -1,6 +1,7 @@
 """The layer switch of `pyrmathcubiceos/__init__.py`: pyo3 when complete, else the ctypes layer."""
 
 import importlib
+import inspect
 import sys
 import types
 
@@ -50,7 +51,7 @@ def test_fallback_to_ctypes_has_same_public_names(monkeypatch: pytest.MonkeyPatc
         assert sorted(reloaded.__all__) == before
         assert reloaded.CubicEosError is _errors.CubicEosError
         for name in NAMES:
-            assert getattr(reloaded, name) is PUBLIC[name], name
+            assert inspect.unwrap(getattr(reloaded, name)) is PUBLIC[name], name
     finally:
         monkeypatch.undo()
         importlib.reload(eos)
