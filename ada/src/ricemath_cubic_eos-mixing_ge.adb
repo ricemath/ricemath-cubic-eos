@@ -178,7 +178,9 @@ package body Ricemath_Cubic_Eos.Mixing_Ge is
          begin
             if Method = Vdw then
                for J in 1 .. Count loop
-                  Ab := Ab + Fraction (J) * (Cross (I, J) + Cross (J, I));
+                  Ab :=
+                    Ab
+                    + Fraction (J) * (Cross (I, J) + Cross (I => J, J => I));
                end loop;
             else
                declare
@@ -191,7 +193,9 @@ package body Ricemath_Cubic_Eos.Mixing_Ge is
                   if Method = Wong_Sandler then
                      for J in 1 .. Count loop
                         Qi :=
-                          Qi + Fraction (J) * (Cross (I, J) + Cross (J, I));
+                          Qi
+                          + Fraction (J)
+                            * (Cross (I, J) + Cross (I => J, J => I));
                      end loop;
                      Bb := B + (Qi - B * (1.0 - Di / Rtemp)) / (1.0 - D);
                      Ab := Di * B + Rtemp * D * Bb;

@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Cubic_Eos.Critical;
+with Ricemath_Cubic_Eos.Envelope;
 with Ricemath_Cubic_Eos.Mixing;
 
 package body Critical_Tests is
@@ -9,6 +10,7 @@ package body Critical_Tests is
    use Fixture_Reader;
    package N is new Numerics (Long_Float);
    package M is new Mixing (Long_Float, N);
+   package Ev is new Envelope (Long_Float, N);
    package C is new Critical (Long_Float, N);
    use type C.Critical_Result;
    subtype Vec is N.Real_Array;
@@ -55,46 +57,86 @@ package body Critical_Tests is
       Count : Natural := 0;
    begin
       for Row in 1 .. Row_Count (Rows) loop
-         if Field (Rows, Row, 1) in "critical_point" | "critical_point_from"
+         if Field (Rows, Row, 1)
+            in "critical_point" | "critical_point_from" | "full_phase_envelope"
          then
             declare
-               Code : constant Natural := Natural (Number (Rows, Row, 3));
-               Tc   : constant Vec := Vector (Code, "tc");
-               Pc   : constant Vec := Vector (Code, "pc");
-               Om   : constant Vec := Vector (Code, "omega");
-               Cs   : aliased constant N.Component_Array :=
+               Code    : constant Natural := Natural (Number (Rows, Row, 3));
+               Tc      : constant Vec := Vector (Code, "tc");
+               Pc      : constant Vec := Vector (Code, "pc");
+               Om      : constant Vec := Vector (Code, "omega");
+               Cs      : aliased constant N.Component_Array :=
                  [for I in Tc'Range => (Tc (I), Pc (I), Om (I))];
-               Ks   : aliased constant Vec := Vector (Code, "kij");
-               Z    : constant Vec := Vector (Code, "x");
-               Mix  : N.Mixture;
-               Init : constant Error :=
+               Ks      : aliased constant Vec := Vector (Code, "kij");
+               Z       : constant Vec := Vector (Code, "x");
+               Mix     : N.Mixture;
+               Init    : constant Error :=
                  M.New_Mixture
                    (Family'Val (Natural (Number (Rows, Row, 2))),
                     Cs'Unchecked_Access,
                     Ks'Unchecked_Access,
                     Mix);
-               Work : Vec (1 .. C.Work_Size (Tc'Length)) := [others => 0.0];
-               Want : constant Vec :=
+               Work    : Vec (1 .. C.Work_Size (Tc'Length)) := [others => 0.0];
+               Want    : constant Vec :=
                  [Number (Rows, Row, 4),
                   Number (Rows, Row, 5),
                   Number (Rows, Row, 6)];
-               Got  : C.Critical_Result := (0.0, 0.0, 0.0);
+               Pts     : Ev.Point_Array (1 .. 801);
+               Inc     : Vec (1 .. 801 * Tc'Length) := [others => 0.0];
+               Summary : Ev.Full_Envelope_Summary;
+               Got     : C.Critical_Result := (0.0, 0.0, 0.0);
             begin
-               declare
-                  Fault : constant Error :=
-                    (if Field (Rows, Row, 1) = "critical_point"
-                     then C.Critical_Point (Mix, Z, Work, Got)
-                     else
-                       C.Critical_Point_From
+               if Field (Rows, Row, 1) = "full_phase_envelope" then
+                  declare
+                     Scratch :
+                       Vec
+                         (1
+                          .. Natural'Max
+                               (Ev.Work_Size (Tc'Length),
+                                C.Work_Size (Tc'Length))) := [others => 0.0];
+                     Fault   : constant Error :=
+                       Ev.Full_Phase_Envelope
                          (Mix,
                           Z,
-                          Want (1) * 1.01,
-                          Want (3) * 1.01,
-                          Work,
-                          Got));
-               begin
-                  Assert (Fault.Kind = Success, "solve row" & Row'Image);
-               end;
+                          250.0,
+                          (1.0 / 32.0, 400),
+                          Scratch,
+                          Pts,
+                          Inc,
+                          Summary);
+                  begin
+                     Assert
+                       (Fault.Kind = Success,
+                        "full envelope " & Display (Fault));
+                     Got :=
+                       (Summary.Critical.T,
+                        Summary.Critical.P,
+                        Summary.Critical.V);
+                     Assert
+                       (Summary.Written > Summary.Critical_Index + 1,
+                        "both branches");
+                     Assert
+                       (Summary.Max_Temperature.T >= Got.T
+                        and then Summary.Max_Pressure.P >= Got.P,
+                        "extrema include critical");
+                  end;
+               else
+                  declare
+                     Fault : constant Error :=
+                       (if Field (Rows, Row, 1) = "critical_point"
+                        then C.Critical_Point (Mix, Z, Work, Got)
+                        else
+                          C.Critical_Point_From
+                            (Mix,
+                             Z,
+                             Want (1) * 1.01,
+                             Want (3) * 1.01,
+                             Work,
+                             Got));
+                  begin
+                     Assert (Fault.Kind = Success, "solve row" & Row'Image);
+                  end;
+               end if;
                Assert (Init.Kind = Success, "mixture");
                Assert
                  (Near (Got.T, Want (1))
@@ -105,7 +147,7 @@ package body Critical_Tests is
             end;
          end if;
       end loop;
-      Assert (Count = 12, "row count");
+      Assert (Count = 18, "row count");
    end Replay;
    --  Given bad input, when the critical functions run, then the caller
    --  gets Invalid_Input.
