@@ -9,6 +9,7 @@ import pyrmathcubiceos as eos
 import pytest
 from pyrmathcubiceos import _backend, _errors
 from pyrmathcubiceos._functions import PUBLIC
+from pyrmathcubiceos._number_forms import _install
 
 NAMES = tuple(PUBLIC)
 
@@ -62,3 +63,18 @@ def test_every_public_name_is_bound() -> None:
     missing = [name for name in eos.__all__ if not hasattr(eos, name)]
     assert not missing, missing
     assert eos.BACKEND in {"ctypes", _backend.PYO3_MODULE}
+
+
+def test_number_dispatch_preserves_selected_backend() -> None:
+    """Given a selected backend, when float inputs run, then that backend does the work."""
+    calls = []
+
+    def backend(family: int, omega: float, tr: float) -> float:
+        """Record invocation of a distinct backend implementation."""
+        calls.append((family, omega, tr))
+        return 1.25
+
+    selected = _install({"alpha": backend, "alpha_f32": backend}, _errors)
+    assert inspect.unwrap(selected["alpha"]) is backend
+    assert selected["alpha"](2, 0.2, 0.9) == 1.25
+    assert calls == [(2, 0.2, 0.9)]
