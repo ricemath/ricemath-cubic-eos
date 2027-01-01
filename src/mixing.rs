@@ -17,6 +17,7 @@
 use crate::eos::{Component, Family, Reduced, check_component, gas, omega_a, omega_b};
 use crate::error::{Error, check_finite, check_fractions, check_min_len, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{Measured, Uncertain, UncertainError};
 
 /// The work entries per component that [`mixture_params`] needs.
 pub const MIX_WORK: usize = 3;
@@ -486,6 +487,55 @@ pub fn mixture_d2a_dt2<T: Float>(
         result = result + (xi / total) * row;
     }
     value(result)
+}
+
+/// `mixture_d2a_dt2` for a measured temperature; the mixture and `x` are exact.
+///
+/// The input `t` is in K; the result is in the units of the plain function.
+///
+/// The value is the plain result bit for bit. The standard deviation is first order for
+/// independent inputs, with slopes by central differences.
+///
+/// # Usage
+///
+/// Use this when an input has a standard deviation; the plain call is unchanged.
+///
+/// Valid range: every value is finite and in the range of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a plain error; [`UncertainError::Unavailable`] when a slope
+/// is not single and finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cubic_eos::{Component, Family, Mixture, mixing::mixture_d2a_dt2_u, uncertain::Measured};
+/// let c = [Component { tc: 190.6_f64, pc: 4.6e6, omega: 0.011 }];
+/// let mix = Mixture::new(Family::Pr, &c, &[]).unwrap();
+/// let r = mixture_d2a_dt2_u(&mix, &[1.0], Measured::new(250.0, 0.5).unwrap(), &mut [0.0; 128]).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// The plain function `mixture_d2a_dt2` and the module [`crate::uncertain`].
+///
+/// # References
+///
+/// Same method as `mixture_d2a_dt2`; no separate source.
+pub fn mixture_d2a_dt2_u<T: Float>(
+    mix: &Mixture<'_, T>,
+    x: &[T],
+    t: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let work = core::cell::RefCell::new(work);
+    crate::numeric_slope::scalar_u(
+        |a: &[T; 1]| mixture_d2a_dt2(mix, x, a[0], &mut work.borrow_mut()),
+        &["t"],
+        [t],
+    )
 }
 
 #[cfg(test)]
