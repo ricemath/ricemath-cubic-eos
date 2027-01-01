@@ -58,7 +58,7 @@ exactly once below. Closed statement evidence is in the report table.
 | F2 | B remains open for the coverage, documentation, comparison and source limits below. |
 | F3 | Closed: root_docs_and_plan_match_module_only_exports and extension_functions_by_module_path pass. |
 | F4 | Closed: oracle_ln_phi_routes_agree_off_root runs with mpmath and passes without SKIPPED. |
-| D1.15 | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. |
+| D1.15 | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. This cannot be closed using an unauthorized source. |
 | D2.1 | F2: fresh_f64/f32 and pure_parameter_properties_f64/f32 pass. Constants have four family inputs, exhaustively replayed rather than novel. Fresh scalar sampling still lacks a complete range-end matrix for every component field. |
 | D2.2 | F2: fresh_f64/f32 and fresh_core_vector_coverage pass: 31 mixture_params rows per type include all sampled scalar/cross-sum outputs. Full fresh coverage of each scalar range end remains unproved. |
 | D2.3 | F2: fresh_f64/f32, fresh_core_vector_coverage and root_transitions_f64/f32 pass; 10 z_roots and 5 z_phase rows per type. Sampled root counts/elements are complete; full fresh range-end coverage remains unproved. |

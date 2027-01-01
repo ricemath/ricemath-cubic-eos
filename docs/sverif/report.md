@@ -14,7 +14,7 @@
 | D1.12 | yes | Spec module paths are mixing, wilson or fugacity; corresponding tests compile both types. |
 | D1.13 | yes | Spec module paths are mixing, wilson or fugacity; corresponding tests compile both types. |
 | D1.14 | yes | Recheck 2: CUBICEOS-SVERIF-FIX-R2-4 classifies the extended functions as module-only exports in the src/lib.rs root docs; tests/sverif.rs root_docs_and_plan_match_module_only_exports and extension_functions_by_module_path pass. |
-| D1.15 | SKIPPED | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. |
+| D1.15 | SKIPPED | F2 source-access limit: PROVENANCE.md marks thermo, feos and Clapeyron.jl not read. python3 -I tools/sverif/fresh_points.py --upstream-src docs/sources exits 2 with the explicit authorization rejection; no upstream inventory is asserted. This cannot be closed using an unauthorized source. |
 | D1.16 | yes | Recheck 2: F3 closed. PLAN.md scope cuts no longer defer stability or saturation; tests/sverif.rs root_docs_and_plan_match_module_only_exports passes. |
 | D1.17 | yes | python3 -I tools/check_specs.py: 21 specs, 59 functions, 97 implemented, all consistent (recheck 5). |
 | D1.18 | yes | Recheck 5: cargo check --offline --locked -j 2 --no-default-features exits 0. Dependencies are libm and the owner-authorized num_core; src/lib.rs selects no_std and forbids unsafe without simd. Accuracy claims in PLAN.md are explicitly fixture-limited. |
