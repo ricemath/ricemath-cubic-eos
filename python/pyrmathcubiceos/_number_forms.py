@@ -109,8 +109,7 @@ def _wrap(
     """Build one dispatcher while keeping the original signature and numeric backend."""
     plain = implementations[name + suffix]
     _, real, has_f32, ratio = SPECS[name]
-    if suffix:
-        has_f32, ratio = False, "-"
+    has_f32, ratio = (False, "-") if suffix else (has_f32, ratio)
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
