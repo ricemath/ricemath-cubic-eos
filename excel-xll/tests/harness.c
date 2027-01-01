@@ -279,7 +279,7 @@ int main(int argc, char **argv) {
     if (version != NULL) { check(text_is(version(), rm_cubiceos_version())); }
     if (validate != NULL) {
         EnergyCase c = {0}; double values[40]; XLOPER12 cells[40];
-        check(e_case(2, &c));
+        check(e_load_case(2, &c));
         size_t n = e_mix(&c, RM_CUBICEOS_FAMILY_PR, values);
         XLOPER12 input = operand(values, n, cells);
         XLOPER12 *valid = validate(&input);

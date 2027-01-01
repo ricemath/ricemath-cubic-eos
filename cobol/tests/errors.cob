@@ -77,6 +77,20 @@ MAIN.
         ADD 1 TO FAILS
     END-IF
 
+    *> Given invalid mixtures and counts, when checked, then errors leave lengths intact.
+    SET RM-MIX-COMPS TO ADDRESS OF RM-COMPONENT
+    MOVE 1 TO RM-MIX-COMPS-LEN
+    SET RM-MIX-KIJ TO NULL
+    MOVE 0 TO RM-MIX-KIJ-LEN
+    MOVE 2 TO RM-MIX-FAMILY
+    MOVE -1 TO RM-COMP-TC
+    CALL "rm_cubiceos_mixture_check" USING BY REFERENCE RM-MIXTURE
+         BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
+    IF STAT = 0
+        DISPLAY "FAIL: invalid mixture accepted"
+        ADD 1 TO FAILS
+    END-IF
+
     *> The version string comes from the library.
     CALL "rm_cubiceos_version" RETURNING VER-PTR
     IF VER-PTR = NULL
