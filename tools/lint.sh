@@ -111,6 +111,29 @@ lint_excel() {
     fi
 }
 
+# Give standalone callers the same missing-tool diagnostic as the repository gate.
+require_lint_tools() {
+    case "$1" in
+        capi) tools="cc c++" ;;
+        wasm) tools="node tsc" ;;
+        go) tools="gofmt go golangci-lint" ;;
+        ada) tools="gnatcheck" ;;
+        r) tools="Rscript" ;;
+        java) tools="javac" ;;
+        csharp) tools="dotnet" ;;
+        fortran) tools="gfortran" ;;
+        cobol) tools="cobc" ;;
+        perl) tools="perlcritic podchecker" ;;
+        matlab) tools="mh_lint mh_style" ;;
+        excel) tools="node tsc" ;;
+    esac
+    missing=0
+    for tool in $tools; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; missing=1; }
+    done
+    [ "$missing" -eq 0 ]
+}
+
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
@@ -119,7 +142,7 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    (require_lint_tools "$language" && lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"

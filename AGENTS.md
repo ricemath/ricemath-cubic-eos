@@ -98,8 +98,8 @@
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node steps print SKIPPED
-   when the tool is missing.
+   --locked`. Its startup check names all missing programs, targets and modules as `MISSING TOOL: name`
+   and exits 1 before any build. A missing prerequisite never passes a gate step.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -171,6 +171,12 @@ task whose text names the file changes it, and two such tasks never run at the s
 before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.
 
 ## Number forms
 

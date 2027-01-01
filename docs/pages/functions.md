@@ -315,6 +315,8 @@ The call-flow drawing is an illustration, not to scale.
   A <abbr title="A caller-owned slice used for temporary values.">work slice</abbr> provides temporary storage.
   You own this storage; the library does not allocate it.
 
+The public functions have matching number forms: `name` takes `f64`, `name_f32` takes `f32` and rounds one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. For example, `omega_a(Family::Pr)` returns `0.4572355289213822`, `m_factor_f32(Family::Pr, 0.0_f32)` returns `0.37464`, and `eos::m_factor_u(Family::Pr, Measured::new(0.0_f64, 0.1)?)` returns a measured value centered at `0.37464`. `ln_phi_shift_ratio((3, 100_000), 300, 100_000)` returns the exact fraction `-250_000_000_000/207_861_565_453_831`. A ratio result is exact when the function has a formula made from integer addition, subtraction, multiplication, division, and whole powers; otherwise it returns `f64`. A 64-bit integer that `f64` cannot hold is an error. The complete list is `docs/number-forms.tsv`.
+
 #### Shared input rules
 
 All numeric inputs use f32 or f64 through Float.

@@ -1,52 +1,84 @@
-//! Given exact-number inputs, check the public number-form adapters.
-use ricemath_cubic_eos::{
-    Family, Fraction, alpha_ratio, m_factor_ratio, pure_a_ratio, pure_da_dt_ratio,
-    rachford_rice_ratio, translated_volume_ratio, wilson_k_ratio, wilson_ln_k_ratio,
-    wilson_pressure_ratio, z_roots_ratio,
-};
+//! Exact input numbers and the generator for `_f32` and `_ratio` forms.
 
-/// Given exact inputs of each supported integer width, when converted, then results keep plain bits.
+use ricemath_cubic_eos::{ExactNumber, Fraction};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
 #[test]
-fn public_ratio_forms_accept_integer_widths_and_fractions() {
-    let plain: f64 = ricemath_cubic_eos::alpha(Family::Pr, 0.0, 1.0).unwrap();
-    for value in [
-        alpha_ratio(Family::Pr, 0_i32, 1_i32),
-        alpha_ratio(Family::Pr, 0_i64, 1_i64),
-        alpha_ratio(Family::Pr, 0_u32, 1_u32),
-        alpha_ratio(Family::Pr, 0_u64, 1_u64),
-        alpha_ratio(Family::Pr, (0, 1), (2, 2)),
-        alpha_ratio(Family::Pr, Fraction::new(0, 1).unwrap(), (1, 1)),
-    ] {
-        assert_eq!(value.unwrap().to_bits(), plain.to_bits());
-    }
+fn an_integer_that_f64_cannot_hold_is_refused() {
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
     assert_eq!(
-        translated_volume_ratio(&[(1, 2), (1, 2)], &[(0, 1), (0, 1)], (1, 8), &mut [0.0; 4])
-            .unwrap()
-            .to_bits(),
-        0.125_f64.to_bits()
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
     );
-    assert!(alpha_ratio(Family::Pr, (1, 0), 1_i32).is_err());
-    assert!(alpha_ratio(Family::Pr, 9_007_199_254_740_993_i64, 1_i32).is_err());
-    assert!(m_factor_ratio(Family::Pr, (1, 10)).is_ok());
-    assert!(z_roots_ratio(Family::Pr, 0_i32, (1, 8)).is_ok());
-    assert!(rachford_rice_ratio(&[(1, 2), (1, 2)], &[(2, 1), (1, 2)], &mut [0.0; 4]).is_ok());
-    let comp = ricemath_cubic_eos::Component {
-        tc: 190.6,
-        pc: 4.6e6,
-        omega: 0.011,
-    };
-    assert!(pure_a_ratio(Family::Pr, &comp, 300_i32).is_ok());
-    assert!(pure_da_dt_ratio(Family::Pr, &comp, 300_i64).is_ok());
-    assert!(wilson_k_ratio(&comp, 300_u32, 100_000_u64).is_ok());
-    assert!(wilson_ln_k_ratio(&comp, 300_i64, 100_000_i32).is_ok());
-    assert!(wilson_pressure_ratio(&comp, 300_i32).is_ok());
-    assert!(ricemath_cubic_eos::ln_phi_shift_ratio((3, 100_000), 300_i32, 100_000_i64).is_ok());
-    // Given c = R and t = p = 1, the exact formula cancels to -1.
-    let exact: Fraction = ricemath_cubic_eos::ln_phi_shift_ratio(
-        (831_446_261_815_324_i64, 100_000_000_000_000_i64),
-        1_i32,
-        1_i64,
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let path = root.join("tools/gen_number_forms.py");
+    let run = Command::new("python3")
+        .arg("-I")
+        .arg(path)
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
+}
+
+#[test]
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !python_present() || !here.join("tools").is_dir() {
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    fs::write(&source, one).unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
     )
     .unwrap();
-    assert_eq!(exact, Fraction::new(-1, 1).unwrap());
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+    let _ = fs::remove_dir_all(&root);
+}
+
+fn python_present() -> bool {
+    Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|run| run.status.success())
 }

@@ -2956,6 +2956,15 @@ Model validity ranges are documented in [spec/](https://github.com/ricemath/rice
 
 ## Number types
 
+Each plain function `name` takes `f64`; `name_f32` takes `f32` and rounds the result one time;
+`name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example,
+`omega_a(Family::Pr)` returns `0.4572355289213822`, `m_factor_f32(Family::Pr, 0.0_f32)` returns
+`0.37464`, and `eos::m_factor_u(Family::Pr, Measured::new(0.0_f64, 0.1)?)` returns a measured
+value centered at `0.37464`. `ln_phi_shift_ratio((3, 100_000), 300, 100_000)` returns the exact
+fraction `-250_000_000_000/207_861_565_453_831`. A ratio form keeps an exact result when its
+formula uses only integer arithmetic and whole powers; other ratio forms return an `f64`. A 64-bit integer that
+`f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
 Use `f32` or `f64` through the sealed `Float` trait; an `_f32` or `_f64` input literal chooses
 the type. The crate allocates nothing. Mixture, fugacity and residual work slices need
 `MIX_WORK × n` entries; flash needs `FLASH_WORK × n`. Component output slices need at least n.

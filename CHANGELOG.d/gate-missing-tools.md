@@ -1,0 +1,1 @@
+- The gate checks all required programs, targets and modules before running checks, reports every missing prerequisite, and fails instead of skipping unavailable checks.
