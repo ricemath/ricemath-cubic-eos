@@ -98,7 +98,7 @@
 | D7.1 | yes | Recheck: F4 closed. tools/oracle/formulas.py vector_cached passes (t,p) as one tuple; tests/sverif.rs oracle_ln_phi_routes_agree_off_root ran routes O and S with mpmath installed (no SKIPPED line): 4 fixture rows bit-equal on the root, relative O/S difference at most 1e-40 on and off the root. References do not call Rust. |
 | D7.2 | no | F2: fresh_bounds_do_not_widen_fixture_bounds and replay_rejects_nonzero_for_zero_reference pass. This checks fresh per-function fixture ceilings and exact-zero rejection, not every numeric comparison in every spec test or row-specific scale. |
 | D7.3 | yes | tests/replay_guard.rs deliberately wrong values/errors/directions fail; module replays and property tests use actual Rust results. Binding bit replay proves adapter consistency only. |
-| D7.4 | yes | Recheck 5: mw-test --full tests/sverif.rs tests/replay_guard.rs exits 0; sverif has 52 passed, 0 failed, 0 ignored on the initial focused run; rerun after documentation/test updates is recorded below. oracle_ln_phi_routes_agree_off_root executes with installed mpmath; no missing-reference skip. |
+| D7.4 | yes | Recheck 5: mw-test --full tests/sverif.rs tests/replay_guard.rs exits 0; sverif has 52 passed, 0 failed, 0 ignored in 1.01 s after documentation/test updates. oracle_ln_phi_routes_agree_off_root executes with installed mpmath; no missing-reference skip. |
 | D7.5 | yes | Recheck 5 focused sverif suite takes 1.10 s; C witness suite 0.03 s and Go package 1.892 s. No service access, board reads or Petri changes. |
 | D7.6 | yes | dod.md unchanged: 102 unique statements, 114 lines, dated base header; mandatory worker record acknowledged. |
 | D7.7 | SKIPPED | Current-head full gate is reserved for the factory by this work packet. It was not run in this session; earlier GATE GREEN claims are historical, not evidence for this head. Focused command results are recorded below. |
@@ -119,7 +119,7 @@ The installed reference packages import with `python3 -I`: mpmath 1.3.0, numpy 2
 
 | Command | Observed result |
 |---|---|
-| `mw-test --full tests/sverif.rs tests/replay_guard.rs` | Exit 0; sverif 52 passed, zero failed/ignored, 1.10 s before report edits. Includes F1/F3/F4 witnesses, fresh replays, vector coverage, pure properties, binding gap detection and bound guards. |
+| `mw-test --full tests/sverif.rs tests/replay_guard.rs` | Exit 0; final rerun: sverif 52 passed, zero failed/ignored, 1.01 s after report and ledger updates. Includes F1/F3/F4 witnesses, fresh replays, vector coverage, pure properties, binding gap detection and bound guards. |
 | `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-cubic-eos-capi --test witness` | Exit 0; 4 passed, zero failed/ignored, 0.03 s. |
 | `nice -n 10 go test -p 2 ./...` in `go/` | Exit 0; pure package passes in 1.892 s. This command does not enable the cgo test tag. |
 | `node tools/sverif/python_shapes.mjs target/debug/libricemath_cubic_eos_capi.so` | Exit 0; Python malformed shapes and codes: both precisions passed, using the freshly built debug C library. |
@@ -162,6 +162,8 @@ Additional focused checks: `mw-test --full tests/eos.rs` exits 0 (6 passed,
 --no-default-features` exits 0. The current-ledger regression test checks exact
 set equality and absence of duplicate open rows, replacing its historical
 minimum-row count, and derives the final grade from the open findings.
+
+Final focused lint and structure checks also exit 0: `cargo clippy --offline --locked -j 2 -p ricemath-cubic-eos --test sverif -- -D warnings`, `cargo fmt --all -- --check`, `git diff --check`, and `python3 -I tools/parts.py --check`. The report has 102 statements: 84 yes, 16 no, 2 SKIPPED.
 
 The lowest grade of the open findings is B (F2). Source limits remain explicit; passing sampled checks do not prove an untested boundary or documentation claim.
 
