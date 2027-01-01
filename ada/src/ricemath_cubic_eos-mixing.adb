@@ -28,7 +28,8 @@ is
      (Ka, Kb, Kc : N.Real_Array; Count : Natural; I, J : Natural; T : Real)
       return Real
    is
-      Idx : constant Natural := (if I < Count and J < Count then I * Count + J else 0);
+      Idx : constant Natural :=
+        (if I < Count and J < Count then I * Count + J else 0);
       function At_Entry (S : N.Real_Array) return Real
       is (if I < Count and J < Count and S'Length = Count * Count
           then S (S'First + Idx) else 0.0);
@@ -37,7 +38,8 @@ is
       if I >= Count or J >= Count then
          return 0.0;
       end if;
-      return At_Entry (Ka) + At_Entry (Kb) * T + (if Cv = 0.0 then 0.0 else Cv / T);
+      return
+        At_Entry (Ka) + At_Entry (Kb) * T + (if Cv = 0.0 then 0.0 else Cv / T);
    end Kij_Value;
    function New_Mixture
      (Model : Family;
