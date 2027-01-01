@@ -54,7 +54,7 @@ def _checked_float(value: int | Fraction) -> float:
     return result
 
 
-def _ratio_arg(value: object, *, exact: bool) -> _Ratio:
+def _ratio_arg(value: int | Fraction, *, exact: bool) -> _Ratio:
     """Check C storage limits before constructing a rational argument."""
     fraction = Fraction(value)
     if not exact:
@@ -94,13 +94,13 @@ def _ratio_call(
     function.restype = ctypes.c_int32
     detail = ErrorDetail()
     check(function(*args, pointer, ctypes.byref(detail)), detail)
-    if exact:
+    if isinstance(output, _Ratio):
         return Fraction(output.num, output.den)
-    if name == "z_roots":
-        return Roots(output.count, tuple(output.z)[: output.count])
-    if name == "alpha_derivs":
+    if isinstance(output, ctypes.c_double):
+        return output.value
+    if isinstance(output, ctypes.Array):
         return tuple(output)
-    return output.value
+    return Roots(output.count, tuple(output.z)[: output.count])
 
 
 def _wrap(
