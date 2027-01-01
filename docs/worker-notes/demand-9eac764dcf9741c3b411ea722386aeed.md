@@ -6,3 +6,4 @@ Checked existing calls and gap detection; next add size and mixture-check interf
 Added C# and Fortran native size bindings, COBOL replay checks and call documentation, plus technical rows for the two wasm-only Excel gaps.
 Nine gaps are removed by the unchanged checker; C# builds. Running page/generator checks, parity tests and native language replays next.
 Page check required helper notes before the final Technical notes section; corrected. mw-test is incompatible with Rust arguments here, using the same focused cargo test directly.
+Coverage and page checks and self-tests pass; C# format passes. Native builds and language syntax/replay checks are in progress.
