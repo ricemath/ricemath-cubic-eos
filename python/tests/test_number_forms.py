@@ -1,9 +1,14 @@
 """Type-directed scalar forms and preservation of the selected numeric backend."""
 
+import csv
+import inspect
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathcubiceos as eos
 import pytest
+from pyrmathcubiceos._number_forms_data import SPECS
 
 
 def test_rounded_integer_rejects_loss() -> None:
@@ -51,12 +56,10 @@ def test_float32_dispatch() -> None:
 )
 def test_indexed_scalar_examples(name: str, args: tuple) -> None:
     """Given each scalar example, when each supported form runs, then results agree."""
-    from pyrmathcubiceos._number_forms_data import SPECS
-
     params, real, _, ratio = SPECS[name]
     plain = tuple(float(x) if p in real else x for p, x in zip(params, args, strict=True))
     got = getattr(eos, name)(*args)
-    want = eos._IMPL[name](*plain)
+    want = inspect.unwrap(getattr(eos, name))(*plain)
     if ratio == "exact":
         assert isinstance(got, Fraction)
         assert float(got) == pytest.approx(want, rel=1e-15)
@@ -73,11 +76,6 @@ def test_indexed_scalar_examples(name: str, args: tuple) -> None:
 
 def test_index_coverage() -> None:
     """Given every index form, when audited, then a binding or a specific reason exists."""
-    import csv
-    from pathlib import Path
-
-    from pyrmathcubiceos._number_forms_data import SPECS
-
     root = Path(__file__).resolve().parents[2]
     page = (root / "docs/python-number-form-coverage.md").read_text()
     with (root / "docs/number-forms.tsv").open() as stream:
@@ -110,8 +108,6 @@ def test_float32_range_rejected() -> None:
 
 def test_no_numpy_import(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given numpy is not loaded, when plain inputs run, then numpy remains unloaded."""
-    import sys
-
     monkeypatch.delitem(sys.modules, "numpy", raising=False)
     assert eos.alpha(eos.Family.PR, 0.2, 1.0) == 1.0
     assert "numpy" not in sys.modules

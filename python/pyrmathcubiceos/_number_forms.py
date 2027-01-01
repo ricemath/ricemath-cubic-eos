@@ -130,7 +130,7 @@ def _wrap(
             for p in real
         )
         if scalar and ratio != "-" and not any(isinstance(x, float) for x in leaves):
-            return _call_ratio(name, params, real, bound.arguments, layer, exact=ratio == "exact")
+            return _call_ratio(name, bound.arguments, layer, exact=ratio == "exact")
         for value in exact_inputs:
             _checked_float(value)
         if scalar:
@@ -145,14 +145,13 @@ def _wrap(
 
 def _call_ratio(
     name: str,
-    params: tuple[str, ...],
-    real: tuple[str, ...],
     values: dict[str, Any],
     layer: types.ModuleType,
     *,
     exact: bool,
 ) -> object:
     """Keep error classes and detail fields consistent with the selected backend."""
+    params, real, _, _ = SPECS[name]
     try:
         return _ratio_call(name, params, real, values, exact=exact)
     except CubicEosError as error:
