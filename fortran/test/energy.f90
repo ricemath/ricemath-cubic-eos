@@ -292,6 +292,12 @@ contains
     z = [0.4_c_float, 0.6_c_float]
     stat = cubiceos_phase_envelope_f32(mixture, z, 180.0_c_float, pts, inc, sizes, detail)
     call expect(stat == CUBICEOS_OK, "phase_envelope_f32 status")
+    ! Given envelope buffers, when querying lengths, then sizes match their allocated lengths.
+    stat = cubiceos_phase_envelope_size(2_c_size_t, 8_c_size_t, sizes(1:2), detail)
+    call expect(stat == CUBICEOS_OK, "phase_envelope_size status")
+    call expect(all(sizes(1:2) == [size(pd, kind=c_size_t), size(id, kind=c_size_t)]), "envelope lengths")
+    stat = cubiceos_phase_envelope_size(0_c_size_t, 8_c_size_t, sizes(1:2), detail)
+    call expect(cubiceos_error_kind(stat) == CUBICEOS_INVALID_INPUT, "phase_envelope_size n")
     stat = cubiceos_phase_envelope(dmix, real(z, c_double), 180.0_c_double, pd, id, sizes, detail)
     call expect(stat == CUBICEOS_OK, "phase_envelope status")
     call expect(close_to(real(pts(1:2), c_double), pd(1:2), 3.0e-3_c_double, 0.0_c_double), "phase_envelope_f32 value")

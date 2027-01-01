@@ -364,6 +364,16 @@ REPLAY-ENVELOPE.
                 MOVE 8 TO NPTS
                 MOVE 32 TO PLEN
                 COMPUTE ILEN = 8 * NC
+                CALL "rm_cubiceos_mixture_check" USING BY REFERENCE RM-MIXTURE
+                     BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
+                PERFORM CHECK-OK
+                CALL "rm_cubiceos_phase_envelope_size" USING BY VALUE NC BY VALUE NPTS
+                     BY REFERENCE SIZES BY REFERENCE RM-ERROR-DETAIL RETURNING STAT
+                PERFORM CHECK-OK
+                IF SIZES(1) NOT = PLEN OR SIZES(2) NOT = ILEN
+                    DISPLAY "FAIL: envelope buffer lengths"
+                    ADD 1 TO FAILS
+                END-IF
                 IF FNID = 1
                     CALL "rm_cubiceos_phase_envelope" USING BY REFERENCE RM-MIXTURE BY REFERENCE XS(1)
                          BY VALUE NC BY VALUE T BY REFERENCE PT(1) BY VALUE PLEN
