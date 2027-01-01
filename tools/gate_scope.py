@@ -59,6 +59,12 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Marker in the set of kept languages: the Rust steps and the repository checks still run.
+RUST = "@rust"
+# Files that no language step reads; the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Folders whose files belong to a language when the file name holds its name.
+NAMED = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(
@@ -66,10 +72,24 @@ END = re.compile(
 )
 
 
+def named(name: str) -> str | None:
+    """Return the language whose name is a word of the file name, the longest name first."""
+    base = name.rsplit("/", 1)[-1]
+    best = None
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", base) and (
+                best is None or len(stem) > best[0]
+            ):
+                best = (len(stem), lang)
+    return best[1] if best else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    """Return the language of a changed file, "" for a neutral file and None for each other file.
+
+    The marker RUST is for a file that needs the Rust steps and the checks but no language step.
+    """
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -77,6 +97,12 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(NAMED):
+        return named(name)
+    if name.startswith(NEUTRAL):
+        return ""
+    if name.startswith("tests/") or name.startswith(PAGES):
+        return RUST
     return None
 
 
@@ -172,7 +198,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if title
         and (
             language(title) not in {None, *langs}
-            or CORE.match(title)
+            or (CORE.match(title) and RUST not in langs)
             or TOGETHER.search(title)
         )
     }
@@ -234,9 +260,25 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "perl/a.pm"], {RUST, "perl"}),
+            (["src/lib.rs", "tests/a.rs"], None),
+            (["capi/a.c", "tests/a.rs"], None),
+            (["tools/gate.d/50-perl.sh"], {"perl"}),
+            (["tools/gate.d/10-basics.sh"], None),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/lint/baseline.d/php.txt"], {"php"}),
+            (["AGENTS.md", "README.md", "docs/guide.md"], {RUST}),
+            (["docs/perl.md", "README.md"], {RUST, "perl"}),
+            (["docs/unknown/x.bin", "tools/new_thing.py"], None),
+            (["tools/unknown.sh"], None),
         )
         if kept(files) != want
     ]
+    short, left_out = shorten(text, {RUST})
+    errors += [f"rust scope leaves out {t}" for t in left_out if CORE.match(t)]
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
