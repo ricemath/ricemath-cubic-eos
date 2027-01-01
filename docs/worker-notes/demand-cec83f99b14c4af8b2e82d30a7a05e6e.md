@@ -3,3 +3,4 @@ Read the plan, source rules, verification criteria, report, and follow-ups first
 Record reproducible evidence, preserve source limits, and update the grade without changing implementation code.
 Run focused verification checks; the factory owns the full gate run.
 Read the prior report and repair ledger; fresh vectors and new binding tests need reruns, while documentation and full comparison audits remain explicitly incomplete. Started focused Rust checks.
+Focused baseline passed: sverif 52 tests, C witness 4 tests, Go pure package tests, fixture/spec/basic checks, and binding documentation inventory. Inventory confirms 787 fresh rows per precision but fresh stability rows cover only SRK/PR; checking generator reproducibility next.
