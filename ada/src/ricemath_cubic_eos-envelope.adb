@@ -593,6 +593,142 @@ is
       Max_T    : Real := 0.0;
       Max_P    : Real := 0.0;
       Digits_N : constant Positive := (if Eps > 1.0E-10 then 24 else 53);
+      function Append_Point
+        (Index : Natural; Point : out Envelope_Point; Oth : in out Nvec)
+         return Error;
+      function Append_Point
+        (Index : Natural; Point : out Envelope_Point; Oth : in out Nvec)
+         return Error is
+      begin
+         if Index = 0 then
+            declare
+               Fault : constant Error := Seed (T0, Q);
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               declare
+                  Target : constant Real := Q (Coord);
+                  Check  : constant Error := Correct (Q, Coord, Target);
+               begin
+                  if Check.Kind /= Success then
+                     return Check;
+                  end if;
+               end;
+            end;
+         else
+            Saved := Tangent;
+            declare
+               Next      : Positive;
+               Fault     : constant Error :=
+                 Tangent_At (Q, Saved, Coord, Next);
+               Corrected : Boolean := False;
+               Target    : Real;
+            begin
+               if Fault.Kind /= Success then
+                  return Fault;
+               end if;
+               Coord := Next;
+               Saved := Q;
+               for Try in 1 .. Digits_N loop
+                  for J in Q'Range loop
+                     Q (J) := Saved (J) + Step * Tangent (J);
+                  end loop;
+                  Target := Q (Coord);
+                  exit when Target = Saved (Coord);
+                  if Correct (Q, Coord, Target).Kind = Success then
+                     Corrected := True;
+                     exit;
+                  end if;
+                  Step := Step * 0.5;
+               end loop;
+               if not Corrected then
+                  return Failed;
+               end if;
+            end;
+         end if;
+         declare
+            Fault : constant Error := Evaluate (Q, R, Oth, Point);
+         begin
+            if Fault.Kind /= Success then
+               return Fault;
+            end if;
+         end;
+         return Done;
+      end Append_Point;
+      function Crossed (Index : Natural) return Boolean;
+      function Crossed (Index : Natural) return Boolean is
+      begin
+         if Index = 0 then
+            return False;
+         end if;
+         for I in 0 .. Count - 1 loop
+            declare
+               F    : constant Real := Feed (I + 1) / Sum_Z;
+               Prev : constant Real :=
+                 Incipient (Incipient'First + (Index - 1) * Count + I);
+               Now  : constant Real :=
+                 Incipient (Incipient'First + Index * Count + I);
+            begin
+               if (Prev - F) * (Now - F) >= 0.0 then
+                  return False;
+               end if;
+            end;
+         end loop;
+         return True;
+      end Crossed;
+      function Close_To_Feed (Oth : Nvec) return Boolean;
+      function Close_To_Feed (Oth : Nvec) return Boolean is
+      begin
+         for I in 1 .. Count loop
+            if abs (Oth (I) - Feed (I) / Sum_Z)
+              > Options.Step * Feed (I) / Sum_Z
+            then
+               return False;
+            end if;
+         end loop;
+         return True;
+      end Close_To_Feed;
+      function Find_Extrema return Error;
+      function Find_Extrema return Error is
+      begin
+         Extrema := [others => (0.0, 0.0, 0.0, 0.0)];
+         if Target.T > 0.0 then
+            if not Reached then
+               return Failed;
+            end if;
+            for Slot in 1 .. 2 loop
+               declare
+                  K     : constant Natural :=
+                    (if Slot = 1
+                     then Summary.Max_Temperature
+                     else Summary.Max_Pressure);
+                  Point : Envelope_Point;
+               begin
+                  Extrema (Slot) := Out_Points (Out_Points'First + K);
+                  if K > 0 and then K + 1 < Summary.Written then
+                     declare
+                        Fault : constant Error :=
+                          Refine
+                            (Out_Points'First + K,
+                             (if Slot = 1 then Dim else Count + 1),
+                             Point);
+                     begin
+                        if Fault.Kind /= Success then
+                           return Fault;
+                        end if;
+                     end;
+                     if (Slot = 1 and then Point.T > Extrema (Slot).T)
+                       or else (Slot = 2 and then Point.P > Extrema (Slot).P)
+                     then
+                        Extrema (Slot) := Point;
+                     end if;
+                  end if;
+               end;
+            end loop;
+         end if;
+         return Done;
+      end Find_Extrema;
    begin
       Summary := (0, 0, 0);
       Tangent (Count + 1) := (if Options.Step > 0.0 then 1.0 else -1.0);
@@ -608,67 +744,8 @@ is
             if Incipient'Length / Count < Index + 1 then
                return Invalid ("incipient", Short);
             end if;
-            if Index = 0 then
-               declare
-                  Fault : constant Error := Seed (T0, Q);
-               begin
-                  if Fault.Kind /= Success then
-                     if Near_Target then
-                        Reached := True;
-                        exit Samples;
-                     end if;
-                     return Fault;
-                  end if;
-                  declare
-                     Target : constant Real := Q (Coord);
-                     Check  : constant Error := Correct (Q, Coord, Target);
-                  begin
-                     if Check.Kind /= Success then
-                        return Check;
-                     end if;
-                  end;
-               end;
-            else
-               Saved := Tangent;
-               declare
-                  Next      : Positive;
-                  Fault     : constant Error :=
-                    Tangent_At (Q, Saved, Coord, Next);
-                  Corrected : Boolean := False;
-                  Target    : Real;
-               begin
-                  if Fault.Kind /= Success then
-                     if Near_Target then
-                        Reached := True;
-                        exit Samples;
-                     end if;
-                     return Fault;
-                  end if;
-                  Coord := Next;
-                  Saved := Q;
-                  for Try in 1 .. Digits_N loop
-                     for J in Q'Range loop
-                        Q (J) := Saved (J) + Step * Tangent (J);
-                     end loop;
-                     Target := Q (Coord);
-                     exit when Target = Saved (Coord);
-                     if Correct (Q, Coord, Target).Kind = Success then
-                        Corrected := True;
-                        exit;
-                     end if;
-                     Step := Step * 0.5;
-                  end loop;
-                  if not Corrected then
-                     if Near_Target then
-                        Reached := True;
-                        exit Samples;
-                     end if;
-                     return Failed;
-                  end if;
-               end;
-            end if;
             declare
-               Fault : constant Error := Evaluate (Q, R, Oth, Point);
+               Fault : constant Error := Append_Point (Index, Point, Oth);
             begin
                if Fault.Kind /= Success then
                   if Near_Target then
@@ -696,12 +773,11 @@ is
                  abs (Ops.Ln (Point.T / Target.T))
                  + abs (Ops.Ln (Point.P / Target.P));
                if Index > 0
-                 and then ((Point.Z_Liquid > Point.Z_Vapor)
+                 and then ((Crossed (Index))
                            or else (Distance <= Options.Step * 0.5
-                                    and then Norm_Of (Q (1 .. Count))
-                                             <= 8.0 * Options.Step))
+                                    and then Close_To_Feed (Oth)))
                then
-                  if Point.Z_Liquid > Point.Z_Vapor then
+                  if Crossed (Index) then
                      Summary.Written := Summary.Written - 1;
                   end if;
                   Reached := True;
@@ -710,42 +786,7 @@ is
             end if;
          end;
       end loop Samples;
-      Extrema := [others => (0.0, 0.0, 0.0, 0.0)];
-      if Target.T > 0.0 then
-         if not Reached then
-            return Failed;
-         end if;
-         for Slot in 1 .. 2 loop
-            declare
-               K     : constant Natural :=
-                 (if Slot = 1
-                  then Summary.Max_Temperature
-                  else Summary.Max_Pressure);
-               Point : Envelope_Point;
-            begin
-               Extrema (Slot) := Out_Points (Out_Points'First + K);
-               if K > 0 and then K + 1 < Summary.Written then
-                  declare
-                     Fault : constant Error :=
-                       Refine
-                         (Out_Points'First + K,
-                          (if Slot = 1 then Dim else Count + 1),
-                          Point);
-                  begin
-                     if Fault.Kind /= Success then
-                        return Fault;
-                     end if;
-                  end;
-                  if (Slot = 1 and then Point.T > Extrema (Slot).T)
-                    or else (Slot = 2 and then Point.P > Extrema (Slot).P)
-                  then
-                     Extrema (Slot) := Point;
-                  end if;
-               end if;
-            end;
-         end loop;
-      end if;
-      return Done;
+      return Find_Extrema;
    end Run;
 
    function Phase_Envelope_With_Options
@@ -838,29 +879,75 @@ is
       Base    : Natural := 0;
       Extrema : Point_Array (1 .. 2);
       Target  : Envelope_Point;
+      function Check_Inputs return Error;
+      function Check_Inputs return Error is
+      begin
+         if Sum.Kind /= Success then
+            return Sum.Fault;
+         elsif E.Check_Positive ("t", T0).Kind /= Success then
+            return E.Check_Positive ("t", T0);
+         elsif not Ops.Is_Finite (Options.Step)
+           or else Options.Step <= 0.0
+           or else Options.Step > 1.0
+         then
+            return Invalid ("step", "must be finite, positive and at most 1");
+         elsif Options.Points = 0
+           or else Options.Points > (Natural'Last - 1) / 2
+         then
+            return Invalid ("points", Short);
+         elsif Work'Length
+           < Natural'Max (Work_Size (Count), C.Work_Size (Count))
+         then
+            return Invalid ("work", Short);
+         elsif Out_Points'Length < 2 * Options.Points + 1 then
+            return Invalid ("out", Short);
+         elsif Incipient'Length / Count < 2 * Options.Points + 1 then
+            return Invalid ("incipient", Short);
+         end if;
+         return Done;
+      end Check_Inputs;
+      procedure Join;
+      procedure Join is
+      begin
+         Summary.Critical_Index := Ends (1);
+         Out_Points (Out_Points'First + Ends (1)) := Target;
+         for I in 0 .. Count - 1 loop
+            Incipient (Incipient'First + Ends (1) * Count + I) :=
+              Z (Z'First + I) / Sum.Value;
+         end loop;
+         for I in 0 .. Ends (2) / 2 - 1 loop
+            declare
+               L   : constant Natural := Ends (1) + 1 + I;
+               R   : constant Natural := Ends (1) + Ends (2) - I;
+               Tmp : constant Envelope_Point :=
+                 Out_Points (Out_Points'First + L);
+            begin
+               Out_Points (Out_Points'First + L) :=
+                 Out_Points (Out_Points'First + R);
+               Out_Points (Out_Points'First + R) := Tmp;
+               for J in 0 .. Count - 1 loop
+                  declare
+                     V : constant Real :=
+                       Incipient (Incipient'First + L * Count + J);
+                  begin
+                     Incipient (Incipient'First + L * Count + J) :=
+                       Incipient (Incipient'First + R * Count + J);
+                     Incipient (Incipient'First + R * Count + J) := V;
+                  end;
+               end loop;
+            end;
+         end loop;
+      end Join;
    begin
       Summary :=
         (0, 0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0));
-      if Sum.Kind /= Success then
-         return Sum.Fault;
-      elsif E.Check_Positive ("t", T0).Kind /= Success then
-         return E.Check_Positive ("t", T0);
-      elsif not Ops.Is_Finite (Options.Step)
-        or else Options.Step <= 0.0
-        or else Options.Step > 1.0
-      then
-         return Invalid ("step", "must be finite, positive and at most 1");
-      elsif Options.Points = 0 or else Options.Points > (Natural'Last - 1) / 2
-      then
-         return Invalid ("points", Short);
-      elsif Work'Length < Natural'Max (Work_Size (Count), C.Work_Size (Count))
-      then
-         return Invalid ("work", Short);
-      elsif Out_Points'Length < 2 * Options.Points + 1 then
-         return Invalid ("out", Short);
-      elsif Incipient'Length / Count < 2 * Options.Points + 1 then
-         return Invalid ("incipient", Short);
-      end if;
+      declare
+         Fault : constant Error := Check_Inputs;
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
       declare
          Fault : constant Error := C.Critical_Point (Mix, Z, Work, Cp);
       begin
@@ -908,33 +995,7 @@ is
             end if;
          end;
       end loop;
-      Summary.Critical_Index := Ends (1);
-      Out_Points (Out_Points'First + Ends (1)) := Target;
-      for I in 0 .. Count - 1 loop
-         Incipient (Incipient'First + Ends (1) * Count + I) :=
-           Z (Z'First + I) / Sum.Value;
-      end loop;
-      for I in 0 .. Ends (2) / 2 - 1 loop
-         declare
-            L   : constant Natural := Ends (1) + 1 + I;
-            R   : constant Natural := Ends (1) + Ends (2) - I;
-            Tmp : constant Envelope_Point := Out_Points (Out_Points'First + L);
-         begin
-            Out_Points (Out_Points'First + L) :=
-              Out_Points (Out_Points'First + R);
-            Out_Points (Out_Points'First + R) := Tmp;
-            for J in 0 .. Count - 1 loop
-               declare
-                  V : constant Real :=
-                    Incipient (Incipient'First + L * Count + J);
-               begin
-                  Incipient (Incipient'First + L * Count + J) :=
-                    Incipient (Incipient'First + R * Count + J);
-                  Incipient (Incipient'First + R * Count + J) := V;
-               end;
-            end loop;
-         end;
-      end loop;
+      Join;
       return Done;
    end Full_Phase_Envelope;
 end Ricemath_Cubic_Eos.Envelope;

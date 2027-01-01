@@ -107,7 +107,12 @@ package body Critical_Tests is
                   begin
                      Assert
                        (Fault.Kind = Success,
-                        "full envelope " & Display (Fault));
+                        "full envelope row"
+                        & Row'Image
+                        & " written"
+                        & Summary.Written'Image
+                        & " "
+                        & Display (Fault));
                      Got :=
                        (Summary.Critical.T,
                         Summary.Critical.P,
