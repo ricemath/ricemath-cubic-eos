@@ -34,7 +34,10 @@ fn isolated_path(bin: &Path) -> String {
     for tool in [
         "sh", "dirname", "mktemp", "rm", "grep", "cat", "touch", "git", "sort", "cut", "tee",
     ] {
-        fs::copy(Path::new("/usr/bin").join(tool), bin.join(tool)).expect("copy shell utility");
+        // Keep executables read-only during parallel setup and spawning: copying them can race
+        // with execution and report ETXTBSY. Links still expose only these selected utilities.
+        std::os::unix::fs::symlink(Path::new("/usr/bin").join(tool), bin.join(tool))
+            .expect("link shell utility");
     }
     bin.to_string_lossy().into_owned()
 }
