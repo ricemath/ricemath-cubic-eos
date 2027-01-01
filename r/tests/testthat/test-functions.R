@@ -37,3 +37,10 @@ test_that("error_kind_name names the six kinds", {
   expect_equal(error_kind_name(6L), "unknown_error")
   expect_equal(error_kind(513L), 1L)
 })
+
+# Given the installed package, when version is called, then the loaded C release matches.
+test_that("version returns the native release", {
+  expect_identical(version(), as.character(packageVersion("cubiceos")))
+  expect_type(version(), "character")
+  expect_length(version(), 1L)
+})
