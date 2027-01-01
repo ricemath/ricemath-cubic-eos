@@ -6,6 +6,7 @@ import functools
 import inspect
 import math
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from typing import Any
 
@@ -47,29 +48,33 @@ def _checked_float(value: int | Fraction) -> float:
     if not math.isfinite(result) or (
         (value.denominator == 1 if isinstance(value, Fraction) else True) and int(result) != value
     ):
-        raise ValueError("the integer cannot be represented exactly as float")
+        message = "the integer cannot be represented exactly as float"
+        raise ValueError(message)
     return result
 
 
+def _ratio_arg(value: object, *, exact: bool) -> _Ratio:
+    """Check C storage limits before constructing a rational argument."""
+    fraction = Fraction(value)
+    if not exact:
+        _checked_float(fraction)
+    if not -(2**63) <= fraction.numerator < 2**63 or not 0 < fraction.denominator < 2**63:
+        message = "the ratio does not fit in the C int64 representation"
+        raise OverflowError(message)
+    return _Ratio(fraction.numerator, fraction.denominator)
+
+
 def _ratio_call(
-    name: str, params: tuple[str, ...], real: tuple[str, ...], values: dict[str, Any], exact: bool
+    name: str,
+    params: tuple[str, ...],
+    real: tuple[str, ...],
+    values: dict[str, Any],
+    *,
+    exact: bool,
 ) -> object:
     """Call the generated C ratio entry point, preserving exact output when available."""
-    args = []
-    types = []
-    for param in params:
-        value = values[param]
-        if param in real:
-            fraction = Fraction(value)
-            if not exact:
-                _checked_float(fraction)
-            if not -(2**63) <= fraction.numerator < 2**63 or not 0 < fraction.denominator < 2**63:
-                raise OverflowError("the ratio does not fit in the C int64 representation")
-            args.append(_Ratio(fraction.numerator, fraction.denominator))
-            types.append(_Ratio)
-        else:
-            args.append(value)
-            types.append(ctypes.c_int32)
+    args = [_ratio_arg(values[p], exact=exact) if p in real else values[p] for p in params]
+    types = [_Ratio if p in real else ctypes.c_int32 for p in params]
     if exact:
         output = _Ratio()
     elif name == "z_roots":
@@ -97,19 +102,20 @@ def _ratio_call(
     return output.value
 
 
-def _wrap(name: str, implementations: dict[str, Any]) -> Any:
+def _wrap(name: str, implementations: dict[str, Any]) -> Callable[..., object]:
     """Build one dispatcher while keeping the original signature and numeric backend."""
     plain = implementations[name]
     params, real, has_f32, ratio = SPECS[name]
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
-    def dispatch(*args: Any, **kwargs: Any) -> Any:
+    def dispatch(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         leaves = [x for p in real if p not in {"work", "out"} for x in _leaves(bound.arguments[p])]
         if any(isinstance(x, bool) for x in leaves):
-            raise TypeError("bool is not a real numeric input")
+            message = "bool is not a real numeric input"
+            raise TypeError(message)
         if leaves and has_f32 and all(_is_float32(x) for x in leaves):
             return implementations[name + "_f32"](*args, **kwargs)
         exact_inputs = [x for x in leaves if isinstance(x, (int, Fraction))]
@@ -121,7 +127,7 @@ def _wrap(name: str, implementations: dict[str, Any]) -> Any:
             for p in real
         )
         if scalar and ratio != "-" and not any(isinstance(x, float) for x in leaves):
-            return _ratio_call(name, params, real, bound.arguments, ratio == "exact")
+            return _ratio_call(name, params, real, bound.arguments, exact=ratio == "exact")
         for value in exact_inputs:
             _checked_float(value)
         if scalar:

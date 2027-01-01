@@ -2,8 +2,7 @@
 
 import ast
 import csv
-import pprint
-import subprocess
+import json
 import sys
 from pathlib import Path
 
@@ -30,7 +29,8 @@ def render() -> dict[str, str]:
         name = row["function"]
         if name not in signatures:
             page.append(
-                f"| `{name}` | all | No corresponding Python entry point; this is a Rust helper or a different binding layout. |"
+                f"| `{name}` | all | No corresponding Python entry point; "
+                "this is a Rust helper or a different binding layout. |"
             )
             continue
         params = signatures[name]
@@ -43,39 +43,36 @@ def render() -> dict[str, str]:
         data[name] = (tuple(n for n, _ in params), real, row["f32"] != "-", ratio)
         if ratio == "-" and row["ratio"] != "-":
             page.append(
-                f"| `{name}` | ratio, integer | The current C entry point uses native arrays or structures; it has no ratio storage for these inputs. |"
+                f"| `{name}` | ratio, integer | The current C entry point uses native arrays "
+                "or structures; it has no ratio storage for these inputs. |"
             )
         elif row["ratio"] == "-":
             page.append(
-                f"| `{name}` | ratio, integer | The number-form index defines no ratio or integer form. |"
+                f"| `{name}` | ratio, integer | "
+                "The number-form index defines no ratio or integer form. |"
             )
-    source = (
-        f'# {MARK}\n"""Dispatch declarations; public names retain their original spelling."""\n\n'
-    )
-    source += "SPECS = " + pprint.pformat(data, sort_dicts=True, width=95) + "\n"
-    # Literal backend names also let the language parity audit verify supported C forms.
-    source += (
-        "\nRATIO_NAMES = "
-        + repr(tuple(f"{n}_ratio" for n, s in data.items() if s[3] != "-"))
-        + "\n"
-    )
-    source += (
-        "INTEGER_NAMES = " + repr(tuple(f"{n}_i64" for n, s in data.items() if s[3] != "-")) + "\n"
-    )
-    formatted = subprocess.run(
-        [
-            "ruff",
-            "format",
-            "--config",
-            str(ROOT / "tools/lint/ruff.toml"),
-            "--stdin-filename",
-            "_number_forms_data.py",
-        ],
-        input=source,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
+    source = [
+        f"# {MARK}",
+        '"""Dispatch declarations; public names retain their original spelling."""',
+        "",
+        "SPECS = {",
+    ]
+    for name, (params, real, f32, ratio) in sorted(data.items()):
+        source.append(f"    {json.dumps(name)}: (")
+        for names in (params, real):
+            if names:
+                source.extend(
+                    ["        (", *(f"            {json.dumps(n)}," for n in names), "        ),"]
+                )
+            else:
+                source.append("        (),")
+        source.extend([f"        {f32},", f"        {json.dumps(ratio)},", "    ),"])
+    source.append("}")
+    for suffix in ("ratio", "i64"):
+        source.extend(["", f"{suffix.upper()}_NAMES = ("])
+        source.extend(f'    "{n}_{suffix}",' for n, s in data.items() if s[3] != "-")
+        source.append(")")
+    formatted = "\n".join(source) + "\n"
     return {
         "python/pyrmathcubiceos/_number_forms_data.py": formatted,
         "docs/python-number-form-coverage.md": "\n".join(page) + "\n",

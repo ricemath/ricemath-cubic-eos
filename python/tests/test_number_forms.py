@@ -22,7 +22,7 @@ def test_exact_result() -> None:
 def test_bool_rejected() -> None:
     """Given a boolean real input, when called, then the binding refuses it."""
     with pytest.raises(TypeError):
-        eos.alpha(eos.Family.PR, False, 1.0)
+        eos.alpha(eos.Family.PR, omega=False, tr=1.0)
 
 
 def test_fraction_zero_denominator() -> None:
