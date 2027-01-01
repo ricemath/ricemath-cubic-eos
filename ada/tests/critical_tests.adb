@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Cubic_Eos.Critical;
+with Ricemath_Cubic_Eos.Envelope;
 with Ricemath_Cubic_Eos.Mixing;
 
 package body Critical_Tests is
@@ -9,6 +10,7 @@ package body Critical_Tests is
    use Fixture_Reader;
    package N is new Numerics (Long_Float);
    package M is new Mixing (Long_Float, N);
+   package Ev is new Envelope (Long_Float, N);
    package C is new Critical (Long_Float, N);
    use type C.Critical_Result;
    subtype Vec is N.Real_Array;
@@ -47,6 +49,61 @@ package body Critical_Tests is
    end Vector;
    function Near (Got, Want : Long_Float) return Boolean
    is (abs (Got - Want) <= 1.0E-5 * abs Want);
+   --  Given full-envelope reference rows, when branches join, then the
+   --  critical endpoint, ordering, normalized fractions and maxima agree.
+   procedure Replay_Full
+     (Mix : N.Mixture; Z, Want : Vec; Got : out C.Critical_Result);
+   procedure Replay_Full
+     (Mix : N.Mixture; Z, Want : Vec; Got : out C.Critical_Result)
+   is
+      Scratch :
+        Vec
+          (1
+           .. Natural'Max (Ev.Work_Size (Z'Length), C.Work_Size (Z'Length))) :=
+          [others => 0.0];
+      Pts     : Ev.Point_Array (1 .. 2401);
+      Inc     : Vec (1 .. 2401 * Z'Length) := [others => 0.0];
+      Summary : Ev.Full_Envelope_Summary;
+      Fault   : constant Error :=
+        Ev.Full_Phase_Envelope
+          (Mix,
+           Z,
+           Want (1) * 0.5,
+           (1.0 / 32.0, 1200),
+           Scratch,
+           Pts,
+           Inc,
+           Summary);
+      Total   : Long_Float := 0.0;
+   begin
+      Assert (Fault.Kind = Success, "full envelope " & Display (Fault));
+      Got := (Summary.Critical.T, Summary.Critical.P, Summary.Critical.V);
+      Assert
+        (Summary.Critical_Index > 0
+         and then Summary.Written > Summary.Critical_Index + 1,
+         "both branches");
+      for V of Z loop
+         Total := Total + V;
+      end loop;
+      for J in 0 .. Z'Length - 1 loop
+         Assert
+           (abs (Inc (1 + Summary.Critical_Index * Z'Length + J)
+                 - Z (Z'First + J) / Total)
+            <= Long_Float'Model_Epsilon,
+            "critical fractions equal normalized feed");
+      end loop;
+      Assert
+        (Pts (1 + Summary.Critical_Index).T = Got.T
+         and then Pts (1 + Summary.Critical_Index).Z_Liquid
+                  = Pts (1 + Summary.Critical_Index).Z_Vapor,
+         "joined critical sample");
+      for I in 1 .. Summary.Written loop
+         Assert
+           (Pts (I).T <= Summary.Max_Temperature.T
+            and then Pts (I).P <= Summary.Max_Pressure.P,
+            "refined maxima bound samples");
+      end loop;
+   end Replay_Full;
    --  Given the critical rows of the reference data, when Critical_Point
    --  and Critical_Point_From run, then T, P and V agree at 1e-5 relative.
    procedure Replay (Object : in out Test) is
@@ -55,7 +112,8 @@ package body Critical_Tests is
       Count : Natural := 0;
    begin
       for Row in 1 .. Row_Count (Rows) loop
-         if Field (Rows, Row, 1) in "critical_point" | "critical_point_from"
+         if Field (Rows, Row, 1)
+            in "critical_point" | "critical_point_from" | "full_phase_envelope"
          then
             declare
                Code : constant Natural := Natural (Number (Rows, Row, 3));
@@ -80,21 +138,25 @@ package body Critical_Tests is
                   Number (Rows, Row, 6)];
                Got  : C.Critical_Result := (0.0, 0.0, 0.0);
             begin
-               declare
-                  Fault : constant Error :=
-                    (if Field (Rows, Row, 1) = "critical_point"
-                     then C.Critical_Point (Mix, Z, Work, Got)
-                     else
-                       C.Critical_Point_From
-                         (Mix,
-                          Z,
-                          Want (1) * 1.01,
-                          Want (3) * 1.01,
-                          Work,
-                          Got));
-               begin
-                  Assert (Fault.Kind = Success, "solve row" & Row'Image);
-               end;
+               if Field (Rows, Row, 1) = "full_phase_envelope" then
+                  Replay_Full (Mix, Z, Want, Got);
+               else
+                  declare
+                     Fault : constant Error :=
+                       (if Field (Rows, Row, 1) = "critical_point"
+                        then C.Critical_Point (Mix, Z, Work, Got)
+                        else
+                          C.Critical_Point_From
+                            (Mix,
+                             Z,
+                             Want (1) * 1.01,
+                             Want (3) * 1.01,
+                             Work,
+                             Got));
+                  begin
+                     Assert (Fault.Kind = Success, "solve row" & Row'Image);
+                  end;
+               end if;
                Assert (Init.Kind = Success, "mixture");
                Assert
                  (Near (Got.T, Want (1))
@@ -105,7 +167,7 @@ package body Critical_Tests is
             end;
          end if;
       end loop;
-      Assert (Count = 12, "row count");
+      Assert (Count = 18, "row count");
    end Replay;
    --  Given bad input, when the critical functions run, then the caller
    --  gets Invalid_Input.

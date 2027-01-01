@@ -1001,6 +1001,16 @@ package body Mixing_Rr_Tests is
          Check (Model (B) = Pr and Count (B) = 2 and Components (B).all = Cs);
          Check (Kij (B, 0, 2) = 0.1);
          Check (Kij (B, 9, 0) = 0.0);
+         declare
+            Ka : constant N.Real_Array := [0.0, 0.1, 0.1, 0.0];
+            Kb : constant N.Real_Array := [0.0, 1.0E-4, 1.0E-4, 0.0];
+            No : constant N.Real_Array (1 .. 0) := [];
+         begin
+            Check
+              (abs (Kij_Value (Ka, Kb, No, 2, 0, 1, 300.0) - 0.13) < 1.0E-12);
+            Check (Kij_Value (Ka, Kb, No, 2, 2, 0, 300.0) = 0.0);
+            Check (Kij_Value (No, No, No, 2, 0, 1, 300.0) = 0.0);
+         end;
          Check (Rv.A = P.A * 1.0E5 / (Rt * Rt) and Rv.B = P.B * 1.0E5 / Rt);
       end Mix_Properties;
       procedure Pure_Properties;

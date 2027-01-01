@@ -1,3 +1,5 @@
+with Ricemath_Cubic_Eos.Critical;
+
 generic
    type Real is digits <>;
    with package N is new Numerics (Real);
@@ -58,4 +60,29 @@ package Ricemath_Cubic_Eos.Envelope with SPARK_Mode => Off is
       Out_Points : in out Point_Array;
       Incipient  : in out N.Real_Array;
       Summary    : out Envelope_Summary) return Error;
+   package C is new Critical (Real, N);
+   type Full_Envelope_Options is record
+      Step   : Real := 1.0 / 32.0;
+      Points : Natural := 64;
+   end record;
+   type Full_Envelope_Summary is record
+      Written, Critical_Index       : Natural;
+      Critical                      : C.Critical_Result;
+      Max_Temperature, Max_Pressure : Envelope_Point;
+   end record;
+   --  Work is at least max(Work_Size(n), C.Work_Size(n)); arrays need
+   --  2*Options.Points+1 points and n fractions per point. Positive Step <= 1.
+   --  Joins bubble samples, the critical point, then reversed dew samples.
+   --  Stops at the critical target; refines interior extrema by golden search.
+   --  Errors name z, t, step, points, work, out or incipient; a branch that
+   --  cannot reach the target returns No_Convergence with its valid prefix.
+   function Full_Phase_Envelope
+     (Mix        : N.Mixture;
+      Z          : N.Real_Array;
+      T0         : Real;
+      Options    : Full_Envelope_Options;
+      Work       : in out N.Real_Array;
+      Out_Points : in out Point_Array;
+      Incipient  : in out N.Real_Array;
+      Summary    : out Full_Envelope_Summary) return Error;
 end Ricemath_Cubic_Eos.Envelope;

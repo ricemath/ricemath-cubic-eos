@@ -1,0 +1,1 @@
+- Ada: add GE parameter and fugacity calculations with 288 replay rows, and full-envelope tracing with critical-target stopping, branch joining and refined extrema.

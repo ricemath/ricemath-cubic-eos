@@ -8,8 +8,11 @@ const EXCEPTIONS: [(&str, &str); 9] = [
     ("mix_params", "Ada name is Mixing.Mixture_Params"),
     ("reduced_values", "Ada name is Mixing.Reduced"),
     ("roots", "Ada name is Roots.Z_Roots"),
-    ("kij_value", "Ada name is Mixing.Kij"),
     ("mixture_check", "Ada checks in Mixing.New_Mixture"),
+    (
+        "phase_envelope_size",
+        "Ada sizes Point_Array and Incipient from its own types; Envelope.Work_Size gives the work size",
+    ),
     (
         "m_factor_batch",
         "Ada loops over Eos.M_Factor; no batch call",
@@ -25,16 +28,7 @@ const EXCEPTIONS: [(&str, &str); 9] = [
     ),
 ];
 
-/// Functions that the C library has and Ada does not have yet. Each is a row of the task
-/// CUBICEOS-FUNCTIONS-IN-ADA; the list shrinks as the Ada packages grow.
-const OPEN: [&str; 4] = [
-    // Not in the task list of 18; found by this test (excess Gibbs energy mixing).
-    "ge_params",
-    "ge_ln_phi",
-    // C exports of the task CUBICEOS-ENERGY-FLASH-AND-PHASE-ENVELOPE-C-BINDINGS; Ada has the others; these remain open.
-    "full_phase_envelope",
-    "phase_envelope_size",
-];
+const OPEN: [&str; 0] = [];
 
 fn camel(name: &str) -> String {
     name.split('_')
@@ -100,6 +94,12 @@ fn unexplained(list: Vec<String>) -> Vec<String> {
 #[test]
 fn every_c_function_is_in_ada() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("ada/src").is_dir() {
+        println!(
+            "Ada source tree absent from the packaged crate; coverage checked in the repository"
+        );
+        return;
+    }
     let header = fs::read_to_string(root.join("capi/include/ricemath_cubiceos.h")).expect("header");
     let specs = read_specs(&root.join("ada/src"));
     let gone = unexplained(missing(&header, &specs));
@@ -116,6 +116,12 @@ fn every_c_function_is_in_ada() {
 #[test]
 fn a_folder_without_a_function_fails_and_names_it() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("ada/src").is_dir() {
+        println!(
+            "Ada source tree absent from the packaged crate; coverage checked in the repository"
+        );
+        return;
+    }
     let header = fs::read_to_string(root.join("capi/include/ricemath_cubiceos.h")).expect("header");
     let specs = read_specs(&root.join("ada/src"));
     let cut = specs.replace("function Wilson_Flash", "function Wilson_Flesh");

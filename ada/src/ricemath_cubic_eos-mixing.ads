@@ -19,6 +19,12 @@ package Ricemath_Cubic_Eos.Mixing with SPARK_Mode => Off is
    function Count (Mix : N.Mixture) return Natural;
    --  Dimensionless kij at zero-based i*n+j; zero outside table; no errors.
    function Kij (Mix : N.Mixture; I, J : Natural) return Real;
+   --  The temperature form kij(T) = A + B*T + C/T at zero-based I, J for Count
+   --  components. Ka, Kb and Kc are empty (zeros) or Count*Count row-major
+   --  entries; zero outside the table; T in K, unchecked and positive.
+   function Kij_Value
+     (Ka, Kb, Kc : N.Real_Array; Count : Natural; I, J : Natural; T : Real)
+      return Real;
    --  Dimensionless A=a*p/(R*t)^2, B=b*p/(R*t). T K, P Pa.
    --  Unchecked finite positive t and p; overflow can give nonfinite values.
    function Reduced (Params : N.Mix_Params; T, P : Real) return N.Reduced;
