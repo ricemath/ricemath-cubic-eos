@@ -12,16 +12,26 @@ package Ricemath_Cubic_Eos.Mixing_Ge with SPARK_Mode => Off is
    --  Invalid_Input: components, matrices, x, t, ge, ln_gamma, work or kij.
    --  No_Value: nonfinite or nonpositive mixed parameters.
    function Ge_Params
-     (Method : Method_Kind; Model : Family; Comps : N.Component_Array;
-      Ka, Kb, Kc, X : N.Real_Array; T, Ge : Real;
-      Ln_Gamma : N.Real_Array; Work : in out N.Real_Array;
-      Params : out N.Mix_Params) return Error;
+     (Method        : Method_Kind;
+      Model         : Family;
+      Comps         : N.Component_Array;
+      Ka, Kb, Kc, X : N.Real_Array;
+      T, Ge         : Real;
+      Ln_Gamma      : N.Real_Array;
+      Work          : in out N.Real_Array;
+      Params        : out N.Mix_Params) return Error;
    --  Same inputs and errors as Ge_Params, then positive P in Pa,
    --  a phase root, and Output with n entries. Z receives that root.
    --  Output contains dimensionless natural log fugacity coefficients.
    function Ge_Ln_Phi
-     (Method : Method_Kind; Model : Family; Comps : N.Component_Array;
-      Ka, Kb, Kc, X : N.Real_Array; T, P : Real; Which : Phase; Ge : Real;
-      Ln_Gamma : N.Real_Array; Work, Output : in out N.Real_Array;
-      Z : out Real) return Error;
+     (Method        : Method_Kind;
+      Model         : Family;
+      Comps         : N.Component_Array;
+      Ka, Kb, Kc, X : N.Real_Array;
+      T, P          : Real;
+      Which         : Phase;
+      Ge            : Real;
+      Ln_Gamma      : N.Real_Array;
+      Work, Output  : in out N.Real_Array;
+      Z             : out Real) return Error;
 end Ricemath_Cubic_Eos.Mixing_Ge;
